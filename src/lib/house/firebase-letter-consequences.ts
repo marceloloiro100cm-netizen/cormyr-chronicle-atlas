@@ -22,7 +22,22 @@ export class LetterConsequenceError extends Error{
 }
 const fail=(code:string,status=400):never=>{throw new LetterConsequenceError(code,status);};
 
-export function validConsequenceChanges(v:unknown):Partial<Record<Resource,number>>{
+export type ConsequenceCourtInput={name:string;role:string;notes:string};
+
+export function validConsequenceCourtMember(v:unknown):ConsequenceCourtInput|null{
+  if(v===undefined||v===null)return null;
+  if(typeof v!=='object'||Array.isArray(v))return fail('invalid_consequence_court_member');
+  const row=v as Record<string,unknown>;
+  if(Object.keys(row).some(k=>!['name','role','notes'].includes(k)))return fail('invalid_consequence_court_member');
+  const name=typeof row['name']==='string'?row['name'].trim():'';
+  const role=typeof row['role']==='string'?row['role'].trim():'';
+  const notes=row['notes']===undefined||row['notes']===null?'':typeof row['notes']==='string'?row['notes'].trim():'__invalid__';
+  if(name.length<2||name.length>120||role.length<2||role.length>120||notes==='__invalid__'||notes.length>500)
+    return fail('invalid_consequence_court_member');
+  return {name,role,notes};
+}
+
+export function validConsequenceChanges(v:unknown,allowEmpty=false):Partial<Record<Resource,number>>{
   if(!v||typeof v!=='object'||Array.isArray(v))return fail('invalid_consequence');
   const row=v as Record<string,unknown>;
   if(Object.keys(row).some(k=>!(RESOURCE_KEYS as readonly string[]).includes(k)))return fail('invalid_consequence');
@@ -31,9 +46,9 @@ export function validConsequenceChanges(v:unknown):Partial<Record<Resource,numbe
     const n=row[k];
     if(n===undefined)continue;
     if(typeof n!=='number'||!Number.isInteger(n)||Math.abs(n)>100)return fail('invalid_consequence');
-    out[k]=n;
+    if(n!==0)out[k]=n;
   }
-  if(!Object.values(out).some(n=>n!==0))return fail('invalid_consequence');
+  if(!allowEmpty&&!Object.values(out).some(n=>n!==0))return fail('invalid_consequence');
   return out;
 }
 const sameChanges=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
@@ -64,19 +79,27 @@ export function createFirebaseLetterConsequences({db,snapshotId,now=()=>new Date
   }
   return {
     async apply(input:{actorUid:string;letterId:string;houseId:string;changes:unknown;
-      explanation:unknown;key:unknown;expectedVersion:unknown}){
-      const changes=validConsequenceChanges(input.changes);
+      courtMember?:unknown;explanation:unknown;key:unknown;expectedVersion:unknown}){
+      const courtInput=validConsequenceCourtMember(input.courtMember);
+      const changes=validConsequenceChanges(input.changes,courtInput!==null);
       const explanation=typeof input.explanation==='string'?input.explanation.trim():'';
       if(explanation.length<10||explanation.length>2000)return fail('invalid_consequence_explanation');
       if(typeof input.key!=='string'||!KEY.test(input.key)||!ID.test(input.letterId)||!ID.test(input.houseId)||
          !Number.isSafeInteger(input.expectedVersion))return fail('invalid_consequence');
       const id=hash('consequence:'+input.key);
+      const addedCourt=courtInput?{
+        id:'court-conseq-'+id.slice(0,16),
+        name:courtInput.name,
+        role:courtInput.role,
+        notes:courtInput.notes||explanation,
+      }:null;
       return db.runTransaction(async tx=>{
         const [eco,existing,active]=await Promise.all([tx.get(economyRef(input.houseId)),
           tx.get(records.doc(id)),tx.get(activeIndex(input.letterId,input.houseId))]);
         if(existing.exists){
           const e=existing.data()!;
-          if(e['letterId']!==input.letterId||e['houseId']!==input.houseId||!sameChanges(e['changes'],changes))
+          if(e['letterId']!==input.letterId||e['houseId']!==input.houseId||
+             !sameChanges(e['changes'],changes)||!sameChanges(e['courtMember']??null,addedCourt))
             return fail('consequence_key_conflict',409);
           return {id,duplicate:true,version:eco.data()?.['version']??null};
         }
@@ -84,15 +107,18 @@ export function createFirebaseLetterConsequences({db,snapshotId,now=()=>new Date
         const op=operational(eco,input.houseId);
         if(op.version!==input.expectedVersion)return fail('house_version_conflict',409);
         const at=now();
-        const next=checked({...op.state,mailConsequences:[...(op.state.mailConsequences??[]),
-          {id,letterId:input.letterId,changes,active:true,createdAt:at}]});
+        const nextCourt=addedCourt?[...(op.state.court??[]),addedCourt]:op.state.court;
+        const next=checked({...op.state,court:nextCourt,mailConsequences:[...(op.state.mailConsequences??[]),
+          {id,letterId:input.letterId,changes,active:true,createdAt:at,...(addedCourt?{courtMember:addedCourt}:{})}]} );
         const after=constructionStateHash(next),version=op.version+1;
         tx.update(economyRef(input.houseId),{state:next,stateHash:after,version,updatedAt:at});
         tx.create(records.doc(id),{id,letterId:input.letterId,houseId:input.houseId,changes,explanation,
+          ...(addedCourt?{courtMember:addedCourt}:{}),
           operationKey:input.key,createdBy:input.actorUid,createdAt:at,active:true,sourceSnapshotId:snapshotId});
         tx.set(activeIndex(input.letterId,input.houseId),{consequenceId:id});
         tx.create(audits.doc(hash('consequence-apply:'+id)),{action:'mail_consequence',actorUid:input.actorUid,
           houseId:input.houseId,letterId:input.letterId,consequenceId:id,changes,explanation,
+          ...(addedCourt?{courtMember:addedCourt}:{}),
           beforeStateHash:eco.data()!['stateHash'],afterStateHash:after,version,at});
         return {id,duplicate:false,version};
       });
@@ -117,12 +143,16 @@ export function createFirebaseLetterConsequences({db,snapshotId,now=()=>new Date
         const op=operational(eco,r['houseId']);
         if(op.version!==input.expectedVersion)return fail('house_version_conflict',409);
         let found=false;
+        let removedCourtId:string|null=typeof r['courtMember']?.['id']==='string'?r['courtMember']['id']:null;
         const events=(op.state.mailConsequences??[]).map(e=>{
-          if(e.id!==id)return e;found=true;return {...e,active:false};
+          if(e.id!==id)return e;found=true;
+          if(!removedCourtId&&typeof e.courtMember?.id==='string')removedCourtId=e.courtMember.id;
+          return {...e,active:false};
         });
         if(!found)return fail('consequence_missing_in_sheet',409);
         const at=now();
-        const next=checked({...op.state,mailConsequences:events});
+        const nextCourt=removedCourtId?(op.state.court??[]).filter(m=>m.id!==removedCourtId):op.state.court;
+        const next=checked({...op.state,court:nextCourt,mailConsequences:events});
         const after=constructionStateHash(next),version=op.version+1;
         tx.update(economyRef(r['houseId']),{state:next,stateHash:after,version,updatedAt:at});
         tx.update(records.doc(id),{active:false,reversedBy:input.actorUid,reversedAt:at,
@@ -140,6 +170,7 @@ export function createFirebaseLetterConsequences({db,snapshotId,now=()=>new Date
       if(snap.overLimit)return fail('consequences_too_large',503);
       return snap.docs.map(d=>d.data()).filter(v=>typeof v['id']==='string').map(v=>({
         id:v['id'],letter_id:v['letterId'],house_id:v['houseId'],changes:v['changes'],
+        ...(v['courtMember']?{court_member:{id:v['courtMember']['id'],name:v['courtMember']['name'],role:v['courtMember']['role']}}:{}),
         active:v['active']===true,created_at:v['createdAt']}));
     },
   };

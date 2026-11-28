@@ -175,12 +175,20 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
   </div>)}
   {selectedHouses.length>4&&<span className="mail-target-more">+{selectedHouses.length-4} outra(s) casa(s)</span>}
  </div>}
- <div className="mail-compose-meta">
+ <div className="mail-compose-dates">
  {officialDate&&<DesdiaDateBar value={draft.campaignDate} officialDate={officialDate} allowFullCalendar={false} disabled={busy} label="Escolha rápida do dia na désdia atual" onChange={campaignDate=>change({...draft,campaignDate})}/>}
  <CampaignDatePicker value={draft.campaignDate} referenceDate={officialDate||undefined} onChange={campaignDate=>change({...draft,campaignDate})}/>
- {data.admin&&<MailPeriodNotice date={draft.campaignDate}/>}
- {data.admin&&<label>Semana de entrega<input type="number" min={1} value={draft.week} placeholder={String(suggested)} onChange={e=>change({...draft,week:e.target.value})}/></label>}
  </div>
+ {data.admin&&<div className="mail-compose-weeks">
+  <div className="mail-current-week" aria-label="Semana atual da campanha">
+   <span className="mail-current-week-label">Semana atual</span>
+   <strong>{current!==null?`Semana ${current} (aberta)`:'Sem semana aberta'}</strong>
+  </div>
+  <label className="mail-delivery-week">Semana de entrega
+   <input type="number" min={1} value={draft.week} placeholder={String(suggested)} onChange={e=>change({...draft,week:e.target.value})}/>
+  </label>
+ </div>}
+ {data.admin&&<MailPeriodNotice date={draft.campaignDate}/>}
  {data.admin&&<label>Assinado por (NPC / cargo)<input maxLength={120} value={draft.signedBy??''} placeholder="Ex.: Conselho de Elversult" onChange={e=>change({...draft,signedBy:e.target.value})}/></label>}
  {!data.admin&&<div className="mail-templates" role="group" aria-label="Modelos rápidos de missiva">
   <span className="mail-templates-label">Modelos rápidos:</span>

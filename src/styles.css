@@ -490,12 +490,27 @@
 .mail-recipient-empty,.mail-recipient-help{margin:6px 0 0;font-size:11px;color:var(--muted-foreground)}
 .mail-compose-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.4fr);align-items:start;gap:10px}
 .mail-compose-meta>.harptos-picker{min-width:0;margin:0}
+.mail-compose-dates{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:12px;align-items:stretch}
+.mail-compose-dates>.desdia-picker,
+.mail-compose-dates>.harptos-picker{min-width:0;margin:0;height:100%;display:grid;align-content:start;gap:8px;padding:12px 14px;border:1px solid #dfd4be;border-radius:8px;background:#fffdf8;max-width:none}
+.mail-compose-dates>.harptos-picker>legend{float:left;width:100%;padding:0;margin:0 0 2px;font-size:12.5px;font-weight:700;color:#3f1863}
+.mail-compose-dates>.harptos-picker>details{clear:both}
+.mail-compose-weeks{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:14px;align-items:center;padding:10px 14px;border:1px solid #dfd4be;border-radius:8px;background:#faf6ec}
+.mail-current-week{display:grid;gap:2px}
+.mail-current-week-label{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-foreground)}
+.mail-current-week strong{font:600 16px/1.3 Georgia,serif;color:var(--campaign-purple,#2a1638)}
+.mail-delivery-week{display:grid;gap:4px;margin:0}
+.mail-compose-panel .campaign-round-pending{margin:4px 0}
+.campaign-theme[data-house-theme] .mail-compose-dates>.harptos-picker{background:#2a2126;border-color:var(--border);color:#f6ece0}
+.campaign-theme[data-house-theme] .mail-compose-dates>.harptos-picker>legend{color:var(--house-page-lustre)}
+.campaign-theme[data-house-theme] .mail-compose-weeks{background:#2a2126;border-color:var(--border);color:#f6ece0}
+.campaign-theme[data-house-theme] .mail-current-week strong{color:var(--house-page-lustre)}
 .campaign-theme .mail-link-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0;border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 0 0;margin:0}
 .campaign-theme .mail-link-fields>legend{padding:0;margin-bottom:6px;font-weight:700;color:var(--foreground)}
 .mail-link-fields>.mail-link-note,.mail-link-fields>div[role="status"]{grid-column:1/-1}
 .mail-link-note summary{font-size:12px;cursor:pointer}
 .mail-link-note p{margin:4px 0}
-@media(max-width:800px){.mail-recipient-regions{grid-template-columns:1fr}.mail-recipient-other{grid-column:auto}.mail-compose-meta{grid-template-columns:1fr}.mail-link-fields{grid-template-columns:1fr}}
+@media(max-width:800px){.mail-recipient-regions{grid-template-columns:1fr}.mail-recipient-other{grid-column:auto}.mail-compose-meta,.mail-compose-dates,.mail-compose-weeks{grid-template-columns:1fr}.mail-link-fields{grid-template-columns:1fr}}
 @media(max-width:600px){.mail-compose-panel{padding:12px 10px}.mail-recipient-picker{padding:8px}.mail-recipient-scroll{max-height:220px}.mail-recipient-search{min-width:100%}}
 
 /* Mail recipient rows are one compact line (higher specificity than .campaign-form label). */
@@ -685,10 +700,14 @@ button.military-pip:disabled{opacity:.35;cursor:not-allowed}
 .campaign-consequence-form>label,.campaign-consequence-reverse label,.campaign-consequence-grid label{display:grid;gap:6px;font-size:13px;font-weight:650}
 .campaign-consequence-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .campaign-consequence-grid input{min-width:0}
+.campaign-consequence-court{display:grid;gap:10px;padding:10px 12px;border:1px solid #d4bd91;border-radius:7px;background:rgba(255,253,248,.7)}
+.campaign-consequence-court-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.campaign-consequence-court-fields label{display:grid;gap:4px;font-size:13px;font-weight:650}
+.campaign-consequence-court-notes{grid-column:1/-1}
 .campaign-consequence-preview{font-size:13px;color:var(--foreground)}
 .campaign-consequence-reverse{display:flex;align-items:end;flex-wrap:wrap;gap:8px;width:100%;padding-top:10px;border-top:1px solid #b4863c}
 .campaign-consequence-reverse label{min-width:min(320px,100%);flex:1}
-@media(max-width:700px){.campaign-consequence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-consequence-form{padding:12px}}
+@media(max-width:700px){.campaign-consequence-grid,.campaign-consequence-court-fields{grid-template-columns:1fr}.campaign-consequence-form{padding:12px}}
 
 /* Soft-deleted correspondence is visible in its own authenticated archive only. */
 .campaign-trash{margin:24px 0}
