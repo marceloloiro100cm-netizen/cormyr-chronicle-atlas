@@ -542,4 +542,31 @@ describe('real Firebase workspace boundary',()=>{
    .rejects.toThrow('house_ledger_export_too_large');
  });
 
+ it('entrega automaticamente cartas e respostas importadas programadas quando o Hub abre a semana',async()=>{
+  f.runtimeReady=true;f.liveRound=3;
+  f.tables['campaign_letters']=[
+   letter('hist-root','ashkar',{delivery_week:1,creation_week:1,letter_number:1}),
+   letter('hist-sched-3','ashkar',{publication_state:'scheduled',delivery_week:3,creation_week:2,delivered_at:null,letter_number:3}),
+   letter('hist-sched-4','ashkar',{publication_state:'scheduled',delivery_week:4,creation_week:2,delivered_at:null,letter_number:4}),
+  ];
+  f.tables['letter_replies']=[
+   {id:'rep-sched-3',letter_id:'hist-root',author_user_id:'gm',author_name:'Mestre',recipient_user_id:'a',
+    content:'Resposta programada para semana 3',created_at:'2026-11-10T10:00:00Z',delivered_at:null,deleted_at:null,
+    publication_state:'scheduled',creation_week:2,delivery_week:3},
+   {id:'rep-sched-4',letter_id:'hist-root',author_user_id:'gm',author_name:'Mestre',recipient_user_id:'a',
+    content:'Resposta programada para semana 4',created_at:'2026-11-10T11:00:00Z',delivered_at:null,deleted_at:null,
+    publication_state:'scheduled',creation_week:2,delivery_week:4},
+  ];
+  const playerPage=await run({kind:'rpc',name:'mail_page',args:{}});
+  expect(playerPage.letters.map((l:any)=>l.id).sort()).toEqual(['hist-root','hist-sched-3']);
+  expect(playerPage.letters.find((l:any)=>l.id==='hist-sched-3').publication_state).toBe('delivered');
+  expect(playerPage.replies.map((r:any)=>r.id)).toEqual(['rep-sched-3']);
+  expect(playerPage.replies[0].publication_state).toBe('delivered');
+  f.scope={uid:'gm',profile:'narrador',playerId:'pg',memberHouseIds:[],editHouseIds:[]};
+  const gmSched=await run({kind:'rpc',name:'mail_page',args:{p_filters:{box:'programadas'}}});
+  expect(gmSched.letters.map((l:any)=>l.id).sort()).toEqual(['hist-root','hist-sched-4']);
+  expect(gmSched.replies.find((r:any)=>r.id==='rep-sched-3').publication_state).toBe('delivered');
+  expect(gmSched.replies.find((r:any)=>r.id==='rep-sched-4').publication_state).toBe('scheduled');
+ });
+
 });

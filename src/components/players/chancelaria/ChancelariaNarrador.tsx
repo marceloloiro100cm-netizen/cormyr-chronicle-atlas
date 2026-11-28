@@ -181,7 +181,9 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const scheduledNext=allLetters.filter(m=>!m.deleted_at&&m.publication_state==='scheduled'&&m.delivery_week===nextWeek).length+
     allReplies.filter(r=>!r.deleted_at&&r.publication_state==='scheduled'&&r.delivery_week===nextWeek).length;
   const scheduledCloudByWeek=useMemo(()=>{
-    if(openRound===null)return [] as {week:number;count:number}[];
+    // Ajuste pontual apenas na Semana 3 (migração); a partir da Semana 4 a entrega
+    // de missivas programadas é controlada exclusivamente pelo Hub Temporal.
+    if(openRound!==3)return [] as {week:number;count:number}[];
     const counts=new Map<number,number>();
     for(const m of allLetters){
       if(m['source']==='firebase-cloud'&&!m.deleted_at&&m.publication_state==='scheduled'&&
@@ -492,9 +494,6 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       parts.push(<button key="e" type="button" className="chn-btn chn-btn--sm" onClick={()=>{setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate((m['campaign_date'] as string|null|undefined)??today);setEditImages([]);}}><Icon name="edit" size={14}/>Editar envio</button>);
       if(m.publication_state==='draft')parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
         onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:m.delivery_week??openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
-      if(admin&&m.publication_state==='scheduled'&&openRound!==null&&(m.delivery_week??0)>openRound)
-        parts.push(<button key="rel" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
-          onClick={()=>void act(()=>loose('deliver_scheduled_mail',{p_ids:[m.id]}))}><Icon name="send" size={14}/>Entregar agora (Sem. {openRound})</button>);
       parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos?</b>
         <button type="button" className="chn-btn chn-btn--sm chn-btn--wax" disabled={busy} onClick={()=>void act(()=>loose('delete_campaign_letter',{p_id:m.id}))}>Sim, cancelar</button>
         <button type="button" className="chn-btn chn-btn--sm" onClick={()=>setConfirmCancel(null)}>Não</button></span>
@@ -596,7 +595,8 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
         {c.items.length===0&&<p className="chn-muted">Nenhuma resposta ainda.</p>}
         {c.items.map(i=>{const isNew=i.isNewFor(ctx);return <article key={i.id} className={'chn-msg'+(i.mine(uid)?' chn-msg--mine':'')+(isNew?' chn-msg--new':'')+(i.letter?.deleted_at?' chn-msg--cancelled':'')}>
           <div className="chn-mh"><HouseMark house={itemHouse(i)} size="xs"/><b>{i.author}</b>{isNew&&<span className="chn-chip chn-chip--new">Nova</span>}
-            {i.letter?.publication_state==='scheduled'&&<span className="chn-chip chn-chip--sched">Programada</span>}
+            {(i.letter?.publication_state==='scheduled'||i.reply?.publication_state==='scheduled')&&
+              <span className="chn-chip chn-chip--sched">Programada · Sem. {i.letter?.delivery_week??i.reply?.delivery_week??'?'}</span>}
             <span className="chn-spacer"/><span className="chn-muted">{itemDate(i)}</span></div>
           {i.letter&&editing?.id===i.letter.id?editForm(i.letter):<div className="chn-body chn-body--small"><CampaignContent content={i.content}/></div>}
           {i.letter&&!editing&&statusBar(i.letter)}

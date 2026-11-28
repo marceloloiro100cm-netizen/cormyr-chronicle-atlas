@@ -1242,3 +1242,25 @@ test('Narrator delivers scheduled Week 4 letters immediately into open Week 3; n
   assert.equal(doc.version,2);
  }
 });
+
+test('Imported scheduled letters deliver lazily when Hub opens their week (read + reply)',async()=>{
+ const f=fixture(); // openRound = 3
+ const id3='imported-sched-w3',id4='imported-sched-w4';
+ const p3='migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id3);
+ const p4='migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id4);
+ f.records.set(p3,{sourceId:id3,senderUid:'narrator-source',senderPlayerId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,originHouseId:null,
+  publicationState:'scheduled',deliveryRound:3,createdAt:'2026-11-10T10:00:00Z',deliveredAt:null,
+  deletedAt:null,letterKind:'reservada',subject:'Carta S3',content:'Chega na S3'});
+ f.records.set(p4,{sourceId:id4,senderUid:'narrator-source',senderPlayerId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,originHouseId:null,
+  publicationState:'scheduled',deliveryRound:4,createdAt:'2026-11-10T10:00:00Z',deliveredAt:null,
+  deletedAt:null,letterKind:'reservada',subject:'Carta S4',content:'Chega na S4'});
+ // Semana 3 aberta: carta S3 pode ser lida e respondida; S4 segue bloqueada.
+ const ack=await f.service().markRead(sampleToken,{source:'imported',letterId:id3});
+ assert.equal(ack.recorded,true);
+ const rep=await f.service().reply(sampleToken,{requestKey:'reply-imported-s3-01',letterId:id3,content:'Recebido na S3'});
+ assert.equal(rep.state,'delivered');
+ await rejects(()=>f.service().markRead(sampleToken,{source:'imported',letterId:id4}),'access_denied',403);
+ await rejects(()=>f.service().reply(sampleToken,{requestKey:'reply-imported-s4-01',letterId:id4,content:'Cedo demais'}),'reply_not_authorized',403);
+});

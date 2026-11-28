@@ -2,7 +2,7 @@ import {isLetterRead,deliveredReply,type LetterRow,type ReceiptRef,type ReplyRef
 
 /** Linha de missiva vinda do mail_page (projeção Firebase ou legado). */
 export type MailRow=LetterRow&{source?:string;removal_kind?:string|null;edited_at?:string|null;[key:string]:unknown};
-export type ReplyRow=ReplyRef&{id:string;author_name?:string;content?:string;reply_to_id?:string|null};
+export type ReplyRow=ReplyRef&{id:string;author_name?:string;content?:string;reply_to_id?:string|null;lazily_delivered_imported?:boolean};
 export type QueueId='attention'|'yourturn'|'waiting'|'mediation'|'scheduled'|'drafts'|'trash'|'all';
 export type QueueContext={uid:string;admin:boolean;receipts:ReceiptRef[];openRound:number|null;editHouses?:Set<string>};
 export type ConversationKind='narrador'|'ao-narrador'|'entre'|'geral';
@@ -108,7 +108,7 @@ export function buildConversations(letters:MailRow[],replies:ReplyRow[]):Convers
           .at(-1)?.id??null;
       },
       replyToHistoricalId:(uid,admin,editHouses)=>{
-        const candidate=historical.filter(r=>historicalAddressed(r,uid,admin,editHouses))
+        const candidate=historical.filter(r=>historicalAddressed(r,uid,admin,editHouses)&&!r['lazily_delivered_imported'])
           .sort((a,b)=>at(a).localeCompare(at(b))).at(-1);
         const newestCloud=all.filter(m=>canReplyTo(m,uid,admin,editHouses))
           .sort((a,b)=>at(a).localeCompare(at(b))).at(-1);

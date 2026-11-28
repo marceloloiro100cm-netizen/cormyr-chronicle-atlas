@@ -569,11 +569,15 @@ export function createFirebaseNarratorWeekDraft({
         }
         const letters=(letterDocs?.docs??[]).map(d=>({id:d.id,...d.data()}))
           .filter(v=>v.deletedAt==null&&typeof v.campaignDate==='string')
-          .map(v=>({id:v.id,from:v.originHouseId??null,to:v.recipientKind==='house'?v.recipientHouseId??null:'narrador',
-            subject:typeof v.subject==='string'?v.subject.slice(0,160):'',date:v.campaignDate,
-            creationRound:whole(v.creationRound,1,2147483647)?v.creationRound:null,
-            deliveryRound:whole(v.deliveryRound,1,2147483647)?v.deliveryRound:null,
-            state:['draft','scheduled','delivered'].includes(v.publicationState)?v.publicationState:'draft'}));
+          .map(v=>{
+            const deliveryRound=whole(v.deliveryRound,1,2147483647)?v.deliveryRound:null;
+            const rawState=['draft','scheduled','delivered'].includes(v.publicationState)?v.publicationState:'draft';
+            const state=rawState==='scheduled'&&deliveryRound!==null&&deliveryRound<=round?'delivered':rawState;
+            return {id:v.id,from:v.originHouseId??null,to:v.recipientKind==='house'?v.recipientHouseId??null:'narrador',
+              subject:typeof v.subject==='string'?v.subject.slice(0,160):'',date:v.campaignDate,
+              creationRound:whole(v.creationRound,1,2147483647)?v.creationRound:null,
+              deliveryRound,state};
+          });
         const editions=(paperDocs?.docs??[]).map(d=>d.data())
           .filter(v=>v&&v.state!=='cancelled'&&typeof v.publishedAt==='string');
         return {

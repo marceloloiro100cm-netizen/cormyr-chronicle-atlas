@@ -317,7 +317,7 @@ export function createFirebaseCloudMail({
       tx.get(stage.collection('letters').doc(hash('letter:'+input.letterId))),
       tx.get(importedModeration.doc(hash('legacy-mail:'+input.letterId))),
     ]);
-    const root=source.exists?source.data():null;
+    const root=source.exists?effectiveCloudMail(source.data(),round):null;
     if(!root||root.sourceId!==input.letterId||
        root.publicationState!=='delivered'||root.deletedAt!==null||
        moderated.exists&&moderated.data()?.deletedAt!==null)
@@ -882,7 +882,7 @@ export function createFirebaseCloudMail({
         const {actor,round}=await readyTransaction(tx,uid);
         const [mail,previous]=await Promise.all([tx.get(target),tx.get(receipt)]);
         if(!mail.exists||!canAcknowledgeMail(actor,
-          source==='firebase-cloud'?effectiveCloudMail(mail.data(),round):mail.data(),source,letterId))
+          effectiveCloudMail(mail.data(),round),source,letterId))
           deny('access_denied',403);
         if(!previous.exists)return {recorded:false,alreadyUnread:true};
         const row=previous.data();
@@ -910,7 +910,7 @@ export function createFirebaseCloudMail({
         const {actor,round}=await readyTransaction(tx,uid);
         const [mail,previous]=await Promise.all([tx.get(target),tx.get(receipt)]);
         if(!mail.exists||!canAcknowledgeMail(actor,
-          source==='firebase-cloud'?effectiveCloudMail(mail.data(),round):mail.data(),source,letterId))
+          effectiveCloudMail(mail.data(),round),source,letterId))
           deny('access_denied',403);
         const readAt=clock();
         if(typeof readAt!=='string'||!Number.isFinite(Date.parse(readAt)))
@@ -955,7 +955,7 @@ export function createFirebaseCloudMail({
         writerOnly(actor);
         const [mail,previous]=await Promise.all([tx.get(target),tx.get(receipt)]);
         if(!mail.exists||!canSetNoAction(actor,
-          source==='firebase-cloud'?effectiveCloudMail(mail.data(),round):mail.data(),source,letterId))
+          effectiveCloudMail(mail.data(),round),source,letterId))
           deny('access_denied',403);
         const now=clock();
         if(typeof now!=='string'||!Number.isFinite(Date.parse(now)))
