@@ -245,14 +245,25 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
       throw new CloudAccessError('mail_moderation_integrity_failed',503);
     markers.set(m.letterId,m);
    }
+   const liveRound=live.data().openRound as number;
+   const deliverImportedByRound=(row:Row):Row=>{
+    if(row['deleted_at']!=null||row['publication_state']!=='scheduled')return row;
+    const week=row['delivery_week'];
+    if(typeof week==='number'&&Number.isSafeInteger(week)&&week<=liveRound){
+     return {...row,publication_state:'delivered',
+      delivered_at:row['delivered_at']??row['created_at'],
+      lazily_delivered_imported:true};
+    }
+    return row;
+   };
    const archived:Row[]=letters.map(l=>{
     const mark=markers.get(String(l['id']));
-    return {...l,source:'imported',historical_source:true,
+    return deliverImportedByRound({...l,source:'imported',historical_source:true,
       ...(mark?{deleted_at:mark['deletedAt'],
        removal_kind:mark['removalKind'],version:mark['version']}:{}),
-    };
+    });
    });
-   const operational=projectCloudLetters(mailDocs.docs,snapshotId,live.data().openRound as number);
+   const operational=projectCloudLetters(mailDocs.docs,snapshotId,liveRound);
    const all=[...archived,...operational];
    if(new Set(all.map(l=>l['id'])).size!==all.length)
     throw new CloudAccessError('mailbox_id_conflict',503);
@@ -309,7 +320,17 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     {...(rounds.find(r=>r['number']===merged.openRound)??{number:merged.openRound}),
      status:'open',closed:false},
    ];
-   const dataset=projectWorkspaceMailTables({campaign_letters:merged.letters,letter_replies:replies,letter_receipts:merged.receipts,
+   const effectiveReplies=merged.openRound===null?replies:replies.map(r=>{
+    if(r['deleted_at']!=null||r['publication_state']!=='scheduled')return r;
+    const week=r['delivery_week'];
+    if(typeof week==='number'&&Number.isSafeInteger(week)&&week<=merged.openRound!){
+     return {...r,publication_state:'delivered',
+      delivered_at:r['delivered_at']??r['created_at'],
+      lazily_delivered_imported:true};
+    }
+    return r;
+   });
+   const dataset=projectWorkspaceMailTables({campaign_letters:merged.letters,letter_replies:effectiveReplies,letter_receipts:merged.receipts,
     campaign_players:p,house_memberships:m,campaign_houses:h,letter_rounds:currentRounds} as WorkspaceMailTables,
     {uid:scope.uid,profile:scope.profile,
      playerId:scope.profile==='editor'?null:scope.playerId,
