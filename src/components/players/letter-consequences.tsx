@@ -30,6 +30,7 @@ export function consequenceLabel(changes:unknown,courtMember?:ConsequenceCourtMe
 type Props={
  letterId:string;houses:{id:string;name:string}[];suggestedHouse:string;
  admin:boolean;items:LetterConsequenceRow[];disabled?:boolean;
+ open?:boolean|undefined;onOpenChange?:((next:boolean)=>void)|undefined;
  onSaved:()=>void;onError:(message:string)=>void;
 };
 const empty=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,0])) as Record<Resource,number>;
@@ -37,8 +38,13 @@ const looseRpc=(name:string,args:Record<string,unknown>)=>
  (supabase.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
   PromiseLike<{data:unknown;error:{message:string}|null}>).call(supabase,name,args);
 
-export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,disabled,onSaved,onError}:Props){
- const [open,setOpen]=useState(false),[house,setHouse]=useState(suggestedHouse);
+export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,disabled,open:controlledOpen,onOpenChange,onSaved,onError}:Props){
+ const [internalOpen,setInternalOpen]=useState(false),[house,setHouse]=useState(suggestedHouse);
+ const open=controlledOpen??internalOpen;
+ const setOpen=(next:boolean)=>{
+  if(onOpenChange)onOpenChange(next);
+  else setInternalOpen(next);
+ };
  const [changes,setChanges]=useState<Record<Resource,number>>({...empty});
  const [addCourt,setAddCourt]=useState(false);
  const [courtName,setCourtName]=useState('');

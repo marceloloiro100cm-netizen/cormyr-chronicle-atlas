@@ -409,6 +409,9 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
   const [editing,setEditing]=useState<MailRow|null>(null);const [editText,setEditText]=useState('');const [editSubject,setEditSubject]=useState('');
   const [editDate,setEditDate]=useState('');const [editImages,setEditImages]=useState<PendingImage[]>([]);
   const [confirmCancel,setConfirmCancel]=useState<string|null>(null);
+  const [conseqOpen,setConseqOpen]=useState(false);
+  const conseqRef=useRef<HTMLDivElement>(null);
+  const activeConseqCount=(consequences.data??[]).filter(x=>x.active).length;
   const target=c.replyTarget(uid,admin,editHouses);
   // Historical replies have their own immutable ID. Supplying that ID lets
   // Firebase derive the responding House from the authenticated source, even
@@ -523,6 +526,14 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       {!trashMode&&(actionable||noAction)&&(noAction
         ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title="Retorna esta conversa para a fila Sua vez" onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title="Dispensa resposta: tira de Sua vez e mantém em Todas" onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
+      {!trashMode&&<button type="button" className={'chn-btn chn-btn--sm chn-btn--conseq'+(conseqOpen?' chn-btn--conseq-on':'')}
+        aria-expanded={conseqOpen} aria-label="Consequências"
+        title="Aplicar consequências na ficha da Casa (recursos e/ou novo membro da Corte)"
+        onClick={()=>{
+          const next=!conseqOpen;
+          setConseqOpen(next);
+          if(next)requestAnimationFrame(()=>conseqRef.current?.scrollIntoView?.({behavior:'smooth',block:'nearest'}));
+        }}><Icon name="scale" size={14}/><span className="chn-bl">Consequências{activeConseqCount>0?` (${activeConseqCount})`:''}</span></button>}
       {onContext&&<button type="button" className="chn-btn chn-btn--sm" aria-label="Contexto da conversa" onClick={onContext}><Icon name="castle" size={15}/><span className="chn-bl">Contexto</span></button>}
     </div>
     <div className="chn-rbody">
@@ -546,13 +557,6 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
           <div className="chn-body"><CampaignContent content={c.root.content}/></div></>}
         {statusBar(c.root)}
       </article>
-      {!trashMode&&<div className="chn-thread chn-narrator-tools">
-        <LetterConsequences letterId={c.root.id} admin
-          houses={data.houses.filter(h=>h.active).map(h=>({id:h.id,name:h.name}))}
-          suggestedHouse={c.root.origin_house_id??c.root.recipient_house_id??''}
-          items={consequences.data??[]} onSaved={onDone} onError={onError}/>
-        <NarratorMailNotes letterId={c.root.id} userId={uid}/>
-      </div>}
       <section className="chn-thread" aria-label="Fio de respostas">
         <h4>Fio de respostas ({c.items.length})</h4>
         {c.items.length===0&&<p className="chn-muted">Nenhuma resposta ainda.</p>}
@@ -564,6 +568,14 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
           {i.letter&&!editing&&statusBar(i.letter)}
         </article>;})}
       </section>
+      {!trashMode&&<div ref={conseqRef} className="chn-thread chn-narrator-tools">
+        <LetterConsequences letterId={c.root.id} admin
+          open={conseqOpen} onOpenChange={setConseqOpen}
+          houses={data.houses.filter(h=>h.active).map(h=>({id:h.id,name:h.name}))}
+          suggestedHouse={c.root.origin_house_id??c.root.recipient_house_id??''}
+          items={consequences.data??[]} onSaved={onDone} onError={onError}/>
+        <NarratorMailNotes letterId={c.root.id} userId={uid}/>
+      </div>}
     </div>
     {trashMode?<div className="chn-readonly"><Icon name="trash" size={15}/>Conversa na Lixeira. Restaure para continuar o fio.</div>
     :target?<ChancelariaReplyComposer
