@@ -68,26 +68,27 @@ describe('consequências de missivas na ficha operacional',()=>{
   });
   it('aplica perda de riqueza junto com novo membro na Corte e remove o membro ao estornar',async()=>{
     const f=seeded();
+    const sampleImg='data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
     const res=await f.svc.apply({
       actorUid:'gm',letterId:'carta-neiva',houseId:'ashkar',
       changes:{wealth:-1},
-      courtMember:{name:'Neiva',role:'Servente da Corte',notes:''},
+      courtMember:{name:'Neiva',role:'Servente da Corte',notes:'',image:sampleImg},
       explanation:'Bônus de entrada de Neiva na corte da Casa',
       key:'consequence-neiva-1',expectedVersion:3,
     });
     expect(res).toMatchObject({duplicate:false,version:4});
     expect(eco(f).state.court).toHaveLength(1);
-    expect(eco(f).state.court[0]).toMatchObject({name:'Neiva',role:'Servente da Corte'});
+    expect(eco(f).state.court[0]).toMatchObject({name:'Neiva',role:'Servente da Corte',image:sampleImg});
     expect(eco(f).state.mailConsequences[0]).toMatchObject({
       changes:{wealth:-1},
-      courtMember:{name:'Neiva',role:'Servente da Corte'},
+      courtMember:{name:'Neiva',role:'Servente da Corte',image:sampleImg},
       active:true,
     });
     const listed=await f.svc.list();
     expect(listed[0]).toMatchObject({
       letter_id:'carta-neiva',
       changes:{wealth:-1},
-      court_member:{name:'Neiva',role:'Servente da Corte'},
+      court_member:{name:'Neiva',role:'Servente da Corte',image:sampleImg},
       active:true,
     });
     // Estornar desativa a consequência e remove Neiva da Corte.
@@ -97,7 +98,7 @@ describe('consequências de missivas na ficha operacional',()=>{
     expect(rev.version).toBe(5);
     expect(eco(f).state.court).toHaveLength(0);
     expect(eco(f).state.mailConsequences[0].active).toBe(false);
-    // Também permite consequência somente de Corte (sem alterar atributos) e recusa membro inválido.
+    // Também permite consequência somente de Corte (sem alterar atributos) e recusa membro/imagem inválidos.
     const onlyCourt=await f.svc.apply({
       actorUid:'gm',letterId:'carta-corte-2',houseId:'ashkar',
       changes:{},courtMember:{name:'Alren Moss',role:'Intendente'},
@@ -111,6 +112,12 @@ describe('consequências de missivas na ficha operacional',()=>{
       changes:{},courtMember:{name:'A',role:'B'},
       explanation:'Nomeação inválida para teste',
       key:'consequence-corte-3',expectedVersion:6,
+    })).rejects.toThrow('invalid_consequence_court_member');
+    await expect(f.svc.apply({
+      actorUid:'gm',letterId:'carta-corte-4',houseId:'ashkar',
+      changes:{},courtMember:{name:'Neiva',role:'Servente',image:'data:image/svg+xml;base64,PHN2Zz4='},
+      explanation:'Imagem SVG não permitida para retrato',
+      key:'consequence-corte-4',expectedVersion:6,
     })).rejects.toThrow('invalid_consequence_court_member');
   });
 });

@@ -704,6 +704,13 @@ button.military-pip:disabled{opacity:.35;cursor:not-allowed}
 .campaign-consequence-court-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .campaign-consequence-court-fields label{display:grid;gap:4px;font-size:13px;font-weight:650}
 .campaign-consequence-court-notes{grid-column:1/-1}
+.campaign-consequence-court-photo{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.campaign-consequence-court-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.campaign-consequence-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #96621a;flex:none;background:#1c141d}
+.campaign-consequence-avatar--lg{width:56px;height:56px}
+.house-court-person{display:inline-flex;align-items:center;gap:8px}
+.house-court-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid var(--campaign-gold);flex:none;background:#1c141d}
+.house-court-dialog-photo{display:block;width:140px;height:140px;border-radius:10px;object-fit:cover;border:2px solid var(--campaign-gold);margin:0 0 12px}
 .campaign-consequence-preview{font-size:13px;color:var(--foreground)}
 .campaign-consequence-reverse{display:flex;align-items:end;flex-wrap:wrap;gap:8px;width:100%;padding-top:10px;border-top:1px solid #b4863c}
 .campaign-consequence-reverse label{min-width:min(320px,100%);flex:1}

@@ -1,3 +1,5 @@
+import {isCustomImageDataUrl} from '@/lib/house/custom-images';
+
 /** Firebase Cloud House court and domains, from a single authorized
  * getHouse snapshot. Presentation only: never loads other Houses or remote assets.
  */
@@ -5,11 +7,11 @@ type Source=Record<string,unknown>&{
   court?:unknown;domains?:unknown;
 };
 type Row=Record<string,unknown>&{
-  id?:unknown;name?:unknown;role?:unknown;notes?:unknown;
+  id?:unknown;name?:unknown;role?:unknown;notes?:unknown;image?:unknown;
   terrain?:unknown;features?:unknown;community?:unknown;
 };
 type Person={
-  key:string;name:string;role:string|null;notes:string|null;
+  key:string;name:string;role:string|null;notes:string|null;image:string|null;
 };
 type Domain={
   key:string;name:string;terrain:string|null;community:string|null;
@@ -45,6 +47,7 @@ export function readFirebaseCourtDomains(state:Source):FirebaseCourtDomainsView{
     name:value(p.name)??'Integrante sem nome',
     role:value(p.role)??null,
     notes:value(p.notes,600)??null,
+    image:isCustomImageDataUrl(p.image)?p.image:null,
   }));
   const domains=readGroup(state.domains,80,(d,i)=>({
     key:value(d.id,120)??'domain-'+i,
@@ -82,12 +85,15 @@ export function FirebaseHouseCourtDomains({houseName,state}:{
         :data.court.total===0?<p>Nenhum integrante registrado.</p>
         :<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {data.court.entries.map((p,i)=><article key={p.key+':'+i}
-            className="rounded border border-current/20 p-3 space-y-1">
-            <h3 className="font-semibold break-words">{p.name}</h3>
-            <p className="text-sm">Função: {p.role??'Não informada'}</p>
-            {p.notes&&<p className="text-sm whitespace-pre-wrap break-words">
-              {p.notes}
-            </p>}
+            className="rounded border border-current/20 p-3 flex items-start gap-3">
+            {p.image&&<img className="house-court-avatar" src={p.image} alt={p.name}/>}
+            <div className="space-y-1 min-w-0">
+              <h3 className="font-semibold break-words">{p.name}</h3>
+              <p className="text-sm">Função: {p.role??'Não informada'}</p>
+              {p.notes&&<p className="text-sm whitespace-pre-wrap break-words">
+                {p.notes}
+              </p>}
+            </div>
           </article>)}
         </div>}
       <PartialNotice limited={data.court.limited} invalid={data.court.invalid}/>

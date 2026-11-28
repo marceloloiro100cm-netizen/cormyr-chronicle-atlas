@@ -1,10 +1,13 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
+import {ImagePlus,Trash2} from 'lucide-react';
 import {supabase} from '@/integrations/supabase/client';
 import {Button} from '@/components/ui/button';
 import {RESOURCE_KEYS,RESOURCE_NAMES,type Resource} from '@/lib/house/types';
+import {customImageFromFile} from '@/lib/house/custom-image-file';
+import {isCustomImageDataUrl} from '@/lib/house/custom-images';
 
-export type ConsequenceCourtMember={id?:string;name:string;role:string;notes?:string};
+export type ConsequenceCourtMember={id?:string;name:string;role:string;notes?:string;image?:string};
 export type LetterConsequenceRow={
  id:string;letter_id:string;house_id:string;changes:unknown;active:boolean;created_at:string;
  court_member?:ConsequenceCourtMember|null;
@@ -50,6 +53,10 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
  const [courtName,setCourtName]=useState('');
  const [courtRole,setCourtRole]=useState('');
  const [courtNotes,setCourtNotes]=useState('');
+ const [courtImage,setCourtImage]=useState('');
+ const [courtImageBusy,setCourtImageBusy]=useState(false);
+ const [courtImageError,setCourtImageError]=useState('');
+ const courtFileRef=useRef<HTMLInputElement>(null);
  const [explanation,setExplanation]=useState('');
  const [busy,setBusy]=useState(false);
  const [reverseId,setReverseId]=useState<string|null>(null);
@@ -71,8 +78,18 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
   return r.data.version;
  }
  const pendingCourt:ConsequenceCourtMember|null=addCourt&&courtName.trim().length>=2&&courtRole.trim().length>=2
-  ?{name:courtName.trim(),role:courtRole.trim(),notes:courtNotes.trim()}:null;
+  ?{name:courtName.trim(),role:courtRole.trim(),notes:courtNotes.trim(),...(courtImage?{image:courtImage}:{})}:null;
  const previewText=consequenceLabel(changes,pendingCourt);
+
+ async function onCourtFile(file:File|undefined){
+  if(!file)return;
+  setCourtImageBusy(true);setCourtImageError('');
+  try{
+   const dataUrl=await customImageFromFile(file);
+   setCourtImage(dataUrl);operationKey.current=null;
+  }catch(err){setCourtImageError(err instanceof Error?err.message:'Não foi possível preparar a imagem.');}
+  finally{setCourtImageBusy(false);}
+ }
 
  async function apply(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(busy)return;
@@ -81,7 +98,7 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
   if(addCourt&&(courtName.trim().length<2||courtRole.trim().length<2)){
    onError('Informe o nome e o cargo do novo membro da Corte (mín. 2 caracteres cada).');return;
   }
-  const courtPayload=addCourt?{name:courtName.trim(),role:courtRole.trim(),notes:courtNotes.trim()}:null;
+  const courtPayload=addCourt?{name:courtName.trim(),role:courtRole.trim(),notes:courtNotes.trim(),...(courtImage?{image:courtImage}:{})}:null;
   if(!Object.keys(effective).length&&!courtPayload){onError('Defina ao menos uma alteração de recurso ou um novo membro na Corte.');return;}
   if(RESOURCE_KEYS.some(k=>!Number.isInteger(changes[k])||Math.abs(changes[k])>100)){
    onError('Use apenas valores inteiros de −100 a +100.');return;
@@ -99,7 +116,7 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
    });
    if(r.error)throw new Error(r.error.message);
    operationKey.current=null;setOpen(false);setExplanation('');setChanges({...empty});
-   setAddCourt(false);setCourtName('');setCourtRole('');setCourtNotes('');notify();
+   setAddCourt(false);setCourtName('');setCourtRole('');setCourtNotes('');setCourtImage('');setCourtImageError('');notify();
   }catch(err){onError(err instanceof Error?err.message:'Erro ao registrar consequência.');}
   finally{setBusy(false);}
  }
@@ -122,6 +139,7 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
  const inactive=items.filter(x=>!x.active);
  return <section className="campaign-letter-consequences" aria-label="Consequências da missiva">
   {active.map(event=><div key={event.id} className="campaign-consequence-band" role="status">
+   {isCustomImageDataUrl(event.court_member?.image)&&<img className="campaign-consequence-avatar" src={event.court_member.image} alt={event.court_member.name}/>}
    <strong>Consequências:</strong>
    <span>{consequenceLabel(event.changes,event.court_member)}</span>
    {admin&&<small>Casa {houses.find(h=>h.id===event.house_id)?.name??event.house_id}</small>}
@@ -179,6 +197,24 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
         onChange={e=>{setCourtNotes(e.target.value);operationKey.current=null;}}
         placeholder="Se vazio, usa a descrição do evento"/>
       </label>
+      <div className="campaign-consequence-court-photo">
+       {courtImage&&<img className="campaign-consequence-avatar campaign-consequence-avatar--lg" src={courtImage} alt={courtName.trim()||'Retrato do membro da Corte'}/>}
+       <div className="campaign-consequence-court-photo-actions">
+        <input ref={courtFileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden
+         aria-label="Enviar imagem do membro da Corte"
+         onChange={e=>{const file=e.target.files?.[0];e.target.value='';void onCourtFile(file);}}/>
+        <Button type="button" size="sm" variant="outline" disabled={busy||courtImageBusy}
+         onClick={()=>courtFileRef.current?.click()}>
+         <ImagePlus size={14}/>{courtImageBusy?'Preparando…':courtImage?'Trocar imagem':'Enviar imagem do membro'}
+        </Button>
+        {courtImage&&<Button type="button" size="sm" variant="ghost" disabled={busy||courtImageBusy}
+         aria-label="Remover imagem do membro da Corte"
+         onClick={()=>{setCourtImage('');setCourtImageError('');operationKey.current=null;}}>
+         <Trash2 size={14}/>Remover
+        </Button>}
+        {courtImageError&&<small role="alert" className="house-warning">{courtImageError}</small>}
+       </div>
+      </div>
      </div>}
     </div>
     <label>Descrição do evento
