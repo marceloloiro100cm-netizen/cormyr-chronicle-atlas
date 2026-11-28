@@ -171,4 +171,24 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(queueMembers('mediation',convs,readCtx).map(c=>c.root.id)).toEqual([mediation.id]);
   expect(queueMembers('all',convs,readCtx)).toHaveLength(2);
  });
+
+ it('atualiza dinamicamente o aviso inferior de semana de entrega ao alterar o campo Entrega',()=>{
+  render(<ChancelariaReplyComposer
+   textareaId="dyn-note-reply"
+   placeholder="Responder…"
+   draftKey="test:reply:dyn-note"
+   today="1522-10-21"
+   admin={true}
+   busy={false}
+   defaultDeliveryWeek={4}
+   note={(w)=>w&&w<=3?`Chega imediatamente na Semana ${w}.`:`Chega na Semana ${w} (próxima abertura).`}
+   onSubmit={vi.fn(async()=>true)}
+  />);
+
+  expect(screen.getByText('Chega na Semana 4 (próxima abertura).')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Semana de entrega da resposta'),{target:{value:'3'}});
+  expect(screen.getByText('Chega imediatamente na Semana 3.')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Semana de entrega da resposta'),{target:{value:''}});
+  expect(screen.getByText('Chega na Semana 4 (próxima abertura).')).toBeInTheDocument();
+ });
 });
