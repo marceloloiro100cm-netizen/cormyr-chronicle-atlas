@@ -824,6 +824,47 @@ export function createFirebaseCloudMail({
       });
     },
 
+    /**
+     * Narrator-only atomic release of scheduled letters into the currently open
+     * round (e.g., move all letters scheduled for Week 4 to Week 3 immediately).
+     */
+    async deliverScheduled(idToken,input){
+      const uid=await uidFromToken(idToken);
+      if(!input||typeof input!=='object'||Array.isArray(input)||
+         Object.keys(input).some(k=>k!=='letterIds')||
+         !Array.isArray(input.letterIds)||input.letterIds.length===0||input.letterIds.length>100||
+         input.letterIds.some(id=>typeof id!=='string'||!LETTER_HASH.test(id)))
+        deny('invalid_mail_lifecycle_request',400);
+      const uniqueIds=[...new Set(input.letterIds)];
+      const refs=uniqueIds.map(id=>letters.doc(id));
+      return db.runTransaction(async tx=>{
+        const {actor,round}=await readyTransaction(tx,uid);
+        if(actor.role!=='narrador')deny('access_denied',403);
+        const snaps=await Promise.all(refs.map(ref=>tx.get(ref)));
+        const at=serverTime();
+        const deliveredIds=[];
+        for(let i=0;i<uniqueIds.length;i++){
+          const id=uniqueIds[i];
+          const v=cloudLetterOf(snaps[i],id,round);
+          if(v.deletedAt!==null||v.publicationState!=='scheduled')continue;
+          const version=v.version+1;
+          tx.update(refs[i],{
+            publicationState:'delivered',
+            deliveryRound:round,
+            deliveredAt:at,
+            version,
+            updatedAt:at,
+          });
+          tx.create(audits.doc(hash('mail-deliver-scheduled:'+id+':'+version)),{
+            action:'deliver_scheduled',actorUid:uid,letterId:id,version,
+            fromRound:v.deliveryRound,deliveryRound:round,occurredAt:at,
+          });
+          deliveredIds.push(id);
+        }
+        return {deliveredIds,deliveryRound:round};
+      });
+    },
+
     /** Removes only the caller's own receipt: reading counts only when marked. */
     async markUnread(idToken,input){
       const uid=await uidFromToken(idToken);

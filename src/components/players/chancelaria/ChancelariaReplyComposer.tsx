@@ -37,7 +37,7 @@ export function ChancelariaReplyComposer({
  busy:boolean;
  uploading?:boolean;
  defaultDeliveryWeek?:number|null;
- note:ReactNode;
+ note:ReactNode|((effectiveDeliveryWeek:number|null)=>ReactNode);
  recentSigs?:string[];
  onCopyThread?:()=>Promise<boolean>|boolean;
  onSubmit:(payload:ReplySubmitPayload)=>Promise<boolean>;
@@ -98,6 +98,8 @@ export function ChancelariaReplyComposer({
  const customDate=Boolean(today&&effectiveDate&&effectiveDate!==today);
  const parsedWeek=admin&&weekInput.trim()&&Number.isSafeInteger(Number(weekInput))&&Number(weekInput)>=1
   ?Number(weekInput):null;
+ const effectiveDeliveryWeek=parsedWeek??defaultDeliveryWeek;
+ const resolvedNote=typeof note==='function'?note(effectiveDeliveryWeek):note;
  const active=focused||Boolean(reply.trim())||showDate||showImages||expanded||images.length>0||customDate||parsedWeek!==null;
 
  const triggerSubmit=async(draft:boolean)=>{
@@ -198,7 +200,7 @@ export function ChancelariaReplyComposer({
      {recentSigs.slice(0,4).map(s=><button key={s} type="button" className="chn-sign-chip" onClick={()=>setSigned(s)}>{s}</button>)}
     </div>}
    </div>}
-   <span className="chn-note">{note}</span>
+   <span className="chn-note">{resolvedNote}</span>
    <button type="button" className="chn-btn chn-btn--sm" disabled={busy||!reply.trim()} onClick={()=>void triggerSubmit(true)}>
     Salvar rascunho
    </button>

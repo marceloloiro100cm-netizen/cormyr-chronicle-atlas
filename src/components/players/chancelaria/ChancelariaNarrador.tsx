@@ -180,6 +180,25 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const nextWeek=(openRound??Math.max(0,...data.rounds.map(r=>r.number)))+1;
   const scheduledNext=allLetters.filter(m=>!m.deleted_at&&m.publication_state==='scheduled'&&m.delivery_week===nextWeek).length+
     allReplies.filter(r=>!r.deleted_at&&r.publication_state==='scheduled'&&r.delivery_week===nextWeek).length;
+  const scheduledCloudByWeek=useMemo(()=>{
+    if(openRound===null)return [] as {week:number;count:number}[];
+    const counts=new Map<number,number>();
+    for(const m of allLetters){
+      if(m['source']==='firebase-cloud'&&!m.deleted_at&&m.publication_state==='scheduled'&&
+         typeof m.delivery_week==='number'&&m.delivery_week>openRound){
+        counts.set(m.delivery_week,(counts.get(m.delivery_week)??0)+1);
+      }
+    }
+    return [...counts.entries()].sort((a,b)=>a[0]-b[0]).map(([w,count])=>({week:w,count}));
+  },[allLetters,openRound]);
+  const [confirmReleaseWeek,setConfirmReleaseWeek]=useState<number|null>(null);
+  const releaseScheduledWeek=(fromWeek:number)=>run(
+    `Missivas programadas da Semana ${fromWeek} entregues na Semana ${openRound}.`,
+    async()=>{
+      setConfirmReleaseWeek(null);
+      return loose('deliver_scheduled_mail',{p_from_week:fromWeek});
+    },
+  );
 
   // Atalhos de teclado (fora de campos de texto): j/k navegar, e lida, r responder, n nova, / buscar, Esc fechar.
   const keys=useRef({list,current,narrow,pane,compose,contextOpen,filtersOpen});
@@ -304,6 +323,18 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
           {NARRATOR_QUEUES.map(q=><option key={q} value={q}>{QUEUE_TEXT[q][0]} ({queueCount(q)})</option>)}</select>
         <span className="chn-spacer"/><span>{list.length} conversa{list.length===1?'':'s'}</span></div>
       <div className="chn-items" role="list">
+        {queue==='scheduled'&&openRound!==null&&scheduledCloudByWeek.length>0&&<div className="chn-sched-release">
+          {scheduledCloudByWeek.map(({week:w,count})=><div key={w} className="chn-sched-release-row">
+            <span><b>{count}</b> missiva{count===1?'':'s'} programada{count===1?'':'s'} para a <b>Semana {w}</b></span>
+            {confirmReleaseWeek===w?<span className="chn-confirm">
+              <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" onClick={()=>void releaseScheduledWeek(w)}>Confirmar entrega na Sem. {openRound}</button>
+              <button type="button" className="chn-btn chn-btn--sm" onClick={()=>setConfirmReleaseWeek(null)}>Cancelar</button>
+            </span>
+            :<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" onClick={()=>setConfirmReleaseWeek(w)}>
+              <Icon name="send" size={14}/>Entregar todas na Sem. {openRound}
+            </button>}
+          </div>)}
+        </div>}
         {list.length===0?<div className="chn-empty"><Icon name="inbox" size={28}/>
           <p>Nada nesta pasta{activeFilters?' com os filtros atuais':''}.</p>
           {activeFilters>0&&<button type="button" className="chn-btn" onClick={resetFilters}>Limpar filtros</button>}</div>:items}
@@ -461,6 +492,9 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       parts.push(<button key="e" type="button" className="chn-btn chn-btn--sm" onClick={()=>{setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate((m['campaign_date'] as string|null|undefined)??today);setEditImages([]);}}><Icon name="edit" size={14}/>Editar envio</button>);
       if(m.publication_state==='draft')parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
         onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:m.delivery_week??openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
+      if(admin&&m.publication_state==='scheduled'&&openRound!==null&&(m.delivery_week??0)>openRound)
+        parts.push(<button key="rel" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
+          onClick={()=>void act(()=>loose('deliver_scheduled_mail',{p_ids:[m.id]}))}><Icon name="send" size={14}/>Entregar agora (Sem. {openRound})</button>);
       parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos?</b>
         <button type="button" className="chn-btn chn-btn--sm chn-btn--wax" disabled={busy} onClick={()=>void act(()=>loose('delete_campaign_letter',{p_id:m.id}))}>Sim, cancelar</button>
         <button type="button" className="chn-btn chn-btn--sm" onClick={()=>setConfirmCancel(null)}>Não</button></span>
@@ -588,8 +622,15 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       uploading={uploading}
       defaultDeliveryWeek={deliveryWeek}
       recentSigs={recentSigs}
-      note={<><Icon name="hour" size={14}/> {deliveryWeek!==null?<>Chega à Casa na <b>Semana {deliveryWeek}</b> (próxima abertura). </>:null}
-        Dá para editar ou cancelar até a entrega · <kbd>Ctrl+Enter</kbd> envia.</>}
+      note={(effectiveWeek)=><>
+        <Icon name={effectiveWeek!==null&&openRound!==null&&effectiveWeek<=openRound?'send':'hour'} size={14}/>{' '}
+        {effectiveWeek!==null&&openRound!==null&&effectiveWeek<=openRound
+          ?<>Chega à Casa <b>imediatamente na Semana {effectiveWeek}</b> (semana aberta). </>
+          :effectiveWeek!==null
+            ?<>Chega à Casa na <b>Semana {effectiveWeek}</b>{openRound!==null&&effectiveWeek===openRound+1?' (próxima abertura)':' (programada)'}. </>
+            :null}
+        Dá para editar ou cancelar {effectiveWeek!==null&&openRound!==null&&effectiveWeek<=openRound?'enquanto a semana estiver aberta':'até a entrega'} · <kbd>Ctrl+Enter</kbd> envia.
+      </>}
       onCopyThread={copyWholeThread}
       onSubmit={sendReply}/>
     :<div className="chn-readonly"><Icon name="lock" size={15}/><span>{c.root['historical_source']||(openRound!==null&&(c.root.delivery_week??0)<openRound)

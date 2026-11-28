@@ -1218,3 +1218,27 @@ test('Only Narrator moderates and restores imported letters via operational mark
   letterId:id,action:'remove',
  }),'moderation_not_allowed',403);
 });
+
+test('Narrator delivers scheduled Week 4 letters immediately into open Week 3; non-Narrator denied',async()=>{
+ const f=fixture();
+ const pSched=await f.service().send(sampleToken,req({deliveryRound:4,requestKey:'player-sched-w4-1'}));
+ assert.equal(pSched.state,'scheduled');
+ await rejects(()=>f.service().deliverScheduled(sampleToken,{letterIds:[pSched.id]}),'access_denied',403);
+ asRole(f,'editor');
+ await rejects(()=>f.service().deliverScheduled(sampleToken,{letterIds:[pSched.id]}),'access_denied',403);
+ asRole(f,'narrador');
+ const gmSched=await f.service().send(sampleToken,req({originHouseId:null,recipientHouseId:'house-a',deliveryRound:4,requestKey:'gm-sched-w4-1'}));
+ assert.equal(gmSched.state,'scheduled');
+ const gmAlready=await f.service().send(sampleToken,req({originHouseId:null,recipientHouseId:'house-a',deliveryRound:3,requestKey:'gm-deliv-w3-1'}));
+ assert.equal(gmAlready.state,'delivered');
+ const res=await f.service().deliverScheduled(sampleToken,{letterIds:[pSched.id,gmSched.id,gmAlready.id]});
+ assert.equal(res.deliveryRound,3);
+ assert.deepEqual(res.deliveredIds,[pSched.id,gmSched.id]);
+ for(const id of [pSched.id,gmSched.id]){
+  const doc=f.records.get(letterPath(id));
+  assert.equal(doc.publicationState,'delivered');
+  assert.equal(doc.deliveryRound,3);
+  assert.equal(typeof doc.deliveredAt,'string');
+  assert.equal(doc.version,2);
+ }
+});

@@ -1038,6 +1038,31 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     return asAccess(()=>cloudMail().schedule(token,{letterId:row.id,expectedVersion:version,
      deliveryRound:(week??null) as number|null}));
    }
+   if(name==='deliver_scheduled_mail'){
+    if(!admin)denied();
+    if(Object.keys(args).some(k=>!['p_ids','p_from_week'].includes(k)))
+     throw new CloudAccessError('invalid_mail_lifecycle_request',400);
+    mailFlag();
+    const fromWeek=args['p_from_week'];
+    const explicitIds=args['p_ids'];
+    let targetIds:string[]=[];
+    if(fromWeek!==undefined&&fromWeek!==null){
+     if(!Number.isSafeInteger(fromWeek)||(fromWeek as number)<1)
+      throw new CloudAccessError('invalid_mail_lifecycle_request',400);
+     const ds=await mail();
+     targetIds=ds.letters
+      .filter(l=>l['source']==='firebase-cloud'&&l.deleted_at===null&&
+        l.publication_state==='scheduled'&&l.delivery_week===fromWeek)
+      .map(l=>l.id);
+     if(targetIds.length===0)return {deliveredIds:[],deliveryRound:null};
+    }else if(Array.isArray(explicitIds)&&explicitIds.length>0&&explicitIds.length<=100&&
+      explicitIds.every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))){
+     targetIds=explicitIds as string[];
+    }else{
+     throw new CloudAccessError('invalid_mail_lifecycle_request',400);
+    }
+    return asAccess(()=>cloudMail().deliverScheduled(token,{letterIds:targetIds}));
+   }
    if(name==='delete_campaign_letter'||name==='restore_campaign_letter'){
     if(scope.profile==='editor')denied();
     if(Object.keys(args).length!==1)throw new CloudAccessError('invalid_mail_lifecycle_request',400);
