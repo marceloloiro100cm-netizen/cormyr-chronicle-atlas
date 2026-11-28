@@ -66,4 +66,51 @@ describe('consequências de missivas na ficha operacional',()=>{
       await expect(f.svc.apply({...base,changes})).rejects.toThrow('invalid_consequence');
     await expect(f.svc.apply({...base,explanation:'curta'})).rejects.toThrow('invalid_consequence_explanation');
   });
+  it('aplica perda de riqueza junto com novo membro na Corte e remove o membro ao estornar',async()=>{
+    const f=seeded();
+    const res=await f.svc.apply({
+      actorUid:'gm',letterId:'carta-neiva',houseId:'ashkar',
+      changes:{wealth:-1},
+      courtMember:{name:'Neiva',role:'Servente da Corte',notes:''},
+      explanation:'Bônus de entrada de Neiva na corte da Casa',
+      key:'consequence-neiva-1',expectedVersion:3,
+    });
+    expect(res).toMatchObject({duplicate:false,version:4});
+    expect(eco(f).state.court).toHaveLength(1);
+    expect(eco(f).state.court[0]).toMatchObject({name:'Neiva',role:'Servente da Corte'});
+    expect(eco(f).state.mailConsequences[0]).toMatchObject({
+      changes:{wealth:-1},
+      courtMember:{name:'Neiva',role:'Servente da Corte'},
+      active:true,
+    });
+    const listed=await f.svc.list();
+    expect(listed[0]).toMatchObject({
+      letter_id:'carta-neiva',
+      changes:{wealth:-1},
+      court_member:{name:'Neiva',role:'Servente da Corte'},
+      active:true,
+    });
+    // Estornar desativa a consequência e remove Neiva da Corte.
+    const rev=await f.svc.reverse({
+      actorUid:'gm',id:res.id,key:'reverse-neiva-1',expectedVersion:4,reason:'Cancelado pelo Narrador',
+    });
+    expect(rev.version).toBe(5);
+    expect(eco(f).state.court).toHaveLength(0);
+    expect(eco(f).state.mailConsequences[0].active).toBe(false);
+    // Também permite consequência somente de Corte (sem alterar atributos) e recusa membro inválido.
+    const onlyCourt=await f.svc.apply({
+      actorUid:'gm',letterId:'carta-corte-2',houseId:'ashkar',
+      changes:{},courtMember:{name:'Alren Moss',role:'Intendente'},
+      explanation:'Nomeação oficial para a Corte da Casa',
+      key:'consequence-corte-2',expectedVersion:5,
+    });
+    expect(onlyCourt.version).toBe(6);
+    expect(eco(f).state.court).toHaveLength(1);
+    await expect(f.svc.apply({
+      actorUid:'gm',letterId:'carta-corte-3',houseId:'ashkar',
+      changes:{},courtMember:{name:'A',role:'B'},
+      explanation:'Nomeação inválida para teste',
+      key:'consequence-corte-3',expectedVersion:6,
+    })).rejects.toThrow('invalid_consequence_court_member');
+  });
 });

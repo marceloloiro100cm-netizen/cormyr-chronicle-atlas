@@ -400,6 +400,10 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
   const [recentSigs,setRecentSigs]=useState<string[]>(()=>loadRecentSignatures());
   const linkCatalog=useMailLinkCatalog(Boolean(c.root.court_member_id||c.root.military_unit_id));
   const {courtLabel,unitLabel}=resolveLinkNames(linkCatalog.data?.houses,c.root.court_member_id,c.root.military_unit_id);
+  const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
+    const r=await supabase.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
+    if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
+  }});
   const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);
   const [key,setKey]=useState(()=>crypto.randomUUID());
   const [editing,setEditing]=useState<MailRow|null>(null);const [editText,setEditText]=useState('');const [editSubject,setEditSubject]=useState('');
@@ -542,6 +546,13 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
           <div className="chn-body"><CampaignContent content={c.root.content}/></div></>}
         {statusBar(c.root)}
       </article>
+      {!trashMode&&<div className="chn-thread chn-narrator-tools">
+        <LetterConsequences letterId={c.root.id} admin
+          houses={data.houses.filter(h=>h.active).map(h=>({id:h.id,name:h.name}))}
+          suggestedHouse={c.root.origin_house_id??c.root.recipient_house_id??''}
+          items={consequences.data??[]} onSaved={onDone} onError={onError}/>
+        <NarratorMailNotes letterId={c.root.id} userId={uid}/>
+      </div>}
       <section className="chn-thread" aria-label="Fio de respostas">
         <h4>Fio de respostas ({c.items.length})</h4>
         {c.items.length===0&&<p className="chn-muted">Nenhuma resposta ainda.</p>}

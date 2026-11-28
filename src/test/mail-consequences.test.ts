@@ -41,6 +41,8 @@ describe('Consequências narrativas das missivas',()=>{
  });
  it('formata a tarja de forma legível e em ordem de recursos',()=>{
   expect(consequenceLabel({population:-1,wealth:1})).toBe('População -1; Riqueza +1');
+  expect(consequenceLabel({wealth:-1},{name:'Neiva',role:'Servente da Corte'})).toBe('Riqueza -1; Corte: +Neiva (Servente da Corte)');
+  expect(consequenceLabel({},{name:'Neiva',role:'Servente'})).toBe('Corte: +Neiva (Servente)');
   expect(consequenceLabel({wealth:0})).toBe('');
   expect(consequenceLabel({unknown:999,law:-3})).toBe('Lei -3');
  });

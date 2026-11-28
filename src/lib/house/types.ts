@@ -48,6 +48,7 @@ export type Fortune = { month: number; mode: 'roll' | 'alternative'; dice: numbe
 /** Narrator-authored missive impact: deductions consume allocation, gains increase event totals. */
 export type MailConsequence = {
  id: string; letterId: string; changes: Partial<Resources>; active: boolean; createdAt: string;
+ courtMember?: { id: string; name: string; role: string; notes: string } | undefined;
 };
 /** Imagens próprias da Casa: chave = id do espião ou da unidade. */
 export type CustomImages = { spies?: Record<string, string> | undefined; units?: Record<string, string> | undefined };

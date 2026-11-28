@@ -577,6 +577,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
      return all.filter(c=>admin||scope.memberHouseIds.includes(c['house_id'])&&
       ds.letters.some(l=>l.id===c['letter_id']&&canReadLetterAs(ds,l,scope.uid)))
       .map(c=>({id:c['id'],letter_id:c['letter_id'],house_id:c['house_id'],changes:c['changes'],
+       ...(c['court_member']?{court_member:c['court_member']}:{}),
        active:c['active']===true,created_at:c['created_at']}));
     }
     if(!admin)return [];
@@ -1018,6 +1019,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
      if(!ds.letters.some(l=>l.id===letterId&&l.deleted_at===null))throw new CloudAccessError('letter_not_found',404);
      if(!(await visible('campaign_houses')).some(h=>h['id']===houseId))throw new CloudAccessError('house_unavailable',404);
      return await consequences().apply({actorUid:scope.uid,letterId,houseId,changes:args['p_changes'],
+      courtMember:args['p_court_member']??null,
       explanation:args['p_explanation'],key:args['p_key'],expectedVersion:args['p_expected_version']});
     }catch(e){
      if(e instanceof LetterConsequenceError)throw new CloudAccessError(e.code,e.status);

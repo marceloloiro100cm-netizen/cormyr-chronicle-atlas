@@ -397,8 +397,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const [confirmCancel,setConfirmCancel]=useState<string|null>(null);
 
   const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
-    const r=await supabase.from('campaign_letter_consequences').select('id,letter_id,house_id,changes,active,created_at').eq('letter_id',c.root.id);
-    if(r.error)throw r.error;return (r.data??[]) as LetterConsequenceRow[];
+    const r=await supabase.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
+    if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
 
   const target=c.replyTarget(uid,admin,editHouses);
