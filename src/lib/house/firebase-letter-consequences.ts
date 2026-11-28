@@ -11,6 +11,7 @@
 import {createHash} from 'node:crypto';
 import type {Firestore,DocumentSnapshot} from 'firebase-admin/firestore';
 import {RESOURCE_KEYS,type HouseState,type Resource} from './types';
+import {isCustomImageDataUrl} from './custom-images';
 import {constructionStateHash} from './firebase-construction-transaction';
 import {calculateFirebaseHouseEconomy,verifiedEconomicState} from './firebase-economic-readonly';
 import {readAllPaged} from '../firebase-workspace/paged-read';
@@ -22,19 +23,22 @@ export class LetterConsequenceError extends Error{
 }
 const fail=(code:string,status=400):never=>{throw new LetterConsequenceError(code,status);};
 
-export type ConsequenceCourtInput={name:string;role:string;notes:string};
+export type ConsequenceCourtInput={name:string;role:string;notes:string;image?:string};
 
 export function validConsequenceCourtMember(v:unknown):ConsequenceCourtInput|null{
   if(v===undefined||v===null)return null;
   if(typeof v!=='object'||Array.isArray(v))return fail('invalid_consequence_court_member');
   const row=v as Record<string,unknown>;
-  if(Object.keys(row).some(k=>!['name','role','notes'].includes(k)))return fail('invalid_consequence_court_member');
+  if(Object.keys(row).some(k=>!['name','role','notes','image'].includes(k)))return fail('invalid_consequence_court_member');
   const name=typeof row['name']==='string'?row['name'].trim():'';
   const role=typeof row['role']==='string'?row['role'].trim():'';
   const notes=row['notes']===undefined||row['notes']===null?'':typeof row['notes']==='string'?row['notes'].trim():'__invalid__';
-  if(name.length<2||name.length>120||role.length<2||role.length>120||notes==='__invalid__'||notes.length>500)
+  const rawImage=row['image'];
+  const image=rawImage===undefined||rawImage===null||rawImage===''?undefined
+    :isCustomImageDataUrl(rawImage)?rawImage:'__invalid__';
+  if(name.length<2||name.length>120||role.length<2||role.length>120||notes==='__invalid__'||notes.length>500||image==='__invalid__')
     return fail('invalid_consequence_court_member');
-  return {name,role,notes};
+  return {name,role,notes,...(image?{image}:{})};
 }
 
 export function validConsequenceChanges(v:unknown,allowEmpty=false):Partial<Record<Resource,number>>{
@@ -92,6 +96,7 @@ export function createFirebaseLetterConsequences({db,snapshotId,now=()=>new Date
         name:courtInput.name,
         role:courtInput.role,
         notes:courtInput.notes||explanation,
+        ...(courtInput.image?{image:courtInput.image}:{}),
       }:null;
       return db.runTransaction(async tx=>{
         const [eco,existing,active]=await Promise.all([tx.get(economyRef(input.houseId)),
@@ -170,7 +175,10 @@ export function createFirebaseLetterConsequences({db,snapshotId,now=()=>new Date
       if(snap.overLimit)return fail('consequences_too_large',503);
       return snap.docs.map(d=>d.data()).filter(v=>typeof v['id']==='string').map(v=>({
         id:v['id'],letter_id:v['letterId'],house_id:v['houseId'],changes:v['changes'],
-        ...(v['courtMember']?{court_member:{id:v['courtMember']['id'],name:v['courtMember']['name'],role:v['courtMember']['role']}}:{}),
+        ...(v['courtMember']?{court_member:{
+          id:v['courtMember']['id'],name:v['courtMember']['name'],role:v['courtMember']['role'],
+          ...(isCustomImageDataUrl(v['courtMember']['image'])?{image:v['courtMember']['image']}:{}),
+        }}:{}),
         active:v['active']===true,created_at:v['createdAt']}));
     },
   };
