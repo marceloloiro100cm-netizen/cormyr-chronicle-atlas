@@ -13,6 +13,7 @@ import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
 import {dateKey,formatDate,formatCampaignPeriod} from '@/lib/calendar/harptos';
 import {datedMail} from '@/lib/calendar/mail';
+import {replyMutationKey,clearReplyMutationKey,rememberUploadedReply,recoveredUploadedReply,clearUploadedReply} from '@/lib/mail/reply-draft-recovery';
 import {mailWeekTimeline,replyDeliveryWeek} from '@/lib/weekly-delivery';
 import type {Panel} from '@/components/players/panel-data';
 import {isPlainLeftClick,readUrlParam,setUrlParams,urlLinkProps,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
@@ -438,7 +439,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
   const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);
-  const [key,setKey]=useState(()=>crypto.randomUUID());
+  const [key,setKey]=useState(()=>replyMutationKey(draftKey));
   const [editing,setEditing]=useState<MailRow|null>(null);const [editText,setEditText]=useState('');const [editSubject,setEditSubject]=useState('');
   const [editDate,setEditDate]=useState('');const [editImages,setEditImages]=useState<PendingImage[]>([]);
   const [confirmCancel,setConfirmCancel]=useState<string|null>(null);
@@ -466,10 +467,10 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     let richContent=payload.text;
     if(payload.images.length>0){
       setUploading(true);
-      try{richContent=await uploadImages(payload.text,payload.images,key);}
+      try{richContent=await uploadImages(payload.text,payload.images,key);rememberUploadedReply(draftKey,payload.text,richContent);}
       catch(err){setUploading(false);setBusy(false);onError(err instanceof Error?err.message:'Não foi possível enviar a imagem.');return false;}
       setUploading(false);
-    }
+    }else richContent=recoveredUploadedReply(draftKey,payload.text)??payload.text;
     const cleanSigned=admin?payload.signedBy:null;
     const weekArg=admin&&payload.deliveryWeek!==null?{p_week:payload.deliveryWeek}:{};
     const r=await (payload.draft
@@ -478,7 +479,9 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     setBusy(false);
     if(r.error){onError(r.error.message);return false;}
     if(cleanSigned){rememberSignature(cleanSigned);setRecentSigs(loadRecentSignatures());}
-    setKey(crypto.randomUUID());
+    clearReplyMutationKey(draftKey);
+    clearUploadedReply(draftKey);
+    setKey(replyMutationKey(draftKey));
     onDone();
     return true;
   };
