@@ -172,6 +172,18 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(queueMembers('all',convs,readCtx)).toHaveLength(2);
  });
 
+ it('envia a semana padrão exibida mesmo quando o Narrador deixa Entrega vazio',async()=>{
+  const onSubmit=vi.fn<(payload:ReplySubmitPayload)=>Promise<boolean>>(async()=>true);
+  render(<ChancelariaReplyComposer textareaId="week-default" placeholder="Responder…"
+   draftKey="test:reply:default-week" today="1522-10-21"
+   admin={true} busy={false} defaultDeliveryWeek={4}
+   note="Chega na Semana 4" onSubmit={onSubmit}/>);
+  fireEvent.change(screen.getByLabelText('Texto da resposta'),{target:{value:'Resposta oficial'}});
+  fireEvent.click(screen.getByRole('button',{name:'Enviar'}));
+  await waitFor(()=>expect(onSubmit).toHaveBeenCalledTimes(1));
+  expect(onSubmit.mock.calls[0]![0]?.deliveryWeek).toBe(4);
+ });
+
  it('atualiza dinamicamente o aviso inferior de semana de entrega ao alterar o campo Entrega',()=>{
   render(<ChancelariaReplyComposer
    textareaId="dyn-note-reply"
