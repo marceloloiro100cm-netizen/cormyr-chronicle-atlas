@@ -19,7 +19,7 @@ import type {Panel} from '@/components/players/panel-data';
 import {isPlainLeftClick,readUrlParam,setUrlParams,urlLinkProps,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
 import {HouseMark,Icon,NARRATOR_DRAWER_CONTEXT,NARRATOR_NARROW,narrationGroupOf,useMedia} from '@/components/players/narrator/narrator-ui';
 import {
-  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,
+  buildConversations,conversationNoAction,conversationUnread,canOfferNoAction,lastAuthor,queueMembers,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
 import './chancelaria-narrador.css';
@@ -149,7 +149,9 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const markUnread=(c:Conversation)=>run('Marcada como não lida.',()=>loose('mark_letter_unread',{p_id:c.lastIncomingLetterId(uid)??c.root.id}));
   const toggleRead=(c:Conversation)=>void(conversationUnread(c,ctx)?markRead(c):markUnread(c));
   const setNoAction=(c:Conversation,noAction:boolean)=>run(
-    noAction?'Marcada como Sem ação (saiu de Sua vez).':'Retornou para Sua vez.',
+    c.kind==='entre'
+      ?noAction?'Marcada como Sem ação (saiu de Mediação).':'Retornou para Mediação.'
+      :noAction?'Marcada como Sem ação (saiu de Sua vez).':'Retornou para Sua vez.',
     async()=>{
       if(noAction){
         for(const id of c.unreadLetterIds(ctx)){
@@ -427,7 +429,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
 }){
   const unread=conversationUnread(c,ctx);
   const noAction=conversationNoAction(c,ctx);
-  const actionable=isActionableTurn(c,ctx);
+  const canNoAction=canOfferNoAction(c,ctx);
   // Rascunho da resposta guardado por conversa no navegador: trocar de carta,
   // fechar a aba ou uma falha de envio não apagam o texto.
   const draftKey=`chancelaria:resposta:${uid}:${c.root.id}`;
@@ -559,9 +561,9 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       <span className="chn-rh-tl">{mailWeekTimeline(c.root.creation_week,c.root.delivery_week,c.root.publication_state)}{group?' · '+group.label:''}</span>
       {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" title="Marca como analisada e tira de Precisa de atenção (mantém em Sua vez, Mediação ou Todas)" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" title="Retorna esta conversa para Precisa de atenção" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Marcar como não lida</span></button>)}
-      {!trashMode&&(actionable||noAction)&&(noAction
-        ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title="Retorna esta conversa para a fila Sua vez" onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
-        :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title="Dispensa resposta: tira de Sua vez e mantém em Todas" onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
+      {!trashMode&&canNoAction&&(noAction
+        ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title={c.kind==='entre'?'Retorna esta conversa para Mediação':'Retorna esta conversa para Sua vez'} onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
+        :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title={c.kind==='entre'?'Encerrar acompanhamento: tira de Mediação e mantém em Todas':'Dispensa resposta: tira de Sua vez e mantém em Todas'} onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
       {!trashMode&&<button type="button" className={'chn-btn chn-btn--sm chn-btn--conseq'+(conseqOpen?' chn-btn--conseq-on':'')}
         aria-expanded={conseqOpen} aria-label="Consequências"
         title="Aplicar consequências na ficha da Casa (recursos e/ou novo membro da Corte)"

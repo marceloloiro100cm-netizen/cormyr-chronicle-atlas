@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {buildConversations,canReplyTo,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,yourTurnCount,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
+import {buildConversations,canReplyTo,conversationNoAction,conversationUnread,isActionableTurn,canOfferNoAction,lastAuthor,queueMembers,yourTurnCount,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
 
 const h=(c:string)=>c.repeat(64);
 const N='narrador-uid',P='jogador-uid';
@@ -72,6 +72,36 @@ describe('Chancelaria: modelo de filas e fios',()=>{
     expect(queueMembers('mediation',list,narrator).map(c=>c.root.id).sort()).toEqual([h('c'),h('d')]);
     expect(queueMembers('scheduled',list,player).map(c=>c.root.id)).toEqual([h('d')]);
     expect(queueMembers('attention',list,narrator).map(c=>c.root.id).sort()).toEqual([h('a'),h('c')]);
+  });
+  it('Narrador pode dispensar Mediação sem responder, mantendo em Todas e podendo reabrir',()=>{
+    const [c]=buildConversations([entre],[]);
+    const narrator={uid:N,admin:true,receipts:[],openRound:5,editHouses:new Set<string>()};
+    expect(c!.kind).toBe('entre');
+    expect(isActionableTurn(c!,narrator)).toBe(false);
+    expect(canOfferNoAction(c!,narrator)).toBe(true);
+    expect(queueMembers('mediation',[c!],narrator)).toEqual([c]);
+    // O histórico não é alterado: o recibo pertence apenas ao Narrador.
+    const receipt={letter_id:entre.id,user_id:N,
+      read_at:'2026-11-12T12:00:00Z',no_action_at:'2026-11-12T12:00:00Z'};
+    const dismissed={...narrator,receipts:[receipt]};
+    expect(conversationNoAction(c!,dismissed)).toBe(true);
+    expect(queueMembers('mediation',[c!],dismissed)).toHaveLength(0);
+    expect(queueMembers('all',[c!],dismissed)).toEqual([c]);
+    expect(queueMembers('attention',[c!],dismissed)).toHaveLength(0);
+    expect(canOfferNoAction(c!,dismissed)).toBe(true); // Reabrir ação em Todas.
+    const reopened={...narrator,receipts:[{...receipt,no_action_at:null}]};
+    expect(queueMembers('mediation',[c!],reopened)).toEqual([c]);
+    // Uma nova resposta exige acompanhamento de novo.
+    const followup={...entre,id:h('z'),conversation_id:entre.id,
+      created_at:'2026-11-13T10:00:00Z',delivered_at:'2026-11-13T10:00:00Z'};
+    const [updated]=buildConversations([entre,followup],[]);
+    expect(queueMembers('mediation',[updated!],dismissed)).toEqual([updated]);
+    // A ação do Narrador nunca altera a visão do remetente.
+    const sender={uid:P,admin:false,receipts:[],openRound:5,editHouses:edit};
+    expect(queueMembers('mediation',[c!],sender)).toEqual([c]);
+    expect(canOfferNoAction(c!,sender)).toBe(false);
+    expect(canOfferNoAction(c!,{...sender,receipts:[receipt]})).toBe(false);
+    expect(canOfferNoAction(buildConversations([{...entre,publication_state:'scheduled'}],[])[0]!,narrator)).toBe(false);
   });
   it('conversa importada recebe resposta Cloud na mesma raiz e fica em Sua vez',()=>{
     const legacy={...root,id:'letter-imported-1',source:'imported',
