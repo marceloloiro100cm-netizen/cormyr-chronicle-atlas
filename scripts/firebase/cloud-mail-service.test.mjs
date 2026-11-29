@@ -718,15 +718,13 @@ test('Historical receipt fallback cannot expand player or Editor permissions',as
   for(const role of ['jogador','editor']){
     const f=fixture(role);
     placeArchivedLetter(f,row);
-    for(const op of [
-      ()=>f.service().markRead(sampleToken,{source:'imported',letterId:id}),
-      ()=>f.service().markUnread(sampleToken,{source:'imported',letterId:id}),
-      ()=>f.service().setNoAction(sampleToken,{source:'imported',letterId:id,noAction:true}),
-    ])await rejects(op,role==='editor'?'access_denied':'access_denied',403).catch(async e=>{
-      // Editors are read-only for noAction and fail with editor_read_only.
-      if(role==='editor'&&String(e).includes('editor_read_only'))return;
-      throw e;
-    });
+    const actions=[
+      [()=>f.service().markRead(sampleToken,{source:'imported',letterId:id}),'access_denied'],
+      [()=>f.service().markUnread(sampleToken,{source:'imported',letterId:id}),'access_denied'],
+      [()=>f.service().setNoAction(sampleToken,{source:'imported',letterId:id,noAction:true}),
+        role==='editor'?'editor_read_only':'access_denied'],
+    ];
+    for(const [run,code] of actions)await rejects(run,code,403);
     assert.equal([...f.records.keys()].some(k=>k.includes('/mailReadReceipts/')),false);
   }
 });
