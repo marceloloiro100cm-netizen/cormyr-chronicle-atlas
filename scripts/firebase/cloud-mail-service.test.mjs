@@ -596,6 +596,139 @@ const placeArchivedLetter=(f,row)=>{
   f.records.set(table+'/rows/archived-letter',{row});
 };
 
+test('Santa Vigília: Narrador marks archived correspondence Sem ação, reopens and marks unread',async()=>{
+  const f=fixture('narrador'),id='santa-vigilia-to-narrator';
+  const original={
+    id,sender_user_id:'otavio-goldfin',origin_house_id:'house-a',
+    recipient_player_id:null,recipient_house_id:null,
+    subject:'Naufrágio da Santa Vigília',content:'Ao Narrador',
+    publication_state:'delivered',deleted_at:null,
+  };
+  placeArchivedLetter(f,original);
+  const before=structuredClone(f.records.get('campaignWorkspaceImports/'+snapshot+
+    '/tables/campaign_letters/rows/archived-letter'));
+  const receiptPath='campaignCloudRuntime/'+snapshot+'/mailReadReceipts/'+
+    h('mail-read-v1:player-1:imported:'+id);
+  const marked=await f.service().setNoAction(sampleToken,{
+    source:'imported',letterId:id,noAction:true,
+  });
+  assert.equal(marked.noAction,true);
+  assert.equal(typeof marked.noActionAt,'string');
+  assert.equal(f.records.get(receiptPath).noActionAt,marked.noActionAt);
+  assert.equal(f.records.get(receiptPath).viewerUid,'player-1');
+  // Reopening changes only the Narrator's receipt, not the archived letter.
+  const reopened=await f.service().setNoAction(sampleToken,{
+    source:'imported',letterId:id,noAction:false,
+  });
+  assert.equal(reopened.noActionAt,null);
+  assert.equal(f.records.get(receiptPath).noActionAt,null);
+  const markedRead=await f.service().markRead(sampleToken,{source:'imported',letterId:id});
+  assert.equal(markedRead.recorded,true);
+  const unread=await f.service().markUnread(sampleToken,{source:'imported',letterId:id});
+  assert.equal(unread.alreadyUnread,false);
+  assert.equal(f.records.has(receiptPath),false);
+  assert.deepEqual(f.records.get('campaignWorkspaceImports/'+snapshot+
+    '/tables/campaign_letters/rows/archived-letter'),before);
+  assert.equal([...f.records.keys()].some(k=>k.startsWith('migrationDomainStage/'+snapshot+'/letters/')),false);
+});
+
+test('Narrator receipt actions reconcile an incomplete typed historic letter without rewriting it',async()=>{
+  const f=fixture('narrador'),id='santa-vigilia-incomplete-stage';
+  placeArchivedLetter(f,{
+    id,sender_user_id:'otavio-goldfin',origin_house_id:'house-a',
+    recipient_house_id:null,recipient_player_id:null,
+    subject:'Naufrágio da Santa Vigília',content:'Ao Narrador',
+    publication_state:'delivered',deleted_at:null,
+  });
+  const stagePath='migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id);
+  f.records.set(stagePath,{sourceId:id,publicationState:'delivered',
+    deletedAt:null,senderUid:null,recipientKind:'house'});
+  const before=structuredClone(f.records.get(stagePath));
+  assert.equal((await f.service().markRead(sampleToken,{
+    source:'imported',letterId:id,
+  })).recorded,true);
+  assert.equal((await f.service().setNoAction(sampleToken,{
+    source:'imported',letterId:id,noAction:true,
+  })).noAction,true);
+  assert.equal((await f.service().markUnread(sampleToken,{
+    source:'imported',letterId:id,
+  })).recorded,false);
+  assert.deepEqual(f.records.get(stagePath),before);
+});
+
+test('Narrator archive receipt fallback fails closed for deleted, scheduled and conflicting mail',async()=>{
+  const id='santa-vigilia-guardrails';
+  const row={
+    id,sender_user_id:'otavio-goldfin',origin_house_id:'house-a',
+    recipient_house_id:null,recipient_player_id:null,
+    subject:'Naufrágio da Santa Vigília',content:'Ao Narrador',
+    publication_state:'delivered',deleted_at:null,
+  };
+  const ops=[
+    svc=>svc.markRead(sampleToken,{source:'imported',letterId:id}),
+    svc=>svc.markUnread(sampleToken,{source:'imported',letterId:id}),
+    svc=>svc.setNoAction(sampleToken,{source:'imported',letterId:id,noAction:true}),
+  ];
+  const scenarios=[
+    f=>placeArchivedLetter(f,{...row,deleted_at:'2026-11-29T21:00:00Z'}),
+    f=>placeArchivedLetter(f,{...row,publication_state:'draft'}),
+    f=>placeArchivedLetter(f,{...row,publication_state:'scheduled',delivery_week:4}),
+    f=>{
+      placeArchivedLetter(f,row);
+      f.records.set('migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id),{
+        sourceId:'another-letter',publicationState:'delivered',deletedAt:null,
+      });
+    },
+    f=>{
+      placeArchivedLetter(f,row);
+      f.records.set('migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id),{
+        sourceId:id,senderUid:'otavio-goldfin',publicationState:'draft',deletedAt:null,
+      });
+    },
+    f=>{
+      placeArchivedLetter(f,row);
+      f.records.set('migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id),{
+        sourceId:id,senderUid:'otavio-goldfin',publicationState:'delivered',
+        deletedAt:'2026-11-29T21:00:00Z',
+      });
+    },
+    f=>{
+      placeArchivedLetter(f,row);
+      f.records.set('campaignCloudRuntime/'+snapshot+'/legacyMailModeration/'+h('legacy-mail:'+id),{
+        letterId:id,deletedAt:'2026-11-29T21:00:00Z',
+      });
+    },
+  ];
+  for(const setUp of scenarios){
+    for(const run of ops){
+      const f=fixture('narrador');setUp(f);
+      await rejects(()=>run(f.service()),'access_denied',403);
+      assert.equal([...f.records.keys()].some(k=>k.includes('/mailReadReceipts/')),false);
+    }
+  }
+});
+
+test('Historical receipt fallback cannot expand player or Editor permissions',async()=>{
+  const id='santa-vigilia-private';const row={
+    id,sender_user_id:'otavio-goldfin',origin_house_id:'house-a',
+    recipient_house_id:null,recipient_player_id:null,
+    subject:'Private mail',content:'Ao Narrador',publication_state:'delivered',
+    deleted_at:null,
+  };
+  for(const role of ['jogador','editor']){
+    const f=fixture(role);
+    placeArchivedLetter(f,row);
+    const actions=[
+      [()=>f.service().markRead(sampleToken,{source:'imported',letterId:id}),'access_denied'],
+      [()=>f.service().markUnread(sampleToken,{source:'imported',letterId:id}),'access_denied'],
+      [()=>f.service().setNoAction(sampleToken,{source:'imported',letterId:id,noAction:true}),
+        role==='editor'?'editor_read_only':'access_denied'],
+    ];
+    for(const [run,code] of actions)await rejects(run,code,403);
+    assert.equal([...f.records.keys()].some(k=>k.includes('/mailReadReceipts/')),false);
+  }
+});
+
 test('Goldfin -> Narrador: mismatched typed stage cannot block a verified original reply',async()=>{
   const f=fixture('narrador'),id='goldfin-to-narrator-imported';
   const stage='migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id);
