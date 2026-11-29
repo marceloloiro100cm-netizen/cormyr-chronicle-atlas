@@ -250,7 +250,7 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   const openRound=data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
   const editHouses=new Set(data.members.filter(m=>m.player_id===me?.id&&m.can_edit).map(m=>m.house_id));
   const unread=firebaseMode
-    ?yourTurnCount(data.letters as MailRow[],data.replies as ReplyRow[],data.receipts,data.user.id,data.admin,openRound,editHouses)
+    ?yourTurnCount(data.letters as MailRow[],data.replies as ReplyRow[],data.receipts,data.user.id,data.admin,openRound,editHouses,me?.id,me?.roster_house_id)
     :unreadReceivedCount(data.letters as LetterRow[],data.replies,data.receipts,data.user.id,data.admin);
   const afterSave=async()=>{await refresh();if(!current)return;try{const result=await sync({data:{houseId:data.admin?'':current.id,importFiles:false}});setMessage(result.message);await refresh();}catch{setMessage('Salvo no site.');}};
   const conselho=!current&&!data.admin?<section><h2>Vínculo aguardando autorização</h2><p>Sua identidade foi autenticada, mas nenhuma casa foi autorizada para esta conta. O administrador precisa cadastrar seu jogador e aprovar o vínculo.</p><p>Identificador da conta: <code>{data.user.id}</code></p><p>Não há acesso a documentos, personagens ou missivas de outras casas.</p></section>:<>
