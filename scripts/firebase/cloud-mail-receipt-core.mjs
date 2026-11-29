@@ -92,3 +92,32 @@ export function canSetNoAction(actor,record,source,id){
   }
   return false;
 }
+
+/**
+ * The Chancelaria reads immutable campaignWorkspaceImports, while historic
+ * receipts historically looked only at migrationDomainStage. The latter may
+ * be missing/incomplete for a perfectly visible old letter. Reconstruct the
+ * minimal receipt identity from the original archive, never from browser data.
+ *
+ * Narrator-only: all other roles retain their existing, narrow stage ACLs.
+ * Unsent, deleted and ambiguous originals are never eligible.
+ */
+export function verifiedArchivedNarratorReceipt(rows,letterId,actor,openRound){
+  if(actor?.role!=='narrador'||!validMailIdentity('imported',letterId)||
+     !Array.isArray(rows))return null;
+  const matches=rows.filter(row=>row&&typeof row==='object'&&!Array.isArray(row)&&
+    row.id===letterId);
+  if(matches.length!==1)return null;
+  const row=matches[0];
+  const delivered=row.publication_state==='delivered'||
+    (row.publication_state==='scheduled'&&
+     Number.isSafeInteger(row.delivery_week)&&
+     Number.isSafeInteger(openRound)&&row.delivery_week<=openRound);
+  if(!delivered||row.deleted_at!==null||
+     !validMailIdentity('imported',row.sender_user_id))return null;
+  return {
+    source:'imported',sourceId:letterId,
+    senderUid:row.sender_user_id,
+    publicationState:'delivered',deletedAt:null,
+  };
+}
