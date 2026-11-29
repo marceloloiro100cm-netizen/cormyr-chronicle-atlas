@@ -5,7 +5,7 @@ export type MailRow=LetterRow&{source?:string;removal_kind?:string|null;edited_a
 export type ReplyRow=ReplyRef&{id:string;author_name?:string;content?:string;reply_to_id?:string|null;lazily_delivered_imported?:boolean};
 export type QueueId='attention'|'yourturn'|'waiting'|'mediation'|'scheduled'|'drafts'|'trash'|'all';
 export type QueueContext={uid:string;admin:boolean;receipts:ReceiptRef[];openRound:number|null;editHouses?:Set<string>;
-  viewerPlayerId?:string|null;viewerRosterHouseId?:string|null};
+  viewerPlayerId?:string|null|undefined;viewerRosterHouseId?:string|null|undefined};
 export type ConversationKind='narrador'|'ao-narrador'|'entre'|'geral';
 
 const CLOUD_ID=/^[a-f0-9]{64}$/;
