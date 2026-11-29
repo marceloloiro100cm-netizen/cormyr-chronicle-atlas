@@ -303,15 +303,10 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     rows('campaign_letters'),rows('letter_replies'),rows('letter_receipts'),players(),memberships(),rows('campaign_houses'),rows('letter_rounds')]);
    // Editor-Chefe: projected with editorUserIds, so the original contract
    // returns only delivered, non-deleted correspondence (read-only).
-   const personHouse=new Map(p.map(row=>[row['id'],row['roster_house_id']]));
-   const personAddressed=letters.map(l=>{
-    const pId=l['recipient_player_id'];
-    const h=typeof pId==='string'?personHouse.get(pId):null;
-    return typeof h==='string'&&h.length>0&&l['recipient_house_id']==null
-      ?{...l,recipient_house_id:h,recipient_player_id:null,
-        legacy_person_recipient_id:pId}:l;
-   });
-   const merged=await addOperationalMail(personAddressed,receipts);
+   // Preserve person-only audiences: rewriting a recipient_player_id into a
+   // House recipient allowed other members of that House to read private mail.
+   // The original projection can authorize the addressed player by player ID.
+   const merged=await addOperationalMail(letters,receipts);
    // Historical rounds remain immutable. Once independently reconciled,
    // the operational round supersedes stale "open" archive flags in the UI.
    const currentRounds=merged.openRound===null?rounds:[

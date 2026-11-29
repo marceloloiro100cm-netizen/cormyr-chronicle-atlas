@@ -12,6 +12,7 @@ import {LetterConsequences,type LetterConsequenceRow} from '@/components/players
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
 import {dateKey,formatDate,formatCampaignPeriod} from '@/lib/calendar/harptos';
 import {datedMail} from '@/lib/calendar/mail';
+import {replyMutationKey,clearReplyMutationKey,rememberUploadedReply,recoveredUploadedReply,clearUploadedReply} from '@/lib/mail/reply-draft-recovery';
 import {mailWeekTimeline} from '@/lib/weekly-delivery';
 import type {Panel} from '@/components/players/panel-data';
 import {readUrlParam,setUrlParams,urlLinkProps,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
@@ -113,7 +114,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
   const conversations=useMemo(()=>buildConversations(mail.data?.letters??[],mail.data?.replies??[]),[mail.data]);
   const trashConversations=useMemo(()=>buildConversations(trash.data?.letters??[],trash.data?.replies??[]),[trash.data]);
-  const ctx:QueueContext={uid,admin,receipts:data.receipts,openRound,editHouses};
+  const ctx:QueueContext={uid,admin,receipts:data.receipts,openRound,editHouses,
+    viewerPlayerId:me?.id??null,viewerRosterHouseId:me?.roster_house_id??null};
 
   // Resumo da atividade do jogador na semana aberta.
   const weekStats=useMemo(()=>{
@@ -388,7 +390,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const draftKey=`chancelaria:resposta:${uid}:${c.root.id}`;
   const [busy,setBusy]=useState(false);
   const [uploading,setUploading]=useState(false);
-  const [key,setKey]=useState(()=>crypto.randomUUID());
+  const [key,setKey]=useState(()=>replyMutationKey(draftKey));
   const [editing,setEditing]=useState<MailRow|null>(null);
   const [editText,setEditText]=useState('');
   const [editSubject,setEditSubject]=useState('');
@@ -401,7 +403,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
 
-  const target=c.replyTarget(uid,admin,editHouses);
+  const currentPlayer=data.players.find(p=>p.user_id===uid);
+  const target=c.replyTarget(uid,admin,editHouses,currentPlayer?.id,currentPlayer?.roster_house_id);
   const historicalReplyId=c.replyToHistoricalId(uid,admin,editHouses);
   const canSend=Boolean(target&&!trashMode&&openRound!==null&&today);
   const blockedReason=trashMode?'Restaure a missiva na Lixeira antes de responder.':
@@ -429,17 +432,19 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     let richContent=payload.text;
     if(payload.images.length>0){
       setUploading(true);
-      try{richContent=await uploadImages(payload.text,payload.images,key);}
+      try{richContent=await uploadImages(payload.text,payload.images,key);rememberUploadedReply(draftKey,payload.text,richContent);}
       catch(err){setUploading(false);setBusy(false);onError(err instanceof Error?err.message:'Não foi possível enviar a imagem.');return false;}
       setUploading(false);
-    }
+    }else richContent=recoveredUploadedReply(draftKey,payload.text)??payload.text;
     const r=await (payload.draft
       ?datedMail('save_weekly_reply_draft',{p_id:key,p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_signed_by:null},chosenDate)
       :datedMail('reply_weekly_message',{p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_key:key,p_draft:false,p_signed_by:null},chosenDate));
     if(r.error){setBusy(false);onError(r.error.message);return false;}
     if(!payload.draft){await onAutoRead();}
     setBusy(false);
-    setKey(crypto.randomUUID());
+    clearReplyMutationKey(draftKey);
+    clearUploadedReply(draftKey);
+    setKey(replyMutationKey(draftKey));
     onDone();
     return true;
   };

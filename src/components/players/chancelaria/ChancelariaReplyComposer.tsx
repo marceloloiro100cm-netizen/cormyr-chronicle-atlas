@@ -5,6 +5,7 @@ import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {formatDate} from '@/lib/calendar/harptos';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {Icon} from '@/components/players/narrator/narrator-ui';
+import {clearUploadedReply,recoveredUploadedReply} from '@/lib/mail/reply-draft-recovery';
 
 export type ReplySubmitPayload={
  text:string;
@@ -43,17 +44,32 @@ export function ChancelariaReplyComposer({
  onSubmit:(payload:ReplySubmitPayload)=>Promise<boolean>;
 }){
  const readDraft=()=>{try{return localStorage.getItem(draftKey)??sessionStorage.getItem(draftKey)??'';}catch{return '';}};
+ const optionsKey=draftKey+':options';
+ const readOptions=()=>{
+  try {
+   const raw=localStorage.getItem(optionsKey);
+   if(!raw)return {signed:'',date:'',week:''};
+   const x:unknown=JSON.parse(raw);
+   if(!x||typeof x!=='object')return {signed:'',date:'',week:''};
+   const v=x as Record<string,unknown>;
+   return {signed:typeof v['signed']==='string'?v['signed']:'',date:typeof v['date']==='string'?v['date']:'',
+    week:typeof v['week']==='string'?v['week']:''};
+  }catch{return {signed:'',date:'',week:''};}
+ };
  const [reply,setReplyState]=useState(readDraft);
- const [signed,setSigned]=useState('');
- const [replyDate,setReplyDate]=useState(today);
+ const [signed,setSigned]=useState(()=>readOptions().signed);
+ const [replyDate,setReplyDate]=useState(()=>readOptions().date||today);
  const [images,setImages]=useState<PendingImage[]>([]);
- const [weekInput,setWeekInput]=useState('');
+ const [weekInput,setWeekInput]=useState(()=>readOptions().week);
+ const [weekError,setWeekError]=useState('');
+ const [recoveredDiscarded,setRecoveredDiscarded]=useState(false);
  const [showDate,setShowDate]=useState(false);
  const [showImages,setShowImages]=useState(false);
  const [expanded,setExpanded]=useState(false);
  const [focused,setFocused]=useState(false);
  const [copied,setCopied]=useState(false);
  const copiedTimer=useRef<number|null>(null);
+ const submittingRef=useRef(false);
  const replyRef=useRef<HTMLTextAreaElement>(null);
 
  useEffect(()=>()=>{if(copiedTimer.current!==null)window.clearTimeout(copiedTimer.current);},[]);
@@ -70,13 +86,25 @@ export function ChancelariaReplyComposer({
  // Atualiza a data padrão quando o relógio oficial termina de carregar ou muda de conversa.
  useEffect(()=>{if(today&&!replyDate)setReplyDate(today);},[today,replyDate]);
  useEffect(()=>{
+  const saved=readOptions();
   setReplyState(readDraft());
-  setReplyDate(today);
+  setSigned(saved.signed);
+  setReplyDate(saved.date||today);
   setImages([]);
-  setWeekInput('');
+  setWeekInput(saved.week);
+  setWeekError('');
+  setRecoveredDiscarded(false);
   setShowDate(false);
   setShowImages(false);
  },[draftKey]);// eslint-disable-line react-hooks/exhaustive-deps
+
+ // Date, signing and scheduling are part of the same recoverable draft.
+ useEffect(()=>{
+  try {
+   if(reply.trim())localStorage.setItem(optionsKey,JSON.stringify({signed,date:replyDate,week:weekInput}));
+   else localStorage.removeItem(optionsKey);
+  }catch{/* private browsing: retain in memory */}
+ },[optionsKey,reply,replyDate,signed,weekInput]);
 
  const setReply=(value:string)=>{
   setReplyState(value);
@@ -100,21 +128,35 @@ export function ChancelariaReplyComposer({
   ?Number(weekInput):null;
  const effectiveDeliveryWeek=parsedWeek??defaultDeliveryWeek;
  const resolvedNote=typeof note==='function'?note(effectiveDeliveryWeek):note;
+ const recoveredImage=!recoveredDiscarded&&!images.length&&Boolean(recoveredUploadedReply(draftKey,reply));
  const active=focused||Boolean(reply.trim())||showDate||showImages||expanded||images.length>0||customDate||parsedWeek!==null;
 
  const triggerSubmit=async(draft:boolean)=>{
-  if(busy||!reply.trim())return;
-  const ok=await onSubmit({
-   text:reply,
-   images,
-   campaignDate:effectiveDate,
-   signedBy:admin?(signed.trim()||null):null,
-   deliveryWeek:parsedWeek,
-   draft,
-  });
+  if(busy||submittingRef.current||!reply.trim())return;
+  if(admin&&weekInput.trim()&&parsedWeek===null){
+   setWeekError('Informe uma semana de entrega válida.');
+   return;
+  }
+  setWeekError('');
+  submittingRef.current=true;
+  let ok=false;
+  try {
+   ok=await onSubmit({
+    text:reply,
+    images,
+    campaignDate:effectiveDate,
+    signedBy:admin?(signed.trim()||null):null,
+    deliveryWeek:admin?effectiveDeliveryWeek:null,
+    draft,
+   });
+  }catch{
+   setWeekError('Não foi possível confirmar o envio. Seu rascunho foi preservado.');
+   return;
+  }finally{submittingRef.current=false;}
   if(!ok)return;
   setReply('');
   setImages([]);
+  setSigned('');
   setWeekInput('');
   setReplyDate(today);
   setShowDate(false);
@@ -149,7 +191,7 @@ export function ChancelariaReplyComposer({
     <input type="number" min={1} inputMode="numeric" value={weekInput}
      placeholder={defaultDeliveryWeek!==null?`Sem. ${defaultDeliveryWeek}`:'Auto'}
      aria-label="Semana de entrega da resposta"
-     onChange={e=>setWeekInput(e.target.value)}/>
+     onChange={e=>{setWeekError('');setWeekInput(e.target.value);}}/>
    </label>}
 
    {onCopyThread&&<button type="button"
@@ -167,6 +209,7 @@ export function ChancelariaReplyComposer({
    </button>
   </div>
 
+  {weekError&&<p role="alert" className="chn-note">{weekError}</p>}
   {showDate&&<div className="chn-reply-drawer">
    <DesdiaDateBar value={effectiveDate} officialDate={today||undefined}
     allowFullCalendar={admin} disabled={busy}
@@ -175,9 +218,12 @@ export function ChancelariaReplyComposer({
   </div>}
 
   {showImages&&<div className="chn-reply-drawer">
-   <ImagePicker images={images} onChange={setImages} disabled={busy}/>
+   <ImagePicker images={images} onChange={next=>{setImages(next);if(!next.length)clearUploadedReply(draftKey);}} disabled={busy}/>
   </div>}
 
+  {recoveredImage&&<div role="status" className="chn-note">Imagem do envio anterior recuperada para esta resposta.
+   <button type="button" className="chn-btn chn-btn--sm" onClick={()=>{clearUploadedReply(draftKey);setRecoveredDiscarded(true);}}>Remover imagem recuperada</button>
+  </div>}
   <div className="chn-reply-main">
    <textarea id={textareaId} ref={replyRef} rows={expanded?7:2} value={reply}
     onChange={e=>setReply(e.target.value)}

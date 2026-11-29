@@ -4,7 +4,8 @@ import {isLetterRead,deliveredReply,type LetterRow,type ReceiptRef,type ReplyRef
 export type MailRow=LetterRow&{source?:string;removal_kind?:string|null;edited_at?:string|null;[key:string]:unknown};
 export type ReplyRow=ReplyRef&{id:string;author_name?:string;content?:string;reply_to_id?:string|null;lazily_delivered_imported?:boolean};
 export type QueueId='attention'|'yourturn'|'waiting'|'mediation'|'scheduled'|'drafts'|'trash'|'all';
-export type QueueContext={uid:string;admin:boolean;receipts:ReceiptRef[];openRound:number|null;editHouses?:Set<string>};
+export type QueueContext={uid:string;admin:boolean;receipts:ReceiptRef[];openRound:number|null;editHouses?:Set<string>;
+  viewerPlayerId?:string|null|undefined;viewerRosterHouseId?:string|null|undefined};
 export type ConversationKind='narrador'|'ao-narrador'|'entre'|'geral';
 
 const CLOUD_ID=/^[a-f0-9]{64}$/;
@@ -24,7 +25,7 @@ export type Conversation={
   kind:ConversationKind;kindLabel:string;lastAt:string;
   unreadLetterIds:(ctx:QueueContext)=>string[];
   lastIncomingLetterId:(uid:string)=>string|null;
-  replyTarget:(uid:string,admin:boolean,editHouses:Set<string>)=>string|null;
+  replyTarget:(uid:string,admin:boolean,editHouses:Set<string>,viewerPlayerId?:string|null,viewerRosterHouseId?:string|null)=>string|null;
   replyToHistoricalId:(uid:string,admin:boolean,editHouses:Set<string>)=>string|null;
 };
 
@@ -37,15 +38,21 @@ export function conversationKind(root:Pick<LetterRow,'origin_house_id'|'recipien
 const KIND_LABEL:Record<ConversationKind,string>={narrador:'Do Narrador','ao-narrador':'Ao Narrador',entre:'Entre Casas',geral:'Geral'};
 
 /** Letra pode ser respondida por este usuário? Espelha cloudReplyRoute do servidor. */
-export function canReplyTo(m:MailRow,uid:string,admin:boolean,editHouses:Set<string>):boolean{
+export function canReplyTo(m:MailRow,uid:string,admin:boolean,editHouses:Set<string>,
+  viewerPlayerId?:string|null,viewerRosterHouseId?:string|null):boolean{
   if(!delivered(m)||m.sender_user_id===uid||
      !['firebase-cloud','imported'].includes(m.source??'')||
      m.source==='firebase-cloud'&&!CLOUD_ID.test(m.id))return false;
-  if(admin)return !m.recipient_house_id&&Boolean(m.origin_house_id);
-  if(m.letter_kind==='geral'&&!m.origin_house_id&&!m.recipient_house_id)
-    return editHouses.size===1;
-  return Boolean(m.recipient_house_id)&&editHouses.has(m.recipient_house_id as string)&&
-    m.origin_house_id!==m.recipient_house_id;
+  // A direct-person letter is NOT a letter to the entire House. The backend
+  // checks the original recipient person before mapping that person's House.
+  if(admin)return !m.recipient_house_id&&!m.recipient_player_id&&Boolean(m.origin_house_id);
+  if(m.source==='imported'&&m.letter_kind==='geral'&&!m.origin_house_id&&
+     !m.recipient_house_id&&!m.recipient_player_id)return editHouses.size===1;
+  const house=m.recipient_player_id
+    ?m.recipient_player_id===viewerPlayerId?viewerRosterHouseId:null
+    :m.recipient_house_id;
+  return Boolean(house)&&editHouses.has(house as string)&&
+    m.origin_house_id!==house;
 }
 
 export function buildConversations(letters:MailRow[],replies:ReplyRow[]):Conversation[]{
@@ -99,8 +106,8 @@ export function buildConversations(letters:MailRow[],replies:ReplyRow[]):Convers
         return ids;
       },
       lastIncomingLetterId:(uid)=>all.filter(m=>delivered(m)&&m.sender_user_id!==uid).sort((a,b)=>at(a).localeCompare(at(b))).at(-1)?.id??null,
-      replyTarget:(uid,admin,editHouses)=>{
-        const cloud=all.filter(m=>canReplyTo(m,uid,admin,editHouses))
+      replyTarget:(uid,admin,editHouses,viewerPlayerId,viewerRosterHouseId)=>{
+        const cloud=all.filter(m=>canReplyTo(m,uid,admin,editHouses,viewerPlayerId,viewerRosterHouseId))
           .map(m=>({id:m.id,at:at(m)}));
         const old=historical.filter(r=>historicalAddressed(r,uid,admin,editHouses))
           .map(r=>({id:root.id,at:at(r)}));
@@ -146,7 +153,7 @@ const pendingOwn=(c:Conversation,ctx:QueueContext,state:string)=>c.letters.some(
 /** Verdadeiro quando a última palavra é do outro lado e o usuário pode responder (independente de "Sem ação"). */
 export function isActionableTurn(c:Conversation,ctx:QueueContext):boolean{
   const edit=ctx.editHouses??new Set<string>();
-  return !c.root.deleted_at&&c.replyTarget(ctx.uid,ctx.admin,edit)!==null&&lastAuthor(c)!==ctx.uid&&
+  return !c.root.deleted_at&&c.replyTarget(ctx.uid,ctx.admin,edit,ctx.viewerPlayerId,ctx.viewerRosterHouseId)!==null&&lastAuthor(c)!==ctx.uid&&
     !pendingOwn(c,ctx,'draft')&&!c.letters.some(m=>m.sender_user_id===ctx.uid&&m.publication_state==='scheduled'&&!m.deleted_at);
 }
 
@@ -168,7 +175,8 @@ export function queueMembers(q:QueueId,list:Conversation[],ctx:QueueContext):Con
 export function yourTurnCount(
   letters:MailRow[],replies:ReplyRow[],receipts:ReceiptRef[],
   uid:string,admin:boolean,openRound:number|null,editHouses?:Set<string>,
+  viewerPlayerId?:string|null,viewerRosterHouseId?:string|null,
 ):number{
   const convs=buildConversations(letters,replies);
-  return queueMembers('yourturn',convs,{uid,admin,receipts,openRound,...(editHouses?{editHouses}:{})}).length;
+  return queueMembers('yourturn',convs,{uid,admin,receipts,openRound,...(editHouses?{editHouses}:{}),viewerPlayerId,viewerRosterHouseId}).length;
 }

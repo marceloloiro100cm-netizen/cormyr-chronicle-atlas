@@ -1,5 +1,8 @@
 /**
  * Immutable UI baseline from the last complete (pre-Firebase) Cormyr views.
+ * 2026-11-29 (Chancelaria, PR #755): players-workspace mantém abas, menus, filtros
+ * e a UI integral; apenas passa a identidade já verificada do jogador ao
+ * cálculo do contador 'Sua vez', sem alargar autorizações. Diff revisado.
  *
  * The requested migration must reproduce original screens, filters, controls
  * and their effects. None of these source files is allowed to be silently
@@ -251,7 +254,7 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'78f293c17dd83aed5db26d8afa895cfb46be6420',
+  'src/components/players/players-workspace.tsx':'af556ee42209cc9e915eb2e8d8f183044abfb872',
   'src/components/players/narrator-missives-hub.tsx':'0d0dd9d9d0a3c5e8df4da7285062551bcb845b9c',
   'src/components/players/missivas-tab.tsx':'c52a9ec0184a8721c44f5be73b5d2e2dc98b746e',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'b17210253c659d17e5da949b7664d1ab16db8c05',

@@ -45,6 +45,24 @@ describe('Chancelaria: modelo de filas e fios',()=>{
     expect(canReplyTo({...root,source:'legacy'},P,false,edit)).toBe(false);
     expect(canReplyTo({...root,publication_state:'scheduled'},P,false,edit)).toBe(false);
   });
+  it('não oferece resposta a uma carta individual para outro jogador da mesma Casa',()=>{
+    const person={...root,source:'imported',id:'legacy-person-letter',
+      recipient_house_id:null,recipient_player_id:'recipient-player-1'};
+    expect(canReplyTo(person,P,false,edit)).toBe(false);
+    expect(canReplyTo(person,P,false,edit,'recipient-player-2','fewmerry')).toBe(false);
+    expect(canReplyTo(person,P,false,edit,'recipient-player-1','fewmerry')).toBe(true);
+    expect(canReplyTo(person,N,true,new Set())).toBe(false);
+    const [thread]=buildConversations([person],[]);
+    expect(thread?.replyTarget(P,false,edit,'recipient-player-2','fewmerry')).toBeNull();
+    expect(thread?.replyTarget(P,false,edit,'recipient-player-1','fewmerry')).toBe(person.id);
+  });
+  it('o anúncio geral só admite resposta de Casa quando for do acervo importado',()=>{
+    const geral:MailRow={...root,id:'legacy-general',source:'imported',letter_kind:'geral',
+      recipient_house_id:null,recipient_player_id:null,origin_house_id:null};
+    expect(canReplyTo(geral,P,false,edit)).toBe(true);
+    expect(canReplyTo({...geral,source:'firebase-cloud',id:h('d')},P,false,edit)).toBe(false);
+    expect(canReplyTo({...geral,recipient_player_id:'recipient-1'},P,false,edit)).toBe(false);
+  });
   it('filas do jogador e do Narrador',()=>{
     const list=buildConversations([root,answer,entre,{...entre,id:h('d'),conversation_id:h('d'),publication_state:'scheduled',delivery_week:6}],[]);
     const player={uid:P,admin:false,receipts:[],openRound:5,editHouses:edit};

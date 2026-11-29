@@ -4,8 +4,14 @@ import type {QueryStep} from './query';
 type Pending={input:Record<string,unknown>;resolve:(v:any)=>void;reject:(e:unknown)=>void};
 /** Fixed, reviewed wording only; never expose an untrusted provider body. */
 function workspaceError(status:number,input:Record<string,unknown>,serverCode?:string):Error{
+ const mailDenials:Record<string,string>={
+  reply_not_authorized:'Esta resposta não foi autorizada para o destinatário e o fio selecionados. Atualize a caixa e confira a última mensagem recebida.',
+  private_media_reference_denied:'A imagem anexada não pertence à sessão atual ou não foi confirmada no armazenamento privado. Remova e anexe novamente.',
+  recipient_not_allowed:'Esta conta não pode responder como o destinatário indicado pela conversa.',
+  access_denied:'Acesso não autorizado para esta operação. Confira a conta e a permissão da Casa.',
+ };
  const message=status===401?'Sessão Firebase expirada.':
-  status===403?'Acesso não autorizado.':
+  status===403?(mailDenials[serverCode??'']??'Acesso não autorizado.'):
   status===409?'A data ou o registro mudou. Atualize a página e confira a semana do HUB antes de repetir.':
   status===429?'Limite de missivas desta semana atingido.':
   status===413&&input['kind']==='houseLedgerExport'?
