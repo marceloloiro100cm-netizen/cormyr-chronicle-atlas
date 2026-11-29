@@ -16,7 +16,7 @@ import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
  */
 import {createHash} from 'node:crypto';
 import {validateHarptosDate} from './stage-temporal-emulator.mjs';
-import {canAcknowledgeMail,canSetNoAction,mailReceiptId,validMailIdentity} from './cloud-mail-receipt-core.mjs';
+import {canAcknowledgeMail,canSetNoAction,mailReceiptId,validMailIdentity,verifiedArchivedNarratorReceipt} from './cloud-mail-receipt-core.mjs';
 import {cloudReplyRoute,verifiedArchivedNarratorLetter} from './cloud-mail-reply-core.mjs';
 import {readWorkspaceTable} from './workspace-import.mjs';
 import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
@@ -553,6 +553,41 @@ export function createFirebaseCloudMail({
     return input;
   }
 
+  /**
+   * Authorize a receipt change without trusting the mailbox UI to write.
+   * Legacy letters have two immutable representations: the original workspace
+   * import used by the Chancelaria and a typed migration stage. The latter may
+   * omit a historical letter or its sender. Reconcile only for the Narrator,
+   * using the original archive, without changing any migration documents.
+   */
+  async function authorizeReceipt(tx,actor,round,source,letterId,policy){
+    const target=source==='imported'
+      ?stage.collection('letters').doc(hash('letter:'+letterId))
+      :letters.doc(letterId);
+    const mail=await tx.get(target);
+    const current=mail.exists?effectiveCloudMail(mail.data(),round):null;
+    if(source==='imported'){
+      const moderation=await tx.get(importedModeration.doc(hash('legacy-mail:'+letterId)));
+      if(moderation.exists&&moderation.data()?.deletedAt!==null)
+        deny('access_denied',403);
+      // A removed, undelivered or conflicting typed record is never revived
+      // by a valid-looking older source row.
+      if(current&&(current.sourceId!==undefined&&current.sourceId!==letterId||
+        current.deletedAt!==undefined&&current.deletedAt!==null||
+        current.publicationState!==undefined&&current.publicationState!=='delivered'))
+        deny('access_denied',403);
+    }
+    if(current&&policy(actor,current,source,letterId))return;
+    if(source!=='imported'||actor.role!=='narrador')
+      deny('access_denied',403);
+    let archived;
+    try{archived=await readWorkspaceTable(db,snapshotId,'campaign_letters');}
+    catch{deny('mail_history_not_ready',503);}
+    const original=verifiedArchivedNarratorReceipt(archived,letterId,actor,round);
+    if(!original||!policy(actor,original,source,letterId))
+      deny('access_denied',403);
+  }
+
   return {
 
     async sendRepresented(idToken,input){
@@ -895,16 +930,11 @@ export function createFirebaseCloudMail({
          Object.keys(input).some(k=>!['source','letterId'].includes(k))||
          !validMailIdentity(source,letterId))
         deny('invalid_receipt_request',400);
-      const target=source==='imported'
-        ?stage.collection('letters').doc(hash('letter:'+letterId))
-        :letters.doc(letterId);
       const receipt=readReceipts.doc(mailReceiptId(uid,source,letterId));
       return db.runTransaction(async tx=>{
         const {actor,round}=await readyTransaction(tx,uid);
-        const [mail,previous]=await Promise.all([tx.get(target),tx.get(receipt)]);
-        if(!mail.exists||!canAcknowledgeMail(actor,
-          effectiveCloudMail(mail.data(),round),source,letterId))
-          deny('access_denied',403);
+        await authorizeReceipt(tx,actor,round,source,letterId,canAcknowledgeMail);
+        const previous=await tx.get(receipt);
         if(!previous.exists)return {recorded:false,alreadyUnread:true};
         const row=previous.data();
         if(row?.viewerUid!==uid||row?.source!==source||row?.letterId!==letterId)
@@ -923,16 +953,11 @@ export function createFirebaseCloudMail({
          !validMailIdentity(source,letterId))
         deny('invalid_receipt_request',400);
       const receiptId=mailReceiptId(uid,source,letterId);
-      const target=source==='imported'
-        ?stage.collection('letters').doc(hash('letter:'+letterId))
-        :letters.doc(letterId);
       const receipt=readReceipts.doc(receiptId);
       return db.runTransaction(async tx=>{
         const {actor,round}=await readyTransaction(tx,uid);
-        const [mail,previous]=await Promise.all([tx.get(target),tx.get(receipt)]);
-        if(!mail.exists||!canAcknowledgeMail(actor,
-          effectiveCloudMail(mail.data(),round),source,letterId))
-          deny('access_denied',403);
+        await authorizeReceipt(tx,actor,round,source,letterId,canAcknowledgeMail);
+        const previous=await tx.get(receipt);
         const readAt=clock();
         if(typeof readAt!=='string'||!Number.isFinite(Date.parse(readAt)))
           deny('invalid_server_clock',503);
@@ -967,17 +992,12 @@ export function createFirebaseCloudMail({
          !validMailIdentity(source,letterId)||typeof noAction!=='boolean')
         deny('invalid_receipt_request',400);
       const receiptId=mailReceiptId(uid,source,letterId);
-      const target=source==='imported'
-        ?stage.collection('letters').doc(hash('letter:'+letterId))
-        :letters.doc(letterId);
       const receipt=readReceipts.doc(receiptId);
       return db.runTransaction(async tx=>{
         const {actor,round}=await readyTransaction(tx,uid);
         writerOnly(actor);
-        const [mail,previous]=await Promise.all([tx.get(target),tx.get(receipt)]);
-        if(!mail.exists||!canSetNoAction(actor,
-          effectiveCloudMail(mail.data(),round),source,letterId))
-          deny('access_denied',403);
+        await authorizeReceipt(tx,actor,round,source,letterId,canSetNoAction);
+        const previous=await tx.get(receipt);
         const now=clock();
         if(typeof now!=='string'||!Number.isFinite(Date.parse(now)))
           deny('invalid_server_clock',503);
