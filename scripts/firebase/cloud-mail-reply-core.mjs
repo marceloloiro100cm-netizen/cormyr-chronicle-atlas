@@ -43,3 +43,34 @@ export function cloudReplyRoute(actor,letter,snapshotId,{recipientPersonHouseId=
    recipientKind:origin===null?'narrator':'house',
    recipientHouseId:origin};
 }
+
+/**
+ * Restore the original direct-to-Narrator address from the immutable workspace
+ * archive when the older typed migration stage omitted or misclassified it.
+ * The narrator is the ONLY role eligible for this reconciliation. Never infer
+ * a recipient from the browser, an email subject, or a House filter.
+ */
+export function verifiedArchivedNarratorLetter(rows,letterId,actor){
+ if(actor?.role!=='narrador'||!validId(actor.uid)||
+    !validId(letterId)||!Array.isArray(rows))return null;
+ const matches=rows.filter(row=>row&&typeof row==='object'&&
+   !Array.isArray(row)&&row.id===letterId);
+ if(matches.length!==1)return null;
+ const row=matches[0];
+ if(row.publication_state!=='delivered'||row.deleted_at!==null||
+    row.recipient_house_id!==null||row.recipient_player_id!==null||
+    !validId(row.origin_house_id)||!validId(row.sender_user_id)||
+    row.sender_user_id===actor.uid||
+    typeof row.subject!=='string'||!row.subject.trim()||
+    typeof row.content!=='string')return null;
+ // Explicit sender House and null recipient columns are necessary. A general
+ // narrator broadcast has a null origin and cannot pass this check.
+ return {
+  id:letterId,sourceId:letterId,source:'imported',
+  senderUid:row.sender_user_id,originHouseId:row.origin_house_id,
+  recipientKind:'narrator',recipientHouseId:null,recipientPlayerId:null,
+  publicationState:'delivered',deletedAt:null,
+  subject:row.subject,content:row.content,
+  letterKind:row.letter_kind??null,
+ };
+}

@@ -17,7 +17,8 @@ import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 import {createHash} from 'node:crypto';
 import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {canAcknowledgeMail,canSetNoAction,mailReceiptId,validMailIdentity} from './cloud-mail-receipt-core.mjs';
-import {cloudReplyRoute} from './cloud-mail-reply-core.mjs';
+import {cloudReplyRoute,verifiedArchivedNarratorLetter} from './cloud-mail-reply-core.mjs';
+import {readWorkspaceTable} from './workspace-import.mjs';
 import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
 import {activeSeason2HouseScopeValid} from './cloud-season2-house-scope.mjs';
 import {effectiveCloudMail,deliveryOptions,deliveryPlan} from './cloud-mail-delivery-core.mjs';
@@ -317,10 +318,30 @@ export function createFirebaseCloudMail({
       tx.get(stage.collection('letters').doc(hash('letter:'+input.letterId))),
       tx.get(importedModeration.doc(hash('legacy-mail:'+input.letterId))),
     ]);
-    const root=source.exists?effectiveCloudMail(source.data(),round):null;
+    const staged=source.exists?effectiveCloudMail(source.data(),round):null;
+    // Never bypass a cancellation, deleted original, foreign source identity
+    // or still-scheduled message, even if an old archive copy looks valid.
+    if(moderated.exists&&moderated.data()?.deletedAt!==null||
+       staged&&(staged.sourceId!==undefined&&staged.sourceId!==input.letterId||
+         staged.deletedAt!==null&&staged.deletedAt!==undefined||
+         staged.publicationState!==undefined&&staged.publicationState!=='delivered'))
+      deny('reply_not_authorized',403);
+    let root=staged;
+    // The Chancelaria reads the immutable workspace archive. A second
+    // historical projection (typed domain stage) can omit or misclassify
+    // its direct House -> Narrator address. Only the authenticated Narrator
+    // may reconcile this precise case with the original COPY row. This
+    // never applies to House, individual or historical-reply destinations.
+    if(actor.role==='narrador'&&input.replyId===undefined&&
+       (!root||!cloudReplyRoute(actor,{...root,
+         id:input.letterId,source:'imported'},snapshotId))){
+      let archive;
+      try{archive=await readWorkspaceTable(db,snapshotId,'campaign_letters');}
+      catch{deny('mail_history_not_ready',503);}
+      root=verifiedArchivedNarratorLetter(archive,input.letterId,actor);
+    }
     if(!root||root.sourceId!==input.letterId||
-       root.publicationState!=='delivered'||root.deletedAt!==null||
-       moderated.exists&&moderated.data()?.deletedAt!==null)
+       root.publicationState!=='delivered'||root.deletedAt!==null)
       deny('reply_not_authorized',403);
     let recipientPersonHouseId=null;
     if(root.recipientKind==='player'){
