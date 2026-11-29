@@ -104,12 +104,13 @@ export function ChancelariaReplyComposer({
 
  const triggerSubmit=async(draft:boolean)=>{
   if(busy||!reply.trim())return;
+  if(admin&&weekInput.trim()&&parsedWeek===null)return;
   const ok=await onSubmit({
    text:reply,
    images,
    campaignDate:effectiveDate,
    signedBy:admin?(signed.trim()||null):null,
-   deliveryWeek:parsedWeek,
+   deliveryWeek:admin?effectiveDeliveryWeek:null,
    draft,
   });
   if(!ok)return;
