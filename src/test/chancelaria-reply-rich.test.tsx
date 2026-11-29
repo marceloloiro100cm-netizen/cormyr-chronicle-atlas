@@ -184,6 +184,32 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(onSubmit.mock.calls[0]![0]?.deliveryWeek).toBe(4);
  });
 
+ it('restaura texto, assinatura e semana quando reabre o rascunho',()=>{
+  const props={textareaId:'resumo-recuperado',draftKey:'test:reply:metadata',today:'1522-10-21',
+   placeholder:'Responder…',admin:true,busy:false,note:'Mensagem',onSubmit:vi.fn(async()=>true)};
+  render(<ChancelariaReplyComposer {...props}/>);
+  fireEvent.change(screen.getByLabelText('Texto da resposta'),{target:{value:'Texto preservado'}});
+  fireEvent.change(screen.getByLabelText('Assinado por (NPC ou cargo)'),{target:{value:'Intendente do Porto'}});
+  fireEvent.change(screen.getByLabelText('Semana de entrega da resposta'),{target:{value:'4'}});
+  cleanup();
+  render(<ChancelariaReplyComposer {...props}/>);
+  expect(screen.getByLabelText('Texto da resposta')).toHaveValue('Texto preservado');
+  expect(screen.getByLabelText('Assinado por (NPC ou cargo)')).toHaveValue('Intendente do Porto');
+  expect(screen.getByLabelText('Semana de entrega da resposta')).toHaveValue(4);
+ });
+ it('não envia duas respostas quando Enviar recebe dois cliques antes da confirmação',async()=>{
+  let finish:((ok:boolean)=>void)|undefined;
+  const onSubmit=vi.fn(()=>new Promise<boolean>(resolve=>{finish=resolve;}));
+  render(<ChancelariaReplyComposer textareaId="double-reply" draftKey="test:reply:double"
+   placeholder="Responder…" today="1522-10-21" admin={true} busy={false}
+   defaultDeliveryWeek={3} note="Resposta" onSubmit={onSubmit}/>);
+  fireEvent.change(screen.getByLabelText('Texto da resposta'),{target:{value:'Mensagem única'}});
+  fireEvent.click(screen.getByRole('button',{name:'Enviar'}));
+  fireEvent.click(screen.getByRole('button',{name:'Enviar'}));
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  finish?.(true);
+  await waitFor(()=>expect(screen.getByLabelText('Texto da resposta')).toHaveValue(''));
+ });
  it('atualiza dinamicamente o aviso inferior de semana de entrega ao alterar o campo Entrega',()=>{
   render(<ChancelariaReplyComposer
    textareaId="dyn-note-reply"
