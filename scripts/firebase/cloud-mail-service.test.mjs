@@ -41,16 +41,25 @@ function fixture(role='jogador'){
     records.set('migrationDomainStage/'+snapshot+'/houses/'+h('house:'+name),{
       active:true,season:2,sourceId:name,name,
     });
-  function node(path=''){
+  function node(path='',isCollection=false){
     return {
       path,
-      collection(name){return node(path?path+'/'+name:name);},
-      doc(id){return node(path+'/'+id);},
-      async get(){return doc(records.get(path));},
+      collection(name){return node(path?path+'/'+name:name,true);},
+      doc(id){return node(path+'/'+id,false);},
+      async get(){
+        if(!isCollection)return doc(records.get(path));
+        const prefix=path+'/';
+        const docs=[...records.entries()].filter(([id])=>
+          id.startsWith(prefix)&&!id.slice(prefix.length).includes('/'))
+          .map(([id,value])=>({
+            id:id.slice(prefix.length),data:()=>value,ref:node(id,false),
+          }));
+        return {size:docs.length,docs};
+      },
     };
   }
   const db={
-    collection:name=>node(name),
+    collection:name=>node(name,true),
     async runTransaction(work){
       const writes=[];
       const tx={
@@ -575,6 +584,114 @@ test('Narrator replies only to a letter addressed to Narrator',async()=>{
   assert.equal(letter.recipientKind,'house');
   assert.equal(letter.recipientHouseId,'house-a');
   assert.equal(letter.replyToId,id);
+});
+
+/** The mailbox reads from the immutable workspace import, not the typed
+ * domain stage used by reply writes. Both representations must be reconciled. */
+const placeArchivedLetter=(f,row)=>{
+  const root='campaignWorkspaceImports/'+snapshot;
+  f.records.set(root,{status:'complete',private:true,formatVersion:1});
+  const table=root+'/tables/campaign_letters';
+  f.records.set(table,{rowCount:1});
+  f.records.set(table+'/rows/archived-letter',{row});
+};
+
+test('Goldfin -> Narrador: mismatched typed stage cannot block a verified original reply',async()=>{
+  const f=fixture('narrador'),id='goldfin-to-narrator-imported';
+  const stage='migrationDomainStage/'+snapshot+'/letters/'+h('letter:'+id);
+  // An old stage can misclassify a direct-to-Narrator letter as to a House.
+  // The original archive still records the two NULL recipient columns.
+  const original={
+    id,sender_user_id:'otavio-goldfin',origin_house_id:'house-a',
+    recipient_player_id:null,recipient_house_id:null,subject:'Oportunidade de negócios em Elversult',
+    content:'Mestra Valora,',publication_state:'delivered',deleted_at:null,
+    letter_kind:'reservada',
+  };
+  const divergent={
+    sourceId:id,senderUid:original.sender_user_id,originHouseId:null,
+    recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,
+    subject:original.subject,content:original.content,
+    publicationState:'delivered',deletedAt:null,
+  };
+  placeArchivedLetter(f,original);
+  f.records.set(stage,divergent);
+  const before=structuredClone(f.records.get(stage));
+  const result=await f.service().reply(sampleToken,{
+    requestKey:'goldfin-reply-reconciliation-1',letterId:id,
+    content:'Resposta oficial do Narrador',deliveryRound:3,
+  });
+  const written=f.records.get('campaignCloudRuntime/'+snapshot+'/letters/'+result.id);
+  assert.equal(written.replyToId,id);
+  assert.equal(written.threadRootId,id);
+  assert.equal(written.originHouseId,null);
+  assert.equal(written.recipientKind,'house');
+  assert.equal(written.recipientHouseId,'house-a');
+  assert.deepEqual(f.records.get(stage),before);
+  assert.deepEqual(f.records.get('campaignWorkspaceImports/'+snapshot+
+    '/tables/campaign_letters/rows/archived-letter').row,original);
+});
+
+test('Goldfin -> Narrador: verified original works if typed letter is absent',async()=>{
+  const f=fixture('narrador'),id='untyped-direct-to-narrator';
+  placeArchivedLetter(f,{
+    id,sender_user_id:'otavio-goldfin',origin_house_id:'house-a',
+    recipient_player_id:null,recipient_house_id:null,
+    subject:'Carta original',content:'Ao Narrador',
+    publication_state:'delivered',deleted_at:null,
+  });
+  const result=await f.service().reply(sampleToken,{
+    requestKey:'goldfin-untyped-reply-1',letterId:id,content:'Ao lorde Hektor',
+  });
+  assert.equal(f.records.get('campaignCloudRuntime/'+snapshot+
+    '/letters/'+result.id).recipientHouseId,'house-a');
+});
+
+test('Reconciliation never broadens player, individual, deleted or unrelated mail',async()=>{
+  const id='private-archive-attempt';
+  const base={
+    id,sender_user_id:'other',origin_house_id:'house-a',
+    recipient_player_id:null,recipient_house_id:null,
+    subject:'Carta',content:'Conteúdo',publication_state:'delivered',deleted_at:null,
+  };
+  for(const change of [
+    {recipient_house_id:'house-b'},
+    {recipient_player_id:'other-player'},
+    {origin_house_id:null},
+    {deleted_at:'2026-11-29T12:00:00Z'},
+    {publication_state:'scheduled'},
+    {sender_user_id:'player-1'},
+  ]){
+    const f=fixture('narrador');
+    placeArchivedLetter(f,{...base,...change});
+    await rejects(()=>f.service().reply(sampleToken,{
+      requestKey:'narrator-invalid-archive-1',letterId:id,content:'Impróprio',
+    }),'reply_not_authorized',403);
+    assert.equal([...f.records.keys()].some(k=>k.startsWith(
+      'campaignCloudRuntime/'+snapshot+'/letters/')),false);
+  }
+  const player=fixture('jogador');
+  placeArchivedLetter(player,base);
+  await rejects(()=>player.service().reply(sampleToken,{
+    requestKey:'player-cannot-fallback-1',letterId:id,content:'Indevido',
+  }),'reply_not_authorized',403);
+  const cancelled=fixture('narrador');
+  placeArchivedLetter(cancelled,base);
+  cancelled.records.set('campaignCloudRuntime/'+snapshot+
+    '/legacyMailModeration/'+h('legacy-mail:'+id),{
+      deletedAt:'2026-11-29T13:00:00Z',
+    });
+  await rejects(()=>cancelled.service().reply(sampleToken,{
+    requestKey:'narrator-moderated-1',letterId:id,content:'Indevido',
+  }),'reply_not_authorized',403);
+  const ambiguous=fixture('narrador');
+  placeArchivedLetter(ambiguous,base);
+  ambiguous.records.set('migrationDomainStage/'+snapshot+
+    '/letters/'+h('letter:'+id),{
+      sourceId:'other-letter',publicationState:'delivered',deletedAt:null,
+    });
+  await rejects(()=>ambiguous.service().reply(sampleToken,{
+    requestKey:'narrator-cross-linked-1',letterId:id,content:'Indevido',
+  }),'reply_not_authorized',403);
 });
 
 test('Reply rejects forged direction, foreign House, sent, draft and deleted letters',async()=>{
