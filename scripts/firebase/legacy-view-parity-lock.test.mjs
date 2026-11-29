@@ -233,6 +233,14 @@
  * (tanto do Narrador quanto dos jogadores) exclusivamente as conversas na fila
  * "Sua vez" (aguardando resposta e não marcadas como "Sem ação"), mantendo
  * todas as abas, menus, filtros, controles e fluxos originais intactos.
+ * 2026-11-29 (assinaturas em todos os blocos, pedido do proprietário):
+ * NewspaperEditorialDesk/NewspaperHub oferecem autoria nos seis tipos;
+ * NewspaperCanvas conserva a assinatura das matérias e acrescenta autoria
+ * opcional aos demais, com "Desenho por" abaixo da legenda da imagem.
+ * Diff revisado: CSS, estrutura dos blocos sem autoria, controles, filtros,
+ * salvamento e dados publicados permanecem intactos. HTML histórico
+ * comparado antes/depois, incluindo matéria já assinada, sem diferenças.
+ * Somente os três hashes desses componentes foram recapturados.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -246,10 +254,10 @@ const originals={
   'src/components/players/players-workspace.tsx':'78f293c17dd83aed5db26d8afa895cfb46be6420',
   'src/components/players/narrator-missives-hub.tsx':'0d0dd9d9d0a3c5e8df4da7285062551bcb845b9c',
   'src/components/players/missivas-tab.tsx':'c52a9ec0184a8721c44f5be73b5d2e2dc98b746e',
-  'src/components/newspaper/NewspaperEditorialDesk.tsx':'c6b088718206696a94cbd62a3af45d42932a9b07',
-  'src/components/newspaper/NewspaperHub.tsx':'8cff58c97444efe61f99d0f43c20ba8ce59f1f03',
+  'src/components/newspaper/NewspaperEditorialDesk.tsx':'b17210253c659d17e5da949b7664d1ab16db8c05',
+  'src/components/newspaper/NewspaperHub.tsx':'ecd29ccc8220df7ba234509f8b2a1c757c247528',
   'src/components/newspaper/newspaper-editorial.css':'c9492268317dd68815ff17197c476cc94c3dfad2',
-  'src/components/newspaper/NewspaperCanvas.tsx':'f0ddd7f2a87bda94a33427e7122a7e5a258639b6',
+  'src/components/newspaper/NewspaperCanvas.tsx':'95c2c1b259d01d53ce25448885e0d7c7d188338b',
   'src/components/players/admin-panel.tsx':'5d228c335901891fdba102cd301f92b18927486a',
   'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',
   'src/components/calendar/narrator-calendar.tsx':'d4d8a268f8af0f002dcffee0a610b9d712466c7b',
