@@ -114,7 +114,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
   const conversations=useMemo(()=>buildConversations(mail.data?.letters??[],mail.data?.replies??[]),[mail.data]);
   const trashConversations=useMemo(()=>buildConversations(trash.data?.letters??[],trash.data?.replies??[]),[trash.data]);
-  const ctx:QueueContext={uid,admin,receipts:data.receipts,openRound,editHouses};
+  const ctx:QueueContext={uid,admin,receipts:data.receipts,openRound,editHouses,
+    viewerPlayerId:me?.id??null,viewerRosterHouseId:me?.roster_house_id??null};
 
   // Resumo da atividade do jogador na semana aberta.
   const weekStats=useMemo(()=>{
@@ -402,7 +403,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
 
-  const target=c.replyTarget(uid,admin,editHouses);
+  const currentPlayer=data.players.find(p=>p.user_id===uid);
+  const target=c.replyTarget(uid,admin,editHouses,currentPlayer?.id,currentPlayer?.roster_house_id);
   const historicalReplyId=c.replyToHistoricalId(uid,admin,editHouses);
   const canSend=Boolean(target&&!trashMode&&openRound!==null&&today);
   const blockedReason=trashMode?'Restaure a missiva na Lixeira antes de responder.':
