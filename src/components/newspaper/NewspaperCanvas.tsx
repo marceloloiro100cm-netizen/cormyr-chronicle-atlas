@@ -4,6 +4,7 @@ import {formatDate} from '@/lib/calendar/harptos';
 import {signedNewspaperAsset} from '@/lib/newspaper/data';
 import {FIELD_LIMITS,NEWSPAPER_PARAGRAPH_INDENT,blockFocus,editionWords,normalizeFieldText,panFocus,pastedPlainText,readingMinutes} from '@/lib/newspaper/editing';
 import {newspaperResize,newspaperTypefaceFamily,type NewspaperBlock,type NewspaperBlockType,type NewspaperEdition,type NewspaperImageStyle} from '@/lib/newspaper/model';
+import {NewspaperByline} from './NewspaperByline';
 
 const BLOCK_DRAG_MIME='application/x-cormyr-newspaper-block';
 const TOOL_DRAG_MIME='application/x-cormyr-newspaper-tool';
@@ -144,6 +145,7 @@ function NewspaperImage({block,editing,selected=false,onChange,imageSrcOverride}
    </div>}
   <InlineText tag="figcaption" value={block.caption??''} editing={editing}
    label="Editar legenda da fotografia" single placeholder="Legenda da fotografia" onChange={caption=>onChange?.({caption})}/>
+  <NewspaperByline block={block}/>
   {lightbox&&src&&<div className="newspaper-lightbox" role="presentation"
    onMouseDown={event=>{if(event.target===event.currentTarget)setLightbox(false);}}>
    <div className="newspaper-lightbox-dialog" role="dialog" aria-modal="true"
@@ -161,6 +163,7 @@ function NewspaperImage({block,editing,selected=false,onChange,imageSrcOverride}
       alt={block.caption||'Fotografia ampliada'} style={{transform:`scale(${zoom})`}}/>
     </div>
     {block.caption&&<p>{block.caption}</p>}
+    <NewspaperByline block={block}/>
    </div>
   </div>}
  </figure>;
@@ -195,12 +198,14 @@ function NewspaperStory({block,editing,selected=false,onChange,imageSrcOverride}
    value={block.subtitle??''} editing={editing} label="Editar subtítulo da manchete"
    single placeholder="Uma linha de apoio" limit={FIELD_LIMITS.deck}
    onChange={subtitle=>onChange?.({subtitle})}/>}
+  <NewspaperByline block={block}/>
  </div>;
- if(block.type==='subtitle')return <InlineText tag="h3" className="newspaper-subhead" style={titleStyle} value={block.text}
-  editing={editing} label="Editar subtítulo" single placeholder="Escreva o subtítulo" limit={FIELD_LIMITS.subhead} onChange={text=>onChange?.({text})}/>;
- if(block.type==='quote')return <InlineText tag="blockquote" className="newspaper-quote" style={bodyStyle}
+ if(block.type==='subtitle')return <><InlineText tag="h3" className="newspaper-subhead" style={titleStyle} value={block.text}
+  editing={editing} label="Editar subtítulo" single placeholder="Escreva o subtítulo" limit={FIELD_LIMITS.subhead} onChange={text=>onChange?.({text})}/>
+  <NewspaperByline block={block}/></>;
+ if(block.type==='quote')return <><InlineText tag="blockquote" className="newspaper-quote" style={bodyStyle}
   value={block.text} editing={editing} label="Editar citação" single placeholder="Escreva a citação"
-  onChange={text=>onChange?.({text})}/>;
+  onChange={text=>onChange?.({text})}/><NewspaperByline block={block}/></>;
  if(block.type==='image')return <NewspaperImage block={block} editing={editing} selected={selected} {...(onChange?{onChange}:{})} {...(imageSrcOverride?{imageSrcOverride}:{})}/>;
  if(block.type==='notice')return <aside className="newspaper-notice-block">
   <span className="newspaper-notice-seal" aria-hidden="true">{block.icon??'⚜'}</span>
@@ -208,7 +213,8 @@ function NewspaperStory({block,editing,selected=false,onChange,imageSrcOverride}
    single placeholder="Título do aviso" limit={FIELD_LIMITS.title}
    onChange={next=>onChange?.({text:[next,paragraph].join('\n\n')})}/>
    <InlineText tag="p" value={paragraph} style={bodyStyle} editing={editing} label="Editar texto do aviso" placeholder="Escreva o comunicado"
-    onChange={next=>onChange?.({text:[heading,next].join('\n\n')})}/></div>
+    onChange={next=>onChange?.({text:[heading,next].join('\n\n')})}/>
+   <NewspaperByline block={block}/></div>
  </aside>;
  return <article className="newspaper-article">
   <InlineText tag="h3" value={heading||'Título da notícia'} style={titleStyle} editing={editing}
@@ -217,7 +223,7 @@ function NewspaperStory({block,editing,selected=false,onChange,imageSrcOverride}
   <InlineText tag="p" value={paragraph} style={bodyStyle} editing={editing} label="Editar texto da reportagem" placeholder="Escreva a reportagem"
    {...(block.dropCap?{className:'newspaper-dropcap'}:{})}
    onChange={next=>onChange?.({text:[heading,next].join('\n\n')})}/>
-  {block.byline&&<p className="newspaper-byline">Por {block.byline}</p>}
+  <NewspaperByline block={block}/>
  </article>;
 }
 export function NewspaperCanvas({edition,editing=false,compactMasthead=false,selectedId,onSelect,onResize,

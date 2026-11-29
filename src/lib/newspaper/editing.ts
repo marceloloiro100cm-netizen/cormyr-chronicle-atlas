@@ -221,7 +221,7 @@ export function convertBlock(block:NewspaperBlock,type:NewspaperBlock['type']):N
  const next:NewspaperBlock={...block,type,text:''};
  delete next.subtitle;
  if(type!=='notice')delete next.icon;
- if(type!=='article'){delete next.dropCap;delete next.byline;}
+ if(type!=='article')delete next.dropCap;
  if(type==='headline'){next.text=(clean[0]??'').replace(/\s*\n+\s*/g,' ');
   const deck=clean.slice(1).join(' ').replace(/\s*\n+\s*/g,' ');next.subtitle=deck;}
  else if(type==='article'||type==='notice')next.text=clean.join('\n\n');

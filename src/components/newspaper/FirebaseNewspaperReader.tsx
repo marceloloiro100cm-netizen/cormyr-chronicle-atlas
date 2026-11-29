@@ -8,6 +8,7 @@
  */
 import {useState,type ReactNode} from 'react';
 import {newspaperTypefaceFamily,NEWSPAPER_TYPEFACES,type NewspaperTypeface} from '@/lib/newspaper/model';
+import {NewspaperByline} from './NewspaperByline';
 
 type DisplayKind='headline'|'subtitle'|'article'|'quote'|'notice'|'image';
 export type DisplayBlock={
@@ -78,10 +79,12 @@ function NewspaperPicture({item}:{item:DisplayBlock}){
      </div>}
   {item.caption&&<figcaption className="mt-1 text-center text-xs italic">
     {item.caption}</figcaption>}
+  <NewspaperByline block={item} className="mt-1 text-right text-xs italic"/>
  </figure>;
 }
 
 function NewspaperBlock({item}:{item:DisplayBlock}):ReactNode{
+  const byline=<NewspaperByline block={item} className="mt-1 text-right text-xs italic"/>;
   switch(item.type){
     case 'headline':
       return <section className="border-b border-[#a58a60] pb-4">
@@ -89,13 +92,14 @@ function NewspaperBlock({item}:{item:DisplayBlock}):ReactNode{
           {item.text}
         </h3>
         {item.subtitle&&<p className="mt-1 italic">{item.subtitle}</p>}
+        {byline}
       </section>;
     case 'subtitle':
-      return <h3 style={{fontFamily:newspaperTypefaceFamily(item.titleFont)}} className="font-serif text-xl font-semibold border-b
-        border-[#b4a083] pb-1">{item.text}</h3>;
+      return <><h3 style={{fontFamily:newspaperTypefaceFamily(item.titleFont)}} className="font-serif text-xl font-semibold border-b
+        border-[#b4a083] pb-1">{item.text}</h3>{byline}</>;
     case 'quote':
-      return <blockquote className="border-l-2 border-[#7c543a] pl-4 italic
-        font-serif text-lg whitespace-pre-wrap">{item.text}</blockquote>;
+      return <><blockquote className="border-l-2 border-[#7c543a] pl-4 italic
+        font-serif text-lg whitespace-pre-wrap">{item.text}</blockquote>{byline}</>;
     case 'notice':{
       const [heading,...parts]=item.text.split('\n');
       return <aside className="my-4 border-y-2 border-[#95744a] py-4
@@ -103,6 +107,7 @@ function NewspaperBlock({item}:{item:DisplayBlock}):ReactNode{
         <h3 style={{fontFamily:newspaperTypefaceFamily(item.titleFont)}} className="font-bold uppercase tracking-wider">{heading}</h3>
         {parts.join('\n').trim()&&
           <p className="mt-2 whitespace-pre-wrap">{parts.join('\n').trim()}</p>}
+        {byline}
       </aside>;
     }
     case 'image':return <NewspaperPicture item={item}/>;
@@ -113,9 +118,7 @@ function NewspaperBlock({item}:{item:DisplayBlock}):ReactNode{
         <h3 style={{fontFamily:newspaperTypefaceFamily(item.titleFont)}} className="text-lg font-bold leading-snug">{heading}</h3>
         {story&&<p className="mt-2 whitespace-pre-wrap text-justify
           leading-relaxed">{story}</p>}
-        {item.byline&&<p className="mt-1 text-right text-xs italic">
-          Por {item.byline}
-        </p>}
+        {byline}
       </article>;
     }
   }

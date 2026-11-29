@@ -1429,9 +1429,9 @@ const useStoryModel=async(model:StoryModel)=>{
           <option value="left">À esquerda</option><option value="center">Centralizado</option>
          </select></label>
         </>}
-        {chosenBlock.type==='article'&&<label>Assinatura do correspondente
+        <label>{chosenBlock.type==='image'?'Assinatura de quem desenhou':chosenBlock.type==='article'?'Assinatura do correspondente':'Assinatura do bloco'}
          <input value={chosenBlock.byline??''} maxLength={120}
-          onChange={e=>modifyBlock(chosenBlock.id,{byline:e.target.value})}/></label>}
+          onChange={e=>modifyBlock(chosenBlock.id,{byline:e.target.value})}/></label>
         {chosenBlock.type==='notice'&&<label>Selo do aviso
          <select value={chosenBlock.icon??'⚜'} onChange={e=>modifyBlock(chosenBlock.id,{icon:e.target.value})}>
           {['⚜','📜','🏪','⚔','⚠','👑'].map(icon=><option key={icon} value={icon}>{icon}</option>)}

@@ -687,7 +687,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
          checked={Boolean(selectedBlock.dropCap)}
          onChange={e=>props.onPatchBlock(selectedBlock.id,{dropCap:e.target.checked})}/>
          Letra capitular (primeira letra grande e gótica)</label>}
-        {selectedBlock.type==='article'&&<label>Assinatura do correspondente
+        <label>{selectedBlock.type==='image'?'Assinatura de quem desenhou':selectedBlock.type==='article'?'Assinatura do correspondente':'Assinatura do bloco'}
          <select value={selectedBlock.byline??''}
           onChange={e=>props.onPatchBlock(selectedBlock.id,{byline:e.target.value})}>
           <option value="">Sem assinatura</option>
@@ -695,7 +695,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
            <option value={selectedBlock.byline}>{selectedBlock.byline}</option>}
           {props.staff.map(m=><option key={m.id} value={staffByline(m)}>{staffByline(m)}</option>)}
          </select>
-         {props.staff.length===0&&<small>Cadastre funcionários em Redação para assinar.</small>}</label>}
+         {props.staff.length===0&&<small>Cadastre funcionários em Redação para assinar.</small>}</label>
         {selectedBlock.type!=='image'&&<label>Transformar em
          <select value={selectedBlock.type} disabled={selectedBlock.pinned}
           onChange={e=>props.onConvertBlock(selectedBlock.id,e.target.value as NewspaperBlockType)}>

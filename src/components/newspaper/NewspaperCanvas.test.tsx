@@ -22,6 +22,34 @@ const edition:NewspaperEdition={
 };
 
 describe('Jornal: editor visual integrado ao banco',()=>{
+ it.each([false,true])('exibe assinaturas de todos os blocos e o desenho abaixo da legenda (edição: %s)',editing=>{
+  const blocks=safeNewspaperBlocks(JSON.parse(JSON.stringify(
+   (['headline','subtitle','article','quote','notice','image'] as const).map(type=>({
+    id:type,type,text:'Título\n\nTexto',span:6,height:250,
+    byline:`Autor ${type}, Redação`,caption:'Vista do castelo',imageSrc:'/api/public/newspaper-image?edition=edition-one&index=5',
+   }))
+  )));
+  const {container}=render(<NewspaperCanvas edition={{...edition,state:'published',blocks}} editing={editing}/>);
+  for(const block of blocks){
+   const story=container.querySelector(`[data-block-id="${block.id}"]`)!;
+   expect(story.querySelectorAll('.newspaper-byline')).toHaveLength(1);
+   expect(story.querySelector('.newspaper-byline')).toHaveTextContent(
+    `${block.type==='image'?'Desenho por':'Por'} ${block.byline}`);
+  }
+  expect(container.querySelector('.newspaper-photo figcaption')?.nextElementSibling)
+   .toHaveTextContent('Desenho por Autor image, Redação');
+  fireEvent.click(screen.getByRole('button',{name:'Ampliar fotografia'}));
+  expect(screen.getByRole('dialog',{name:'Ampliação da gravura'}))
+   .toHaveTextContent('Desenho por Autor image, Redação');
+ });
+ it('não acrescenta assinatura nem altera blocos de uma edição antiga sem autoria',()=>{
+  const original=JSON.stringify(edition);
+  const {container}=render(<NewspaperCanvas edition={edition}/>);
+  expect(container.querySelector('.newspaper-byline')).toBeNull();
+  expect(container.querySelector('.newspaper-photo figcaption')).toHaveTextContent('Castelo de Cormyr');
+  expect(container.querySelector('.newspaper-article')).toHaveTextContent('O relato do reino');
+  expect(JSON.stringify(edition)).toBe(original);
+ });
  it('mantém a folha limpa na leitura e os blocos selecionáveis somente na edição',()=>{
   const pinned={...edition,blocks:edition.blocks.map(b=>({...b,pinned:true}))};
   const {container,rerender}=render(<NewspaperCanvas edition={pinned} editing={false} selectedId="text"/>);
