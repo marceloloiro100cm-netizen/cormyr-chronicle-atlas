@@ -138,6 +138,12 @@ export function conversationNoAction(c:Conversation,ctx:QueueContext):boolean{
   return !c.lastAt||noActionAt>=c.lastAt;
 }
 
+/** O Narrador também pode dispensar Mediação, mesmo sem responder às Casas. */
+export function canOfferNoAction(c:Conversation,ctx:QueueContext):boolean{
+  return conversationNoAction(c,ctx)||isActionableTurn(c,ctx)||
+    (ctx.admin&&c.kind==='entre'&&delivered(c.root));
+}
+
 /** Autor do último turno já entregue (rascunhos e programadas não contam). */
 export function lastAuthor(c:Conversation):string|undefined{
   const turns=[...(delivered(c.root)?[{uid:c.root.sender_user_id,at:at(c.root)}]:[]),
@@ -163,7 +169,7 @@ export function queueMembers(q:QueueId,list:Conversation[],ctx:QueueContext):Con
     case 'attention':return live.filter(c=>conversationUnread(c,ctx));
     case 'yourturn':return live.filter(c=>isActionableTurn(c,ctx)&&!conversationNoAction(c,ctx));
     case 'waiting':return live.filter(c=>delivered(c.root)&&lastAuthor(c)===ctx.uid);
-    case 'mediation':return live.filter(c=>c.kind==='entre');
+    case 'mediation':return live.filter(c=>c.kind==='entre'&&!conversationNoAction(c,ctx));
     case 'scheduled':return live.filter(c=>pendingOwn(c,ctx,'scheduled'));
     case 'drafts':return live.filter(c=>pendingOwn(c,ctx,'draft'));
     case 'trash':return list.filter(c=>Boolean(c.root.deleted_at));
