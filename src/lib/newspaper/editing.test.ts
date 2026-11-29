@@ -199,6 +199,12 @@ describe('conferência antes de publicar',()=>{
  });
 });
 describe('transformar bloco',()=>{
+ it.each(['headline','subtitle','quote','notice'] as const)('preserva autoria ao transformar matéria em %s e voltar',type=>{
+  const article={...makeNewspaperBlock('article'),text:'Paz\n\nO rei assinou.',byline:'Elaine Vox, Cronista da Corte'};
+  const converted=convertBlock(article,type)!;
+  expect(converted.byline).toBe(article.byline);
+  expect(convertBlock(converted,'article')!.byline).toBe(article.byline);
+ });
  it('matéria vira manchete e volta sem perder o texto',()=>{
   const article={...makeNewspaperBlock('article'),text:'Paz\n\nO rei assinou.',dropCap:true};
   const headline=convertBlock(article,'headline')!;

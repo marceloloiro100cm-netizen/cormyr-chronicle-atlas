@@ -155,7 +155,7 @@ export function FirebaseEditorialDesk({onChanged}:{onChanged:()=>void}){
                 const el=e.currentTarget,a=el.selectionStart,z=el.selectionEnd;
                 patch(b.id,{text:b.text.slice(0,a)+'    '+b.text.slice(z)});
                 requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=a+4;});}}/></label>}
-            {b.type==='article'&&<label className="block text-sm">Autoria<input value={b.byline??''} maxLength={200} className="block w-full rounded border p-2" onChange={e=>patch(b.id,{byline:e.target.value})}/></label>}
+            <label className="block text-sm">{b.type==='image'?'Assinatura de quem desenhou':'Autoria'}<input value={b.byline??''} maxLength={200} className="block w-full rounded border p-2" onChange={e=>patch(b.id,{byline:e.target.value})}/></label>
             {b.type==='headline'&&<label className="block text-sm">Linha de apoio<input value={b.subtitle??''} maxLength={1000} className="block w-full rounded border p-2" onChange={e=>patch(b.id,{subtitle:e.target.value})}/></label>}
             <div className="flex flex-wrap gap-3">
               {(['titleFont','bodyFont'] as const).map(key=><label className="text-sm" key={key}>{key==='titleFont'?'Fonte do título':'Fonte do texto'}<select className="block rounded border p-2" value={b[key]??'padrao'} onChange={e=>patch(b.id,{[key]:e.target.value})}>{NEWSPAPER_TYPEFACES.map(f=><option key={f.value} value={f.value}>{f.label}</option>)}</select></label>)}

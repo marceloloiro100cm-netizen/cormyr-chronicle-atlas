@@ -196,7 +196,7 @@ describe('Redação A Folha Sem Selo',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Escrever sobre a data'}));
   expect(p.onWriteAboutDate).toHaveBeenCalledWith('Dia de Midwinter',expect.stringContaining('Escreva aqui'));
  });
- it('a assinatura é uma caixa com os membros da Redação (Nome e Cargo)',()=>{
+ it.each(['headline','subtitle','article','quote','notice','image'] as const)('permite assinar o bloco %s com alguém da Redação e remover a assinatura',type=>{
   const p=fixture();
   p.staff=[{id:'s1',name:'Elaine Vox',specialty:'Cronista da Corte',bio:'',photo_path:null,created_at:'',updated_at:''}];
   p.current={
@@ -204,12 +204,16 @@ describe('Redação A Folha Sem Selo',()=>{
    title:'A Folha Sem Selo',subtitle:'',template:'classico',font_style:'classico',
    state:'draft',pdf_path:null,version:1,publication_revision:0,created_by:'l',
    updated_at:'',published_at:null,archived_at:null,cancelled_at:null,
-   blocks:[{id:'b1',type:'article',text:'Título\n\nTexto',span:6,height:190}],
+   blocks:[{id:'b1',type,text:'Título\n\nTexto',span:6,height:190,byline:'Autor histórico, Colaborador'}],
   };
   p.editing=true;p.selectedBlockId='b1';
   render(<NewspaperEditorialDesk {...p}/>);
-  fireEvent.change(screen.getByLabelText(/Assinatura do correspondente/),{target:{value:'Elaine Vox, Cronista da Corte'}});
+  const signature=screen.getByRole('combobox',{name:/Assinatura/});
+  expect(signature).toHaveValue('Autor histórico, Colaborador');
+  fireEvent.change(signature,{target:{value:'Elaine Vox, Cronista da Corte'}});
   expect(p.onPatchBlock).toHaveBeenCalledWith('b1',{byline:'Elaine Vox, Cronista da Corte'});
+  fireEvent.change(signature,{target:{value:''}});
+  expect(p.onPatchBlock).toHaveBeenLastCalledWith('b1',{byline:''});
  });
  it('mostra a pré-visualização do modelo e da fonte nas Configurações',()=>{
   const p=fixture();

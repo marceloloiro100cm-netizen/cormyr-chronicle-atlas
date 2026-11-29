@@ -17,6 +17,18 @@ const edition={
 };
 
 describe('Firebase Cloud — jornal publicado para leitura',()=>{
+  it('preserva a autoria de todos os tipos e separa o crédito do desenho da legenda',()=>{
+    const blocks=['headline','subtitle','article','quote','notice','image'].map(type=>({
+      id:type,type,text:'Título\n\nTexto',byline:`Autor ${type}`,
+      caption:'Vista do castelo',imageSrc:'/newspaper/gravuras/cormyr.jpg',
+    }));
+    const {container}=render(<FirebaseNewspaperReader edition={{...edition,blocks}}/>);
+    for(const block of blocks){
+      expect(screen.getByText(`${block.type==='image'?'Desenho por':'Por'} ${block.byline}`)).toBeInTheDocument();
+    }
+    expect(container.querySelector('figcaption')?.nextElementSibling)
+      .toHaveTextContent('Desenho por Autor image');
+  });
   it('apresenta a edição como jornal, sem o JSON dos blocos nem controles editoriais',()=>{
     const {container}=render(<FirebaseNewspaperReader edition={edition}/>);
     expect(screen.getByRole('heading',{name:'A Folha Sem Selo'}))
