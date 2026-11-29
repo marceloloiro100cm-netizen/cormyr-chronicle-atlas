@@ -57,7 +57,7 @@ describe('Chancelaria: modelo de filas e fios',()=>{
     expect(thread?.replyTarget(P,false,edit,'recipient-player-1','fewmerry')).toBe(person.id);
   });
   it('o anúncio geral só admite resposta de Casa quando for do acervo importado',()=>{
-    const geral={...root,id:'legacy-general',source:'imported',letter_kind:'geral',
+    const geral:MailRow={...root,id:'legacy-general',source:'imported',letter_kind:'geral',
       recipient_house_id:null,recipient_player_id:null,origin_house_id:null};
     expect(canReplyTo(geral,P,false,edit)).toBe(true);
     expect(canReplyTo({...geral,source:'firebase-cloud',id:h('d')},P,false,edit)).toBe(false);
