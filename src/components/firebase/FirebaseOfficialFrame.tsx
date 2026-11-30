@@ -2,11 +2,11 @@ import type {ReactNode} from 'react';
 import {CormyrSignature} from '../cormyr-signature';
 import {
   BookOpen, CalendarDays, Castle, Crown, Feather, Home,
-  Landmark, LogOut, Mail, Settings2, ShieldCheck,
+  Landmark, LogOut, Mail, Network, Settings2, ShieldCheck,
 } from 'lucide-react';
 
 export type FirebaseOfficialModule =
-  'inicio'|'hub'|'casas'|'missivas'|'calendario'|'jornal'|'administracao'|'meu-acesso';
+  'inicio'|'hub'|'casas'|'missivas'|'teia'|'calendario'|'jornal'|'administracao'|'meu-acesso';
 export type FirebaseCampaignRole='narrador'|'jogador'|'editor';
 
 const MODES={
@@ -14,6 +14,7 @@ const MODES={
   hub:{label:'HUB Temporal',subtitle:'Data e rodada oficial',icon:CalendarDays},
   casas:{label:'Casas nobres',subtitle:'Fichas, exércitos e domínios',icon:Castle},
   missivas:{label:'Missivas',subtitle:'Correspondência da campanha',icon:Mail},
+  teia:{label:'Teia de Relações',subtitle:'Diplomacia e compromissos do reino · somente Narrador',icon:Network},
   calendario:{label:'Calendário',subtitle:'Crônicas do tempo',icon:BookOpen},
   jornal:{label:'A Folha Sem Selo',subtitle:'Redação e edições',icon:Feather},
   administracao:{label:'Administração',subtitle:'Acervo e revisão do Narrador',icon:Landmark},
@@ -22,7 +23,7 @@ const MODES={
 
 export function firebaseOfficialModules(role:FirebaseCampaignRole|null):FirebaseOfficialModule[]{
   if(role==='narrador')
-    return ['inicio','hub','casas','missivas','calendario','jornal','administracao','meu-acesso'];
+    return ['inicio','hub','casas','missivas','teia','calendario','jornal','administracao','meu-acesso'];
   if(role==='editor')
     return ['inicio','jornal','calendario','meu-acesso'];
   if(role==='jogador')
