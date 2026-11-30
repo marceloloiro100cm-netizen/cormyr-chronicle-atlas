@@ -33,8 +33,10 @@
 
 ## Escopo e proteções
 
-- Jogador e Editor-chefe **não recebem entrada no menu**. Também são
-  bloqueados no servidor se tentarem chamar a API diretamente.
+- Jogador e Editor-chefe recebem **uma Teia compartilhada separada**,
+  com apenas comunicados publicados expressamente pelo Narrador.
+  Todas as consultas e ações privadas do Narrador continuam bloqueadas
+  no servidor para esses dois perfis. Consulte `JOGADOR-EDITOR.md`.
 - Todas as operações usam Firebase Auth, verificação de revogação,
   permissões efetivas do Narrador, runtime privado e auditoria.
 - Não existe cópia de credenciais no repositório, nem acesso anônimo
