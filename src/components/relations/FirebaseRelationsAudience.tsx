@@ -299,6 +299,9 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             <p className="font-bold">{p.title} · {p.status==='pending'?'Em análise':
               p.status==='acknowledged'?'Analisada':'Recusada'}</p>
             <p>{name(p.houseId)} → {name(p.targetHouseId)}</p>
+            <p className="text-xs text-stone-600">Enviada em {p.createdAt}
+              {p.reviewedCampaignDate?' · Respondida em '+p.reviewedCampaignDate:
+                p.reviewedAt?' · Respondida em '+p.reviewedAt:''}</p>
             {p.reply&&<p className="mt-1 text-stone-700">Resposta do Narrador: {p.reply}</p>}
           </article>)}
         {data.pagination.proposals.hasMore&&<button type="button" className={buttonClass}
