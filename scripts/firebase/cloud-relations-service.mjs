@@ -208,11 +208,15 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       nextCursor:result.docs.length>AUDIENCE_PAGE_SIZE?docs.at(-1)?.id??null:null};
   }
 
-  async function narratorSharingPage(source,type,cursor=null){
-    let query=source.orderBy('__name__');
+  async function narratorSharingPage(source,type,cursor=null,status='all'){
+    let query=type==='requests'&&status==='pending'
+      ?source.where('status','==','pending').orderBy('__name__')
+      :source.orderBy('__name__');
     if(cursor){
       const anchor=await source.doc(cursor).get();
-      if(!anchor.exists)deny('relations_sharing_cursor_unavailable',409);
+      if(!anchor.exists||type==='requests'&&status==='pending'&&
+        anchor.data()?.status!=='pending')
+        deny('relations_sharing_cursor_unavailable',409);
       query=query.startAfter(anchor);
     }
     const result=await query.limit(AUDIENCE_PAGE_SIZE+1).get();
@@ -291,11 +295,12 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       bulletins,'bulletins',input.cursor??null),token);
   }
   async function listNarratorRequests(uid,input,token){
-    if(Object.keys(input).some(k=>!['action','cursor'].includes(k))||
-      !(input.cursor===undefined||validId(input.cursor)))
+    if(Object.keys(input).some(k=>!['action','cursor','status'].includes(k))||
+      !(input.cursor===undefined||validId(input.cursor))||
+      !(input.status===undefined||['pending','all'].includes(input.status)))
       deny('invalid_request',400);
     return authorizedRead(uid,()=>narratorSharingPage(
-      requests,'requests',input.cursor??null),token);
+      requests,'requests',input.cursor??null,input.status??'all'),token);
   }
 
   async function submitPlayerProposal(uid,input){
