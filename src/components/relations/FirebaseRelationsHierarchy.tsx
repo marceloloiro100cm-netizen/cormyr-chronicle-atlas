@@ -20,6 +20,8 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
   const edges=extant.filter(h=>h.parentHouseId&&indexed.has(h.parentHouseId)&&
     !indexed.get(h.parentHouseId)?.extinct);
   const connected=new Set(edges.flatMap(h=>[h.id,h.parentHouseId!]));
+  const confirmed=edges.filter(h=>h.hierarchyKind!=='historical');
+  const confirmedConnected=new Set(confirmed.flatMap(h=>[h.id,h.parentHouseId!]));
   const isolated=extant.filter(h=>!connected.has(h.id));
   const regions=[...new Set(houses.map(h=>h.region).filter((r):r is string=>Boolean(r)))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -35,11 +37,12 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
       Vínculos documentais ou históricos não são pactos operacionais e não criam
       automaticamente disposição política, lealdade ou obrigação. As Casas extintas
       permanecem consultáveis somente como histórico.</p>
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
       {[
         ['Casas existentes',extant.length],
-        ['Vassalagens atuais',edges.length],
-        ['Existentes conectadas',connected.size],
+        ['Conexões registradas',edges.length],
+        ['Vassalagens atuais',confirmed.length],
+        ['Casas conectadas',connected.size],
         ['Casas extintas',houses.filter(h=>h.extinct).length],
       ].map(([title,value])=><div key={title} className="rounded border border-amber-900/20 bg-white p-3">
         <p className="text-xs text-stone-600">{title}</p>
@@ -49,13 +52,16 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
     {selected&&<div className="rounded-lg border border-amber-900/20 bg-white p-4">
       <h4 className="font-semibold">{selected.name} · {selected.extinct?'Casa extinta':
         labels[selected.hierarchyKind??'']??'Não classificada'}</h4>
-      <p className="text-sm">Suserano: <strong>{parent?.name??
-        (selected.hierarchyKind==='crown'?'Coroa':'Não definido no cadastro')}</strong></p>
+      <p className="text-sm">{selected.hierarchyKind==='historical'?'Suserano histórico (atual a confirmar)':'Suserano atual'}:
+        <strong> {parent?.name??
+          (selected.hierarchyKind==='crown'?'Coroa':'Não definido no cadastro')}</strong></p>
       {selected.hierarchyNote&&<p className="mt-1 text-xs text-stone-600">{selected.hierarchyNote}</p>}
       {selected.formerParentHouseId&&<p className="mt-1 text-xs text-stone-600">
         Suserana anterior (histórica): {indexed.get(selected.formerParentHouseId)?.name??'Marliir'} — extinta
       </p>}
-      <p className="mt-2 text-sm">Casas subordinadas indicadas: {children.length}</p>
+      <p className="mt-2 text-sm">Casas subordinadas indicadas: {children.length}
+        {children.some(h=>h.hierarchyKind==='historical')?' (inclui históricos a confirmar)':''}
+      </p>
       {children.length>0&&<div className="mt-2 flex flex-wrap gap-2">
         {children.map(h=><button key={h.id} type="button" className={cls}
           onClick={()=>onFocus(h.id)}>{h.name}</button>)}
@@ -78,9 +84,11 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
       </label>
     </div>
     <p className="text-xs" role="status">{filtered.length} Casas encontradas.
-      Entre as {extant.length} existentes, {connected.size} possuem conexão feudal vigente;
-      {missing.length} não têm suserano próprio indicado, mas podem ter vassalos.
-      As duas Casas extintas estão preservadas no acervo histórico.</p>
+      Entre {extant.length} existentes, {connected.size} possuem ao menos uma ligação registrada,
+      e {confirmedConnected.size} possuem conexão atual ou regional indicada.
+      Os {edges.length-confirmed.length} vínculos históricos dependem de confirmação
+      para 1522; {missing.length} Casas não têm suserano próprio indicado,
+      embora possam ter vassalos. As duas Casas extintas permanecem no histórico.</p>
     <div className="overflow-x-auto rounded border border-amber-900/20">
       <table className="w-full min-w-[680px] text-left text-sm">
         <thead className="bg-amber-50"><tr><th className="p-3">Casa</th>
@@ -91,11 +99,14 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
             <button type="button" className="font-semibold hover:underline"
               onClick={()=>onFocus(h.id)}>{h.name}</button>}</td>
           <td className="p-3">{h.region??'—'}</td>
-          <td className="p-3">{h.extinct?'—':h.parentHouseId?
-            indexed.get(h.parentHouseId)?.name??'Não localizada':
-            h.hierarchyKind==='crown'?'Coroa':'Sem suserano indicado'}</td>
+          <td className="p-3">{h.extinct?'—':h.hierarchyKind==='historical'?
+            'A confirmar':h.parentHouseId?
+              indexed.get(h.parentHouseId)?.name??'Não localizada':
+              h.hierarchyKind==='crown'?'Coroa':'Sem suserano indicado'}</td>
           <td className="p-3">{h.formerParentHouseId?
-            indexed.get(h.formerParentHouseId)?.name??'Marliir':'—'}</td>
+            indexed.get(h.formerParentHouseId)?.name??'Marliir':
+            h.hierarchyKind==='historical'&&h.parentHouseId?
+              indexed.get(h.parentHouseId)?.name??'Histórico não localizado':'—'}</td>
           <td className="p-3">{h.extinct?'Extinta / histórico':
             labels[h.hierarchyKind??'']??'Não classificada'}</td>
         </tr>)}</tbody>
