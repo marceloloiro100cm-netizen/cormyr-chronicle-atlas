@@ -326,6 +326,84 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     },token);
   }
 
+  /**
+   * Reverse vassalage is intentionally a separate, bounded on-demand query.
+   * Firestore cannot query a field in an array of structured vassal objects
+   * by sub-field, so we project only houseId and state.vassals across a capped
+   * number of operational House documents. Every matching candidate is then
+   * independently reconciled against its canonical source sheet and hashes.
+   * Coverage always remains partial: non-operational Houses may be absent.
+   */
+  async function focusSuzerains(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','focus'].includes(k))||
+      !validRef(input.focus)||input.focus.kind!=='house')
+      deny('invalid_suzerain_focus',400);
+    const focusId=input.focus.id;
+    return authorizedRead(uid,async()=>{
+      const [focusDoc,catalog,scanned]=await Promise.all([
+        houses.doc(digest('house:'+focusId)).get(),
+        houses.limit(251).get(),
+        houseEconomies.limit(251).select('houseId','state.houseId','state.vassals').get(),
+      ]);
+      if(!focusDoc.exists||focusDoc.data()?.sourceId!==focusId||
+        focusDoc.data()?.active!==true)deny('house_unavailable',404);
+      if(catalog.size>250||scanned.size>250)
+        deny('relations_suzerain_catalog_too_large',503);
+      const known=Object.create(null);
+      for(const doc of catalog.docs){
+        const row=doc.data();
+        if(row?.active===true&&validId(row.sourceId)&&
+          typeof row.name==='string'&&row.name.trim())
+          known[row.sourceId]=row.name;
+      }
+      const possible=scanned.docs.filter(doc=>{
+        const v=doc.data();
+        return typeof v?.houseId==='string'&&v.houseId!==focusId&&
+          Object.hasOwn(known,v.houseId)&&
+          Array.isArray(v.state?.vassals)&&
+          v.state.vassals.some(row=>row?.houseId===focusId);
+      });
+      if(possible.length>50)deny('relations_suzerain_focus_too_large',503);
+      const approved=[];
+      for(const candidate of possible){
+        const ownerId=candidate.data().houseId;
+        if(candidate.id!==digest('house:'+ownerId))
+          deny('relations_suzerain_identity_invalid',503);
+        const [operational,source]=await Promise.all([
+          houseEconomies.doc(candidate.id).get(),
+          nobleStage.collection('sheets').doc(digest('noble-sheet:'+ownerId)).get(),
+        ]);
+        const o=docData(operational),src=docData(source);
+        if(!o||!src||o.houseId!==ownerId||o.private!==true||
+          o.status!=='active'||o.sourceSnapshotId!==snapshotId||
+          o.sourceReconciled!==true||o.seedVerified!==true||
+          src.houseId!==ownerId||src.state?.houseId!==ownerId||
+          !Number.isSafeInteger(src.version)||src.version<0||
+          o.sourceSheetVersion!==src.version||o.state?.houseId!==ownerId)
+          deny('relations_suzerain_unverified',503);
+        let links;
+        try{
+          if(canonicalHouseStateHash(src.state)!==o.sourceStateHash||
+            canonicalHouseStateHash(o.state)!==o.stateHash)
+            deny('relations_suzerain_hash_mismatch',503);
+          links=projectVassalSignals(o.state,ownerId,known)
+            .filter(row=>row.linkedHouseId===focusId);
+        }catch{deny('relations_suzerain_unverified',503);}
+        for(const link of links){
+          if(approved.length>=100)deny('relations_suzerain_focus_too_large',503);
+          approved.push({
+            ownerHouseId:ownerId,ownerName:known[ownerId],
+            vassalRecordId:link.id,status:link.status,loyalty:link.loyalty,
+          });
+        }
+      }
+      approved.sort((a,b)=>a.ownerName.localeCompare(b.ownerName,'pt-BR')||
+        a.vassalRecordId.localeCompare(b.vassalRecordId));
+      return {focus:input.focus,coverage:'partial_operational',
+        scannedOperationalHouses:scanned.size,links:approved};
+    },token);
+  }
+
   /** Read one precise relation for consequence approval, even off a list page. */
   async function getAttitude(uid,input,token){
     if(Object.keys(input).some(k=>!['action','source','target'].includes(k))||
@@ -593,6 +671,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       if(input.action==='focusRecords')return focusRecords(uid,input,token);
       if(input.action==='focusSignals')return focusSignals(uid,input,token);
       if(input.action==='focusSpyArchive')return focusSpyArchive(uid,input,token);
+      if(input.action==='focusSuzerains')return focusSuzerains(uid,input,token);
       if(input.action==='getAttitude')return getAttitude(uid,input,token);
       if(!MUTATIONS.has(input.action))deny('invalid_action',400);
       return mutate(uid,input);
