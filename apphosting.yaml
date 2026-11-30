@@ -172,6 +172,15 @@ env:
     availability:
       - RUNTIME
 
+  # Teia de Relações: a navegação só existe no Conselho Firebase do Narrador.
+  # Endpoint POST-only, Bearer Firebase com verificação de revogação, perfil
+  # administrador confirmado no Firestore e runtime privado reconciliado.
+  # Não habilita leitura de jogadores ou Redação nem sincroniza outros módulos.
+  - variable: CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED
+    value: "true"
+    availability:
+      - RUNTIME
+
   # Item 8: representação exige Narrador real, sessão curta e auditoria.
   # Continua desativada até homologação do Firestore e das Casas.
   - variable: CORMYR_FIREBASE_REPRESENTATION_ENABLED
