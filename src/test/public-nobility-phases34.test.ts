@@ -4,7 +4,7 @@ import {resolve,extname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 
 const publicFile=(path:string)=>readFileSync(resolve(process.cwd(),'public/cormyr',path),'utf8');
-type House={nobleId:string;name:string;region:string;crest:string;portrait?:string;historyPath?:string;hierarchy?:{kind?:string;parent?:string|null};catalogClassification?:string};
+type House={nobleId:string;name:string;region:string;crest:string;portrait?:string;historyPath?:string;hierarchy?:{kind?:string;parent?:string|null;formerParent?:string|null};catalogClassification?:string};
 type Navigator={
  TYPES:{value:string;label:string}[];
  kindOf:(h:House)=>string;
@@ -27,7 +27,7 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const {nav}=helpers(),all=houses(),app=publicFile('app.js'),html=publicFile('index.html');
   expect(nav.TYPES.map(x=>x.value)).toEqual(['','royal','major','vassal','historical','unconfirmed']);
   const counts=all.reduce((result,h)=>{const type=nav.kindOf(h);result[type]=(result[type]||0)+1;return result;},{} as Record<string,number>);
-  expect(counts).toEqual({royal:1,vassal:141,major:10,historical:16,unconfirmed:4});
+  expect(counts).toEqual({royal:1,vassal:152,major:10,historical:6,unconfirmed:3});
   expect(nav.matchesKind(byName(all,'Phelles'),'royal')).toBe(true);
   expect(nav.matchesKind(byName(all,'Drauthglas'),'unconfirmed')).toBe(true);
   expect(html).toContain('id="noble-kind"');
@@ -50,7 +50,11 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
    if(parentName)expect(relation.parent?.name,house.name+' -> '+parentName).toBe(parentName);
    const allChildren=[...relation.direct,...relation.historical,...relation.pending];
    for(const child of allChildren){
-    expect(child.hierarchy?.parent,child.name+' -> '+house.name).toBe(house.name);
+    expect(
+      child.hierarchy?.parent===house.name||
+      child.hierarchy?.formerParent===house.name,
+      child.name+' -> '+house.name
+    ).toBe(true);
     expect(child.nobleId).not.toBe(house.nobleId);
    }
   }
@@ -63,6 +67,14 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const marliir=nav.relations(all,byName(all,'Marliir'));
   expect(marliir.historical.length).toBe(10);
   expect(marliir.direct).toHaveLength(0);
+  const evenhand=nav.relations(all,byName(all,'Evenhand'));
+  const formerNames=marliir.historical.map(h=>h.name).sort();
+  const currentNames=evenhand.direct.filter(h=>
+    h.hierarchy?.formerParent==='Marliir').map(h=>h.name).sort();
+  expect(currentNames).toEqual(formerNames);
+  expect(byName(all,'Montgomery').hierarchy?.parent).toBe('Iverson');
+  expect(nav.kindOf(byName(all,'Marliir'))).toBe('historical');
+  expect(nav.kindOf(byName(all,'Obarskyr'))).toBe('historical');
   expect(nav.relations(all,byName(all,'Phelles')).direct.some(h=>h.name==='Huntinghorn')).toBe(true);
   const app=publicFile('app.js');
   expect(app).toContain('Casas sob suserania documentada');
