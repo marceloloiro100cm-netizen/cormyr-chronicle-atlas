@@ -111,7 +111,7 @@ function fixture(){
     userId:'uid-'+role,profile:role,active,admin,requirePasswordChange:false});
   for(const role of ['narrador','editor','jogador'])
     put(domain+'/access/uid-'+role,scope(role));
-  let isDisabled=false;
+  let isDisabled=false,userChecks=0,revokeAtCheck=Infinity;
   const auth={
     async verifyIdToken(token,revoked){
       assert.equal(revoked,true);
@@ -119,11 +119,12 @@ function fixture(){
         token==='valid-editor'?'uid-editor':
         token==='valid-jogador'?'uid-jogador':'uid-invalid'};
     },
-    async getUser(uid){return {uid,disabled:isDisabled};},
+    async getUser(uid){return {uid,disabled:isDisabled||++userChecks>=revokeAtCheck};},
   };
   const service=createFirebaseCloudRelations({db,auth,snapshotId:snapshot,
     projectId:'cormyr',enabled:true,env:{},clock:()=>'2026-11-30T14:00:00Z'});
-  return {service,store,put,domain,runtime,setDisabled:x=>{isDisabled=x;}};
+  return {service,store,put,domain,runtime,setDisabled:x=>{isDisabled=x;},
+    revokeAtCheck:n=>{revokeAtCheck=n;}};
 }
 const key=n=>('test_request_key_'+n);
 describe('Teia de Relações — domínio e autorização',()=>{
@@ -669,6 +670,26 @@ describe('Teia de Relações — decisões manuais e irreversibilidade',()=>{
         id:created.id,status:'open',
         reason:'Reversão não permitida de compromisso final',
         expectedVersion:2,requestKey:key(322+i*3)}),e=>e.status===409);
+    }
+  });
+});
+
+describe('Teia de Relações — revogação durante consultas privadas',()=>{
+  it('discards already read results if Auth access is disabled before the response',async()=>{
+    const requests=[
+      {action:'overview'},
+      {action:'listEvidence'},
+      {action:'listPage',collection:'attitudes',cursor:null},
+      {action:'listPage',collection:'events',cursor:null},
+      {action:'focusRecords',focus:a},
+      {action:'getAttitude',source:a,target:b},
+    ];
+    for(const request of requests){
+      const f=fixture();
+      f.revokeAtCheck(2);
+      await assert.rejects(f.service.execute('valid-narrator',request),
+        e=>e.status===401&&e.code==='authentication_required',
+        'Auth revocation must close '+request.action);
     }
   });
 });
