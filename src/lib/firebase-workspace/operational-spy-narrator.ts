@@ -140,7 +140,8 @@ export async function commitSpyNarrator({
      calendar,newId:randomUUID});
     changes=[...correction.changes,...advance];
     result={advanced:advance.length,repaired:correction.changes.length,
-     flagged:problems.length,calendarVersion:calendar.version};
+     flagged:problems.length,solarCorrection:correction.status,
+     calendarVersion:calendar.version};
    }else if(name==='spy_resolve_agent_mission'){
     const agent=d.assets.find((a:any)=>a.id===op.assetId);
     const prior=d.history.find((h:any)=>h.requestKey===requestKey)??null;
