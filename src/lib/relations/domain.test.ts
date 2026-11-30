@@ -32,7 +32,7 @@ describe('Teia de Relações — regras puras', () => {
     expect(validEntityRef({kind: 'house', id: '../house'})).toBe(false);
     expect(validEntityRef({kind: 'unknown', id: 'x'})).toBe(false);
     expect(validEntityRef({kind: 'npc', id: ''})).toBe(false);
-    expect(validEntityRef({kind: 'npc', id: 'bad\\u007f'})).toBe(false);
+    expect(validEntityRef({kind: 'npc', id: 'bad'+String.fromCharCode(127)})).toBe(false);
   });
 
   it('requires a meaningful explanation and a score between -3 and +3', () => {
