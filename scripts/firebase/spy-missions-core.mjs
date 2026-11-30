@@ -172,6 +172,81 @@ export function cancelMission({actor,houseId,operation,agent,previousEvent,expec
     result:{operationId:operation.id,agentId:operation.assetId,status:'cancelled',alreadyApplied:false}};
 }
 
+/**
+ * One-time, narrowly scoped correction approved for the Solar -> Blacksilver
+ * investigation in Marpenoth 1522. Never infer adjustments for other agents.
+ * The immutable mission timeline is retained; only the operation override and
+ * an audited event are written. This function has no I/O.
+ */
+export function reconcileSolarInvestigation({actor,items,catalog,decisions=[],awards=[],calendar,newId,now}){
+ if(actor.role!=='narrador')fail('denied','Acesso negado');
+ const stamp=calendarStamp(calendar),today=calendarOrdinal(stamp.dateKey);
+ const begin=calendarOrdinal('1522-10-21'),end=calendarOrdinal('1522-11-01');
+ if(today<begin||today>=end)return {changes:[],status:'outside_window'};
+ const names=new Map(catalog.map(h=>[h.id,String(h.name??'').trim()
+  .replace(/^casa\\s+/i,'').toLowerCase()]));
+ const matches=items.filter(({timeline:t,operation:o,agent:a})=>
+  t&&o&&a&&a.id===o.assetId&&a.id===t.agentId&&
+  a.ownerHouseId===o.ownerHouseId&&t.ownerHouseId===o.ownerHouseId&&
+  String(a.codename??'').trim().toLowerCase()==='solar'&&
+  names.get(o.targetId)==='blacksilver'&&
+  t.investigationEndKey==='1522-10-21'&&
+  o.targetType==='house'&&
+  ['traveling','operating','pending_narrator_review'].includes(o.status));
+ if(matches.length!==1)return {changes:[],status:matches.length>1?'ambiguous':'not_found'};
+ const {timeline:t,operation:o,agent:a}=matches[0];
+ if(o.investigationReviewAfterKey==='1522-11-01')return {changes:[],status:'already_corrected'};
+ if(o.investigationReviewAfterKey||!Number.isInteger(o.version)||!Number.isInteger(a.version)||
+   decisions.some(d=>d.operationId===o.id)||awards.some(d=>d.operationId===o.id)||
+   !['traveling','operating','pending_review'].includes(a.status)||
+   (o.status==='pending_narrator_review'&&a.status!=='pending_review')||
+   (o.status==='operating'&&a.status!=='operating')||
+   (o.status==='traveling'&&a.status!=='traveling')||
+   calendarOrdinal(t.arrivalKey)>today)
+   return {changes:[],status:'ineligible'};
+ const nextStatus='operating';
+ const newOp={...o,status:nextStatus,version:o.version+1,
+   investigationReviewAfterKey:'1522-11-01'};
+ const newAgent=a.status==='operating'?null:{...a,status:'operating',version:a.version+1,
+   currentLocationId:t.destinationLocationId};
+ const at=now||new Date().toISOString();
+ const event=eventDoc({id:newId(),operationId:o.id,requestKey:newId(),actor:actor.uid,
+   eventType:'mission_schedule_reconciled',oldState:o.status,newState:nextStatus,
+   calendarVersion:stamp.version,occurredAt:at,
+   reason:'Retificação auditada de Solar / Blacksilver: prazo anterior 21 Marpenoth; investigação 21–30 Marpenoth; avaliação a partir de 1 Uktar de 1522 CV.'});
+ return {changes:[{operation:newOp,agent:newAgent,event}],status:'corrected'};
+}
+
+/** Read-only validation shared by the operational narrator and emulator.
+ * Invalid missions are reported, not guessed or automatically rewritten.
+ */
+export function auditSpyMissionSchedules({items}){
+ const problems=[];
+ const active=new Set(['traveling','operating','pending_narrator_review']);
+ const seen=new Set(),agentOperations=new Map();
+ const ordinal=k=>{try{return calendarOrdinal(k);}catch{return null;}};
+ for(const {timeline:t,operation:o,agent:a} of items){
+  if(!o||!active.has(o.status))continue;
+  const id=String(o.id??'');
+  const issue=(code)=>problems.push({operationId:id,code});
+  if(seen.has(id))issue('duplicate_timeline');seen.add(id);
+  if(!t||!a||t.operationId!==id||t.agentId!==o.assetId||
+    t.ownerHouseId!==o.ownerHouseId||a.id!==o.assetId||
+    a.ownerHouseId!==o.ownerHouseId){issue('identity_mismatch');continue;}
+  const departure=ordinal(t.departureKey),arrival=ordinal(t.arrivalKey);
+  const end=ordinal(o.investigationReviewAfterKey??t.investigationEndKey);
+  if(departure===null||arrival===null||end===null||
+     departure>arrival||arrival>=end){issue('invalid_dates');continue;}
+  const expected=o.status==='traveling'?'traveling':
+    o.status==='operating'?'operating':'pending_review';
+  if(a.status!==expected)issue('agent_phase_mismatch');
+  const previous=agentOperations.get(o.assetId);
+  if(previous&&previous!==id)issue('multiple_active_operations');
+  agentOperations.set(o.assetId,id);
+ }
+ return problems;
+}
+
 /* ------------------------------- hub clock -------------------------------- */
 
 /**
@@ -192,7 +267,7 @@ export function advanceMissions({actor,items,calendar,newId,now}){
     // A delayed HUB reconciliation must not skip the investigation phase.
     // If travel is still recorded after its estimated conclusion, begin a full
     // investigation désdia now rather than immediately requesting a verdict.
-    const overdueArrival=o.status==='traveling'&&
+    const overdueArrival=o.status==='traveling'&&!o.investigationReviewAfterKey&&
       nowOrd>=calendarOrdinal(t.investigationEndKey);
     const reviewAfter=o.investigationReviewAfterKey??t.investigationEndKey;
     if(o.status==='traveling'&&nowOrd>=calendarOrdinal(t.arrivalKey)){
