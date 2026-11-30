@@ -1,35 +1,30 @@
-# Conexões de vassalagem — Teia de Relações
+# Conexões feudais — Teia de Relações (1522 CV)
 
-Fonte: `public/cormyr/data.js`, espelhada em `scripts/firebase/cloud-relations-catalog.mjs`. Este é um **grafo documental de hierarquia**, não uma carga de tratados ativos.
+**Fonte:** `public/cormyr/data.js`; catálogo espelhado em `scripts/firebase/cloud-relations-catalog.mjs`.
 
-## Cobertura verificada
+## Estado confirmado pelo Narrador
 
-- Casas no catálogo: **172**
-- Relações vassala → suserana documentadas, regionais ou históricas: **165**
-- Casas com ao menos uma aresta, como vassala e/ou suserana: **170**
-- Casas sem nenhuma aresta sustentada pelo cadastro: **Obarskyr e Montgomery**
-- Casas sem suserano indicado mas com Casas subordinadas: Phelles, Von der Harten, Erdusking, Marliir e Drauthglas
-- Outras Casas sem suserano indicado, **sem subordinados**: Obarskyr e Montgomery
+- **172 registros históricos de Casa**, dos quais **170 Casas existentes** e **2 extintas**: Marliir e Obarskyr.
+- **166 conexões documentadas vigentes**, projetadas da Casa vassala para a Casa suserana.
+- **170 de 170 Casas existentes conectadas** como vassala ou suserana, sem órfãos nem ciclos.
+- **Montgomery → Iverson**: nova vassalagem confirmada.
+- **Evenhand**: Casa Maior de Helmlands e nova suserana das **dez antigas vassalas de Marliir**.
+- **Marliir → Phelles** não foi inferida e **Marliir não recebe conexões vigentes**: está extinta. O registro histórico dos dez antigos vínculos é mantido somente como proveniência documental.
 
-## Regras de visualização
+As dez Casas transferidas são **Aunkspear, Axehand, Darendaal, Darstan, Dracohorn, Emmarask, Huntingdown, Longbrooke, Redbow e Skatterhawk**. As Casas continuam em Helmlands, mas agora cada uma tem `hierarchy.parent = Evenhand`, `hierarchy.kind = documented` e `hierarchy.formerParent = Marliir`.
 
-- A Teia do Narrador desenha essas ligações diretamente da hierarquia do catálogo, mesmo que as disposições políticas, pactos e favores estejam vazios.
-- Setas roxas: a ponta inicial é a vassala; a seta indica a suserana.
-- Documentadas: linha contínua; regionais: tracejado longo; históricas: pontilhado.
-- Clique, toque ou teclado abrem o dossiê, que preserva a classificação e nota documental.
-- O mapa exibe até 12 Casas vizinhas por página, percorrendo todas as conexões do foco sem truncar o total.
-- Nenhum registro é criado automaticamente nas coleções `relationsTies`, `relationsAttitudes`, `houseEconomies`, `migrationNobleHouseStage` ou em correspondências.
+## Regras do módulo
 
-## Pendências de decisão do Narrador
+1. Casas extintas são mantidas na auditoria de 172, com `extinct: true`, `archived: true` na projeção para a Teia; **não integram o mapa de relações vigentes**.
+2. O backend impede novas disposições, pactos e propostas enviadas a Marliir ou Obarskyr; dados históricos permanecem legíveis, sem serem considerados atuais.
+3. A vassalagem é exibida com linha roxa e seta **vassala → suserana**; não altera `relationsAttitudes`, `relationsTies`, `houseEconomies` nem o estágio operacional da Casa.
+4. O histórico de Marliir é visível no dossiê da conexão atual das Casas transferidas, como **suserana anterior**, nunca como um segundo pacto vigente.
+5. O grafo mantém paginação focal de doze vizinhos por página e distingue vínculos documentais de relações políticas.
 
-**Obarskyr e Montgomery:** o cadastro atual não comprova a qual Casa prestam vassalagem nem se são suseranas de outra Casa. Para atender literalmente a regra de uma conexão por Casa, é necessária uma atribuição oficial aprovada pelo Narrador e depois atualizada no catálogo fonte. A Teia não atribui ligação imaginária com Phelles, com a Coroa, nem com qualquer Casa da mesma região.
+## Arquivos de auditoria
 
-Validação por testes:
-- Cobertura por Casa e ausência de vínculos inventados;
-- Arestas filtradas por foco e paginadas até o fim;
-- Dossiê e estilo de vínculo histórico separados dos pactos e opiniões;
-- Ausência de impactos políticos ou econômicos automáticos.
+`docs/teia-relacoes/VALIDACAO-VASSALAGEM-172.csv`: uma linha por Casa, status de existência, suserano atual, antigo suserano e natureza documental.
 
-## Escopo de autorização
+## Publicação
 
-A visualização das conexões documentais está no mapa reservado ao Narrador. Não altera visibilidade dos boletins públicos nem introduz acesso às correspondências, espiões ou registros privados de outras Casas.
+Estas alterações precisam passar pela CI e integrar a `main` para surtirem efeito no site. Não são uma operação que grava relações manualmente em Firestore.
