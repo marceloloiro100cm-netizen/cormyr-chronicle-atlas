@@ -87,17 +87,33 @@ export function createEmulatorSpyMissionsService({db,auth,snapshotId,env=process
     async advanceMissions(idToken){
       return run(idToken,async(tx,actor)=>{
         if(actor.role!=='narrador')throw new SpyError('denied','Acesso negado');
-        const [tls,ops,allAssets,cal]=await Promise.all([docs(tx,timeline),docs(tx,operations),docs(tx,assets),tx.get(calendar)]);
+        const [tls,ops,allAssets,cal,cat,decs,awds]=await Promise.all([
+          docs(tx,timeline),docs(tx,operations),docs(tx,assets),tx.get(calendar),
+          docs(tx,catalog),docs(tx,decisions),docs(tx,awards)]);
         const opBy=new Map(ops.map(o=>[o.id,o])),agBy=new Map(allAssets.map(a=>[a.id,a]));
         const items=tls.filter(t=>opBy.has(t.operationId)).map(t=>({timeline:t,operation:opBy.get(t.operationId),
           agent:agBy.get(t.agentId)||null}));
-        const changes=core.advanceMissions({actor,items,calendar:data(cal),newId:randomUUID});
-        for(const c of changes){
-          tx.set(operations.doc(c.operation.id),c.operation);
-          if(c.agent)tx.set(assets.doc(c.agent.id),c.agent);
-          putEvent(tx,c.event);
+        const repair=core.reconcileSolarInvestigation({actor,items,catalog:cat,
+          decisions:decs,awards:awds,calendar:data(cal),newId:randomUUID});
+        const corrected=new Map(repair.changes.map(c=>[c.operation.id,c]));
+        const projected=items.map(item=>{
+          const fix=corrected.get(item.operation.id);
+          return fix?{...item,operation:fix.operation,agent:fix.agent??item.agent}:item;
+        });
+        const problems=core.auditSpyMissionSchedules({items:projected});
+        const bad=new Set(problems.map(p=>p.operationId));
+        for(const o of ops)if(['traveling','operating','pending_narrator_review'].includes(o.status)&&
+          !tls.some(t=>t.operationId===o.id)){
+          problems.push({operationId:o.id,code:'missing_timeline'});bad.add(o.id);
         }
-        return {advanced:changes.length};
+        const advanced=core.advanceMissions({actor,items:projected.filter(i=>!bad.has(i.operation.id)),
+          calendar:data(cal),newId:randomUUID});
+        for(const change of [...repair.changes,...advanced]){
+          tx.set(operations.doc(change.operation.id),change.operation);
+          if(change.agent)tx.set(assets.doc(change.agent.id),change.agent);
+          putEvent(tx,change.event);
+        }
+        return {advanced:advanced.length,repaired:repair.changes.length,flagged:problems.length};
       });
     },
     async houseTimeline(idToken,houseId){
