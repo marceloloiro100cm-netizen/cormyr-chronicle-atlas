@@ -328,3 +328,33 @@ origem e camada operacional explicitamente separadas.
 aprovação de CI não substitui o teste de identidades reais, revisão de custos
 de leitura e revisão visual no navegador. Não existem gravações da Teia nas
 fontes de vassalagem, espionagem ou calendário.
+
+### Conciliação de espionagem e consultas de suserania em lotes (V1.8 — homologação)
+
+- A aba **Fontes oficiais** possui conciliação visual **somente quando as
+  duas fontes estiverem integralmente disponíveis** e a leitura operacional
+  tiver sido aprovada. Não consulta dados de agentes nem corrige automaticamente
+  qualquer registro.
+- A comparação cruza registros importados e operacionais **pelo ID exato da
+  operação**; confere Casa de origem, Casa-alvo, tipo e papel da Casa focal.
+  Divergência de identidade ou duplicidade é marcada como erro de integridade,
+  nunca convertida em uma operação aparentemente válida.
+- Mostra quantas missões mudaram de estado desde a importação, quantas
+  permanecem com o mesmo estado, quantas aparecem só no acervo importado e
+  quantas aparecem só na camada operacional. As duas últimas categorias
+  **não permitem inferir** qual é o estado atual das operações sem sobreposição.
+  Nenhuma informação de espiões, objetivos, rolagens ou dossiês é retornada.
+- A consulta inversa de suserania continua limitada a 250 fichas operacionais
+  examinadas, 50 candidatas e 100 vínculos. As candidatas agora são verificadas
+  em lotes de até **oito Casas** (máximo 16 leituras pontuais por lote),
+  reduzindo latência e evitando concorrência ilimitada.
+- Cada candidata precisa superar identidade, reconciliação, versão e hashes
+  dos estados de origem e operacional. **Qualquer falha bloqueia a resposta
+  inteira**, sem retornar subconjuntos enganosos.
+- Testes: comparação de estados e identidade, proteção contra duplicidade,
+  fontes vazias, ausência de mutação e consulta inversa com 19 Casas
+  atravessando mais de um lote.
+
+**Publicação continua pendente:** CI da V1.8, revisão de custo e latência com
+dados reais autorizados, homologação com identidades Firebase de Narrador,
+Jogador e Editor, e validação de navegação no navegador.
