@@ -26,6 +26,20 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(shell).toContain("entry[0]==='dossies'");
     expect(source('src/components/players/narrator/narrator-ui.tsx')).toContain("teia:");
     expect(source('public/cormyr/app.js')).not.toContain('Teia de Relações');
+    const bridge=source('src/components/firebase/FirebaseCampaignWorkspace.tsx');
+    expect(bridge).toContain("(profile==='jogador'||profile==='editor')");
+    expect(bridge).toContain('<FirebaseRelationsAudienceLauncher profile={profile}/>');
+    const shared=source('src/components/relations/FirebaseRelationsAudience.tsx');
+    expect(shared).toContain("role==='jogador'");
+    expect(shared).toContain("role==='editor'");
+    expect(shared).toContain("action:'audienceOverview'");
+    expect(shared).not.toContain("action:'focusSpyArchive'");
+    expect(shared).not.toContain("action:'focusSignals'");
+    const service=source('scripts/firebase/cloud-relations-service.mjs');
+    expect(service).toContain("return audienceRead(uid");
+    expect(service).toContain("action==='publishBulletin'");
+    expect(service).toContain("action==='submitPlayerProposal'");
+    expect(service).toContain("action==='reviewPlayerProposal'");
   });
   it('bloqueia a rota no servidor por padrão e sem sessão',()=>{
     const route=source('src/routes/api/firebase-cloud-relations.ts');
