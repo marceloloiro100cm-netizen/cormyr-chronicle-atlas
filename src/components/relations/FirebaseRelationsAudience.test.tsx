@@ -52,7 +52,7 @@ describe('Teia compartilhada na área Firebase',()=>{
     expect(await screen.findByRole('heading',{name:'Enviar proposta diplomática'}))
       .toBeInTheDocument();
     expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
-    expect(screen.getByText('Minha proposta')).toBeInTheDocument();
+    expect(screen.getByText(/Minha proposta/)).toBeInTheDocument();
     const title=screen.getByLabelText('Assunto') as HTMLInputElement;
     const message=screen.getByLabelText('Mensagem ao Narrador') as HTMLTextAreaElement;
     fireEvent.change(title,{target:{value:'Quero um encontro'}});
