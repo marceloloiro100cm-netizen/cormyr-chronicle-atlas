@@ -189,11 +189,19 @@ export function advanceMissions({actor,items,calendar,newId,now}){
       String(x.timeline.operationId).localeCompare(String(y.timeline.operationId)))){
     if(o.status!=='traveling'&&o.status!=='operating')continue;
     let stage,agentStage;
-    if(nowOrd>=calendarOrdinal(t.investigationEndKey)){stage='pending_narrator_review';agentStage='pending_review';}
-    else if(nowOrd>=calendarOrdinal(t.arrivalKey)){stage='operating';agentStage='operating';}
-    else continue;
-    if(stage===o.status)continue;
-    const newOp={...o,status:stage,version:o.version+1};
+    // A delayed HUB reconciliation must not skip the investigation phase.
+    // If travel is still recorded after its estimated conclusion, begin a full
+    // investigation désdia now rather than immediately requesting a verdict.
+    const overdueArrival=o.status==='traveling'&&
+      nowOrd>=calendarOrdinal(t.investigationEndKey);
+    const reviewAfter=o.investigationReviewAfterKey??t.investigationEndKey;
+    if(o.status==='traveling'&&nowOrd>=calendarOrdinal(t.arrivalKey)){
+      stage='operating';agentStage='operating';
+    }else if(o.status==='operating'&&nowOrd>=calendarOrdinal(reviewAfter)){
+      stage='pending_narrator_review';agentStage='pending_review';
+    }else continue;
+    const newOp={...o,status:stage,version:o.version+1,
+      ...(overdueArrival?{investigationReviewAfterKey:advanceDesdia(stamp.dateKey,1)}:{})};
     const newAgent=a&&a.ownerHouseId===t.ownerHouseId&&(a.status==='traveling'||a.status==='operating')
       ?{...a,status:agentStage,version:a.version+1,currentLocationId:t.destinationLocationId}:null;
     out.push({operation:newOp,agent:newAgent,event:eventDoc({id:newId(),operationId:o.id,requestKey:newId(),actor:actor.uid,
@@ -212,7 +220,7 @@ export function houseTimeline({actor,houseId,timelines,operations,catalog}){
     .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))
     .map(t=>{const o=ops.get(t.operationId);return {operationId:t.operationId,agentId:t.agentId,
       operationVersion:o?o.version:null,departureKey:t.departureKey,arrivalKey:t.arrivalKey,
-      investigationEndKey:t.investigationEndKey,originRegion:t.originRegion,destinationRegion:t.destinationRegion,
+      investigationEndKey:o?.investigationReviewAfterKey??t.investigationEndKey,originRegion:t.originRegion,destinationRegion:t.destinationRegion,
       travelDays:t.travelDays,targetHouseName:o?(cat.get(o.targetId)?.name??null):null,
       objective:o?objectiveOf(o):'house_resources'};});
 }
@@ -418,7 +426,7 @@ export function narratorOperations({actor,operations,catalog,assets,timelines,de
         targetHouseId:o.targetId,targetHouseName:cat.get(o.targetId)?.name??o.targetId,
         agentName:a?a.codename:'Agente histórico',agentStatus:a?a.status:null,status:o.status,
         objective:OBJECTIVES.has((o.requestedFields||[])[0])?o.requestedFields[0]:'house_resources',
-        departureKey:t?.departureKey??null,arrivalKey:t?.arrivalKey??null,investigationEndKey:t?.investigationEndKey??null,
+        departureKey:t?.departureKey??null,arrivalKey:t?.arrivalKey??null,investigationEndKey:o.investigationReviewAfterKey??t?.investigationEndKey??null,
         outcome:lastDecision.get(o.id)?.resolution??null,intelligenceStatus:aw.get(o.id)?.processingState??null,
         createdAt:o.createdAt};});
 }
