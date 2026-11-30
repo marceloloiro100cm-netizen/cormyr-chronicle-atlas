@@ -73,6 +73,22 @@ describe('Chancelaria: modelo de filas e fios',()=>{
     expect(queueMembers('scheduled',list,player).map(c=>c.root.id)).toEqual([h('d')]);
     expect(queueMembers('attention',list,narrator).map(c=>c.root.id).sort()).toEqual([h('a'),h('c')]);
   });
+  it('atenção do Narrador não inclui seu último envio, mesmo que haja carta antiga não lida',()=>{
+    const secondNarratorMessage:MailRow={...root,id:h('e'),conversation_id:root.id,
+      created_at:'2026-11-13T10:00:00Z',delivered_at:'2026-11-13T10:00:00Z'};
+    const [conversation]=buildConversations([root,answer,secondNarratorMessage],[]);
+    const ctx={uid:N,admin:true,receipts:[],openRound:5,editHouses:new Set<string>()};
+    expect(conversationUnread(conversation!,ctx)).toBe(true);
+    expect(queueMembers('attention',[conversation!],ctx)).toHaveLength(0);
+    expect(queueMembers('waiting',[conversation!],ctx)).toEqual([conversation]);
+  });
+  it('atenção inclui uma resposta exigida mesmo após a leitura',()=>{
+    const [conversation]=buildConversations([root,answer],[]);
+    const ctx={uid:N,admin:true,receipts:[{letter_id:answer.id,user_id:N,
+      read_at:'2026-11-12T10:00:00Z'}],openRound:5,editHouses:new Set<string>()};
+    expect(conversationUnread(conversation!,ctx)).toBe(false);
+    expect(queueMembers('attention',[conversation!],ctx)).toEqual([conversation]);
+  });
   it('Narrador pode dispensar Mediação sem responder, mantendo em Todas e podendo reabrir',()=>{
     const [c]=buildConversations([entre],[]);
     const narrator={uid:N,admin:true,receipts:[],openRound:5,editHouses:new Set<string>()};
