@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useState,type ReactNode} from 'react';
 import {workspaceRequest} from '@/lib/firebase-workspace/client';
+import {advanceSpyActiveMissionsBrowser} from '@/lib/espionage/spy-operations-browser';
 import {useUrlParam,useUrlSearch,urlLinkProps,hrefWithParams,setUrlParams} from '@/lib/navigation/url-state';
 import {absoluteDay,fromAbsoluteDay,nextTendayStart,weekPeriod,parseDateKey,dateKeyOf,
   festivalsInRange,fixedFestivalEntries,FIXED_FESTIVALS,HUB_REGIONS,dayOfYear,
@@ -157,9 +158,12 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
    ...(monthsForward>0?{acknowledgeHouseEffectsPending:true}:{}),
    ...(flashback?{allowBackdate:true,acknowledgeIrreversibleEffects:true}:{}),
    ...(excl.length?{excludeEventIds:excl.filter(id=>cand.some(e=>e.id===id))}:{})});
+  const spySync=await advanceSpyActiveMissionsBrowser().then(x=>x.advanced).catch(()=>null);
   setNota('');setNotaOpen(false);onChanged();
   const processed=r.houses?.results?.filter(x=>x.status==='processed').length??0;
   return `Semana ${r.openRound} aberta em ${fmtDate(target)}.`+
+   (spySync===null?' Atenção: a atualização automática dos espiões falhou; reconcilie no painel do Narrador.':
+    spySync>0?` ${spySync} ${plural(spySync,'missão de espionagem avançada','missões de espionagem avançadas')}.`:'')+
    (r.publishedEvents?` ${r.publishedEvents} ${plural(r.publishedEvents,'evento publicado','eventos publicados')}.`:'')+
    (r.houses?.error?' Os efeitos mensais das Casas ficaram pendentes: use "Processar efeitos mensais" em Pendências.':
     r.houses?` ${processed} ${plural(processed,'Casa processada','Casas processadas')} para o novo mês.`:'');
@@ -168,8 +172,11 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
   await request('changeDate',{expectedCalendarVersion:calendar.version,expectedOpenRound:openRound,
    proposedDate:target,reason:reason('Correção da data oficial pelo Hub Temporal'),requestKey:newKey(),
    allowBackdate:flashback,acknowledgeIrreversibleEffects:flashback,acknowledgeHouseEffectsPending:monthsForward>0});
+  const spySync=await advanceSpyActiveMissionsBrowser().then(x=>x.advanced).catch(()=>null);
   setNota('');onChanged();
-  return `Data oficial corrigida para ${fmtDate(target)}. A Semana ${openRound} continua aberta.`;
+  return `Data oficial corrigida para ${fmtDate(target)}. A Semana ${openRound} continua aberta.`+
+   (spySync===null?' Atenção: a atualização dos espiões falhou; reconcilie no painel do Narrador.':
+    spySync>0?` ${spySync} ${plural(spySync,'missão avançada','missões avançadas')}.`:'');
  });
  const doUndo=()=>run(async()=>{
   const r=await request<{openRound:number;calendar:HarptosDate}>('undo',{expectedCalendarVersion:calendar.version,
