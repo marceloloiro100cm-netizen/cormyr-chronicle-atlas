@@ -289,3 +289,42 @@ permanece desligada em produção.
 **Escopo da próxima iteração:** leitura agregada do acervo histórico de
 Espionagem, caso a homologação de segurança e desempenho autorize, mantendo
 origem e camada operacional explicitamente separadas.
+
+### V1.7 — arquivo histórico da espionagem e suserania inversa
+
+- A aba **Fontes oficiais** oferece duas consultas privadas e **sob demanda**,
+  separadas da primeira carga de `overview` e do mapa: **Consultar arquivo
+  histórico** e **Pesquisar suseranos registrados**.
+- **Espionagem histórica:** `focusSpyArchive` utiliza exclusivamente a
+  tabela importada `spy_operations` via `readWorkspaceTable`, que verifica
+  a integridade do workspace e seus apontamentos. Os registros são projetados
+  com limite de 1.000 operações totais / 100 vínculos focais e devolvem
+  somente operação, Casa de origem e Casa-alvo, papel, tipo e **estado na
+  importação**. Não expõe identidade do espião, objetivos, achados, rolagens,
+  dossiês nem dados de outros alvos. Histórico não é reclassificado como
+  operação vigente nem modifica a camada operacional.
+- **Suserania inversa:** `focusSuzerains` consulta **sob demanda** até
+  250 fichas operacionais usando projeção Firestore somente dos campos de
+  identidade e vassalagem. Apenas fichas que referenciam a Casa focal geram
+  leituras completas (máximo 50), conferindo ID da Casa, autorização,
+  origem `migrationNobleHouseStage/sheets`, versão e hashes canônicos do
+  estado importado e do estado operacional. Os vínculos conservam as
+  situações *proposta*, *aprovada* e *encerrada*. Mais de um vínculo
+  confirmado não é resolvido nem corrigido automaticamente.
+- **Cobertura parcial obrigatória:** Casas ainda não conciliadas ou sem ficha
+  operacional podem não aparecer na busca inversa. Assim, retorno vazio
+  significa somente “nenhum vínculo confirmado nas fontes verificadas”,
+  não “esta Casa não tem suserano”. Nenhum vínculo vira automaticamente um
+  tratado da Teia.
+- Ambos os endpoints herdam autenticação revogada, aprovação de Narrador,
+  verificação de acesso antes e depois da leitura, data oficial do HUB
+  estável, limite de resposta e proibição de cache público. A interface
+  invalida respostas antigas quando muda a Casa ou sessão.
+- Os testes verificam escopos do Narrador, Jogador e Editor, adulteração
+  de hashes, registros históricos malformados e ausência de exposição de
+  nomes/IDs de agentes e achados de Espionagem.
+
+**Não publicar:** as consultas seguem restritas à PR de homologação. A
+aprovação de CI não substitui o teste de identidades reais, revisão de custos
+de leitura e revisão visual no navegador. Não existem gravações da Teia nas
+fontes de vassalagem, espionagem ou calendário.
