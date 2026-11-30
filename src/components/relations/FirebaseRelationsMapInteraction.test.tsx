@@ -52,4 +52,34 @@ describe('Teia: mapa acessível do Narrador',()=>{
     expect(screen.getByText(/sem gravar alterações políticas/)).toBeInTheDocument();
     expect(select).not.toHaveBeenCalled();
   });
+  it('mostra a conexão feudal mesmo sem pactos ou disposições políticas',()=>{
+    const {container}=render(<RelationshipMap focus="house:a"
+      entities={[{...a,name:'Casa Ashkar',parentHouseId:'b',
+        hierarchyKind:'documented',hierarchyNote:'Vassalagem verificada no registro nobre.'},
+        {...b,name:'Casa Grandragon'}]}
+      attitudes={[]} ties={[]} obligations={[]} polar={false} includeFormal={false}
+      onSelect={vi.fn()}/>);
+    const link=container.querySelector('[data-relation-edge="hierarchy:a"]');
+    expect(link).not.toBeNull();
+    expect(link?.querySelector('line[stroke="#73518b"]')).not.toBeNull();
+    fireEvent.click(link!);
+    const dossier=screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'});
+    expect(dossier).toHaveTextContent('Casa Ashkar → Casa Grandragon');
+    expect(dossier).toHaveTextContent('Vassalagem verificada no registro nobre.');
+    expect(dossier).toHaveTextContent('não é pacto ratificado');
+    expect(screen.getByRole('button',{name:/Vassalagem: Casa Ashkar/})).toBeInTheDocument();
+  });
+  it('distingue a ligação histórica sem tratá-la como um tratado ativo',()=>{
+    const {container}=render(<RelationshipMap focus="house:b"
+      entities={[{...a,name:'Casa Obarskyr',parentHouseId:'b',
+        hierarchyKind:'historical'}, {...b,name:'Casa Phelles'}]}
+      attitudes={[]} ties={[]} obligations={[]} polar={false} includeFormal
+      onSelect={vi.fn()}/>);
+    expect(container.querySelector('line[stroke="#73518b"][stroke-dasharray="4 6"]'))
+      .not.toBeNull();
+    fireEvent.click(container.querySelector('[data-relation-edge="hierarchy:a"]')!);
+    expect(screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'}))
+      .toHaveTextContent('Histórica');
+  });
+
 });
