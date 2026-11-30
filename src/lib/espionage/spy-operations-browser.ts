@@ -81,6 +81,8 @@ export async function advanceSpyActiveMissionsBrowser(){
   advanced:z.number().int().nonnegative(),
   repaired:z.number().int().nonnegative().optional(),
   flagged:z.number().int().nonnegative().optional(),
+  solarCorrection:z.enum(['corrected','already_corrected','outside_window',
+   'not_found','ambiguous','ineligible']).optional(),
   calendarVersion:z.number().int().positive(),
  }).passthrough().safeParse(response);
  if(!parsed.success||parsed.data.calendarVersion!==version)
