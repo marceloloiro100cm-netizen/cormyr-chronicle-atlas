@@ -16,7 +16,8 @@ export type RelationMapObligation={
   id:string;debtor:RelationMapRef;creditor:RelationMapRef;
   status:string;title:string;
 };
-export const mapEntityKey=(ref:RelationMapRef)=>JSON.stringify([ref.kind,ref.id]);
+// Kinds have no colons; IDs may, so kind:id remains a unique identity.
+export const mapEntityKey=(ref:RelationMapRef)=>ref.kind+':'+ref.id;
 const neighborOf=(focus:string,from:RelationMapRef,to:RelationMapRef)=>{
   const a=mapEntityKey(from),b=mapEntityKey(to);
   return a===focus?b:b===focus?a:null;
