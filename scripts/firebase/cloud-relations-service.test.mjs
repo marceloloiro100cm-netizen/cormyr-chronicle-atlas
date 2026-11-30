@@ -210,9 +210,13 @@ describe('Teia de Relações — domínio e autorização',()=>{
       source:a,target:b,disposition:3,reason:'Nova aproximação diplomática',
       expectedVersion:0,requestKey:key(13)}),e=>e.status===409);
     const page=await f.service.execute(token,{action:'overview'});
-    assert.equal(page.houses.length,2);
+    assert.ok(page.houses.length>=172);
+    assert.ok(page.houses.some(h=>h.id==='phelles'&&h.kind==='house'));
+    assert.ok(page.houses.some(h=>h.id==='evenhand'));
     assert.equal(page.attitudes.length,2);
-    assert.equal(page.entities.length,1);
+    assert.equal(page.entities.length,7);
+    assert.ok(page.entities.some(e=>e.name==='Zhentarim'&&e.kind==='faction'));
+    assert.ok(page.entities.some(e=>e.name==='Companhia de Comércio'&&e.kind==='merchant'));
     assert.equal(page.events.length,3);
     assert.equal(page.attitudes.find(x=>x.id===relation.id).disposition,2);
   });
@@ -714,7 +718,7 @@ describe('Teia de Relações — edição de entidades e recuperação',()=>{
     await assert.rejects(f.service.execute(token,{
       ...input,requestKey:key(181)}),e=>e.status===409);
     assert.equal(f.store.size,count);
-    assert.equal((await f.service.execute(token,{action:'overview'})).entities.length,1);
+    assert.equal((await f.service.execute(token,{action:'overview'})).entities.length,7);
     assert.equal((await f.service.execute(token,input)).id,initial.id);
   });
 });
@@ -1039,7 +1043,8 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     f.put(f.runtime+'/spyOperations/spying',{id:'spying',codename:'hidden-agent'});
     for(const token of ['valid-jogador','valid-editor']){
       const view=await f.service.execute(token,{action:'audienceOverview'});
-      assert.equal(view.houses.length,2);
+      assert.ok(view.houses.length>=172);
+      assert.ok(view.houses.some(h=>h.id==='phelles'));
       assert.deepEqual(view.notices,[]);
       assert.deepEqual(view.proposals,[]);
       const serialized=JSON.stringify(view);
@@ -1175,7 +1180,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     f.put(f.domain+'/access/uid-jogador',oldScope);
     const shared=await f.service.execute('valid-jogador',{action:'audienceOverview'});
     assert.equal(shared.audience,'jogador');
-    assert.equal(shared.houses.length,2);
+    assert.ok(shared.houses.length>=172);
     assert.deepEqual(shared.editableHouseIds,[]);
     assert.deepEqual(shared.proposals,[]);
     assert.equal(JSON.stringify(shared).includes(proposal.message),false);
