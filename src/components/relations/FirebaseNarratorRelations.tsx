@@ -113,7 +113,10 @@ function RelationshipMap({
   onSelect:(key:string)=>void;polar:boolean;
 }){
   const selected=entities.find(e=>keyOf(e)===focus);
-  const edges=attitudes.filter(a=>keyOf(a.source)===focus||keyOf(a.target)===focus);
+  const visibleKeys=new Set(entities.filter(e=>!e.archived).map(keyOf));
+  const edges=attitudes.filter(a=>
+    (keyOf(a.source)===focus||keyOf(a.target)===focus)&&
+    visibleKeys.has(keyOf(a.source))&&visibleKeys.has(keyOf(a.target)));
   const neighbors=[...new Set(edges.map(a=>
     keyOf(a.source)===focus?keyOf(a.target):keyOf(a.source)))].slice(0,30);
   const points=neighbors.map((key,i)=>{
