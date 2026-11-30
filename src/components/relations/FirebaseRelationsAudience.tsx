@@ -80,7 +80,9 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
       setFocus(old=>next.houses.some(h=>h.id===old)?old:
         next.editableHouseIds[0]??next.houses[0]?.id??'');
       setHouseId(old=>next.editableHouseIds.includes(old)?old:next.editableHouseIds[0]??'');
-      setTargetId(old=>next.houses.some(h=>h.id===old)?old:next.houses[0]?.id??'');
+      const firstSource=next.editableHouseIds[0]??'';
+      setTargetId(old=>next.houses.some(h=>h.id===old&&h.id!==firstSource)
+        ?old:next.houses.find(h=>h.id!==firstSource)?.id??'');
     }catch(e){if(request.current===id)setError(e instanceof Error?e.message:'Consulta indisponível.');}
     finally{if(request.current===id)setBusy(false);}
   }
