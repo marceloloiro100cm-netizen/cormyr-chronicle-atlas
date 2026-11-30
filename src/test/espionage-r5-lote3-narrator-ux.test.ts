@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {spyNarratorOperationSchema,type SpyNarratorOperation}
  from '@/lib/espionage/spy-operations-browser';
 import {filterSpyOperations,spyDossierAttentionKind,spyNeedsDossierAttention,
- spyNeedsNarratorAction,spyNarratorActionQueue,spyOperationCounters}
+ spyNeedsNarratorAction,spyNarratorActionQueue,spyOperationCounters,spyNarratorIntegrityAlerts}
  from '@/components/house/espionage/spy-narrator-operations-center';
 
 const root=(p:string)=>readFileSync(p,'utf8');
@@ -62,6 +62,15 @@ describe('R5 Lote 3: central do Narrador com pendências prioritárias',()=>{
   expect(filterSpyOperations(rows,'Harcourt','review').map(x=>x.operationId))
    .toEqual([id(1)]);
   expect(filterSpyOperations(rows,'','dossier').map(x=>x.operationId)).toEqual([id(2)]);
+ });
+ it('mostra agentes com fase divergente ou cronograma impossível sem mexer em seus dados',()=>{
+  const valid=op(20,{agentStatus:'traveling'});
+  const phase=op(21,{status:'operating',agentStatus:'traveling'});
+  const invalid=op(22,{agentStatus:'traveling',arrivalKey:'1522-02-10',
+   investigationEndKey:'1522-02-01'});
+  expect(spyNarratorIntegrityAlerts([valid,phase,invalid]).map(x=>x.operationId))
+   .toEqual([id(21),id(22)]);
+  expect(valid.agentStatus).toBe('traveling');
  });
  it('a tela abre diretamente em pendências e mantém os botões R4',()=>{
   const src=root('src/components/house/espionage/spy-narrator-operations-center.tsx');
