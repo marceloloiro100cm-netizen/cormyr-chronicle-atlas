@@ -31,7 +31,8 @@ export function mergeDiplomaticHouses(official){
 }
 export function mergeDiplomaticEntities(live){
   if(!Array.isArray(live))throw Error('invalid_diplomatic_entities');
-  const used=new Set(live.map(e=>e?.kind+':'+normalizeCatalogName(String(e?.name??''))));
+  const used=new Set(live.filter(e=>e&&!e.archived)
+    .map(e=>e.kind+':'+normalizeCatalogName(String(e.name??''))));
   return [...live,...CORMYR_ENTITIES.filter(e=>
     !used.has(e.kind+':'+normalizeCatalogName(e.name))).map(row=>({
     ...row,archived:false,catalogOnly:true,official:true,
