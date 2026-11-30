@@ -202,7 +202,7 @@ export function reconcileSolarInvestigation({actor,items,catalog,decisions=[],aw
    (o.status==='pending_narrator_review'&&a.status!=='pending_review')||
    (o.status==='operating'&&a.status!=='operating')||
    (o.status==='traveling'&&a.status!=='traveling')||
-   calendarOrdinal(t.arrivalKey)>today)
+   (()=>{try{return calendarOrdinal(t.arrivalKey)>today;}catch{return true;}})())
    return {changes:[],status:'ineligible'};
  const nextStatus='operating';
  const newOp={...o,status:nextStatus,version:o.version+1,
