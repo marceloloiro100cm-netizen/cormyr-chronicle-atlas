@@ -445,11 +445,11 @@ export function FirebaseNarratorRelations(){
     </header>
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-label="Indicadores diplomáticos">
       {[
-        ['Relações registradas',data?.totals.attitudes??'—'],
-        ['Pactos ativos',data?.totals.activeTies??'—'],
-        ['Obrigações em aberto',data?.totals.openObligations??'—'],
+        ['Relações carregadas',data?String(data.attitudes.length)+(data.pagination.attitudes.hasMore?'+':''):'—'],
+        ['Pactos ativos carregados',data?String(data.ties.filter(t=>t.status==='active').length)+(data.pagination.ties.hasMore?'+':''):'—'],
+        ['Obrigações abertas carregadas',data?String(data.obligations.filter(o=>o.status==='open').length)+(data.pagination.obligations.hasMore?'+':''):'—'],
         ['Entidades disponíveis',data?.totals.entities??'—'],
-        ['Consequências pendentes',data?.totals.pendingConsequences??'—'],
+        ['Consequências pendentes carregadas',data?String(data.consequences.filter(c=>c.status==='pending').length)+(data.pagination.consequences.hasMore?'+':''):'—'],
       ].map(([label,value])=><div key={label} className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
         <p className="text-xs text-stone-600">{label}</p>
         <p className="font-mono text-2xl font-bold text-stone-900">{value}</p>
@@ -559,9 +559,13 @@ export function FirebaseNarratorRelations(){
               {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button>
           </div>
         </div>
-        <RelationshipMap focus={focus} entities={active}
-          attitudes={data.attitudes} ties={data.ties} obligations={data.obligations}
-          onSelect={setFocus} polar={polar} includeFormal={includeFormal}/>
+        {focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
+          focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
+          focused?<RelationshipMap focus={focus} entities={active}
+            attitudes={focused.attitudes} ties={focused.ties} obligations={focused.obligations}
+            onSelect={setFocus} polar={polar} includeFormal={includeFormal}/>:
+            <p className="text-sm">Selecione uma entidade para consultar seus vínculos.</p>}
+        {focused&&!focalBusy&&!focalError&&<>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>
         {related.length===0?<p className="text-sm text-stone-600">Nenhuma disposição política registrada para esta entidade.</p>:
           <div className="grid gap-2 md:grid-cols-2">
@@ -592,9 +596,13 @@ export function FirebaseNarratorRelations(){
             <button type="button" className={actionClass} onClick={()=>setTab('pactos')}>
               Consultar todos os compromissos</button>
           </section>}
+        </>}
       </div>}
       {tab==='relacoes'&&<div className="space-y-2">
-        <h3 className="font-serif text-lg font-bold">Todas as disposições registradas</h3>
+        <h3 className="font-serif text-lg font-bold">Disposições registradas</h3>
+        <p className="text-xs text-stone-600">
+          Exibindo {data.attitudes.length} registro(s). Use “Carregar mais” para percorrer todo o arquivo, sem perder vínculos antigos.
+        </p>
         {data.attitudes.length===0?<p className="text-sm">Nenhuma disposição registrada.</p>:
           data.attitudes.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-900/20 p-3">
             <div><p className="font-medium">{titleOf(a.source,entities)} <ArrowRight className="inline size-4"/> {titleOf(a.target,entities)}</p>
@@ -602,6 +610,9 @@ export function FirebaseNarratorRelations(){
               <p className="text-xs text-stone-600">{a.reason}</p></div>
             <button className={actionClass} type="button" onClick={()=>startForm('relation',a)}>Editar</button>
           </article>)}
+        {data.pagination.attitudes.hasMore&&<button type="button" className={actionClass}
+          disabled={busy||paging!==null} onClick={()=>void loadNextPage('attitudes')}>
+          {paging==='attitudes'?'Carregando…':'Carregar mais 100 relações'}</button>}
       </div>}
       {tab==='pactos'&&<div className="space-y-4">
         <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Pactos e tratados</h3>
@@ -616,6 +627,9 @@ export function FirebaseNarratorRelations(){
               {t.status==='active'&&<button className={actionClass} disabled={busy}
                 type="button" onClick={()=>void transition('tie',t.id,t.version,'fulfilled')}>Registrar cumprimento</button>}
             </article>)}
+          {data.pagination.ties.hasMore&&<button type="button" className={actionClass}
+            disabled={busy||paging!==null} onClick={()=>void loadNextPage('ties')}>
+            {paging==='ties'?'Carregando…':'Carregar mais 100 pactos'}</button>}
         </section>
         <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Favores e obrigações</h3>
           {data.obligations.length===0?<p className="text-sm">Nenhuma obrigação registrada.</p>:
@@ -627,12 +641,19 @@ export function FirebaseNarratorRelations(){
               {o.status==='open'&&<button className={actionClass} disabled={busy} type="button"
                 onClick={()=>void transition('obligation',o.id,o.version,'fulfilled')}>Registrar quitação</button>}
             </article>)}
+          {data.pagination.obligations.hasMore&&<button type="button" className={actionClass}
+            disabled={busy||paging!==null} onClick={()=>void loadNextPage('obligations')}>
+            {paging==='obligations'?'Carregando…':'Carregar mais 100 obrigações'}</button>}
         </section>
       </div>}
-      {tab==='consequencias'&&<FirebaseNarratorConsequences
+      {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
         entities={active} attitudes={data.attitudes} consequences={data.consequences}
         busy={busy} onMutation={payload=>action(payload)}
-        onRefresh={load} />}
+        onRefresh={load} />
+        {data.pagination.consequences.hasMore&&<button type="button" className={actionClass}
+          disabled={busy||paging!==null} onClick={()=>void loadNextPage('consequences')}>
+          {paging==='consequences'?'Carregando…':'Carregar mais 100 consequências'}</button>}
+      </div>}
       {tab==='entidades'&&<section className="space-y-3">
         <h3 className="font-serif text-lg font-bold">Banco de entidades</h3>
         <label className="block text-sm">Pesquisar entre Casas e entidades
