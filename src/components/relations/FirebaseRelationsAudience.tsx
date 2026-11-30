@@ -1,0 +1,263 @@
+import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
+import {BookOpen,Handshake,Network,RefreshCw,X} from 'lucide-react';
+import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
+  type BulletinPage} from './relations-audience-client';
+
+const typeLabels:Record<string,string>={
+  alliance:'Aliança',treaty:'Tratado',trade:'Comércio',truce:'Trégua',
+  announcement:'Comunicado',other:'Outro vínculo',
+};
+const proposalKinds=[
+  ['contact','Contato diplomático'],['alliance','Propor aliança'],
+  ['trade','Propor comércio'],['truce','Propor trégua'],['other','Outra proposta'],
+] as const;
+const inputClass='w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-950';
+const buttonClass='rounded-lg border border-amber-900/30 bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-200 disabled:opacity-50';
+
+function BulletinMap({data,focus,onChoose}:{
+  data:AudienceOverview;focus:string;onChoose:(houseId:string)=>void;
+}){
+  const connected=data.notices.filter(x=>
+    x.sourceHouseId===focus||x.targetHouseId===focus);
+  const neighbors=[...new Set(connected.map(row=>row.sourceHouseId===focus?
+    row.targetHouseId:row.sourceHouseId).filter((id):id is string=>!!id))].slice(0,12);
+  const name=(id:string)=>data.houses.find(h=>h.id===id)?.name??'Casa não identificada';
+  return <section className="rounded-lg border border-amber-900/20 bg-[#fff8eb] p-3"
+    aria-label="Mapa dos vínculos diplomáticos publicados">
+    <h3 className="mb-2 font-serif text-lg font-bold">Mapa de relações divulgadas</h3>
+    <p className="mb-2 text-xs text-stone-600">
+      Apresenta apenas comunicados publicados. Ligações ausentes não significam neutralidade.
+    </p>
+    <svg viewBox="0 0 720 320" role="img"
+      aria-label={'Rede divulgada de '+name(focus)+', com '+neighbors.length+' Casas relacionadas'}
+      className="w-full" style={{maxHeight:340}}>
+      {neighbors.map((id,index)=>{
+        const angle=(Math.PI*2*index/Math.max(1,neighbors.length))-Math.PI/2;
+        const x=360+245*Math.cos(angle),y=160+112*Math.sin(angle);
+        return <g key={id}>
+          <line x1={360} y1={160} x2={x} y2={y} stroke="#926e36" strokeWidth={2.5}/>
+          <circle cx={x} cy={y} r={26} fill="#f7e5c2" stroke="#78552e" strokeWidth={1.6}/>
+          <text x={x} y={y+4} fontSize={12} textAnchor="middle" fill="#422915">✦</text>
+          <text x={x} y={y>160?y+41:y-34} fontSize={13}
+            textAnchor="middle" fill="#44291a">{name(id).slice(0,22)}</text>
+        </g>;
+      })}
+      <circle cx={360} cy={160} r={36} fill="#54336a" stroke="#a88444" strokeWidth={3}/>
+      <text x={360} y={165} fill="white" textAnchor="middle" fontSize={17}>♜</text>
+      <text x={360} y={211} fill="#3a2447" textAnchor="middle" fontSize={15}
+        fontWeight="bold">{name(focus).slice(0,35)}</text>
+    </svg>
+    {neighbors.length===0?<p className="text-sm text-stone-600">
+      Ainda não há vínculos publicados para esta Casa.</p>:
+      <div className="flex flex-wrap gap-1">{neighbors.map(id=><button
+        className={buttonClass} key={id} type="button"
+        onClick={()=>onChoose(id)}>{name(id)}</button>)}</div>}
+  </section>;
+}
+
+function SharedContent({role}:{role:'jogador'|'editor'}){
+  const [data,setData]=useState<AudienceOverview|null>(null);
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [sending,setSending]=useState(false);
+  const [focus,setFocus]=useState('');
+  const [search,setSearch]=useState('');
+  const [houseId,setHouseId]=useState('');
+  const [targetId,setTargetId]=useState('');
+  const [kind,setKind]=useState('contact');
+  const [title,setTitle]=useState('');
+  const [message,setMessage]=useState('');
+  const [notice,setNotice]=useState('');
+  const ticket=useRef<string|null>(null);
+  const request=useRef(0);
+  async function load(){
+    const id=++request.current;setBusy(true);setError('');
+    try{
+      const next=await relationsRequest<AudienceOverview>({action:'audienceOverview'});
+      if(request.current!==id)return;
+      if(next.audience!==role)throw Error('Perfil divergente. Reabra a Teia.');
+      setData(next);
+      setFocus(old=>next.houses.some(h=>h.id===old)?old:
+        next.editableHouseIds[0]??next.houses[0]?.id??'');
+      setHouseId(old=>next.editableHouseIds.includes(old)?old:next.editableHouseIds[0]??'');
+      const firstSource=next.editableHouseIds[0]??'';
+      setTargetId(old=>next.houses.some(h=>h.id===old&&h.id!==firstSource)
+        ?old:next.houses.find(h=>h.id!==firstSource)?.id??'');
+    }catch(e){if(request.current===id)setError(e instanceof Error?e.message:'Consulta indisponível.');}
+    finally{if(request.current===id)setBusy(false);}
+  }
+  useEffect(()=>{void load();return()=>{request.current++;};},[]);
+  async function loadMore(){
+    if(!data?.pagination.notices.hasMore||busy)return;
+    const cursor=data.pagination.notices.nextCursor;
+    if(!cursor)return;
+    setBusy(true);setError('');
+    try{
+      const next=await relationsRequest<BulletinPage>({action:'audiencePage',cursor});
+      setData(current=>current?{
+        ...current,
+        notices:[...current.notices,...next.rows.filter(row=>
+          !current.notices.some(existing=>existing.id===row.id))],
+        pagination:{notices:{hasMore:next.hasMore,nextCursor:next.nextCursor}},
+      }:current);
+    }catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar mais.');}
+    finally{setBusy(false);}
+  }
+  async function send(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    if(role!=='jogador'||sending||!houseId||!targetId||houseId===targetId)return;
+    if(!data?.editableHouseIds.includes(houseId))return;
+    const key=ticket.current??crypto.randomUUID();ticket.current=key;
+    setSending(true);setNotice('');setError('');
+    try{
+      await relationsRequest({action:'submitPlayerProposal',houseId,
+        targetHouseId:targetId,type:kind,title,message,requestKey:key});
+      ticket.current=null;setTitle('');setMessage('');
+      setNotice('Sua proposta foi encaminhada ao Narrador. Nenhum tratado foi criado automaticamente.');
+      await load();
+    }catch(e){setError(e instanceof Error?e.message:'Proposta não enviada.');}
+    finally{setSending(false);}
+  }
+  const houses=data?.houses??[];
+  const matches=useMemo(()=>houses.filter(h=>
+    (h.name+' '+h.region).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .toLowerCase().includes(search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())
+  ),[houses,search]);
+  const filteredNotices=data?.notices.filter(row=>
+    !focus||row.sourceHouseId===focus||row.targetHouseId===focus)??[];
+  const name=(id:string|null)=>id?houses.find(h=>h.id===id)?.name??'Casa não identificada':'Reino e região';
+  return <div className="space-y-5">
+    {error&&<p role="alert" className="rounded border border-red-400 bg-red-50 p-3 text-red-900">{error}</p>}
+    {notice&&<p role="status" className="rounded border border-amber-800/30 bg-amber-50 p-3 text-amber-950">{notice}</p>}
+    {!data&&busy&&<p role="status">Consultando publicações diplomáticas…</p>}
+    {data&&<div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-stone-600">
+          {role==='editor'?'Visão pública da Redação · somente leitura':
+            'Informações diplomáticas divulgadas às Casas'} · {data.campaignDate}
+        </p>
+        <button type="button" className={buttonClass} disabled={busy}
+          onClick={()=>void load()}><RefreshCw className="mr-1 inline size-4"/>Atualizar</button>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm font-semibold">Procurar Casa
+          <input className={inputClass} value={search}
+            onChange={e=>setSearch(e.target.value)} placeholder="Nome ou região"/>
+        </label>
+        <label className="text-sm font-semibold">Casa em foco
+          <select className={inputClass} value={focus} onChange={e=>setFocus(e.target.value)}>
+            <option value="">Todas as Casas</option>
+            {matches.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+          </select>
+        </label>
+      </div>
+      {focus&&<BulletinMap data={data} focus={focus} onChoose={setFocus}/>}
+      <section className="space-y-3" aria-label="Comunicados diplomáticos publicados">
+        <h3 className="font-serif text-xl font-bold">Comunicados oficiais</h3>
+        <p className="text-xs text-stone-600">Nenhuma opinião privada, espião, favor,
+          obrigação ou rascunho do Narrador é exibido nesta visão.</p>
+        {filteredNotices.length===0?<p className="rounded border p-4 text-sm">
+          Nenhum comunicado publicado para a seleção atual.</p>:
+          filteredNotices.map((item:DiplomaticBulletin)=><article key={item.id}
+            className="space-y-2 rounded-xl border border-amber-900/25 bg-white p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
+              {typeLabels[item.type]??'Comunicado'} · {name(item.sourceHouseId)}
+              {item.targetHouseId?' ↔ '+name(item.targetHouseId):''}
+            </p>
+            <h4 className="font-serif text-lg font-bold">{item.title}</h4>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed">{item.summary}</p>
+            <p className="text-xs text-stone-500">Publicado em {item.publishedAt}</p>
+          </article>)}
+        {data.pagination.notices.hasMore&&<button type="button" className={buttonClass}
+          onClick={()=>void loadMore()} disabled={busy}>Carregar mais comunicados</button>}
+      </section>
+      {role==='jogador'&&<section className="space-y-3 rounded-xl border border-amber-900/30 bg-[#fff8ea] p-4">
+        <h3 className="font-serif text-xl font-bold">Enviar proposta diplomática</h3>
+        <p className="text-sm">Sua Casa poderá sugerir um contato, tratado ou acordo.
+          A proposta é privada, chega somente ao Narrador e não gera efeitos
+          até uma decisão oficial dele.</p>
+        {data.editableHouseIds.length===0?<p role="status">
+          Nenhuma Casa com permissão de atuação diplomática nesta conta.</p>:
+          <form className="grid gap-3" onSubmit={e=>void send(e)}>
+            <label className="text-sm font-semibold">Sua Casa
+              <select className={inputClass} value={houseId}
+                onChange={e=>{setHouseId(e.target.value);ticket.current=null;}}>
+                {houses.filter(h=>data.editableHouseIds.includes(h.id))
+                  .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">Casa de destino
+              <select className={inputClass} value={targetId}
+                onChange={e=>{setTargetId(e.target.value);ticket.current=null;}}>
+                {houses.filter(h=>h.id!==houseId)
+                  .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">Tipo de proposta
+              <select className={inputClass} value={kind}
+                onChange={e=>{setKind(e.target.value);ticket.current=null;}}>
+                {proposalKinds.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">Assunto
+              <input required minLength={4} maxLength={140} className={inputClass}
+                value={title} onChange={e=>{setTitle(e.target.value);ticket.current=null;}}/>
+            </label>
+            <label className="text-sm font-semibold">Mensagem ao Narrador
+              <textarea required minLength={20} maxLength={1800} rows={4}
+                className={inputClass} value={message}
+                onChange={e=>{setMessage(e.target.value);ticket.current=null;}}/>
+            </label>
+            <button type="submit" className={buttonClass}
+              disabled={sending||houseId===targetId}>
+              <Handshake className="mr-1 inline size-4"/>{sending?'Enviando…':'Enviar ao Narrador'}
+            </button>
+          </form>}
+        <h4 className="font-semibold">Minhas propostas</h4>
+        {data.proposals.length===0?<p className="text-sm">Nenhuma proposta enviada.</p>:
+          data.proposals.map(p=><article key={p.id} className="rounded border bg-white p-3 text-sm">
+            <p className="font-bold">{p.title} · {p.status==='pending'?'Em análise':
+              p.status==='acknowledged'?'Analisada':'Recusada'}</p>
+            <p>{name(p.houseId)} → {name(p.targetHouseId)}</p>
+            {p.reply&&<p className="mt-1 text-stone-700">Resposta do Narrador: {p.reply}</p>}
+          </article>)}
+      </section>}
+    </div>}
+  </div>;
+}
+
+export function FirebaseRelationsAudienceLauncher({profile}:{
+  profile:'jogador'|'editor';
+}){
+  const [open,setOpen]=useState(false);
+  useEffect(()=>{
+    if(!open)return;
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);};
+    window.addEventListener('keydown',escape);
+    return()=>window.removeEventListener('keydown',escape);
+  },[open]);
+  return <>
+    <button type="button"
+      className="fixed bottom-24 right-4 z-[90] flex items-center gap-2 rounded-xl sm:bottom-6 sm:right-6 border-2 border-amber-400 bg-[#3f2554] px-4 py-3 text-sm font-bold text-white shadow-xl"
+      aria-label="Abrir Teia de Relações" onClick={()=>setOpen(true)}>
+      <Network className="size-5"/> Teia de Relações
+    </button>
+    {open&&<div className="fixed inset-0 z-[150] flex flex-col bg-[#f8f2e7] text-stone-900"
+      role="dialog" aria-modal="true" aria-label="Teia de Relações compartilhada">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-amber-600 bg-[#45275e] p-3 text-white sm:px-6">
+        <div className="flex items-center gap-2"><BookOpen className="size-5"/>
+          <h2 className="font-serif text-lg font-bold">Teia de Relações</h2>
+          <span className="hidden text-xs opacity-80 sm:inline">
+            {profile==='editor'?'Visão da Redação':'Diplomacia das Casas'}</span>
+        </div>
+        <button type="button" className="rounded-lg border border-white/40 px-3 py-2"
+          aria-label="Fechar Teia de Relações" onClick={()=>setOpen(false)}>
+          <X className="inline size-4"/> Fechar
+        </button>
+      </header>
+      <main className="min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-6">
+        <div className="mx-auto max-w-6xl"><SharedContent role={profile}/></div>
+      </main>
+    </div>}
+  </>;
+}

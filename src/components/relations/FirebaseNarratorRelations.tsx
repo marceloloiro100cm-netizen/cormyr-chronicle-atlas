@@ -3,6 +3,7 @@ import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
+import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
 import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
@@ -58,7 +59,7 @@ type Overview={
   pagination:Record<PageKind,PageInfo>;
   totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
 };
-type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'sinais'|'consequencias'|'entidades'|'historico';
+type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'sinais'|'consequencias'|'entidades'|'historico'|'divulgacoes';
 const tabs:readonly {key:Tab;label:string}[]=[
   {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
   {key:'pactos',label:'Pactos e Favores'},
@@ -66,6 +67,7 @@ const tabs:readonly {key:Tab;label:string}[]=[
   {key:'sinais',label:'Fontes oficiais'},
   {key:'consequencias',label:'Consequências'},
   {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
+  {key:'divulgacoes',label:'Visão compartilhada'},
 ];
 const relationLabels:Record<number,string>={
   [-3]:'Inimigo',[-2]:'Hostil',[-1]:'Desconfiado',[0]:'Neutro',
@@ -1054,6 +1056,7 @@ export function FirebaseNarratorRelations(){
         </div>
         {filtered.length===250&&<p className="text-xs">Refine a busca para localizar outras entidades.</p>}
       </section>}
+      {tab==='divulgacoes'&&<FirebaseRelationsSharingDesk/>}
       {tab==='historico'&&<section className="space-y-2">
         <h3 className="font-serif text-lg font-bold"><History className="mr-2 inline size-5"/>Últimos acontecimentos</h3>
         {data.events.length===0?<p className="text-sm">Nenhum acontecimento registrado.</p>:

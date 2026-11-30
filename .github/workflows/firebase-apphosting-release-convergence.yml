@@ -23,6 +23,11 @@ on:
       - 'src/lib/newspaper/**'
       # CSS/React da Redação também altera o bundle servido: verificar o SHA.
       - 'src/components/newspaper/**'
+      # Shared diplomatic release must be confirmed by the exact served main SHA.
+      - 'src/components/relations/**'
+      - 'src/components/firebase/FirebaseCampaignWorkspace.tsx'
+      - 'src/routes/api/firebase-cloud-relations.ts'
+      - 'scripts/firebase/cloud-relations*.mjs'
       - 'src/components/players/editor-mail-reader.tsx'
       - 'src/lib/drive/**'
       # A interface de exportação e o adaptador Google também afetam o

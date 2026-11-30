@@ -33,8 +33,10 @@
 
 ## Escopo e proteções
 
-- Jogador e Editor-chefe **não recebem entrada no menu**. Também são
-  bloqueados no servidor se tentarem chamar a API diretamente.
+- Jogador e Editor-chefe recebem **uma Teia compartilhada separada**,
+  com apenas comunicados publicados expressamente pelo Narrador.
+  Todas as consultas e ações privadas do Narrador continuam bloqueadas
+  no servidor para esses dois perfis. Consulte `JOGADOR-EDITOR.md`.
 - Todas as operações usam Firebase Auth, verificação de revogação,
   permissões efetivas do Narrador, runtime privado e auditoria.
 - Não existe cópia de credenciais no repositório, nem acesso anônimo
@@ -54,9 +56,11 @@
 3. Com a conta real de **Narrador**, abrir a Teia e confirmar que o
    catálogo de Casas e a data do HUB aparecem sem criar dados falsos.
    Fazer um registro de disposição apenas se houver uma decisão real de jogo.
-4. Com contas reais separadas de **Jogador** e **Editor-chefe**, verificar
-   que a Teia não aparece e que requisições diretas ao endpoint são negadas.
-   Não enviar tokens nem senhas para Issues, logs públicos ou relatórios.
+4. Com contas reais separadas de **Jogador** e **Editor-chefe**, confirmar
+   que aparece somente a **Teia compartilhada**, nunca os módulos internos.
+   Jogador testa proposta limitada à Casa editável e Editor confirma que
+   não possui comandos de publicação ou proposta. Testar diretamente a
+   negativa HTTP 403 das ações privadas. Nunca publicar tokens em logs.
 5. Testar o modo celular e a troca de Casas. Registros privados antigos
    não devem reaparecer após a troca de sessão.
 
