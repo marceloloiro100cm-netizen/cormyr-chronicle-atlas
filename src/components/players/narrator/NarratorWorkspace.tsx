@@ -13,7 +13,7 @@ const PrivateClockBody=lazy(()=>import('@/components/campaign-private-clock'));
 export type NarratorMenuEntry=readonly [string,string];
 /** Rótulo curto do rail e da barra inferior (o nome completo fica no aria-label). */
 const SHORT:Record<string,string>={
- painel:'Conselho',missivas:'Missivas',jornal:'Jornal',calendario:'Hub',dossies:'Dossiês',
+ painel:'Conselho',missivas:'Missivas',jornal:'Jornal',calendario:'Hub',dossies:'Dossiês',teia:'Teia',
  batalha:'Batalha',eventos:'Eventos',aventuras:'Aventuras','acessos-firebase':'Contas',
 };
 /** Itens fixos da barra inferior no celular; o resto vai para "Mais". */
