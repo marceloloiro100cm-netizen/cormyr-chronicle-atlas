@@ -670,6 +670,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     try{
       if(['createEntity','updateEntity'].includes(input.action))payload=parseEntity(input);
       else if(input.action==='setAttitude')payload=parseAttitude(input);
+      else if(input.action==='publishBulletin')payload=parseBulletin(input);
+      else if(input.action==='withdrawBulletin')payload=parseBulletinWithdrawal(input);
+      else if(input.action==='reviewPlayerProposal')payload=parseReview(input);
       else if(input.action==='createTie')payload=parseTie(input);
       else if(input.action==='createObligation')payload=parseObligation(input);
       else if(input.action==='transitionTie')payload=parseTransition(input,'tie');
@@ -701,7 +704,37 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       }
       let target,previous=null,next,kind;
       const action=input.action;
-      if(action==='createEntity'){
+      if(action==='publishBulletin'){
+        for(const id of [payload.sourceHouseId,payload.targetHouseId].filter(Boolean)){
+          await requireEntity(tx,{kind:'house',id});
+        }
+        target=bulletins.doc('bulletin-'+operationId);kind='public_bulletin';
+        next={...payload,id:target.id,state:'published',version:1,schemaVersion:1,
+          createdBy:uid,createdAt:at,publishedAt:at,
+          campaignDate:context.campaignDate};
+        tx.create(target,next);
+      }else if(action==='withdrawBulletin'){
+        target=bulletins.doc(payload.id);kind='public_bulletin';
+        const doc=await tx.get(target);
+        previous=docData(doc);
+        if(!previous||previous.state!=='published'||
+           previous.version!==input.expectedVersion)
+          deny('public_bulletin_version_conflict',409);
+        next={...previous,state:'withdrawn',version:previous.version+1,
+          withdrawnAt:at,withdrawnBy:uid,withdrawReason:payload.reason};
+        tx.update(target,next);
+      }else if(action==='reviewPlayerProposal'){
+        target=requests.doc(payload.id);kind='player_proposal';
+        const doc=await tx.get(target);
+        previous=docData(doc);
+        if(!previous||previous.status!=='pending'||
+          previous.version!==input.expectedVersion)
+          deny('diplomatic_proposal_version_conflict',409);
+        next={...previous,status:payload.decision,reply:payload.reply,
+          version:previous.version+1,reviewedAt:at,reviewedBy:uid,
+          reviewedCampaignDate:context.campaignDate};
+        tx.update(target,next);
+      }else if(action==='createEntity'){
         if(input.expectedVersion!==0||input.id!==undefined)deny('invalid_request',400);
         const nameRef=names.doc(digest(payload.kind+':'+normalizeName(payload.name)));
         const oldName=await tx.get(nameRef);
@@ -849,6 +882,13 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         if(Object.keys(input).length!==1)deny('invalid_request',400);
         return input.action==='overview'?listAll(uid,token):listEvidence(uid,token);
       }
+      if(input.action==='audienceOverview')return audienceOverview(uid,input,token);
+      if(input.action==='audiencePage')return audiencePage(uid,input,token);
+      if(input.action==='submitPlayerProposal')return submitPlayerProposal(uid,input);
+      if(input.action==='listNarratorBulletins')
+        return listNarratorBulletins(uid,input,token);
+      if(input.action==='listNarratorRequests')
+        return listNarratorRequests(uid,input,token);
       if(input.action==='listPage')return listPage(uid,input,token);
       if(input.action==='focusRecords')return focusRecords(uid,input,token);
       if(input.action==='focusSignals')return focusSignals(uid,input,token);
