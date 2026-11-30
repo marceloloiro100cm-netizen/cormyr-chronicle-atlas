@@ -479,6 +479,39 @@ describe('Teia de Relações — vencimentos no calendário de Harptos',()=>{
   });
 });
 
+describe('Teia de Relações — calendário oficial e agenda informativa',()=>{
+  it('returns the authenticated HUB date without changing treaty and obligation states',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const pact=await f.service.execute(token,{
+      action:'createTie',source:a,target:b,tieType:'treaty',title:'Trégua do Conselho',
+      status:'active',endDate:'1522-10-21',reason:'Trégua do Conselho aprovada',
+      expectedVersion:0,requestKey:key(220),
+    });
+    const debt=await f.service.execute(token,{
+      action:'createObligation',debtor:a,creditor:b,obligationType:'debt',
+      title:'Pagamento de tributos',dueDate:'1522-10-21',
+      reason:'Pagamento acordado pelo Conselho',
+      expectedVersion:0,requestKey:key(221),
+    });
+    let overview=await f.service.execute(token,{action:'overview'});
+    assert.equal(overview.campaignDate,'1522-10-21');
+    assert.equal(overview.calendarVersion,30);
+    assert.equal(overview.ties.find(x=>x.id===pact.id).status,'active');
+    assert.equal(overview.obligations.find(x=>x.id===debt.id).status,'open');
+    f.put('migrationTimeEngineStage/'+snapshot+'/calendar/current',{
+      year:1522,month:9,day:29,version:31,festival:null,
+    });
+    overview=await f.service.execute(token,{action:'overview'});
+    assert.equal(overview.campaignDate,'1522-10-29');
+    assert.equal(overview.calendarVersion,31);
+    assert.equal(overview.ties.find(x=>x.id===pact.id).status,'active');
+    assert.equal(overview.obligations.find(x=>x.id===debt.id).status,'open');
+    assert.equal(overview.ties.find(x=>x.id===pact.id).endDate,'1522-10-21');
+    assert.equal(overview.obligations.find(x=>x.id===debt.id).dueDate,'1522-10-21');
+    assert.equal(overview.events.filter(x=>x.subjectId===pact.id||x.subjectId===debt.id).length,2);
+  });
+});
+
 describe('Teia de Relações — paginação real no Firestore',()=>{
   it('loads 1,201 political records in stable 100-item pages without full scans',async()=>{
     const f=fixture(),root=f.runtime+'/relationsAttitudes';
