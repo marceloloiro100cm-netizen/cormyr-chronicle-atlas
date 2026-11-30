@@ -139,9 +139,12 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   async function authorizedRead(uid,query,token){
     // First authorization before any private data is fetched, then revalidate
     // immediately before returning. Never return a partial result on revocation.
-    await db.runTransaction(tx=>approved(tx,uid));
-    const result=await query();
-    await db.runTransaction(tx=>approved(tx,uid));
+    const before=await db.runTransaction(tx=>approved(tx,uid));
+    const result=await query(before);
+    const after=await db.runTransaction(tx=>approved(tx,uid));
+    if(before.calendarVersion!==after.calendarVersion||
+      before.campaignDate!==after.campaignDate)
+      deny('relations_calendar_changed',409);
     // An already-issued token can be revoked or the Auth account disabled
     // while a large query is running. Do not return a previously read result.
     if(await actorId(token)!==uid)deny('authentication_required',401);
@@ -151,7 +154,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   }
 
   async function listAll(uid,token){
-    return authorizedRead(uid,async()=>{
+    return authorizedRead(uid,async context=>{
       const [extra,h,rel,pact,debts,effects,history]=await Promise.all([
         entities.limit(301).get(),houses.limit(251).get(),
         attitudes.orderBy('__name__').limit(PAGE_SIZE+1).get(),
@@ -174,6 +177,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       const formal=tiesPage.rows;
       const obligationsList=obligationsPage.rows;
       return {
+        campaignDate:context.campaignDate,calendarVersion:context.calendarVersion,
         houses:official,entities:add,attitudes:relations,ties:formal,
         obligations:obligationsList,consequences:consequencesPage.rows,
         events:historyPage.rows,
