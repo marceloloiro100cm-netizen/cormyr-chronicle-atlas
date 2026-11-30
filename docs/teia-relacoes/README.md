@@ -1,5 +1,9 @@
 # Teia de Relações — Plano de implementação (Narrador V1)
-**Status:** fundação de projeto; não habilitado em produção.
+**Status atualizado em 30/11/2026:** o núcleo da Teia privada e sua camada
+compartilhada já têm implementação na `main`, mas a homologação com
+sessões Firebase reais continua necessária. Esta página conserva o histórico
+das fases iniciais; a iteração de mediação e mapa aprimorado está detalhada
+em [V1.9](./V1.9.md), ainda sob revisão na PR #763, sem publicação.
 
 ## Escopo de produto
 - Módulo de relações políticas, pactos, favores, obrigações, NPCs e facções.

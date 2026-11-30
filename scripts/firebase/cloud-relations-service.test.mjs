@@ -120,13 +120,18 @@ function fixture({spyEnabled=false}={}){
     editHouseIds:role==='jogador'?[a.id]:[]});
   for(const role of ['narrador','editor','jogador'])
     put(domain+'/access/uid-'+role,scope(role));
+  put(domain+'/access/uid-jogador-b',{
+    userId:'uid-jogador-b',profile:'jogador',active:true,admin:false,
+    requirePasswordChange:false,memberHouseIds:[b.id],editHouseIds:[b.id],
+  });
   let isDisabled=false,userChecks=0,revokeAtCheck=Infinity;
   const auth={
     async verifyIdToken(token,revoked){
       assert.equal(revoked,true);
       return {uid:token==='valid-narrator'?'uid-narrador':
         token==='valid-editor'?'uid-editor':
-        token==='valid-jogador'?'uid-jogador':'uid-invalid'};
+        token==='valid-jogador'?'uid-jogador':
+        token==='valid-jogador-b'?'uid-jogador-b':'uid-invalid'};
     },
     async getUser(uid){return {uid,disabled:isDisabled||++userChecks>=revokeAtCheck};},
   };
@@ -205,9 +210,13 @@ describe('Teia de Relações — domínio e autorização',()=>{
       source:a,target:b,disposition:3,reason:'Nova aproximação diplomática',
       expectedVersion:0,requestKey:key(13)}),e=>e.status===409);
     const page=await f.service.execute(token,{action:'overview'});
-    assert.equal(page.houses.length,2);
+    assert.ok(page.houses.length>=172);
+    assert.ok(page.houses.some(h=>h.id==='phelles'&&h.kind==='house'));
+    assert.ok(page.houses.some(h=>h.id==='evenhand'));
     assert.equal(page.attitudes.length,2);
-    assert.equal(page.entities.length,1);
+    assert.equal(page.entities.length,7);
+    assert.ok(page.entities.some(e=>e.name==='Zhentarim'&&e.kind==='faction'));
+    assert.ok(page.entities.some(e=>e.name==='Companhia de Comércio'&&e.kind==='merchant'));
     assert.equal(page.events.length,3);
     assert.equal(page.attitudes.find(x=>x.id===relation.id).disposition,2);
   });
@@ -597,6 +606,8 @@ describe('Teia de Relações — seletor de fontes',()=>{
       sourceSnapshotId:snapshot,publicationState:'delivered',
       deliveredAt:'2026-11-29T15:00:00Z',createdAt:'2026-11-28T15:00:00Z',
       campaignDate:'1522-10-21',deletedAt:null,
+      originHouseId:a.id,recipientHouseId:b.id,
+      senderUid:'uid-secreto',recipientPlayerId:'player-secreto',
       subject:'Tratado entre cidades',content:'conteudo confidencial que não pode sair'});
     f.put(runtime+'/letters/'+another,{id:another,source:'firebase-cloud',
       sourceSnapshotId:snapshot,publicationState:'scheduled',
@@ -610,10 +621,14 @@ describe('Teia de Relações — seletor de fontes',()=>{
     const sources=await f.service.execute('valid-narrator',{action:'listEvidence'});
     assert.equal(sources.mail.length,1);
     assert.equal(sources.mail[0].id,mailId);
+    assert.equal(sources.mail[0].originHouseId,a.id);
+    assert.equal(sources.mail[0].targetHouseId,b.id);
     assert.equal(sources.newspaper.length,1);
     assert.equal(sources.newspaper[0].id,newsId);
     assert.equal(JSON.stringify(sources).includes('conteudo confidencial'),false);
     assert.equal(JSON.stringify(sources).includes('segredo editorial'),false);
+    assert.equal(JSON.stringify(sources).includes('uid-secreto'),false);
+    assert.equal(JSON.stringify(sources).includes('player-secreto'),false);
     await assert.rejects(f.service.execute('valid-editor',{action:'listEvidence'}),
       e=>e.status===403);
     await assert.rejects(f.service.execute('valid-jogador',{action:'listEvidence'}),
@@ -687,7 +702,8 @@ describe('Teia de Relações — edição de entidades e recuperação',()=>{
     assert.equal(record.name,'Arauto da Coroa Renomeado');
     assert.equal(state.attitudes.find(x=>x.id===first.id).disposition,1);
     assert.equal(state.events.length,4);
-    assert.equal(state.totals.entities,2);
+    assert.equal(state.totals.entities,
+      state.houses.length+state.entities.filter(e=>!e.archived).length);
     await assert.rejects(f.service.execute(token,{action:'setAttitude',
       source:{kind:'npc',id:entity.id},target:b,disposition:1,
       reason:'Tentativa de relação após o arquivamento',expectedVersion:0,
@@ -703,7 +719,7 @@ describe('Teia de Relações — edição de entidades e recuperação',()=>{
     await assert.rejects(f.service.execute(token,{
       ...input,requestKey:key(181)}),e=>e.status===409);
     assert.equal(f.store.size,count);
-    assert.equal((await f.service.execute(token,{action:'overview'})).entities.length,1);
+    assert.equal((await f.service.execute(token,{action:'overview'})).entities.length,7);
     assert.equal((await f.service.execute(token,input)).id,initial.id);
   });
 });
@@ -1028,7 +1044,8 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     f.put(f.runtime+'/spyOperations/spying',{id:'spying',codename:'hidden-agent'});
     for(const token of ['valid-jogador','valid-editor']){
       const view=await f.service.execute(token,{action:'audienceOverview'});
-      assert.equal(view.houses.length,2);
+      assert.ok(view.houses.length>=172);
+      assert.ok(view.houses.some(h=>h.id==='phelles'));
       assert.deepEqual(view.notices,[]);
       assert.deepEqual(view.proposals,[]);
       const serialized=JSON.stringify(view);
@@ -1164,7 +1181,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     f.put(f.domain+'/access/uid-jogador',oldScope);
     const shared=await f.service.execute('valid-jogador',{action:'audienceOverview'});
     assert.equal(shared.audience,'jogador');
-    assert.equal(shared.houses.length,2);
+    assert.ok(shared.houses.length>=172);
     assert.deepEqual(shared.editableHouseIds,[]);
     assert.deepEqual(shared.proposals,[]);
     assert.equal(JSON.stringify(shared).includes(proposal.message),false);
@@ -1354,5 +1371,145 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     await assert.rejects(f.service.execute('valid-editor',{
       action:'audiencePage',cursor:'../../raw-private',
     }),e=>e.status===400);
+  });
+});
+
+describe('Teia — encaminhamento privado Casa-a-Casa com aceite do Narrador',()=>{
+  it('não transmite a mensagem original nem permite Editor, autor ou outra Casa ler destino',async()=>{
+    const f=fixture();
+    const original=await f.service.execute('valid-jogador',{
+      action:'submitPlayerProposal',houseId:a.id,targetHouseId:b.id,
+      type:'contact',title:'Audiência reservada',
+      message:'SEGREDO-DO-AUTOR: motivos internos que não podem ser transmitidos.',
+      requestKey:key('author-forward'),
+    });
+    await assert.rejects(()=>f.service.execute('valid-jogador',{
+      action:'forwardPlayerProposal',proposalId:original.id,
+      title:'Convite',summary:'Não é autorizado criar comunicado.',
+      requestKey:key('bad-narrator'),expectedVersion:1,
+    }),e=>e.status===403);
+    const forwarded=await f.service.execute('valid-narrator',{
+      action:'forwardPlayerProposal',proposalId:original.id,expectedVersion:1,
+      title:'Convite para audiência',
+      summary:'O Conselho convida esta Casa a responder sobre uma audiência diplomática.',
+      requestKey:key('narrator-forward'),
+    });
+    assert.equal(forwarded.status,'awaiting');
+    const same=await f.service.execute('valid-narrator',{
+      action:'forwardPlayerProposal',proposalId:original.id,expectedVersion:1,
+      title:'Convite para audiência',
+      summary:'O Conselho convida esta Casa a responder sobre uma audiência diplomática.',
+      requestKey:key('narrator-forward'),
+    });
+    assert.equal(same.duplicate,true);
+    await assert.rejects(()=>f.service.execute('valid-narrator',{
+      action:'forwardPlayerProposal',proposalId:original.id,expectedVersion:1,
+      title:'Outro encaminhamento',summary:'Não permitir envio duplicado da mesma proposta.',
+      requestKey:key('second-forward'),
+    }),e=>e.status===409);
+    for(const token of ['valid-editor','valid-jogador']){
+      await assert.rejects(()=>f.service.execute(token,{
+        action:'listIncomingForwarded',houseId:b.id,
+      }),e=>e.status===403);
+    }
+    await assert.rejects(()=>f.service.execute('valid-jogador-b',{
+      action:'listIncomingForwarded',houseId:a.id,
+    }),e=>e.status===403);
+    const inbox=await f.service.execute('valid-jogador-b',{
+      action:'listIncomingForwarded',houseId:b.id,
+    });
+    assert.equal(inbox.rows.length,1);
+    assert.equal(inbox.rows[0].id,forwarded.id);
+    assert.ok(!JSON.stringify(inbox).includes('SEGREDO-DO-AUTOR'));
+    assert.ok(!JSON.stringify(inbox).includes(original.id));
+    assert.ok(!JSON.stringify(inbox).includes('uid-jogador'));
+    const reply=await f.service.execute('valid-jogador-b',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:1,
+      reply:'Nossa Casa enviará um representante ao encontro proposto.',
+      requestKey:key('target-reply'),
+    });
+    assert.equal(reply.status,'answered');
+    const replay=await f.service.execute('valid-jogador-b',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:1,
+      reply:'Nossa Casa enviará um representante ao encontro proposto.',
+      requestKey:key('target-reply'),
+    });
+    assert.equal(replay.duplicate,true);
+    // Losing House edit membership revokes even the idempotent replay endpoint.
+    f.put(f.domain+'/access/uid-jogador-b',{
+      userId:'uid-jogador-b',profile:'jogador',active:true,admin:false,
+      requirePasswordChange:false,memberHouseIds:[b.id],editHouseIds:[],
+    });
+    await assert.rejects(()=>f.service.execute('valid-jogador-b',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:1,
+      reply:'Nossa Casa enviará um representante ao encontro proposto.',
+      requestKey:key('target-reply'),
+    }),e=>e.status===403);
+    await assert.rejects(()=>f.service.execute('valid-jogador',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:2,
+      reply:'Minha Casa não tem direito de resposta.',requestKey:key('forbidden'),
+    }),e=>e.status===403);
+    const narrator=await f.service.execute('valid-narrator',{
+      action:'listNarratorForwarded',
+    });
+    assert.equal(narrator.rows[0].sourceProposalId,original.id);
+    assert.equal(narrator.rows[0].status,'answered');
+    assert.match(narrator.rows[0].reply,/representante/);
+    const author=await f.service.execute('valid-jogador',{
+      action:'audienceOverview',
+    });
+    assert.equal(author.proposals[0].status,'pending');
+    assert.equal(author.proposals[0].reply,null);
+    assert.ok(!JSON.stringify(author).includes('representante'));
+  });
+});
+
+
+describe('Teia — importação canônica sem alterar o estágio de Casas',()=>{
+  it('Narrador vincula Casa de arquivo e organização canônica, sem falsificar disposição',async()=>{
+    const f=fixture();
+    const archive={kind:'house',id:'phelles'};
+    const faction={kind:'faction',id:'catalog-faction-zhentarim'};
+    const before=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.ok(before.houses.some(h=>h.id==='phelles'&&h.catalogOnly));
+    assert.ok(before.entities.some(e=>e.id===faction.id&&e.catalogOnly));
+    assert.equal(before.attitudes.length,0);
+    const created=await f.service.execute('valid-narrator',{
+      action:'setAttitude',source:archive,target:faction,disposition:-1,
+      reason:'Decisão formal e documentada pelo narrador',
+      expectedVersion:0,requestKey:key('archive-faction'),
+    });
+    assert.equal(created.version,1);
+    const after=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.equal(after.attitudes.length,1);
+    const opposite=await f.service.execute('valid-narrator',{
+      action:'setAttitude',source:faction,target:archive,disposition:1,
+      reason:'Perspectiva independente registrada pelo narrador',
+      expectedVersion:0,requestKey:key('faction-archive'),
+    });
+    assert.notEqual(opposite.id,created.id);
+    await assert.rejects(f.service.execute('valid-editor',{
+      action:'setAttitude',source:faction,target:archive,disposition:0,
+      reason:'Editor não decide política da campanha',expectedVersion:0,
+      requestKey:key('editor-canon'),
+    }),e=>e.status===403);
+    const audience=await f.service.execute('valid-editor',{action:'audienceOverview'});
+    assert.ok(audience.houses.some(h=>h.id==='phelles'));
+    assert.ok(!JSON.stringify(audience).includes('Decisão formal'));
+  });
+  it('Jogador pode propor contato com Casa nobre do catálogo, mas só por sua Casa editável',async()=>{
+    const f=fixture();
+    const request={action:'submitPlayerProposal',houseId:a.id,targetHouseId:'phelles',
+      type:'contact',title:'Audiência com a Coroa',
+      message:'Solicitamos reunião formal com o emissário da Coroa nesta estação.',
+      requestKey:key('proposal-crown')};
+    const created=await f.service.execute('valid-jogador',request);
+    assert.equal(created.status,'pending');
+    await assert.rejects(f.service.execute('valid-editor',{...request,
+      requestKey:key('editor-crown')}),e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      ...request,houseId:'phelles',targetHouseId:a.id,
+      requestKey:key('forged-crown'),
+    }),e=>e.status===403);
   });
 });

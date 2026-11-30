@@ -1,0 +1,173 @@
+id_casa;casa;regiao;id_suserano;suserano;classificacao;nota_documental
+phelles;Phelles;Crownlands;;;crown;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+alsevir;Alsevir;Crownlands;crownsilver;Crownsilver;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+barelder;Barelder;Crownlands;torchwinter;Torchwinter;documented;Casa citada na lista de vassalos do suserano.
+bleyshar;Bleyshar;Crownlands;calantar;Calantar;documented;Casa citada na lista de vassalos do suserano.
+buckfast;Buckfast;Crownlands;crownsilver;Crownsilver;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+calantar;Calantar;Crownlands;phelles;Phelles;documented;Suserano indicado no documento da casa.
+cordallar;Cordallar;Crownlands;calantar;Calantar;documented;Casa citada na lista de vassalos do suserano.
+crownsilver;Crownsilver;Crownlands;phelles;Phelles;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+ebonhawk;Ebonhawk;Crownlands;crownsilver;Crownsilver;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+farrowbrace;Farrowbrace;Crownlands;phelles;Phelles;documented;Suserano indicado no documento da casa.
+illance;Illance;Crownlands;calantar;Calantar;documented;Casa citada na lista de vassalos do suserano.
+immerdusk;Immerdusk;Crownlands;von-der-harten;Von der Harten;documented;Casa citada na lista de vassalos do suserano.
+lornsar;Lornsar;Crownlands;phelles;Phelles;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+monthor;Monthor;Crownlands;lornsar;Lornsar;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+paertrover;Paertrover;Crownlands;torchwinter;Torchwinter;documented;Casa citada na lista de vassalos do suserano.
+ravenhill;Ravenhill;Crownlands;lornsar;Lornsar;documented;Suserano indicado no documento da casa.
+scatterstars;Scatterstars;Crownlands;calantar;Calantar;documented;Casa citada na lista de vassalos do suserano.
+silversword;Silversword;Crownlands;torchwinter;Torchwinter;documented;Casa citada na lista de vassalos do suserano.
+stonecastle;Stonecastle;Crownlands;phelles;Phelles;documented;Suserano indicado no documento da casa.
+thorntower;Thorntower;Crownlands;crownsilver;Crownsilver;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+torchwinter;Torchwinter;Crownlands;phelles;Phelles;documented;Suserano indicado no documento da casa.
+torith;Torith;Crownlands;phelles;Phelles;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+von-der-harten;Von der Harten;Crownlands;;;unknown;Suserano direto não identificado nas fontes consultadas.
+wyvernspur;Wyvernspur;Crownlands;von-der-harten;Von der Harten;documented;Casa citada na lista de vassalos do suserano.
+thundersword;Thundersword;Swordmark;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+ambershield;Ambershield;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+creth;Creth;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+greenmantle;Greenmantle;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+hargryphon;Hargryphon;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+kessemer;Kessemer;Swordmark;thundersword;Thundersword;documented;Casa citada na lista de vassalos do suserano.
+longflail;Longflail;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+spurbright;Spurbright;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+stoutheart;Stoutheart;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+tammarast;Tammarast;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+thistle;Thistle;Swordmark;thundersword;Thundersword;documented;Suserano indicado no documento da casa.
+grandragon;Grandragon;Dragon Coast;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+hardcastle;Hardcastle;Dragon Coast;hinniven;Hinniven;documented;Suserano indicado no documento da casa.
+indimber;Indimber;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+hinniven;Hinniven;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+morler;Morler;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+blacksilver;Blacksilver;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+burnig;Burnig;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+greenhorns;Greenhorns;Dragon Coast;burnig;Burnig;documented;Suserano indicado no documento da casa.
+goldfin;Goldfin;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+ashkar;Ashkar;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+qazir;Qazir;Dragon Coast;ashkar;Ashkar;documented;Suserano indicado no documento da casa.
+fewmerry;Fewmerry;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+grantass;Grantass;Dragon Coast;grandragon;Grandragon;documented;Suserano indicado no documento da casa.
+huntinghorn;Huntinghorn;Ferlin;phelles;Phelles;regional;Casa principal de Ferlin, ligada à Coroa de Cormyr. As nove demais casas da região são suas vassalas diretas.
+alamber;Alamber;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+dawninghunt;Dawninghunt;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+gauntweather;Gauntweather;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+imbranneth;Imbranneth;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+jabari;Jabari;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+mountwyrm;Mountwyrm;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+naerinth;Naerinth;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+silverhorn;Silverhorn;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+torchtower;Torchtower;Ferlin;huntinghorn;Huntinghorn;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
+evenhand;Evenhand;Helmlands;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+ambruar;Ambruar;Helmlands;erdusking;Erdusking;documented;Suserano indicado no documento da casa.
+aunkspear;Aunkspear;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+axehand;Axehand;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+blackwinter;Blackwinter;Helmlands;emmarask;Emmarask;documented;Suserano indicado no documento da casa.
+brassfinger;Brassfinger;Helmlands;dracohorn;Dracohorn;documented;Suserano indicado no documento da casa.
+darendaal;Darendaal;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+darstan;Darstan;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+dracohorn;Dracohorn;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+eldroon;Eldroon;Helmlands;dracohorn;Dracohorn;documented;Suserano indicado no documento da casa.
+emmarask;Emmarask;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+erdusking;Erdusking;Helmlands;;;unknown;Suserano direto não identificado nas fontes consultadas.
+fiddlemantle;Fiddlemantle;Helmlands;erdusking;Erdusking;documented;Suserano indicado no documento da casa.
+grandwillow;Grandwillow;Helmlands;skatterhawk;Skatterhawk;documented;Suserano indicado no documento da casa.
+huntingdown;Huntingdown;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+longbrooke;Longbrooke;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+loround;Loround;Helmlands;aunkspear;Aunkspear;documented;Suserano indicado no documento da casa.
+marliir;Marliir;Helmlands;;;historical;Destituída em 1522. Sem posição atual de vassalagem confirmada.
+obarskyr;Obarskyr;Helmlands;;;historical;Dinastia histórica. Sem posição atual de vassalagem confirmada.
+oldbridle;Oldbridle;Helmlands;emmarask;Emmarask;documented;Suserano indicado no documento da casa.
+redbow;Redbow;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+skatterhawk;Skatterhawk;Helmlands;marliir;Marliir;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+staghunt;Staghunt;Helmlands;skatterhawk;Skatterhawk;documented;Suserano indicado no documento da casa.
+staglar;Staglar;Helmlands;emmarask;Emmarask;documented;Suserano indicado no documento da casa.
+stonetower;Stonetower;Helmlands;aunkspear;Aunkspear;documented;Suserano indicado no documento da casa.
+torchmore;Torchmore;Helmlands;dracohorn;Dracohorn;documented;Suserano indicado no documento da casa.
+wyrvar;Wyrvar;Helmlands;emmarask;Emmarask;documented;Suserano indicado no documento da casa.
+mantlepard;Mantlepard;Horselands;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+bryarn;Bryarn;Horselands;hartalan;Hartalan;documented;Suserano indicado no documento da casa.
+crakehall;Crakehall;Horselands;handragon;Handragon;documented;Suserano indicado no documento da casa.
+dragonwood;Dragonwood;Horselands;mantlepard;Mantlepard;documented;Suserano indicado no documento da casa.
+erdenor;Erdenor;Horselands;yellander;Yellander;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+eveningspire;Eveningspire;Horselands;mantlepard;Mantlepard;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+everet;Everet;Horselands;everlost;Everlost;documented;Vassalagem direta à Casa Everlost confirmada no documento da Casa Everet no Google Drive (revisão de 01/11/2026).
+everlost;Everlost;Horselands;mantlepard;Mantlepard;documented;Suserania direta confirmada no documento da Casa Everlost no Google Drive (revisão de 01/11/2026).
+greatgaunt;Greatgaunt;Horselands;mantlepard;Mantlepard;documented;Suserano indicado no documento da casa.
+haelbroke;Haelbroke;Horselands;mantlepard;Mantlepard;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+handragon;Handragon;Horselands;dragonwood;Dragonwood;documented;Suserano indicado no documento da casa.
+harcourt;Harcourt;Horselands;mantlepard;Mantlepard;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+hartalan;Hartalan;Horselands;mantlepard;Mantlepard;documented;Suserano indicado no documento da casa.
+mistwind;Mistwind;Horselands;mantlepard;Mantlepard;documented;Suserano indicado no documento da casa.
+silversky;Silversky;Horselands;mantlepard;Mantlepard;documented;Suserania direta confirmada no documento da Casa Silversky no Google Drive (revisão de 01/11/2026).
+stormserpent;Stormserpent;Horselands;mantlepard;Mantlepard;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+vaeren;Vaeren;Horselands;mantlepard;Mantlepard;documented;Suserano indicado no documento da casa.
+yellander;Yellander;Horselands;mistwind;Mistwind;documented;Suserano indicado no documento da casa.
+iverson;Iverson;Veilstone;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+aldmore;Aldmore;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+ammaeth;Ammaeth;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+aris;Aris;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+bracegauntlet;Bracegauntlet;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+ironcastle;Ironcastle;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+montgomery;Montgomery;Veilstone;;;unknown;Suserano direto não identificado nas fontes consultadas.
+tantorn;Tantorn;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+windstag;Windstag;Veilstone;iverson;Iverson;documented;Suserano indicado no documento da casa.
+rowanmantle;Rowanmantle;Stonelands;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+braelbane;Braelbane;Stonelands;rowanmantle;Rowanmantle;documented;Suserano indicado no documento da casa.
+downshield;Downshield;Stonelands;braelbane;Braelbane;documented;Suserano indicado no documento da casa.
+hammerfalling;Hammerfalling;Stonelands;rowanmantle;Rowanmantle;documented;Suserano indicado no documento da casa.
+helstallion;Helstallion;Stonelands;braelbane;Braelbane;documented;Suserano indicado no documento da casa.
+indesm;Indesm;Stonelands;rowanmantle;Rowanmantle;documented;Suserano indicado no documento da casa.
+misrim;Misrim;Stonelands;hammerfalling;Hammerfalling;documented;Suserano indicado no documento da casa.
+sorndrake;Sorndrake;Stonelands;rowanmantle;Rowanmantle;documented;Suserano indicado no documento da casa.
+vaylan;Vaylan;Elfhold;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+arcantlet;Arcantlet;Elfhold;drauthglas;Drauthglas;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+dagohnlar;Dagohnlar;Elfhold;tathcrown;Tathcrown;documented;Suserano indicado no documento da casa.
+drauthglas;Drauthglas;Elfhold;;;unknown;Suserano direto não identificado nas fontes consultadas.
+haldoneir;Haldoneir;Elfhold;drauthglas;Drauthglas;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+lorelei;Lorelei;Elfhold;tathcrown;Tathcrown;documented;Suserano indicado no documento da casa.
+melliholli;Melliholli;Elfhold;drauthglas;Drauthglas;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+ridinghound;Ridinghound;Elfhold;vaylan;Vaylan;documented;Suserano indicado no documento da casa.
+roaringhorn;Roaringhorn;Elfhold;vaylan;Vaylan;documented;Suserano indicado no documento da casa.
+sauvrurn;Sauvrurn;Elfhold;vaylan;Vaylan;documented;Suserano indicado no documento da casa.
+tathcrown;Tathcrown;Elfhold;drauthglas;Drauthglas;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+thalthallow;Thalthallow;Elfhold;tathcrown;Tathcrown;documented;Suserano indicado no documento da casa.
+brightaxe;Brightaxe;Volkumburgh;phelles;Phelles;regional;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+warblade;Warblade;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+helmstone;Helmstone;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+harefollow;Harefollow;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+summerstar;Summerstar;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+tolon;Tolon;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+blester;Blester;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+talcontin;Talcontin;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+braerwinter;Braerwinter;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+thunderfall;Thunderfall;Volkumburgh;brightaxe;Brightaxe;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
+dauntinghorn;Dauntinghorn;Shieldmark;phelles;Phelles;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
+ambrival;Ambrival;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+battlebar;Battlebar;Shieldmark;wintersun;Wintersun;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+battlestar;Battlestar;Shieldmark;wintersun;Wintersun;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+belorgan;Belorgan;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+blackgate;Blackgate;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+blackwyrm;Blackwyrm;Shieldmark;ambrival;Ambrival;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+briarbroke;Briarbroke;Shieldmark;blackgate;Blackgate;documented;Suserano indicado no documento da casa.
+crownrood;Crownrood;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+dawningdown;Dawningdown;Shieldmark;crownrood;Crownrood;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+gyrlond;Gyrlond;Shieldmark;crownrood;Crownrood;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+halvaeron;Halvaeron;Shieldmark;crownrood;Crownrood;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+hardivyper;Hardivyper;Shieldmark;kallowsar;Kallowsar;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+hawklin;Hawklin;Shieldmark;wintersun;Wintersun;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+hethemer;Hethemer;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+hiloar;Hiloar;Shieldmark;kallowsar;Kallowsar;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+hlombur;Hlombur;Shieldmark;kallowsar;Kallowsar;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+huntcrown;Huntcrown;Shieldmark;blackgate;Blackgate;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+indulshields;Indulshields;Shieldmark;wintersun;Wintersun;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+kallowsar;Kallowsar;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+mareforte;Mareforte;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+muscalian;Muscalian;Shieldmark;ambrival;Ambrival;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+orthwood;Orthwood;Shieldmark;ambrival;Ambrival;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+rallyhorn;Rallyhorn;Shieldmark;blackgate;Blackgate;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+summertree;Summertree;Shieldmark;crownrood;Crownrood;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+thawnfaer;Thawnfaer;Shieldmark;wintersun;Wintersun;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+valwater;Valwater;Shieldmark;blackgate;Blackgate;documented;Suserano indicado no documento da casa.
+wavegallant;Wavegallant;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+wintercoats;Wintercoats;Shieldmark;ambrival;Ambrival;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
+wintersun;Wintersun;Shieldmark;dauntinghorn;Dauntinghorn;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.

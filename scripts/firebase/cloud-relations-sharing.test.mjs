@@ -3,6 +3,7 @@ import {describe,it} from 'node:test';
 import {
   parseBulletin,parseBulletinWithdrawal,parsePlayerProposal,parseReview,
   publicBulletin,proposalForOwner,proposalForNarrator,
+  parseForwardPlayerProposal,parseForwardReply,forwardForRecipient,forwardForNarrator,
 } from './cloud-relations-sharing.mjs';
 
 const key='publish_valid_key_001';
@@ -62,6 +63,14 @@ describe('Teia compartilhada: contratos isolados e projeções sem vazamentos',(
     assert.equal(own.reply,null);
     assert.ok(!JSON.stringify(own).includes('secret'));
     assert.ok(!JSON.stringify(own).includes('uid-jogador'));
+    assert.equal(own.reviewedAt,null);
+    const answered=proposalForOwner({...document,status:'acknowledged',
+      reviewedAt:'2026-11-30T19:00:00Z',reviewedCampaignDate:'1522-10-21',
+      reply:'Foi recebida a proposta, sem gerar tratado automaticamente.',
+      forbiddenSpyDetails:'never-reveal-espionage'},'uid-jogador');
+    assert.equal(answered.reviewedCampaignDate,'1522-10-21');
+    assert.equal(answered.reviewedAt,'2026-11-30T19:00:00Z');
+    assert.ok(!JSON.stringify(answered).includes('never-reveal'));
     const gm=proposalForNarrator(document);
     assert.equal(gm.createdBy,'uid-jogador');
     assert.throws(()=>proposalForOwner(document,'uid-other'),
@@ -92,4 +101,33 @@ describe('Teia compartilhada: contratos isolados e projeções sem vazamentos',(
       requestKey:key,expectedVersion:1,
     }),/invalid_diplomatic_review/);
   });
+  it('encaminha somente texto redigido pelo Narrador e remove dados internos da projeção',()=>{
+    const input={action:'forwardPlayerProposal',proposalId:'proposal-1',
+      expectedVersion:1,title:'Convite privado',
+      summary:'Esta Casa está convidada a responder ao Conselho sobre uma audiência.',
+      requestKey:key};
+    assert.equal(parseForwardPlayerProposal(input).proposalId,'proposal-1');
+    assert.throws(()=>parseForwardPlayerProposal({...input,originalMessage:'segredo'}),
+      /invalid_diplomatic_forward/);
+    assert.throws(()=>parseForwardPlayerProposal({...input,expectedVersion:0}),
+      /invalid_diplomatic_forward/);
+    const raw={id:'forward-1',sourceProposalId:'proposal-1',
+      sourceHouseId:'h-a',targetHouseId:'h-b',title:input.title,
+      summary:input.summary,status:'awaiting',schemaVersion:1,
+      version:1,forwardedBy:'uid-narrador',createdAt:'2026-11-30T20:00:00Z',
+      spyNotes:'never-forward-this',rawPlayerMessage:'never-forward-this'};
+    const projected=forwardForRecipient(raw,'h-b');
+    assert.equal(projected.sourceHouseId,'h-a');
+    assert.ok(!JSON.stringify(projected).includes('never-forward'));
+    assert.ok(!JSON.stringify(projected).includes('proposal-1'));
+    assert.ok(!JSON.stringify(projected).includes('uid-narrador'));
+    assert.throws(()=>forwardForRecipient(raw,'h-a'),/invalid_diplomatic_forward_source/);
+    assert.equal(forwardForNarrator(raw).sourceProposalId,'proposal-1');
+    const reply={action:'respondForwarded',id:'forward-1',expectedVersion:1,
+      reply:'Nossa Casa pode comparecer ao encontro.',requestKey:key};
+    assert.equal(parseForwardReply(reply).reply,reply.reply);
+    assert.throws(()=>parseForwardReply({...reply,forgedRole:'narrador'}),
+      /invalid_diplomatic_forward_reply/);
+  });
+
 });

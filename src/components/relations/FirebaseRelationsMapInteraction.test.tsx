@@ -1,0 +1,55 @@
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {RelationshipMap} from './FirebaseNarratorRelations';
+const a={kind:'house' as const,id:'a'};
+const b={kind:'house' as const,id:'b'};
+afterEach(()=>cleanup());
+describe('Teia: mapa acessível do Narrador',()=>{
+  it('mantém relações A→B e B→A separadas com dossiê direcional',()=>{
+    const {container}=render(<RelationshipMap focus="house:a"
+      entities={[{...a,name:'Casa Ashkar'},{...b,name:'Casa Goldfin'}]}
+      attitudes={[
+        {id:'a-b',source:a,target:b,disposition:2,version:1,
+          reason:'Convergência política registrada na Chancelaria.',
+          updatedAt:'2026-11-30T10:00:00Z'},
+        {id:'b-a',source:b,target:a,disposition:-2,version:1,
+          reason:'Hostilidade diplomática da outra corte.',
+          updatedAt:'2026-11-30T11:00:00Z'},
+      ]}
+      ties={[]} obligations={[]} polar={false} includeFormal
+      onSelect={vi.fn()}/>);
+    const favorable=container.querySelector('line[stroke="#327444"]');
+    const hostile=container.querySelector('line[stroke="#a03832"]');
+    expect(favorable).not.toBeNull();
+    expect(hostile).not.toBeNull();
+    expect(favorable?.getAttribute('x1')).not.toBe(hostile?.getAttribute('x1'));
+    const opposing=container.querySelector('[data-relation-edge="b-a"]');
+    expect(opposing).not.toBeNull();
+    fireEvent.click(opposing!);
+    expect(screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'}))
+      .toHaveTextContent('Hostilidade diplomática da outra corte.');
+    expect(screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'}))
+      .toHaveTextContent('Hostil');
+    fireEvent.click(screen.getByRole('button',{name:'Fechar dossiê'}));
+    expect(screen.queryByRole('complementary',{name:'Dossiê contextual do vínculo'})).toBeNull();
+  });
+  it('oferece zoom, enquadrar e mover nós sem gravar relações',()=>{
+    const select=vi.fn();
+    render(<RelationshipMap focus="house:a"
+      entities={[{...a,name:'Casa Ashkar'},{...b,name:'Casa Goldfin'}]}
+      attitudes={[{id:'a-b',source:a,target:b,disposition:1,version:1,
+        reason:'Contato diplomático conhecido.',updatedAt:'2026-11-30T10:00:00Z'}]}
+      ties={[]} obligations={[]} polar={false} includeFormal={false}
+      onSelect={select}/>);
+    expect(screen.getByRole('button',{name:'Restaurar zoom 100%'})).toHaveTextContent('100%');
+    fireEvent.click(screen.getByRole('button',{name:'Ampliar zoom'}));
+    expect(screen.getByRole('button',{name:'Restaurar zoom 100%'})).toHaveTextContent('120%');
+    fireEvent.click(screen.getByRole('button',{name:'Enquadrar'}));
+    fireEvent.click(screen.getByRole('button',{name:'Restaurar zoom 100%'}));
+    expect(screen.getByRole('button',{name:'Restaurar zoom 100%'})).toHaveTextContent('100%');
+    fireEvent.click(screen.getByRole('button',{name:'Organizar nós'}));
+    expect(screen.getByRole('button',{name:'Organizar nós'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByText(/sem gravar alterações políticas/)).toBeInTheDocument();
+    expect(select).not.toHaveBeenCalled();
+  });
+});

@@ -75,9 +75,62 @@ export function proposalForOwner(row,uid){
     type:row.type,title:row.title,message:row.message,status:row.status,
     version:row.version,
     createdAt:row.createdAt,
-    reply:row.status==='pending'?null:row.reply??null};
+    reply:row.status==='pending'?null:row.reply??null,
+    reviewedAt:row.status==='pending'?null:
+      typeof row.reviewedAt==='string'?row.reviewedAt:null,
+    reviewedCampaignDate:row.status==='pending'?null:
+      typeof row.reviewedCampaignDate==='string'?row.reviewedCampaignDate:null};
 }
 export function proposalForNarrator(row){
   if(!row||!validId(row.createdBy))throw Error('invalid_diplomatic_proposal_source');
   return {...proposalForOwner(row,row.createdBy),createdBy:row.createdBy};
+}
+
+/**
+ * A forward is not the player's original request. The Narrator writes a fresh
+ * limited text for the target House; source proposal content is never copied.
+ */
+export function parseForwardPlayerProposal(input){
+  if(!input||Object.keys(input).some(k=>!['action','proposalId','title',
+    'summary','requestKey','expectedVersion'].includes(k))||
+    !validId(input.proposalId)||!validVersion(input.expectedVersion)||
+    input.expectedVersion<1||!validText(input.title,4,140)||
+    !validText(input.summary,20,1600)||!validKey(input.requestKey))
+    throw Error('invalid_diplomatic_forward');
+  return {proposalId:input.proposalId,title:input.title.trim(),
+    summary:input.summary.trim()};
+}
+
+export function parseForwardReply(input){
+  if(!input||Object.keys(input).some(k=>!['action','id','reply',
+    'requestKey','expectedVersion'].includes(k))||
+    !validId(input.id)||!validVersion(input.expectedVersion)||
+    input.expectedVersion<1||!validText(input.reply,10,1200)||
+    !validKey(input.requestKey))
+    throw Error('invalid_diplomatic_forward_reply');
+  return {id:input.id,reply:input.reply.trim()};
+}
+
+export function forwardForRecipient(row,houseId){
+  if(!row||row.schemaVersion!==1||row.targetHouseId!==houseId||
+    !validId(row.id)||!validId(row.sourceHouseId)||
+    !validId(row.targetHouseId)||row.sourceHouseId===row.targetHouseId||
+    !['awaiting','answered'].includes(row.status)||
+    !validVersion(row.version)||row.version<1||
+    !validText(row.title,4,140)||!validText(row.summary,20,1600)||
+    typeof row.createdAt!=='string')
+    throw Error('invalid_diplomatic_forward_source');
+  return {id:row.id,sourceHouseId:row.sourceHouseId,
+    targetHouseId:row.targetHouseId,title:row.title,summary:row.summary,
+    status:row.status,version:row.version,createdAt:row.createdAt,
+    reply:row.status==='answered'&&typeof row.reply==='string'?row.reply:null,
+    answeredAt:row.status==='answered'&&typeof row.answeredAt==='string'?
+      row.answeredAt:null};
+}
+
+export function forwardForNarrator(row){
+  if(!row||!validId(row.sourceProposalId)||!validId(row.forwardedBy))
+    throw Error('invalid_diplomatic_forward_source');
+  return {...forwardForRecipient(row,row.targetHouseId),
+    sourceProposalId:row.sourceProposalId};
 }
