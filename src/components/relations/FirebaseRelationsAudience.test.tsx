@@ -3,7 +3,7 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 const mocks=vi.hoisted(()=>({role:{value:'editor' as 'editor'|'jogador'},
   request:vi.fn()}));
 vi.mock('./relations-audience-client',()=>({relationsRequest:mocks.request}));
-import {FirebaseRelationsAudienceLauncher} from './FirebaseRelationsAudience';
+import {FirebaseRelationsAudienceLauncher,FirebaseRelationsAudiencePanel} from './FirebaseRelationsAudience';
 
 const houseA={id:'house-a',name:'Casa A',region:'Dragon Coast'};
 const houseB={id:'house-b',name:'Casa B',region:'Dragon Coast'};
@@ -25,6 +25,17 @@ function sample(role:'jogador'|'editor'){
 }
 afterEach(()=>{cleanup();mocks.request.mockReset();});
 describe('Teia compartilhada na área Firebase',()=>{
+  it('mostra o conteúdo na aba integrada do Jogador, sem botão flutuante',async()=>{
+    mocks.request.mockImplementation(async(req:{action:string})=>{
+      if(req.action==='audienceOverview')return sample('jogador');
+      throw Error('unexpected');
+    });
+    render(<FirebaseRelationsAudiencePanel/>);
+    expect(await screen.findByRole('heading',{name:'Relações Diplomáticas'})).toBeInTheDocument();
+    expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
+    expect(screen.getByText('Minha proposta')).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Abrir Teia de Relações'})).toBeNull();
+  });
   it('Editor-chefe vê somente comunicados, Casas e mapa, sem botões de propostas',async()=>{
     mocks.request.mockImplementation(async(request:{action:string})=>{
       if(request.action==='audienceOverview')return sample('editor');
