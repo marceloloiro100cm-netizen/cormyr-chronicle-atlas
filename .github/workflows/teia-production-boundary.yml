@@ -1,0 +1,42 @@
+name: Teia de Relações — production anonymous boundary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apphosting.yaml
+      - src/lib/archive-only.ts
+      - src/components/players/players-workspace.tsx
+      - src/routes/api/firebase-cloud-relations.ts
+      - scripts/firebase/cloud-relations-service.mjs
+      - scripts/firebase/teia-production-boundary.mjs
+      - scripts/firebase/teia-production-boundary.test.mjs
+      - .github/workflows/teia-production-boundary.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teia-production-boundary-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  anonymous-denial:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run offline contract first
+        run: node --test scripts/firebase/teia-production-boundary.test.mjs
+      - name: Observe deployed protected API with no real credentials
+        run: node scripts/firebase/teia-production-boundary.mjs
+      - name: Preserve real-role acceptance as independent requirement
+        if: always()
+        run: |
+          echo 'Teia: this job verifies anonymous 401, no-store and Vary Authorization only.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No Narrator, Player or Editor accounts were used. This job does not authorize other modules.' >> "$GITHUB_STEP_SUMMARY"

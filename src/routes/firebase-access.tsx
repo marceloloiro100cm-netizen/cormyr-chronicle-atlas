@@ -39,6 +39,7 @@ const FirebaseHouseResources=lazy(()=>import('@/components/houses/FirebaseHouseR
 const FirebaseHouseBalances=lazy(()=>import('@/components/houses/FirebaseHouseBalances').then(m=>({default:m.FirebaseHouseBalances})));
 const FirebaseOperationalEconomy=lazy(()=>import('@/components/houses/FirebaseOperationalEconomy').then(m=>({default:m.FirebaseOperationalEconomy})));
 const FirebaseHouseChronicle=lazy(()=>import('@/components/houses/FirebaseHouseChronicle').then(m=>({default:m.FirebaseHouseChronicle})));
+const FirebaseNarratorRelations=lazy(()=>import('@/components/relations/FirebaseNarratorRelations').then(m=>({default:m.FirebaseNarratorRelations})));
 const FirebaseHouseReconciliationAudit=lazy(()=>import('@/components/houses/FirebaseHouseReconciliationAudit').then(m=>({default:m.FirebaseHouseReconciliationAudit})));
 const FirebaseHouseReconciliationOverview=lazy(()=>import('@/components/houses/FirebaseHouseReconciliationOverview').then(m=>({default:m.FirebaseHouseReconciliationOverview})));
 const FirebasePendingAccessReview=lazy(()=>import('@/components/firebase/FirebasePendingAccessReview').then(m=>({default:m.FirebasePendingAccessReview})));
@@ -688,6 +689,12 @@ function FirebaseAccess(){
         mailAvailable={mailStatus?.canSend===true}
         hasCalendar={calendar!==null}
         hasHouses={houseCatalogAvailable&&houses.length>0}/>}
+      {view.profile==='narrador'&&activeModule==='teia'&&
+        <section id="teia" className="firebase-module">
+          <Suspense fallback={<p role="status">Carregando Teia de Relações…</p>}>
+            <FirebaseNarratorRelations/>
+          </Suspense>
+        </section>}
       {view.profile==='narrador'&&<div id="hub"
         className="firebase-module" hidden={activeModule!=='hub'}>
         <FirebaseNarratorWeekDraft/></div>}

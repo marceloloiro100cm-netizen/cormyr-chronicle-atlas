@@ -78,6 +78,14 @@ describe('Firebase archive-only cutover', () => {
     expect(shouldBlockLegacyRequest('/api/firebase-domain','router')).toBe(true);
   });
 
+  it('allows only the exact Firebase Teia POST route, never a legacy serverFn or sibling',()=>{
+    const endpoint='/api/firebase-cloud-relations';
+    expect(shouldBlockLegacyRequest(endpoint,'router')).toBe(false);
+    expect(shouldBlockLegacyRequest(endpoint,'serverFn')).toBe(true);
+    for(const suffix of ['/','-legacy','/private','/extra'])
+      expect(shouldBlockLegacyRequest(endpoint+suffix,'router')).toBe(true);
+  });
+
   it.each([
     '/api/firebase-domain',
     '/api/firebase-auth-verify',

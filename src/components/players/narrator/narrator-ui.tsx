@@ -56,6 +56,7 @@ const PATHS:Record<string,string>={
  jornal:'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4',
  calendario:'M6 3h12M6 21h12M7 3v3l5 6-5 6v3M17 3v3l-5 6 5 6v3',
  dossies:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+ teia:'M4 6h5M15 6h5M8 17h8M6 6l5 11M18 6l-6 11M6 6a2 2 0 1 0 0 .1M18 6a2 2 0 1 0 0 .1M12 17a2 2 0 1 0 0 .1',
  batalha:'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
  eventos:'M3 5h18v16H3zM8 3v4M16 3v4M3 10h18',
  aventuras:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',

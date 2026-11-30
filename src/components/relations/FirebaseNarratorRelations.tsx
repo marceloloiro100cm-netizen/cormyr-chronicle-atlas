@@ -1,0 +1,1073 @@
+import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
+import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
+import {vassalCrestUrl} from '@/lib/house/vassal-links';
+import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
+import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
+import {buildRelationFocusGraph} from '@/lib/relations/map-model';
+import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
+import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
+import {compareSpySignalSources} from '@/lib/relations/spy-source-comparison';
+import {
+  ArrowRight,BookOpen,Building2,Clock3,FileText,
+  Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
+} from 'lucide-react';
+
+/** All reads and writes are server-authorized. This component has no demo data. */
+type Ref={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
+type Entity=Ref&{name:string;region?:string;role?:string;description?:string;
+  crest?:string|null;version?:number;archived?:boolean};
+type Attitude={id:string;source:Ref;target:Ref;disposition:number;version:number;
+  reason:string;updatedAt:string};
+type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:string;
+  status:string;version:number;reason:string;endDate?:string|null};
+type Obligation={id:string;debtor:Ref;creditor:Ref;title:string;obligationType:string;
+  status:string;version:number;dueDate?:string|null;details:string};
+type Consequence={id:string;source:Ref;target:Ref;delta:number;reason:string;
+  status:'pending'|'applied'|'rejected';version:number;createdAt:string;
+  evidenceModule:'manual'|'cloud_mail'|'cloud_newspaper';evidenceId:string|null;
+  beforeDisposition?:number;afterDisposition?:number;reviewReason?:string;
+  reviewedCampaignDate?:string};
+type Audit={id:string;action:string;at:string;campaignDate:string;kind:string;
+  reason:string;subjectId:string};
+type PageKind='attitudes'|'ties'|'obligations'|'consequences'|'events';
+type PageInfo={hasMore:boolean;nextCursor:string|null};
+type PageReply<T>={rows:T[]}&PageInfo;
+type FocusRecords={focus:Ref;attitudes:Attitude[];ties:Tie[];obligations:Obligation[]};
+type FocusSignals={
+  focus:Ref;vassalCoverage:'operational'|'unavailable';
+  spyCoverage:'operational_only'|'disabled'|'not_approved';
+  vassals:{id:string;name:string;status:'proposed'|'approved'|'ended';
+    loyalty:string|null;linkedHouseId:string|null}[];
+  spyMissions:{id:string;role:'origin'|'target';ownerHouseId:string;
+    targetHouseId:string;missionKind:string;status:string}[];
+};
+type SuzerainReply={
+  focus:Ref;coverage:'partial_operational';scannedOperationalHouses:number;
+  links:{ownerHouseId:string;ownerName:string;vassalRecordId:string;
+    status:'proposed'|'approved'|'ended';loyalty:string|null}[];
+};
+type SpyArchiveReply={
+  focus:Ref;coverage:'verified_import_snapshot';
+  missions:{id:string;role:'origin'|'target';ownerHouseId:string;
+    targetHouseId:string;missionKind:string;statusAtImport:string}[];
+};
+type Overview={
+  campaignDate:string;calendarVersion:number;
+  houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
+  obligations:Obligation[];consequences:Consequence[];events:Audit[];
+  pagination:Record<PageKind,PageInfo>;
+  totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
+};
+type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'sinais'|'consequencias'|'entidades'|'historico';
+const tabs:readonly {key:Tab;label:string}[]=[
+  {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
+  {key:'pactos',label:'Pactos e Favores'},
+  {key:'prazos',label:'Prazos'},
+  {key:'sinais',label:'Fontes oficiais'},
+  {key:'consequencias',label:'Consequências'},
+  {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
+];
+const relationLabels:Record<number,string>={
+  [-3]:'Inimigo',[-2]:'Hostil',[-1]:'Desconfiado',[0]:'Neutro',
+  [1]:'Favorável',[2]:'Aliado',[3]:'Devotado',
+};
+const tieTypes=[
+  ['alliance','Aliança'],['treaty','Tratado'],['vassalage','Vassalagem'],
+  ['truce','Trégua'],['trade_contract','Contrato comercial'],
+  ['embargo','Embargo'],['rivalry','Rivalidade formal'],
+  ['patronage','Patrocínio'],['political_marriage','Casamento político'],
+  ['protection','Proteção'],
+];
+const obligationTypes=[
+  ['minor_favor','Favor menor'],['major_favor','Favor maior'],
+  ['debt','Dívida'],['promise','Promessa'],
+];
+const tieStatusLabel:Record<string,string>={
+  proposed:'Proposto',active:'Ativo',suspended:'Suspenso',
+  fulfilled:'Cumprido',broken:'Rompido',expired:'Expirado',rejected:'Rejeitado',
+};
+const obligationStatusLabel:Record<string,string>={
+  open:'Em aberto',fulfilled:'Quitada',forgiven:'Perdoada',
+  broken:'Descumprida',cancelled:'Cancelada',
+};
+/** Exactly the same transitions accepted by the server. No automatic changes. */
+const tieChoices:Record<string,readonly (readonly [string,string])[]>={
+  proposed:[['active','Ratificar'],['rejected','Rejeitar']],
+  active:[['suspended','Suspender'],['fulfilled','Registrar cumprimento'],
+    ['broken','Registrar rompimento'],['expired','Encerrar por prazo']],
+  suspended:[['active','Retomar'],['broken','Registrar rompimento'],
+    ['expired','Encerrar por prazo']],
+};
+const obligationChoices:Record<string,readonly (readonly [string,string])[]>={
+  open:[['fulfilled','Registrar quitação'],['forgiven','Perdoar'],
+    ['broken','Registrar descumprimento'],['cancelled','Cancelar']],
+};
+function keyOf(ref:{kind:string;id:string}){return ref.kind+':'+ref.id;}
+function refFromKey(value:string):Ref|null{
+  const idx=value.indexOf(':');
+  if(idx<1)return null;
+  const kind=value.slice(0,idx),id=value.slice(idx+1);
+  if(!['house','merchant','npc','faction','crown_institution'].includes(kind)||!id)return null;
+  return {kind:kind as Ref['kind'],id};
+}
+function titleOf(ref:Ref,entities:Entity[]){
+  return entities.find(e=>e.kind===ref.kind&&e.id===ref.id)?.name??'Entidade não localizada';
+}
+async function action<T>(payload:Record<string,unknown>):Promise<T>{
+  const auth=firebasePilotAuth();
+  const uid=auth?.current()?.uid;
+  if(!auth||!uid)throw Error('Sessão Firebase indisponível.');
+  const token=await auth.getToken();
+  if(!token||auth.current()?.uid!==uid)throw Error('Sessão alterada. Entre novamente.');
+  const response=await fetch('/api/firebase-cloud-relations',{
+    method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify(payload),
+  });
+  if(auth.current()?.uid!==uid)throw Error('Sessão alterada durante a operação.');
+  if(!response.ok){
+    if(response.status===403||response.status===401)
+      throw Error('Somente o Narrador autorizado pode consultar a Teia de Relações.');
+    if(response.status===503)
+      throw Error('A Teia de Relações ainda não foi habilitada neste ambiente.');
+    if(response.status===409)
+      throw Error('Este registro foi alterado ou já existe. Atualize e confira a versão.');
+    if(response.status===400)
+      throw Error('Confira os dados e a justificativa antes de salvar.');
+    throw Error('Não foi possível concluir a operação.');
+  }
+  const data:unknown=await response.json();
+  if(!data||typeof data!=='object'||!('result' in data))
+    throw Error('Resposta inválida do serviço.');
+  return (data as {result:T}).result;
+}
+function relationColor(n:number){return n>0?'#327444':n<0?'#a03832':'#967135';}
+function abbreviate(s:string){return s.replace(/^Casa\s+/i,'').slice(0,19);}
+function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y:number;diameter:number}){
+  const [broken,setBroken]=useState<string|null>(null);
+  const resolved=entity?.kind==='house'?
+    vassalCrestUrl(entity.crest)??heraldicCrestUrl(heraldicHouseKey(entity.name)):null;
+  // Use only registered local campaign artwork in the SVG; unknown or remote
+  // URLs fall back to the original heraldic placeholder, without broken links.
+  const image=resolved&&(resolved.startsWith('/cormyr/')||
+    resolved.startsWith('/house-flags/'))&&broken!==resolved?resolved:null;
+  return image?<image key={image} x={x-diameter/2} y={y-diameter/2}
+    width={diameter} height={diameter} href={image} preserveAspectRatio="xMidYMid meet"
+    onError={()=>setBroken(image)} aria-label={'Brasão da '+(entity?.name??'Casa')}/>:
+    <text x={x} y={y+7} textAnchor="middle" fill="#754222" fontSize={diameter*.45}>◆</text>;
+}
+function RelationshipMap({
+  focus,entities,attitudes,ties,obligations,onSelect,polar,includeFormal,
+}:{
+  focus:string;entities:Entity[];attitudes:Attitude[];
+  ties:Tie[];obligations:Obligation[];
+  onSelect:(key:string)=>void;polar:boolean;includeFormal:boolean;
+}){
+  const selected=entities.find(e=>keyOf(e)===focus);
+  const [page,setPage]=useState(0);
+  useEffect(()=>{setPage(0);},[focus,includeFormal]);
+  const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,
+    includeFormal,limit:12,offset:page*12});
+  const edges=graph.attitudes;
+  const neighbors=graph.neighborKeys;
+  const points=neighbors.map((key,i)=>{
+    const related=edges.filter(a=>keyOf(a.source)===key||keyOf(a.target)===key);
+    const score=related.reduce((sum,a)=>sum+a.disposition,0);
+    const angle=polar?
+      (score>=0?-Math.PI/2+Math.PI*(i+1)/(neighbors.length+1):
+       Math.PI/2+Math.PI*(i+1)/(neighbors.length+1))
+      :(-Math.PI/2+2*Math.PI*i/Math.max(1,neighbors.length));
+    const distance=polar?195:205;
+    return {key,x:450+Math.cos(angle)*distance,y:264+Math.sin(angle)*distance};
+  });
+  const pointByKey=new Map(points.map(p=>[p.key,p]));
+  if(!selected)return <p role="status" className="py-8 text-sm">Escolha uma Casa para visualizar suas relações.</p>;
+  return <div className="overflow-auto rounded-lg border border-amber-900/20 bg-[#faf5e8]">
+    <svg viewBox="0 0 900 525" className="w-full min-w-[560px]" role="img"
+      aria-label={'Mapa de relações registradas de '+selected.name}>
+      <defs>
+        <marker id="relations-arrow-positive" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#327444"/>
+        </marker>
+        <marker id="relations-arrow-negative" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#a03832"/>
+        </marker>
+        <marker id="relations-arrow-neutral" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#967135"/>
+        </marker>
+      </defs>
+      {edges.filter(a=>pointByKey.has(
+        keyOf(a.source)===focus?keyOf(a.target):keyOf(a.source))).map(a=>{
+          const outgoing=keyOf(a.source)===focus;
+          const other=pointByKey.get(outgoing?keyOf(a.target):keyOf(a.source))!;
+          const from=outgoing?{x:450,y:264}:other;
+          const to=outgoing?other:{x:450,y:264};
+          const d=Math.hypot(to.x-from.x,to.y-from.y);
+          const ux=(to.x-from.x)/d,uy=(to.y-from.y)/d;
+          const reciprocal=edges.some(other=>other.id!==a.id&&
+            keyOf(other.source)===keyOf(a.target)&&keyOf(other.target)===keyOf(a.source));
+          // Reciprocal links use opposite parallel tracks so neither arrow is hidden.
+          const shift=reciprocal?7:0,nx=-uy*shift,ny=ux*shift;
+          return <g key={a.id}>
+            <line x1={from.x+ux*42+nx} y1={from.y+uy*42+ny}
+              x2={to.x-ux*45+nx} y2={to.y-uy*45+ny}
+              stroke={relationColor(a.disposition)} strokeWidth="2.4"
+              strokeDasharray={a.disposition===0?'6 5':undefined}
+              markerEnd={a.disposition>0?'url(#relations-arrow-positive)':
+                a.disposition<0?'url(#relations-arrow-negative)':
+                'url(#relations-arrow-neutral)'}/>
+          </g>;
+        })}
+      {includeFormal&&[
+        ...graph.ties.map(t=>({id:t.id,from:t.source,to:t.target,
+          title:t.title,category:'Tratado ativo',color:'#356684',dash:'9 5'})),
+        ...graph.obligations.map(o=>({id:o.id,from:o.debtor,to:o.creditor,
+          title:o.title,category:'Obrigação em aberto',color:'#905e27',dash:'2 6'})),
+      ].map((edge,index)=>{
+        const outgoing=keyOf(edge.from)===focus;
+        const other=pointByKey.get(outgoing?keyOf(edge.to):keyOf(edge.from));
+        if(!other)return null;
+        const start=outgoing?{x:450,y:264}:other;
+        const end=outgoing?other:{x:450,y:264};
+        const dist=Math.hypot(end.x-start.x,end.y-start.y);
+        if(!dist)return null;
+        const dx=(end.x-start.x)/dist,dy=(end.y-start.y)/dist;
+        const curve=24+(index%4)*9;
+        const path=[
+          'M',start.x+dx*45,start.y+dy*45,
+          'Q',(start.x+end.x)/2-dy*curve,
+          (start.y+end.y)/2+dx*curve,
+          end.x-dx*39,end.y-dy*39,
+        ].join(' ');
+        return <path key={edge.category+edge.id} d={path} fill="none"
+          stroke={edge.color} strokeWidth="2.4" strokeDasharray={edge.dash}>
+          <title>{edge.category+': '+edge.title}</title>
+        </path>;
+      })}
+      {points.map(p=>{
+        const e=entities.find(row=>keyOf(row)===p.key);
+        return <g key={p.key} role="button" tabIndex={0}
+          aria-label={'Focar '+(e?.name??p.key)}
+          onClick={()=>onSelect(p.key)}
+          onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onSelect(p.key);}}}
+          className="cursor-pointer">
+          <circle cx={p.x} cy={p.y} r="34" fill="#fffdf8" stroke="#ae8e61" strokeWidth="2"/>
+          <RelationCrest entity={e} x={p.x} y={p.y} diameter={45}/>
+          <text x={p.x} y={p.y+53} textAnchor="middle" fontSize="12"
+            fontWeight="600" fill="#362516">{abbreviate(e?.name??'Desconhecido')}</text>
+        </g>;
+      })}
+      <circle cx="450" cy="264" r="50" fill="#f4e3bb" stroke="#793f1b" strokeWidth="3"/>
+      <RelationCrest entity={selected} x={450} y={264} diameter={64}/>
+      <text x="450" y="299" textAnchor="middle" fill="#793f1b" fontSize="10" fontWeight="700">FOCO</text>
+      <text x="450" y="329" textAnchor="middle" fill="#362516" fontSize="17"
+        fontWeight="700">{abbreviate(selected.name)}</text>
+    </svg>
+    <p className="px-3 pb-2 text-xs text-[#665b4c]">
+      Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
+      {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
+      {graph.totalNeighbors>0?' Exibindo '+graph.shownFrom+'–'+graph.shownTo+
+        ' de '+graph.totalNeighbors+' entidades vinculadas.':''}
+    </p>
+    {graph.totalNeighbors>12&&<div className="flex flex-wrap items-center justify-end gap-3 px-3 pb-3">
+      <button type="button" className="rounded border border-amber-900/30 px-3 py-1.5 text-xs font-semibold"
+        disabled={graph.pageOffset===0} onClick={()=>setPage(value=>Math.max(0,value-1))}>
+        Conexões anteriores</button>
+      <span className="text-xs text-stone-600">
+        {graph.shownFrom}–{graph.shownTo} / {graph.totalNeighbors}</span>
+      <button type="button" className="rounded border border-amber-900/30 px-3 py-1.5 text-xs font-semibold"
+        disabled={graph.shownTo>=graph.totalNeighbors} onClick={()=>setPage(value=>value+1)}>
+        Próximas conexões</button>
+    </div>}
+  </div>;
+}
+const formClass='w-full rounded-lg border border-amber-900/25 bg-white p-2 text-sm text-stone-900';
+const actionClass='rounded-lg border border-amber-900/30 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50';
+const primaryClass='rounded-lg bg-[#7c2d12] px-3 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50';
+
+export function FirebaseNarratorRelations(){
+  const [data,setData]=useState<Overview|null>(null);
+  const [error,setError]=useState('');
+  const [success,setSuccess]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [paging,setPaging]=useState<PageKind|null>(null);
+  const [focal,setFocal]=useState<FocusRecords|null>(null);
+  const [focalBusy,setFocalBusy]=useState(false);
+  const [focalError,setFocalError]=useState('');
+  const [signals,setSignals]=useState<FocusSignals|null>(null);
+  const [signalsBusy,setSignalsBusy]=useState(false);
+  const [signalsError,setSignalsError]=useState('');
+  const [spyArchive,setSpyArchive]=useState<SpyArchiveReply|null>(null);
+  const [spyArchiveBusy,setSpyArchiveBusy]=useState(false);
+  const [spyArchiveError,setSpyArchiveError]=useState('');
+  const spyArchiveRequest=useRef(0);
+  const [suzerains,setSuzerains]=useState<SuzerainReply|null>(null);
+  const [suzerainBusy,setSuzerainBusy]=useState(false);
+  const [suzerainError,setSuzerainError]=useState('');
+  const suzerainRequest=useRef(0);
+  const [tab,setTab]=useState<Tab>('mapa');
+  const [focus,setFocus]=useState('');
+  const [search,setSearch]=useState('');
+  const [regionFilter,setRegionFilter]=useState('');
+  const [polar,setPolar]=useState(false);
+  const [includeFormal,setIncludeFormal]=useState(true);
+  const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
+  const [from,setFrom]=useState('');
+  const [to,setTo]=useState('');
+  const [score,setScore]=useState(1);
+  const [editing,setEditing]=useState<Attitude|null>(null);
+  const [editingEntity,setEditingEntity]=useState<Entity|null>(null);
+  const [why,setWhy]=useState('');
+  const [entityKind,setEntityKind]=useState<Ref['kind']>('npc');
+  const [name,setName]=useState('');
+  const [region,setRegion]=useState('');
+  const [role,setRole]=useState('');
+  const [details,setDetails]=useState('');
+  const [title,setTitle]=useState('');
+  const [tieType,setTieType]=useState('treaty');
+  const [obligationType,setObligationType]=useState('minor_favor');
+  const [tieStatus,setTieStatus]=useState('proposed');
+  const [deadline,setDeadline]=useState('');
+  const pending=useRef<{signature:string;requestKey:string}|null>(null);
+  const keyed=(payload:Record<string,unknown>)=>{
+    const signature=JSON.stringify(payload);
+    if(pending.current?.signature!==signature)
+      pending.current={signature,requestKey:crypto.randomUUID()};
+    return {...payload,requestKey:pending.current.requestKey};
+  };
+  const load=useCallback(async()=>{
+    setBusy(true);setError('');
+    try{
+      const next=await action<Overview>({action:'overview'});
+      setData(next);
+      setFocus(old=>old||(next.attitudes[0]?keyOf(next.attitudes[0].source):
+        next.houses[0]?keyOf(next.houses[0]):''));
+    }catch(e){setData(null);setError(e instanceof Error?e.message:'Erro na consulta.');}
+    finally{setBusy(false);}
+  },[]);
+  useEffect(()=>{
+    void load();
+    const auth=firebasePilotAuth();
+    const initial=auth?.current()?.uid??null;
+    const off=auth?.subscribe(next=>{
+      if(next?.uid!==initial){spyArchiveRequest.current++;suzerainRequest.current++;setSuzerains(null);setSpyArchive(null);setData(null);setForm(null);
+        setError('A sessão mudou. Confirme novamente o acesso do Narrador.');}
+    });
+    return ()=>{off?.();};
+  },[load]);
+  useEffect(()=>{
+    const ref=refFromKey(focus);
+    if(!data||!ref){setFocal(null);setFocalBusy(false);setFocalError('');return;}
+    let active=true;
+    setFocal(null);setFocalBusy(true);setFocalError('');
+    void action<FocusRecords>({action:'focusRecords',focus:ref})
+      .then(next=>{if(active)setFocal(next);})
+      .catch(()=>{if(active)setFocalError('Não foi possível consultar todas as relações desta Casa. Atualize a Teia.');})
+      .finally(()=>{if(active)setFocalBusy(false);});
+    return ()=>{active=false;};
+  },[data?.houses,data?.entities,focus]);
+  useEffect(()=>{
+    const ref=refFromKey(focus);
+    setSignals(null);setSignalsError('');
+    if(tab!=='sinais'||!data||!ref||ref.kind!=='house'){
+      setSignalsBusy(false);return;
+    }
+    let active=true;
+    setSignalsBusy(true);
+    void action<FocusSignals>({action:'focusSignals',focus:ref})
+      .then(next=>{if(active)setSignals(next);})
+      .catch(()=>{if(active)setSignalsError(
+        'As fontes oficiais não puderam ser verificadas. Nenhuma informação parcial foi exibida.');})
+      .finally(()=>{if(active)setSignalsBusy(false);});
+    return ()=>{active=false;};
+  },[tab,focus,data?.houses,data?.calendarVersion]);
+  useEffect(()=>{
+    spyArchiveRequest.current++;
+    setSpyArchive(null);
+    setSpyArchiveBusy(false);
+    setSpyArchiveError('');
+    suzerainRequest.current++;
+    setSuzerains(null);
+    setSuzerainBusy(false);
+    setSuzerainError('');
+  },[focus,data?.calendarVersion]);
+  async function readHistoricalSpies(){
+    const current=refFromKey(focus);
+    if(!current||current.kind!=='house'||spyArchiveBusy)return;
+    const request=++spyArchiveRequest.current;
+    setSpyArchive(null);setSpyArchiveBusy(true);setSpyArchiveError('');
+    try{
+      const reply=await action<SpyArchiveReply>({action:'focusSpyArchive',focus:current});
+      if(spyArchiveRequest.current===request&&keyOf(reply.focus)===keyOf(current))
+        setSpyArchive(reply);
+    }catch{
+      if(spyArchiveRequest.current===request)setSpyArchiveError(
+        'Acervo histórico não disponível ou não íntegro. Nenhuma informação parcial foi exibida.');
+    }finally{
+      if(spyArchiveRequest.current===request)setSpyArchiveBusy(false);
+    }
+  }
+  async function readSuzerains(){
+    const current=refFromKey(focus);
+    if(!current||current.kind!=='house'||suzerainBusy)return;
+    const request=++suzerainRequest.current;
+    setSuzerains(null);setSuzerainBusy(true);setSuzerainError('');
+    try{
+      const reply=await action<SuzerainReply>({action:'focusSuzerains',focus:current});
+      if(suzerainRequest.current===request&&keyOf(reply.focus)===keyOf(current))
+        setSuzerains(reply);
+    }catch{
+      if(suzerainRequest.current===request)setSuzerainError(
+        'A consulta inversa não pôde verificar todas as fontes selecionadas. Nenhuma suserania foi presumida.');
+    }finally{
+      if(suzerainRequest.current===request)setSuzerainBusy(false);
+    }
+  }
+  const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
+  const active=entities.filter(e=>!e.archived);
+  const regions=[...new Set(active.map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
+    .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const filtered=active.filter(e=>(!regionFilter||e.region?.trim()===regionFilter)&&
+    e.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
+  const targetRef=refFromKey(focus);
+  const selected=entities.find(e=>keyOf(e)===focus);
+  const focused=focal&&keyOf(focal.focus)===focus?focal:null;
+  const related=focused?.attitudes??[];
+  const activeTies=(focused?.ties??[]).filter(t=>t.status==='active');
+  const openObligations=(focused?.obligations??[]).filter(o=>o.status==='open');
+  const deadlineAgenda=useMemo(()=>{
+    if(!focused||!data?.campaignDate)return null;
+    try{return buildDiplomaticDeadlineAgenda({
+      campaignDate:data.campaignDate,ties:focused.ties,obligations:focused.obligations,
+    });}catch{return null;}
+  },[focused,data?.campaignDate]);
+  const spyComparison=useMemo(()=>{
+    if(!signals||signals.spyCoverage!=='operational_only'||!spyArchive||
+      keyOf(signals.focus)!==focus||keyOf(spyArchive.focus)!==focus)return null;
+    try{return compareSpySignalSources({
+      operational:signals.spyMissions,archive:spyArchive.missions,
+    });}catch{return 'conflict' as const;}
+  },[signals,spyArchive,focus]);
+  function exportFocusReport(){
+    if(!focused||!selected||focalBusy||focalError)return;
+    const content=formatDiplomaticFocusReport({
+      focus:focused.focus,entities,attitudes:focused.attitudes,
+      ties:focused.ties,obligations:focused.obligations,
+    });
+    const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='teia-relacoes-'+focusReportSlug(selected.name)+'.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),0);
+  }
+  async function loadNextPage(collection:PageKind){
+    const current=data?.pagination?.[collection];
+    if(!current?.hasMore||!current.nextCursor||paging||busy)return;
+    setPaging(collection);setError('');
+    try{
+      const reply=await action<PageReply<Attitude|Tie|Obligation|Consequence|Audit>>({
+        action:'listPage',collection,cursor:current.nextCursor});
+      setData(old=>{
+        if(!old||old.pagination[collection].nextCursor!==current.nextCursor)return old;
+        return {...old,
+          attitudes:collection==='attitudes'?
+            [...old.attitudes,...reply.rows as Attitude[]]:old.attitudes,
+          ties:collection==='ties'?[...old.ties,...reply.rows as Tie[]]:old.ties,
+          obligations:collection==='obligations'?
+            [...old.obligations,...reply.rows as Obligation[]]:old.obligations,
+          consequences:collection==='consequences'?
+            [...old.consequences,...reply.rows as Consequence[]]:old.consequences,
+          events:collection==='events'?
+            [...old.events,...reply.rows as Audit[]]:old.events,
+          pagination:{...old.pagination,
+            [collection]:{hasMore:reply.hasMore,nextCursor:reply.nextCursor}},
+        };
+      });
+    }catch(e){
+      setError(e instanceof Error?e.message:'Não foi possível carregar a próxima página.');
+    }finally{setPaging(null);}
+  }
+  const startForm=(type:typeof form,record?:Attitude)=>{
+    setForm(type);setSuccess('');setError('');pending.current=null;
+    setEditing(record??null);setEditingEntity(null);
+    setFrom(record?keyOf(record.source):focus);
+    setTo(record?keyOf(record.target):'');
+    setScore(record?.disposition??1);setWhy('');
+    setTitle('');setName('');setRegion('');setRole('');setDetails('');setDeadline('');
+  };
+  const startEntityForm=(record?:Entity)=>{
+    startForm('entity');
+    setEditingEntity(record??null);
+    setEntityKind(record?.kind??'npc');
+    setName(record?.name??'');
+    setRegion(record?.region??'');
+    setRole(record?.role??'');
+    setDetails(record?.description??'');
+    setTab('entidades');
+  };
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    if(!form||busy)return;
+    const source=refFromKey(from),target=refFromKey(to);
+    let payload:Record<string,unknown>;
+    if(form==='entity')payload={action:editingEntity?'updateEntity':'createEntity',
+      ...(editingEntity?{id:editingEntity.id}:{}),kind:entityKind,name,
+      region,role,description:details,expectedVersion:editingEntity?.version??0};
+    else if(!source||!target){setError('Selecione as duas entidades.');return;}
+    else if(form==='relation')payload={action:'setAttitude',source,target,
+      disposition:score,reason:why,expectedVersion:editing?.version??0};
+    else if(form==='tie')payload={action:'createTie',source,target,
+      tieType,title,terms:details,status:tieStatus,
+      endDate:deadline.trim()||null,reason:why,expectedVersion:0};
+    else payload={action:'createObligation',debtor:source,creditor:target,
+      obligationType,title,details,dueDate:deadline.trim()||null,
+      reason:why,expectedVersion:0};
+    setBusy(true);setError('');setSuccess('');
+    try{
+      await action(keyed(payload));
+      pending.current=null;
+      setForm(null);setEditingEntity(null);
+      try{
+        const result=await action<Overview>({action:'overview'});
+        setData(result);
+        setSuccess('Registro salvo com histórico e data oficial do HUB.');
+      }catch{
+        setSuccess('O registro foi salvo. Não foi possível atualizar a lista; pressione Atualizar para consultar o resultado.');
+      }
+    }catch(err){setError(err instanceof Error?err.message:'Falha ao salvar.');}
+    finally{setBusy(false);}
+  }
+  async function transition(kind:'tie'|'obligation',id:string,version:number,status:string){
+    if(busy)return;
+    const isFinal=['fulfilled','broken','expired','rejected','forgiven','cancelled'].includes(status);
+    if(isFinal&&!window.confirm(
+      'Confirmar esta decisão definitiva? O histórico será preservado e a situação não poderá ser revertida automaticamente.'))return;
+    const reason=window.prompt('Justificativa do Narrador para esta decisão (mínimo 10 caracteres):');
+    if(reason===null)return;
+    if(reason.trim().length<10){setError('Informe pelo menos 10 caracteres.');return;}
+    setBusy(true);setError('');setSuccess('');
+    try{
+      await action(keyed({action:kind==='tie'?'transitionTie':'transitionObligation',
+        id,status,reason,expectedVersion:version}));
+      pending.current=null;
+      try{
+        setData(await action<Overview>({action:'overview'}));
+        setSuccess('Estado atualizado e registrado no histórico.');
+      }catch{
+        setSuccess('A mudança foi registrada. Pressione Atualizar para consultar o resultado.');
+      }
+    }catch(err){setError(err instanceof Error?err.message:'Erro ao atualizar.');}
+    finally{setBusy(false);}
+  }
+  async function archiveEntity(record:Entity){
+    if(busy||record.kind==='house'||!record.version)return;
+    const reason=window.prompt('Motivo para arquivar esta entidade (mínimo 10 caracteres):');
+    if(reason===null)return;
+    if(reason.trim().length<10){setError('Informe uma justificativa com pelo menos 10 caracteres.');return;}
+    if(!window.confirm('Arquivar '+record.name+'? O histórico será preservado, mas a entidade deixará de receber novos vínculos.'))return;
+    setBusy(true);setError('');setSuccess('');
+    try{
+      await action(keyed({action:'archiveEntity',id:record.id,expectedVersion:record.version,reason}));
+      pending.current=null;
+      setSuccess('Entidade arquivada. Os vínculos históricos foram preservados.');
+      try{setData(await action<Overview>({action:'overview'}));}
+      catch{setSuccess('Entidade arquivada. Atualize a lista para consultar o resultado.');}
+    }catch(e){setError(e instanceof Error?e.message:'Não foi possível arquivar a entidade.');}
+    finally{setBusy(false);}
+  }
+  return <section aria-label="Teia de Relações do Narrador" className="space-y-4">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-widest text-amber-900">Chancelaria · Narrador</p>
+        <h2 className="font-serif text-2xl font-bold text-stone-900">Teia de Relações</h2>
+        <p className="text-sm text-stone-600">Registros políticos e compromissos de Cormyr. Consulta reservada.</p>
+      </div>
+      <button type="button" className={actionClass} disabled={busy} onClick={()=>void load()}>
+        <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
+      </button>
+    </header>
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-label="Indicadores diplomáticos">
+      {[
+        ['Relações carregadas',data?String(data.attitudes.length)+(data.pagination.attitudes.hasMore?'+':''):'—'],
+        ['Pactos ativos carregados',data?String(data.ties.filter(t=>t.status==='active').length)+(data.pagination.ties.hasMore?'+':''):'—'],
+        ['Obrigações abertas carregadas',data?String(data.obligations.filter(o=>o.status==='open').length)+(data.pagination.obligations.hasMore?'+':''):'—'],
+        ['Entidades disponíveis',data?.totals.entities??'—'],
+        ['Consequências pendentes carregadas',data?String(data.consequences.filter(c=>c.status==='pending').length)+(data.pagination.consequences.hasMore?'+':''):'—'],
+      ].map(([label,value])=><div key={label} className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+        <p className="text-xs text-stone-600">{label}</p>
+        <p className="font-mono text-2xl font-bold text-stone-900">{value}</p>
+      </div>)}
+    </div>
+    {error&&<div role="alert" className="rounded border border-red-600/40 bg-red-50 p-3 text-sm text-red-900">{error}</div>}
+    {success&&<div role="status" className="rounded border border-green-700/30 bg-green-50 p-3 text-sm text-green-900">{success}</div>}
+    {busy&&!data&&<p role="status">Conferindo acesso e carregando registros…</p>}
+    {data&&<>
+      <nav className="flex flex-wrap gap-2" aria-label="Áreas da Teia de Relações">
+        {tabs.map(item=><button key={item.key} type="button"
+          onClick={()=>{setTab(item.key);setForm(null);}}
+          aria-current={tab===item.key?'page':undefined}
+          className={tab===item.key?primaryClass:actionClass}>{item.label}</button>)}
+      </nav>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+        <label className="text-sm font-semibold" htmlFor="teia-focus">Casa ou entidade central</label>
+        <select id="teia-focus" className={formClass+' max-w-sm'} value={focus}
+          onChange={e=>setFocus(e.target.value)}>
+          {active.map(e=><option key={keyOf(e)} value={keyOf(e)}>{e.name}</option>)}
+        </select>
+        <button type="button" className={primaryClass} onClick={()=>startForm('relation')}>
+          <Plus className="mr-1 inline size-4" aria-hidden="true"/>Nova relação
+        </button>
+        <button type="button" className={actionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
+        <button type="button" className={actionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
+        <button type="button" className={actionClass} onClick={()=>startEntityForm()}>Nova entidade</button>
+      </div>
+      {form&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
+        <h3 className="font-serif text-lg font-bold">
+          {form==='relation'?'Registrar disposição política':
+            form==='entity'?(editingEntity?'Editar entidade':'Cadastrar entidade'):
+            form==='tie'?'Registrar pacto':'Registrar obrigação'}
+        </h3>
+        {form==='entity'?<div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm">Tipo
+            <select className={formClass} value={entityKind} disabled={Boolean(editingEntity)}
+              onChange={e=>setEntityKind(e.target.value as Ref['kind'])}>
+              <option value="npc">NPC ou personalidade</option>
+              <option value="merchant">Casa mercantil</option>
+              <option value="faction">Facção ou ordem</option>
+              <option value="crown_institution">Instituição da Coroa</option>
+            </select></label>
+          <label className="text-sm">Nome oficial
+            <input required className={formClass} value={name} onChange={e=>setName(e.target.value)}/></label>
+          <label className="text-sm">Sede ou região
+            <input required className={formClass} value={region} onChange={e=>setRegion(e.target.value)}/></label>
+          <label className="text-sm">Cargo ou ramo
+            <input required className={formClass} value={role} onChange={e=>setRole(e.target.value)}/></label>
+        </div>:<div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm">{form==='obligation'?'Devedor':'Origem'}
+            <select required className={formClass} value={from} onChange={e=>setFrom(e.target.value)}>
+              <option value="">Selecionar…</option>
+              {active.map(row=><option key={keyOf(row)} value={keyOf(row)}>{row.name}</option>)}
+            </select></label>
+          <label className="text-sm">{form==='obligation'?'Credor':'Destino'}
+            <select required className={formClass} value={to} onChange={e=>setTo(e.target.value)}>
+              <option value="">Selecionar…</option>
+              {active.map(row=><option key={keyOf(row)} value={keyOf(row)}>{row.name}</option>)}
+            </select></label>
+          {form==='relation'?<label className="text-sm sm:col-span-2">Disposição política: {score>0?'+':''}{score} · {relationLabels[score]}
+            <input type="range" min="-3" max="3" step="1" className="block w-full"
+              value={score} onChange={e=>setScore(Number(e.target.value))}/></label>:
+            <>
+              <label className="text-sm">{form==='tie'?'Natureza do pacto':'Tipo de obrigação'}
+                <select className={formClass} value={form==='tie'?tieType:obligationType}
+                  onChange={e=>form==='tie'?setTieType(e.target.value):setObligationType(e.target.value)}>
+                  {(form==='tie'?tieTypes:obligationTypes).map(([id,label])=>
+                    <option key={id} value={id}>{label}</option>)}
+                </select></label>
+              {form==='tie'&&<label className="text-sm">Situação inicial
+                <select className={formClass} value={tieStatus} onChange={e=>setTieStatus(e.target.value)}>
+                  <option value="proposed">Proposto</option><option value="active">Ativo</option>
+                </select></label>}
+              <label className="text-sm sm:col-span-2">Título do registro
+                <input required className={formClass} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+              <label className="text-sm sm:col-span-2">
+                {form==='tie'?'Fim de vigência no calendário de Harptos (opcional)':'Prazo de cumprimento no calendário de Harptos (opcional)'}
+                <input className={formClass} type="text" value={deadline} maxLength={32}
+                  onChange={e=>setDeadline(e.target.value)} placeholder="1522-10-21 ou 1524-F-shieldmeet"/>
+                <span className="mt-1 block text-xs text-stone-600">
+                  Use ano-mês-dia de Harptos (meses 01–12, dias 01–30) ou uma festividade válida.
+                  O servidor confirma o calendário oficial antes de registrar.
+                </span>
+              </label>
+            </>}
+        </div>}
+        {form!=='relation'&&<label className="block text-sm">Descrição e cláusulas (opcional)
+          <textarea className={formClass} rows={2} value={details} onChange={e=>setDetails(e.target.value)}/></label>}
+        {form!=='entity'&&<label className="block text-sm">Justificativa do Narrador (mínimo 10 caracteres)
+          <textarea required minLength={10} className={formClass} rows={2}
+            value={why} onChange={e=>setWhy(e.target.value)}/></label>}
+        <div className="flex flex-wrap gap-2">
+          <button className={primaryClass} type="submit" disabled={busy}>
+            {busy?'Salvando…':'Salvar registro'}</button>
+          <button className={actionClass} type="button" onClick={()=>setForm(null)}>Cancelar</button>
+        </div>
+      </form>}
+      {tab==='mapa'&&<div className="space-y-3">
+        <div className="flex flex-wrap justify-between gap-2">
+          <h3 className="font-serif text-lg font-bold">Mapa de relações políticas</h3>
+          <div className="flex flex-wrap gap-2">
+            <button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
+              {polar?'Visualização radial':'Visualização polarizada'}</button>
+            <button className={actionClass} type="button" aria-pressed={includeFormal}
+              onClick={()=>setIncludeFormal(s=>!s)}>
+              {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button>
+            <button className={actionClass} type="button" disabled={!focused||focalBusy||Boolean(focalError)}
+              onClick={exportFocusReport} aria-label="Exportar relatório diplomático da entidade selecionada">
+              <FileText className="mr-1 inline size-4" aria-hidden="true"/>Exportar relatório</button>
+          </div>
+        </div>
+        {focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
+          focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
+          focused?<RelationshipMap focus={focus} entities={active}
+            attitudes={focused.attitudes} ties={focused.ties} obligations={focused.obligations}
+            onSelect={setFocus} polar={polar} includeFormal={includeFormal}/>:
+            <p className="text-sm">Selecione uma entidade para consultar seus vínculos.</p>}
+        {focused&&!focalBusy&&!focalError&&<>
+        <h3 className="font-semibold">Relações da entidade selecionada</h3>
+        {related.length===0?<p className="text-sm text-stone-600">Nenhuma disposição política registrada para esta entidade.</p>:
+          <div className="grid gap-2 md:grid-cols-2">
+            {related.map(a=><div className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" key={a.id}>
+              <p className="text-sm font-medium">{titleOf(a.source,entities)} → {titleOf(a.target,entities)}</p>
+              <p className="text-sm" style={{color:relationColor(a.disposition)}}>
+                {a.disposition>0?'+':''}{a.disposition} · {relationLabels[a.disposition]}</p>
+              <p className="text-xs text-stone-600">{a.reason}</p>
+              <button className="mt-2 text-xs font-semibold underline" type="button"
+                onClick={()=>startForm('relation',a)}>Revisar disposição</button>
+            </div>)}
+          </div>}
+        {includeFormal&&(activeTies.length>0||openObligations.length>0)&&
+          <section className="space-y-2" aria-label="Compromissos vigentes da entidade">
+            <h3 className="font-semibold">Pactos e favores vigentes</h3>
+            <div className="grid gap-2 md:grid-cols-2">
+              {activeTies.map(t=><article key={t.id}
+                className="rounded-lg border border-sky-900/20 bg-[#fffdf8] p-3">
+                <p className="text-sm font-semibold text-sky-900">Pacto ativo · {t.title}</p>
+                <p className="text-xs">{titleOf(t.source,entities)} → {titleOf(t.target,entities)}</p>
+              </article>)}
+              {openObligations.map(o=><article key={o.id}
+                className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+                <p className="text-sm font-semibold text-amber-900">Obrigação aberta · {o.title}</p>
+                <p className="text-xs">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
+              </article>)}
+            </div>
+            <button type="button" className={actionClass} onClick={()=>setTab('pactos')}>
+              Consultar todos os compromissos</button>
+          </section>}
+        </>}
+      </div>}
+      {tab==='relacoes'&&<div className="space-y-2">
+        <h3 className="font-serif text-lg font-bold">Disposições registradas</h3>
+        <p className="text-xs text-stone-600">
+          Exibindo {data.attitudes.length} registro(s). Use “Carregar mais” para percorrer todo o arquivo, sem perder vínculos antigos.
+        </p>
+        {data.attitudes.length===0?<p className="text-sm">Nenhuma disposição registrada.</p>:
+          data.attitudes.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-900/20 p-3">
+            <div><p className="font-medium">{titleOf(a.source,entities)} <ArrowRight className="inline size-4"/> {titleOf(a.target,entities)}</p>
+              <p className="text-sm">{relationLabels[a.disposition]} · {a.disposition>0?'+':''}{a.disposition} · v{a.version}</p>
+              <p className="text-xs text-stone-600">{a.reason}</p></div>
+            <button className={actionClass} type="button" onClick={()=>startForm('relation',a)}>Editar</button>
+          </article>)}
+        {data.pagination.attitudes.hasMore&&<button type="button" className={actionClass}
+          disabled={busy||paging!==null} onClick={()=>void loadNextPage('attitudes')}>
+          {paging==='attitudes'?'Carregando…':'Carregar mais 100 relações'}</button>}
+      </div>}
+      {tab==='pactos'&&<div className="space-y-4">
+        <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Pactos e tratados</h3>
+          {data.ties.length===0?<p className="text-sm">Nenhum pacto registrado.</p>:
+            data.ties.map(t=><article className="mb-2 rounded-lg border p-3" key={t.id}>
+              <p className="font-semibold">{t.title}</p>
+              <p className="text-sm">{titleOf(t.source,entities)} → {titleOf(t.target,entities)} · {tieTypes.find(v=>v[0]===t.tieType)?.[1]??t.tieType} · {tieStatusLabel[t.status]??t.status}</p>
+              {t.terms&&<p className="text-sm text-stone-600">{t.terms}</p>}
+              {t.endDate&&<p className="text-xs text-stone-600">Fim de vigência: {t.endDate} (Harptos)</p>}
+              {(tieChoices[t.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
+                {(tieChoices[t.status]??[]).map(([status,label])=>
+                  <button key={status} className={actionClass} disabled={busy||paging!==null}
+                    type="button" onClick={()=>void transition('tie',t.id,t.version,status)}>
+                    {label}</button>)}
+              </div>}
+            </article>)}
+          {data.pagination.ties.hasMore&&<button type="button" className={actionClass}
+            disabled={busy||paging!==null} onClick={()=>void loadNextPage('ties')}>
+            {paging==='ties'?'Carregando…':'Carregar mais 100 pactos'}</button>}
+        </section>
+        <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Favores e obrigações</h3>
+          {data.obligations.length===0?<p className="text-sm">Nenhuma obrigação registrada.</p>:
+            data.obligations.map(o=><article className="mb-2 rounded-lg border p-3" key={o.id}>
+              <p className="font-semibold">{o.title} · {obligationStatusLabel[o.status]??o.status}</p>
+              <p className="text-sm">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
+              <p className="text-xs text-stone-600">{o.details}</p>
+              {o.dueDate&&<p className="text-xs text-stone-600">Prazo: {o.dueDate} (Harptos)</p>}
+              {(obligationChoices[o.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
+                {(obligationChoices[o.status]??[]).map(([status,label])=>
+                  <button key={status} className={actionClass} disabled={busy||paging!==null}
+                    type="button" onClick={()=>void transition('obligation',o.id,o.version,status)}>
+                    {label}</button>)}
+              </div>}
+            </article>)}
+          {data.pagination.obligations.hasMore&&<button type="button" className={actionClass}
+            disabled={busy||paging!==null} onClick={()=>void loadNextPage('obligations')}>
+            {paging==='obligations'?'Carregando…':'Carregar mais 100 obrigações'}</button>}
+        </section>
+      </div>}
+      {tab==='prazos'&&<section className="space-y-3" aria-label="Agenda de prazos diplomáticos">
+         <h3 className="font-serif text-lg font-bold"><Clock3 className="mr-2 inline size-5" aria-hidden="true"/>Agenda diplomática</h3>
+         <p className="text-sm text-stone-700">Casa ou entidade: <strong>{selected?.name??'Selecione uma entidade'}</strong>
+           {' · '}Data oficial do HUB: <strong>{data.campaignDate}</strong> (Harptos, versão {data.calendarVersion}).</p>
+         <p className="text-xs text-stone-600">
+           Esta agenda consulta todos os compromissos da entidade selecionada, não apenas os primeiros 100 registros.
+           Vencimentos são alertas informativos: nenhum pacto expira e nenhuma dívida é cobrada automaticamente.
+           O Narrador decide e registra o desfecho em Pactos e Favores.
+         </p>
+         {focalBusy?<p role="status">Consultando prazos diplomáticos…</p>:
+           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
+           !focused?<p role="status">Selecione uma entidade para consultar seus prazos.</p>:
+           deadlineAgenda===null?<p role="alert" className="text-sm text-red-800">
+             A data oficial ou um prazo registrado não pôde ser interpretado. Nenhum prazo foi ocultado como concluído.
+           </p>:
+           deadlineAgenda.length===0?<p className="rounded-lg border border-amber-900/20 p-3 text-sm">
+             Nenhum prazo definido em pactos ativos ou obrigações em aberto desta entidade.
+           </p>:
+           <div className="space-y-2">
+             <p className="text-xs text-stone-600">{deadlineAgenda.length} compromisso(s) com prazo.</p>
+             {deadlineAgenda.map(item=><article key={item.kind+':'+item.id}
+               className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+               <div className="flex flex-wrap items-center justify-between gap-2">
+                 <div>
+                   <p className="font-semibold">{item.title}</p>
+                   <p className="text-xs text-stone-600">{item.kind==='tie'?'Pacto ativo':'Obrigação em aberto'}
+                     {' · '}Prazo: {item.dueDate} (Harptos)</p>
+                 </div>
+                 <span className={item.state==='overdue'?'text-sm font-bold text-red-800':
+                   item.state==='today'?'text-sm font-bold text-amber-900':
+                   'text-sm font-semibold text-stone-700'}>
+                   {item.state==='overdue'?'Prazo ultrapassado há '+(-item.daysRemaining)+' dia(s)':
+                     item.state==='today'?'Vence na data atual':
+                     item.state==='soon'?'Vence em '+item.daysRemaining+' dia(s)':
+                     'Previsto em '+item.daysRemaining+' dia(s)'}
+                 </span>
+               </div>
+             </article>)}
+             <button className={actionClass} type="button" onClick={()=>setTab('pactos')}>
+               Consultar Pactos e Favores</button>
+           </div>}
+       </section>}
+       {tab==='sinais'&&<section className="space-y-4" aria-label="Fontes oficiais consultivas">
+         <h3 className="font-serif text-lg font-bold">Fontes oficiais — {selected?.name??'Casa não selecionada'}</h3>
+         <p className="text-sm text-stone-700">
+           Consulta privada do Narrador. Os registros não criam alianças,
+           vassalagem diplomática, efeitos automáticos ou alterações na Espionagem.
+         </p>
+         {selected?.kind!=='house'?<p className="text-sm text-stone-600">
+           Selecione uma Casa oficial para consultar os registros operacionais.
+         </p>:signalsBusy?<p role="status">Verificando fontes operacionais…</p>:
+         signalsError?<p role="alert" className="text-red-800">{signalsError}</p>:
+         !signals||keyOf(signals.focus)!==focus?<p role="status">Consulta indisponível.</p>:
+         <>
+           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+             <h4 className="font-semibold">Vassalagens da ficha operacional</h4>
+             {signals.vassalCoverage!=='operational'?
+               <p className="text-sm text-stone-700">Ficha não conciliada ou fonte indisponível.
+                 Nenhuma ausência de vassalos pode ser presumida.</p>:
+               signals.vassals.length===0?
+                 <p className="text-sm text-stone-700">Nenhum registro de vassalagem na ficha operacional desta Casa.</p>:
+                 <div className="grid gap-2 md:grid-cols-2">
+                   {signals.vassals.map(v=><article key={v.id} className="rounded border border-amber-900/20 p-3">
+                     <p className="font-semibold">{v.name}</p>
+                     <p className="text-sm">Estado: {v.status==='approved'?'Aprovada':
+                       v.status==='ended'?'Encerrada':'Proposta'}</p>
+                     {v.loyalty&&<p className="text-xs text-stone-600">Lealdade registrada: {v.loyalty}</p>}
+                     {v.linkedHouseId&&<p className="text-xs text-stone-600">
+                       Casa reconhecida no catálogo: {titleOf({kind:'house',id:v.linkedHouseId},entities)}
+                     </p>}
+                   </article>)}
+                 </div>}
+             <p className="text-xs text-stone-600">
+               Uma vassalagem aprovada na ficha não altera automaticamente os pactos políticos da Teia.
+             </p>
+             <div className="space-y-2 border-t border-amber-900/20 pt-3">
+               <h5 className="font-semibold">Suserania — consulta inversa</h5>
+               <p className="text-xs text-stone-600">
+                 Pesquisa sob demanda em fichas operacionais de outras Casas.
+                 A cobertura é parcial: Casas sem ficha operacional conciliada
+                 não permitem concluir que não exista suserania.
+               </p>
+               <button type="button" className={actionClass}
+                 onClick={()=>void readSuzerains()} disabled={suzerainBusy}>
+                 {suzerainBusy?'Consultando fichas…':'Pesquisar suseranos registrados'}
+               </button>
+               {suzerainError&&<p role="alert" className="text-sm text-red-800">{suzerainError}</p>}
+               {suzerains&&keyOf(suzerains.focus)===focus&&(
+                 suzerains.links.length===0?
+                   <p className="text-sm">Nenhum vínculo confirmado nas fichas operacionais verificadas.
+                     A cobertura parcial não descarta outras suseranias.</p>:
+                   <div className="space-y-2">
+                     <p className="text-xs text-stone-600">
+                       {suzerains.links.length} vínculo(s) em fichas operacionais verificadas.
+                     </p>
+                     {suzerains.links.map(link=><article
+                       key={link.ownerHouseId+':'+link.vassalRecordId}
+                       className="rounded border border-amber-900/20 p-3">
+                       <p className="font-semibold">{link.ownerName}</p>
+                       <p className="text-sm">
+                         {link.status==='approved'?'Vínculo aprovado':
+                           link.status==='ended'?'Vínculo encerrado':'Vínculo proposto'}
+                       </p>
+                       {link.loyalty&&<p className="text-xs text-stone-600">
+                         Lealdade registrada: {link.loyalty}</p>}
+                     </article>)}
+                   </div>)}
+             </div>
+           </section>
+           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+             <h4 className="font-semibold">Espionagem — operações no Firebase</h4>
+             {signals.spyCoverage==='disabled'?
+               <p className="text-sm">Integração operacional de Espionagem desabilitada.
+                 Consulte o módulo original de Espionagem para o acervo.</p>:
+               signals.spyCoverage==='not_approved'?
+               <p className="text-sm">A consulta operacional ainda não foi aprovada.
+                 Nenhum dado de agentes foi carregado.</p>:
+               <>
+                 <p className="text-xs text-stone-600">
+                   Apenas operações adicionais da camada operacional aprovada.
+                   Não representa o acervo importado completo de Espionagem.
+                 </p>
+                 {signals.spyMissions.length===0?
+                   <p className="text-sm">Nenhuma operação adicional vinculada a esta Casa no overlay consultado.</p>:
+                   <div className="space-y-2">
+                     {signals.spyMissions.map(m=><article key={m.id}
+                       className="rounded border border-amber-900/20 p-3">
+                       <p className="text-sm font-semibold">
+                         {m.role==='origin'?'Casa de origem':'Casa investigada'} · {m.status}
+                       </p>
+                       <p className="text-xs text-stone-600">Operação: {m.missionKind} · ID: {m.id}</p>
+                       <p className="text-xs text-stone-600">
+                         Origem: {titleOf({kind:'house',id:m.ownerHouseId},entities)}
+                         {' → '}Destino: {titleOf({kind:'house',id:m.targetHouseId},entities)}
+                       </p>
+                     </article>)}
+                   </div>}
+               </>}
+             <p className="text-xs text-stone-600">
+               Esta tela não resolve missões, não revela dossiês e não modifica a situação dos espiões.
+             </p>
+           </section>
+           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+             <h4 className="font-semibold">Arquivo histórico de Espionagem</h4>
+             <p className="text-xs text-stone-600">
+               Consulta opcional do acervo importado. Os estados correspondem
+               ao momento da importação e podem ter sido alterados no módulo de Espionagem.
+               Nenhuma operação histórica é tratada como missão ativa atual.
+             </p>
+             <button className={actionClass} type="button"
+               onClick={()=>void readHistoricalSpies()} disabled={spyArchiveBusy}
+               aria-label="Consultar arquivo histórico de espionagem da Casa selecionada">
+               {spyArchiveBusy?'Consultando arquivo…':'Consultar arquivo histórico'}
+             </button>
+             {spyArchiveError&&<p role="alert" className="text-sm text-red-800">{spyArchiveError}</p>}
+             {spyArchive&&keyOf(spyArchive.focus)===focus&&(
+               spyArchive.missions.length===0?
+                 <p className="text-sm">Nenhuma missão desta Casa no acervo importado verificado.
+                   Isso não exclui operações posteriores.</p>:
+                 <div className="space-y-2">
+                   <p className="text-xs text-stone-600">
+                     {spyArchive.missions.length} registro(s) histórico(s) para esta Casa.
+                   </p>
+                   {spyArchive.missions.map(m=><article key={m.id}
+                     className="rounded border border-amber-900/20 p-3">
+                     <p className="text-sm font-semibold">
+                       {m.role==='origin'?'Casa de origem':'Casa investigada'}
+                       {' · '}Estado na importação: {m.statusAtImport}
+                     </p>
+                     <p className="text-xs text-stone-600">
+                       {m.missionKind} · Registro: {m.id}
+                     </p>
+                     <p className="text-xs text-stone-600">
+                       Origem: {titleOf({kind:'house',id:m.ownerHouseId},entities)}
+                       {' → '}Destino: {titleOf({kind:'house',id:m.targetHouseId},entities)}
+                     </p>
+                   </article>)}
+                 </div>)}
+           </section>
+           {spyComparison==='conflict'?<p role="alert"
+             className="rounded border border-red-700/30 bg-red-50 p-3 text-sm text-red-900">
+             Os registros históricos e operacionais não conferem na identidade de uma operação.
+             Não é possível conciliá-los nesta tela. Verifique a Espionagem antes de tomar decisões.
+           </p>:spyComparison&&<section className="space-y-2 rounded-lg border border-amber-900/20 p-3"
+             aria-label="Conciliação consultiva entre fontes de Espionagem">
+             <h4 className="font-semibold">Conciliação histórica × operacional</h4>
+             <p className="text-xs text-stone-600">
+               Comparação de identificadores da mesma operação, sem fundir as duas fontes.
+               Um registro sem correspondência não comprova situação atual nem encerramento.
+             </p>
+             <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+               <p><strong>{spyComparison.changedCount}</strong> alterada(s) desde a importação</p>
+               <p><strong>{spyComparison.unchangedCount}</strong> mesmo estado nas duas fontes</p>
+               <p><strong>{spyComparison.archivedOnly}</strong> só no arquivo importado</p>
+               <p><strong>{spyComparison.operationalOnly}</strong> só na camada operacional</p>
+             </div>
+             {spyComparison.matched.filter(item=>item.changed).map(item=>
+               <p key={item.id} className="border-t border-amber-900/10 pt-2 text-sm">
+                 Operação {item.id}: <strong>{item.statusAtImport}</strong>
+                 {' → '}<strong>{item.operationalStatus}</strong>
+               </p>)}
+             <p className="text-xs text-stone-600">
+               Leitura de conferência, sem atualizar agentes, dossiês, disposição política ou HUB.
+             </p>
+           </section>}
+         </>}
+       </section>}
+       {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
+        entities={active} attitudes={data.attitudes} consequences={data.consequences}
+        busy={busy} onMutation={payload=>action(payload)}
+        onRefresh={load} />
+        {data.pagination.consequences.hasMore&&<button type="button" className={actionClass}
+          disabled={busy||paging!==null} onClick={()=>void loadNextPage('consequences')}>
+          {paging==='consequences'?'Carregando…':'Carregar mais 100 consequências'}</button>}
+      </div>}
+      {tab==='entidades'&&<section className="space-y-3">
+        <h3 className="font-serif text-lg font-bold">Banco de entidades</h3>
+        <div className="flex flex-wrap gap-3">
+          <label className="block min-w-[220px] flex-1 text-sm">Pesquisar entre Casas e entidades
+            <input value={search} className={formClass}
+              onChange={e=>setSearch(e.target.value)} placeholder="Nome da Casa, mercador, facção…"/></label>
+          <label className="block min-w-[200px] flex-1 text-sm">Região
+            <select className={formClass} value={regionFilter} onChange={e=>setRegionFilter(e.target.value)}>
+              <option value="">Todas as regiões</option>
+              {regions.map(region=><option key={region} value={region}>{region}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map(row=><div key={keyOf(row)}
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-white p-3">
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline"
+              onClick={()=>{setFocus(keyOf(row));setTab('mapa');}}>
+              {row.kind==='house'?<Shield className="size-5 shrink-0 text-amber-900"/>:
+                <Building2 className="size-5 shrink-0 text-amber-900"/>}
+              <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
+                <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
+            </button>
+            {row.kind!=='house'&&<div className="flex flex-wrap gap-1">
+              <button type="button" className={actionClass} disabled={busy}
+                aria-label={'Editar entidade '+row.name}
+                onClick={()=>startEntityForm(row)}>Editar</button>
+              <button type="button" className={actionClass} disabled={busy}
+                aria-label={'Arquivar entidade '+row.name}
+                onClick={()=>void archiveEntity(row)}>Arquivar</button>
+            </div>}
+          </div>)}
+        </div>
+        {filtered.length===250&&<p className="text-xs">Refine a busca para localizar outras entidades.</p>}
+      </section>}
+      {tab==='historico'&&<section className="space-y-2">
+        <h3 className="font-serif text-lg font-bold"><History className="mr-2 inline size-5"/>Últimos acontecimentos</h3>
+        {data.events.length===0?<p className="text-sm">Nenhum acontecimento registrado.</p>:
+          data.events.map(e=><article key={e.id} className="rounded-lg border p-3">
+            <p className="text-sm font-semibold">{e.action} · {e.kind}</p>
+            <p className="text-xs text-stone-600"><Clock3 className="mr-1 inline size-3"/>
+              {e.campaignDate} · {e.at}</p>
+            <p className="text-sm">{e.reason}</p>
+            <p className="text-xs text-stone-600">Registro: {e.subjectId}</p>
+          </article>)}
+        {data.pagination.events.hasMore&&<button type="button" className={actionClass}
+          disabled={busy||paging!==null} onClick={()=>void loadNextPage('events')}>
+          {paging==='events'?'Carregando…':'Carregar mais 100 acontecimentos'}</button>}
+      </section>}
+    </>}
+  </section>;
+}

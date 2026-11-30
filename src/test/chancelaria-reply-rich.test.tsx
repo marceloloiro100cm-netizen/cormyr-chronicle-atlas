@@ -141,7 +141,7 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(formatted).toContain('Direcionar os homens e mulheres aptos para a pedreira.');
  });
 
- it('marcar como lida remove a conversa de Precisa de atenção mantendo em Sua vez e Mediação',()=>{
+ it('marcar como lida não encerra resposta/mediação; Sem ação retira das pendências sem excluir de Todas',()=>{
   const toNarrator={
    id:'a'.repeat(64),source:'firebase-cloud',sender_user_id:'p1',sender_name:'Ashkar',
    origin_house_id:'ashkar',recipient_house_id:null,subject:'Pedido ao Narrador',
@@ -160,16 +160,24 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(queueMembers('yourturn',convs,unreadCtx).map(c=>c.root.id)).toEqual([toNarrator.id]);
   expect(queueMembers('mediation',convs,unreadCtx).map(c=>c.root.id)).toEqual([mediation.id]);
 
-  // Após o Narrador marcar ambas como lidas/analisadas, saem de Precisa de atenção,
-  // mas continuam presentes em Sua vez, Mediação e Todas.
+  // Ler não é responder, mediar ou arquivar. As duas continuam exigindo
+  // atenção do Narrador até "Sem ação" ou uma resolução explícita.
   const readCtx={...unreadCtx,receipts:[
    {letter_id:toNarrator.id,user_id:'gm-uid',read_at:'2026-11-28T12:00:00Z'},
    {letter_id:mediation.id,user_id:'gm-uid',read_at:'2026-11-28T12:00:00Z'},
   ]};
-  expect(queueMembers('attention',convs,readCtx)).toHaveLength(0);
+  expect(queueMembers('attention',convs,readCtx).map(c=>c.root.id))
+   .toEqual([toNarrator.id,mediation.id]);
   expect(queueMembers('yourturn',convs,readCtx).map(c=>c.root.id)).toEqual([toNarrator.id]);
   expect(queueMembers('mediation',convs,readCtx).map(c=>c.root.id)).toEqual([mediation.id]);
-  expect(queueMembers('all',convs,readCtx)).toHaveLength(2);
+
+  const noActionCtx={...readCtx,receipts:readCtx.receipts.map(r=>({
+    ...r,no_action_at:'2026-11-28T13:00:00Z',
+  }))};
+  expect(queueMembers('attention',convs,noActionCtx)).toHaveLength(0);
+  expect(queueMembers('yourturn',convs,noActionCtx)).toHaveLength(0);
+  expect(queueMembers('mediation',convs,noActionCtx)).toHaveLength(0);
+  expect(queueMembers('all',convs,noActionCtx)).toHaveLength(2);
  });
 
  it('envia a semana padrão exibida mesmo quando o Narrador deixa Entrega vazio',async()=>{

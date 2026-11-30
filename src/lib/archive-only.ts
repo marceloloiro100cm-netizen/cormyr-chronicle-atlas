@@ -41,6 +41,9 @@ export function shouldBlockLegacyRequest(pathname: string, handlerType?: string)
        // House/profile scope on every request, including operational writes.
        pathname === '/api/firebase-workspace' ||
        pathname === '/api/firebase-cloud-mail' ||
+       // Diplomatic Teia: Narrator-only Firebase Auth/Admin route, no GET,
+       // no browser Firestore access and no Supabase fallback.
+       pathname === '/api/firebase-cloud-relations' ||
        // Firebase narrator-only pending week proposal; never a calendar publish.
        pathname === '/api/firebase-narrator-week' ||
        // Activation is its own Firebase-only, narrator-authenticated route.
