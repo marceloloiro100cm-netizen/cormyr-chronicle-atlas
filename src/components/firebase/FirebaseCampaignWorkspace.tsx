@@ -3,12 +3,16 @@ import {useQueryClient} from '@tanstack/react-query';
 import {PlayersArea} from '@/components/players/players-workspace';
 import {activateFirebaseWorkspace, deactivateFirebaseWorkspaceSoon} from '@/lib/firebase-workspace/activate';
 import type {VisualPreviewProfile} from '@/lib/visual-preview/state';
+import {useUrlParam} from '@/lib/navigation/url-state';
 const FirebaseRelationsAudienceLauncher=lazy(()=>
   import('@/components/relations/FirebaseRelationsAudience')
     .then(m=>({default:m.FirebaseRelationsAudienceLauncher})));
 const FirebaseRelationsAudiencePanel=lazy(()=>
   import('@/components/relations/FirebaseRelationsAudience')
     .then(m=>({default:m.FirebaseRelationsAudiencePanel})));
+const FirebaseRelationsMailShortcut=lazy(()=>
+  import('@/components/relations/FirebaseRelationsMailShortcut')
+    .then(m=>({default:m.FirebaseRelationsMailShortcut})));
 
 /**
  * Área interna após o login Firebase ("Portões de Cormyr"): a mesma interface
@@ -27,6 +31,7 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
   // Ativada durante a primeira renderização, antes de qualquer consulta dos filhos.
   useState(() => { activateFirebaseWorkspace(); return true; });
   const [relationsOpen,setRelationsOpen]=useState(false);
+  const [narratorSection]=useUrlParam('secao','painel');
   const houseKey = memberHouseIds.join(',');
   useEffect(() => {
     activateFirebaseWorkspace();
@@ -63,6 +68,10 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
           </Suspense>
         </div>
       </main>}
+    {profile==='narrador'&&narratorSection==='missivas'&&
+      <Suspense fallback={null}>
+        <FirebaseRelationsMailShortcut/>
+      </Suspense>}
     {profile==='editor'&&
       <Suspense fallback={null}>
         <FirebaseRelationsAudienceLauncher profile={profile}/>
