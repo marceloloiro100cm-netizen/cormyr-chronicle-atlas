@@ -1,4 +1,5 @@
-import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent,
+  type PointerEvent as ReactPointerEvent,type WheelEvent as ReactWheelEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
@@ -6,6 +7,8 @@ import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
+import {BASE_DIPLOMATIC_VIEW,zoomDiplomaticView,panDiplomaticView,
+  fitDiplomaticView,viewportScale} from '@/lib/relations/viewport';
 import {matchesDiplomaticPolarity,matchesDiplomaticText} from '@/lib/relations/filters';
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
 import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
@@ -160,7 +163,7 @@ function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y
     onError={()=>setBroken(image)} aria-label={'Brasão da '+(entity?.name??'Casa')}/>:
     <text x={x} y={y+7} textAnchor="middle" fill="#754222" fontSize={diameter*.45}>◆</text>;
 }
-function RelationshipMap({
+export function RelationshipMap({
   focus,entities,attitudes,ties,obligations,onSelect,polar,includeFormal,
 }:{
   focus:string;entities:Entity[];attitudes:Attitude[];
@@ -169,7 +172,17 @@ function RelationshipMap({
 }){
   const selected=entities.find(e=>keyOf(e)===focus);
   const [page,setPage]=useState(0);
-  useEffect(()=>{setPage(0);},[focus,includeFormal]);
+  const [viewport,setViewport]=useState({...BASE_DIPLOMATIC_VIEW});
+  const [organize,setOrganize]=useState(false);
+  const [offsets,setOffsets]=useState<Record<string,{x:number;y:number}>>({});
+  const [selectedLink,setSelectedLink]=useState<{kind:'attitude'|'tie'|'obligation';id:string}|null>(null);
+  const svgRef=useRef<SVGSVGElement|null>(null);
+  const pointers=useRef(new Map<number,{x:number;y:number}>());
+  const gesture=useRef<{kind:'pan'|'node'|'pinch';pointerId:number;lastX:number;lastY:number;
+    key?:string;distance?:number;midX?:number;midY?:number;moved:boolean}|null>(null);
+  const ignoreNodeClick=useRef(false);
+  useEffect(()=>{setPage(0);setViewport({...BASE_DIPLOMATIC_VIEW});
+    setOffsets({});setSelectedLink(null);},[focus,polar,includeFormal]);
   const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,
     includeFormal,limit:12,offset:page*12});
   const edges=graph.attitudes;
@@ -182,12 +195,121 @@ function RelationshipMap({
        Math.PI/2+Math.PI*(i+1)/(neighbors.length+1))
       :(-Math.PI/2+2*Math.PI*i/Math.max(1,neighbors.length));
     const distance=polar?195:205;
-    return {key,x:450+Math.cos(angle)*distance,y:264+Math.sin(angle)*distance};
+    const shift=offsets[key]??{x:0,y:0};
+    return {key,x:450+Math.cos(angle)*distance+shift.x,
+      y:264+Math.sin(angle)*distance+shift.y};
   });
   const pointByKey=new Map(points.map(p=>[p.key,p]));
+  const selectedAttitude=selectedLink?.kind==='attitude'?
+    graph.attitudes.find(a=>a.id===selectedLink.id):null;
+  const selectedTie=selectedLink?.kind==='tie'?
+    graph.ties.find(t=>t.id===selectedLink.id):null;
+  const selectedObligation=selectedLink?.kind==='obligation'?
+    graph.obligations.find(o=>o.id===selectedLink.id):null;
+  const selectedTitle=selectedAttitude?
+    titleOf(selectedAttitude.source,entities)+' → '+titleOf(selectedAttitude.target,entities):
+    selectedTie?titleOf(selectedTie.source,entities)+' → '+titleOf(selectedTie.target,entities):
+    selectedObligation?titleOf(selectedObligation.debtor,entities)+' → '+
+      titleOf(selectedObligation.creditor,entities):'';
+  const anchor=(clientX:number,clientY:number)=>{
+    const bounds=svgRef.current?.getBoundingClientRect();
+    if(!bounds||!bounds.width||!bounds.height)return {x:.5,y:.5};
+    return {x:(clientX-bounds.left)/bounds.width,y:(clientY-bounds.top)/bounds.height};
+  };
+  const onWheel=(ev:ReactWheelEvent<SVGSVGElement>)=>{
+    ev.preventDefault();
+    const p=anchor(ev.clientX,ev.clientY);
+    setViewport(v=>zoomDiplomaticView(v,ev.deltaY<0?1.12:1/1.12,p.x,p.y));
+  };
+  const onPointerDown=(ev:ReactPointerEvent<SVGSVGElement>)=>{
+    if(ev.button!==0&&ev.pointerType==='mouse')return;
+    const p={x:ev.clientX,y:ev.clientY};
+    pointers.current.set(ev.pointerId,p);
+    ev.currentTarget.setPointerCapture?.(ev.pointerId);
+    if(pointers.current.size===2){
+      const pair=[...pointers.current.values()],dx=pair[0].x-pair[1].x,dy=pair[0].y-pair[1].y;
+      gesture.current={kind:'pinch',pointerId:ev.pointerId,lastX:p.x,lastY:p.y,
+        distance:Math.hypot(dx,dy),midX:(pair[0].x+pair[1].x)/2,
+        midY:(pair[0].y+pair[1].y)/2,moved:true};
+      return;
+    }
+    const element=ev.target as Element;
+    const node=element.closest?.('[data-relation-node]');
+    const edge=element.closest?.('[data-relation-edge]');
+    if(node&&organize){
+      gesture.current={kind:'node',key:node.getAttribute('data-relation-node')??'',
+        pointerId:ev.pointerId,lastX:p.x,lastY:p.y,moved:false};
+    }else if(!node&&!edge){
+      gesture.current={kind:'pan',pointerId:ev.pointerId,lastX:p.x,lastY:p.y,moved:false};
+    }
+  };
+  const onPointerMove=(ev:ReactPointerEvent<SVGSVGElement>)=>{
+    if(!pointers.current.has(ev.pointerId))return;
+    pointers.current.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    const g=gesture.current;
+    const bounds=svgRef.current?.getBoundingClientRect();
+    if(!g||!bounds||!bounds.width||!bounds.height)return;
+    if(g.kind==='pinch'&&pointers.current.size>=2){
+      const pair=[...pointers.current.values()],dx=pair[0].x-pair[1].x,dy=pair[0].y-pair[1].y;
+      const distance=Math.max(1,Math.hypot(dx,dy));
+      const midX=(pair[0].x+pair[1].x)/2,midY=(pair[0].y+pair[1].y)/2;
+      const p=anchor(g.midX??midX,g.midY??midY);
+      setViewport(v=>panDiplomaticView(
+        zoomDiplomaticView(v,distance/Math.max(1,g.distance??distance),p.x,p.y),
+        -(midX-(g.midX??midX))*v.width/bounds.width,
+        -(midY-(g.midY??midY))*v.height/bounds.height));
+      g.distance=distance;g.midX=midX;g.midY=midY;
+      return;
+    }
+    if(g.pointerId!==ev.pointerId||g.kind==='pinch')return;
+    const dx=ev.clientX-g.lastX,dy=ev.clientY-g.lastY;
+    if(Math.abs(dx)+Math.abs(dy)<1)return;
+    g.lastX=ev.clientX;g.lastY=ev.clientY;g.moved=true;
+    if(g.kind==='node'&&g.key){
+      ignoreNodeClick.current=true;
+      const u=dx*viewport.width/bounds.width,v=dy*viewport.height/bounds.height;
+      setOffsets(old=>{
+        const p=old[g.key!]??{x:0,y:0};
+        return {...old,[g.key!]:{x:Math.max(-300,Math.min(300,p.x+u)),
+          y:Math.max(-250,Math.min(250,p.y+v))}};
+      });
+    }else if(g.kind==='pan')
+      setViewport(v=>panDiplomaticView(v,-dx*v.width/bounds.width,-dy*v.height/bounds.height));
+  };
+  const onPointerEnd=(ev:ReactPointerEvent<SVGSVGElement>)=>{
+    pointers.current.delete(ev.pointerId);
+    if(gesture.current?.kind==='pinch'&&pointers.current.size===1){
+      const [id,p]=[...pointers.current.entries()][0];
+      gesture.current={kind:'pan',pointerId:id,lastX:p.x,lastY:p.y,moved:true};
+    }else gesture.current=null;
+    if(ev.currentTarget.hasPointerCapture?.(ev.pointerId))
+      ev.currentTarget.releasePointerCapture(ev.pointerId);
+  };
   if(!selected)return <p role="status" className="py-8 text-sm">Escolha uma Casa para visualizar suas relações.</p>;
-  return <div className="overflow-auto rounded-lg border border-amber-900/20 bg-[#faf5e8]">
-    <svg viewBox="0 0 900 525" className="w-full min-w-[560px]" role="img"
+  return <div className="overflow-hidden rounded-lg border border-amber-900/20 bg-[#faf5e8]">
+    <div className="flex flex-wrap items-center justify-end gap-2 p-2"
+      role="group" aria-label="Controles do mapa diplomático">
+      <button className={actionClass} type="button" aria-label="Reduzir zoom"
+        onClick={()=>setViewport(v=>zoomDiplomaticView(v,1/1.2))}>−</button>
+      <button className={actionClass} type="button" aria-label="Restaurar zoom 100%"
+        onClick={()=>setViewport({...BASE_DIPLOMATIC_VIEW})}>{viewportScale(viewport)}%</button>
+      <button className={actionClass} type="button" aria-label="Ampliar zoom"
+        onClick={()=>setViewport(v=>zoomDiplomaticView(v,1.2))}>+</button>
+      <button className={actionClass} type="button" onClick={()=>setViewport(fitDiplomaticView(
+        [{x:450,y:264},...points]))}>Enquadrar</button>
+      <button type="button" className={organize?primaryClass:actionClass}
+        aria-pressed={organize} onClick={()=>setOrganize(v=>!v)}>Organizar nós</button>
+      <button type="button" className={actionClass} onClick={()=>setOffsets({})}
+        disabled={!Object.keys(offsets).length}>Restaurar posições</button>
+    </div>
+    <p className="px-3 text-xs text-stone-600">
+      Arraste o fundo para mover; use roda do mouse ou pinça para ampliar.
+      “Organizar nós” permite mover brasões nesta visualização, sem gravar alterações políticas.
+    </p>
+    <svg ref={svgRef} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`}
+      className="block w-full" role="img" style={{touchAction:'none'}}
+      onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       aria-label={'Mapa de relações registradas de '+selected.name}>
       <defs>
         <marker id="relations-arrow-positive" viewBox="0 0 10 10"
@@ -215,7 +337,15 @@ function RelationshipMap({
             keyOf(other.source)===keyOf(a.target)&&keyOf(other.target)===keyOf(a.source));
           // Reciprocal links use opposite parallel tracks so neither arrow is hidden.
           const shift=reciprocal?7:0,nx=-uy*shift,ny=ux*shift;
-          return <g key={a.id}>
+          return <g key={a.id} data-relation-edge={a.id} role="button" tabIndex={0}
+            className="cursor-pointer" aria-label={'Consultar relação '+titleOf(a.source,entities)+
+              ' para '+titleOf(a.target,entities)}
+            onClick={()=>setSelectedLink({kind:'attitude',id:a.id})}
+            onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){
+              ev.preventDefault();setSelectedLink({kind:'attitude',id:a.id});}}}>
+            <line x1={from.x+ux*42+nx} y1={from.y+uy*42+ny}
+              x2={to.x-ux*45+nx} y2={to.y-uy*45+ny}
+              stroke="transparent" strokeWidth="17"/>
             <line x1={from.x+ux*42+nx} y1={from.y+uy*42+ny}
               x2={to.x-ux*45+nx} y2={to.y-uy*45+ny}
               stroke={relationColor(a.disposition)} strokeWidth="2.4"
@@ -246,16 +376,25 @@ function RelationshipMap({
           (start.y+end.y)/2+dx*curve,
           end.x-dx*39,end.y-dy*39,
         ].join(' ');
-        return <path key={edge.category+edge.id} d={path} fill="none"
-          stroke={edge.color} strokeWidth="2.4" strokeDasharray={edge.dash}>
+        const kind=edge.category==='Tratado ativo'?'tie' as const:'obligation' as const;
+        return <g key={edge.category+edge.id} data-relation-edge={edge.id}
+          role="button" tabIndex={0} className="cursor-pointer"
+          aria-label={'Consultar '+edge.category+': '+edge.title}
+          onClick={()=>setSelectedLink({kind,id:edge.id})}
+          onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){
+            ev.preventDefault();setSelectedLink({kind,id:edge.id});}}}>
+          <path d={path} fill="none" stroke="transparent" strokeWidth="16"/>
+          <path d={path} fill="none" stroke={edge.color} strokeWidth="2.4"
+            strokeDasharray={edge.dash}/>
           <title>{edge.category+': '+edge.title}</title>
-        </path>;
+        </g>;
       })}
       {points.map(p=>{
         const e=entities.find(row=>keyOf(row)===p.key);
-        return <g key={p.key} role="button" tabIndex={0}
+        return <g key={p.key} role="button" tabIndex={0} data-relation-node={p.key}
           aria-label={'Focar '+(e?.name??p.key)}
-          onClick={()=>onSelect(p.key)}
+          onClick={()=>{if(ignoreNodeClick.current){ignoreNodeClick.current=false;return;}
+            if(!organize)onSelect(p.key);}}
           onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onSelect(p.key);}}}
           className="cursor-pointer">
           <circle cx={p.x} cy={p.y} r="34" fill="#fffdf8" stroke="#ae8e61" strokeWidth="2"/>
@@ -270,6 +409,33 @@ function RelationshipMap({
       <text x="450" y="329" textAnchor="middle" fill="#362516" fontSize="17"
         fontWeight="700">{abbreviate(selected.name)}</text>
     </svg>
+    {(selectedAttitude||selectedTie||selectedObligation)&&<aside className="m-3 rounded border
+      border-amber-900/25 bg-white p-3" aria-label="Dossiê contextual do vínculo">
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="font-serif text-base font-bold">Dossiê do vínculo</h4>
+        <button className={actionClass} type="button" onClick={()=>setSelectedLink(null)}>Fechar dossiê</button>
+      </div>
+      <p className="font-semibold">{selectedTitle}</p>
+      {selectedAttitude&&<>
+        <p>{relationLabels[selectedAttitude.disposition]} · {selectedAttitude.disposition>0?'+':''}
+          {selectedAttitude.disposition}</p>
+        <p className="whitespace-pre-wrap text-sm">{selectedAttitude.reason}</p>
+        <p className="text-xs text-stone-600">Última atualização: {selectedAttitude.updatedAt}</p>
+      </>}
+      {selectedTie&&<>
+        <p>Tratado ativo: {selectedTie.title}</p>
+        <p className="text-sm whitespace-pre-wrap">{selectedTie.terms}</p>
+        {selectedTie.endDate&&<p className="text-xs">Vigência até {selectedTie.endDate} (Harptos)</p>}
+      </>}
+      {selectedObligation&&<>
+        <p>Obrigação aberta: {selectedObligation.title}</p>
+        <p className="text-sm whitespace-pre-wrap">{selectedObligation.details}</p>
+        {selectedObligation.dueDate&&<p className="text-xs">Prazo: {selectedObligation.dueDate} (Harptos)</p>}
+      </>}
+      <p className="text-xs text-stone-600">
+        Consulta restrita ao Narrador. Não publica informações no Conselho dos jogadores.
+      </p>
+    </aside>}
     <p className="px-3 pb-2 text-xs text-[#665b4c]">
       Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
       {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
