@@ -6,7 +6,7 @@
 import {randomUUID} from 'node:crypto';
 import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
-import {projectVassalSignals,projectSpyOperationalSignals} from './cloud-relations-signals.mjs';
+import {projectVassalSignals,projectSpyOperationalSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {
   digest,validId,validRef,validKey,validVersion,narratorAllowed,
@@ -263,6 +263,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         /^[a-f0-9]{64}$/.test(o.stateHash??'')&&
         /^[a-f0-9]{64}$/.test(o.sourceStateHash??'')){
         try{
+          if(canonicalHouseStateHash(s.state)!==o.sourceStateHash||
+            canonicalHouseStateHash(o.state)!==o.stateHash)
+            deny('relations_vassal_hash_mismatch',503);
           vassals=projectVassalSignals(o.state,houseId,knownHouses);
         }catch{deny('relations_vassal_source_invalid',503);}
         vassalCoverage='operational';
