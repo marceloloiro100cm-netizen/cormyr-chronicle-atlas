@@ -123,7 +123,7 @@ export async function commitSpyNarrator({
      decisions:d.decisions,awards:d.awards,calendar,newId:randomUUID});
     const corrected=new Map(correction.changes.map((change:any)=>
      [change.operation.id,change]));
-    const projected=moving.map(item=>{
+    const projected=moving.map((item:any)=>{
      const fixed:any=corrected.get(item.operation.id);
      return fixed?{...item,operation:fixed.operation,agent:fixed.agent??item.agent}:item;
     });
@@ -136,7 +136,7 @@ export async function commitSpyNarrator({
      unsafe.add(operation.id);
     }
     const advance=advanceMissions({actor,
-     items:projected.filter(item=>!unsafe.has(item.operation.id)),
+     items:projected.filter((item:any)=>!unsafe.has(item.operation.id)),
      calendar,newId:randomUUID});
     changes=[...correction.changes,...advance];
     result={advanced:advance.length,repaired:correction.changes.length,
