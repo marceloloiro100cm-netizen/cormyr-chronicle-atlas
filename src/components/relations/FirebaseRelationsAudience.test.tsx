@@ -95,7 +95,7 @@ describe('Teia compartilhada na área Firebase',()=>{
     expect(screen.queryByRole('button',{name:'Casa 9 (1)'})).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Próxima'}));
     expect(screen.getByRole('button',{name:'Casa 9 (1)'})).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:'Casa 13 (1)'}));
+    fireEvent.click(screen.getByRole('button',{name:'Casa 9 (1)'}));
     expect(screen.getByRole('heading',{name:'Mapa de relações divulgadas'}))
       .toBeInTheDocument();
     expect(screen.getByRole('button',{name:'Casa A (1)'})).toBeInTheDocument();
