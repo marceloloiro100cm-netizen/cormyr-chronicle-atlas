@@ -469,3 +469,91 @@ describe('Teia de Relações — vencimentos no calendário de Harptos',()=>{
     assert.equal((await f.service.execute(token,{action:'overview'})).obligations.length,0);
   });
 });
+
+describe('Teia de Relações — paginação real no Firestore',()=>{
+  it('loads 1,201 political records in stable 100-item pages without full scans',async()=>{
+    const f=fixture(),root=f.runtime+'/relationsAttitudes';
+    for(let i=0;i<1201;i++){
+      const id='rel-'+String(i).padStart(5,'0');
+      f.put(root+'/'+id,{id,source:a,target:b,disposition:i%7-3,
+        version:1,reason:'Tratado da Casa',updatedAt:'2026-11-30T14:00:00Z'});
+    }
+    const initial=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.equal(initial.attitudes.length,100);
+    assert.equal(initial.pagination.attitudes.hasMore,true);
+    assert.equal(initial.pagination.attitudes.nextCursor,'rel-00099');
+    assert.equal(initial.totals.attitudes,100);
+    const seen=new Set(initial.attitudes.map(x=>x.id));
+    let cursor=initial.pagination.attitudes.nextCursor;
+    let remaining=initial.pagination.attitudes.hasMore,pages=0;
+    while(remaining){
+      const next=await f.service.execute('valid-narrator',{
+        action:'listPage',collection:'attitudes',cursor});
+      for(const row of next.rows){
+        assert.equal(seen.has(row.id),false,'Duplicate row across Firestore cursor pages');
+        seen.add(row.id);
+      }
+      pages++;
+      remaining=next.hasMore;
+      cursor=next.nextCursor;
+      assert.ok(pages<20,'Cursor did not terminate');
+    }
+    assert.equal(seen.size,1201);
+    assert.equal(pages,12);
+    assert.equal(cursor,null);
+  });
+  it('preserves access, cursor and collection guards for all page operations',async()=>{
+    const f=fixture();
+    for(const action of [
+      {action:'listPage',collection:'attitudes',cursor:null},
+      {action:'focusRecords',focus:a},
+      {action:'getAttitude',source:a,target:b},
+    ]){
+      for(const token of ['valid-jogador','valid-editor','unknown-any'])
+        await assert.rejects(f.service.execute(token,action),
+          e=>e.status===403||e.status===401);
+    }
+    const invalid=[
+      {action:'listPage',collection:'access',cursor:null},
+      {action:'listPage',collection:'attitudes',cursor:'../attack'},
+      {action:'listPage',collection:'attitudes',cursor:'nonexistent'},
+      {action:'listPage',collection:'attitudes',cursor:null,role:'narrador'},
+      {action:'focusRecords',focus:{kind:'house',id:'a/b'}},
+      {action:'focusRecords',focus:a,extra:'private'},
+      {action:'getAttitude',source:a,target:a},
+    ];
+    for(const action of invalid)
+      await assert.rejects(f.service.execute('valid-narrator',action),
+        e=>[400,409].includes(e.status));
+  });
+  it('isolates focal incoming/outgoing relationships, pact and favor, and supports exact off-page decision',async()=>{
+    const f=fixture(),root=f.runtime;
+    f.put(root+'/relationsAttitudes/'+relationId(a,b),{
+      id:relationId(a,b),source:a,target:b,disposition:-2,version:3,
+      reason:'Interesse contrário registrado'});
+    f.put(root+'/relationsAttitudes/'+relationId(b,a),{
+      id:relationId(b,a),source:b,target:a,disposition:2,version:4,
+      reason:'Apoio de longo prazo'});
+    const other={kind:'npc',id:'house-a'};
+    f.put(root+'/relationsAttitudes/other-kind-ref',{
+      id:'other-kind-ref',source:other,target:b,disposition:3,version:1});
+    f.put(root+'/relationsTies/tie-foo',{
+      id:'tie-foo',source:a,target:b,status:'active',title:'Acordo oficial'});
+    f.put(root+'/relationsTies/tie-other',{
+      id:'tie-other',source:other,target:b,status:'active',title:'Não é a Casa'});
+    f.put(root+'/relationsObligations/obl-foo',{
+      id:'obl-foo',debtor:b,creditor:a,status:'open',title:'Dívida'});
+    const focus=await f.service.execute('valid-narrator',{
+      action:'focusRecords',focus:a});
+    assert.deepEqual(focus.attitudes.map(x=>x.id).sort(),
+      [relationId(a,b),relationId(b,a)].sort());
+    assert.deepEqual(focus.ties.map(x=>x.id),['tie-foo']);
+    assert.deepEqual(focus.obligations.map(x=>x.id),['obl-foo']);
+    const relation=await f.service.execute('valid-narrator',{
+      action:'getAttitude',source:a,target:b});
+    assert.equal(relation.disposition,-2);
+    assert.equal(relation.version,3);
+    assert.equal(await f.service.execute('valid-narrator',{
+      action:'getAttitude',source:a,target:other}),null);
+  });
+});
