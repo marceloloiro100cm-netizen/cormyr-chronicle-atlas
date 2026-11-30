@@ -16,6 +16,13 @@ import {
 
 const HASH=/^[a-f0-9]{64}$/;
 const MAX_RETURN_BYTES=850_000;
+const PAGE_SIZE=100;
+const FOCUS_LIMIT=501;
+const pageResult=snapshot=>{
+  const docs=snapshot.docs.slice(0,PAGE_SIZE);
+  return {rows:docs.map(view),hasMore:snapshot.docs.length>PAGE_SIZE,
+    nextCursor:snapshot.docs.length>PAGE_SIZE?docs.at(-1)?.id??null:null};
+};
 const MUTATIONS=new Set(['createEntity','updateEntity','archiveEntity',
   'setAttitude','createTie','transitionTie','createObligation','transitionObligation',
   'proposeConsequence','applyConsequence','rejectConsequence']);
@@ -144,33 +151,108 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     return authorizedRead(uid,async()=>{
       const [extra,h,rel,pact,debts,effects,history]=await Promise.all([
         entities.limit(301).get(),houses.limit(251).get(),
-        attitudes.limit(1001).get(),ties.limit(501).get(),
-        obligations.limit(501).get(),consequences.limit(501).get(),
+        attitudes.orderBy('__name__').limit(PAGE_SIZE+1).get(),
+        ties.orderBy('__name__').limit(PAGE_SIZE+1).get(),
+        obligations.orderBy('__name__').limit(PAGE_SIZE+1).get(),
+        consequences.orderBy('__name__').limit(PAGE_SIZE+1).get(),
         events.orderBy('at','desc').limit(101).get(),
       ]);
-      if(extra.size>300||h.size>250||rel.size>1000||
-        pact.size>500||debts.size>500||effects.size>500)
-        deny('relations_requires_pagination',503);
+      if(extra.size>300||h.size>250)
+        deny('relations_entity_catalog_too_large',503);
       const official=h.docs.map(d=>d.data()).filter(v=>
         v?.active===true&&validId(v.sourceId)&&typeof v.name==='string')
         .map(v=>({id:v.sourceId,kind:'house',name:v.name,
           region:v.region??'',crest:v.crest??null,official:true}));
       const add=extra.docs.map(view);
-      const relations=rel.docs.map(view);
-      const formal=pact.docs.map(view);
-      const obligationsList=debts.docs.map(view);
+      const relationsPage=pageResult(rel),tiesPage=pageResult(pact),
+        obligationsPage=pageResult(debts),consequencesPage=pageResult(effects);
+      const relations=relationsPage.rows;
+      const formal=tiesPage.rows;
+      const obligationsList=obligationsPage.rows;
       return {
         houses:official,entities:add,attitudes:relations,ties:formal,
-        obligations:obligationsList,consequences:effects.docs.map(view),
+        obligations:obligationsList,consequences:consequencesPage.rows,
         events:history.docs.map(view),
+        pagination:{
+          attitudes:{hasMore:relationsPage.hasMore,nextCursor:relationsPage.nextCursor},
+          ties:{hasMore:tiesPage.hasMore,nextCursor:tiesPage.nextCursor},
+          obligations:{hasMore:obligationsPage.hasMore,nextCursor:obligationsPage.nextCursor},
+          consequences:{hasMore:consequencesPage.hasMore,nextCursor:consequencesPage.nextCursor},
+        },
         totals:{
           entities:official.length+add.filter(e=>!e.archived).length,
           attitudes:relations.length,
           activeTies:formal.filter(t=>t.status==='active').length,
           openObligations:obligationsList.filter(o=>o.status==='open').length,
-          pendingConsequences:effects.docs.filter(d=>d.data()?.status==='pending').length,
+          pendingConsequences:consequencesPage.rows.filter(d=>d.status==='pending').length,
         },
       };
+    });
+  }
+
+  /** Stable, bounded Firestore cursor pages. Never read a whole 172-house graph. */
+  async function listPage(uid,input){
+    if(Object.keys(input).some(k=>!['action','collection','cursor'].includes(k))||
+      !['attitudes','ties','obligations','consequences'].includes(input.collection)||
+      !(input.cursor===null||input.cursor===undefined||
+        validId(input.cursor)&&!['.','..'].includes(input.cursor)))
+      deny('invalid_relations_page',400);
+    const collection={attitudes,ties,obligations,consequences}[input.collection];
+    return authorizedRead(uid,async()=>{
+      let query=collection.orderBy('__name__');
+      if(input.cursor){
+        const anchor=await collection.doc(input.cursor).get();
+        if(!anchor.exists)deny('relations_cursor_unavailable',409);
+        query=query.startAfter(anchor);
+      }
+      return pageResult(await query.limit(PAGE_SIZE+1).get());
+    });
+  }
+
+  /** Read one precise relation for consequence approval, even off a list page. */
+  async function getAttitude(uid,input){
+    if(Object.keys(input).some(k=>!['action','source','target'].includes(k))||
+      !validRef(input.source)||!validRef(input.target))
+      deny('invalid_relation_ref',400);
+    let id;
+    try{id=relationId(input.source,input.target);}
+    catch{deny('invalid_relation_ref',400);}
+    return authorizedRead(uid,async()=>{
+      const doc=await attitudes.doc(id).get();
+      return doc.exists?view(doc):null;
+    });
+  }
+
+  /**
+   * Graph data for a single active focal entity. Only single-field equality
+   * indexes are required; equality by ID is rechecked against the full kind.
+   * Hard caps fail closed instead of silently hiding diplomatic connections.
+   */
+  async function focusRecords(uid,input){
+    if(Object.keys(input).some(k=>!['action','focus'].includes(k))||
+      !validRef(input.focus))deny('invalid_relation_ref',400);
+    const focus=input.focus;
+    const match=(value)=>value?.kind===focus.kind&&value.id===focus.id;
+    return authorizedRead(uid,async()=>{
+      const queries=[
+        attitudes.where('source.id','==',focus.id).limit(FOCUS_LIMIT),
+        attitudes.where('target.id','==',focus.id).limit(FOCUS_LIMIT),
+        ties.where('source.id','==',focus.id).limit(FOCUS_LIMIT),
+        ties.where('target.id','==',focus.id).limit(FOCUS_LIMIT),
+        obligations.where('debtor.id','==',focus.id).limit(FOCUS_LIMIT),
+        obligations.where('creditor.id','==',focus.id).limit(FOCUS_LIMIT),
+      ];
+      const results=await Promise.all(queries.map(query=>query.get()));
+      if(results.some(result=>result.size>=FOCUS_LIMIT))
+        deny('relations_focus_requires_pagination',503);
+      const select=(left,right,fields)=>[...new Map(
+        [...left.docs,...right.docs]
+        .filter(doc=>match(doc.data()?.[fields[0]])||
+          match(doc.data()?.[fields[1]]))
+        .map(doc=>[doc.id,view(doc)])).values()];
+      return {focus,attitudes:select(results[0],results[1],['source','target']),
+        ties:select(results[2],results[3],['source','target']),
+        obligations:select(results[4],results[5],['debtor','creditor'])};
     });
   }
 
@@ -389,6 +471,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         if(Object.keys(input).length!==1)deny('invalid_request',400);
         return input.action==='overview'?listAll(uid):listEvidence(uid);
       }
+      if(input.action==='listPage')return listPage(uid,input);
+      if(input.action==='focusRecords')return focusRecords(uid,input);
+      if(input.action==='getAttitude')return getAttitude(uid,input);
       if(!MUTATIONS.has(input.action))deny('invalid_action',400);
       return mutate(uid,input);
     },
