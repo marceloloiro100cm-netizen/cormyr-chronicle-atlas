@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent,
-  type PointerEvent as ReactPointerEvent,type WheelEvent as ReactWheelEvent} from 'react';
+  type PointerEvent as ReactPointerEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
@@ -216,11 +216,21 @@ export function RelationshipMap({
     if(!bounds||!bounds.width||!bounds.height)return {x:.5,y:.5};
     return {x:(clientX-bounds.left)/bounds.width,y:(clientY-bounds.top)/bounds.height};
   };
-  const onWheel=(ev:ReactWheelEvent<SVGSVGElement>)=>{
-    ev.preventDefault();
-    const p=anchor(ev.clientX,ev.clientY);
-    setViewport(v=>zoomDiplomaticView(v,ev.deltaY<0?1.12:1/1.12,p.x,p.y));
-  };
+  // Native non-passive wheel listener ensures zoom does not scroll the whole
+  // Chancelaria even on browsers where React wheel listeners are passive.
+  useEffect(()=>{
+    const el=svgRef.current;
+    if(!el)return;
+    const wheel=(ev:WheelEvent)=>{
+      ev.preventDefault();
+      const bounds=el.getBoundingClientRect();
+      const x=bounds.width?(ev.clientX-bounds.left)/bounds.width:.5;
+      const y=bounds.height?(ev.clientY-bounds.top)/bounds.height:.5;
+      setViewport(v=>zoomDiplomaticView(v,ev.deltaY<0?1.12:1/1.12,x,y));
+    };
+    el.addEventListener('wheel',wheel,{passive:false});
+    return()=>el.removeEventListener('wheel',wheel);
+  },[]);
   const onPointerDown=(ev:ReactPointerEvent<SVGSVGElement>)=>{
     if(ev.button!==0&&ev.pointerType==='mouse')return;
     const p={x:ev.clientX,y:ev.clientY};
@@ -319,7 +329,7 @@ export function RelationshipMap({
       'grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]':'block'}>
     <svg ref={svgRef} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`}
       className="block w-full" role="img" style={{touchAction:'none'}}
-      onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       aria-label={'Mapa de relações registradas de '+selected.name}>
       <defs>
