@@ -23,7 +23,8 @@ export const validRef=x=>x&&typeof x==='object'&&!Array.isArray(x)&&
 export const relationId=(source,target)=>{
   if(!validRef(source)||!validRef(target))throw Error('invalid_entity_ref');
   if(source.kind===target.kind&&source.id===target.id)throw Error('self_relation');
-  return digest('attitude:'+source.kind+':'+source.id+':'+target.kind+':'+target.id);
+  // Length-prefixed JSON avoids delimiter-collision between untrusted IDs.
+  return digest(JSON.stringify(['attitude',source.kind,source.id,target.kind,target.id]));
 };
 export const digest=s=>createHash('sha256').update(s).digest('hex');
 export const validVersion=x=>Number.isSafeInteger(x)&&x>=0&&x<=2147483646;
@@ -100,3 +101,45 @@ export const transitionAllowed=(kind,from,to)=>{
 export const narratorAllowed=(uid,scope)=>Boolean(scope&&scope.userId===uid&&
   scope.active===true&&scope.requirePasswordChange===false&&
   scope.profile==='narrador'&&scope.admin===true);
+
+/**
+ * Effects are narrator-reviewed and only change the political attitude
+ * inside Teia. They cannot write Missivas, Espionagem, Newspaper or economy.
+ */
+const EVIDENCE_MODULES=['manual','cloud_mail','cloud_newspaper'];
+export function parseConsequenceProposal(input){
+  requireShape(input,['action','source','target','delta','reason',
+    'evidenceModule','evidenceId','requestKey','expectedVersion']);
+  relationId(input.source,input.target);
+  if(!Number.isInteger(input.delta)||input.delta===0||
+      Math.abs(input.delta)>2||!validText(input.reason,10,2000)||
+      !EVIDENCE_MODULES.includes(input.evidenceModule)||
+      !validKey(input.requestKey)||input.expectedVersion!==0)
+    throw Error('invalid_consequence');
+  const evidenceId=input.evidenceId??null;
+  if(input.evidenceModule==='manual'?evidenceId!==null:
+    !validId(evidenceId))throw Error('invalid_consequence_source');
+  return {source:input.source,target:input.target,delta:input.delta,
+    reason:input.reason.trim(),evidenceModule:input.evidenceModule,
+    evidenceId};
+}
+export function parseConsequenceDecision(input){
+  requireShape(input,['action','id','reason','expectedVersion',
+    'expectedAttitudeVersion','requestKey']);
+  if(!validId(input.id)||!validText(input.reason,10,2000)||
+      !validVersion(input.expectedVersion)||input.expectedVersion<1||
+      !validKey(input.requestKey)||
+      (input.action==='applyConsequence'?
+        !validVersion(input.expectedAttitudeVersion)||
+        input.expectedAttitudeVersion<1:
+        input.expectedAttitudeVersion!==undefined))
+    throw Error('invalid_consequence_decision');
+  return {id:input.id,reason:input.reason.trim(),
+    ...(input.action==='applyConsequence'?
+      {expectedAttitudeVersion:input.expectedAttitudeVersion}:{})};
+}
+export function applyPoliticalDelta(current,delta){
+  if(!validDisposition(current)||!Number.isInteger(delta)||
+      delta===0||Math.abs(delta)>2)throw Error('invalid_consequence_delta');
+  return Math.max(-3,Math.min(3,current+delta));
+}
