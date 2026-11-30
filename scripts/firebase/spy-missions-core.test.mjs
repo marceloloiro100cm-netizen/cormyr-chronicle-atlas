@@ -182,8 +182,8 @@ test('Solar reconciliation does not alter others, decided missions or ambiguous 
  assert.equal(attempt({awards:[{operationId:o.id}]}).status,'ineligible');
  assert.equal(attempt({calendar:{...calendar,month:10,day:1}}).status,'outside_window');
  assert.equal(attempt({items:[{timeline:t,operation:o,agent:a},
-  {timeline:t,operation:{...o,id:'other'},agent:{...a,id:'other',
-   codename:'Solar'}}]}).status,'not_found');
+  {timeline:{...t,operationId:'another'},operation:{...o,id:'another',assetId:'agent2'},
+   agent:{...a,id:'agent2',codename:'Solar'}}]}).status,'ambiguous');
  assert.equal(attempt({items:[{timeline:t,operation:{...o,status:'completed'},agent:a}]}).changes.length,0);
  assert.equal(attempt({catalog:[{id:o.targetId,name:'Blackwater'}]}).changes.length,0);
 });
