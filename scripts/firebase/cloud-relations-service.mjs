@@ -6,6 +6,7 @@
 import {randomUUID} from 'node:crypto';
 import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
+import {projectVassalSignals,projectSpyOperationalSignals} from './cloud-relations-signals.mjs';
 import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {
   digest,validId,validRef,validKey,validVersion,narratorAllowed,
@@ -64,6 +65,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   const access=domain.collection('access');
   const overlay=runtime.collection('accountAccess');
   const houses=domain.collection('houses');
+  const nobleStage=db.collection('migrationNobleHouseStage').doc(snapshotId);
+  const houseEconomies=runtime.collection('houseEconomies');
+  const spyOperations=runtime.collection('spyOperations');
   const entities=runtime.collection('relationsEntities');
   const names=runtime.collection('relationsEntityNames');
   const attitudes=runtime.collection('relationsAttitudes');
@@ -216,6 +220,79 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         query=query.startAfter(anchor);
       }
       return pageResult(await query.limit(PAGE_SIZE+1).get());
+    },token);
+  }
+
+  /**
+   * Narrator-only consultative view. No vassalage is silently inserted into
+   * relationsTies; no spy information becomes a political disposition.
+   * Espionage is explicitly limited to CURRENT OPERATIONAL overlays.
+   * The archival material remains available in the dedicated Spy module.
+   */
+  async function focusSignals(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','focus'].includes(k))||
+      !validRef(input.focus)||input.focus.kind!=='house')
+      deny('invalid_signal_focus',400);
+    const houseId=input.focus.id;
+    return authorizedRead(uid,async()=>{
+      const [house,official,operational,source]=await Promise.all([
+        houses.doc(digest('house:'+houseId)).get(),
+        houses.limit(251).get(),
+        houseEconomies.doc(digest('house:'+houseId)).get(),
+        nobleStage.collection('sheets').doc(digest('noble-sheet:'+houseId)).get(),
+      ]);
+      if(!house.exists||house.data()?.sourceId!==houseId||
+        house.data()?.active!==true)deny('house_unavailable',404);
+      if(official.size>250)deny('relations_entity_catalog_too_large',503);
+      const knownHouses=Object.create(null);
+      for(const doc of official.docs){
+        const row=doc.data();
+        if(row?.active===true&&validId(row.sourceId)&&
+          typeof row.name==='string'&&row.name.length>0)
+          knownHouses[row.sourceId]=row.name;
+      }
+      let vassals=[],vassalCoverage='unavailable';
+      const o=docData(operational),s=docData(source);
+      if(o&&s&&o.houseId===houseId&&o.private===true&&
+        o.status==='active'&&o.sourceSnapshotId===snapshotId&&
+        o.sourceReconciled===true&&o.seedVerified===true&&
+        s.houseId===houseId&&s.state?.houseId===houseId&&
+        Number.isSafeInteger(s.version)&&s.version>=0&&
+        o.sourceSheetVersion===s.version&&
+        o.state?.houseId===houseId&&
+        /^[a-f0-9]{64}$/.test(o.stateHash??'')&&
+        /^[a-f0-9]{64}$/.test(o.sourceStateHash??'')){
+        try{
+          vassals=projectVassalSignals(o.state,houseId,knownHouses);
+        }catch{deny('relations_vassal_source_invalid',503);}
+        vassalCoverage='operational';
+      }
+      let spyCoverage='disabled',spyMissions=[];
+      if(env.CORMYR_FIREBASE_SPY_ENABLED==='true'){
+        const root=await runtime.get();
+        if(!validRuntime(docData(root),snapshotId))
+          deny('cloud_relations_not_ready',503);
+        if(root.data()?.spyReadApproved===true){
+          const docs=await spyOperations.limit(1001).get();
+          if(docs.size>1000)deny('relations_spy_catalog_too_large',503);
+          const rows=docs.docs.map(doc=>{
+            const raw=doc.data();
+            if(!validKey(raw?.key)||doc.id!==digest('operation:'+raw.key))
+              deny('relations_spy_source_invalid',503);
+            return raw;
+          });
+          try{
+            spyMissions=projectSpyOperationalSignals(rows,houseId,snapshotId);
+          }catch{deny('relations_spy_source_invalid',503);}
+          const liveAgain=await runtime.get();
+          if(!validRuntime(docData(liveAgain),snapshotId)||
+            liveAgain.data()?.spyReadApproved!==true)
+            deny('relations_spy_read_revoked',403);
+          spyCoverage='operational_only';
+        }else spyCoverage='not_approved';
+      }
+      return {focus:input.focus,vassals,vassalCoverage,
+        spyMissions,spyCoverage};
     },token);
   }
 
@@ -484,6 +561,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       }
       if(input.action==='listPage')return listPage(uid,input,token);
       if(input.action==='focusRecords')return focusRecords(uid,input,token);
+      if(input.action==='focusSignals')return focusSignals(uid,input,token);
       if(input.action==='getAttitude')return getAttitude(uid,input,token);
       if(!MUTATIONS.has(input.action))deny('invalid_action',400);
       return mutate(uid,input);
