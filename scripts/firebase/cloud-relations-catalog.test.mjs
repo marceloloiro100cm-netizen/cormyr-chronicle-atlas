@@ -72,3 +72,16 @@ test('fonte operacional prevalece sem modificar atividade nem duplicar organiza�
   assert.equal(organizations.filter(e=>e.name==='Harpistas').length,1);
   assert.equal(organizations.find(e=>e.name==='Harpistas').id,'custom-id');
 });
+
+test('cobertura mínima: 170 Casas conectadas, Obarskyr e Montgomery sem fonte comprovada',()=>{
+  const degrees=new Map(CORMYR_HOUSES.map(h=>[h.id,0]));
+  for(const house of CORMYR_HOUSES){
+    if(!house.parentId)continue;
+    assert.ok(degrees.has(house.parentId),'Suserano não existe: '+house.name);
+    degrees.set(house.id,degrees.get(house.id)+1);
+    degrees.set(house.parentId,degrees.get(house.parentId)+1);
+  }
+  assert.equal([...degrees.values()].filter(n=>n>0).length,170);
+  assert.deepEqual(CORMYR_HOUSES.filter(h=>!degrees.get(h.id)).map(h=>h.name).sort(),
+    ['Obarskyr','Montgomery'].sort());
+});
