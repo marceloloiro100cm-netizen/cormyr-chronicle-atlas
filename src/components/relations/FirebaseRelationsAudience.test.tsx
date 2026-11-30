@@ -69,6 +69,62 @@ describe('Teia compartilhada na área Firebase',()=>{
       action:'audienceProposalsPage',cursor:'private-1',
     });
   });
+  it('não oculta Casas depois de 12 vínculos no mapa e identifica cobertura parcial',async()=>{
+    const extras=Array.from({length:13},(_,i)=>({
+      id:'house-'+String(i+1).padStart(2,'0'),name:'Casa '+(i+1),
+      region:'Dragon Coast',
+    }));
+    mocks.request.mockImplementation(async(req:{action:string})=>{
+      if(req.action!=='audienceOverview')throw Error('unexpected');
+      const initial=sample('editor');
+      return {...initial,houses:[houseA,...extras],
+        notices:extras.map((h,i)=>({
+          id:'bulletin-'+i,sourceHouseId:'house-a',targetHouseId:h.id,
+          type:'trade',title:'Aviso '+i,
+          summary:'Comunicado público e intencional do narrador.',
+          publishedAt:'2026-11-30T18:00:00Z',
+        })),
+        pagination:{...initial.pagination,
+          notices:{hasMore:true,nextCursor:'bulletin-12'}}};
+    });
+    render(<FirebaseRelationsAudienceLauncher profile="editor"/>);
+    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+    expect(await screen.findByText(/13 Casas relacionadas nos comunicados carregados/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/Há outras páginas de comunicados/)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Casa 13 (1)'})).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Próxima'}));
+    expect(screen.getByRole('button',{name:'Casa 13 (1)'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Casa 13 (1)'}));
+    expect(screen.getByRole('heading',{name:'Mapa de relações divulgadas'}))
+      .toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Casa A (1)'})).toBeInTheDocument();
+  });
+  it('filtra histórico do jogador e mostra datas de resposta sem abrir dados privados',async()=>{
+    mocks.request.mockImplementation(async(req:{action:string})=>{
+      if(req.action!=='audienceOverview')throw Error('unexpected');
+      const initial=sample('jogador');
+      return {...initial,proposals:[...initial.proposals,{
+        id:'private-done',houseId:'house-a',targetHouseId:'house-b',
+        type:'contact',title:'Resposta registrada',
+        message:'Mensagem privada da mesma Casa.',
+        status:'acknowledged',version:2,
+        createdAt:'2026-11-30T18:00:00Z',
+        reviewedCampaignDate:'1522-10-21',
+        reply:'O Narrador confirmou a análise, sem tratado.',
+      }]};
+    });
+    render(<FirebaseRelationsAudienceLauncher profile="jogador"/>);
+    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+    expect(await screen.findByText(/Minha proposta/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Respondidas'}));
+    expect(screen.getByText(/Resposta registrada/)).toBeInTheDocument();
+    expect(screen.getByText(/O Narrador confirmou a análise/)).toBeInTheDocument();
+    expect(screen.queryByText(/Minha proposta/)).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Em análise'}));
+    expect(screen.getByText(/Minha proposta/)).toBeInTheDocument();
+    expect(screen.queryByText(/Resposta registrada/)).toBeNull();
+  });
   it('Jogador consulta vínculos publicados e submete proposta somente da Casa editável',async()=>{
     mocks.request.mockImplementation(async(request:{action:string})=>{
       if(request.action==='audienceOverview')return sample('jogador');
