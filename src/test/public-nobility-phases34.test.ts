@@ -31,7 +31,7 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   expect(nav.matchesKind(byName(all,'Phelles'),'royal')).toBe(true);
   expect(nav.matchesKind(byName(all,'Drauthglas'),'unconfirmed')).toBe(true);
   expect(html).toContain('id="noble-kind"');
-  expect(html).toContain('nobility-navigation.js?v=20261127p34');
+  expect(html).toContain('nobility-navigation.js?v=20261130feudal');
   expect(app).toContain("kind:params.get('kind')||''");
   expect(app).toContain("state.noble.kind=e.target.value");
   expect(app).toContain("params.set(key,String(value))");
