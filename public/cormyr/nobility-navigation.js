@@ -15,7 +15,7 @@
  function kindOf(house){
   if(!house)return 'unconfirmed';
   const kind=house.hierarchy?.kind;
-  if(kind==='historical')return 'historical';
+  if(house.extinct===true||kind==='historical')return 'historical';
   if(kind==='crown'||house.catalogClassification==='royal')return 'royal';
   if(kind==='regional'||house.catalogClassification==='major')return 'major';
   if(kind==='documented'&&house.hierarchy?.parent)return 'vassal';
@@ -29,10 +29,18 @@
   const parent=parentName?list.find(h=>norm(h.name)===parentName&&h.nobleId!==house?.nobleId)||null:null;
   const recorded=list.filter(h=>h.nobleId!==house?.nobleId&&norm(h.hierarchy?.parent)===own)
    .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  // Historical allegiance survives a transfer without creating two active
+  // suseranos. This keeps extinct Marliir's ten former vassals in its archive.
+  const former=list.filter(h=>h.nobleId!==house?.nobleId&&
+   norm(h.hierarchy?.formerParent)===own&&norm(h.hierarchy?.parent)!==own);
+  const historical=[...new Map([
+    ...recorded.filter(h=>h.hierarchy?.kind==='historical'),
+    ...former,
+   ].map(h=>[h.nobleId,h])).values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   return {
    parent,
    direct:recorded.filter(h=>['documented','regional'].includes(h.hierarchy?.kind)),
-   historical:recorded.filter(h=>h.hierarchy?.kind==='historical'),
+   historical,
    pending:recorded.filter(h=>!['documented','regional','historical'].includes(h.hierarchy?.kind)),
   };
  }
