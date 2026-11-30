@@ -34,6 +34,10 @@ export function FirebaseNarratorConsequences({
   const [reason,setReason]=useState('');
   const [evidenceModule,setEvidenceModule]=useState<Consequence['evidenceModule']>('manual');
   const [evidenceId,setEvidenceId]=useState('');
+  const [evidenceCatalog,setEvidenceCatalog]=useState<{
+    mail:{id:string;title:string;campaignDate:string|null}[];
+    newspaper:{id:string;title:string;campaignDate:string|null}[];
+  }|null>(null);
   const [reviewReasons,setReviewReasons]=useState<Record<string,string>>({});
   const [working,setWorking]=useState(false);
   const [error,setError]=useState('');
@@ -64,6 +68,20 @@ export function FirebaseNarratorConsequences({
       setError(e instanceof Error?e.message:'Não foi possível salvar. Tente novamente.');
       return false;
     }finally{setWorking(false);}
+  }
+  async function loadEvidence(){
+    if(locked)return;
+    setWorking(true);setError('');
+    try{
+      const results=await onMutation({action:'listEvidence'}) as {
+        mail:{id:string;title:string;campaignDate:string|null}[];
+        newspaper:{id:string;title:string;campaignDate:string|null}[];
+      };
+      if(!Array.isArray(results.mail)||!Array.isArray(results.newspaper))
+        throw Error('Lista de evidências inválida.');
+      setEvidenceCatalog(results);
+    }catch(e){setError(e instanceof Error?e.message:'Não foi possível consultar as fontes.');}
+    finally{setWorking(false);}
   }
   async function propose(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
@@ -147,12 +165,28 @@ export function FirebaseNarratorConsequences({
           <option value="cloud_newspaper">Edição publicada no Firebase</option>
         </select>
       </label>
-      {evidenceModule!=='manual'&&<label className="text-sm md:col-span-2">
-        ID exato do registro oficial (será verificado no servidor)
-        <input className={formClass} required value={evidenceId}
-          onChange={e=>setEvidenceId(e.target.value)}
-          placeholder={evidenceModule==='cloud_mail'?'ID da Missiva Cloud':'ID da edição Cloud'}/>
-      </label>}
+      {evidenceModule!=='manual'&&<div className="space-y-2 md:col-span-2">
+        <button type="button" className={secondary} disabled={locked}
+          onClick={()=>void loadEvidence()}>Consultar Missivas e edições verificadas</button>
+        <label className="block text-sm">Registro oficial utilizado como evidência
+          {evidenceCatalog&&
+            (evidenceModule==='cloud_mail'?evidenceCatalog.mail:evidenceCatalog.newspaper).length>0?
+            <select className={formClass} required value={evidenceId}
+              onChange={e=>setEvidenceId(e.target.value)}>
+              <option value="">Selecionar registro…</option>
+              {(evidenceModule==='cloud_mail'?evidenceCatalog.mail:evidenceCatalog.newspaper)
+                .map(item=><option key={item.id} value={item.id}>
+                  {item.title} {item.campaignDate?' · '+item.campaignDate:''}
+                </option>)}
+            </select>:
+            <input className={formClass} required value={evidenceId}
+              onChange={e=>setEvidenceId(e.target.value)}
+              placeholder={evidenceModule==='cloud_mail'?'ID da Missiva Cloud':'ID da edição Cloud'}/>}
+        </label>
+        <p className="text-xs text-stone-600">
+          São oferecidas somente fontes definitivas do Firebase, sem exibir o conteúdo das cartas.
+          Se a fonte não aparecer, utilize seu identificador oficial.</p>
+      </div>
       <label className="text-sm md:col-span-2">Por que essa relação deve mudar?
         <textarea required minLength={10} maxLength={2000} className={formClass}
           rows={3} value={reason} onChange={e=>setReason(e.target.value)}
