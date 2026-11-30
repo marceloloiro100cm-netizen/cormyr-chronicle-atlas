@@ -4,6 +4,7 @@ import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
+import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {matchesDiplomaticPolarity,matchesDiplomaticText} from '@/lib/relations/filters';
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
@@ -320,6 +321,7 @@ export function FirebaseNarratorRelations(){
   const [relationSearch,setRelationSearch]=useState('');
   const [polar,setPolar]=useState(false);
   const [includeFormal,setIncludeFormal]=useState(true);
+  const [showSharedPreview,setShowSharedPreview]=useState(false);
   const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
   const [from,setFrom]=useState('');
   const [to,setTo]=useState('');
@@ -725,6 +727,11 @@ export function FirebaseNarratorRelations(){
             <button className={actionClass} type="button" aria-pressed={includeFormal}
               onClick={()=>setIncludeFormal(s=>!s)}>
               {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button>
+            {selected?.kind==='house'&&<button type="button" className={actionClass}
+              aria-expanded={showSharedPreview}
+              onClick={()=>setShowSharedPreview(value=>!value)}>
+              {showSharedPreview?'Fechar prévia pública':'Prévia publicada para esta Casa'}
+            </button>}
             <button className={actionClass} type="button" disabled={!focused||focalBusy||Boolean(focalError)}
               onClick={exportFocusReport} aria-label="Exportar relatório diplomático da entidade selecionada">
               <FileText className="mr-1 inline size-4" aria-hidden="true"/>Exportar relatório</button>
@@ -743,6 +750,11 @@ export function FirebaseNarratorRelations(){
               placeholder="Nome, motivo ou compromisso…"/>
           </label>
         </div>
+        {showSharedPreview&&selected?.kind==='house'&&
+          <FirebaseRelationsNarratorPreview key={selected.id}
+            playerName={selected.name}
+            houses={[{id:selected.id,name:selected.name}]}
+            onReturn={()=>setShowSharedPreview(false)}/>}
         {focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
           focused?<RelationshipMap focus={focus} entities={active}
