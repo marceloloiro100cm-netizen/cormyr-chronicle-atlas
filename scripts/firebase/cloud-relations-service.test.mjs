@@ -480,6 +480,21 @@ describe('Teia de Relações — vencimentos no calendário de Harptos',()=>{
 });
 
 describe('Teia de Relações — calendário oficial e agenda informativa',()=>{
+  it('rejects a private overview when the HUB date changes during the read',async()=>{
+    const f=fixture(),calendarPath='migrationTimeEngineStage/'+snapshot+'/calendar/current';
+    const originalEntries=f.store.entries.bind(f.store);
+    let changed=false;
+    f.store.entries=()=>{
+      if(!changed){
+        changed=true;
+        f.put(calendarPath,{year:1522,month:9,day:22,version:31,festival:null});
+      }
+      return originalEntries();
+    };
+    await assert.rejects(f.service.execute('valid-narrator',{action:'overview'}),
+      e=>e.status===409&&e.code==='relations_calendar_changed');
+    assert.equal(changed,true);
+  });
   it('returns the authenticated HUB date without changing treaty and obligation states',async()=>{
     const f=fixture(),token='valid-narrator';
     const pact=await f.service.execute(token,{
