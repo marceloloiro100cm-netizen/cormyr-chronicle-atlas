@@ -56,3 +56,68 @@
 - [ ] Ativação controlada por feature flag, desabilitada por padrão.
 
 **Regra permanente:** alterações somente via GitHub; publicar exclusivamente pelo Firebase App Hosting. Não usar Lovable/Vercel.
+
+## Implementado nesta branch (ainda sem publicação)
+- `src/components/relations/FirebaseNarratorRelations.tsx`: mapa inicial, filtros,
+  relações direcionais, pactos, obrigações, entidades e histórico.
+- `src/components/relations/FirebaseNarratorConsequences.tsx`: fila de propostas
+  e aprovação/rejeição manual, com seleção das fontes definitivas Firebase.
+- `scripts/firebase/cloud-relations-service.mjs`: leitura e escrita autenticada,
+  versionamento otimista, idempotência, evidência obrigatoriamente final, auditoria.
+- `scripts/firebase/cloud-relations-core.mjs`: validação do domínio e dos efeitos.
+- `src/routes/api/firebase-cloud-relations.ts`: somente POST autenticado,
+  indisponível sem `CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED=true`.
+- Entrada exclusiva no menu do Narrador em `FirebaseOfficialFrame` e
+  integração em `src/routes/firebase-access.tsx`. Os layouts legados foram
+  deliberadamente preservados para respeitar seus hashes de regressão.
+
+### Contrato da API privada V1
+Ações de leitura: `overview` e `listEvidence`.
+Mutação de entidades: `createEntity`, `updateEntity`, `archiveEntity`.
+Relações e compromissos: `setAttitude`, `createTie`, `transitionTie`,
+`createObligation`, `transitionObligation`.
+Consequências: `proposeConsequence`, `applyConsequence`,
+`rejectConsequence`.
+Toda mutação exige `requestKey` e `expectedVersion` (validados no servidor).
+Uma relação inicial precisa existir para aplicar um efeito; proposta não
+altera a disposição; o vínculo fonte é revalidado na mesma transação da
+aprovação. A aprovação altera **somente** `relationsAttitudes`.
+
+### Evidências
+Fontes verificáveis na versão atual:
+- `manual`: justificativa própria do Narrador;
+- `cloud_mail`: missiva Cloud entregue, não excluída, no mesmo snapshot;
+- `cloud_newspaper`: edição Cloud publicada, não cancelada, no mesmo snapshot.
+
+O seletor oferece somente metadados das fontes definitivas — título, ID,
+data da campanha — não o conteúdo das cartas.
+A conexão com cartas historicamente importadas, dossiês de Espionagem,
+cronogramas automáticos e publicação por jogador **não** foi implementada.
+Nenhuma inteligência artificial cria relações automaticamente.
+
+### Critérios de homologação e publicação
+1. No pull request em rascunho, executar build, testes de domínio, testes
+   de regressão e revisão de segurança.
+2. Usar uma conta real de Narrador no Firebase para testar `overview`,
+   gravações, recarregamento e bloqueio de duplicatas.
+3. Testar identidade real de Jogador, Editor e sessão revogada:
+   `overview`, `listEvidence` e **todas** as mutações devem negar acesso.
+4. Conferir que `Sua vez`, `Mediação`, `Sem ação`, Jornal e HUB Temporal
+   continuam sem regressão, e nenhum dado da Teia aparece em requisições públicas.
+5. Somente após homologação, disponibilizar a flag privada de runtime e
+   publicar pelo Firebase App Hosting. A flag permanece **ausente/desligada**.
+6. Reversão operacional: desligar a flag; o acervo privado permanece intacto,
+   sem exclusões nem migrações destrutivas.
+
+### Testes direcionados
+```sh
+node --test scripts/firebase/cloud-relations-service.test.mjs
+bun run test -- src/lib/relations/domain.test.ts
+bun run build
+bunx tsc --noEmit
+```
+
+**Observação de infraestrutura:** os sete erros TypeScript conhecidos em
+`operational-spy-narrator.ts` e seu arquivo de teste já estão presentes
+na `main` e devem ser tratados separadamente. Este módulo não altera
+o serviço operacional de Espionagem.
