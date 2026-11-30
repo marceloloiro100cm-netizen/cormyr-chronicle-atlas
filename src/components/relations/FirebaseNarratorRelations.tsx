@@ -5,6 +5,7 @@ import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
+import {FirebaseRelationsHierarchy} from './FirebaseRelationsHierarchy';
 import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {BASE_DIPLOMATIC_VIEW,zoomDiplomaticView,panDiplomaticView,
@@ -21,7 +22,9 @@ import {
 /** All reads and writes are server-authorized. This component has no demo data. */
 type Ref={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
 type Entity=Ref&{name:string;region?:string;role?:string;description?:string;
-  crest?:string|null;version?:number;archived?:boolean};
+  crest?:string|null;version?:number;archived?:boolean;official?:boolean;
+  catalogOnly?:boolean;parentHouseId?:string|null;hierarchyKind?:string;
+  hierarchyNote?:string};
 type Attitude={id:string;source:Ref;target:Ref;disposition:number;version:number;
   reason:string;updatedAt:string};
 type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:string;
@@ -64,12 +67,13 @@ type Overview={
   pagination:Record<PageKind,PageInfo>;
   totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
 };
-type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'sinais'|'consequencias'|'entidades'|'historico'|'divulgacoes';
+type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'sinais'|'vassalagens'|'consequencias'|'entidades'|'historico'|'divulgacoes';
 const tabs:readonly {key:Tab;label:string}[]=[
   {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
   {key:'pactos',label:'Pactos e Favores'},
   {key:'prazos',label:'Prazos'},
   {key:'sinais',label:'Fontes oficiais'},
+  {key:'vassalagens',label:'Vassalagens'},
   {key:'consequencias',label:'Consequências'},
   {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
   {key:'divulgacoes',label:'Visão compartilhada'},
@@ -585,7 +589,8 @@ export function FirebaseNarratorRelations(){
   useEffect(()=>{
     const ref=refFromKey(focus);
     setSignals(null);setSignalsError('');
-    if(tab!=='sinais'||!data||!ref||ref.kind!=='house'){
+    if(tab!=='sinais'||!data||!ref||ref.kind!=='house'||
+      data.houses.some(h=>h.id===ref.id&&h.catalogOnly)){
       setSignalsBusy(false);return;
     }
     let active=true;
@@ -806,7 +811,8 @@ export function FirebaseNarratorRelations(){
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível arquivar a entidade.');}
     finally{setBusy(false);}
   }
-  return <section aria-label="Teia de Relações do Narrador" className="space-y-4">
+  return <section aria-label="Teia de Relações do Narrador"
+    className="mx-auto w-full max-w-[1920px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-900">Chancelaria · Narrador</p>
@@ -923,6 +929,9 @@ export function FirebaseNarratorRelations(){
           <button className={actionClass} type="button" onClick={()=>setForm(null)}>Cancelar</button>
         </div>
       </form>}
+      {tab==='vassalagens'&&<FirebaseRelationsHierarchy
+        houses={data.houses} focus={selected?.kind==='house'?selected.id:''}
+        onFocus={id=>{setFocus('house:'+id);setTab('mapa');}}/>}
       {tab==='mapa'&&<div className="space-y-3">
         <div className="flex flex-wrap justify-between gap-2">
           <h3 className="font-serif text-lg font-bold">Mapa de relações políticas</h3>
@@ -1119,6 +1128,10 @@ export function FirebaseNarratorRelations(){
          </p>
          {selected?.kind!=='house'?<p className="text-sm text-stone-600">
            Selecione uma Casa oficial para consultar os registros operacionais.
+         </p>:selected.catalogOnly?<p className="rounded border border-amber-900/20 p-3 text-sm">
+           Esta Casa está no acervo público, mas não possui ficha operacional
+           reconciliada na Teia. Consulte Vassalagens para a hierarquia documental;
+           nenhuma lealdade ou espionagem operacional foi presumida.
          </p>:signalsBusy?<p role="status">Verificando fontes operacionais…</p>:
          signalsError?<p role="alert" className="text-red-800">{signalsError}</p>:
          !signals||keyOf(signals.focus)!==focus?<p role="status">Consulta indisponível.</p>:
@@ -1318,7 +1331,7 @@ export function FirebaseNarratorRelations(){
               <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
                 <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
             </button>
-            {row.kind!=='house'&&<div className="flex flex-wrap gap-1">
+            {row.kind!=='house'&&!row.catalogOnly&&<div className="flex flex-wrap gap-1">
               <button type="button" className={actionClass} disabled={busy}
                 aria-label={'Editar entidade '+row.name}
                 onClick={()=>startEntityForm(row)}>Editar</button>
