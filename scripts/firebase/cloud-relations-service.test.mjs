@@ -1462,3 +1462,53 @@ describe('Teia — encaminhamento privado Casa-a-Casa com aceite do Narrador',()
     assert.ok(!JSON.stringify(author).includes('representante'));
   });
 });
+
+
+describe('Teia — importação canônica sem alterar o estágio de Casas',()=>{
+  it('Narrador vincula Casa de arquivo e organização canônica, sem falsificar disposição',async()=>{
+    const f=fixture();
+    const archive={kind:'house',id:'phelles'};
+    const faction={kind:'faction',id:'catalog-faction-zhentarim'};
+    const before=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.ok(before.houses.some(h=>h.id==='phelles'&&h.catalogOnly));
+    assert.ok(before.entities.some(e=>e.id===faction.id&&e.catalogOnly));
+    assert.equal(before.attitudes.length,0);
+    const created=await f.service.execute('valid-narrator',{
+      action:'setAttitude',source:archive,target:faction,disposition:-1,
+      reason:'Decisão formal e documentada pelo narrador',
+      expectedVersion:0,requestKey:key('archive-faction'),
+    });
+    assert.equal(created.version,1);
+    const after=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.equal(after.attitudes.length,1);
+    const opposite=await f.service.execute('valid-narrator',{
+      action:'setAttitude',source:faction,target:archive,disposition:1,
+      reason:'Perspectiva independente registrada pelo narrador',
+      expectedVersion:0,requestKey:key('faction-archive'),
+    });
+    assert.notEqual(opposite.id,created.id);
+    await assert.rejects(f.service.execute('valid-editor',{
+      action:'setAttitude',source:faction,target:archive,disposition:0,
+      reason:'Editor não decide política da campanha',expectedVersion:0,
+      requestKey:key('editor-canon'),
+    }),e=>e.status===403);
+    const audience=await f.service.execute('valid-editor',{action:'audienceOverview'});
+    assert.ok(audience.houses.some(h=>h.id==='phelles'));
+    assert.ok(!JSON.stringify(audience).includes('Decisão formal'));
+  });
+  it('Jogador pode propor contato com Casa nobre do catálogo, mas só por sua Casa editável',async()=>{
+    const f=fixture();
+    const request={action:'submitPlayerProposal',houseId:a.id,targetHouseId:'phelles',
+      type:'contact',title:'Audiência com a Coroa',
+      message:'Solicitamos reunião formal com o emissário da Coroa nesta estação.',
+      requestKey:key('proposal-crown')};
+    const created=await f.service.execute('valid-jogador',request);
+    assert.equal(created.status,'pending');
+    await assert.rejects(f.service.execute('valid-editor',{...request,
+      requestKey:key('editor-crown')}),e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      ...request,houseId:'phelles',targetHouseId:a.id,
+      requestKey:key('forged-crown'),
+    }),e=>e.status===403);
+  });
+});
