@@ -17,6 +17,12 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(frame).toContain("role==='narrador'");
     const legacy=source('src/components/players/narrator-missives-hub.tsx');
     expect(legacy).not.toContain("['teia','Teia de Relações']");
+    const workspace=source('src/components/players/players-workspace.tsx');
+    expect(workspace).toContain("section==='teia'&&firebaseMode?<FirebaseNarratorRelations/>");
+    expect(workspace).toContain("entry[0]==='dossies'&&firebaseMode");
+    expect(workspace).toContain("data.admin");
+    expect(workspace).toContain("const FirebaseNarratorRelations=lazy(");
+    expect(source('src/components/players/narrator/narrator-ui.tsx')).toContain("teia:");
     expect(source('public/cormyr/app.js')).not.toContain('Teia de Relações');
   });
   it('bloqueia a rota no servidor por padrão e sem sessão',()=>{
