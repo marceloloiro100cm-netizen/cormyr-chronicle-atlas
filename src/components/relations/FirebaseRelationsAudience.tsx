@@ -322,6 +322,24 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   </div>;
 }
 
+/**
+ * Conteúdo integrado ao Conselho Firebase: a API continua impondo o escopo
+ * efetivo do Jogador; montar esta aba nunca concede acesso de Narrador.
+ */
+export function FirebaseRelationsAudiencePanel(){
+  return <section className="space-y-4 rounded-xl border border-amber-900/20 bg-[#f8f2e7] p-3 text-stone-900 sm:p-5"
+    aria-label="Relações Diplomáticas da Casa">
+    <header className="border-b border-amber-900/20 pb-3">
+      <h2 className="font-serif text-2xl font-bold">Relações Diplomáticas</h2>
+      <p className="text-sm text-stone-700">
+        Comunicados divulgados e suas propostas privadas ao Narrador.
+        Outras relações e segredos da Chancelaria não são mostrados.
+      </p>
+    </header>
+    <SharedContent role="jogador"/>
+  </section>;
+}
+
 export function FirebaseRelationsAudienceLauncher({profile}:{
   profile:'jogador'|'editor';
 }){
