@@ -6,6 +6,24 @@
  * - current, reconciled House economy (vassal commitments)
  * - operational spy overlay only (not the imported spy archive)
  */
+import {createHash} from 'node:crypto';
+
+/** Same stable JSON ordering used by canonical House operation hashes. */
+export function canonicalHouseStateHash(value){
+  const normalize=v=>{
+    if(v===null||typeof v==='string'||typeof v==='boolean')return v;
+    if(typeof v==='number'&&Number.isFinite(v))return v;
+    if(Array.isArray(v))return v.map(normalize);
+    if(v&&typeof v==='object'&&!Array.isArray(v)){
+      const result={};
+      for(const k of Object.keys(v).sort())result[k]=normalize(v[k]);
+      return result;
+    }
+    throw Error('invalid_house_state_hash');
+  };
+  return createHash('sha256').update(JSON.stringify(normalize(value))).digest('hex');
+}
+
 const MAX_VASSALS=200;
 const MAX_SIGNALS=100;
 const STATES=new Set(['proposed','approved','ended']);
