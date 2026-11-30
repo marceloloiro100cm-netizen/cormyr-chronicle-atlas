@@ -41,7 +41,10 @@ describe('Teia — sinais oficiais, somente leitura',()=>{
         status,missionKind:'house_recon',assetId:'secret-agent',requestedFields:['army']},
     });
     const rows=[op('op-1','h1','h2'),op('op-2','h2','h1'),
-      op('op-3','h12','h3'),op('op-4','h2','h3')];
+      op('op-3','h12','h3'),op('op-4','h2','h3'),
+      {...op('region-op','h1','Dragon Coast'),payload:{
+        ...op('region-op','h1','Dragon Coast').payload,targetType:'region'}},
+    ];
     const projected=projectSpyOperationalSignals(rows,'h1',snap);
     assert.deepEqual(projected.map(p=>[p.id,p.role]),[['op-1','origin'],['op-2','target']]);
     const serialized=JSON.stringify(projected);
