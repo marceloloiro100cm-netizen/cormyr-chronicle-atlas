@@ -56,15 +56,27 @@ describe('Teia de Relações — mapa focal e escalabilidade',()=>{
   it('limita exatamente a 30 de 172 Casas sem perder a contagem dos demais vínculos',()=>{
     const houses=Array.from({length:172},(_,i)=>house('h'+i,'Casa '+String(i).padStart(3,'0')));
     const a=houses.map((h,i)=>att('att'+i,h.id,i%7-3));
-    const g=buildRelationFocusGraph({
-      focus,entities:[house('ashkar'),...houses],attitudes:a,ties:[],obligations:[],
-    });
-    expect(g.neighborKeys).toHaveLength(30);
-    expect(g.attitudes).toHaveLength(30);
-    expect(g.totalNeighbors).toBe(172);
-    expect(g.hidden).toBe(142);
-    expect(g.neighborKeys[0]).toBe(mapEntityKey(ref('h0')));
-    expect(g.neighborKeys[29]).toBe(mapEntityKey(ref('h29')));
+    const data={focus,entities:[house('ashkar'),...houses],attitudes:a,ties:[],obligations:[]};
+    const first=buildRelationFocusGraph(data);
+    expect(first.neighborKeys).toHaveLength(12);
+    expect(first.attitudes).toHaveLength(12);
+    expect(first.totalNeighbors).toBe(172);
+    expect(first.hidden).toBe(160);
+    expect(first.shownFrom).toBe(1);
+    expect(first.shownTo).toBe(12);
+    expect(first.neighborKeys[0]).toBe(mapEntityKey(ref('h0')));
+    expect(first.neighborKeys[11]).toBe(mapEntityKey(ref('h11')));
+    const second=buildRelationFocusGraph({...data,offset:12});
+    expect(second.neighborKeys[0]).toBe(mapEntityKey(ref('h12')));
+    expect(second.shownFrom).toBe(13);
+    expect(second.shownTo).toBe(24);
+    const final=buildRelationFocusGraph({...data,offset:168});
+    expect(final.neighborKeys).toHaveLength(4);
+    expect(final.hidden).toBe(168);
+    expect(final.shownFrom).toBe(169);
+    expect(final.shownTo).toBe(172);
+    const bounded=buildRelationFocusGraph({...data,offset:100000});
+    expect(bounded.neighborKeys).toEqual(final.neighborKeys);
   });
   it('preserva IDs com dois pontos e não representa auto-relações',()=>{
     const special={kind:'npc',id:'a:b'};
