@@ -13,7 +13,8 @@ const makeRef=(path,store)=>({
   path,id:path.split('/').at(-1),
   doc(id){return makeRef(path+'/'+id,store);},
   collection(name){return makeRef(path+'/'+name,store);},
-  async get(){return makeDoc(path,store.get(path));},
+  async get(){return path.endsWith('/rows')?
+    makeQuery(path,store,Infinity).get():makeDoc(path,store.get(path));},
   limit(max){return makeQuery(path,store,max);},
   orderBy(field,dir){return makeQuery(path,store,Infinity,field,dir);},
   where(field,operator,value){return makeQuery(path,store,Infinity,null,'asc',
@@ -419,6 +420,66 @@ describe('Teia de Relações — sinais consultivos de Casas e Espionagem',()=>{
     await assert.rejects(f.service.execute('valid-narrator',{
       action:'focusSignals',focus:a,
     }),e=>e.status===503);
+  });
+});
+
+describe('Teia de Relações — arquivo de Espionagem importado',()=>{
+  const setArchive=(f,rows)=>{
+    const root='campaignWorkspaceImports/'+snapshot;
+    f.put(root,{status:'complete',private:true});
+    f.put(root+'/tables/spy_operations',{rowCount:rows.length});
+    rows.forEach((row,i)=>f.put(root+'/tables/spy_operations/rows/row-'+i,{row}));
+  };
+  const row=(id,owner,target,status='completed')=>({
+    id,asset_id:'hidden-agent',owner_house_id:owner,
+    target_type:'house',target_id:target,mission_kind:'house_recon',status,
+    requested_fields:['secret'],roll_result:19,
+  });
+
+  it('returns only matching official House records and marks imported state, never current',async()=>{
+    const f=fixture();
+    const input=[row('old-1',a.id,b.id,'traveling'),
+      row('old-2',b.id,a.id,'completed'),row('other',b.id,'house-c')];
+    setArchive(f,input);
+    const result=await f.service.execute('valid-narrator',{
+      action:'focusSpyArchive',focus:a,
+    });
+    assert.equal(result.coverage,'verified_import_snapshot');
+    assert.deepEqual(result.missions.map(x=>[x.id,x.role,x.statusAtImport]),
+      [['old-1','origin','traveling'],['old-2','target','completed']]);
+    assert.equal(JSON.stringify(result).includes('hidden-agent'),false);
+    assert.equal(JSON.stringify(result).includes('secret'),false);
+    assert.equal(JSON.stringify(result).includes('roll_result'),false);
+    const again=await f.service.execute('valid-narrator',{action:'focusSpyArchive',focus:a});
+    assert.deepEqual(again,result);
+  });
+
+  it('does not treat missing imported source as zero historical espionage',async()=>{
+    const f=fixture();
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSpyArchive',focus:a,
+    }),e=>e.status===503&&e.code==='relations_spy_archive_unavailable');
+  });
+
+  it('denies players, editors and arbitrary extra fields before the archive is read',async()=>{
+    const f=fixture();setArchive(f,[row('old-1',a.id,b.id)]);
+    for(const token of ['valid-jogador','valid-editor','unknown-any'])
+      await assert.rejects(f.service.execute(token,{
+        action:'focusSpyArchive',focus:a,
+      }),e=>e.status===401||e.status===403);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSpyArchive',focus:a,debug:true,
+    }),e=>e.status===400);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSpyArchive',focus:{kind:'npc',id:'npc-1'},
+    }),e=>e.status===400);
+  });
+
+  it('returns no partial archive for duplicate or forged imported source rows',async()=>{
+    const f=fixture();setArchive(f,[row('old-1',a.id,b.id),row('old-1',a.id,b.id)]);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSpyArchive',focus:a,
+    }),e=>e.status===503&&e.code==='relations_spy_archive_invalid');
   });
 });
 
