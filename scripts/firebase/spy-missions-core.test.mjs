@@ -101,10 +101,19 @@ test('hub clock moves traveling to operating to review, idempotently', () => {
   assert.equal(m.advanceMissions({actor:narrator,items:items(),calendar:at(14),newId}).length,0);
   const op=m.advanceMissions({actor:narrator,items:items(),calendar:{...calendar,month:0,day:15},newId});
   assert.equal(op[0].operation.status,'operating');assert.equal(op[0].agent.currentLocationId,'L-swordmark');
-  const rev=m.advanceMissions({actor:narrator,items:items(),calendar:{...calendar,month:0,day:25},newId});
+  const late=m.advanceMissions({actor:narrator,items:items(),calendar:{...calendar,month:0,day:25},newId});
+  assert.equal(late[0].operation.status,'operating');
+  assert.equal(late[0].operation.investigationReviewAfterKey,'1522-02-05');
+  assert.equal(m.advanceMissions({actor:narrator,items:[{...items()[0],operation:late[0].operation}],
+    calendar:{...calendar,month:0,day:25},newId}).length,0);
+  const rev=m.advanceMissions({actor:narrator,items:[{...items()[0],operation:late[0].operation}],
+    calendar:{...calendar,month:1,day:5},newId});
   assert.equal(rev[0].operation.status,'pending_narrator_review');assert.equal(rev[0].agent.status,'pending_review');
   assert.equal(m.advanceMissions({actor:narrator,items:[{...items()[0],operation:rev[0].operation}],
-    calendar:{...calendar,month:0,day:25},newId}).length,0);
+    calendar:{...calendar,month:1,day:5},newId}).length,0);
+  const onTime=m.advanceMissions({actor:narrator,items:[{...items()[0],operation:op[0].operation}],
+    calendar:{...calendar,month:0,day:25},newId});
+  assert.equal(onTime[0].operation.status,'pending_narrator_review');
   assert.equal(code(()=>m.advanceMissions({actor:owner,items:items(),calendar,newId})),'denied');
 });
 
