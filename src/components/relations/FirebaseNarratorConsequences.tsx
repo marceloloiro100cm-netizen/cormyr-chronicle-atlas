@@ -62,7 +62,12 @@ export function FirebaseNarratorConsequences({
     try{
       await onMutation({...request,requestKey:pendingKey.current.key});
       pendingKey.current=null;
-      await onRefresh();
+      try{await onRefresh();}
+      catch{
+        // The server mutation succeeded. Never offer a second create attempt
+        // because a refresh was lost. The Narrator can reload the page.
+        setSuccess('A ação foi gravada; a atualização da lista falhou. Atualize a Teia para consultar o registro.');
+      }
       return true;
     }catch(e){
       setError(e instanceof Error?e.message:'Não foi possível salvar. Tente novamente.');
