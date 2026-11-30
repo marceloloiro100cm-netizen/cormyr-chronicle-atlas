@@ -92,6 +92,7 @@ export function spyNarratorClockAlerts(operations:readonly SpyNarratorOperation[
 }
 export function SpyNarratorOperationsCenter(){
  const reviewRef=useRef<HTMLElement|null>(null);
+ const autoSolarCorrectionAttempted=useRef(false);
  const [search,setSearch]=useState('');
  const [state,setState]=useState('attention');
  const [page,setPage]=useState(1);
@@ -115,9 +116,11 @@ export function SpyNarratorOperationsCenter(){
   setAdvancing(true);setRecentResolution('');
   try{
    const result=await advanceSpyActiveMissionsBrowser();
-   setRecentResolution(result.advanced===0
+   setRecentResolution((result.advanced===0
     ?'Nenhuma missão precisou de atualização pela data atual do HUB.'
-    :result.advanced+' missão(ões) avançada(s) conforme a data do HUB.');
+    :result.advanced+' missão(ões) avançada(s) conforme a data do HUB.')+
+    (result.repaired?' '+result.repaired+' cronograma(s) retificado(s) com auditoria.':'')+
+    (result.flagged?' Atenção: '+result.flagged+' inconsistência(s) aguardam revisão manual.':''));
    await Promise.allSettled([
     qc.invalidateQueries({queryKey:['spy-narrator-operations']}),
     qc.invalidateQueries({queryKey:['spy-house-management']}),
@@ -160,6 +163,35 @@ export function SpyNarratorOperationsCenter(){
  const counters=spyOperationCounters(operations);
  const officialDate=clock.data&&!clock.isError?dateKey(clock.data):null;
  const clockAlerts=spyNarratorClockAlerts(operations,officialDate);
+ // Reconciliação excepcional autorizada para Solar/Blacksilver. Apenas o
+ // Narrador pode executar a RPC, que valida identidade, fase e decisões.
+ const solarRepairRequired=Boolean(officialDate&&
+  officialDate>='1522-10-21'&&officialDate<='1522-10-30'&&
+  operations.some(o=>o.agentName.trim().toLowerCase()==='solar'&&
+   o.targetHouseName.trim().replace(/^Casa\\s+/i,'').toLowerCase()==='blacksilver'&&
+   o.investigationEndKey==='1522-10-21'&&
+   ['traveling','operating','pending_narrator_review'].includes(o.status)));
+ useEffect(()=>{
+  if(!solarRepairRequired||autoSolarCorrectionAttempted.current)return;
+  autoSolarCorrectionAttempted.current=true;
+  void (async()=>{
+   setAdvancing(true);
+   try{
+    const result=await advanceSpyActiveMissionsBrowser();
+    setRecentResolution(result.repaired
+     ?'Solar: prazo retificado para 1 de Uktar. A investigação permanece na Semana 3.'
+     :result.flagged
+      ?'Conferência de Solar: existem inconsistências que exigem inspeção no Narrador.'
+      :'Conferência de Solar concluída; nenhuma retificação confirmada.');
+    await Promise.allSettled([
+     qc.invalidateQueries({queryKey:['spy-narrator-operations']}),
+     qc.invalidateQueries({queryKey:['spy-house-management']}),
+    ]);
+   }catch{
+    setRecentResolution('Conferência automática de Solar indisponível. Use Atualizar para tentar novamente.');
+   }finally{setAdvancing(false);}
+  })();
+ },[solarRepairRequired,qc]);
  const pending=state==='attention'
   ?filterSpyOperations(spyNarratorActionQueue(operations),search,'attention')
   :filterSpyOperations(operations,search,state);
