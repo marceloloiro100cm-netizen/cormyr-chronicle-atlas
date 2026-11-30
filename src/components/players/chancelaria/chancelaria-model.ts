@@ -166,7 +166,10 @@ export function isActionableTurn(c:Conversation,ctx:QueueContext):boolean{
 export function queueMembers(q:QueueId,list:Conversation[],ctx:QueueContext):Conversation[]{
   const live=list.filter(c=>!c.root.deleted_at);
   switch(q){
-    case 'attention':return live.filter(c=>conversationUnread(c,ctx));
+    case 'attention':return ctx.admin
+      ?live.filter(c=>!conversationNoAction(c,ctx)&&(
+        isActionableTurn(c,ctx)||(c.kind==='entre'&&delivered(c.root))))
+      :live.filter(c=>conversationUnread(c,ctx));
     case 'yourturn':return live.filter(c=>isActionableTurn(c,ctx)&&!conversationNoAction(c,ctx));
     case 'waiting':return live.filter(c=>delivered(c.root)&&lastAuthor(c)===ctx.uid);
     case 'mediation':return live.filter(c=>c.kind==='entre'&&!conversationNoAction(c,ctx));
