@@ -33,9 +33,14 @@ test('catálogo de 172 Casas confere por ID, nome, região e vínculo com o acer
     assert.equal(out.extinct===true,house.extinct,house.id);
   }
 });
-test('vassalagens: 166 referências vigentes e nenhuma relação feudal com Casas extintas',()=>{
+test('vassalagens: 162 vínculos atuais, 4 históricos e nenhum com Casa extinta',()=>{
   assert.equal(CORMYR_HIERARCHY_AUDIT.parentLinks,166);
-  assert.equal(CORMYR_HIERARCHY_AUDIT.activeLinks,166);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.mappedLinks,166);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.activeLinks,162);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.historicalLinks,4);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.confirmedConnectedExtant,166);
+  assert.deepEqual([...CORMYR_HIERARCHY_AUDIT.unconfirmedCurrent].sort(),
+    ['Arcantlet','Drauthglas','Haldoneir','Melliholli'].sort());
   assert.equal(CORMYR_HIERARCHY_AUDIT.extant,170);
   assert.equal(CORMYR_HIERARCHY_AUDIT.extinct,2);
   assert.equal(CORMYR_HIERARCHY_AUDIT.connectedExtant,170);
@@ -81,7 +86,7 @@ test('fonte operacional prevalece sem modificar atividade nem duplicar organiza�
   assert.equal(organizations.find(e=>e.name==='Harpistas').id,'custom-id');
 });
 
-test('todas as 170 Casas existentes têm conexão atual; Marliir e Obarskyr somente históricas',()=>{
+test('as 170 Casas existentes têm conexão catalogada, distinguindo as históricas',()=>{
   const extant=CORMYR_HOUSES.filter(h=>!h.extinct);
   const ids=new Set(extant.map(h=>h.id));
   const degrees=new Map(extant.map(h=>[h.id,0]));
