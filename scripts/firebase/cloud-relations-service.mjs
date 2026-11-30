@@ -136,18 +136,21 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       deny('consequence_evidence_not_final',409);
   }
 
-  async function authorizedRead(uid,query){
+  async function authorizedRead(uid,query,token){
     // First authorization before any private data is fetched, then revalidate
     // immediately before returning. Never return a partial result on revocation.
     await db.runTransaction(tx=>approved(tx,uid));
     const result=await query();
     await db.runTransaction(tx=>approved(tx,uid));
+    // An already-issued token can be revoked or the Auth account disabled
+    // while a large query is running. Do not return a previously read result.
+    if(await actorId(token)!==uid)deny('authentication_required',401);
     if(Buffer.byteLength(JSON.stringify(result),'utf8')>MAX_RETURN_BYTES)
       deny('relations_response_too_large',503);
     return result;
   }
 
-  async function listAll(uid){
+  async function listAll(uid,token){
     return authorizedRead(uid,async()=>{
       const [extra,h,rel,pact,debts,effects,history]=await Promise.all([
         entities.limit(301).get(),houses.limit(251).get(),
@@ -189,11 +192,11 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           pendingConsequences:consequencesPage.rows.filter(d=>d.status==='pending').length,
         },
       };
-    });
+    },token);
   }
 
   /** Stable, bounded Firestore cursor pages. Never read a whole 172-house graph. */
-  async function listPage(uid,input){
+  async function listPage(uid,input,token){
     if(Object.keys(input).some(k=>!['action','collection','cursor'].includes(k))||
       !['attitudes','ties','obligations','consequences','events'].includes(input.collection)||
       !(input.cursor===null||input.cursor===undefined||
@@ -209,11 +212,11 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         query=query.startAfter(anchor);
       }
       return pageResult(await query.limit(PAGE_SIZE+1).get());
-    });
+    },token);
   }
 
   /** Read one precise relation for consequence approval, even off a list page. */
-  async function getAttitude(uid,input){
+  async function getAttitude(uid,input,token){
     if(Object.keys(input).some(k=>!['action','source','target'].includes(k))||
       !validRef(input.source)||!validRef(input.target))
       deny('invalid_relation_ref',400);
@@ -223,7 +226,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     return authorizedRead(uid,async()=>{
       const doc=await attitudes.doc(id).get();
       return doc.exists?view(doc):null;
-    });
+    },token);
   }
 
   /**
@@ -231,7 +234,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
    * indexes are required; equality by ID is rechecked against the full kind.
    * Hard caps fail closed instead of silently hiding diplomatic connections.
    */
-  async function focusRecords(uid,input){
+  async function focusRecords(uid,input,token){
     if(Object.keys(input).some(k=>!['action','focus'].includes(k))||
       !validRef(input.focus))deny('invalid_relation_ref',400);
     const focus=input.focus;
@@ -256,11 +259,11 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       return {focus,attitudes:select(results[0],results[1],['source','target']),
         ties:select(results[2],results[3],['source','target']),
         obligations:select(results[4],results[5],['debtor','creditor'])};
-    });
+    },token);
   }
 
   /** Only minimal, final-source metadata is returned. Never return correspondence bodies. */
-  async function listEvidence(uid){
+  async function listEvidence(uid,token){
     return authorizedRead(uid,async()=>{
       const [letters,editions]=await Promise.all([
         cloudLetters.orderBy('createdAt','desc').limit(151).get(),
@@ -284,7 +287,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         title:typeof doc.data().title==='string'?doc.data().title.slice(0,140):'Edição publicada',
         campaignDate:doc.data().campaignDate??null}));
       return {mail,newspaper};
-    });
+    },token);
   }
 
   async function mutate(uid,input){
@@ -472,11 +475,11 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         deny('invalid_request',400);
       if(input.action==='overview'||input.action==='listEvidence'){
         if(Object.keys(input).length!==1)deny('invalid_request',400);
-        return input.action==='overview'?listAll(uid):listEvidence(uid);
+        return input.action==='overview'?listAll(uid,token):listEvidence(uid,token);
       }
-      if(input.action==='listPage')return listPage(uid,input);
-      if(input.action==='focusRecords')return focusRecords(uid,input);
-      if(input.action==='getAttitude')return getAttitude(uid,input);
+      if(input.action==='listPage')return listPage(uid,input,token);
+      if(input.action==='focusRecords')return focusRecords(uid,input,token);
+      if(input.action==='getAttitude')return getAttitude(uid,input,token);
       if(!MUTATIONS.has(input.action))deny('invalid_action',400);
       return mutate(uid,input);
     },
