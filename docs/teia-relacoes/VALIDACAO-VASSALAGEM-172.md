@@ -1,40 +1,38 @@
-# Validação completa de vassalagens — Cormyr, 1522 CV
+# Validação das vassalagens — Cormyr (1522 CV)
 
-Fonte de verdade: `public/cormyr/data.js`; hierarquia autoritativa revisada pelo Narrador em 30 de novembro de 2026.
+Fonte canônica: `public/cormyr/data.js`, corrigida conforme as determinações do Narrador em 30 de novembro de 2026.
 
-## Resumo auditado
+## Indicadores
 
-| Métrica | Quantidade |
+| Indicador | Resultado |
 |---|---:|
-| Casas no acervo completo | 172 |
+| Registros de Casas | 172 |
 | Casas existentes | 170 |
-| Casas extintas (Marliir, Obarskyr) | 2 |
-| Vínculos vigentes de vassalagem | 166 |
-| Casas existentes com pelo menos uma ligação | 170 |
-| Casas existentes isoladas | 0 |
-| Vínculos documentados | 152 |
-| Vínculos regionais | 10 |
-| Registros de classificação histórica | 6 |
-| Referências inválidas, autociclos ou suseranos extintos vigentes | 0 |
+| Casas extintas: Marliir e Obarskyr | 2 |
+| Conexões mapeadas entre Casas existentes | 166 |
+| Vínculos atuais/documentados ou regionais | 162 |
+| Vínculos apenas históricos (não confirmados em 1522) | 4 |
+| Casas existentes com ao menos uma conexão cartográfica | 170 |
+| Casas com ao menos uma conexão atual/regional identificada | 166 |
+| Casas sem nenhuma conexão cartográfica | 0 |
+| Suseranos não localizados, auto-vassalagens ou ciclos | 0 |
 
-### Sucessão em Helmlands
+### Sucessão de Marliir em Helmlands
 
-**Evenhand** é a Casa Maior de Helmlands e agora detém a suserania das antigas vassalas de **Marliir**: Aunkspear, Axehand, Darendaal, Darstan, Dracohorn, Emmarask, Huntingdown, Longbrooke, Redbow e Skatterhawk. Os antigos vínculos com Marliir permanecem documentados em `formerParent`, sem vínculo político operacional com a Casa extinta.
+Evenhand é a Casa Maior de Helmlands. Aunkspear, Axehand, Darendaal, Darstan, Dracohorn, Emmarask, Huntingdown, Longbrooke, Redbow e Skatterhawk são agora suas vassalas diretas. A antiga lealdade a **Marliir**, Casa extinta, permanece registrada como histórico por meio de `formerParent`, nunca como segunda suserania atual.
 
-**Montgomery** é vassala direta de **Iverson** em Veilstone, conforme determinação do Narrador. **Obarskyr** e **Marliir** são extintas e não contam como Casas existentes na rede vigente, embora integrem o arquivo histórico de 172 registros.
+Montgomery é vassala direta de **Iverson** em Veilstone. Obarskyr é extinta.
 
-### Casas sem suserano próprio
+### Pendência histórica de Drauthglas
 
-**Phelles** (Casa da Coroa), **Von der Harten**, **Erdusking** e **Drauthglas** não possuem um suserano acima de si no catálogo, mas **possuem vassalos**, de forma que nenhuma Casa existente está isolada. Essa distinção impede inferir uma falsa ausência de conexões.
+Os vínculos das Casas **Arcantlet, Haldoneir, Melliholli e Tathcrown** com Drauthglas estão classificados como **históricos**. O cadastro não comprova a validade atual dessas quatro relações em 1522. Drauthglas e três das quatro Casas não possuem outra ligação atual/regional confirmada; Tathcrown possui outra conexão corrente por ser suserana de terceiros. Portanto, o resultado de **170/170 conectadas** refere-se à rede cartográfica completa, **não à confirmação de 170/170 vassalagens atuais**.
 
-### Garantias de integridade
+### Casas da Coroa e casas sem suserano superior
 
-- Verificação de ID/nome/região/suserania contra a fonte pública canônica.
-- Nenhum ciclo ou suserano inexistente.
-- Casas extintas não aparecem nas conexões atuais.
-- Nenhuma alteração automática de pactos, disposições políticas, recursos ou contas de jogadores.
-- Testes de autorização recusam novas operações diplomáticas envolvendo Casas extintas.
+Phelles é a Casa da Coroa. Von der Harten, Erdusking e Drauthglas não possuem suserano superior especificado, mas têm vínculos como suseranas documentais ou históricas. A ausência de um suserano acima de uma Casa não equivale, por si, a isolamento.
 
-O CSV `VALIDACAO-VASSALAGEM-172.csv` contém os 172 registros e as relações anteriores/atuais para consulta linha a linha.
+### Segurança e fonte
 
-A documentação acima valida **o catálogo da Teia**, não os registros econômicos ou a reconciliação privada de cada Casa operacional no Firebase.
+As Casas extintas não podem receber novos atos diplomáticos; são retidas para consultas históricas. A projeção documental não altera automaticamente pactos, opiniões, tesouro, espionagem ou estágio de fichas Firebase.
+
+O CSV correspondente contém as **172 linhas**, com suserano atual (somente comprovado no cadastro como vigente/regional), suserano histórico e notas. Os testes comparam o catálogo derivado à fonte e verificam a separação entre conexões vigentes e históricas.
