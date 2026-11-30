@@ -46,6 +46,7 @@ const PlayerRepresentation=lazy(()=>import('@/components/player-representation')
 const GmEventos=lazy(()=>import('@/components/gm-panels').then(m=>({default:m.GmEventos})));
 const GmAventuras=lazy(()=>import('@/components/gm-panels').then(m=>({default:m.GmAventuras})));
 const FirebaseAccountManager=lazy(()=>import('@/components/firebase/FirebaseAccountManager').then(m=>({default:m.FirebaseAccountManager})));
+const FirebaseNarratorRelations=lazy(()=>import('@/components/relations/FirebaseNarratorRelations').then(m=>({default:m.FirebaseNarratorRelations})));
 const SpyNarratorDossiers=lazy(()=>import('@/components/house/espionage/spy-dossier-panel').then(m=>({default:m.SpyNarratorDossiers})));
 const BattleNarratorHub=lazy(()=>import('@/components/battle/BattleNarratorHub').then(m=>({default:m.BattleNarratorHub})));
 const BattleV3PlayerEntry=lazy(()=>import('@/components/battle/BattleV3PlayerEntry').then(m=>({default:m.BattleV3PlayerEntry})));
@@ -289,9 +290,9 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
       section==='missivas'?(mailPanel??<MissivasArea data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}
         onOpenHub={()=>goSection('calendario')} initialHouse={mailHouse||undefined}
         classic={<NarratorMissivasHub filterHost={null} data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}/>}/>):
-      <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='batalha'&&BATTLE_MODULE_ENABLED?<BattleNarratorHub/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
+      <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='teia'&&firebaseMode?<FirebaseNarratorRelations/>:section==='batalha'&&BATTLE_MODULE_ENABLED?<BattleNarratorHub/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
         <NarratorCouncil houses={authorized} players={data.players} onOpenMail={id=>setUrlParams({secao:'missivas',filtroCasa:id},{reset:NESTED_URL_PARAMS})} onOpenSheet={manage}>{conselho}</NarratorCouncil>}</div>}</Suspense></div>:null;
-    return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
+    return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED).flatMap(entry=>entry[0]==='dossies'&&firebaseMode?[['teia','Teia de Relações'] as const,entry]:[entry])}
       extra={['acessos-firebase','Contas e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
       represent={<select aria-label="Acessar como jogador" className="nw-represent" defaultValue="" onChange={async e=>{const select=e.currentTarget;if(!select.value)return;const r=await supabase.rpc('start_campaign_representation',{p_player:select.value});select.value='';if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}><option value="">Acessar como jogador…</option><RepresentationOptions players={data.players} houses={data.houses} selfUserId={data.user.id}/></select>}
