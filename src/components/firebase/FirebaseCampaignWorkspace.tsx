@@ -1,8 +1,11 @@
-import {useEffect, useState} from 'react';
+import {lazy,Suspense,useEffect,useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {PlayersArea} from '@/components/players/players-workspace';
 import {activateFirebaseWorkspace, deactivateFirebaseWorkspaceSoon} from '@/lib/firebase-workspace/activate';
 import type {VisualPreviewProfile} from '@/lib/visual-preview/state';
+const FirebaseRelationsAudienceLauncher=lazy(()=>
+  import('@/components/relations/FirebaseRelationsAudience')
+    .then(m=>({default:m.FirebaseRelationsAudienceLauncher})));
 
 /**
  * Área interna após o login Firebase ("Portões de Cormyr"): a mesma interface
@@ -28,5 +31,11 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
       deactivateFirebaseWorkspaceSoon();
     };
   }, [profile, houseKey, qc]);
-  return <PlayersArea onSignOut={onSignOut} hideBattle/>;
+  return <>
+    <PlayersArea onSignOut={onSignOut} hideBattle/>
+    {(profile==='jogador'||profile==='editor')&&
+      <Suspense fallback={null}>
+        <FirebaseRelationsAudienceLauncher profile={profile}/>
+      </Suspense>}
+  </>;
 }
