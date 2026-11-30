@@ -66,7 +66,7 @@ describe('Teia: mapa acessível do Narrador',()=>{
     const dossier=screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'});
     expect(dossier).toHaveTextContent('Casa Ashkar → Casa Grandragon');
     expect(dossier).toHaveTextContent('Vassalagem verificada no registro nobre.');
-    expect(dossier).toHaveTextContent('não é pacto ratificado');
+    expect(dossier).toHaveTextContent('Não é pacto ratificado');
     expect(screen.getByRole('button',{name:/Vassalagem: Casa Ashkar/})).toBeInTheDocument();
   });
   it('distingue a ligação histórica sem tratá-la como um tratado ativo',()=>{
