@@ -23,14 +23,15 @@ describe('Teia: mapa acessível do Narrador',()=>{
     expect(favorable).not.toBeNull();
     expect(hostile).not.toBeNull();
     expect(favorable?.getAttribute('x1')).not.toBe(hostile?.getAttribute('x1'));
-    fireEvent.click(screen.getByRole('button',{
-      name:'Consultar relação Casa Goldfin para Casa Ashkar'}));
-    expect(screen.getByRole('region',{name:'Dossiê contextual do vínculo'}))
+    const opposing=container.querySelector('[data-relation-edge="b-a"]');
+    expect(opposing).not.toBeNull();
+    fireEvent.click(opposing!);
+    expect(screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'}))
       .toHaveTextContent('Hostilidade diplomática da outra corte.');
-    expect(screen.getByRole('region',{name:'Dossiê contextual do vínculo'}))
+    expect(screen.getByRole('complementary',{name:'Dossiê contextual do vínculo'}))
       .toHaveTextContent('Hostil');
     fireEvent.click(screen.getByRole('button',{name:'Fechar dossiê'}));
-    expect(screen.queryByRole('region',{name:'Dossiê contextual do vínculo'})).toBeNull();
+    expect(screen.queryByRole('complementary',{name:'Dossiê contextual do vínculo'})).toBeNull();
   });
   it('oferece zoom, enquadrar e mover nós sem gravar relações',()=>{
     const select=vi.fn();
