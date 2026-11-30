@@ -67,12 +67,13 @@ export function projectSpyOperationalSignals(rows,houseId,snapshotId){
       !safeId(row.key)||row.key!==row.payload.id||
       !safeId(row.payload.ownerHouseId)||!safeId(row.payload.targetId)||
       !SPY_STATES.has(row.payload.status)||
-      row.payload.targetType!=='house'||
+      !safeTitle(row.payload.targetType)||
       typeof row.payload.missionKind!=='string'||
       !safeTitle(row.payload.missionKind)||
       seen.has(row.key))
       throw Error('invalid_spy_source');
     seen.add(row.key);
+    if(row.payload.targetType!=='house')continue;
     const focusOrigin=row.payload.ownerHouseId===houseId;
     const focusTarget=row.payload.targetId===houseId;
     if(!focusOrigin&&!focusTarget)continue;
