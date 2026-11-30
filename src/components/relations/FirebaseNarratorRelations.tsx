@@ -53,7 +53,7 @@ const obligationTypes=[
   ['minor_favor','Favor menor'],['major_favor','Favor maior'],
   ['debt','Dívida'],['promise','Promessa'],
 ];
-function keyOf(ref:Ref){return ref.kind+':'+ref.id;}
+function keyOf(ref:{kind:string;id:string}){return ref.kind+':'+ref.id;}
 function refFromKey(value:string):Ref|null{
   const idx=value.indexOf(':');
   if(idx<1)return null;
