@@ -1,5 +1,7 @@
 # Cormyr Chronicle Atlas
 
+🌐 **Leia em / Read in / Leer en:** [Português (Brasil)](README.md) · [English](README.en.md) · [Español](README.es.md)
+
 Site oficial da campanha de RPG **Cormyr (Forgotten Realms)**, reunindo o acervo público do reino ([atlas.cormyr.com.br](https://atlas.cormyr.com.br/cormyr/index.html)), o jornal **A Folha Sem Selo** (`/jornal`) e o **Conselho dos Jogadores** (`/auth` → `/firebase-access`).
 
 - **Site em produção:** https://atlas.cormyr.com.br/cormyr/index.html
@@ -81,3 +83,7 @@ Este repositório é **público**. Nunca commite:
 
 ### Aviso de Conteúdo de Fã
 Cormyr Chronicle Atlas é um projeto de fã não oficial, sem endosso da Wizards of the Coast. *Forgotten Realms* e materiais relacionados pertencem a seus respectivos titulares.
+
+---
+
+**Manutenção da documentação:** Ao atualizar o README do projeto, atualize também as versões em português, inglês e espanhol.
