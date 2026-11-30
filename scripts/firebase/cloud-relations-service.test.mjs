@@ -58,7 +58,7 @@ function makeQuery(path,store,max,sortField=null,sortDirection='asc',filters=[],
       filters,doc);},
   };
 }
-function fixture(){
+function fixture({spyEnabled=false}={}){
   const store=new Map();
   const db={
     collection(path){return makeRef(path,store);},
@@ -122,7 +122,9 @@ function fixture(){
     async getUser(uid){return {uid,disabled:isDisabled||++userChecks>=revokeAtCheck};},
   };
   const service=createFirebaseCloudRelations({db,auth,snapshotId:snapshot,
-    projectId:'cormyr',enabled:true,env:{},clock:()=>'2026-11-30T14:00:00Z'});
+    projectId:'cormyr',enabled:true,
+    env:spyEnabled?{CORMYR_FIREBASE_SPY_ENABLED:'true'}:{},
+    clock:()=>'2026-11-30T14:00:00Z'});
   return {service,store,put,domain,runtime,setDisabled:x=>{isDisabled=x;},
     revokeAtCheck:n=>{revokeAtCheck=n;}};
 }
@@ -322,6 +324,98 @@ describe('Teia de Relações — consequências diplomáticas',()=>{
   it('does not collide two directional refs with colon-containing IDs',()=>{
     assert.notEqual(relationId({kind:'npc',id:'a:b'}, {kind:'npc',id:'c'}),
       relationId({kind:'npc',id:'a'}, {kind:'npc',id:'b:c'}));
+  });
+});
+
+describe('Teia de Relações — sinais consultivos de Casas e Espionagem',()=>{
+  it('reads only corroborated, reconciled vassals without making political ties',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const state={houseId:a.id,vassals:[
+      {id:'v1',houseId:b.id,name:'Casa Vassala',status:'approved',loyalty:'loyal'},
+      {id:'v2',houseId:'house-unknown',name:'Sem Casa oficial',status:'proposed'},
+    ]};
+    f.put('migrationNobleHouseStage/'+snapshot+'/sheets/'+digest('noble-sheet:'+a.id),
+      {houseId:a.id,version:2,state:{houseId:a.id}});
+    f.put(f.runtime+'/houseEconomies/'+digest('house:'+a.id),{
+      houseId:a.id,private:true,status:'active',sourceSnapshotId:snapshot,
+      sourceReconciled:true,seedVerified:true,sourceSheetVersion:2,
+      stateHash:'f'.repeat(64),sourceStateHash:'a'.repeat(64),state,
+    });
+    const signals=await f.service.execute(token,{
+      action:'focusSignals',focus:a,
+    });
+    assert.equal(signals.vassalCoverage,'operational');
+    assert.equal(signals.spyCoverage,'disabled');
+    assert.equal(signals.vassals.length,2);
+    assert.equal(signals.vassals[0].linkedHouseId,b.id);
+    assert.equal(signals.vassals[1].linkedHouseId,null);
+    const overview=await f.service.execute(token,{action:'overview'});
+    assert.deepEqual(overview.ties,[]);
+    assert.deepEqual(overview.attitudes,[]);
+    assert.deepEqual(overview.events,[]);
+    assert.deepEqual(signals.spyMissions,[]);
+  });
+
+  it('does not pass unverified house economies as authoritative vassalage',async()=>{
+    const f=fixture();
+    f.put(f.runtime+'/houseEconomies/'+digest('house:'+a.id),{
+      houseId:a.id,status:'active',private:true,state:{houseId:a.id,
+        vassals:[{id:'v1',houseId:b.id,name:'Invalid',status:'approved'}]},
+    });
+    const signals=await f.service.execute('valid-narrator',{
+      action:'focusSignals',focus:a,
+    });
+    assert.equal(signals.vassalCoverage,'unavailable');
+    assert.deepEqual(signals.vassals,[]);
+  });
+
+  it('gates spy overlays by current approval and reveals only operational summaries',async()=>{
+    const f=fixture({spyEnabled:true}),token='valid-narrator';
+    let result=await f.service.execute(token,{action:'focusSignals',focus:a});
+    assert.equal(result.spyCoverage,'not_approved');
+    f.put(f.runtime,{...f.store.get(f.runtime),spyReadApproved:true});
+    const op={id:'operation-1',ownerHouseId:a.id,targetType:'house',targetId:b.id,
+      status:'operating',missionKind:'house_recon',assetId:'secret-agent-id',
+      requestedFields:['treasury'],version:2};
+    f.put(f.runtime+'/spyOperations/'+digest('operation:'+op.id),
+      {key:op.id,sourceSnapshotId:snapshot,payload:op});
+    result=await f.service.execute(token,{action:'focusSignals',focus:a});
+    assert.equal(result.spyCoverage,'operational_only');
+    assert.deepEqual(result.spyMissions.map(x=>[x.id,x.role]),
+      [['operation-1','origin']]);
+    assert.equal(JSON.stringify(result).includes('secret-agent-id'),false);
+    assert.equal(JSON.stringify(result).includes('treasury'),false);
+    result=await f.service.execute(token,{action:'focusSignals',focus:b});
+    assert.equal(result.spyMissions[0].role,'target');
+  });
+
+  it('denies the focal advisory view to players, editors and inactive identities',async()=>{
+    const f=fixture();
+    for(const token of ['valid-jogador','valid-editor','unknown-any']){
+      await assert.rejects(f.service.execute(token,{
+        action:'focusSignals',focus:a,
+      }),e=>[401,403].includes(e.status));
+    }
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSignals',focus:{kind:'npc',id:'x'},
+    }),e=>e.status===400);
+    f.setDisabled(true);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSignals',focus:a,
+    }),e=>e.status===401);
+  });
+
+  it('rejects forged spy operation wrappers instead of leaking partial records',async()=>{
+    const f=fixture({spyEnabled:true});
+    f.put(f.runtime,{...f.store.get(f.runtime),spyReadApproved:true});
+    f.put(f.runtime+'/spyOperations/'+digest('operation:'+'op-1'),{
+      key:'op-1',sourceSnapshotId:snapshot,payload:{
+        id:'op-1',ownerHouseId:a.id,targetType:'house',targetId:b.id,
+        missionKind:'house_recon',status:'impossible'},
+    });
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSignals',focus:a,
+    }),e=>e.status===503);
   });
 });
 
