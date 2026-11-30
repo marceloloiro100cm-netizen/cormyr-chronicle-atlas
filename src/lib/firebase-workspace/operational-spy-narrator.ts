@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import type {Scope} from './service';
 import {constructionStateHash} from '../house/firebase-construction-transaction';
 import {balances} from '../house/engine';
-import {resolveMission,advanceMissions,LINKS,normalizeRegion}
+import {resolveMission,advanceMissions,reconcileSolarInvestigation,auditSpyMissionSchedules,LINKS,normalizeRegion}
  from '../../../scripts/firebase/spy-missions-core.mjs';
 import {awardOnDecision,finalize,adminAction,knownCount,sourceItems}
  from '../../../scripts/firebase/spy-intel-core.mjs';
@@ -119,8 +119,28 @@ export async function commitSpyNarrator({
      const agent=d.assets.find((a:any)=>a.id===t.agentId);
      return [{timeline:t,operation,agent}];
     });
-    changes=advanceMissions({actor,items:moving,calendar,newId:randomUUID});
-    result={advanced:changes.length,calendarVersion:calendar.version};
+    const correction=reconcileSolarInvestigation({actor,items:moving,catalog:d.catalog,
+     decisions:d.decisions,awards:d.awards,calendar,newId:randomUUID});
+    const corrected=new Map(correction.changes.map((change:any)=>
+     [change.operation.id,change]));
+    const projected=moving.map(item=>{
+     const fixed:any=corrected.get(item.operation.id);
+     return fixed?{...item,operation:fixed.operation,agent:fixed.agent??item.agent}:item;
+    });
+    const problems=auditSpyMissionSchedules({items:projected});
+    const unsafe=new Set(problems.map(p=>p.operationId));
+    const active=new Set(['traveling','operating','pending_narrator_review']);
+    for(const operation of d.operations)if(active.has(operation.status)&&
+     !d.timeline.some((t:any)=>t.operationId===operation.id)){
+     problems.push({operationId:operation.id,code:'missing_timeline'});
+     unsafe.add(operation.id);
+    }
+    const advance=advanceMissions({actor,
+     items:projected.filter(item=>!unsafe.has(item.operation.id)),
+     calendar,newId:randomUUID});
+    changes=[...correction.changes,...advance];
+    result={advanced:advance.length,repaired:correction.changes.length,
+     flagged:problems.length,calendarVersion:calendar.version};
    }else if(name==='spy_resolve_agent_mission'){
     const agent=d.assets.find((a:any)=>a.id===op.assetId);
     const prior=d.history.find((h:any)=>h.requestKey===requestKey)??null;
