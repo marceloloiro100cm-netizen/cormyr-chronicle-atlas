@@ -58,8 +58,8 @@ export function buildRelationFocusGraph({
     .filter(e=>e.kind==='house'&&e.parentHouseId&&e.id!==e.parentHouseId&&
       indexed.has('house:'+e.parentHouseId))
     .map(e=>({id:'hierarchy:'+e.id,
-      vassal:{kind:'house',id:e.id},
-      suzerain:{kind:'house',id:e.parentHouseId!},
+      vassal:{kind:'house' as const,id:e.id},
+      suzerain:{kind:'house' as const,id:e.parentHouseId!},
       hierarchyKind:e.hierarchyKind??'unknown',
       hierarchyNote:e.hierarchyNote??''}))
     .filter(edge=>neighborOf(focus,edge.vassal,edge.suzerain)!==null):[];
