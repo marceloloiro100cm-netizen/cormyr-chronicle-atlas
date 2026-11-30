@@ -42,6 +42,7 @@ function fixture(){
     collection(path){return makeRef(path,store);},
     async runTransaction(callback){
       let writing=false;
+      const planned=new Map();
       const tx={
         async get(ref){
           if(writing)throw Error('read_after_write');
@@ -49,18 +50,26 @@ function fixture(){
         },
         create(ref,value){
           writing=true;
-          if(store.has(ref.path))throw Error('duplicate_document');
-          store.set(ref.path,structuredClone(value));
+          if(store.has(ref.path)||planned.has(ref.path))
+            throw Error('duplicate_document');
+          planned.set(ref.path,structuredClone(value));
         },
-        set(ref,value){writing=true;store.set(ref.path,structuredClone(value));},
+        set(ref,value){writing=true;planned.set(ref.path,structuredClone(value));},
         update(ref,value){
           writing=true;
-          if(!store.has(ref.path))throw Error('missing_document');
-          store.set(ref.path,structuredClone(value));
+          if(!store.has(ref.path)&&!planned.has(ref.path))
+            throw Error('missing_document');
+          planned.set(ref.path,structuredClone(value));
         },
-        delete(ref){writing=true;store.delete(ref.path);},
+        delete(ref){writing=true;planned.set(ref.path,null);},
       };
-      return callback(tx);
+      // Enforce Firestore-style atomicity: failed callbacks commit nothing.
+      const result=await callback(tx);
+      for(const [path,value] of planned){
+        if(value===null)store.delete(path);
+        else store.set(path,value);
+      }
+      return result;
     },
   };
   const put=(path,value)=>store.set(path,value);
@@ -349,5 +358,63 @@ describe('Teia de Relações — fonte revogada',()=>{
     const state=await f.service.execute(token,{action:'overview'});
     assert.equal(state.attitudes[0].disposition,0);
     assert.equal(state.consequences[0].status,'pending');
+  });
+});
+
+describe('Teia de Relações — edição de entidades e recuperação',()=>{
+  it('edits and archives registered entities without altering previous relations or immutable events',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const entity=await f.service.execute(token,{
+      action:'createEntity',kind:'npc',name:'Arauto da Coroa',
+      region:'Suzail',role:'Mensageiro',description:'Representante oficial',
+      expectedVersion:0,requestKey:key(170),
+    });
+    const first=await f.service.execute(token,{action:'setAttitude',
+      source:a,target:{kind:'npc',id:entity.id},disposition:1,
+      reason:'Acordo reconhecido pelo Conselho',expectedVersion:0,
+      requestKey:key(171)});
+    const updated=await f.service.execute(token,{
+      action:'updateEntity',id:entity.id,kind:'npc',name:'Arauto da Coroa Renomeado',
+      region:'Arabel',role:'Emissário',description:'Nova jurisdição',
+      expectedVersion:1,requestKey:key(172),
+    });
+    assert.equal(updated.version,2);
+    await assert.rejects(f.service.execute(token,{
+      action:'updateEntity',id:entity.id,kind:'npc',name:'Título indevido',
+      region:'Arabel',role:'Emissário',expectedVersion:1,
+      requestKey:key(173)}),e=>e.status===409);
+    await assert.rejects(f.service.execute(token,{
+      action:'updateEntity',id:entity.id,kind:'faction',name:'Arauto da Coroa Renomeado',
+      region:'Arabel',role:'Emissário',expectedVersion:2,
+      requestKey:key(174)}),e=>e.status===409);
+    const archived=await f.service.execute(token,{action:'archiveEntity',
+      id:entity.id,expectedVersion:2,reason:'O Arauto deixou o reino',
+      requestKey:key(175)});
+    assert.equal(archived.archived,true);
+    const state=await f.service.execute(token,{action:'overview'});
+    const record=state.entities.find(x=>x.id===entity.id);
+    assert.equal(record.archived,true);
+    assert.equal(record.version,3);
+    assert.equal(record.name,'Arauto da Coroa Renomeado');
+    assert.equal(state.attitudes.find(x=>x.id===first.id).disposition,1);
+    assert.equal(state.events.length,4);
+    assert.equal(state.totals.entities,2);
+    await assert.rejects(f.service.execute(token,{action:'setAttitude',
+      source:{kind:'npc',id:entity.id},target:b,disposition:1,
+      reason:'Tentativa de relação após o arquivamento',expectedVersion:0,
+      requestKey:key(176)}),e=>e.status===404);
+    assert.equal(f.store.size>0,true);
+  });
+  it('does not partially commit a failed transaction or expose it as an event',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const input={action:'createEntity',kind:'npc',name:'Representante',
+      region:'Proskur',role:'Embaixador',expectedVersion:0,requestKey:key(180)};
+    const initial=await f.service.execute(token,input);
+    const count=f.store.size;
+    await assert.rejects(f.service.execute(token,{
+      ...input,requestKey:key(181)}),e=>e.status===409);
+    assert.equal(f.store.size,count);
+    assert.equal((await f.service.execute(token,{action:'overview'})).entities.length,1);
+    assert.equal((await f.service.execute(token,input)).id,initial.id);
   });
 });
