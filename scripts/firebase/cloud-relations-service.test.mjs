@@ -1423,6 +1423,16 @@ describe('Teia — encaminhamento privado Casa-a-Casa com aceite do Narrador',()
       requestKey:key('target-reply'),
     });
     assert.equal(replay.duplicate,true);
+    // Losing House edit membership revokes even the idempotent replay endpoint.
+    f.put(f.domain+'/access/uid-jogador-b',{
+      userId:'uid-jogador-b',profile:'jogador',active:true,admin:false,
+      requirePasswordChange:false,memberHouseIds:[b.id],editHouseIds:[],
+    });
+    await assert.rejects(()=>f.service.execute('valid-jogador-b',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:1,
+      reply:'Nossa Casa enviará um representante ao encontro proposto.',
+      requestKey:key('target-reply'),
+    }),e=>e.status===403);
     await assert.rejects(()=>f.service.execute('valid-jogador',{
       action:'respondForwarded',id:forwarded.id,expectedVersion:2,
       reply:'Minha Casa não tem direito de resposta.',requestKey:key('forbidden'),
