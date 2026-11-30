@@ -98,7 +98,8 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         ...current,
         notices:[...current.notices,...next.rows.filter(row=>
           !current.notices.some(existing=>existing.id===row.id))],
-        pagination:{notices:{hasMore:next.hasMore,nextCursor:next.nextCursor}},
+        pagination:{...current.pagination,
+          notices:{hasMore:next.hasMore,nextCursor:next.nextCursor}},
       }:current);
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar mais.');}
     finally{setBusy(false);}
