@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
+import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
   Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
@@ -15,17 +16,23 @@ type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:stri
   status:string;version:number;reason:string;endDate?:string|null};
 type Obligation={id:string;debtor:Ref;creditor:Ref;title:string;obligationType:string;
   status:string;version:number;dueDate?:string|null;details:string};
+type Consequence={id:string;source:Ref;target:Ref;delta:number;reason:string;
+  status:'pending'|'applied'|'rejected';version:number;createdAt:string;
+  evidenceModule:'manual'|'cloud_mail'|'cloud_newspaper';evidenceId:string|null;
+  beforeDisposition?:number;afterDisposition?:number;reviewReason?:string;
+  reviewedCampaignDate?:string};
 type Audit={id:string;action:string;at:string;campaignDate:string;kind:string;
   reason:string;subjectId:string};
 type Overview={
   houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
-  obligations:Obligation[];events:Audit[];
-  totals:{entities:number;attitudes:number;activeTies:number;openObligations:number};
+  obligations:Obligation[];consequences:Consequence[];events:Audit[];
+  totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
 };
-type Tab='mapa'|'relacoes'|'pactos'|'entidades'|'historico';
+type Tab='mapa'|'relacoes'|'pactos'|'consequencias'|'entidades'|'historico';
 const tabs:readonly {key:Tab;label:string}[]=[
   {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
   {key:'pactos',label:'Pactos e Favores'},
+  {key:'consequencias',label:'Consequências'},
   {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
 ];
 const relationLabels:Record<number,string>={
@@ -289,12 +296,13 @@ export function FirebaseNarratorRelations(){
         <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
       </button>
     </header>
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Indicadores diplomáticos">
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-label="Indicadores diplomáticos">
       {[
         ['Relações registradas',data?.totals.attitudes??'—'],
         ['Pactos ativos',data?.totals.activeTies??'—'],
         ['Obrigações em aberto',data?.totals.openObligations??'—'],
         ['Entidades disponíveis',data?.totals.entities??'—'],
+        ['Consequências pendentes',data?.totals.pendingConsequences??'—'],
       ].map(([label,value])=><div key={label} className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
         <p className="text-xs text-stone-600">{label}</p>
         <p className="font-mono text-2xl font-bold text-stone-900">{value}</p>
@@ -438,6 +446,10 @@ export function FirebaseNarratorRelations(){
             </article>)}
         </section>
       </div>}
+      {tab==='consequencias'&&<FirebaseNarratorConsequences
+        entities={active} attitudes={data.attitudes} consequences={data.consequences}
+        busy={busy} onMutation={payload=>action(payload)}
+        onRefresh={load} />}
       {tab==='entidades'&&<section className="space-y-3">
         <h3 className="font-serif text-lg font-bold">Banco de entidades</h3>
         <label className="block text-sm">Pesquisar entre Casas e entidades
