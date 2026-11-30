@@ -155,7 +155,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         ties.orderBy('__name__').limit(PAGE_SIZE+1).get(),
         obligations.orderBy('__name__').limit(PAGE_SIZE+1).get(),
         consequences.orderBy('__name__').limit(PAGE_SIZE+1).get(),
-        events.orderBy('at','desc').limit(101).get(),
+        events.orderBy('at','desc').limit(PAGE_SIZE+1).get(),
       ]);
       if(extra.size>300||h.size>250)
         deny('relations_entity_catalog_too_large',503);
@@ -165,15 +165,17 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           region:v.region??'',crest:v.crest??null,official:true}));
       const add=extra.docs.map(view);
       const relationsPage=pageResult(rel),tiesPage=pageResult(pact),
-        obligationsPage=pageResult(debts),consequencesPage=pageResult(effects);
+        obligationsPage=pageResult(debts),consequencesPage=pageResult(effects),
+        historyPage=pageResult(history);
       const relations=relationsPage.rows;
       const formal=tiesPage.rows;
       const obligationsList=obligationsPage.rows;
       return {
         houses:official,entities:add,attitudes:relations,ties:formal,
         obligations:obligationsList,consequences:consequencesPage.rows,
-        events:history.docs.map(view),
+        events:historyPage.rows,
         pagination:{
+          events:{hasMore:historyPage.hasMore,nextCursor:historyPage.nextCursor},
           attitudes:{hasMore:relationsPage.hasMore,nextCursor:relationsPage.nextCursor},
           ties:{hasMore:tiesPage.hasMore,nextCursor:tiesPage.nextCursor},
           obligations:{hasMore:obligationsPage.hasMore,nextCursor:obligationsPage.nextCursor},
@@ -193,13 +195,14 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   /** Stable, bounded Firestore cursor pages. Never read a whole 172-house graph. */
   async function listPage(uid,input){
     if(Object.keys(input).some(k=>!['action','collection','cursor'].includes(k))||
-      !['attitudes','ties','obligations','consequences'].includes(input.collection)||
+      !['attitudes','ties','obligations','consequences','events'].includes(input.collection)||
       !(input.cursor===null||input.cursor===undefined||
         validId(input.cursor)&&!['.','..'].includes(input.cursor)))
       deny('invalid_relations_page',400);
-    const collection={attitudes,ties,obligations,consequences}[input.collection];
+    const collection={attitudes,ties,obligations,consequences,events}[input.collection];
     return authorizedRead(uid,async()=>{
-      let query=collection.orderBy('__name__');
+      let query=input.collection==='events'?
+        collection.orderBy('at','desc'):collection.orderBy('__name__');
       if(input.cursor){
         const anchor=await collection.doc(input.cursor).get();
         if(!anchor.exists)deny('relations_cursor_unavailable',409);
