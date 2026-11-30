@@ -55,10 +55,10 @@ const ENTITY_KINDS = new Set<RelationsEntityKind>([
 export function validEntityRef(value: unknown): value is RelationsEntityRef {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const ref = value as Record<string, unknown>;
-  return typeof ref.kind === 'string' &&
-    ENTITY_KINDS.has(ref.kind as RelationsEntityKind) &&
-    typeof ref.id === 'string' && ref.id.trim().length > 0 &&
-    ref.id.length <= 128 && !/[\/\u0000-\u001f]/.test(ref.id);
+  return typeof ref['kind'] === 'string' &&
+    ENTITY_KINDS.has(ref['kind'] as RelationsEntityKind) &&
+    typeof ref['id'] === 'string' && ref['id'].trim().length > 0 &&
+    ref['id'].length <= 128 && !/[\/\u0000-\u001f]/.test(ref['id']);
 }
 
 export function entityKey(value: RelationsEntityRef): string {
