@@ -195,3 +195,98 @@ describe('Teia de Relações — domínio e autorização',()=>{
       e=>e.status===503);
   });
 });
+
+describe('Teia de Relações — consequências diplomáticas',()=>{
+  it('queues without changing the relation, then applies once with a traceable audit',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const relation=await f.service.execute(token,{action:'setAttitude',
+      source:a,target:b,disposition:1,reason:'Tratado antigo entre as Casas',
+      expectedVersion:0,requestKey:key(90)});
+    const proposal={action:'proposeConsequence',source:a,target:b,delta:-2,
+      evidenceModule:'manual',evidenceId:null,reason:'Rompimento das negociações após o ultimato',
+      expectedVersion:0,requestKey:key(91)};
+    const q=await f.service.execute(token,proposal);
+    assert.equal(q.status,'pending');
+    assert.equal((await f.service.execute(token,{action:'overview'}))
+      .attitudes.find(x=>x.id===relation.id).disposition,1);
+    const duplicate=await f.service.execute(token,proposal);
+    assert.equal(duplicate.duplicate,true);
+    assert.equal(duplicate.id,q.id);
+    await assert.rejects(f.service.execute(token,{action:'applyConsequence',
+      id:q.id,reason:'Aprovado após examinar as missivas e a disputa',
+      expectedVersion:1,expectedAttitudeVersion:99,requestKey:key(92)}),
+      e=>e.status===409);
+    const decision={action:'applyConsequence',id:q.id,
+      reason:'Aprovado após examinar as missivas e a disputa',
+      expectedVersion:1,expectedAttitudeVersion:1,requestKey:key(93)};
+    const applied=await f.service.execute(token,decision);
+    assert.equal(applied.status,'applied');
+    const again=await f.service.execute(token,decision);
+    assert.equal(again.duplicate,true);
+    const state=await f.service.execute(token,{action:'overview'});
+    assert.equal(state.attitudes.find(x=>x.id===relation.id).disposition,-1);
+    assert.equal(state.attitudes.find(x=>x.id===relation.id).version,2);
+    assert.equal(state.consequences.find(x=>x.id===q.id).status,'applied');
+    assert.equal(state.consequences.find(x=>x.id===q.id).afterDisposition,-1);
+    assert.equal(state.consequences.find(x=>x.id===q.id).reviewedCampaignDate,'1522-10-21');
+    assert.equal(state.totals.pendingConsequences,0);
+    assert.equal(state.events.filter(x=>x.action==='consequence_attitude_applied').length,1);
+    await assert.rejects(f.service.execute(token,{...decision,requestKey:key(94)}),
+      e=>e.status===409);
+  });
+
+  it('rejects manual effects without a baseline and permits a separate rejection',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const base={action:'proposeConsequence',source:a,target:b,delta:1,
+      evidenceModule:'manual',evidenceId:null,reason:'Ação diplomática observada na corte',
+      expectedVersion:0,requestKey:key(100)};
+    const created=await f.service.execute(token,base);
+    await assert.rejects(f.service.execute(token,{action:'applyConsequence',
+      id:created.id,reason:'Concordância após leitura da correspondência',
+      expectedVersion:1,expectedAttitudeVersion:1,requestKey:key(101)}),
+      e=>e.status===409);
+    await assert.rejects(f.service.execute('valid-editor',base),e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',base),e=>e.status===403);
+    const review=await f.service.execute(token,{action:'rejectConsequence',
+      id:created.id,reason:'Não há evidência política suficiente',
+      expectedVersion:1,requestKey:key(102)});
+    assert.equal(review.status,'rejected');
+    assert.equal((await f.service.execute(token,{action:'overview'})).attitudes.length,0);
+  });
+
+  it('verifies real Cloud mail/newspaper records before queueing an effect',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const id=digest('cloud-mail-for-test');
+    const input={action:'proposeConsequence',source:a,target:b,delta:1,
+      evidenceModule:'cloud_mail',evidenceId:id,
+      reason:'A carta entregou uma proposta diplomática relevante',
+      expectedVersion:0,requestKey:key(110)};
+    await assert.rejects(f.service.execute(token,input),e=>e.status===404);
+    f.put(f.runtime+'/letters/'+id,{id,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,publicationState:'scheduled',
+      deliveredAt:null,deletedAt:null});
+    await assert.rejects(f.service.execute(token,input),e=>e.status===409);
+    f.put(f.runtime+'/letters/'+id,{id,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,publicationState:'delivered',
+      deliveredAt:'2026-11-30T14:00:00Z',deletedAt:null});
+    assert.equal((await f.service.execute(token,input)).status,'pending');
+    const journalId='cloud-'+digest('published-edition');
+    const news={action:'proposeConsequence',source:b,target:a,delta:-1,
+      evidenceModule:'cloud_newspaper',evidenceId:journalId,
+      reason:'Edição publicada gerou reação política significativa',
+      expectedVersion:0,requestKey:key(111)};
+    f.put(f.runtime+'/publishedNewspapers/'+journalId,{id:journalId,
+      source:'firebase-cloud',sourceSnapshotId:snapshot,
+      state:'draft',publishedAt:null,cancelledAt:null});
+    await assert.rejects(f.service.execute(token,news),e=>e.status===409);
+    f.put(f.runtime+'/publishedNewspapers/'+journalId,{id:journalId,
+      source:'firebase-cloud',sourceSnapshotId:snapshot,state:'published',
+      publishedAt:'2026-11-30T14:00:00Z',cancelledAt:null});
+    assert.equal((await f.service.execute(token,news)).status,'pending');
+  });
+
+  it('does not collide two directional refs with colon-containing IDs',()=>{
+    assert.notEqual(relationId({kind:'npc',id:'a:b'}, {kind:'npc',id:'c'}),
+      relationId({kind:'npc',id:'a'}, {kind:'npc',id:'b:c'}));
+  });
+});
