@@ -602,6 +602,8 @@ describe('Teia de Relações — seletor de fontes',()=>{
       sourceSnapshotId:snapshot,publicationState:'delivered',
       deliveredAt:'2026-11-29T15:00:00Z',createdAt:'2026-11-28T15:00:00Z',
       campaignDate:'1522-10-21',deletedAt:null,
+      originHouseId:a.id,recipientHouseId:b.id,
+      senderUid:'uid-secreto',recipientPlayerId:'player-secreto',
       subject:'Tratado entre cidades',content:'conteudo confidencial que não pode sair'});
     f.put(runtime+'/letters/'+another,{id:another,source:'firebase-cloud',
       sourceSnapshotId:snapshot,publicationState:'scheduled',
@@ -615,10 +617,14 @@ describe('Teia de Relações — seletor de fontes',()=>{
     const sources=await f.service.execute('valid-narrator',{action:'listEvidence'});
     assert.equal(sources.mail.length,1);
     assert.equal(sources.mail[0].id,mailId);
+    assert.equal(sources.mail[0].originHouseId,a.id);
+    assert.equal(sources.mail[0].targetHouseId,b.id);
     assert.equal(sources.newspaper.length,1);
     assert.equal(sources.newspaper[0].id,newsId);
     assert.equal(JSON.stringify(sources).includes('conteudo confidencial'),false);
     assert.equal(JSON.stringify(sources).includes('segredo editorial'),false);
+    assert.equal(JSON.stringify(sources).includes('uid-secreto'),false);
+    assert.equal(JSON.stringify(sources).includes('player-secreto'),false);
     await assert.rejects(f.service.execute('valid-editor',{action:'listEvidence'}),
       e=>e.status===403);
     await assert.rejects(f.service.execute('valid-jogador',{action:'listEvidence'}),
