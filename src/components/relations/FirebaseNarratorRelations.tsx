@@ -58,6 +58,26 @@ const obligationTypes=[
   ['minor_favor','Favor menor'],['major_favor','Favor maior'],
   ['debt','Dívida'],['promise','Promessa'],
 ];
+const tieStatusLabel:Record<string,string>={
+  proposed:'Proposto',active:'Ativo',suspended:'Suspenso',
+  fulfilled:'Cumprido',broken:'Rompido',expired:'Expirado',rejected:'Rejeitado',
+};
+const obligationStatusLabel:Record<string,string>={
+  open:'Em aberto',fulfilled:'Quitada',forgiven:'Perdoada',
+  broken:'Descumprida',cancelled:'Cancelada',
+};
+/** Exactly the same transitions accepted by the server. No automatic changes. */
+const tieChoices:Record<string,readonly (readonly [string,string])[]>={
+  proposed:[['active','Ratificar'],['rejected','Rejeitar']],
+  active:[['suspended','Suspender'],['fulfilled','Registrar cumprimento'],
+    ['broken','Registrar rompimento'],['expired','Encerrar por prazo']],
+  suspended:[['active','Retomar'],['broken','Registrar rompimento'],
+    ['expired','Encerrar por prazo']],
+};
+const obligationChoices:Record<string,readonly (readonly [string,string])[]>={
+  open:[['fulfilled','Registrar quitação'],['forgiven','Perdoar'],
+    ['broken','Registrar descumprimento'],['cancelled','Cancelar']],
+};
 function keyOf(ref:{kind:string;id:string}){return ref.kind+':'+ref.id;}
 function refFromKey(value:string):Ref|null{
   const idx=value.indexOf(':');
@@ -401,6 +421,10 @@ export function FirebaseNarratorRelations(){
     finally{setBusy(false);}
   }
   async function transition(kind:'tie'|'obligation',id:string,version:number,status:string){
+    if(busy)return;
+    const isFinal=['fulfilled','broken','expired','rejected','forgiven','cancelled'].includes(status);
+    if(isFinal&&!window.confirm(
+      'Confirmar esta decisão definitiva? O histórico será preservado e a situação não poderá ser revertida automaticamente.'))return;
     const reason=window.prompt('Justificativa do Narrador para esta decisão (mínimo 10 caracteres):');
     if(reason===null)return;
     if(reason.trim().length<10){setError('Informe pelo menos 10 caracteres.');return;}
@@ -621,13 +645,15 @@ export function FirebaseNarratorRelations(){
           {data.ties.length===0?<p className="text-sm">Nenhum pacto registrado.</p>:
             data.ties.map(t=><article className="mb-2 rounded-lg border p-3" key={t.id}>
               <p className="font-semibold">{t.title}</p>
-              <p className="text-sm">{titleOf(t.source,entities)} → {titleOf(t.target,entities)} · {t.tieType} · {t.status}</p>
+              <p className="text-sm">{titleOf(t.source,entities)} → {titleOf(t.target,entities)} · {tieTypes.find(v=>v[0]===t.tieType)?.[1]??t.tieType} · {tieStatusLabel[t.status]??t.status}</p>
               {t.terms&&<p className="text-sm text-stone-600">{t.terms}</p>}
               {t.endDate&&<p className="text-xs text-stone-600">Fim de vigência: {t.endDate} (Harptos)</p>}
-              {t.status==='proposed'&&<button className={actionClass} disabled={busy}
-                type="button" onClick={()=>void transition('tie',t.id,t.version,'active')}>Ratificar</button>}
-              {t.status==='active'&&<button className={actionClass} disabled={busy}
-                type="button" onClick={()=>void transition('tie',t.id,t.version,'fulfilled')}>Registrar cumprimento</button>}
+              {(tieChoices[t.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
+                {(tieChoices[t.status]??[]).map(([status,label])=>
+                  <button key={status} className={actionClass} disabled={busy||paging!==null}
+                    type="button" onClick={()=>void transition('tie',t.id,t.version,status)}>
+                    {label}</button>)}
+              </div>}
             </article>)}
           {data.pagination.ties.hasMore&&<button type="button" className={actionClass}
             disabled={busy||paging!==null} onClick={()=>void loadNextPage('ties')}>
@@ -636,12 +662,16 @@ export function FirebaseNarratorRelations(){
         <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Favores e obrigações</h3>
           {data.obligations.length===0?<p className="text-sm">Nenhuma obrigação registrada.</p>:
             data.obligations.map(o=><article className="mb-2 rounded-lg border p-3" key={o.id}>
-              <p className="font-semibold">{o.title} · {o.status}</p>
+              <p className="font-semibold">{o.title} · {obligationStatusLabel[o.status]??o.status}</p>
               <p className="text-sm">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
               <p className="text-xs text-stone-600">{o.details}</p>
               {o.dueDate&&<p className="text-xs text-stone-600">Prazo: {o.dueDate} (Harptos)</p>}
-              {o.status==='open'&&<button className={actionClass} disabled={busy} type="button"
-                onClick={()=>void transition('obligation',o.id,o.version,'fulfilled')}>Registrar quitação</button>}
+              {(obligationChoices[o.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
+                {(obligationChoices[o.status]??[]).map(([status,label])=>
+                  <button key={status} className={actionClass} disabled={busy||paging!==null}
+                    type="button" onClick={()=>void transition('obligation',o.id,o.version,status)}>
+                    {label}</button>)}
+              </div>}
             </article>)}
           {data.pagination.obligations.hasMore&&<button type="button" className={actionClass}
             disabled={busy||paging!==null} onClick={()=>void loadNextPage('obligations')}>
