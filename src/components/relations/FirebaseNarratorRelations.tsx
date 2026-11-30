@@ -300,6 +300,10 @@ export function FirebaseNarratorRelations(){
   const selected=entities.find(e=>keyOf(e)===focus);
   const related=(data?.attitudes??[]).filter(a=>
     keyOf(a.source)===focus||keyOf(a.target)===focus);
+  const activeTies=(data?.ties??[]).filter(t=>t.status==='active'&&
+    (keyOf(t.source)===focus||keyOf(t.target)===focus));
+  const openObligations=(data?.obligations??[]).filter(o=>o.status==='open'&&
+    (keyOf(o.debtor)===focus||keyOf(o.creditor)===focus));
   const startForm=(type:typeof form,record?:Attitude)=>{
     setForm(type);setSuccess('');setError('');pending.current=null;
     setEditing(record??null);setEditingEntity(null);
@@ -516,6 +520,24 @@ export function FirebaseNarratorRelations(){
                 onClick={()=>startForm('relation',a)}>Revisar disposição</button>
             </div>)}
           </div>}
+        {includeFormal&&(activeTies.length>0||openObligations.length>0)&&
+          <section className="space-y-2" aria-label="Compromissos vigentes da entidade">
+            <h3 className="font-semibold">Pactos e favores vigentes</h3>
+            <div className="grid gap-2 md:grid-cols-2">
+              {activeTies.map(t=><article key={t.id}
+                className="rounded-lg border border-sky-900/20 bg-[#fffdf8] p-3">
+                <p className="text-sm font-semibold text-sky-900">Pacto ativo · {t.title}</p>
+                <p className="text-xs">{titleOf(t.source,entities)} → {titleOf(t.target,entities)}</p>
+              </article>)}
+              {openObligations.map(o=><article key={o.id}
+                className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+                <p className="text-sm font-semibold text-amber-900">Obrigação aberta · {o.title}</p>
+                <p className="text-xs">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
+              </article>)}
+            </div>
+            <button type="button" className={actionClass} onClick={()=>setTab('pactos')}>
+              Consultar todos os compromissos</button>
+          </section>}
       </div>}
       {tab==='relacoes'&&<div className="space-y-2">
         <h3 className="font-serif text-lg font-bold">Todas as disposições registradas</h3>
