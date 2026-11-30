@@ -103,7 +103,7 @@ describe('Teia de Relações — mapa focal e escalabilidade',()=>{
     const ashkar=buildRelationFocusGraph(data);
     expect(ashkar.neighborKeys).toEqual(['house:dependent','house:grandragon']);
     expect(ashkar.vassalages.map(v=>[v.vassal.id,v.suzerain.id,v.hierarchyKind])).toEqual([
-      ['dependent','ashkar','historical'],['ashkar','grandragon','documented'],
+      ['ashkar','grandragon','documented'],['dependent','ashkar','historical'],
     ]);
     expect(ashkar.attitudes).toEqual([]);
     expect(ashkar.ties).toEqual([]);
