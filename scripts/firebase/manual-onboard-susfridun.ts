@@ -9,7 +9,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-import {newHouseState} from '../../src/lib/house/types.ts';
+import {newHouseState} from '../../src/lib/house/types';
 
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const SNAP=/^[a-f0-9]{64}$/;
