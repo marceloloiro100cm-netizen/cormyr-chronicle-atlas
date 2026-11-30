@@ -1,0 +1,286 @@
+/**
+ * Teia de Relações — Firebase Cloud private service.
+ * V1: ONLY verified Narrator, no player/editor reads, no public projections.
+ * All writes are transactional, version-checked, idempotent and audited.
+ */
+import {randomUUID} from 'node:crypto';
+import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
+import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
+import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
+import {
+  digest,validId,validRef,validKey,validVersion,narratorAllowed,
+  normalizeName,parseEntity,parseAttitude,parseTie,parseObligation,
+  parseTransition,transitionAllowed,relationId,
+} from './cloud-relations-core.mjs';
+
+const HASH=/^[a-f0-9]{64}$/;
+const MAX_RETURN_BYTES=850_000;
+const MUTATIONS=new Set(['createEntity','updateEntity','archiveEntity',
+  'setAttitude','createTie','transitionTie','createObligation','transitionObligation']);
+export class CloudRelationsError extends Error{
+  constructor(code,status=403){super(code);this.name='CloudRelationsError';this.code=code;this.status=status;}
+}
+const deny=(code,status=403)=>{throw new CloudRelationsError(code,status);};
+const validRuntime=(v,id)=>v?.status==='active'&&v.private===true&&
+  v.applicationEnabled===true&&v.sourceSnapshotId===id&&
+  v.sourceSnapshotReconciled===true;
+const rootReady=s=>s?.exists===true&&s.data()?.status==='complete'&&s.data()?.private===true;
+function dateOf(archived,live,snapshotId){
+  const value=effectiveCloudCalendar(archived,live,snapshotId);
+  if(!value||!Number.isSafeInteger(value.version)||value.version<1||
+    !validateHarptosDate(value.year,value.month,value.day,value.festival??null))
+    deny('calendar_unavailable',503);
+  return {campaignDate:harptosKey(value.year,value.month,value.day,
+    value.festival??null),calendarVersion:value.version};
+}
+const docData=s=>s?.exists?s.data():null;
+const view=s=>({id:s.id,...s.data()});
+const normalizeError=e=>{
+  if(e instanceof CloudRelationsError)return e;
+  if(typeof e?.message==='string'&&/^(invalid_|self_relation)/.test(e.message))
+    return new CloudRelationsError(e.message,400);
+  return e;
+};
+export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
+  enabled=false,env=process.env,clock=()=>new Date().toISOString()}={}){
+  if(enabled!==true||projectId!=='cormyr'||!HASH.test(snapshotId??'')||
+    env.FIRESTORE_EMULATOR_HOST||env.FIREBASE_AUTH_EMULATOR_HOST||
+    typeof db?.runTransaction!=='function'||typeof auth?.verifyIdToken!=='function'||
+    typeof auth?.getUser!=='function')deny('cloud_relations_disabled',503);
+  const domain=db.collection('migrationDomainStage').doc(snapshotId);
+  const authRoot=db.collection('migrationAuthStage').doc(snapshotId);
+  const temporal=db.collection('migrationTimeEngineStage').doc(snapshotId);
+  const runtime=db.collection('campaignCloudRuntime').doc(snapshotId);
+  const calendar=temporal.collection('calendar').doc('current');
+  const access=domain.collection('access');
+  const overlay=runtime.collection('accountAccess');
+  const houses=domain.collection('houses');
+  const entities=runtime.collection('relationsEntities');
+  const names=runtime.collection('relationsEntityNames');
+  const attitudes=runtime.collection('relationsAttitudes');
+  const ties=runtime.collection('relationsTies');
+  const obligations=runtime.collection('relationsObligations');
+  const events=runtime.collection('relationsEvents');
+  const keys=runtime.collection('relationsRequestKeys');
+
+  async function actorId(token){
+    if(typeof token!=='string'||token.length<10||token.length>10000)
+      deny('authentication_required',401);
+    let decoded,user;
+    try{
+      decoded=await auth.verifyIdToken(token,true);
+      if(!validId(decoded?.uid))deny('authentication_required',401);
+      user=await auth.getUser(decoded.uid);
+    }catch{deny('authentication_required',401);}
+    if(user?.uid!==decoded.uid||user.disabled===true)
+      deny('authentication_required',401);
+    return decoded.uid;
+  }
+
+  async function approved(tx,uid){
+    const [d,a,t,c,scope,scopeOverlay,live]=await Promise.all([
+      tx.get(domain),tx.get(authRoot),tx.get(temporal),tx.get(calendar),
+      tx.get(access.doc(uid)),tx.get(overlay.doc(uid)),tx.get(runtime),
+    ]);
+    if(![d,a,t].every(rootReady))deny('migration_stage_not_ready',503);
+    if(!validRuntime(docData(live),snapshotId))deny('cloud_relations_not_ready',503);
+    let effectiveScope;
+    try{effectiveScope=chooseCurrentAccountAccess(uid,docData(scope),
+      docData(scopeOverlay),docData(live));}catch{deny('access_denied',403);}
+    if(!narratorAllowed(uid,effectiveScope))deny('access_denied',403);
+    return dateOf(docData(c),docData(live),snapshotId);
+  }
+
+  /** Verify parties inside the same transaction as the write. */
+  async function requireEntity(tx,ref){
+    if(!validRef(ref))deny('invalid_entity_ref',400);
+    if(ref.kind==='house'){
+      const h=await tx.get(houses.doc(digest('house:'+ref.id)));
+      if(!h.exists||h.data()?.sourceId!==ref.id||h.data()?.active!==true)
+        deny('house_unavailable',404);
+      return;
+    }
+    const e=await tx.get(entities.doc(ref.id));
+    if(!e.exists||e.data()?.kind!==ref.kind||e.data()?.archived===true)
+      deny('entity_unavailable',404);
+  }
+
+  async function authorizedRead(uid,query){
+    // First authorization before any private data is fetched, then revalidate
+    // immediately before returning. Never return a partial result on revocation.
+    await db.runTransaction(tx=>approved(tx,uid));
+    const result=await query();
+    await db.runTransaction(tx=>approved(tx,uid));
+    if(Buffer.byteLength(JSON.stringify(result),'utf8')>MAX_RETURN_BYTES)
+      deny('relations_response_too_large',503);
+    return result;
+  }
+
+  async function listAll(uid){
+    return authorizedRead(uid,async()=>{
+      const [extra,h,rel,pact,debts,history]=await Promise.all([
+        entities.limit(301).get(),houses.limit(251).get(),
+        attitudes.limit(1001).get(),ties.limit(501).get(),
+        obligations.limit(501).get(),events.orderBy('at','desc').limit(101).get(),
+      ]);
+      if(extra.size>300||h.size>250||rel.size>1000||
+        pact.size>500||debts.size>500)deny('relations_requires_pagination',503);
+      const official=h.docs.map(d=>d.data()).filter(v=>
+        v?.active===true&&validId(v.sourceId)&&typeof v.name==='string')
+        .map(v=>({id:v.sourceId,kind:'house',name:v.name,
+          region:v.region??'',crest:v.crest??null,official:true}));
+      const add=extra.docs.map(view);
+      const relations=rel.docs.map(view);
+      const formal=pact.docs.map(view);
+      const obligationsList=debts.docs.map(view);
+      return {
+        houses:official,entities:add,attitudes:relations,ties:formal,
+        obligations:obligationsList,events:history.docs.map(view),
+        totals:{
+          entities:official.length+add.filter(e=>!e.archived).length,
+          attitudes:relations.length,
+          activeTies:formal.filter(t=>t.status==='active').length,
+          openObligations:obligationsList.filter(o=>o.status==='open').length,
+        },
+      };
+    });
+  }
+
+  async function mutate(uid,input){
+    if(!input||typeof input!=='object'||Array.isArray(input)||
+      !MUTATIONS.has(input.action)||!validKey(input.requestKey))
+      deny('invalid_request',400);
+    // Parse before transaction and before writes, but only after authentication.
+    let payload;
+    try{
+      if(['createEntity','updateEntity'].includes(input.action))payload=parseEntity(input);
+      else if(input.action==='setAttitude')payload=parseAttitude(input);
+      else if(input.action==='createTie')payload=parseTie(input);
+      else if(input.action==='createObligation')payload=parseObligation(input);
+      else if(input.action==='transitionTie')payload=parseTransition(input,'tie');
+      else if(input.action==='transitionObligation')payload=parseTransition(input,'obligation');
+      else if(input.action==='archiveEntity'){
+        const allowed=['action','id','reason','requestKey','expectedVersion'];
+        if(Object.keys(input).some(k=>!allowed.includes(k))||
+          !validId(input.id)||typeof input.reason!=='string'||
+          input.reason.trim().length<10||input.reason.length>2000||
+          !validVersion(input.expectedVersion)||input.expectedVersion===0)
+          deny('invalid_request',400);
+        payload={id:input.id,reason:input.reason.trim()};
+      }
+    }catch(e){throw normalizeError(e);}
+    const fingerprint=digest(JSON.stringify(input));
+    const keyId=digest('teia:'+uid+':'+input.requestKey);
+    const operationId=randomUUID();
+    const at=clock();
+    return db.runTransaction(async tx=>{
+      const context=await approved(tx,uid);
+      const keyRef=keys.doc(keyId),old=await tx.get(keyRef);
+      if(old.exists){
+        const cached=old.data();
+        if(cached?.fingerprint!==fingerprint)deny('request_key_conflict',409);
+        return {...cached.result,duplicate:true};
+      }
+      let target,previous=null,next,kind;
+      const action=input.action;
+      if(action==='createEntity'){
+        if(input.expectedVersion!==0||input.id!==undefined)deny('invalid_request',400);
+        const nameRef=names.doc(digest(payload.kind+':'+normalizeName(payload.name)));
+        const oldName=await tx.get(nameRef);
+        if(oldName.exists)deny('duplicate_entity_name',409);
+        const id='ent-'+operationId;
+        target=entities.doc(id);kind='entity';
+        next={...payload,id,version:1,archived:false,schemaVersion:1,
+          createdBy:uid,createdAt:at,updatedAt:at};
+        tx.create(target,next);
+        tx.create(nameRef,{id,kind:payload.kind,nameKey:normalizeName(payload.name)});
+      }else if(action==='updateEntity'||action==='archiveEntity'){
+        const id=input.id;
+        if(!validId(id)||input.expectedVersion===0)deny('invalid_request',400);
+        target=entities.doc(id);kind='entity';
+        const doc=await tx.get(target);
+        if(!doc.exists)deny('entity_unavailable',404);
+        previous=doc.data();
+        if(previous.archived===true||previous.version!==input.expectedVersion)
+          deny('entity_version_conflict',409);
+        if(action==='updateEntity'){
+          if(previous.kind!==payload.kind)deny('entity_kind_immutable',409);
+          const was=normalizeName(previous.name),now=normalizeName(payload.name);
+          if(was!==now){
+            const newName=names.doc(digest(payload.kind+':'+now));
+            if((await tx.get(newName)).exists)deny('duplicate_entity_name',409);
+            tx.delete(names.doc(digest(payload.kind+':'+was)));
+            tx.create(newName,{id,kind:payload.kind,nameKey:now});
+          }
+          next={...previous,...payload,updatedBy:uid,updatedAt:at,
+            version:previous.version+1};
+        }else next={...previous,archived:true,updatedBy:uid,updatedAt:at,
+          version:previous.version+1};
+        tx.update(target,next);
+      }else if(action==='setAttitude'){
+        target=attitudes.doc(relationId(payload.source,payload.target));
+        kind='attitude';
+        const doc=await tx.get(target);
+        previous=docData(doc);
+        if((previous?.version??0)!==input.expectedVersion)
+          deny('relation_version_conflict',409);
+        await requireEntity(tx,payload.source);
+        await requireEntity(tx,payload.target);
+        next={...payload,id:target.id,version:(previous?.version??0)+1,
+          schemaVersion:1,createdAt:previous?.createdAt??at,
+          createdBy:previous?.createdBy??uid,updatedAt:at,updatedBy:uid};
+        tx.set(target,next);
+      }else if(action==='createTie'||action==='createObligation'){
+        if(action==='createTie'){
+          target=ties.doc('tie-'+operationId);kind='tie';
+          await requireEntity(tx,payload.source);
+          await requireEntity(tx,payload.target);
+        }else{
+          target=obligations.doc('obl-'+operationId);kind='obligation';
+          await requireEntity(tx,payload.debtor);
+          await requireEntity(tx,payload.creditor);
+        }
+        next={...payload,id:target.id,version:1,schemaVersion:1,
+          createdAt:at,updatedAt:at,createdBy:uid};
+        tx.create(target,next);
+      }else{
+        target=(action==='transitionTie'?ties:obligations).doc(payload.id);
+        kind=action==='transitionTie'?'tie':'obligation';
+        const doc=await tx.get(target);
+        if(!doc.exists)deny('record_unavailable',404);
+        previous=doc.data();
+        if(previous.version!==input.expectedVersion)
+          deny('record_version_conflict',409);
+        if(!transitionAllowed(kind,previous.status,payload.status))
+          deny('invalid_transition',409);
+        next={...previous,status:payload.status,version:previous.version+1,
+          updatedAt:at,updatedBy:uid};
+        tx.update(target,next);
+      }
+      const result={id:target.id,version:next.version,kind,
+        status:next.status??null,archived:next.archived??false};
+      tx.create(events.doc(keyId),{id:keyId,action,kind,subjectId:target.id,
+        before:previous,after:next,reason:payload.reason??'Cadastro de entidade',
+        actorUid:uid,at,campaignDate:context.campaignDate,
+        calendarVersion:context.calendarVersion,requestKey:input.requestKey,
+        schemaVersion:1});
+      tx.create(keyRef,{fingerprint,result,actorUid:uid,createdAt:at});
+      return {...result,duplicate:false};
+    });
+  }
+
+  return {
+    async execute(token,input){
+      const uid=await actorId(token);
+      if(!input||typeof input!=='object'||Array.isArray(input)||
+        typeof input.action!=='string')
+        deny('invalid_request',400);
+      if(input.action==='overview'){
+        if(Object.keys(input).length!==1)deny('invalid_request',400);
+        return listAll(uid);
+      }
+      if(!MUTATIONS.has(input.action))deny('invalid_action',400);
+      return mutate(uid,input);
+    },
+  };
+}
