@@ -16,6 +16,8 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
   const children=houses.filter(h=>h.parentHouseId===focus);
   const missing=houses.filter(h=>!h.parentHouseId&&h.hierarchyKind!=='crown');
   const edges=houses.filter(h=>h.parentHouseId&&indexed.has(h.parentHouseId));
+  const connected=new Set(edges.flatMap(h=>[h.id,h.parentHouseId!]));
+  const isolated=houses.filter(h=>!connected.has(h.id));
   const regions=[...new Set(houses.map(h=>h.region).filter((r):r is string=>Boolean(r)))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const filtered=houses.filter(h=>(!kind||h.hierarchyKind===kind)&&(!region||h.region===region)&&
@@ -32,8 +34,8 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
       {[
         ['Casas canônicas',houses.filter(h=>h.hierarchyKind!=='unmapped').length],
         ['Suseranias indicadas',edges.length],
-        ['Documentadas',houses.filter(h=>h.hierarchyKind==='documented').length],
-        ['Sem suserano definido',missing.length],
+        ['Casas conectadas',connected.size],
+        ['Sem vínculo feudal',isolated.length],
       ].map(([title,value])=><div key={title} className="rounded border border-amber-900/20 bg-white p-3">
         <p className="text-xs text-stone-600">{title}</p>
         <p className="font-mono text-2xl font-bold">{value}</p>
@@ -90,6 +92,11 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
       <button type="button" className={cls} disabled={page>=max-1}
         onClick={()=>setPage(v=>Math.min(max-1,v+1))}>Próxima</button>
     </nav>
+    {isolated.length>0&&<p role="status"
+      className="rounded border border-amber-900/30 bg-amber-50 p-3 text-sm">
+      <strong>Vassalagem ainda sem fonte:</strong> {isolated.map(h=>h.name).join(' e ')}.
+      Não foi criada ligação fictícia para essas Casas.
+    </p>}
     <details className="rounded border border-amber-900/20 p-3 text-sm">
       <summary className="cursor-pointer font-semibold">Casas sem suserano indicado ({missing.length})</summary>
       <p className="mt-2">{missing.map(h=>h.name).join(' · ')}</p>
