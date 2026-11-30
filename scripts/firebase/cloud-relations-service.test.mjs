@@ -602,3 +602,73 @@ describe('Teia de Relações — histórico paginado e imutável',()=>{
     }
   });
 });
+
+describe('Teia de Relações — decisões manuais e irreversibilidade',()=>{
+  it('supports ratification, suspension and resumption without fabricating diplomatic opinion',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const created=await f.service.execute(token,{action:'createTie',
+      source:a,target:b,tieType:'treaty',title:'Trégua de Estradas',
+      terms:'Acesso concedido',status:'proposed',
+      reason:'Acordo debatido na Chancelaria',expectedVersion:0,
+      requestKey:key(300)});
+    const moves=[['active','Ratificação pelo Narrador'],
+      ['suspended','Interrupção diplomática'],
+      ['active','Retomada aprovada pelas Casas'],
+      ['fulfilled','Cláusulas do tratado cumpridas']];
+    let version=created.version;
+    for(let i=0;i<moves.length;i++){
+      const [status,reason]=moves[i];
+      const next=await f.service.execute(token,{action:'transitionTie',
+        id:created.id,status,reason,expectedVersion:version,
+        requestKey:key(301+i)});
+      assert.equal(next.status,status);
+      assert.equal(next.version,++version);
+    }
+    await assert.rejects(f.service.execute(token,{action:'transitionTie',
+      id:created.id,status:'active',reason:'Tentativa de reabrir acordo final',
+      expectedVersion:version,requestKey:key(306)}),
+      error=>error.status===409);
+    const state=await f.service.execute(token,{action:'overview'});
+    assert.equal(state.ties.find(x=>x.id===created.id).status,'fulfilled');
+    assert.equal(state.attitudes.length,0,'Pactos não criam opinião política automaticamente');
+    assert.equal(state.events.filter(x=>x.subjectId===created.id).length,5);
+  });
+  it('records the rejection of a proposed treaty and keeps it in the audit',async()=>{
+    const f=fixture(),token='valid-narrator';
+    const item=await f.service.execute(token,{action:'createTie',
+      source:a,target:b,tieType:'alliance',title:'Aliança rejeitada',
+      status:'proposed',reason:'Proposta apresentada à corte',
+      expectedVersion:0,requestKey:key(310)});
+    const result=await f.service.execute(token,{action:'transitionTie',
+      id:item.id,status:'rejected',reason:'A proposta foi recusada pelo Conselho',
+      expectedVersion:1,requestKey:key(311)});
+    assert.equal(result.status,'rejected');
+    assert.equal((await f.service.execute(token,{action:'overview'}))
+      .events.filter(e=>e.subjectId===item.id).length,2);
+    await assert.rejects(f.service.execute(token,{action:'transitionTie',
+      id:item.id,status:'active',reason:'Tentativa de reviver tratado',
+      expectedVersion:2,requestKey:key(312)}),e=>e.status===409);
+  });
+  it('supports forgiven, broken and cancelled obligations as independent final outcomes',async()=>{
+    const outcomes=['fulfilled','forgiven','broken','cancelled'];
+    for(let i=0;i<outcomes.length;i++){
+      const f=fixture(),token='valid-narrator';
+      const created=await f.service.execute(token,{action:'createObligation',
+        debtor:a,creditor:b,obligationType:'major_favor',
+        title:'Compromisso do Conselho',details:'Apoio diplomático',
+        reason:'Promessa formal feita pelo Narrador',expectedVersion:0,
+        requestKey:key(320+i*3)});
+      const result=await f.service.execute(token,{action:'transitionObligation',
+        id:created.id,status:outcomes[i],
+        reason:'Decisão final do Narrador sobre o compromisso',
+        expectedVersion:1,requestKey:key(321+i*3)});
+      assert.equal(result.status,outcomes[i]);
+      assert.equal((await f.service.execute(token,{action:'overview'}))
+        .events.filter(x=>x.subjectId===created.id).length,2);
+      await assert.rejects(f.service.execute(token,{action:'transitionObligation',
+        id:created.id,status:'open',
+        reason:'Reversão não permitida de compromisso final',
+        expectedVersion:2,requestKey:key(322+i*3)}),e=>e.status===409);
+    }
+  });
+});
