@@ -25,8 +25,36 @@ const initial=()=>({
   pagination:{notices:{hasMore:false,nextCursor:null},
     proposals:{hasMore:false,nextCursor:null}},
 });
-afterEach(()=>{cleanup();mocks.request.mockReset();});
+afterEach(()=>{cleanup();mocks.request.mockReset();vi.unstubAllGlobals();});
 describe('Teia — paginação da moderação do Narrador',()=>{
+  it('reutiliza o mesmo identificador ao repetir publicação após falha de rede',async()=>{
+    vi.stubGlobal('confirm',()=>true);
+    const keys:string[]=[];
+    mocks.request.mockImplementation(async(input:{action:string;requestKey?:string})=>{
+      if(input.action==='audienceOverview')return initial();
+      if(input.action==='listNarratorBulletins'||input.action==='listNarratorRequests')
+        return page([]);
+      if(input.action==='publishBulletin'){
+        keys.push(input.requestKey??'');
+        if(keys.length===1)throw Error('network_timeout');
+        return {id:'published-once',version:1};
+      }
+      throw Error('unknown_action');
+    });
+    render(<FirebaseRelationsSharingDesk/>);
+    const title=await screen.findByLabelText('Título público');
+    fireEvent.change(title,{target:{value:'Trégua de estrada'}});
+    fireEvent.change(screen.getByLabelText('Texto exato que será divulgado'),
+      {target:{value:'As duas Casas confirmam publicamente trégua na fronteira.'}});
+    const submit=screen.getByRole('button',{name:'Publicar para Casas e Redação'});
+    fireEvent.click(submit);
+    expect(await screen.findByRole('alert')).toHaveTextContent('network_timeout');
+    await waitFor(()=>expect(submit).not.toBeDisabled());
+    fireEvent.click(submit);
+    await waitFor(()=>expect(keys).toHaveLength(2));
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+  });
   it('mantém fila pendente separada do histórico completo',async()=>{
     mocks.request.mockImplementation(async(input:{action:string;status?:string})=>{
       if(input.action==='audienceOverview')return initial();
