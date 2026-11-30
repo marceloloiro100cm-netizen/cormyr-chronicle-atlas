@@ -10,6 +10,9 @@ import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 import {projectVassalSignals,projectSpyOperationalSignals,projectSpyArchiveSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 import {readWorkspaceTable} from './workspace-import.mjs';
+import {CORMYR_ENTITIES,canonicalHouse,canonicalEntity,
+  mergeDiplomaticHouses,mergeDiplomaticEntities,normalizeCatalogName,
+} from './cloud-relations-catalog.mjs';
 import {parseBulletin,parseBulletinWithdrawal,parsePlayerProposal,parseReview,
   publicBulletin,proposalForOwner,proposalForNarrator,
   parseForwardPlayerProposal,parseForwardReply,forwardForRecipient,forwardForNarrator,
@@ -255,11 +258,11 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         houses.limit(251).get(),publicPage(null),
       ]);
       if(official.size>250)deny('relations_entity_catalog_too_large',503);
-      const safeHouses=official.docs.map(doc=>doc.data()).filter(row=>
-        row?.active===true&&validId(row.sourceId)&&
-        typeof row.name==='string'&&row.name.length>0)
+      const safeHouses=mergeDiplomaticHouses(official.docs.map(doc=>doc.data())
+        .filter(row=>row?.active===true&&validId(row.sourceId)&&
+          typeof row.name==='string'&&row.name.length>0)
         .map(row=>({id:row.sourceId,name:row.name,region:row.region??'',
-          crest:row.crest??null}));
+          crest:row.crest??null})));
       const houseIds=new Set(safeHouses.map(row=>row.id));
       if(noticePage.rows.some(row=>!houseIds.has(row.sourceHouseId)||
         row.targetHouseId!==null&&!houseIds.has(row.targetHouseId)))
@@ -401,7 +404,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         tx.get(houses.doc(digest('house:'+payload.targetHouseId))),
       ]);
       if(origin.data()?.sourceId!==payload.houseId||origin.data()?.active!==true||
-        target.data()?.sourceId!==payload.targetHouseId||target.data()?.active!==true)
+        !canonicalHouse(payload.targetHouseId)&&
+          (target.data()?.sourceId!==payload.targetHouseId||target.data()?.active!==true))
         deny('house_unavailable',404);
       const keyRef=keys.doc(keyId);
       const prior=await tx.get(keyRef);
@@ -426,10 +430,14 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     if(!validRef(ref))deny('invalid_entity_ref',400);
     if(ref.kind==='house'){
       const h=await tx.get(houses.doc(digest('house:'+ref.id)));
-      if(!h.exists||h.data()?.sourceId!==ref.id||h.data()?.active!==true)
+      // Historical Houses not operating in the Firebase migration still exist
+      // in the public noble catalog and may be referenced in diplomatic records.
+      if(!canonicalHouse(ref.id)&&
+        (!h.exists||h.data()?.sourceId!==ref.id||h.data()?.active!==true))
         deny('house_unavailable',404);
       return;
     }
+    if(canonicalEntity(ref.kind,ref.id))return;
     const e=await tx.get(entities.doc(ref.id));
     if(!e.exists||e.data()?.kind!==ref.kind||e.data()?.archived===true)
       deny('entity_unavailable',404);
@@ -483,11 +491,13 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       ]);
       if(extra.size>300||h.size>250)
         deny('relations_entity_catalog_too_large',503);
-      const official=h.docs.map(d=>d.data()).filter(v=>
+      // Import the 172 public archival Houses as an independent, immutable
+      // diplomatic catalog. Never alter migrationDomainStage or House status.
+      const official=mergeDiplomaticHouses(h.docs.map(d=>d.data()).filter(v=>
         v?.active===true&&validId(v.sourceId)&&typeof v.name==='string')
         .map(v=>({id:v.sourceId,kind:'house',name:v.name,
-          region:v.region??'',crest:v.crest??null,official:true}));
-      const add=extra.docs.map(view);
+          region:v.region??'',crest:v.crest??null,official:true})));
+      const add=mergeDiplomaticEntities(extra.docs.map(view));
       const relationsPage=pageResult(rel),tiesPage=pageResult(pact),
         obligationsPage=pageResult(debts),consequencesPage=pageResult(effects),
         historyPage=pageResult(history);
@@ -896,6 +906,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         tx.update(target,next);
       }else if(action==='createEntity'){
         if(input.expectedVersion!==0||input.id!==undefined)deny('invalid_request',400);
+        if(CORMYR_ENTITIES.some(row=>row.kind===payload.kind&&
+          normalizeCatalogName(row.name)===normalizeCatalogName(payload.name)))
+          deny('duplicate_entity_name',409);
         const nameRef=names.doc(digest(payload.kind+':'+normalizeName(payload.name)));
         const oldName=await tx.get(nameRef);
         if(oldName.exists)deny('duplicate_entity_name',409);
@@ -918,6 +931,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           if(previous.kind!==payload.kind)deny('entity_kind_immutable',409);
           const was=normalizeName(previous.name),now=normalizeName(payload.name);
           if(was!==now){
+            if(CORMYR_ENTITIES.some(row=>row.kind===payload.kind&&
+              normalizeCatalogName(row.name)===normalizeCatalogName(payload.name)))
+              deny('duplicate_entity_name',409);
             const newName=names.doc(digest(payload.kind+':'+now));
             if((await tx.get(newName)).exists)deny('duplicate_entity_name',409);
             tx.delete(names.doc(digest(payload.kind+':'+was)));
