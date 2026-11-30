@@ -322,3 +322,32 @@ describe('Teia de Relações — seletor de fontes',()=>{
       e=>e.status===403);
   });
 });
+
+describe('Teia de Relações — fonte revogada',()=>{
+  it('aborts review if the cited Cloud letter was deleted after proposal',async()=>{
+    const f=fixture(),token='valid-narrator';
+    await f.service.execute(token,{action:'setAttitude',source:a,target:b,
+      disposition:0,reason:'Situação diplomática inicial oficial',
+      expectedVersion:0,requestKey:key(150)});
+    const id=digest('reviewed-cloud-letter');
+    f.put(f.runtime+'/letters/'+id,{id,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,publicationState:'delivered',
+      deliveredAt:'2026-11-30T15:00:00Z',deletedAt:null});
+    const queue=await f.service.execute(token,{
+      action:'proposeConsequence',source:a,target:b,delta:2,
+      evidenceModule:'cloud_mail',evidenceId:id,
+      reason:'A carta oficial anunciou o acordo de paz',
+      expectedVersion:0,requestKey:key(151)});
+    f.put(f.runtime+'/letters/'+id,{id,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,publicationState:'delivered',
+      deliveredAt:'2026-11-30T15:00:00Z',deletedAt:'2026-12-01T11:00:00Z'});
+    await assert.rejects(f.service.execute(token,{
+      action:'applyConsequence',id:queue.id,
+      reason:'Validar a reconciliação diplomática',
+      expectedVersion:1,expectedAttitudeVersion:1,requestKey:key(152),
+    }),e=>e.status===409);
+    const state=await f.service.execute(token,{action:'overview'});
+    assert.equal(state.attitudes[0].disposition,0);
+    assert.equal(state.consequences[0].status,'pending');
+  });
+});
