@@ -27,7 +27,7 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const {nav}=helpers(),all=houses(),app=publicFile('app.js'),html=publicFile('index.html');
   expect(nav.TYPES.map(x=>x.value)).toEqual(['','royal','major','vassal','historical','unconfirmed']);
   const counts=all.reduce((result,h)=>{const type=nav.kindOf(h);result[type]=(result[type]||0)+1;return result;},{} as Record<string,number>);
-  expect(counts).toEqual({royal:1,vassal:141,major:10,historical:16,unconfirmed:4});
+  expect(counts).toEqual({royal:1,vassal:141,major:10,historical:16,unconfirmed:5});
   expect(nav.matchesKind(byName(all,'Phelles'),'royal')).toBe(true);
   expect(nav.matchesKind(byName(all,'Drauthglas'),'unconfirmed')).toBe(true);
   expect(html).toContain('id="noble-kind"');
@@ -41,7 +41,7 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
  });
  it('resolve todos os vínculos explícitos do catálogo sem inventar Casas',()=>{
   const {nav}=helpers(),all=houses();
-  expect(all).toHaveLength(172);
+  expect(all).toHaveLength(173);
   expect(new Set(all.map(h=>h.nobleId)).size).toBe(all.length);
   expect(new Set(all.map(h=>h.name)).size).toBe(all.length);
   for(const house of all){
@@ -110,11 +110,11 @@ describe('Nobreza — faixa de mídia sem downloads',()=>{
 });
 
 describe('Nobreza — fase 4, integridade de todo o acervo público',()=>{
- it('mantém 172 bandeiras webp válidas, 98 retratos e 170 arquivos históricos acessíveis',()=>{
+ it('mantém 173 brasões válidos, 98 retratos e 171 arquivos históricos acessíveis',()=>{
   const all=houses();
-  expect(all).toHaveLength(172);
+  expect(all).toHaveLength(173);
   expect(all.filter(h=>h.portrait)).toHaveLength(98);
-  expect(all.filter(h=>h.historyPath)).toHaveLength(170);
+  expect(all.filter(h=>h.historyPath)).toHaveLength(171);
   for(const h of all){
    expect(h.crest,h.name).toBeTruthy();
    const crest=resolve(process.cwd(),'public/cormyr',h.crest);
@@ -124,7 +124,7 @@ describe('Nobreza — fase 4, integridade de todo o acervo público',()=>{
    if(h.historyPath)expect(existsSync(resolve(process.cwd(),'public/cormyr',h.historyPath)),h.name+' sem história').toBe(true);
   }
  });
- it('lê e estrutura os 170 históricos sem alterar seu conteúdo de origem',()=>{
+ it('lê e estrutura os 171 históricos sem alterar seu conteúdo de origem',()=>{
   const {format,nav}=helpers();
   for(const h of houses().filter(h=>h.historyPath)){
    const original=JSON.parse(publicFile(h.historyPath!));
