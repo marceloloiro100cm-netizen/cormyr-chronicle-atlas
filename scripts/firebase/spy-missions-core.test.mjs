@@ -118,6 +118,24 @@ test('hub clock moves traveling to operating to review, idempotently', () => {
 });
 
 const sheetState=(o={})=>({base:{law:20},permanent:{law:4},holdings:[],units:[],mailConsequences:[],...o});
+test('3rd Marpenoth desdia: late arrival investigates until Uktar before narrator review', () => {
+  const first=start();
+  const timeline={...first.timeline,arrivalKey:'1522-10-11',investigationEndKey:'1522-10-21'};
+  const at=(month,day)=>({...calendar,month,day});
+  const arrived=m.advanceMissions({actor:narrator,items:[{
+    timeline,operation:first.operation,agent:first.agent}],
+    calendar:at(9,21),newId});
+  assert.equal(arrived[0].operation.status,'operating');
+  assert.equal(arrived[0].operation.investigationReviewAfterKey,'1522-11-01');
+  assert.equal(m.advanceMissions({actor:narrator,items:[{
+    timeline,operation:arrived[0].operation,agent:arrived[0].agent}],
+    calendar:at(9,30),newId}).length,0);
+  const review=m.advanceMissions({actor:narrator,items:[{
+    timeline,operation:arrived[0].operation,agent:arrived[0].agent}],
+    calendar:at(10,1),newId});
+  assert.equal(review[0].operation.status,'pending_narrator_review');
+});
+
 test('preview uses the corrected difficulty and the source of the law', () => {
   const pv=(o={})=>m.previewMission({actor:owner,houseId:'hA',agent:agent(),target:target(),sheet:null,stats:null,...o});
   assert.equal(pv().source,'regional_fallback');assert.equal(pv().houseDefense,6);
