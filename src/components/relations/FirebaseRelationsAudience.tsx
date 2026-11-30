@@ -17,29 +17,44 @@ const buttonClass='rounded-lg border border-amber-900/30 bg-amber-100 px-3 py-2 
 function BulletinMap({data,focus,onChoose}:{
   data:AudienceOverview;focus:string;onChoose:(houseId:string)=>void;
 }){
+  const [page,setPage]=useState(0);
+  useEffect(()=>setPage(0),[focus]);
   const connected=data.notices.filter(x=>
     x.sourceHouseId===focus||x.targetHouseId===focus);
-  const neighbors=[...new Set(connected.map(row=>row.sourceHouseId===focus?
-    row.targetHouseId:row.sourceHouseId).filter((id):id is string=>!!id))].slice(0,12);
   const name=(id:string)=>data.houses.find(h=>h.id===id)?.name??'Casa não identificada';
+  // Every published notice is counted. Pagination limits the SVG, not the graph.
+  const neighbors=[...new Set(connected.map(row=>row.sourceHouseId===focus?
+    row.targetHouseId:row.sourceHouseId).filter((id):id is string=>!!id))]
+    .sort((a,b)=>name(a).localeCompare(name(b),'pt-BR'));
+  const pageSize=12,totalPages=Math.max(1,Math.ceil(neighbors.length/pageSize));
+  const visible=neighbors.slice(page*pageSize,(page+1)*pageSize);
   return <section className="rounded-lg border border-amber-900/20 bg-[#fff8eb] p-3"
     aria-label="Mapa dos vínculos diplomáticos publicados">
     <h3 className="mb-2 font-serif text-lg font-bold">Mapa de relações divulgadas</h3>
     <p className="mb-2 text-xs text-stone-600">
-      Apresenta apenas comunicados publicados. Ligações ausentes não significam neutralidade.
+      Apresenta somente comunicados publicados, não disposições secretas.
+      Ligações ausentes não significam neutralidade.
+      {data.pagination.notices.hasMore&&' Há outras páginas de comunicados que podem ampliar este mapa.'}
+    </p>
+    <p className="mb-2 text-xs font-semibold text-stone-700" role="status">
+      {neighbors.length} {neighbors.length===1?'Casa relacionada':'Casas relacionadas'} nos comunicados carregados
+      {neighbors.length>0&&` · exibindo ${page*pageSize+1}–${page*pageSize+visible.length}`}.
     </p>
     <svg viewBox="0 0 720 320" role="img"
-      aria-label={'Rede divulgada de '+name(focus)+', com '+neighbors.length+' Casas relacionadas'}
+      aria-label={'Rede divulgada de '+name(focus)+', com '+visible.length+' Casas nesta página'}
       className="w-full" style={{maxHeight:340}}>
-      {neighbors.map((id,index)=>{
-        const angle=(Math.PI*2*index/Math.max(1,neighbors.length))-Math.PI/2;
+      {visible.map((id,index)=>{
+        const angle=(Math.PI*2*index/Math.max(1,visible.length))-Math.PI/2;
         const x=360+245*Math.cos(angle),y=160+112*Math.sin(angle);
+        const count=connected.filter(row=>row.sourceHouseId===id||row.targetHouseId===id).length;
         return <g key={id}>
           <line x1={360} y1={160} x2={x} y2={y} stroke="#926e36" strokeWidth={2.5}/>
           <circle cx={x} cy={y} r={26} fill="#f7e5c2" stroke="#78552e" strokeWidth={1.6}/>
           <text x={x} y={y+4} fontSize={12} textAnchor="middle" fill="#422915">✦</text>
           <text x={x} y={y>160?y+41:y-34} fontSize={13}
             textAnchor="middle" fill="#44291a">{name(id).slice(0,22)}</text>
+          {count>1&&<text x={(360+x)/2} y={(160+y)/2-7} fontSize={12}
+            textAnchor="middle" fill="#5c391d">{count} avisos</text>}
         </g>;
       })}
       <circle cx={360} cy={160} r={36} fill="#54336a" stroke="#a88444" strokeWidth={3}/>
@@ -48,10 +63,20 @@ function BulletinMap({data,focus,onChoose}:{
         fontWeight="bold">{name(focus).slice(0,35)}</text>
     </svg>
     {neighbors.length===0?<p className="text-sm text-stone-600">
-      Ainda não há vínculos publicados para esta Casa.</p>:
-      <div className="flex flex-wrap gap-1">{neighbors.map(id=><button
-        className={buttonClass} key={id} type="button"
-        onClick={()=>onChoose(id)}>{name(id)}</button>)}</div>}
+      Ainda não há vínculos divulgados para esta Casa nas páginas carregadas.</p>:
+      <div className="flex flex-wrap gap-1" aria-label="Lista acessível de Casas relacionadas">
+        {visible.map(id=><button className={buttonClass} key={id} type="button"
+          onClick={()=>onChoose(id)}>
+          {name(id)} ({connected.filter(row=>row.sourceHouseId===id||row.targetHouseId===id).length})
+        </button>)}
+      </div>}
+    {totalPages>1&&<nav className="mt-3 flex items-center gap-3" aria-label="Páginas do mapa">
+      <button type="button" className={buttonClass} disabled={page===0}
+        onClick={()=>setPage(p=>Math.max(0,p-1))}>Anterior</button>
+      <span className="text-sm">Página {page+1} de {totalPages}</span>
+      <button type="button" className={buttonClass} disabled={page>=totalPages-1}
+        onClick={()=>setPage(p=>Math.min(totalPages-1,p+1))}>Próxima</button>
+    </nav>}
   </section>;
 }
 
@@ -68,6 +93,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   const [title,setTitle]=useState('');
   const [message,setMessage]=useState('');
   const [notice,setNotice]=useState('');
+  const [proposalFilter,setProposalFilter]=useState<'all'|'pending'|'answered'>('all');
   const ticket=useRef<string|null>(null);
   const request=useRef(0);
   async function load(){
@@ -143,6 +169,8 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
     (h.name+' '+h.region).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .toLowerCase().includes(search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())
   ),[houses,search]);
+  const shownProposals=data?.proposals.filter(row=>
+    proposalFilter==='all'||(proposalFilter==='pending'?row.status==='pending':row.status!=='pending'))??[];
   const filteredNotices=data?.notices.filter(row=>
     !focus||row.sourceHouseId===focus||row.targetHouseId===focus)??[];
   const name=(id:string|null)=>id?houses.find(h=>h.id===id)?.name??'Casa não identificada':'Reino e região';
@@ -167,10 +195,30 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         <label className="text-sm font-semibold">Casa em foco
           <select className={inputClass} value={focus} onChange={e=>setFocus(e.target.value)}>
             <option value="">Todas as Casas</option>
+            {focus&&!matches.some(h=>h.id===focus)&&houses.filter(h=>h.id===focus)
+              .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
             {matches.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
         </label>
       </div>
+      {role==='jogador'&&data.editableHouseIds.length>0&&<div className="flex flex-wrap gap-2">
+        <button type="button" className={buttonClass}
+          onClick={()=>{setSearch('');setFocus(houseId||data.editableHouseIds[0]);}}>
+          Acompanhar minha Casa
+        </button>
+        <button type="button" className={buttonClass}
+          onClick={()=>{setSearch('');setFocus('');}}>Ver todas as Casas</button>
+      </div>}
+      {role==='jogador'&&houseId&&focus===houseId&&<section
+        className="rounded border border-amber-900/20 bg-white p-3 text-sm"
+        aria-label="Acompanhamento diplomático da minha Casa">
+        <h3 className="font-serif text-lg font-bold">Acompanhamento de {name(houseId)}</h3>
+        <p>{filteredNotices.length} comunicados relacionados carregados ·
+          {' '}{data.proposals.filter(p=>p.houseId===houseId&&p.status==='pending').length} propostas
+          minhas em análise nas páginas carregadas.</p>
+        {(data.pagination.notices.hasMore||data.pagination.proposals.hasMore)&&
+          <p className="text-xs text-stone-600">Há páginas adicionais; estes números não são totais da campanha.</p>}
+      </section>}
       {focus&&<BulletinMap data={data} focus={focus} onChoose={setFocus}/>}
       <section className="space-y-3" aria-label="Comunicados diplomáticos publicados">
         <h3 className="font-serif text-xl font-bold">Comunicados oficiais</h3>
@@ -203,7 +251,9 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
           <form className="grid gap-3" onSubmit={e=>void send(e)}>
             <label className="text-sm font-semibold">Sua Casa
               <select className={inputClass} value={houseId}
-                onChange={e=>{setHouseId(e.target.value);ticket.current=null;}}>
+                onChange={e=>{setHouseId(e.target.value);
+                  if(targetId===e.target.value)setTargetId(houses.find(h=>h.id!==e.target.value)?.id??'');
+                  ticket.current=null;}}>
                 {houses.filter(h=>data.editableHouseIds.includes(h.id))
                   .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
@@ -236,8 +286,16 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             </button>
           </form>}
         <h4 className="font-semibold">Minhas propostas</h4>
-        {data.proposals.length===0?<p className="text-sm">Nenhuma proposta enviada.</p>:
-          data.proposals.map(p=><article key={p.id} className="rounded border bg-white p-3 text-sm">
+        <div role="group" aria-label="Filtrar minhas propostas" className="flex flex-wrap gap-2">
+          {([['all','Todas'],['pending','Em análise'],['answered','Respondidas']] as const)
+            .map(([value,label])=><button key={value} className={buttonClass} type="button"
+              aria-pressed={proposalFilter===value} onClick={()=>setProposalFilter(value)}>
+              {label}</button>)}
+        </div>
+        <p className="text-xs text-stone-600">Histórico pessoal das páginas carregadas.
+          Respostas são privadas e não notificam automaticamente outra Casa.</p>
+        {shownProposals.length===0?<p className="text-sm">Nenhuma proposta nesta seleção.</p>:
+          shownProposals.map(p=><article key={p.id} className="rounded border bg-white p-3 text-sm">
             <p className="font-bold">{p.title} · {p.status==='pending'?'Em análise':
               p.status==='acknowledged'?'Analisada':'Recusada'}</p>
             <p>{name(p.houseId)} → {name(p.targetHouseId)}</p>
