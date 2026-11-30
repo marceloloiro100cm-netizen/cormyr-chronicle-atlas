@@ -174,6 +174,34 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     });
   }
 
+  /** Only minimal, final-source metadata is returned. Never return correspondence bodies. */
+  async function listEvidence(uid){
+    return authorizedRead(uid,async()=>{
+      const [letters,editions]=await Promise.all([
+        cloudLetters.orderBy('createdAt','desc').limit(151).get(),
+        publishedNewspapers.orderBy('publishedAt','desc').limit(101).get(),
+      ]);
+      const mail=letters.docs.filter(doc=>{
+        const v=doc.data();
+        return v?.id===doc.id&&v.source==='firebase-cloud'&&
+          v.sourceSnapshotId===snapshotId&&v.publicationState==='delivered'&&
+          typeof v.deliveredAt==='string'&&v.deletedAt==null;
+      }).slice(0,100).map(doc=>({id:doc.id,
+        title:typeof doc.data().subject==='string'?doc.data().subject.slice(0,140):'Missiva entregue',
+        campaignDate:doc.data().campaignDate??null}));
+      const newspaper=editions.docs.filter(doc=>{
+        const v=doc.data();
+        return v?.id===doc.id&&v.source==='firebase-cloud'&&
+          v.sourceSnapshotId===snapshotId&&
+          ['published','archived'].includes(v.state)&&
+          typeof v.publishedAt==='string'&&v.cancelledAt==null;
+      }).slice(0,100).map(doc=>({id:doc.id,
+        title:typeof doc.data().title==='string'?doc.data().title.slice(0,140):'Edição publicada',
+        campaignDate:doc.data().campaignDate??null}));
+      return {mail,newspaper};
+    });
+  }
+
   async function mutate(uid,input){
     if(!input||typeof input!=='object'||Array.isArray(input)||
       !MUTATIONS.has(input.action)||!validKey(input.requestKey))
@@ -354,9 +382,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       if(!input||typeof input!=='object'||Array.isArray(input)||
         typeof input.action!=='string')
         deny('invalid_request',400);
-      if(input.action==='overview'){
+      if(input.action==='overview'||input.action==='listEvidence'){
         if(Object.keys(input).length!==1)deny('invalid_request',400);
-        return listAll(uid);
+        return input.action==='overview'?listAll(uid):listEvidence(uid);
       }
       if(!MUTATIONS.has(input.action))deny('invalid_action',400);
       return mutate(uid,input);
