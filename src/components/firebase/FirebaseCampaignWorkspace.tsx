@@ -33,7 +33,7 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
   }, [profile, houseKey, qc]);
   return <>
     <PlayersArea onSignOut={onSignOut} hideBattle/>
-    {(profile==='jogador'||profile==='editor')&&
+    {profile==='editor'&&
       <Suspense fallback={null}>
         <FirebaseRelationsAudienceLauncher profile={profile}/>
       </Suspense>}
