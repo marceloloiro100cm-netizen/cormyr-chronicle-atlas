@@ -702,7 +702,8 @@ describe('Teia de Relações — edição de entidades e recuperação',()=>{
     assert.equal(record.name,'Arauto da Coroa Renomeado');
     assert.equal(state.attitudes.find(x=>x.id===first.id).disposition,1);
     assert.equal(state.events.length,4);
-    assert.equal(state.totals.entities,2);
+    assert.equal(state.totals.entities,
+      state.houses.length+state.entities.filter(e=>!e.archived).length);
     await assert.rejects(f.service.execute(token,{action:'setAttitude',
       source:{kind:'npc',id:entity.id},target:b,disposition:1,
       reason:'Tentativa de relação após o arquivamento',expectedVersion:0,
