@@ -204,3 +204,25 @@ testes negativos de segurança e aceite antes de qualquer flag/deploy.**
 
 A aprovação dos testes locais e de CI não substitui a homologação Firebase
 autenticada com perfis reais de Narrador, Jogador, Editor e sessões revogadas.
+
+### Relatório focal e filtro regional (V1.4 — branch de homologação)
+- A aba **Mapa** oferece **Exportar relatório** somente quando a consulta
+  focal de uma Casa/entidade foi concluída com sucesso. O arquivo TXT em UTF-8
+  é gerado localmente no navegador autenticado do Narrador; não é salvo no
+  Firebase nem enviado a jogadores, Editor-chefe ou APIs públicas.
+- O relatório reúne as disposições **direcionais**, os pactos em todos os
+  estados, favores e obrigações da entidade selecionada, com nomes de
+  contrapartes, justificativas, termos e datas de Harptos quando registrados.
+  Relações inexistentes não viram neutralidade, e compromissos encerrados não
+  são mostrados como vigentes.
+- A aba **Entidades** permite filtrar por região, em combinação com a busca
+  textual. O filtro não altera cadastro, acesso nem dados persistidos.
+- IDs especiais do Firestore (`.` e `..`) são rejeitados nas referências do
+  servidor e nas regras puras do cliente, com testes negativos.
+- A exportação exige sucesso de `focusRecords`; limites de consulta não são
+  disfarçados com relatórios parciais. O relatório não substitui o histórico
+  imutável nem executa mudanças na economia, Missivas, Espionagem ou HUB.
+
+**Validações pendentes antes da produção:** build e suíte da PR após estes
+commits; teste de download em navegador autenticado, revisão de acessibilidade
+e homologação Firebase com Narrador, Jogador, Editor e sessão revogada.
