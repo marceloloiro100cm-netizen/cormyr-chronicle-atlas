@@ -121,3 +121,31 @@ bunx tsc --noEmit
 `operational-spy-narrator.ts` e seu arquivo de teste já estão presentes
 na `main` e devem ser tratados separadamente. Este módulo não altera
 o serviço operacional de Espionagem.
+
+## Mapa relacional — ampliação de homologação (V1.1, nesta branch)
+- O mapa apresenta **disposições políticas direcionais** A→B e B→A com
+  cores de aliança, neutralidade ou hostilidade. A ausência de disposição
+  permanece diferente de uma disposição neutra (0).
+- A opção **Mostrar pactos e favores** acrescenta traços azuis para tratados
+  ativos e linhas ocres pontilhadas para obrigações em aberto. Propostas,
+  vínculos rompidos e obrigações quitadas não são apresentados como vigentes.
+- O Narrador pode alternar essa sobreposição e a visão radial/polarizada.
+- A visualização focal apresenta **12 entidades por página**, com navegação
+  para conexões seguintes e anteriores, contagem real de vínculos e ordenação
+  estável pelo nome. O limite limita **somente o desenho**, não exclui dados
+  históricos das abas de relações, pactos ou histórico.
+- Brasões são obtidos exclusivamente dos caminhos locais reconhecidos do
+  cadastro de Casas. Recursos remotos são substituídos pelo símbolo padrão.
+- Entidades arquivadas ficam fora da malha ativa, preservando o histórico
+  e os registros prévios para o Narrador.
+
+### Limitações ainda abertas
+- A chamada privada `overview` ainda mantém tetos explícitos de coleções
+  (1.000 opiniões, 500 tratados, 500 obrigações e 500 consequências) e
+  850 KiB aproximados na resposta. Antes do crescimento além desses tetos,
+  será necessário particionar a consulta no servidor por Casa/página com
+  índices do Firestore e contagens independentes, sem expor dados privados.
+- O mapa registra estados **informativos**. Pacto, favor ou consequência não
+  afetam automaticamente tesouro, exércitos, espionagem ou jogadores.
+- Nenhum teste em emulador ou com identidade real do Firebase substitui o
+  aceite específico de homologação. O projeto ainda depende desse gate.
