@@ -76,9 +76,11 @@ enviar propostas, retirar publicações ou consultar notas privadas do Narrador.
 
 **Paginação e perda de vínculos:** comunicados publicados são consultados em
 páginas de 100; o painel privado de moderação do Narrador e o histórico
-de propostas do jogador usam páginas de 50. Os botões **Carregar mais**
-consultam novas páginas por cursor, sem extrair um arquivo inteiro do
-Firestore a cada acesso. Uma proposta antiga de uma Casa à qual o jogador
+de propostas do jogador usam páginas de 50. O Narrador pode consultar
+**Pendentes de análise** (filtro aplicado no Firestore, inclusive nas páginas
+seguintes) ou **Todas as propostas** para acompanhar o histórico. Os botões
+**Carregar mais** consultam novas páginas por cursor, sem extrair um arquivo
+inteiro do Firestore a cada acesso. Uma proposta antiga de uma Casa à qual o jogador
 não tem mais acesso fica preservada no acervo privado do Narrador, porém
 deixa de ser entregue ao jogador. Esse bloqueio não impede a consulta
 dos comunicados públicos da campanha. Se o vínculo com a Casa for
