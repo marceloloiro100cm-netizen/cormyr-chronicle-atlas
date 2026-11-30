@@ -103,6 +103,29 @@ describe('7c: jornadas, decisão e sigilo dos dossiês',()=>{
   });
   expect(byOther).toEqual([]);
  });
+ it('corrige Solar no Firebase sem mudar outros agentes ou o arquivo original',async()=>{
+  const solarSource=structuredClone(source);
+  solarSource.assets[0].codename='Solar';
+  solarSource.catalog[1].name='Casa Blacksilver';
+  solarSource.timeline[0].departureKey='1522-10-01';
+  solarSource.timeline[0].arrivalKey='1522-10-11';
+  solarSource.timeline[0].investigationEndKey='1522-10-21';
+  const snapshotBefore=structuredClone(solarSource);
+  const m=memory(),clock={year:1522,month:9,day:21,version:4};
+  const payload={db:m.db,snapshotId:snapshot,scope,source:solarSource,
+   calendar:clock,archivedSheets:[],name:'spy_advance_active_missions',
+   args:{p_calendar_version:4,p_request_key:key}};
+  const result=await commitSpyNarrator(payload);
+  expect(result).toMatchObject({advanced:0,repaired:1,flagged:0,calendarVersion:4});
+  const fixed=m.data.get('campaignCloudRuntime/'+snapshot+'/spyOperations/'+
+   spyDigest('operation:'+operationId)).payload;
+  expect(fixed).toMatchObject({status:'operating',version:2,
+   investigationReviewAfterKey:'1522-11-01'});
+  expect(solarSource).toEqual(snapshotBefore);
+  const second=await commitSpyNarrator({...payload,args:{
+   p_calendar_version:4,p_request_key:'88888888-8888-4888-8888-888888888888'}});
+  expect(second).toMatchObject({advanced:0,repaired:0,flagged:0});
+ });
  it('impede que jogador ou editor executem comandos do Narrador',async()=>{
   const m=memory();
   const base={db:m.db,snapshotId:snapshot,source,calendar,archivedSheets:[],
