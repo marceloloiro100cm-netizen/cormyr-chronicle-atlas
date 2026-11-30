@@ -40,6 +40,11 @@ type FocusSignals={
   spyMissions:{id:string;role:'origin'|'target';ownerHouseId:string;
     targetHouseId:string;missionKind:string;status:string}[];
 };
+type SuzerainReply={
+  focus:Ref;coverage:'partial_operational';scannedOperationalHouses:number;
+  links:{ownerHouseId:string;ownerName:string;vassalRecordId:string;
+    status:'proposed'|'approved'|'ended';loyalty:string|null}[];
+};
 type SpyArchiveReply={
   focus:Ref;coverage:'verified_import_snapshot';
   missions:{id:string;role:'origin'|'target';ownerHouseId:string;
@@ -298,6 +303,10 @@ export function FirebaseNarratorRelations(){
   const [spyArchiveBusy,setSpyArchiveBusy]=useState(false);
   const [spyArchiveError,setSpyArchiveError]=useState('');
   const spyArchiveRequest=useRef(0);
+  const [suzerains,setSuzerains]=useState<SuzerainReply|null>(null);
+  const [suzerainBusy,setSuzerainBusy]=useState(false);
+  const [suzerainError,setSuzerainError]=useState('');
+  const suzerainRequest=useRef(0);
   const [tab,setTab]=useState<Tab>('mapa');
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
@@ -343,7 +352,7 @@ export function FirebaseNarratorRelations(){
     const auth=firebasePilotAuth();
     const initial=auth?.current()?.uid??null;
     const off=auth?.subscribe(next=>{
-      if(next?.uid!==initial){spyArchiveRequest.current++;setSpyArchive(null);setData(null);setForm(null);
+      if(next?.uid!==initial){spyArchiveRequest.current++;suzerainRequest.current++;setSuzerains(null);setSpyArchive(null);setData(null);setForm(null);
         setError('A sessão mudou. Confirme novamente o acesso do Narrador.');}
     });
     return ()=>{off?.();};
@@ -379,6 +388,10 @@ export function FirebaseNarratorRelations(){
     setSpyArchive(null);
     setSpyArchiveBusy(false);
     setSpyArchiveError('');
+    suzerainRequest.current++;
+    setSuzerains(null);
+    setSuzerainBusy(false);
+    setSuzerainError('');
   },[focus,data?.calendarVersion]);
   async function readHistoricalSpies(){
     const current=refFromKey(focus);
@@ -394,6 +407,22 @@ export function FirebaseNarratorRelations(){
         'Acervo histórico não disponível ou não íntegro. Nenhuma informação parcial foi exibida.');
     }finally{
       if(spyArchiveRequest.current===request)setSpyArchiveBusy(false);
+    }
+  }
+  async function readSuzerains(){
+    const current=refFromKey(focus);
+    if(!current||current.kind!=='house'||suzerainBusy)return;
+    const request=++suzerainRequest.current;
+    setSuzerains(null);setSuzerainBusy(true);setSuzerainError('');
+    try{
+      const reply=await action<SuzerainReply>({action:'focusSuzerains',focus:current});
+      if(suzerainRequest.current===request&&keyOf(reply.focus)===keyOf(current))
+        setSuzerains(reply);
+    }catch{
+      if(suzerainRequest.current===request)setSuzerainError(
+        'A consulta inversa não pôde verificar todas as fontes selecionadas. Nenhuma suserania foi presumida.');
+    }finally{
+      if(suzerainRequest.current===request)setSuzerainBusy(false);
     }
   }
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
@@ -842,6 +871,39 @@ export function FirebaseNarratorRelations(){
              <p className="text-xs text-stone-600">
                Uma vassalagem aprovada na ficha não altera automaticamente os pactos políticos da Teia.
              </p>
+             <div className="space-y-2 border-t border-amber-900/20 pt-3">
+               <h5 className="font-semibold">Suserania — consulta inversa</h5>
+               <p className="text-xs text-stone-600">
+                 Pesquisa sob demanda em fichas operacionais de outras Casas.
+                 A cobertura é parcial: Casas sem ficha operacional conciliada
+                 não permitem concluir que não exista suserania.
+               </p>
+               <button type="button" className={actionClass}
+                 onClick={()=>void readSuzerains()} disabled={suzerainBusy}>
+                 {suzerainBusy?'Consultando fichas…':'Pesquisar suseranos registrados'}
+               </button>
+               {suzerainError&&<p role="alert" className="text-sm text-red-800">{suzerainError}</p>}
+               {suzerains&&keyOf(suzerains.focus)===focus&&(
+                 suzerains.links.length===0?
+                   <p className="text-sm">Nenhum vínculo confirmado nas fichas operacionais verificadas.
+                     A cobertura parcial não descarta outras suseranias.</p>:
+                   <div className="space-y-2">
+                     <p className="text-xs text-stone-600">
+                       {suzerains.links.length} vínculo(s) em fichas operacionais verificadas.
+                     </p>
+                     {suzerains.links.map(link=><article
+                       key={link.ownerHouseId+':'+link.vassalRecordId}
+                       className="rounded border border-amber-900/20 p-3">
+                       <p className="font-semibold">{link.ownerName}</p>
+                       <p className="text-sm">
+                         {link.status==='approved'?'Vínculo aprovado':
+                           link.status==='ended'?'Vínculo encerrado':'Vínculo proposto'}
+                       </p>
+                       {link.loyalty&&<p className="text-xs text-stone-600">
+                         Lealdade registrada: {link.loyalty}</p>}
+                     </article>)}
+                   </div>)}
+             </div>
            </section>
            <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
              <h4 className="font-semibold">Espionagem — operações no Firebase</h4>
