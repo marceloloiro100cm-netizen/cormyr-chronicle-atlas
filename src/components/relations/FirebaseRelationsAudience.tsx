@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {BookOpen,Handshake,Network,RefreshCw,X} from 'lucide-react';
 import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
-  type BulletinPage} from './relations-audience-client';
+  type DiplomaticProposal,type BulletinPage} from './relations-audience-client';
 
 const typeLabels:Record<string,string>={
   alliance:'Aliança',treaty:'Tratado',trade:'Comércio',truce:'Trégua',
@@ -103,6 +103,25 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível carregar mais.');}
     finally{setBusy(false);}
   }
+  async function loadMoreProposals(){
+    const cursor=data?.pagination.proposals.nextCursor;
+    if(!cursor||busy||!data?.pagination.proposals.hasMore||role!=='jogador')return;
+    setBusy(true);setError('');
+    try{
+      const next=await relationsRequest<{
+        rows:DiplomaticProposal[];hasMore:boolean;nextCursor:string|null;
+      }>({action:'audienceProposalsPage',cursor});
+      setData(current=>current?{
+        ...current,
+        proposals:[...current.proposals,...next.rows.filter(row=>
+          !current.proposals.some(old=>old.id===row.id))],
+        pagination:{...current.pagination,proposals:{
+          hasMore:next.hasMore,nextCursor:next.nextCursor,
+        }},
+      }:current);
+    }catch(e){setError(e instanceof Error?e.message:'Falha ao carregar propostas.');}
+    finally{setBusy(false);}
+  }
   async function send(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     if(role!=='jogador'||sending||!houseId||!targetId||houseId===targetId)return;
@@ -157,7 +176,9 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         <p className="text-xs text-stone-600">Nenhuma opinião privada, espião, favor,
           obrigação ou rascunho do Narrador é exibido nesta visão.</p>
         {filteredNotices.length===0?<p className="rounded border p-4 text-sm">
-          Nenhum comunicado publicado para a seleção atual.</p>:
+          {data.pagination.notices.hasMore?
+            'Nenhum comunicado desta Casa na página carregada. Consulte mais publicações.':
+            'Nenhum comunicado publicado para a seleção atual.'}</p>:
           filteredNotices.map((item:DiplomaticBulletin)=><article key={item.id}
             className="space-y-2 rounded-xl border border-amber-900/25 bg-white p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
@@ -221,6 +242,10 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             <p>{name(p.houseId)} → {name(p.targetHouseId)}</p>
             {p.reply&&<p className="mt-1 text-stone-700">Resposta do Narrador: {p.reply}</p>}
           </article>)}
+        {data.pagination.proposals.hasMore&&<button type="button" className={buttonClass}
+          disabled={busy} onClick={()=>void loadMoreProposals()}>
+          {busy?'Consultando…':'Carregar mais propostas'}
+        </button>}
       </section>}
     </div>}
   </div>;
