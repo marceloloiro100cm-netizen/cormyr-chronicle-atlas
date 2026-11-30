@@ -32,6 +32,14 @@ type PageKind='attitudes'|'ties'|'obligations'|'consequences'|'events';
 type PageInfo={hasMore:boolean;nextCursor:string|null};
 type PageReply<T>={rows:T[]}&PageInfo;
 type FocusRecords={focus:Ref;attitudes:Attitude[];ties:Tie[];obligations:Obligation[]};
+type FocusSignals={
+  focus:Ref;vassalCoverage:'operational'|'unavailable';
+  spyCoverage:'operational_only'|'disabled'|'not_approved';
+  vassals:{id:string;name:string;status:'proposed'|'approved'|'ended';
+    loyalty:string|null;linkedHouseId:string|null}[];
+  spyMissions:{id:string;role:'origin'|'target';ownerHouseId:string;
+    targetHouseId:string;missionKind:string;status:string}[];
+};
 type Overview={
   campaignDate:string;calendarVersion:number;
   houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
@@ -39,11 +47,12 @@ type Overview={
   pagination:Record<PageKind,PageInfo>;
   totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
 };
-type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'consequencias'|'entidades'|'historico';
+type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'sinais'|'consequencias'|'entidades'|'historico';
 const tabs:readonly {key:Tab;label:string}[]=[
   {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
   {key:'pactos',label:'Pactos e Favores'},
   {key:'prazos',label:'Prazos'},
+  {key:'sinais',label:'Fontes oficiais'},
   {key:'consequencias',label:'Consequências'},
   {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
 ];
@@ -277,6 +286,9 @@ export function FirebaseNarratorRelations(){
   const [focal,setFocal]=useState<FocusRecords|null>(null);
   const [focalBusy,setFocalBusy]=useState(false);
   const [focalError,setFocalError]=useState('');
+  const [signals,setSignals]=useState<FocusSignals|null>(null);
+  const [signalsBusy,setSignalsBusy]=useState(false);
+  const [signalsError,setSignalsError]=useState('');
   const [tab,setTab]=useState<Tab>('mapa');
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
@@ -338,6 +350,21 @@ export function FirebaseNarratorRelations(){
       .finally(()=>{if(active)setFocalBusy(false);});
     return ()=>{active=false;};
   },[data?.houses,data?.entities,focus]);
+  useEffect(()=>{
+    const ref=refFromKey(focus);
+    setSignals(null);setSignalsError('');
+    if(tab!=='sinais'||!data||!ref||ref.kind!=='house'){
+      setSignalsBusy(false);return;
+    }
+    let active=true;
+    setSignalsBusy(true);
+    void action<FocusSignals>({action:'focusSignals',focus:ref})
+      .then(next=>{if(active)setSignals(next);})
+      .catch(()=>{if(active)setSignalsError(
+        'As fontes oficiais não puderam ser verificadas. Nenhuma informação parcial foi exibida.');})
+      .finally(()=>{if(active)setSignalsBusy(false);});
+    return ()=>{active=false;};
+  },[tab,focus,data?.houses,data?.calendarVersion]);
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
   const active=entities.filter(e=>!e.archived);
   const regions=[...new Set(active.map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
@@ -750,6 +777,75 @@ export function FirebaseNarratorRelations(){
              <button className={actionClass} type="button" onClick={()=>setTab('pactos')}>
                Consultar Pactos e Favores</button>
            </div>}
+       </section>}
+       {tab==='sinais'&&<section className="space-y-4" aria-label="Fontes oficiais consultivas">
+         <h3 className="font-serif text-lg font-bold">Fontes oficiais — {selected?.name??'Casa não selecionada'}</h3>
+         <p className="text-sm text-stone-700">
+           Consulta privada do Narrador. Os registros não criam alianças,
+           vassalagem diplomática, efeitos automáticos ou alterações na Espionagem.
+         </p>
+         {selected?.kind!=='house'?<p className="text-sm text-stone-600">
+           Selecione uma Casa oficial para consultar os registros operacionais.
+         </p>:signalsBusy?<p role="status">Verificando fontes operacionais…</p>:
+         signalsError?<p role="alert" className="text-red-800">{signalsError}</p>:
+         !signals||keyOf(signals.focus)!==focus?<p role="status">Consulta indisponível.</p>:
+         <>
+           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+             <h4 className="font-semibold">Vassalagens da ficha operacional</h4>
+             {signals.vassalCoverage!=='operational'?
+               <p className="text-sm text-stone-700">Ficha não conciliada ou fonte indisponível.
+                 Nenhuma ausência de vassalos pode ser presumida.</p>:
+               signals.vassals.length===0?
+                 <p className="text-sm text-stone-700">Nenhum registro de vassalagem na ficha operacional desta Casa.</p>:
+                 <div className="grid gap-2 md:grid-cols-2">
+                   {signals.vassals.map(v=><article key={v.id} className="rounded border border-amber-900/20 p-3">
+                     <p className="font-semibold">{v.name}</p>
+                     <p className="text-sm">Estado: {v.status==='approved'?'Aprovada':
+                       v.status==='ended'?'Encerrada':'Proposta'}</p>
+                     {v.loyalty&&<p className="text-xs text-stone-600">Lealdade registrada: {v.loyalty}</p>}
+                     {v.linkedHouseId&&<p className="text-xs text-stone-600">
+                       Casa reconhecida no catálogo: {titleOf({kind:'house',id:v.linkedHouseId},entities)}
+                     </p>}
+                   </article>)}
+                 </div>}
+             <p className="text-xs text-stone-600">
+               Uma vassalagem aprovada na ficha não altera automaticamente os pactos políticos da Teia.
+             </p>
+           </section>
+           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+             <h4 className="font-semibold">Espionagem — operações no Firebase</h4>
+             {signals.spyCoverage==='disabled'?
+               <p className="text-sm">Integração operacional de Espionagem desabilitada.
+                 Consulte o módulo original de Espionagem para o acervo.</p>:
+               signals.spyCoverage==='not_approved'?
+               <p className="text-sm">A consulta operacional ainda não foi aprovada.
+                 Nenhum dado de agentes foi carregado.</p>:
+               <>
+                 <p className="text-xs text-stone-600">
+                   Apenas operações adicionais da camada operacional aprovada.
+                   Não representa o acervo importado completo de Espionagem.
+                 </p>
+                 {signals.spyMissions.length===0?
+                   <p className="text-sm">Nenhuma operação adicional vinculada a esta Casa no overlay consultado.</p>:
+                   <div className="space-y-2">
+                     {signals.spyMissions.map(m=><article key={m.id}
+                       className="rounded border border-amber-900/20 p-3">
+                       <p className="text-sm font-semibold">
+                         {m.role==='origin'?'Casa de origem':'Casa investigada'} · {m.status}
+                       </p>
+                       <p className="text-xs text-stone-600">Operação: {m.missionKind} · ID: {m.id}</p>
+                       <p className="text-xs text-stone-600">
+                         Origem: {titleOf({kind:'house',id:m.ownerHouseId},entities)}
+                         {' → '}Destino: {titleOf({kind:'house',id:m.targetHouseId},entities)}
+                       </p>
+                     </article>)}
+                   </div>}
+               </>}
+             <p className="text-xs text-stone-600">
+               Esta tela não resolve missões, não revela dossiês e não modifica a situação dos espiões.
+             </p>
+           </section>
+         </>}
        </section>}
        {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
         entities={active} attitudes={data.attitudes} consequences={data.consequences}
