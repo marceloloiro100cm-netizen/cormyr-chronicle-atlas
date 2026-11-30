@@ -120,13 +120,18 @@ function fixture({spyEnabled=false}={}){
     editHouseIds:role==='jogador'?[a.id]:[]});
   for(const role of ['narrador','editor','jogador'])
     put(domain+'/access/uid-'+role,scope(role));
+  put(domain+'/access/uid-jogador-b',{
+    userId:'uid-jogador-b',profile:'jogador',active:true,admin:false,
+    requirePasswordChange:false,memberHouseIds:[b.id],editHouseIds:[b.id],
+  });
   let isDisabled=false,userChecks=0,revokeAtCheck=Infinity;
   const auth={
     async verifyIdToken(token,revoked){
       assert.equal(revoked,true);
       return {uid:token==='valid-narrator'?'uid-narrador':
         token==='valid-editor'?'uid-editor':
-        token==='valid-jogador'?'uid-jogador':'uid-invalid'};
+        token==='valid-jogador'?'uid-jogador':
+        token==='valid-jogador-b'?'uid-jogador-b':'uid-invalid'};
     },
     async getUser(uid){return {uid,disabled:isDisabled||++userChecks>=revokeAtCheck};},
   };
@@ -1354,5 +1359,85 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     await assert.rejects(f.service.execute('valid-editor',{
       action:'audiencePage',cursor:'../../raw-private',
     }),e=>e.status===400);
+  });
+});
+
+describe('Teia — encaminhamento privado Casa-a-Casa com aceite do Narrador',()=>{
+  it('não transmite a mensagem original nem permite Editor, autor ou outra Casa ler destino',async()=>{
+    const f=fixture();
+    const original=await f.service.execute('valid-jogador',{
+      action:'submitPlayerProposal',houseId:a.id,targetHouseId:b.id,
+      type:'contact',title:'Audiência reservada',
+      message:'SEGREDO-DO-AUTOR: motivos internos que não podem ser transmitidos.',
+      requestKey:key('author-forward'),
+    });
+    await assert.rejects(()=>f.service.execute('valid-jogador',{
+      action:'forwardPlayerProposal',proposalId:original.id,
+      title:'Convite',summary:'Não é autorizado criar comunicado.',
+      requestKey:key('bad-narrator'),expectedVersion:1,
+    }),e=>e.status===403);
+    const forwarded=await f.service.execute('valid-narrator',{
+      action:'forwardPlayerProposal',proposalId:original.id,expectedVersion:1,
+      title:'Convite para audiência',
+      summary:'O Conselho convida esta Casa a responder sobre uma audiência diplomática.',
+      requestKey:key('narrator-forward'),
+    });
+    assert.equal(forwarded.status,'awaiting');
+    const same=await f.service.execute('valid-narrator',{
+      action:'forwardPlayerProposal',proposalId:original.id,expectedVersion:1,
+      title:'Convite para audiência',
+      summary:'O Conselho convida esta Casa a responder sobre uma audiência diplomática.',
+      requestKey:key('narrator-forward'),
+    });
+    assert.equal(same.duplicate,true);
+    await assert.rejects(()=>f.service.execute('valid-narrator',{
+      action:'forwardPlayerProposal',proposalId:original.id,expectedVersion:1,
+      title:'Outro encaminhamento',summary:'Não permitir envio duplicado da mesma proposta.',
+      requestKey:key('second-forward'),
+    }),e=>e.status===409);
+    for(const token of ['valid-editor','valid-jogador']){
+      await assert.rejects(()=>f.service.execute(token,{
+        action:'listIncomingForwarded',houseId:b.id,
+      }),e=>e.status===403);
+    }
+    await assert.rejects(()=>f.service.execute('valid-jogador-b',{
+      action:'listIncomingForwarded',houseId:a.id,
+    }),e=>e.status===403);
+    const inbox=await f.service.execute('valid-jogador-b',{
+      action:'listIncomingForwarded',houseId:b.id,
+    });
+    assert.equal(inbox.rows.length,1);
+    assert.equal(inbox.rows[0].id,forwarded.id);
+    assert.ok(!JSON.stringify(inbox).includes('SEGREDO-DO-AUTOR'));
+    assert.ok(!JSON.stringify(inbox).includes(original.id));
+    assert.ok(!JSON.stringify(inbox).includes('uid-jogador'));
+    const reply=await f.service.execute('valid-jogador-b',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:1,
+      reply:'Nossa Casa enviará um representante ao encontro proposto.',
+      requestKey:key('target-reply'),
+    });
+    assert.equal(reply.status,'answered');
+    const replay=await f.service.execute('valid-jogador-b',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:1,
+      reply:'Nossa Casa enviará um representante ao encontro proposto.',
+      requestKey:key('target-reply'),
+    });
+    assert.equal(replay.duplicate,true);
+    await assert.rejects(()=>f.service.execute('valid-jogador',{
+      action:'respondForwarded',id:forwarded.id,expectedVersion:2,
+      reply:'Minha Casa não tem direito de resposta.',requestKey:key('forbidden'),
+    }),e=>e.status===403);
+    const narrator=await f.service.execute('valid-narrator',{
+      action:'listNarratorForwarded',
+    });
+    assert.equal(narrator.rows[0].sourceProposalId,original.id);
+    assert.equal(narrator.rows[0].status,'answered');
+    assert.match(narrator.rows[0].reply,/representante/);
+    const author=await f.service.execute('valid-jogador',{
+      action:'audienceOverview',
+    });
+    assert.equal(author.proposals[0].status,'pending');
+    assert.equal(author.proposals[0].reply,null);
+    assert.ok(!JSON.stringify(author).includes('representante'));
   });
 });
