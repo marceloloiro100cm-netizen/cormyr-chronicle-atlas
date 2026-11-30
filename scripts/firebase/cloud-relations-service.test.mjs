@@ -1263,6 +1263,47 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
       action:'listNarratorBulletins',cursor:all[49].id,
     }),e=>e.status===403);
   });
+  it('filters pending Narrator proposals across pages without hiding older pending records',async()=>{
+    const f=fixture();
+    for(let i=0;i<112;i++){
+      const id='queue-'+String(i).padStart(4,'0');
+      f.put(f.runtime+'/relationsPlayerRequests/'+id,{
+        id,houseId:a.id,targetHouseId:b.id,type:'contact',
+        title:'Proposta diplomática '+i,
+        message:'O lorde solicita uma audiência com a Casa vizinha.',
+        status:i%4===0?'acknowledged':'pending',
+        version:1,schemaVersion:1,createdBy:'uid-jogador',
+        createdAt:'2026-11-30T12:00:00Z',
+        reply:i%4===0?'Proposta analisada pela corte.':null,
+      });
+    }
+    const pending=[];
+    let cursor=null;
+    do{
+      const page=await f.service.execute('valid-narrator',{
+        action:'listNarratorRequests',status:'pending',
+        ...(cursor?{cursor}:{}),
+      });
+      pending.push(...page.rows);
+      cursor=page.nextCursor;
+    }while(cursor);
+    assert.equal(pending.length,84);
+    assert.equal(pending.every(row=>row.status==='pending'),true);
+    const complete=await f.service.execute('valid-narrator',{
+      action:'listNarratorRequests',status:'all',
+    });
+    assert.equal(complete.rows.length,50);
+    assert.ok(complete.rows.some(row=>row.status==='acknowledged'));
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'listNarratorRequests',status:'pending',cursor:'queue-0000',
+    }),e=>e.status===409);
+    await assert.rejects(f.service.execute('valid-editor',{
+      action:'listNarratorRequests',status:'pending',
+    }),e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      action:'listNarratorRequests',status:'invalid',
+    }),e=>e.status===400);
+  });
   it('redacts proposals from former Houses even across paginated pages',async()=>{
     const f=fixture();
     for(let i=0;i<60;i++){
