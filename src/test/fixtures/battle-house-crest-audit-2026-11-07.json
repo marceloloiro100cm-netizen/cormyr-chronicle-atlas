@@ -870,6 +870,12 @@
     "region": "Shieldmark"
   },
   {
+    "crest": "assets/dragoncoast-susfridun.png",
+    "id": "susfridun",
+    "name": "Susfridun",
+    "region": "Dragon Coast"
+  },
+  {
     "crest": "assets/volkumburgh-talcontin.webp",
     "id": "talcontin",
     "name": "Talcontin",
