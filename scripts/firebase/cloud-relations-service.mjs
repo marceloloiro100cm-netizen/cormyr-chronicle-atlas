@@ -784,7 +784,11 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           typeof v.deliveredAt==='string'&&v.deletedAt==null;
       }).slice(0,100).map(doc=>({id:doc.id,
         title:typeof doc.data().subject==='string'?doc.data().subject.slice(0,140):'Missiva entregue',
-        campaignDate:doc.data().campaignDate??null}));
+        campaignDate:doc.data().campaignDate??null,
+        // Only the Narrator receives these house references; do not project
+        // content, player IDs, sender UID, or correspondence participants.
+        originHouseId:validId(doc.data().originHouseId)?doc.data().originHouseId:null,
+        targetHouseId:validId(doc.data().recipientHouseId)?doc.data().recipientHouseId:null}));
       const newspaper=editions.docs.filter(doc=>{
         const v=doc.data();
         return v?.id===doc.id&&v.source==='firebase-cloud'&&
