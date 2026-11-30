@@ -1,0 +1,48 @@
+import {describe,expect,it} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {firebaseOfficialModules} from '@/components/firebase/FirebaseOfficialFrame';
+
+const source=(path:string)=>readFileSync(resolve(process.cwd(),path),'utf8');
+
+describe('Teia de Relações — contrato de acesso e publicação',()=>{
+  it('entrega a navegação somente ao Narrador',()=>{
+    expect(firebaseOfficialModules('narrador')).toContain('teia');
+    expect(firebaseOfficialModules('jogador')).not.toContain('teia');
+    expect(firebaseOfficialModules('editor')).not.toContain('teia');
+    expect(firebaseOfficialModules(null)).not.toContain('teia');
+  });
+  it('não adiciona a Teia ao menu público ou ao Conselho legado protegido',()=>{
+    const frame=source('src/components/firebase/FirebaseOfficialFrame.tsx');
+    expect(frame).toContain("role==='narrador'");
+    const legacy=source('src/components/players/narrator-missives-hub.tsx');
+    expect(legacy).not.toContain("['teia','Teia de Relações']");
+    expect(source('public/cormyr/app.js')).not.toContain('Teia de Relações');
+  });
+  it('bloqueia a rota no servidor por padrão e sem sessão',()=>{
+    const route=source('src/routes/api/firebase-cloud-relations.ts');
+    expect(route).toContain("CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED");
+    expect(route).toContain("!=='true'");
+    expect(route).toContain("CORMYR_FIREBASE_CLOUD_READ_ENABLED");
+    expect(route).toContain("'private, no-store, max-age=0'");
+    expect(route).toContain("request.headers.has('cookie')");
+    expect(route).toContain('crossOriginRejected(request)');
+    expect(route).toContain('authentication_required');
+    expect(route).toContain('handlers:{POST:');
+    expect(route).not.toContain('handlers:{GET:');
+  });
+  it('autoriza pelo token e perfil efetivo do servidor, não por um campo do cliente',()=>{
+    const service=source('scripts/firebase/cloud-relations-service.mjs');
+    expect(service).toContain('auth.verifyIdToken(token,true)');
+    expect(service).toContain('auth.getUser(decoded.uid)');
+    expect(service).toContain('chooseCurrentAccountAccess(');
+    expect(service).toContain('narratorAllowed(uid,effectiveScope)');
+    expect(service).not.toContain('supabase');
+    expect(service).not.toMatch(/tx\.(?:create|set|update|delete)\((?:domain|temporal|calendar|houses|access)\b/);
+  });
+  it('mantém a regra de negação de leitura e escrita direta no Firestore',()=>{
+    const rules=source('firebase/firestore.rules');
+    expect(rules).toMatch(/allow read, write: if false/);
+    expect(source('apphosting.yaml')).not.toContain('CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED');
+  });
+});
