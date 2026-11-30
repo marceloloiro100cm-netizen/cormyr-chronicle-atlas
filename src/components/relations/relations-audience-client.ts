@@ -10,6 +10,7 @@ export type DiplomaticProposal={
   type:string;title:string;message:string;
   status:'pending'|'acknowledged'|'declined';version:number;
   createdAt:string;reply:string|null;
+  reviewedAt?:string|null;reviewedCampaignDate?:string|null;
 };
 export type AudienceOverview={
   audience:'jogador'|'editor'|'narrador';campaignDate:string;calendarVersion:number;
