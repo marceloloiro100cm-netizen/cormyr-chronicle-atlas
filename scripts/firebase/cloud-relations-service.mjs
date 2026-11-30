@@ -302,6 +302,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
             deny('consequence_attitude_conflict',409);
           await requireEntity(tx,previous.source);
           await requireEntity(tx,previous.target);
+          // A cited letter/newspaper issue can be removed after proposal.
+          // The linked source must still be final at the exact commit time.
+          await verifyEvidence(tx,previous);
           const after={...before,disposition:applyPoliticalDelta(
             before.disposition,previous.delta),version:before.version+1,
             updatedAt:at,updatedBy:uid,
