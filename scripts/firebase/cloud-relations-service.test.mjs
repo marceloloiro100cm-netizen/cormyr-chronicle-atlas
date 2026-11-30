@@ -115,7 +115,9 @@ function fixture({spyEnabled=false}={}){
     sourceId:id,name:id,active:true,region:'Dragon Coast',season:2});
   house(a.id);house(b.id);
   const scope=(role='narrador',active=true,admin=role==='narrador')=>({
-    userId:'uid-'+role,profile:role,active,admin,requirePasswordChange:false});
+    userId:'uid-'+role,profile:role,active,admin,requirePasswordChange:false,
+    memberHouseIds:role==='jogador'?[a.id]:[],
+    editHouseIds:role==='jogador'?[a.id]:[]});
   for(const role of ['narrador','editor','jogador'])
     put(domain+'/access/uid-'+role,scope(role));
   let isDisabled=false,userChecks=0,revokeAtCheck=Infinity;
@@ -1004,5 +1006,182 @@ describe('Teia de Relações — revogação durante consultas privadas',()=>{
         e=>e.status===401&&e.code==='authentication_required',
         'Auth revocation must close '+request.action);
     }
+  });
+});
+
+
+describe('Teia compartilhada — público/editor, jogador e moderação exclusiva do Narrador',()=>{
+  const bulletin={action:'publishBulletin',sourceHouseId:a.id,targetHouseId:b.id,
+    type:'alliance',title:'Aliança de estradas',
+    summary:'As duas Casas reconheceram publicamente seu acordo de passagem.',
+    expectedVersion:0,requestKey:key(9850)};
+  const proposal={action:'submitPlayerProposal',houseId:a.id,targetHouseId:b.id,
+    type:'contact',title:'Pedir audiência',
+    message:'Solicitamos uma audiência diplomática para discutir segurança.',
+    requestKey:key(9860)};
+  it('starts with only official House names; never exposes existing private records',async()=>{
+    const f=fixture();
+    f.put(f.runtime+'/relationsAttitudes/secret-attitude',{id:'secret-attitude',
+      source:a,target:b,disposition:-3,reason:'hidden-attitude'});
+    f.put(f.runtime+'/relationsTies/private-treaty',{id:'private-treaty',
+      source:a,target:b,title:'hidden-treaty',terms:'hidden-terms',status:'active'});
+    f.put(f.runtime+'/spyOperations/spying',{id:'spying',codename:'hidden-agent'});
+    for(const token of ['valid-jogador','valid-editor']){
+      const view=await f.service.execute(token,{action:'audienceOverview'});
+      assert.equal(view.houses.length,2);
+      assert.deepEqual(view.notices,[]);
+      assert.deepEqual(view.proposals,[]);
+      const serialized=JSON.stringify(view);
+      for(const secret of ['hidden-attitude','hidden-treaty','hidden-terms',
+        'hidden-agent','secret-attitude','private-treaty'])
+        assert.equal(serialized.includes(secret),false,secret);
+    }
+    await assert.rejects(f.service.execute('valid-editor',{action:'overview'}),
+      e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{action:'focusSignals',focus:a}),
+      e=>e.status===403);
+  });
+  it('only explicit narrator-authored bulletins appear for both audiences',async()=>{
+    const f=fixture();
+    const result=await f.service.execute('valid-narrator',bulletin);
+    assert.equal(result.status,null);
+    const replay=await f.service.execute('valid-narrator',bulletin);
+    assert.equal(replay.duplicate,true);
+    assert.equal(replay.id,result.id);
+    const op=f.store.get(f.runtime+'/relationsBulletins/'+result.id);
+    f.put(f.runtime+'/relationsBulletins/'+result.id,{
+      ...op,internalDecision:'do-not-reveal',secretAgent:'do-not-reveal-spy',
+    });
+    for(const role of ['valid-jogador','valid-editor']){
+      const view=await f.service.execute(role,{action:'audienceOverview'});
+      assert.equal(view.notices.length,1);
+      assert.equal(view.notices[0].title,bulletin.title);
+      assert.ok(!JSON.stringify(view).includes('do-not-reveal'));
+      assert.deepEqual(Object.keys(view.notices[0]).sort(),
+        ['id','sourceHouseId','targetHouseId','type','title','summary','publishedAt'].sort());
+    }
+    const gm=await f.service.execute('valid-narrator',{action:'listNarratorBulletins'});
+    assert.equal(gm.length,1);
+    const end=await f.service.execute('valid-narrator',{
+      action:'withdrawBulletin',id:result.id,expectedVersion:1,
+      reason:'O comunicado foi substituído pelo novo despacho.',
+      requestKey:key(9851),
+    });
+    assert.equal(end.version,2);
+    for(const role of ['valid-jogador','valid-editor']){
+      const view=await f.service.execute(role,{action:'audienceOverview'});
+      assert.deepEqual(view.notices,[]);
+    }
+    assert.deepEqual((await f.service.execute('valid-narrator',{
+      action:'overview',
+    })).ties,[]);
+  });
+  it('refuses player/editor publication, forged fields, and invalid official Houses',async()=>{
+    const f=fixture();
+    for(const role of ['valid-jogador','valid-editor']){
+      await assert.rejects(f.service.execute(role,bulletin),
+        e=>e.status===403);
+      await assert.rejects(f.service.execute(role,{action:'listNarratorBulletins'}),
+        e=>e.status===403);
+      await assert.rejects(f.service.execute(role,{action:'listNarratorRequests'}),
+        e=>e.status===403);
+    }
+    await assert.rejects(f.service.execute('valid-narrator',{
+      ...bulletin,targetHouseId:'house-not-registered',
+      requestKey:key(9852),
+    }),e=>e.status===404);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      ...bulletin,spyDossier:'secret',
+      requestKey:key(9853),
+    }),e=>e.status===400);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      action:'audienceOverview',role:'narrador',
+    }),e=>e.status===400);
+  });
+  it('lets players propose from editable Houses only; proposals are hidden from Editor',async()=>{
+    const f=fixture();
+    const result=await f.service.execute('valid-jogador',proposal);
+    assert.equal(result.status,'pending');
+    const re=await f.service.execute('valid-jogador',proposal);
+    assert.equal(re.id,result.id);
+    assert.equal(re.duplicate,true);
+    const player=await f.service.execute('valid-jogador',{action:'audienceOverview'});
+    const editor=await f.service.execute('valid-editor',{action:'audienceOverview'});
+    assert.deepEqual(player.editableHouseIds,[a.id]);
+    assert.equal(player.proposals.length,1);
+    assert.equal(player.proposals[0].id,result.id);
+    assert.deepEqual(editor.proposals,[]);
+    assert.deepEqual(editor.editableHouseIds,[]);
+    assert.equal(JSON.stringify(editor).includes(proposal.message),false);
+    await assert.rejects(f.service.execute('valid-editor',proposal),
+      e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      ...proposal,houseId:b.id,requestKey:key(9861),
+    }),e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      ...proposal,targetHouseId:a.id,requestKey:key(9862),
+    }),e=>e.status===400);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      ...proposal,admin:true,requestKey:key(9863),
+    }),e=>e.status===400);
+    const narrator=await f.service.execute('valid-narrator',{
+      action:'listNarratorRequests',
+    });
+    assert.equal(narrator.length,1);
+    assert.equal(narrator[0].message,proposal.message);
+  });
+  it('allows narrator response but never creates a public bulletin or political tie',async()=>{
+    const f=fixture();
+    const created=await f.service.execute('valid-jogador',proposal);
+    const decision=await f.service.execute('valid-narrator',{
+      action:'reviewPlayerProposal',id:created.id,expectedVersion:1,
+      decision:'acknowledged',reply:'A solicitação foi recebida pelo conselho.',
+      requestKey:key(9870),
+    });
+    assert.equal(decision.version,2);
+    const player=await f.service.execute('valid-jogador',{action:'audienceOverview'});
+    assert.equal(player.proposals[0].status,'acknowledged');
+    assert.equal(player.proposals[0].reply,'A solicitação foi recebida pelo conselho.');
+    const editor=await f.service.execute('valid-editor',{action:'audienceOverview'});
+    assert.deepEqual(editor.notices,[]);
+    assert.equal(JSON.stringify(editor).includes('A solicitação'),false);
+    const gm=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.deepEqual(gm.ties,[]);
+    assert.deepEqual(gm.attitudes,[]);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      action:'reviewPlayerProposal',id:created.id,expectedVersion:2,
+      decision:'declined',reply:'Tentativa de modificação indevida',
+      requestKey:key(9871),
+    }),e=>e.status===403);
+  });
+  it('pages 105 public notices deterministically without leaking withdrawn records',async()=>{
+    const f=fixture();
+    for(let i=0;i<105;i++){
+      const id='pub-'+String(i).padStart(4,'0');
+      f.put(f.runtime+'/relationsBulletins/'+id,{
+        id,sourceHouseId:a.id,targetHouseId:b.id,type:'treaty',
+        title:'Publicação número '+i,
+        summary:'Despacho diplomático publicado para leitura de todas as Casas.',
+        state:'published',schemaVersion:1,version:1,
+        publishedAt:'2026-11-30T18:00:00Z',
+      });
+    }
+    f.put(f.runtime+'/relationsBulletins/retired',{id:'retired',
+      sourceHouseId:a.id,targetHouseId:b.id,type:'trade',
+      title:'Antigo documento',summary:'Esta informação foi retirada da publicação.',
+      state:'withdrawn',schemaVersion:1,version:2,publishedAt:'2026-11-30T18:00:00Z'});
+    const first=await f.service.execute('valid-editor',{action:'audienceOverview'});
+    assert.equal(first.notices.length,100);
+    assert.equal(first.pagination.notices.hasMore,true);
+    const second=await f.service.execute('valid-editor',{
+      action:'audiencePage',cursor:first.pagination.notices.nextCursor,
+    });
+    assert.equal(second.rows.length,5);
+    assert.equal(second.hasMore,false);
+    assert.equal(new Set([...first.notices,...second.rows].map(x=>x.id)).size,105);
+    assert.equal(JSON.stringify([...first.notices,...second.rows]).includes('retired'),false);
+    await assert.rejects(f.service.execute('valid-editor',{
+      action:'audiencePage',cursor:'../../raw-private',
+    }),e=>e.status===400);
   });
 });
