@@ -2,6 +2,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {AlertTriangle,BookOpen,Check,Send,Trash2} from 'lucide-react';
 import {relationsRequest,type AudienceOverview} from './relations-audience-client';
 
+type SharingPage<T>={rows:T[];hasMore:boolean;nextCursor:string|null};
 type BulletinRecord={
   id:string;title:string;summary:string;state:'published'|'withdrawn';
   type:string;sourceHouseId:string;targetHouseId:string|null;version:number;
@@ -22,6 +23,10 @@ export function FirebaseRelationsSharingDesk(){
   const [audience,setAudience]=useState<AudienceOverview|null>(null);
   const [bulletins,setBulletins]=useState<BulletinRecord[]>([]);
   const [requests,setRequests]=useState<RequestRecord[]>([]);
+  const [bulletinCursor,setBulletinCursor]=useState<string|null>(null);
+  const [requestCursor,setRequestCursor]=useState<string|null>(null);
+  const [moreBulletins,setMoreBulletins]=useState(false);
+  const [moreRequests,setMoreRequests]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
@@ -37,16 +42,44 @@ export function FirebaseRelationsSharingDesk(){
     try{
       const [a,b,r]=await Promise.all([
         relationsRequest<AudienceOverview>({action:'audienceOverview'}),
-        relationsRequest<BulletinRecord[]>({action:'listNarratorBulletins'}),
-        relationsRequest<RequestRecord[]>({action:'listNarratorRequests'}),
+        relationsRequest<SharingPage<BulletinRecord>>({action:'listNarratorBulletins'}),
+        relationsRequest<SharingPage<RequestRecord>>({action:'listNarratorRequests'}),
       ]);
       if(a.audience!=='narrador')throw Error('Acesso restrito ao Narrador.');
-      setAudience(a);setBulletins(b);setRequests(r);
+      setAudience(a);setBulletins(b.rows);setRequests(r.rows);
+      setBulletinCursor(b.nextCursor);setRequestCursor(r.nextCursor);
+      setMoreBulletins(b.hasMore);setMoreRequests(r.hasMore);
       setSource(old=>a.houses.some(h=>h.id===old)?old:a.houses[0]?.id??'');
     }catch(e){setError(e instanceof Error?e.message:'Falha ao carregar publicações.');}
     finally{setBusy(false);}
   }
   useEffect(()=>{void refresh();},[]);
+  async function loadMore(type:'bulletins'|'requests'){
+    if(busy)return;
+    const cursor=type==='bulletins'?bulletinCursor:requestCursor;
+    if(!cursor)return;
+    setBusy(true);setError('');
+    try{
+      if(type==='bulletins'){
+        const next=await relationsRequest<SharingPage<BulletinRecord>>({
+          action:'listNarratorBulletins',cursor,
+        });
+        setBulletins(current=>[...current,...next.rows.filter(row=>
+          !current.some(old=>old.id===row.id))]);
+        setBulletinCursor(next.nextCursor);
+        setMoreBulletins(next.hasMore);
+      }else{
+        const next=await relationsRequest<SharingPage<RequestRecord>>({
+          action:'listNarratorRequests',cursor,
+        });
+        setRequests(current=>[...current,...next.rows.filter(row=>
+          !current.some(old=>old.id===row.id))]);
+        setRequestCursor(next.nextCursor);
+        setMoreRequests(next.hasMore);
+      }
+    }catch(e){setError(e instanceof Error?e.message:'Falha ao consultar mais registros.');}
+    finally{setBusy(false);}
+  }
   const house=(id:string|null)=>id?audience?.houses.find(h=>h.id===id)?.name??'Casa não localizada':'Comunicado geral';
   async function publish(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
@@ -163,6 +196,10 @@ export function FirebaseRelationsSharingDesk(){
               </button>
             </div>}
           </article>)}
+        {moreBulletins&&<button className={btn} type="button" disabled={busy}
+          onClick={()=>void loadMore('bulletins')}>
+          {busy?'Consultando…':'Carregar mais comunicados'}
+        </button>}
       </section>
       <section className="space-y-3">
         <h4 className="font-serif text-lg font-bold">Propostas enviadas pelos jogadores</h4>
@@ -199,6 +236,10 @@ export function FirebaseRelationsSharingDesk(){
             </>:req.reply&&<p className="text-sm text-stone-600">
               Resposta registrada: {req.reply}</p>}
           </article>)}
+        {moreRequests&&<button className={btn} type="button" disabled={busy}
+          onClick={()=>void loadMore('requests')}>
+          {busy?'Consultando…':'Carregar mais propostas'}
+        </button>}
       </section>
       <button className={btn} type="button" onClick={()=>void refresh()} disabled={busy}>
         Atualizar publicações e propostas
