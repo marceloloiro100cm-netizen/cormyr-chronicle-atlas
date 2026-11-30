@@ -3,6 +3,7 @@
  * Nenhum dado de protótipo entra aqui. "Sem registro" difere de neutralidade.
  */
 import {createHash} from 'node:crypto';
+import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const EXTRA=['merchant','npc','faction','crown_institution'];
 const KINDS=['house',...EXTRA];
@@ -34,6 +35,19 @@ export const validText=(s,min,max)=>typeof s==='string'&&
 export const normalizeName=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .trim().replace(/\s+/g,' ').toLowerCase();
 export const validDisposition=x=>Number.isInteger(x)&&x>=-3&&x<=3;
+/** Verify pact and debt deadlines against the real 12-month Harptos calendar. */
+export function validHarptosKey(value){
+  if(typeof value!=='string')return false;
+  const day=value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if(day)return validateHarptosDate(Number(day[1]),Number(day[2])-1,
+    Number(day[3]),null);
+  const festival=value.match(/^(\\d{4})-F-(midwinter|greengrass|midsummer|shieldmeet|highharvestide|feast-moon)$/);
+  if(!festival)return false;
+  // Festival months are determined by the official Harptos validator.
+  const months={midwinter:0,greengrass:3,midsummer:6,
+    shieldmeet:6,highharvestide:8,'feast-moon':10};
+  return validateHarptosDate(Number(festival[1]),months[festival[2]],30,festival[2]);
+}
 export function requireShape(value,keys){
   if(!value||typeof value!=='object'||Array.isArray(value)||
     Object.keys(value).some(k=>!keys.includes(k)))
@@ -66,7 +80,7 @@ export function parseTie(input){
     !validText(input.terms??'',0,3000)||!validText(input.reason,10,2000)||
     !['proposed','active'].includes(input.status)||
     !(input.endDate===null||input.endDate===undefined||
-      typeof input.endDate==='string'&&/^\d{4}-(?:\d{2}-\d{2}|F-[a-z-]+)$/.test(input.endDate))||
+      validHarptosKey(input.endDate))||
     !validKey(input.requestKey)||input.expectedVersion!==0)throw Error('invalid_tie');
   return {source:input.source,target:input.target,tieType:input.tieType,
     title:input.title.trim(),terms:(input.terms??'').trim(),status:input.status,
@@ -78,7 +92,7 @@ export function parseObligation(input){
   if(!OBLIGATION_TYPES.includes(input.obligationType)||!validText(input.title,3,140)||
     !validText(input.details??'',0,3000)||!validText(input.reason,10,2000)||
     !(input.dueDate===null||input.dueDate===undefined||
-      typeof input.dueDate==='string'&&/^\d{4}-(?:\d{2}-\d{2}|F-[a-z-]+)$/.test(input.dueDate))||
+      validHarptosKey(input.dueDate))||
     !validKey(input.requestKey)||input.expectedVersion!==0)throw Error('invalid_obligation');
   return {debtor:input.debtor,creditor:input.creditor,
     obligationType:input.obligationType,title:input.title.trim(),
