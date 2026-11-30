@@ -15,25 +15,41 @@ const makeRef=(path,store)=>({
   async get(){return makeDoc(path,store.get(path));},
   limit(max){return makeQuery(path,store,max);},
   orderBy(field,dir){return makeQuery(path,store,Infinity,field,dir);},
+  where(field,operator,value){return makeQuery(path,store,Infinity,null,'asc',
+    [{field,operator,value}]);},
 });
 function makeDoc(path,value){
-  return {id:path.split('/').at(-1),exists:value!==undefined,
+  return {path,id:path.split('/').at(-1),exists:value!==undefined,
     data:()=>value?structuredClone(value):undefined};
 }
-function makeQuery(path,store,max,sortField=null,sortDirection='asc'){
+function makeQuery(path,store,max,sortField=null,sortDirection='asc',filters=[],after=null){
   return {
     async get(){
-      const prefix=path+'/',rows=[...store.entries()].filter(([k])=>
-        k.startsWith(prefix)&&!k.slice(prefix.length).includes('/'));
+      const prefix=path+'/';
+      let rows=[...store.entries()].filter(([k,v])=>
+        k.startsWith(prefix)&&!k.slice(prefix.length).includes('/')&&
+        filters.every(({field,operator,value})=>{
+          if(operator!=='==')throw Error('unsupported_fake_filter');
+          const fieldValue=field.split('.').reduce((obj,name)=>obj?.[name],v);
+          return fieldValue===value;
+        }));
       if(sortField)rows.sort((a,b)=>{
-        const v=String(a[1][sortField]??'').localeCompare(String(b[1][sortField]??''));
-        return sortDirection==='desc'?-v:v;
+        const getValue=([k,v])=>sortField==='__name__'?k.split('/').at(-1):
+          String(v[sortField]??'');
+        const result=getValue(a).localeCompare(getValue(b));
+        return sortDirection==='desc'?-result:result;
       });
+      if(after!==null)rows=rows.filter(([k])=>sortDirection==='desc'?
+        k.split('/').at(-1)<after:k.split('/').at(-1)>after);
       const docs=rows.slice(0,max).map(([key,value])=>makeDoc(key,value));
       return {docs,size:docs.length};
     },
-    limit(n){return makeQuery(path,store,n,sortField,sortDirection);},
-    orderBy(k,d){return makeQuery(path,store,max,k,d);},
+    limit(n){return makeQuery(path,store,n,sortField,sortDirection,filters,after);},
+    orderBy(k,d){return makeQuery(path,store,max,k,d??'asc',filters,after);},
+    where(field,operator,value){return makeQuery(path,store,max,sortField,
+      sortDirection,[...filters,{field,operator,value}],after);},
+    startAfter(doc){return makeQuery(path,store,max,sortField,sortDirection,
+      filters,doc.id);},
   };
 }
 function fixture(){
