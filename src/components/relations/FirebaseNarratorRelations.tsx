@@ -337,7 +337,7 @@ export function RelationshipMap({
     <div className={selectedAttitude||selectedTie||selectedObligation?
       'grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]':'block'}>
     <svg ref={svgRef} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`}
-      className="block w-full" role="img" style={{touchAction:'none'}}
+      className="block h-[min(60vh,560px)] min-h-[340px] w-full" role="img" style={{touchAction:'none'}}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       aria-label={'Mapa de relações registradas de '+selected.name}>
@@ -951,6 +951,19 @@ export function FirebaseNarratorRelations(){
               <FileText className="mr-1 inline size-4" aria-hidden="true"/>Exportar relatório</button>
           </div>
         </div>
+        {selected?.kind==='house'&&<div className="flex flex-wrap items-center justify-between gap-3
+          rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3 text-sm" aria-label="Suserania documental da Casa">
+          <p><strong>Hierarquia nobre:</strong>{' '}
+            {selected.parentHouseId?
+              'Suserano indicado: '+(data.houses.find(h=>h.id===selected.parentHouseId)?.name??'Não localizado'):
+              selected.hierarchyKind==='crown'?'Casa da Coroa':
+                'Suserano não definido no acervo'}
+            {' · '}Natureza: {selected.hierarchyKind??'Não informada'}
+            {selected.catalogOnly?' · Casa do catálogo público, sem ficha operacional conciliada':''}
+          </p>
+          <button type="button" className={actionClass} onClick={()=>setTab('vassalagens')}>
+            Conferir vassalagens</button>
+        </div>}
         <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Filtros diplomáticos do mapa">
           {([['all','Todos'],['positive','Favoráveis'],['neutral','Neutras'],
             ['negative','Hostis'],['formal','Pactos e Favores']] as const).map(([value,label])=>
