@@ -23,6 +23,7 @@ export function FirebaseRelationsSharingDesk(){
   const [audience,setAudience]=useState<AudienceOverview|null>(null);
   const [bulletins,setBulletins]=useState<BulletinRecord[]>([]);
   const [requests,setRequests]=useState<RequestRecord[]>([]);
+  const [requestFilter,setRequestFilter]=useState<'pending'|'all'>('pending');
   const [bulletinCursor,setBulletinCursor]=useState<string|null>(null);
   const [requestCursor,setRequestCursor]=useState<string|null>(null);
   const [moreBulletins,setMoreBulletins]=useState(false);
@@ -43,7 +44,9 @@ export function FirebaseRelationsSharingDesk(){
       const [a,b,r]=await Promise.all([
         relationsRequest<AudienceOverview>({action:'audienceOverview'}),
         relationsRequest<SharingPage<BulletinRecord>>({action:'listNarratorBulletins'}),
-        relationsRequest<SharingPage<RequestRecord>>({action:'listNarratorRequests'}),
+        relationsRequest<SharingPage<RequestRecord>>({
+          action:'listNarratorRequests',status:requestFilter,
+        }),
       ]);
       if(a.audience!=='narrador')throw Error('Acesso restrito ao Narrador.');
       setAudience(a);setBulletins(b.rows);setRequests(r.rows);
@@ -53,7 +56,7 @@ export function FirebaseRelationsSharingDesk(){
     }catch(e){setError(e instanceof Error?e.message:'Falha ao carregar publicações.');}
     finally{setBusy(false);}
   }
-  useEffect(()=>{void refresh();},[]);
+  useEffect(()=>{void refresh();},[requestFilter]);
   async function loadMore(type:'bulletins'|'requests'){
     if(busy)return;
     const cursor=type==='bulletins'?bulletinCursor:requestCursor;
@@ -70,7 +73,7 @@ export function FirebaseRelationsSharingDesk(){
         setMoreBulletins(next.hasMore);
       }else{
         const next=await relationsRequest<SharingPage<RequestRecord>>({
-          action:'listNarratorRequests',cursor,
+          action:'listNarratorRequests',cursor,status:requestFilter,
         });
         setRequests(current=>[...current,...next.rows.filter(row=>
           !current.some(old=>old.id===row.id))]);
@@ -203,11 +206,23 @@ export function FirebaseRelationsSharingDesk(){
       </section>
       <section className="space-y-3">
         <h4 className="font-serif text-lg font-bold">Propostas enviadas pelos jogadores</h4>
+        <div role="group" aria-label="Filtro de propostas diplomáticas"
+          className="flex flex-wrap gap-2">
+          {(['pending','all'] as const).map(value=><button key={value}
+            type="button" className={btn} disabled={busy}
+            aria-pressed={requestFilter===value}
+            onClick={()=>setRequestFilter(value)}>
+            {value==='pending'?'Pendentes de análise':'Todas as propostas'}
+          </button>)}
+        </div>
         <p className="text-xs text-stone-600">
           Analisar ou recusar responde apenas ao autor. Nenhuma resposta
           ratifica pactos, altera opiniões ou publica informações.
         </p>
-        {requests.length===0?<p className="text-sm">Nenhuma proposta recebida.</p>:
+        {requests.length===0?<p className="text-sm">
+          {requestFilter==='pending'?'Nenhuma proposta aguardando análise nesta página.':
+            'Nenhuma proposta recebida.'}
+        </p>:
           requests.map(req=><article key={req.id} className="space-y-2 rounded-lg border bg-white p-3">
             <p className="font-bold">{req.title}
               <span className="ml-2 text-xs font-normal text-stone-500">
