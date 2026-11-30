@@ -134,4 +134,24 @@ describe('Teia de Relações — mapa focal e escalabilidade',()=>{
     expect(invalid.vassalages).toEqual([]);
   });
 
+  it('mantém a antiga Marliir exclusivamente no histórico após transferência para Evenhand',()=>{
+    const data={
+      entities:[
+        {...house('marliir','Marliir'),archived:true,hierarchyKind:'historical'},
+        house('evenhand','Evenhand'),
+        {...house('aunkspear','Aunkspear'),parentHouseId:'evenhand',
+          formerParentHouseId:'marliir',hierarchyKind:'documented'},
+      ],
+      attitudes:[],ties:[],obligations:[],
+    };
+    const current=buildRelationFocusGraph({...data,focus:'house:evenhand'});
+    expect(current.vassalages).toHaveLength(1);
+    expect(current.vassalages[0]?.vassal.id).toBe('aunkspear');
+    expect(current.vassalages[0]?.suzerain.id).toBe('evenhand');
+    expect(current.vassalages[0]?.formerParentHouseId).toBe('marliir');
+    const extinct=buildRelationFocusGraph({...data,focus:'house:marliir'});
+    expect(extinct.neighborKeys).toEqual([]);
+    expect(extinct.vassalages).toEqual([]);
+  });
+
 });
