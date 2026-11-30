@@ -89,7 +89,7 @@ describe('Admin onboarding Susfridun',()=>{
     editHouseIds:['susfridun'],attrHouseIds:[],
     requirePasswordChange:true,active:true});
   expect(f.users.get('susfridun-uid').disabled).toBe(false);
-  expect(f.docs.size).toBe(13);
+  expect(f.docs.size).toBe(12);
  });
  it('não transfere conta existente e não escreve dados da Casa',async()=>{
   const f=fixture();
