@@ -79,6 +79,8 @@ export async function advanceSpyActiveMissionsBrowser(){
  });
  const parsed=z.object({
   advanced:z.number().int().nonnegative(),
+  repaired:z.number().int().nonnegative().optional(),
+  flagged:z.number().int().nonnegative().optional(),
   calendarVersion:z.number().int().positive(),
  }).passthrough().safeParse(response);
  if(!parsed.success||parsed.data.calendarVersion!==version)
