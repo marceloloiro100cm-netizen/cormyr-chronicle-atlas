@@ -37,10 +37,16 @@ function makeQuery(path,store,max,sortField=null,sortDirection='asc',filters=[],
         const getValue=([k,v])=>sortField==='__name__'?k.split('/').at(-1):
           String(v[sortField]??'');
         const result=getValue(a).localeCompare(getValue(b));
-        return sortDirection==='desc'?-result:result;
+        if(result!==0)return sortDirection==='desc'?-result:result;
+        // Firestore uses document name as a stable implicit tie-breaker.
+        const byName=a[0].localeCompare(b[0]);
+        return sortDirection==='desc'?-byName:byName;
       });
-      if(after!==null)rows=rows.filter(([k])=>sortDirection==='desc'?
-        k.split('/').at(-1)<after:k.split('/').at(-1)>after);
+      if(after!==null){
+        const anchorIndex=rows.findIndex(([k])=>k===after.path);
+        if(anchorIndex<0)throw Error('missing_query_cursor_snapshot');
+        rows=rows.slice(anchorIndex+1);
+      }
       const docs=rows.slice(0,max).map(([key,value])=>makeDoc(key,value));
       return {docs,size:docs.length};
     },
@@ -49,7 +55,7 @@ function makeQuery(path,store,max,sortField=null,sortDirection='asc',filters=[],
     where(field,operator,value){return makeQuery(path,store,max,sortField,
       sortDirection,[...filters,{field,operator,value}],after);},
     startAfter(doc){return makeQuery(path,store,max,sortField,sortDirection,
-      filters,doc.id);},
+      filters,doc);},
   };
 }
 function fixture(){
@@ -555,5 +561,44 @@ describe('Teia de Relações — paginação real no Firestore',()=>{
     assert.equal(relation.version,3);
     assert.equal(await f.service.execute('valid-narrator',{
       action:'getAttitude',source:a,target:other}),null);
+  });
+});
+
+describe('Teia de Relações — histórico paginado e imutável',()=>{
+  it('navigates 235 archived decisions by timestamp descending and preserves ties by document ID',async()=>{
+    const f=fixture(),root=f.runtime+'/relationsEvents';
+    const expected=[];
+    for(let i=0;i<235;i++){
+      const id='event-'+String(i).padStart(4,'0');
+      const at='2026-11-30T'+String(Math.floor(i/4)%24).padStart(2,'0')+
+        ':'+String(Math.floor(i/96)).padStart(2,'0')+':00Z';
+      f.put(root+'/'+id,{id,at,action:'setAttitude',
+        reason:'Decisão histórica nº '+i,kind:'attitude',
+        campaignDate:'1522-10-21',subjectId:'subject-'+i});
+      expected.push({id,at});
+    }
+    expected.sort((a,b)=>b.at.localeCompare(a.at)||b.id.localeCompare(a.id));
+    const first=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.equal(first.events.length,100);
+    assert.equal(first.pagination.events.hasMore,true);
+    let list=[...first.events],cursor=first.pagination.events.nextCursor;
+    while(cursor){
+      const page=await f.service.execute('valid-narrator',{
+        action:'listPage',collection:'events',cursor});
+      list.push(...page.rows);
+      cursor=page.nextCursor;
+      if(list.length>235)throw Error('audit pagination did not terminate');
+    }
+    assert.equal(list.length,235);
+    assert.deepEqual(list.map(x=>x.id),expected.map(x=>x.id));
+    assert.equal(new Set(list.map(x=>x.id)).size,235);
+  });
+  it('restricts audit cursor access to the active narrator profile',async()=>{
+    const f=fixture();
+    for(const token of ['valid-jogador','valid-editor','unknown-any']){
+      await assert.rejects(f.service.execute(token,{
+        action:'listPage',collection:'events',cursor:null}),
+        error=>error.status===403||error.status===401);
+    }
   });
 });
