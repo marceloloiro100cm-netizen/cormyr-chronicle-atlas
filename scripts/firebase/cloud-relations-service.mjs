@@ -23,6 +23,7 @@ import {
 const HASH=/^[a-f0-9]{64}$/;
 const MAX_RETURN_BYTES=850_000;
 const PAGE_SIZE=100;
+const AUDIENCE_PAGE_SIZE=50;
 const FOCUS_LIMIT=501;
 const pageResult=snapshot=>{
   const docs=snapshot.docs.slice(0,PAGE_SIZE);
@@ -179,6 +180,65 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       nextCursor:page.docs.length>PAGE_SIZE?page.docs[PAGE_SIZE-1].id:null};
   };
 
+  /**
+   * A player's old diplomatic proposal is NOT authority to see a former House.
+   * Scope changes hide those records but must not break the public bulletin view.
+   * The raw query is scoped by UID; only already-owned, currently-authorized
+   * House proposals survive the allowlisted projection.
+   */
+  async function ownerProposalPage(uid,context,cursor=null){
+    let query=requests.where('createdBy','==',uid).orderBy('__name__');
+    if(cursor){
+      const anchor=await requests.doc(cursor).get();
+      if(!anchor.exists||anchor.data()?.createdBy!==uid)
+        deny('relations_proposal_cursor_unavailable',409);
+      query=query.startAfter(anchor);
+    }
+    const result=await query.limit(AUDIENCE_PAGE_SIZE+1).get();
+    const docs=result.docs.slice(0,AUDIENCE_PAGE_SIZE);
+    const rows=docs.flatMap(doc=>{
+      const row=doc.data();
+      if(row?.id!==doc.id||row?.createdBy!==uid)
+        deny('invalid_diplomatic_proposal_source',503);
+      if(!context.viewer.memberHouseIds.includes(row.houseId))return [];
+      try{return [proposalForOwner(row,uid)];}
+      catch{deny('invalid_diplomatic_proposal_source',503);}
+    });
+    return {rows,hasMore:result.docs.length>AUDIENCE_PAGE_SIZE,
+      nextCursor:result.docs.length>AUDIENCE_PAGE_SIZE?docs.at(-1)?.id??null:null};
+  }
+
+  async function narratorSharingPage(source,type,cursor=null,status='all'){
+    let query=type==='requests'&&status==='pending'
+      ?source.where('status','==','pending').orderBy('__name__')
+      :source.orderBy('__name__');
+    if(cursor){
+      const anchor=await source.doc(cursor).get();
+      if(!anchor.exists||type==='requests'&&status==='pending'&&
+        anchor.data()?.status!=='pending')
+        deny('relations_sharing_cursor_unavailable',409);
+      query=query.startAfter(anchor);
+    }
+    const result=await query.limit(AUDIENCE_PAGE_SIZE+1).get();
+    const docs=result.docs.slice(0,AUDIENCE_PAGE_SIZE);
+    const rows=docs.map(doc=>{
+      const record=doc.data();
+      if(record.id!==doc.id)deny('invalid_diplomatic_source',503);
+      if(type==='bulletins'){
+        if(!['published','withdrawn'].includes(record.state))
+          deny('invalid_public_bulletin_source',503);
+        return {id:record.id,title:record.title,summary:record.summary,
+          state:record.state,version:record.version,
+          sourceHouseId:record.sourceHouseId,targetHouseId:record.targetHouseId,
+          type:record.type};
+      }
+      try{return proposalForNarrator(record);}
+      catch{deny('invalid_diplomatic_proposal_source',503);}
+    });
+    return {rows,hasMore:result.docs.length>AUDIENCE_PAGE_SIZE,
+      nextCursor:result.docs.length>AUDIENCE_PAGE_SIZE?docs.at(-1)?.id??null:null};
+  }
+
   async function audienceOverview(uid,input,token){
     if(Object.keys(input).length!==1)deny('invalid_request',400);
     return audienceRead(uid,async context=>{
@@ -196,24 +256,18 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         row.targetHouseId!==null&&!houseIds.has(row.targetHouseId)))
         deny('invalid_public_bulletin_source',503);
       const isPlayer=context.viewer.profile==='jogador';
-      const own=isPlayer?await requests.where('createdBy','==',uid)
-        .limit(101).get():null;
-      if(own&&own.size>100)deny('relations_player_inbox_too_large',503);
-      const proposals=own?own.docs.map(doc=>{
-        const row=doc.data();
-        if(row.id!==doc.id||!context.viewer.memberHouseIds.includes(row.houseId))
-          deny('invalid_diplomatic_proposal_source',503);
-        try{return proposalForOwner(row,uid);}
-        catch{deny('invalid_diplomatic_proposal_source',503);}
-      }):[];
+      const own=isPlayer?await ownerProposalPage(uid,context):{
+        rows:[],hasMore:false,nextCursor:null,
+      };
       return {
         audience:context.viewer.profile,
         campaignDate:context.campaignDate,calendarVersion:context.calendarVersion,
         houses:safeHouses,notices:noticePage.rows,
         pagination:{notices:{hasMore:noticePage.hasMore,
-          nextCursor:noticePage.nextCursor}},
+          nextCursor:noticePage.nextCursor},
+          proposals:{hasMore:own.hasMore,nextCursor:own.nextCursor}},
         editableHouseIds:isPlayer?context.viewer.editHouseIds:[],
-        proposals,
+        proposals:own.rows,
       };
     },token);
   }
@@ -224,29 +278,29 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     return audienceRead(uid,async()=>publicPage(input.cursor),token);
   }
 
-  async function listNarratorBulletins(uid,input,token){
-    if(Object.keys(input).length!==1)deny('invalid_request',400);
-    return authorizedRead(uid,async()=>{
-      const results=await bulletins.orderBy('__name__').limit(101).get();
-      if(results.size>100)deny('relations_bulletin_catalog_too_large',503);
-      return results.docs.map(view).map(row=>({
-        id:row.id,title:row.title,summary:row.summary,state:row.state,
-        version:row.version,sourceHouseId:row.sourceHouseId,
-        targetHouseId:row.targetHouseId,type:row.type,
-      }));
+  async function audienceProposalsPage(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','cursor'].includes(k))||
+      !validId(input.cursor))deny('invalid_player_proposal_page',400);
+    return audienceRead(uid,async context=>{
+      if(context.viewer.profile!=='jogador')deny('access_denied',403);
+      return ownerProposalPage(uid,context,input.cursor);
     },token);
   }
+
+  async function listNarratorBulletins(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','cursor'].includes(k))||
+      !(input.cursor===undefined||validId(input.cursor)))
+      deny('invalid_request',400);
+    return authorizedRead(uid,()=>narratorSharingPage(
+      bulletins,'bulletins',input.cursor??null),token);
+  }
   async function listNarratorRequests(uid,input,token){
-    if(Object.keys(input).length!==1)deny('invalid_request',400);
-    return authorizedRead(uid,async()=>{
-      const results=await requests.orderBy('__name__').limit(101).get();
-      if(results.size>100)deny('relations_player_requests_too_many',503);
-      try{return results.docs.map(doc=>{
-        const row=doc.data();
-        if(row.id!==doc.id)deny('invalid_diplomatic_proposal_source',503);
-        return proposalForNarrator(row);
-      });}catch{deny('invalid_diplomatic_proposal_source',503);}
-    },token);
+    if(Object.keys(input).some(k=>!['action','cursor','status'].includes(k))||
+      !(input.cursor===undefined||validId(input.cursor))||
+      !(input.status===undefined||['pending','all'].includes(input.status)))
+      deny('invalid_request',400);
+    return authorizedRead(uid,()=>narratorSharingPage(
+      requests,'requests',input.cursor??null,input.status??'all'),token);
   }
 
   async function submitPlayerProposal(uid,input){
@@ -884,6 +938,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       }
       if(input.action==='audienceOverview')return audienceOverview(uid,input,token);
       if(input.action==='audiencePage')return audiencePage(uid,input,token);
+      if(input.action==='audienceProposalsPage')
+        return audienceProposalsPage(uid,input,token);
       if(input.action==='submitPlayerProposal')return submitPlayerProposal(uid,input);
       if(input.action==='listNarratorBulletins')
         return listNarratorBulletins(uid,input,token);

@@ -14,7 +14,8 @@ export type DiplomaticProposal={
 export type AudienceOverview={
   audience:'jogador'|'editor'|'narrador';campaignDate:string;calendarVersion:number;
   houses:PublicHouse[];notices:DiplomaticBulletin[];
-  pagination:{notices:{hasMore:boolean;nextCursor:string|null}};
+  pagination:{notices:{hasMore:boolean;nextCursor:string|null};
+    proposals:{hasMore:boolean;nextCursor:string|null}};
   editableHouseIds:string[];
   proposals:DiplomaticProposal[];
 };
