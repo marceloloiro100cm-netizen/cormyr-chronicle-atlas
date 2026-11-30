@@ -462,6 +462,39 @@ describe('Teia de Relações — suserania inversa reconciliada',()=>{
     assert.deepEqual(overview.attitudes,[]);
   });
 
+  it('scans 19 reconciled candidate suzerains across bounded parallel batches',async()=>{
+    const f=fixture();
+    for(let index=0;index<19;index++){
+      const id='suzerain-'+String(index).padStart(2,'0');
+      f.put('migrationDomainStage/'+snapshot+'/houses/'+digest('house:'+id),{
+        sourceId:id,name:'Casa '+String(index).padStart(2,'0'),active:true,
+      });
+      const original={houseId:id,vassals:[]};
+      const current={houseId:id,vassals:[{
+        id:'v-'+index,houseId:a.id,name:'Casa subordinada',
+        status:index%2===0?'approved':'proposed',loyalty:'neutral',
+      }]};
+      f.put('migrationNobleHouseStage/'+snapshot+'/sheets/'+digest('noble-sheet:'+id),{
+        houseId:id,version:2,state:original,
+      });
+      f.put(f.runtime+'/houseEconomies/'+digest('house:'+id),{
+        houseId:id,private:true,status:'active',
+        sourceSnapshotId:snapshot,sourceReconciled:true,seedVerified:true,
+        sourceSheetVersion:2,sourceStateHash:canonicalHouseStateHash(original),
+        stateHash:canonicalHouseStateHash(current),state:current,
+      });
+    }
+    const result=await f.service.execute('valid-narrator',{
+      action:'focusSuzerains',focus:a,
+    });
+    assert.equal(result.coverage,'partial_operational');
+    assert.equal(result.scannedOperationalHouses,19);
+    assert.equal(result.links.length,19);
+    assert.equal(result.links[0].ownerHouseId,'suzerain-00');
+    assert.equal(result.links.at(-1).ownerHouseId,'suzerain-18');
+    assert.equal(result.links.filter(x=>x.status==='approved').length,10);
+  });
+
   it('labels absent operational sources as partial coverage, never an absolute negative',async()=>{
     const f=fixture();
     const result=await f.service.execute('valid-narrator',{
