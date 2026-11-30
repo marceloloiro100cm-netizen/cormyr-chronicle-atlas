@@ -55,8 +55,8 @@ export function FirebaseRelationsMailShortcut(){
         const row=letters.find(x=>x.id===selected)!;
         const origin=available.find(e=>e.kind==='house'&&e.id===row.originHouseId);
         const target=available.find(e=>e.kind==='house'&&e.id===row.targetHouseId);
-        if(origin)setFrom(keyOf(origin));
-        if(target&&target.id!==origin?.id)setTo(keyOf(target));
+        setFrom(origin?keyOf(origin):'');
+        setTo(target&&target.id!==origin?.id?keyOf(target):'');
       }else if(selected){
         setNotice('A Missiva selecionada não consta entre as fontes Firebase entregues consultadas. Escolha uma fonte válida.');
       }
@@ -70,8 +70,8 @@ export function FirebaseRelationsMailShortcut(){
     if(!row)return;
     const origin=entities.find(e=>e.kind==='house'&&e.id===row.originHouseId);
     const target=entities.find(e=>e.kind==='house'&&e.id===row.targetHouseId);
-    if(origin)setFrom(keyOf(origin));
-    if(target&&origin?.id!==target.id)setTo(keyOf(target));
+    setFrom(origin?keyOf(origin):'');
+    setTo(target&&origin?.id!==target.id?keyOf(target):'');
   }
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
