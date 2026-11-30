@@ -18,8 +18,16 @@ const signature=(b,t)=>t==='image/png'?b.subarray(0,8).equals(Buffer.from([137,8
 async function catalog(){
  const raw=await readFile('public/cormyr/data.js','utf8');
  const regions=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;\s*$/,'')).regions;
- const houses=regions.flatMap(r=>r.houses.map(h=>({region:r.name,name:h.name,id:h.nobleId})));
- if(regions.length!==11||houses.length!==172||new Set(houses.map(h=>h.id)).size!==172)throw Error('catalog_changed');
+ const all=regions.flatMap(r=>r.houses.map(h=>({
+  region:r.name,name:h.name,id:h.nobleId,external:h.driveGalleryMode==='external',
+ })));
+ // The original Drive gallery run remains scoped to its 172 archived Houses.
+ // New Houses with external folders use separately approved gallery imports.
+ const houses=all.filter(h=>!h.external).map(({region,name,id})=>({region,name,id}));
+ if(regions.length!==11||all.length<172||
+   new Set(all.map(h=>h.id)).size!==all.length||
+   houses.length!==172||new Set(houses.map(h=>h.id)).size!==172)
+  throw Error('catalog_changed');
  return {regions:regions.map(r=>r.name),houses};
 }
 const BASE='https://www.googleapis.com/drive/v3/files',token=process.env.DRIVE_ACCESS_TOKEN;
