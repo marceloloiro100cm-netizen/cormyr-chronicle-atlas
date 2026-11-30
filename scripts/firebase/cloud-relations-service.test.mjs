@@ -290,3 +290,35 @@ describe('Teia de Relações — consequências diplomáticas',()=>{
       relationId({kind:'npc',id:'a'}, {kind:'npc',id:'b:c'}));
   });
 });
+
+describe('Teia de Relações — seletor de fontes',()=>{
+  it('lists final cloud sources only, without reading correspondence content',async()=>{
+    const f=fixture(),runtime=f.runtime,mailId=digest('cloud-mail-delivered'),
+      another=digest('cloud-mail-draft'),newsId='cloud-'+digest('news-published');
+    f.put(runtime+'/letters/'+mailId,{id:mailId,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,publicationState:'delivered',
+      deliveredAt:'2026-11-29T15:00:00Z',createdAt:'2026-11-28T15:00:00Z',
+      campaignDate:'1522-10-21',deletedAt:null,
+      subject:'Tratado entre cidades',content:'conteudo confidencial que não pode sair'});
+    f.put(runtime+'/letters/'+another,{id:another,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,publicationState:'scheduled',
+      deliveredAt:null,createdAt:'2026-11-30T15:00:00Z',
+      subject:'Rascunho não entregue',content:'segredo'});
+    f.put(runtime+'/publishedNewspapers/'+newsId,{id:newsId,source:'firebase-cloud',
+      sourceSnapshotId:snapshot,state:'published',
+      publishedAt:'2026-11-28T15:00:00Z',campaignDate:'1522-10-21',
+      title:'A Folha Sem Selo · Segunda edição',blocks:[{text:'segredo editorial'}],
+      cancelledAt:null});
+    const sources=await f.service.execute('valid-narrator',{action:'listEvidence'});
+    assert.equal(sources.mail.length,1);
+    assert.equal(sources.mail[0].id,mailId);
+    assert.equal(sources.newspaper.length,1);
+    assert.equal(sources.newspaper[0].id,newsId);
+    assert.equal(JSON.stringify(sources).includes('conteudo confidencial'),false);
+    assert.equal(JSON.stringify(sources).includes('segredo editorial'),false);
+    await assert.rejects(f.service.execute('valid-editor',{action:'listEvidence'}),
+      e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{action:'listEvidence'}),
+      e=>e.status===403);
+  });
+});
