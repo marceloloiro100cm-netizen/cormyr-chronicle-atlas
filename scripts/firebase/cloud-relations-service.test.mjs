@@ -1061,7 +1061,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
         ['id','sourceHouseId','targetHouseId','type','title','summary','publishedAt'].sort());
     }
     const gm=await f.service.execute('valid-narrator',{action:'listNarratorBulletins'});
-    assert.equal(gm.length,1);
+    assert.equal(gm.rows.length,1);
     const end=await f.service.execute('valid-narrator',{
       action:'withdrawBulletin',id:result.id,expectedVersion:1,
       reason:'O comunicado foi substituído pelo novo despacho.',
@@ -1127,8 +1127,8 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     const narrator=await f.service.execute('valid-narrator',{
       action:'listNarratorRequests',
     });
-    assert.equal(narrator.length,1);
-    assert.equal(narrator[0].message,proposal.message);
+    assert.equal(narrator.rows.length,1);
+    assert.equal(narrator.rows[0].message,proposal.message);
   });
   it('allows narrator response but never creates a public bulletin or political tie',async()=>{
     const f=fixture();
@@ -1153,6 +1153,136 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
       decision:'declined',reply:'Tentativa de modificação indevida',
       requestKey:key(9871),
     }),e=>e.status===403);
+  });
+  it('keeps public diplomacy available after player loses a former House',async()=>{
+    const f=fixture();
+    const created=await f.service.execute('valid-jogador',proposal);
+    assert.ok(created.id);
+    const oldScope={userId:'uid-jogador',profile:'jogador',
+      active:true,admin:false,requirePasswordChange:false,
+      memberHouseIds:[],editHouseIds:[]};
+    f.put(f.domain+'/access/uid-jogador',oldScope);
+    const shared=await f.service.execute('valid-jogador',{action:'audienceOverview'});
+    assert.equal(shared.audience,'jogador');
+    assert.equal(shared.houses.length,2);
+    assert.deepEqual(shared.editableHouseIds,[]);
+    assert.deepEqual(shared.proposals,[]);
+    assert.equal(JSON.stringify(shared).includes(proposal.message),false);
+    await assert.rejects(f.service.execute('valid-jogador',proposal),
+      e=>e.status===403);
+    // Regranted permission makes the preserved proposal visible to its same author.
+    f.put(f.domain+'/access/uid-jogador',{
+      ...oldScope,memberHouseIds:[a.id],editHouseIds:[a.id],
+    });
+    const restored=await f.service.execute('valid-jogador',{action:'audienceOverview'});
+    assert.equal(restored.proposals[0].id,created.id);
+  });
+  it('pages 124 private player proposals and Narrator requests by authenticated UID',async()=>{
+    const f=fixture();
+    for(let i=0;i<124;i++){
+      const id='prop-'+String(i).padStart(4,'0');
+      f.put(f.runtime+'/relationsPlayerRequests/'+id,{
+        id,houseId:a.id,targetHouseId:b.id,type:'contact',
+        title:'Consulta diplomática '+i,
+        message:'Mensagem reservada da Casa à sua própria administração.',
+        status:'pending',version:1,schemaVersion:1,createdBy:'uid-jogador',
+        createdAt:'2026-11-30T12:00:00Z',
+        internalNarratorNote:'never-show-secret-'+i,
+      });
+    }
+    // Another account's proposal must NEVER be included in the player's pages.
+    f.put(f.runtime+'/relationsPlayerRequests/prop-other',{
+      id:'prop-other',houseId:a.id,targetHouseId:b.id,type:'contact',
+      title:'Outra Casa',message:'Nunca revelar mensagem privada de outro jogador.',
+      status:'pending',version:1,schemaVersion:1,createdBy:'uid-different',
+      createdAt:'2026-11-30T12:00:00Z',
+    });
+    const initial=await f.service.execute('valid-jogador',{action:'audienceOverview'});
+    assert.equal(initial.proposals.length,50);
+    assert.equal(initial.pagination.proposals.hasMore,true);
+    const playerRows=[...initial.proposals];
+    let cursor=initial.pagination.proposals.nextCursor;
+    while(cursor){
+      const page=await f.service.execute('valid-jogador',{
+        action:'audienceProposalsPage',cursor,
+      });
+      playerRows.push(...page.rows);
+      cursor=page.nextCursor;
+    }
+    assert.equal(playerRows.length,124);
+    assert.equal(new Set(playerRows.map(row=>row.id)).size,124);
+    assert.ok(!JSON.stringify(playerRows).includes('never-show-secret'));
+    assert.ok(!JSON.stringify(playerRows).includes('prop-other'));
+    await assert.rejects(f.service.execute('valid-editor',{
+      action:'audienceProposalsPage',cursor:initial.pagination.proposals.nextCursor,
+    }),e=>e.status===403);
+    await assert.rejects(f.service.execute('valid-jogador',{
+      action:'audienceProposalsPage',cursor:'prop-other',
+    }),e=>e.status===409);
+    const narratorRows=[];
+    let gmCursor=null;
+    do{
+      const page=await f.service.execute('valid-narrator',{
+        action:'listNarratorRequests',
+        ...(gmCursor?{cursor:gmCursor}:{}),
+      });
+      narratorRows.push(...page.rows);
+      gmCursor=page.nextCursor;
+    }while(gmCursor);
+    assert.equal(narratorRows.length,125);
+    assert.equal(new Set(narratorRows.map(row=>row.id)).size,125);
+  });
+  it('paginates Narrator bulletins including withdrawn, never publicizing them',async()=>{
+    const f=fixture();
+    for(let i=0;i<121;i++){
+      const id='note-'+String(i).padStart(4,'0');
+      f.put(f.runtime+'/relationsBulletins/'+id,{
+        id,sourceHouseId:a.id,targetHouseId:b.id,type:'treaty',
+        title:'Boletim oficial '+i,
+        summary:'Informação divulgada pela corte para as Casas e a Redação.',
+        state:i%7===0?'withdrawn':'published',schemaVersion:1,version:1,
+        publishedAt:'2026-11-30T18:00:00Z',
+      });
+    }
+    const all=[];
+    let cursor=null;
+    do{
+      const page=await f.service.execute('valid-narrator',{
+        action:'listNarratorBulletins',...(cursor?{cursor}:{}),
+      });
+      all.push(...page.rows);
+      cursor=page.nextCursor;
+    }while(cursor);
+    assert.equal(all.length,121);
+    assert.equal(new Set(all.map(row=>row.id)).size,121);
+    assert.ok(all.some(row=>row.state==='withdrawn'));
+    const editor=await f.service.execute('valid-editor',{action:'audienceOverview'});
+    assert.equal(editor.notices.every(row=>!all.some(item=>
+      item.id===row.id&&item.state==='withdrawn')),true);
+    await assert.rejects(f.service.execute('valid-editor',{
+      action:'listNarratorBulletins',cursor:all[49].id,
+    }),e=>e.status===403);
+  });
+  it('redacts proposals from former Houses even across paginated pages',async()=>{
+    const f=fixture();
+    for(let i=0;i<60;i++){
+      const id='old-'+String(i).padStart(4,'0');
+      f.put(f.runtime+'/relationsPlayerRequests/'+id,{
+        id,houseId:b.id,targetHouseId:a.id,type:'contact',
+        title:'Antiga proposta '+i,
+        message:'Mensagem da Casa à qual o jogador perdeu acesso.',
+        status:'pending',version:1,schemaVersion:1,
+        createdBy:'uid-jogador',createdAt:'2026-11-30T12:00:00Z',
+      });
+    }
+    const view=await f.service.execute('valid-jogador',{action:'audienceOverview'});
+    assert.deepEqual(view.proposals,[]);
+    assert.equal(view.pagination.proposals.hasMore,true);
+    const page=await f.service.execute('valid-jogador',{
+      action:'audienceProposalsPage',cursor:view.pagination.proposals.nextCursor,
+    });
+    assert.deepEqual(page.rows,[]);
+    assert.equal(page.hasMore,false);
   });
   it('pages 105 public notices deterministically without leaking withdrawn records',async()=>{
     const f=fixture();
