@@ -40,6 +40,11 @@ type FocusSignals={
   spyMissions:{id:string;role:'origin'|'target';ownerHouseId:string;
     targetHouseId:string;missionKind:string;status:string}[];
 };
+type SpyArchiveReply={
+  focus:Ref;coverage:'verified_import_snapshot';
+  missions:{id:string;role:'origin'|'target';ownerHouseId:string;
+    targetHouseId:string;missionKind:string;statusAtImport:string}[];
+};
 type Overview={
   campaignDate:string;calendarVersion:number;
   houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
@@ -289,6 +294,10 @@ export function FirebaseNarratorRelations(){
   const [signals,setSignals]=useState<FocusSignals|null>(null);
   const [signalsBusy,setSignalsBusy]=useState(false);
   const [signalsError,setSignalsError]=useState('');
+  const [spyArchive,setSpyArchive]=useState<SpyArchiveReply|null>(null);
+  const [spyArchiveBusy,setSpyArchiveBusy]=useState(false);
+  const [spyArchiveError,setSpyArchiveError]=useState('');
+  const spyArchiveRequest=useRef(0);
   const [tab,setTab]=useState<Tab>('mapa');
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
@@ -334,7 +343,7 @@ export function FirebaseNarratorRelations(){
     const auth=firebasePilotAuth();
     const initial=auth?.current()?.uid??null;
     const off=auth?.subscribe(next=>{
-      if(next?.uid!==initial){setData(null);setForm(null);
+      if(next?.uid!==initial){spyArchiveRequest.current++;setSpyArchive(null);setData(null);setForm(null);
         setError('A sessão mudou. Confirme novamente o acesso do Narrador.');}
     });
     return ()=>{off?.();};
@@ -365,6 +374,28 @@ export function FirebaseNarratorRelations(){
       .finally(()=>{if(active)setSignalsBusy(false);});
     return ()=>{active=false;};
   },[tab,focus,data?.houses,data?.calendarVersion]);
+  useEffect(()=>{
+    spyArchiveRequest.current++;
+    setSpyArchive(null);
+    setSpyArchiveBusy(false);
+    setSpyArchiveError('');
+  },[focus,data?.calendarVersion]);
+  async function readHistoricalSpies(){
+    const current=refFromKey(focus);
+    if(!current||current.kind!=='house'||spyArchiveBusy)return;
+    const request=++spyArchiveRequest.current;
+    setSpyArchive(null);setSpyArchiveBusy(true);setSpyArchiveError('');
+    try{
+      const reply=await action<SpyArchiveReply>({action:'focusSpyArchive',focus:current});
+      if(spyArchiveRequest.current===request&&keyOf(reply.focus)===keyOf(current))
+        setSpyArchive(reply);
+    }catch{
+      if(spyArchiveRequest.current===request)setSpyArchiveError(
+        'Acervo histórico não disponível ou não íntegro. Nenhuma informação parcial foi exibida.');
+    }finally{
+      if(spyArchiveRequest.current===request)setSpyArchiveBusy(false);
+    }
+  }
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
   const active=entities.filter(e=>!e.archived);
   const regions=[...new Set(active.map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
@@ -844,6 +875,43 @@ export function FirebaseNarratorRelations(){
              <p className="text-xs text-stone-600">
                Esta tela não resolve missões, não revela dossiês e não modifica a situação dos espiões.
              </p>
+           </section>
+           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+             <h4 className="font-semibold">Arquivo histórico de Espionagem</h4>
+             <p className="text-xs text-stone-600">
+               Consulta opcional do acervo importado. Os estados correspondem
+               ao momento da importação e podem ter sido alterados no módulo de Espionagem.
+               Nenhuma operação histórica é tratada como missão ativa atual.
+             </p>
+             <button className={actionClass} type="button"
+               onClick={()=>void readHistoricalSpies()} disabled={spyArchiveBusy}
+               aria-label="Consultar arquivo histórico de espionagem da Casa selecionada">
+               {spyArchiveBusy?'Consultando arquivo…':'Consultar arquivo histórico'}
+             </button>
+             {spyArchiveError&&<p role="alert" className="text-sm text-red-800">{spyArchiveError}</p>}
+             {spyArchive&&keyOf(spyArchive.focus)===focus&&(
+               spyArchive.missions.length===0?
+                 <p className="text-sm">Nenhuma missão desta Casa no acervo importado verificado.
+                   Isso não exclui operações posteriores.</p>:
+                 <div className="space-y-2">
+                   <p className="text-xs text-stone-600">
+                     {spyArchive.missions.length} registro(s) histórico(s) para esta Casa.
+                   </p>
+                   {spyArchive.missions.map(m=><article key={m.id}
+                     className="rounded border border-amber-900/20 p-3">
+                     <p className="text-sm font-semibold">
+                       {m.role==='origin'?'Casa de origem':'Casa investigada'}
+                       {' · '}Estado na importação: {m.statusAtImport}
+                     </p>
+                     <p className="text-xs text-stone-600">
+                       {m.missionKind} · Registro: {m.id}
+                     </p>
+                     <p className="text-xs text-stone-600">
+                       Origem: {titleOf({kind:'house',id:m.ownerHouseId},entities)}
+                       {' → '}Destino: {titleOf({kind:'house',id:m.targetHouseId},entities)}
+                     </p>
+                   </article>)}
+                 </div>)}
            </section>
          </>}
        </section>}
