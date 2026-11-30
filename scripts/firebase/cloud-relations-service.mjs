@@ -365,36 +365,43 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       });
       if(possible.length>50)deny('relations_suzerain_focus_too_large',503);
       const approved=[];
-      for(const candidate of possible){
-        const ownerId=candidate.data().houseId;
-        if(candidate.id!==digest('house:'+ownerId))
-          deny('relations_suzerain_identity_invalid',503);
-        const [operational,source]=await Promise.all([
-          houseEconomies.doc(candidate.id).get(),
-          nobleStage.collection('sheets').doc(digest('noble-sheet:'+ownerId)).get(),
-        ]);
-        const o=docData(operational),src=docData(source);
-        if(!o||!src||o.houseId!==ownerId||o.private!==true||
-          o.status!=='active'||o.sourceSnapshotId!==snapshotId||
-          o.sourceReconciled!==true||o.seedVerified!==true||
-          src.houseId!==ownerId||src.state?.houseId!==ownerId||
-          !Number.isSafeInteger(src.version)||src.version<0||
-          o.sourceSheetVersion!==src.version||o.state?.houseId!==ownerId)
-          deny('relations_suzerain_unverified',503);
-        let links;
-        try{
-          if(canonicalHouseStateHash(src.state)!==o.sourceStateHash||
-            canonicalHouseStateHash(o.state)!==o.stateHash)
-            deny('relations_suzerain_hash_mismatch',503);
-          links=projectVassalSignals(o.state,ownerId,known)
-            .filter(row=>row.linkedHouseId===focusId);
-        }catch{deny('relations_suzerain_unverified',503);}
-        for(const link of links){
-          if(approved.length>=100)deny('relations_suzerain_focus_too_large',503);
-          approved.push({
+      // Bound fan-out to at most eight Houses (16 point reads) per batch,
+      // avoiding 50 serial network round trips and unbounded concurrency.
+      for(let offset=0;offset<possible.length;offset+=8){
+        const batch=possible.slice(offset,offset+8);
+        const groups=await Promise.all(batch.map(async candidate=>{
+          const ownerId=candidate.data().houseId;
+          if(candidate.id!==digest('house:'+ownerId))
+            deny('relations_suzerain_identity_invalid',503);
+          const [operational,source]=await Promise.all([
+            houseEconomies.doc(candidate.id).get(),
+            nobleStage.collection('sheets').doc(digest('noble-sheet:'+ownerId)).get(),
+          ]);
+          const o=docData(operational),src=docData(source);
+          if(!o||!src||o.houseId!==ownerId||o.private!==true||
+            o.status!=='active'||o.sourceSnapshotId!==snapshotId||
+            o.sourceReconciled!==true||o.seedVerified!==true||
+            src.houseId!==ownerId||src.state?.houseId!==ownerId||
+            !Number.isSafeInteger(src.version)||src.version<0||
+            o.sourceSheetVersion!==src.version||o.state?.houseId!==ownerId)
+            deny('relations_suzerain_unverified',503);
+          let links;
+          try{
+            if(canonicalHouseStateHash(src.state)!==o.sourceStateHash||
+              canonicalHouseStateHash(o.state)!==o.stateHash)
+              deny('relations_suzerain_hash_mismatch',503);
+            links=projectVassalSignals(o.state,ownerId,known)
+              .filter(row=>row.linkedHouseId===focusId);
+          }catch{deny('relations_suzerain_unverified',503);}
+          return links.map(link=>({
             ownerHouseId:ownerId,ownerName:known[ownerId],
             vassalRecordId:link.id,status:link.status,loyalty:link.loyalty,
-          });
+          }));
+        }));
+        for(const group of groups){
+          if(approved.length+group.length>100)
+            deny('relations_suzerain_focus_too_large',503);
+          approved.push(...group);
         }
       }
       approved.sort((a,b)=>a.ownerName.localeCompare(b.ownerName,'pt-BR')||
