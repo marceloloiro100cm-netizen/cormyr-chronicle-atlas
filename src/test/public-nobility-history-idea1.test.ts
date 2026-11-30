@@ -130,8 +130,8 @@ describe('História e registro da casa — Ideia 1 Adaptativa',()=>{
    expect(model.showToc).toBe(model.entries.length>=2&&model.hasText);
    expect(model.longToc).toBe(model.entries.length>10);
   }
-  expect(histories).toBe(170);
-  expect(houses()).toHaveLength(172);
+  expect(histories).toBe(171);
+  expect(houses()).toHaveLength(173);
  });
  it('trata capítulos romanos como H3 e seus subtítulos como H4 sem introduzir H1',async()=>{
   const h=named('phelles'),model=fmt().historyDisplayModel(parsed(h));
