@@ -4,6 +4,7 @@ import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
+import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
   Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
@@ -276,6 +277,7 @@ export function FirebaseNarratorRelations(){
   const [tab,setTab]=useState<Tab>('mapa');
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
+  const [regionFilter,setRegionFilter]=useState('');
   const [polar,setPolar]=useState(false);
   const [includeFormal,setIncludeFormal]=useState(true);
   const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
@@ -335,14 +337,31 @@ export function FirebaseNarratorRelations(){
   },[data?.houses,data?.entities,focus]);
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
   const active=entities.filter(e=>!e.archived);
-  const filtered=active.filter(e=>e.name.toLocaleLowerCase('pt-BR')
-    .includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
+  const regions=[...new Set(active.map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
+    .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const filtered=active.filter(e=>(!regionFilter||e.region?.trim()===regionFilter)&&
+    e.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
   const targetRef=refFromKey(focus);
   const selected=entities.find(e=>keyOf(e)===focus);
   const focused=focal&&keyOf(focal.focus)===focus?focal:null;
   const related=focused?.attitudes??[];
   const activeTies=(focused?.ties??[]).filter(t=>t.status==='active');
   const openObligations=(focused?.obligations??[]).filter(o=>o.status==='open');
+  function exportFocusReport(){
+    if(!focused||!selected||focalBusy||focalError)return;
+    const content=formatDiplomaticFocusReport({
+      focus:focused.focus,entities,attitudes:focused.attitudes,
+      ties:focused.ties,obligations:focused.obligations,
+    });
+    const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='teia-relacoes-'+focusReportSlug(selected.name)+'.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),0);
+  }
   async function loadNextPage(collection:PageKind){
     const current=data?.pagination?.[collection];
     if(!current?.hasMore||!current.nextCursor||paging||busy)return;
@@ -583,6 +602,9 @@ export function FirebaseNarratorRelations(){
             <button className={actionClass} type="button" aria-pressed={includeFormal}
               onClick={()=>setIncludeFormal(s=>!s)}>
               {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button>
+            <button className={actionClass} type="button" disabled={!focused||focalBusy||Boolean(focalError)}
+              onClick={exportFocusReport} aria-label="Exportar relatório diplomático da entidade selecionada">
+              <FileText className="mr-1 inline size-4" aria-hidden="true"/>Exportar relatório</button>
           </div>
         </div>
         {focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
@@ -688,9 +710,17 @@ export function FirebaseNarratorRelations(){
       </div>}
       {tab==='entidades'&&<section className="space-y-3">
         <h3 className="font-serif text-lg font-bold">Banco de entidades</h3>
-        <label className="block text-sm">Pesquisar entre Casas e entidades
-          <input value={search} className={formClass+' max-w-md'}
-            onChange={e=>setSearch(e.target.value)} placeholder="Nome da Casa, mercador, facção…"/></label>
+        <div className="flex flex-wrap gap-3">
+          <label className="block min-w-[220px] flex-1 text-sm">Pesquisar entre Casas e entidades
+            <input value={search} className={formClass}
+              onChange={e=>setSearch(e.target.value)} placeholder="Nome da Casa, mercador, facção…"/></label>
+          <label className="block min-w-[200px] flex-1 text-sm">Região
+            <select className={formClass} value={regionFilter} onChange={e=>setRegionFilter(e.target.value)}>
+              <option value="">Todas as regiões</option>
+              {regions.map(region=><option key={region} value={region}>{region}</option>)}
+            </select>
+          </label>
+        </div>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map(row=><div key={keyOf(row)}
             className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-white p-3">
