@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {projectVassalSignals,projectSpyOperationalSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
+import {projectVassalSignals,projectSpyOperationalSignals,projectSpyArchiveSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 const snap='a'.repeat(64);
 describe('Teia — sinais oficiais, somente leitura',()=>{
   it('uses a stable hash independent of Firestore object insertion order',()=>{
@@ -50,6 +50,34 @@ describe('Teia — sinais oficiais, somente leitura',()=>{
     const serialized=JSON.stringify(projected);
     assert.ok(!serialized.includes('secret-agent'));
     assert.ok(!serialized.includes('army'));
+  });
+  it('separates imported spy snapshots from current operations and removes agent fields',()=>{
+    const row=(id,owner,target,status='completed')=>({
+      id,asset_id:'secret-agent-id',owner_house_id:owner,target_id:target,
+      target_type:'house',mission_kind:'house_recon',status,
+      requested_fields:['private-intelligence'],roll_result:'not-for-diplomacy',
+    });
+    const archive=[row('old-1','h1','h2','traveling'),
+      row('old-2','h2','h1','completed'),row('old-3','h3','h4')];
+    archive.push({...row('other-region','h1','region-a'),target_type:'region'});
+    const result=projectSpyArchiveSignals(archive,'h1');
+    assert.deepEqual(result.map(x=>[x.id,x.role,x.statusAtImport]),
+      [['old-1','origin','traveling'],['old-2','target','completed']]);
+    const plain=JSON.stringify(result);
+    assert.ok(!plain.includes('secret-agent-id'));
+    assert.ok(!plain.includes('private-intelligence'));
+    assert.ok(!plain.includes('roll_result'));
+    assert.equal(archive[0].status,'traveling');
+  });
+  it('fails closed for malformed and duplicate historical records',()=>{
+    const row={id:'old-1',asset_id:'agent',owner_house_id:'h1',target_id:'h2',
+      target_type:'house',mission_kind:'house_recon',status:'operating'};
+    assert.throws(()=>projectSpyArchiveSignals([row,row],'h1'),/invalid_spy_archive/);
+    assert.throws(()=>projectSpyArchiveSignals([{...row,status:'forged'}],'h1'),
+      /invalid_spy_archive/);
+    assert.throws(()=>projectSpyArchiveSignals([{...row,owner_house_id:''}],'h1'),
+      /invalid_spy_archive/);
+    assert.throws(()=>projectSpyArchiveSignals([row],'..'),/invalid_spy_archive/);
   });
   it('fails closed on forged overlays, duplicates and inconsistent snapshots',()=>{
     const op={key:'op-1',sourceSnapshotId:snap,payload:{
