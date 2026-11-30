@@ -659,6 +659,7 @@ describe('Teia de Relações — decisões manuais e irreversibilidade',()=>{
         title:'Compromisso do Conselho',details:'Apoio diplomático',
         reason:'Promessa formal feita pelo Narrador',expectedVersion:0,
         requestKey:key(320+i*3)});
+      assert.equal(created.status,'open','Toda obrigação começa em aberto');
       const result=await f.service.execute(token,{action:'transitionObligation',
         id:created.id,status:outcomes[i],
         reason:'Decisão final do Narrador sobre o compromisso',
