@@ -43,7 +43,9 @@ comunicados narrativos, não consequências mecânicas.
    tem permissão de edição. Escolha a Casa de destino, tipo, título e mensagem.
 4. O Narrador recebe a proposta na fila privada. A resposta será mostrada
    apenas ao jogador autor. Não existe envio automático de Missivas nem
-   compartilhamento da proposta com a Casa de destino.
+   compartilhamento automático do texto original com a Casa de destino.
+   O Narrador poderá redigir e encaminhar uma mensagem específica, sob
+   controle de acesso, conforme a [V1.9](./V1.9.md) ainda em homologação.
 
 ## Como usar — Editor-chefe
 
@@ -109,3 +111,12 @@ revelar os documentos ocultos.
 
 **Sem publicação automática:** dados históricos continuam ocultos até o
 Narrador decidir compartilhá-los explicitamente.
+
+## Mediação controlada entre Casas (V1.9, não publicada)
+
+O Narrador pode selecionar uma proposta pendente e encaminhar **um novo texto**
+para a Casa de destino. O destinatário vê somente esse texto aprovado e pode
+responder ao Narrador. A resposta não chega automaticamente ao autor: cabe ao
+Narrador informar sua decisão pela proposta original. O Editor-chefe segue
+restrito à consulta de comunicados expressamente publicados. As respostas e
+o texto original do autor não são disponibilizados à Redação.
