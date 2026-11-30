@@ -29,8 +29,11 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     const bridge=source('src/components/firebase/FirebaseCampaignWorkspace.tsx');
     expect(bridge).toContain("profile==='editor'&&");
     expect(bridge).not.toContain("(profile==='jogador'||profile==='editor')");
-    expect(workspace).toContain("['relacoes','Relações']");
-    expect(workspace).toContain("<FirebaseRelationsAudiencePanel/>");
+    expect(workspace).not.toContain('FirebaseRelationsAudiencePanel');
+    expect(bridge).toContain('Áreas do Conselho Firebase do Jogador');
+    expect(bridge).toContain('<FirebaseRelationsAudiencePanel/>');
+    expect(bridge).toContain('relationsOpen');
+    expect(bridge).toContain('<PlayersArea onSignOut={onSignOut} hideBattle/>');
     expect(bridge).toContain('<FirebaseRelationsAudienceLauncher profile={profile}/>');
     const shared=source('src/components/relations/FirebaseRelationsAudience.tsx');
     expect(shared).toContain("role==='jogador'");
