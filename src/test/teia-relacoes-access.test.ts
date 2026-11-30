@@ -6,7 +6,7 @@ import {firebaseOfficialModules} from '@/components/firebase/FirebaseOfficialFra
 const source=(path:string)=>readFileSync(resolve(process.cwd(),path),'utf8');
 
 describe('Teia de Relações — contrato de acesso e publicação',()=>{
-  it('entrega a navegação somente ao Narrador',()=>{
+  it('reserva a interface legada ao Narrador e libera uma entrada Firebase separada por perfil',()=>{
     expect(firebaseOfficialModules('narrador')).toContain('teia');
     expect(firebaseOfficialModules('jogador')).not.toContain('teia');
     expect(firebaseOfficialModules('editor')).not.toContain('teia');
