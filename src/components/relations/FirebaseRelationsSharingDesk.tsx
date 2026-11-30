@@ -1,4 +1,4 @@
-import {useEffect,useState,type FormEvent} from 'react';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {AlertTriangle,BookOpen,Check,Send,Trash2} from 'lucide-react';
 import {relationsRequest,type AudienceOverview} from './relations-audience-client';
 
@@ -38,6 +38,11 @@ export function FirebaseRelationsSharingDesk(){
   const [summary,setSummary]=useState('');
   const [withdrawReason,setWithdrawReason]=useState<Record<string,string>>({});
   const [replies,setReplies]=useState<Record<string,string>>({});
+  // Retain idempotency keys after a network timeout. Never repeat a write
+  // with a different requestKey unless its user-visible payload changed.
+  const publishKey=useRef<string|null>(null);
+  const withdrawKeys=useRef<Record<string,string>>({});
+  const reviewKeys=useRef<Record<string,string>>({});
   async function refresh(){
     setBusy(true);setError('');
     try{
@@ -89,10 +94,13 @@ export function FirebaseRelationsSharingDesk(){
     if(busy||!source||source===target)return;
     if(!window.confirm('Publicar este comunicado para jogadores e Editor-chefe? O texto será visível para ambos.'))return;
     setBusy(true);setError('');setNotice('');
+    const key=publishKey.current??crypto.randomUUID();
+    publishKey.current=key;
     try{
       await relationsRequest({action:'publishBulletin',sourceHouseId:source,
         targetHouseId:target||null,type,title,summary,expectedVersion:0,
-        requestKey:crypto.randomUUID()});
+        requestKey:key});
+      publishKey.current=null;
       setNotice('Comunicado publicado. Apenas o texto aprovado foi compartilhado.');
       setTitle('');setSummary('');
     }catch(e){setError(e instanceof Error?e.message:'Publicação não concluída.');}
@@ -103,9 +111,12 @@ export function FirebaseRelationsSharingDesk(){
     if(reason.trim().length<10)return;
     if(!window.confirm('Retirar este comunicado das visões de jogador e Editor-chefe?'))return;
     setBusy(true);setError('');setNotice('');
+    const key=withdrawKeys.current[b.id]??crypto.randomUUID();
+    withdrawKeys.current[b.id]=key;
     try{
       await relationsRequest({action:'withdrawBulletin',id:b.id,
-        reason,expectedVersion:b.version,requestKey:crypto.randomUUID()});
+        reason,expectedVersion:b.version,requestKey:key});
+      delete withdrawKeys.current[b.id];
       setNotice('Comunicado retirado da camada compartilhada.');
     }catch(e){setError(e instanceof Error?e.message:'Retirada não concluída.');}
     finally{setBusy(false);void refresh();}
@@ -116,9 +127,13 @@ export function FirebaseRelationsSharingDesk(){
     const verb=decision==='acknowledged'?'Registrar análise':'Recusar proposta';
     if(!window.confirm(verb+'? A decisão não criará tratados nem alterará a Teia privada.'))return;
     setBusy(true);setError('');setNotice('');
+    const scope=req.id+':'+decision;
+    const key=reviewKeys.current[scope]??crypto.randomUUID();
+    reviewKeys.current[scope]=key;
     try{
       await relationsRequest({action:'reviewPlayerProposal',id:req.id,
-        decision,reply,expectedVersion:req.version,requestKey:crypto.randomUUID()});
+        decision,reply,expectedVersion:req.version,requestKey:key});
+      delete reviewKeys.current[scope];
       setNotice('Resposta registrada e disponível apenas à Casa autora.');
     }catch(e){setError(e instanceof Error?e.message:'Revisão não concluída.');}
     finally{setBusy(false);void refresh();}
@@ -142,12 +157,12 @@ export function FirebaseRelationsSharingDesk(){
         <h4 className="font-serif text-lg font-bold">Publicar comunicado diplomático</h4>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Casa de origem
-            <select className={field} value={source} onChange={e=>setSource(e.target.value)}>
+            <select className={field} value={source} onChange={e=>{setSource(e.target.value);publishKey.current=null;}}>
               {audience.houses.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
             </select>
           </label>
           <label className="text-sm font-semibold">Casa relacionada (opcional)
-            <select className={field} value={target} onChange={e=>setTarget(e.target.value)}>
+            <select className={field} value={target} onChange={e=>{setTarget(e.target.value);publishKey.current=null;}}>
               <option value="">Comunicado geral</option>
               {audience.houses.filter(h=>h.id!==source)
                 .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
@@ -155,17 +170,17 @@ export function FirebaseRelationsSharingDesk(){
           </label>
         </div>
         <label className="text-sm font-semibold">Natureza do comunicado
-          <select className={field} value={type} onChange={e=>setType(e.target.value)}>
+          <select className={field} value={type} onChange={e=>{setType(e.target.value);publishKey.current=null;}}>
             {types.map(([key,label])=><option key={key} value={key}>{label}</option>)}
           </select>
         </label>
         <label className="text-sm font-semibold">Título público
           <input className={field} value={title} minLength={4} maxLength={140}
-            required onChange={e=>setTitle(e.target.value)} placeholder="Ex.: Trégua na estrada"/>
+            required onChange={e=>{setTitle(e.target.value);publishKey.current=null;}} placeholder="Ex.: Trégua na estrada"/>
         </label>
         <label className="text-sm font-semibold">Texto exato que será divulgado
           <textarea className={field} value={summary} required minLength={20}
-            maxLength={1600} rows={4} onChange={e=>setSummary(e.target.value)}
+            maxLength={1600} rows={4} onChange={e=>{setSummary(e.target.value);publishKey.current=null;}}
             placeholder="Redija somente informações que podem chegar a todas as Casas e à Redação."/>
         </label>
         <p className="flex gap-2 text-xs text-amber-950">
@@ -191,7 +206,8 @@ export function FirebaseRelationsSharingDesk(){
               <label className="min-w-[220px] flex-1 text-xs font-semibold">
                 Motivo da retirada (mínimo 10 caracteres)
                 <input value={withdrawReason[b.id]??''} className={field}
-                  onChange={e=>setWithdrawReason(v=>({...v,[b.id]:e.target.value}))}/>
+                  onChange={e=>{setWithdrawReason(v=>({...v,[b.id]:e.target.value}));
+                    delete withdrawKeys.current[b.id];}}/>
               </label>
               <button className={btn} type="button" disabled={busy||
                 (withdrawReason[b.id]??'').trim().length<10} onClick={()=>void withdraw(b)}>
@@ -236,7 +252,9 @@ export function FirebaseRelationsSharingDesk(){
               <label className="text-xs font-semibold">Resposta privada à Casa
                 <textarea rows={2} className={field} maxLength={1000}
                   value={replies[req.id]??''}
-                  onChange={e=>setReplies(v=>({...v,[req.id]:e.target.value}))}/>
+                  onChange={e=>{setReplies(v=>({...v,[req.id]:e.target.value}));
+                    delete reviewKeys.current[req.id+':acknowledged'];
+                    delete reviewKeys.current[req.id+':declined'];}}/>
               </label>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={btn} disabled={busy||
