@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {BookOpen,Handshake,Network,RefreshCw,X} from 'lucide-react';
 import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
   type DiplomaticProposal,type BulletinPage} from './relations-audience-client';
+import {FirebaseRelationsIncoming} from './FirebaseRelationsIncoming';
 
 const typeLabels:Record<string,string>={
   alliance:'Aliança',treaty:'Tratado',trade:'Comércio',truce:'Trégua',
@@ -94,6 +95,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   const [message,setMessage]=useState('');
   const [notice,setNotice]=useState('');
   const [proposalFilter,setProposalFilter]=useState<'all'|'pending'|'answered'>('all');
+  const [showIncoming,setShowIncoming]=useState(false);
   const ticket=useRef<string|null>(null);
   const request=useRef(0);
   async function load(){
@@ -241,6 +243,13 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         {data.pagination.notices.hasMore&&<button type="button" className={buttonClass}
           onClick={()=>void loadMore()} disabled={busy}>Carregar mais comunicados</button>}
       </section>
+      {role==='jogador'&&houseId&&<div className="space-y-3">
+        <button type="button" className={buttonClass} aria-expanded={showIncoming}
+          onClick={()=>setShowIncoming(old=>!old)}>
+          {showIncoming?'Fechar mensagens mediadas':'Consultar mensagens mediadas para minha Casa'}
+        </button>
+        {showIncoming&&<FirebaseRelationsIncoming key={houseId} houseId={houseId} houses={houses}/>}
+      </div>}
       {role==='jogador'&&<section className="space-y-3 rounded-xl border border-amber-900/30 bg-[#fff8ea] p-4">
         <h3 className="font-serif text-xl font-bold">Enviar proposta diplomática</h3>
         <p className="text-sm">Sua Casa poderá sugerir um contato, tratado ou acordo.
