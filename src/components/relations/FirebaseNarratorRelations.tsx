@@ -5,6 +5,7 @@ import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
+import {matchesDiplomaticPolarity,matchesDiplomaticText} from '@/lib/relations/filters';
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
 import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
 import {compareSpySignalSources} from '@/lib/relations/spy-source-comparison';
@@ -444,13 +445,8 @@ export function FirebaseNarratorRelations(){
   const related=focused?.attitudes??[];
   const activeTies=(focused?.ties??[]).filter(t=>t.status==='active');
   const openObligations=(focused?.obligations??[]).filter(o=>o.status==='open');
-  const query=relationSearch.trim().toLocaleLowerCase('pt-BR');
-  const matchesRelation=(...parts:string[])=>!query||parts.some(p=>
-    p.toLocaleLowerCase('pt-BR').includes(query));
-  const matchesPolarity=(a:Attitude)=>polarityFilter==='all'||
-    polarityFilter==='positive'&&a.disposition>0||
-    polarityFilter==='negative'&&a.disposition<0||
-    polarityFilter==='neutral'&&a.disposition===0;
+  const matchesRelation=(...parts:string[])=>matchesDiplomaticText(relationSearch,...parts);
+  const matchesPolarity=(a:Attitude)=>matchesDiplomaticPolarity(a.disposition,polarityFilter);
   const filteredRelated=related.filter(a=>matchesPolarity(a)&&
     matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
   const filteredList=(data?.attitudes??[]).filter(a=>matchesPolarity(a)&&
