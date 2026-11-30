@@ -115,7 +115,10 @@ function RelationshipMap({
   onSelect:(key:string)=>void;polar:boolean;includeFormal:boolean;
 }){
   const selected=entities.find(e=>keyOf(e)===focus);
-  const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,includeFormal});
+  const [page,setPage]=useState(0);
+  useEffect(()=>{setPage(0);},[focus,includeFormal]);
+  const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,
+    includeFormal,limit:12,offset:page*12});
   const edges=graph.attitudes;
   const neighbors=graph.neighborKeys;
   const points=neighbors.map((key,i)=>{
@@ -217,9 +220,19 @@ function RelationshipMap({
     <p className="px-3 pb-2 text-xs text-[#665b4c]">
       Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
       {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
-      {graph.hidden>0?' Exibindo 30 de '+graph.totalNeighbors+' conexões; '+graph.hidden+
-        ' permanecem acessíveis na lista.':''}
+      {graph.totalNeighbors>0?' Exibindo '+graph.shownFrom+'–'+graph.shownTo+
+        ' de '+graph.totalNeighbors+' entidades vinculadas.':''}
     </p>
+    {graph.totalNeighbors>12&&<div className="flex flex-wrap items-center justify-end gap-3 px-3 pb-3">
+      <button type="button" className="rounded border border-amber-900/30 px-3 py-1.5 text-xs font-semibold"
+        disabled={graph.pageOffset===0} onClick={()=>setPage(value=>Math.max(0,value-1))}>
+        Conexões anteriores</button>
+      <span className="text-xs text-stone-600">
+        {graph.shownFrom}–{graph.shownTo} / {graph.totalNeighbors}</span>
+      <button type="button" className="rounded border border-amber-900/30 px-3 py-1.5 text-xs font-semibold"
+        disabled={graph.shownTo>=graph.totalNeighbors} onClick={()=>setPage(value=>value+1)}>
+        Próximas conexões</button>
+    </div>}
   </div>;
 }
 const formClass='w-full rounded-lg border border-amber-900/25 bg-white p-2 text-sm text-stone-900';
