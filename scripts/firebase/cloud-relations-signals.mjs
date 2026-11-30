@@ -87,3 +87,30 @@ export function projectSpyOperationalSignals(rows,houseId,snapshotId){
   }
   return projected.sort((a,b)=>a.id.localeCompare(b.id));
 }
+
+/**
+ * Source snapshot only, never the current operational state. The imported
+ * archive is independently validated and does not provide agent identities,
+ * requested fields, notes, rolls or intelligence findings.
+ */
+export function projectSpyArchiveSignals(rows,houseId){
+  if(!Array.isArray(rows)||rows.length>1000||!safeId(houseId))
+    throw Error('invalid_spy_archive');
+  const seen=new Set(),result=[];
+  for(const row of rows){
+    if(!safeObject(row)||!safeId(row.id)||seen.has(row.id)||
+      !safeId(row.asset_id)||!safeId(row.owner_house_id)||
+      !safeId(row.target_id)||!safeTitle(row.target_type)||
+      !safeTitle(row.mission_kind)||!SPY_STATES.has(row.status))
+      throw Error('invalid_spy_archive');
+    seen.add(row.id);
+    if(row.target_type!=='house')continue;
+    const origin=row.owner_house_id===houseId,target=row.target_id===houseId;
+    if(!origin&&!target)continue;
+    if(result.length>=MAX_SIGNALS)throw Error('spy_archive_focus_too_large');
+    result.push({id:row.id,role:origin?'origin':'target',
+      ownerHouseId:row.owner_house_id,targetHouseId:row.target_id,
+      missionKind:row.mission_kind,statusAtImport:row.status});
+  }
+  return result.sort((a,b)=>a.id.localeCompare(b.id));
+}
