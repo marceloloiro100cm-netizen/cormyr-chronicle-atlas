@@ -191,7 +191,7 @@ export function FirebaseNarratorConsequences({
         <p className="text-xs text-stone-600">
           São oferecidas somente fontes definitivas do Firebase, sem exibir o conteúdo das cartas.
           Se a fonte não aparecer, utilize seu identificador oficial.</p>
-      </div>
+      </div>}
       <label className="text-sm md:col-span-2">Por que essa relação deve mudar?
         <textarea required minLength={10} maxLength={2000} className={formClass}
           rows={3} value={reason} onChange={e=>setReason(e.target.value)}
