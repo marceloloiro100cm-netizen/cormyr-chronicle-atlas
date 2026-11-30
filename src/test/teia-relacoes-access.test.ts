@@ -36,6 +36,10 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(route).toContain('authentication_required');
     expect(route).toContain('handlers:{POST:');
     expect(route).not.toContain('handlers:{GET:');
+    const boundary=source('src/lib/archive-only.ts');
+    expect(boundary).toContain("pathname === '/api/firebase-cloud-relations'");
+    expect(boundary).toContain("handlerType !== 'serverFn'");
+    expect(boundary).toContain("return handlerType === 'serverFn'");
   });
   it('autoriza pelo token e perfil efetivo do servidor, não por um campo do cliente',()=>{
     const service=source('scripts/firebase/cloud-relations-service.mjs');
