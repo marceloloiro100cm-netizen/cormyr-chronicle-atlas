@@ -197,8 +197,8 @@ export function SpyNarratorOperationsCenter(){
     const result=await advanceSpyActiveMissionsBrowser();
     setRecentResolution(result.repaired
      ?'Solar: prazo retificado para 1 de Uktar. A investigação permanece na Semana 3.'
-     :result.flagged
-      ?'Conferência de Solar: existem inconsistências que exigem inspeção no Narrador.'
+     :result.solarCorrection==='ambiguous'||result.solarCorrection==='ineligible'||result.flagged
+      ?'Conferência de Solar: cronograma não alterado; confira os dados e pendências no Narrador.'
       :'Conferência de Solar concluída; nenhuma retificação confirmada.');
     await Promise.allSettled([
      qc.invalidateQueries({queryKey:['spy-narrator-operations']}),
