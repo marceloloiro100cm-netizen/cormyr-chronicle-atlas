@@ -3,6 +3,7 @@ import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
+import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
   Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
@@ -107,18 +108,16 @@ function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y
     <text x={x} y={y+7} textAnchor="middle" fill="#754222" fontSize={diameter*.45}>◆</text>;
 }
 function RelationshipMap({
-  focus,entities,attitudes,onSelect,polar,
+  focus,entities,attitudes,ties,obligations,onSelect,polar,includeFormal,
 }:{
   focus:string;entities:Entity[];attitudes:Attitude[];
-  onSelect:(key:string)=>void;polar:boolean;
+  ties:Tie[];obligations:Obligation[];
+  onSelect:(key:string)=>void;polar:boolean;includeFormal:boolean;
 }){
   const selected=entities.find(e=>keyOf(e)===focus);
-  const visibleKeys=new Set(entities.filter(e=>!e.archived).map(keyOf));
-  const edges=attitudes.filter(a=>
-    (keyOf(a.source)===focus||keyOf(a.target)===focus)&&
-    visibleKeys.has(keyOf(a.source))&&visibleKeys.has(keyOf(a.target)));
-  const neighbors=[...new Set(edges.map(a=>
-    keyOf(a.source)===focus?keyOf(a.target):keyOf(a.source)))].slice(0,30);
+  const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,includeFormal});
+  const edges=graph.attitudes;
+  const neighbors=graph.neighborKeys;
   const points=neighbors.map((key,i)=>{
     const related=edges.filter(a=>keyOf(a.source)===key||keyOf(a.target)===key);
     const score=related.reduce((sum,a)=>sum+a.disposition,0);
@@ -170,6 +169,32 @@ function RelationshipMap({
                 'url(#relations-arrow-neutral)'}/>
           </g>;
         })}
+      {includeFormal&&[
+        ...graph.ties.map(t=>({id:t.id,from:t.source,to:t.target,
+          title:t.title,category:'Tratado ativo',color:'#356684',dash:'9 5'})),
+        ...graph.obligations.map(o=>({id:o.id,from:o.debtor,to:o.creditor,
+          title:o.title,category:'Obrigação em aberto',color:'#905e27',dash:'2 6'})),
+      ].map((edge,index)=>{
+        const outgoing=keyOf(edge.from)===focus;
+        const other=pointByKey.get(outgoing?keyOf(edge.to):keyOf(edge.from));
+        if(!other)return null;
+        const start=outgoing?{x:450,y:264}:other;
+        const end=outgoing?other:{x:450,y:264};
+        const dist=Math.hypot(end.x-start.x,end.y-start.y);
+        if(!dist)return null;
+        const dx=(end.x-start.x)/dist,dy=(end.y-start.y)/dist;
+        const curve=24+(index%4)*9;
+        const path=[
+          'M',start.x+dx*45,start.y+dy*45,
+          'Q',(start.x+end.x)/2-dy*curve,
+          (start.y+end.y)/2+dx*curve,
+          end.x-dx*39,end.y-dy*39,
+        ].join(' ');
+        return <path key={edge.category+edge.id} d={path} fill="none"
+          stroke={edge.color} strokeWidth="2.4" strokeDasharray={edge.dash}>
+          <title>{edge.category+': '+edge.title}</title>
+        </path>;
+      })}
       {points.map(p=>{
         const e=entities.find(row=>keyOf(row)===p.key);
         return <g key={p.key} role="button" tabIndex={0}
@@ -190,8 +215,10 @@ function RelationshipMap({
         fontWeight="700">{abbreviate(selected.name)}</text>
     </svg>
     <p className="px-3 pb-2 text-xs text-[#665b4c]">
-      Linhas direcionais representam apenas disposições registradas.
-      {neighbors.length===30?' Exibindo as primeiras 30 conexões.':''}
+      Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
+      {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
+      {graph.hidden>0?' Exibindo 30 de '+graph.totalNeighbors+' conexões; '+graph.hidden+
+        ' permanecem acessíveis na lista.':''}
     </p>
   </div>;
 }
@@ -208,6 +235,7 @@ export function FirebaseNarratorRelations(){
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
   const [polar,setPolar]=useState(false);
+  const [includeFormal,setIncludeFormal]=useState(true);
   const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
   const [from,setFrom]=useState('');
   const [to,setTo]=useState('');
@@ -452,11 +480,17 @@ export function FirebaseNarratorRelations(){
       {tab==='mapa'&&<div className="space-y-3">
         <div className="flex flex-wrap justify-between gap-2">
           <h3 className="font-serif text-lg font-bold">Mapa de relações políticas</h3>
-          <button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
-            {polar?'Visualização radial':'Visualização polarizada'}</button>
+          <div className="flex flex-wrap gap-2">
+            <button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
+              {polar?'Visualização radial':'Visualização polarizada'}</button>
+            <button className={actionClass} type="button" aria-pressed={includeFormal}
+              onClick={()=>setIncludeFormal(s=>!s)}>
+              {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button>
+          </div>
         </div>
         <RelationshipMap focus={focus} entities={active}
-          attitudes={data.attitudes} onSelect={setFocus} polar={polar}/>
+          attitudes={data.attitudes} ties={data.ties} obligations={data.obligations}
+          onSelect={setFocus} polar={polar} includeFormal={includeFormal}/>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>
         {related.length===0?<p className="text-sm text-stone-600">Nenhuma disposição política registrada para esta entidade.</p>:
           <div className="grid gap-2 md:grid-cols-2">
