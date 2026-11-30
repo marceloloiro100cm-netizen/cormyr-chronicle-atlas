@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {AlertTriangle,BookOpen,Check,Send,Trash2} from 'lucide-react';
 import {relationsRequest,type AudienceOverview} from './relations-audience-client';
+import {FirebaseRelationsForwardedDesk} from './FirebaseRelationsForwardedDesk';
 
 type SharingPage<T>={rows:T[];hasMore:boolean;nextCursor:string|null};
 type BulletinRecord={
@@ -33,6 +34,7 @@ export function FirebaseRelationsSharingDesk(){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [showForwardPanel,setShowForwardPanel]=useState(false);
   const [source,setSource]=useState('');
   const [target,setTarget]=useState('');
   const [type,setType]=useState('announcement');
@@ -286,6 +288,14 @@ export function FirebaseRelationsSharingDesk(){
           {busy?'Consultando…':'Carregar mais propostas'}
         </button>}
       </section>
+      <div className="space-y-3">
+        <button className={btn} type="button" aria-expanded={showForwardPanel}
+          onClick={()=>setShowForwardPanel(old=>!old)}>
+          {showForwardPanel?'Fechar encaminhamentos':'Gerenciar encaminhamentos entre Casas'}
+        </button>
+        {showForwardPanel&&<FirebaseRelationsForwardedDesk requests={requests}
+          houses={audience.houses}/>}
+      </div>
       <button className={btn} type="button" onClick={()=>void refresh()} disabled={busy}>
         Atualizar publicações e propostas
       </button>
