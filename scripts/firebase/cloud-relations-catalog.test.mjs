@@ -17,10 +17,10 @@ const byName=new Map(source.map(h=>[h.name.normalize('NFD')
 const parentId=name=>byName.get(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .toLowerCase().replace(/^casa\s+/,'').replace(/[^a-z0-9]/g,''))??null;
 
-test('catálogo de 172 Casas confere por ID, nome, região e vínculo com o acervo público atual',()=>{
-  assert.equal(CORMYR_HOUSES.length,172);
-  assert.equal(source.length,172);
-  assert.equal(new Set(CORMYR_HOUSES.map(h=>h.id)).size,172);
+test('catálogo de 173 Casas confere por ID, nome, região e vínculo com o acervo público atual',()=>{
+  assert.equal(CORMYR_HOUSES.length,173);
+  assert.equal(source.length,173);
+  assert.equal(new Set(CORMYR_HOUSES.map(h=>h.id)).size,173);
   for(const house of source){
     const out=canonicalHouse(house.id);
     assert.ok(out,'Missing: '+house.id);
@@ -62,7 +62,7 @@ test('fonte operacional prevalece sem modificar atividade nem duplicar organiza�
   const houses=mergeDiplomaticHouses([{id:'ashkar',name:'Ashkar',
     region:'Dragon Coast',crest:null},{id:'phelles',name:'Phelles atualizado',
     region:'Crownlands',crest:null}]);
-  assert.equal(houses.length,172); // Ashkar and Phelles already occur in the source archive.
+  assert.equal(houses.length,173); // Ashkar and Phelles already occur in the source archive.
   assert.equal(houses.find(h=>h.id==='phelles').name,'Phelles atualizado');
   assert.equal(houses.find(h=>h.id==='phelles').catalogOnly,false);
   assert.equal(houses.find(h=>h.id==='evenhand').catalogOnly,true);
