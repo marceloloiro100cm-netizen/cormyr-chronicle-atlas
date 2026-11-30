@@ -168,7 +168,7 @@ export function SpyNarratorOperationsCenter(){
  const solarRepairRequired=Boolean(officialDate&&
   officialDate>='1522-10-21'&&officialDate<='1522-10-30'&&
   operations.some(o=>o.agentName.trim().toLowerCase()==='solar'&&
-   o.targetHouseName.trim().replace(/^Casa\\s+/i,'').toLowerCase()==='blacksilver'&&
+   o.targetHouseName.trim().replace(/^Casa\s+/i,'').toLowerCase()==='blacksilver'&&
    o.investigationEndKey==='1522-10-21'&&
    ['traveling','operating','pending_narrator_review'].includes(o.status)));
  useEffect(()=>{
