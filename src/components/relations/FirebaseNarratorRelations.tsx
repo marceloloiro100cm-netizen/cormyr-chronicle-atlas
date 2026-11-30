@@ -315,6 +315,8 @@ export function RelationshipMap({
       Arraste o fundo para mover; use roda do mouse ou pinça para ampliar.
       “Organizar nós” permite mover brasões nesta visualização, sem gravar alterações políticas.
     </p>
+    <div className={selectedAttitude||selectedTie||selectedObligation?
+      'grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]':'block'}>
     <svg ref={svgRef} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`}
       className="block w-full" role="img" style={{touchAction:'none'}}
       onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
@@ -419,7 +421,7 @@ export function RelationshipMap({
         fontWeight="700">{abbreviate(selected.name)}</text>
     </svg>
     {(selectedAttitude||selectedTie||selectedObligation)&&<aside className="m-3 rounded border
-      border-amber-900/25 bg-white p-3" aria-label="Dossiê contextual do vínculo">
+      border-amber-900/25 bg-white p-3 lg:ml-0" aria-label="Dossiê contextual do vínculo">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-serif text-base font-bold">Dossiê do vínculo</h4>
         <button className={actionClass} type="button" onClick={()=>setSelectedLink(null)}>Fechar dossiê</button>
@@ -445,6 +447,19 @@ export function RelationshipMap({
         Consulta restrita ao Narrador. Não publica informações no Conselho dos jogadores.
       </p>
     </aside>}
+    </div>
+    {(edges.length>0||graph.ties.length>0||graph.obligations.length>0)&&
+      <nav className="flex flex-wrap gap-2 px-3 pb-3" aria-label="Lista acessível de vínculos do mapa">
+        {edges.map(a=><button key={a.id} type="button" className={actionClass}
+          onClick={()=>setSelectedLink({kind:'attitude',id:a.id})}>
+          {titleOf(a.source,entities)} → {titleOf(a.target,entities)}
+          {' · '}{relationLabels[a.disposition]}
+        </button>)}
+        {graph.ties.map(t=><button key={'tie-'+t.id} type="button" className={actionClass}
+          onClick={()=>setSelectedLink({kind:'tie',id:t.id})}>Tratado: {t.title}</button>)}
+        {graph.obligations.map(o=><button key={'ob-'+o.id} type="button" className={actionClass}
+          onClick={()=>setSelectedLink({kind:'obligation',id:o.id})}>Favor: {o.title}</button>)}
+      </nav>}
     <p className="px-3 pb-2 text-xs text-[#665b4c]">
       Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
       {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
