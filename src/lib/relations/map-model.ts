@@ -23,19 +23,19 @@ const neighborOf=(focus:string,from:RelationMapRef,to:RelationMapRef)=>{
   return a===focus?b:b===focus?a:null;
 };
 export function buildRelationFocusGraph({
-  focus,entities,attitudes,ties,obligations,includeFormal=true,limit=30,
+  focus,entities,attitudes,ties,obligations,includeFormal=true,limit=12,offset=0,
 }:{
   focus:string;entities:RelationMapEntity[];
   attitudes:RelationMapAttitude[];ties:RelationMapTie[];
   obligations:RelationMapObligation[];
-  includeFormal?:boolean;limit?:number;
+  includeFormal?:boolean;limit?:number;offset?:number;
 }){
   const active=entities.filter(e=>!e.archived);
   const indexed=new Map(active.map(e=>[mapEntityKey(e),e]));
   if(!indexed.has(focus))return {
     neighborKeys:[] as string[],attitudes:[] as RelationMapAttitude[],
     ties:[] as RelationMapTie[],obligations:[] as RelationMapObligation[],
-    hidden:0,totalNeighbors:0,
+    hidden:0,totalNeighbors:0,shownFrom:0,shownTo:0,pageOffset:0,
   };
   const valid=(a:RelationMapRef,b:RelationMapRef)=>indexed.has(mapEntityKey(a))&&
     indexed.has(mapEntityKey(b))&&mapEntityKey(a)!==mapEntityKey(b);
@@ -53,7 +53,11 @@ export function buildRelationFocusGraph({
     const labelA=indexed.get(a)?.name??a,labelB=indexed.get(b)?.name??b;
     return labelA.localeCompare(labelB,'pt-BR')||a.localeCompare(b);
   });
-  const neighborKeys=sorted.slice(0,Math.max(0,Math.min(30,Math.trunc(limit))));
+  const pageSize=Number.isSafeInteger(limit)?Math.max(1,Math.min(30,limit)):12;
+  const lastOffset=Math.max(0,Math.ceil(sorted.length/pageSize)-1)*pageSize;
+  const requested=Number.isSafeInteger(offset)?Math.max(0,offset):0;
+  const pageOffset=Math.min(lastOffset,requested);
+  const neighborKeys=sorted.slice(pageOffset,pageOffset+pageSize);
   const shown=new Set(neighborKeys);
   const hasNeighbor=(a:RelationMapRef,b:RelationMapRef)=>{
     const other=neighborOf(focus,a,b);
@@ -66,5 +70,7 @@ export function buildRelationFocusGraph({
     obligations:favors.filter(o=>hasNeighbor(o.debtor,o.creditor)),
     hidden:Math.max(0,sorted.length-neighborKeys.length),
     totalNeighbors:sorted.length,
+    shownFrom:sorted.length?pageOffset+1:0,
+    shownTo:pageOffset+neighborKeys.length,pageOffset,
   };
 }
