@@ -27,6 +27,27 @@ const initial=()=>({
 });
 afterEach(()=>{cleanup();mocks.request.mockReset();});
 describe('Teia — paginação da moderação do Narrador',()=>{
+  it('mantém fila pendente separada do histórico completo',async()=>{
+    mocks.request.mockImplementation(async(input:{action:string;status?:string})=>{
+      if(input.action==='audienceOverview')return initial();
+      if(input.action==='listNarratorBulletins')return page([]);
+      if(input.action==='listNarratorRequests')return input.status==='all'
+        ?page([proposal('p-done','Proposta analisada')])
+        :page([proposal('p-new','Proposta pendente')]);
+      throw Error('unknown_action');
+    });
+    render(<FirebaseRelationsSharingDesk/>);
+    expect(await screen.findByText(/Proposta pendente/)).toBeInTheDocument();
+    expect(screen.queryByText(/Proposta analisada/)).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Todas as propostas'}));
+    expect(await screen.findByText(/Proposta analisada/)).toBeInTheDocument();
+    expect(screen.queryByText(/Proposta pendente/)).toBeNull();
+    expect(mocks.request).toHaveBeenCalledWith({
+      action:'listNarratorRequests',status:'all',
+    });
+    fireEvent.click(screen.getByRole('button',{name:'Pendentes de análise'}));
+    expect(await screen.findByText(/Proposta pendente/)).toBeInTheDocument();
+  });
   it('carrega novas páginas independentes de comunicados e propostas',async()=>{
     mocks.request.mockImplementation(async(input:{action:string;cursor?:string})=>{
       if(input.action==='audienceOverview')return initial();
@@ -53,7 +74,7 @@ describe('Teia — paginação da moderação do Narrador',()=>{
       action:'listNarratorBulletins',cursor:'b-1',
     }));
     expect(mocks.request).toHaveBeenCalledWith({
-      action:'listNarratorRequests',cursor:'p-1',
+      action:'listNarratorRequests',cursor:'p-1',status:'pending',
     });
   });
 });
