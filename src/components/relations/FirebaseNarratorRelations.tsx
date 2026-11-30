@@ -26,7 +26,7 @@ type Consequence={id:string;source:Ref;target:Ref;delta:number;reason:string;
   reviewedCampaignDate?:string};
 type Audit={id:string;action:string;at:string;campaignDate:string;kind:string;
   reason:string;subjectId:string};
-type PageKind='attitudes'|'ties'|'obligations'|'consequences';
+type PageKind='attitudes'|'ties'|'obligations'|'consequences'|'events';
 type PageInfo={hasMore:boolean;nextCursor:string|null};
 type PageReply<T>={rows:T[]}&PageInfo;
 type FocusRecords={focus:Ref;attitudes:Attitude[];ties:Tie[];obligations:Obligation[]};
@@ -328,7 +328,7 @@ export function FirebaseNarratorRelations(){
     if(!current?.hasMore||!current.nextCursor||paging||busy)return;
     setPaging(collection);setError('');
     try{
-      const reply=await action<PageReply<Attitude|Tie|Obligation|Consequence>>({
+      const reply=await action<PageReply<Attitude|Tie|Obligation|Consequence|Audit>>({
         action:'listPage',collection,cursor:current.nextCursor});
       setData(old=>{
         if(!old||old.pagination[collection].nextCursor!==current.nextCursor)return old;
@@ -340,6 +340,8 @@ export function FirebaseNarratorRelations(){
             [...old.obligations,...reply.rows as Obligation[]]:old.obligations,
           consequences:collection==='consequences'?
             [...old.consequences,...reply.rows as Consequence[]]:old.consequences,
+          events:collection==='events'?
+            [...old.events,...reply.rows as Audit[]]:old.events,
           pagination:{...old.pagination,
             [collection]:{hasMore:reply.hasMore,nextCursor:reply.nextCursor}},
         };
@@ -691,6 +693,9 @@ export function FirebaseNarratorRelations(){
             <p className="text-sm">{e.reason}</p>
             <p className="text-xs text-stone-600">Registro: {e.subjectId}</p>
           </article>)}
+        {data.pagination.events.hasMore&&<button type="button" className={actionClass}
+          disabled={busy||paging!==null} onClick={()=>void loadNextPage('events')}>
+          {paging==='events'?'Carregando…':'Carregar mais 100 acontecimentos'}</button>}
       </section>}
     </>}
   </section>;
