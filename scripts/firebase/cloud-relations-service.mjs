@@ -7,7 +7,8 @@ import {randomUUID} from 'node:crypto';
 import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
-import {projectVassalSignals,projectSpyOperationalSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
+import {projectVassalSignals,projectSpyOperationalSignals,projectSpyArchiveSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
+import {readWorkspaceTable} from './workspace-import.mjs';
 import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {
   digest,validId,validRef,validKey,validVersion,narratorAllowed,
@@ -300,6 +301,31 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     },token);
   }
 
+  /**
+   * Explicit opt-in archive lookup. Never merges imported spy status with the
+   * operational overlay; the archived state can be stale since import.
+   * No dossier, agent or intelligence contents are returned to the client.
+   */
+  async function focusSpyArchive(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','focus'].includes(k))||
+      !validRef(input.focus)||input.focus.kind!=='house')
+      deny('invalid_spy_archive_focus',400);
+    return authorizedRead(uid,async()=>{
+      const house=await houses.doc(digest('house:'+input.focus.id)).get();
+      if(!house.exists||house.data()?.sourceId!==input.focus.id||
+        house.data()?.active!==true)deny('house_unavailable',404);
+      let source;
+      try{
+        source=await readWorkspaceTable(db,snapshotId,'spy_operations');
+      }catch{deny('relations_spy_archive_unavailable',503);}
+      let missions;
+      try{missions=projectSpyArchiveSignals(source,input.focus.id);}
+      catch{deny('relations_spy_archive_invalid',503);}
+      return {focus:input.focus,coverage:'verified_import_snapshot',
+        missions};
+    },token);
+  }
+
   /** Read one precise relation for consequence approval, even off a list page. */
   async function getAttitude(uid,input,token){
     if(Object.keys(input).some(k=>!['action','source','target'].includes(k))||
@@ -566,6 +592,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       if(input.action==='listPage')return listPage(uid,input,token);
       if(input.action==='focusRecords')return focusRecords(uid,input,token);
       if(input.action==='focusSignals')return focusSignals(uid,input,token);
+      if(input.action==='focusSpyArchive')return focusSpyArchive(uid,input,token);
       if(input.action==='getAttitude')return getAttitude(uid,input,token);
       if(!MUTATIONS.has(input.action))deny('invalid_action',400);
       return mutate(uid,input);
