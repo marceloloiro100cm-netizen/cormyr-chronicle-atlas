@@ -238,7 +238,7 @@ export function FirebaseRelationsAudienceLauncher({profile}:{
   },[open]);
   return <>
     <button type="button"
-      className="fixed bottom-5 right-5 z-[90] flex items-center gap-2 rounded-xl border-2 border-amber-400 bg-[#3f2554] px-4 py-3 text-sm font-bold text-white shadow-xl"
+      className="fixed bottom-24 right-4 z-[90] flex items-center gap-2 rounded-xl sm:bottom-6 sm:right-6 border-2 border-amber-400 bg-[#3f2554] px-4 py-3 text-sm font-bold text-white shadow-xl"
       aria-label="Abrir Teia de Relações" onClick={()=>setOpen(true)}>
       <Network className="size-5"/> Teia de Relações
     </button>
