@@ -23,8 +23,9 @@ import {
 type Ref={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
 type Entity=Ref&{name:string;region?:string;role?:string;description?:string;
   crest?:string|null;version?:number;archived?:boolean;official?:boolean;
-  catalogOnly?:boolean;parentHouseId?:string|null;hierarchyKind?:string;
-  hierarchyNote?:string};
+  catalogOnly?:boolean;parentHouseId?:string|null;
+  formerParentHouseId?:string|null;hierarchyKind?:string;
+  hierarchyNote?:string;extinct?:boolean};
 type Attitude={id:string;source:Ref;target:Ref;disposition:number;version:number;
   reason:string;updatedAt:string};
 type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:string;
@@ -497,6 +498,10 @@ export function RelationshipMap({
         </p>
         {selectedVassalage.hierarchyNote&&
           <p className="whitespace-pre-wrap text-sm">{selectedVassalage.hierarchyNote}</p>}
+        {selectedVassalage.formerParentHouseId&&
+          <p className="text-xs text-stone-600">Suserana anterior (somente histórico):{' '}
+            {entities.find(e=>e.kind==='house'&&e.id===selectedVassalage.formerParentHouseId)?.name??
+              'Casa Marliir'} — extinta.</p>}
         <p className="text-xs text-stone-600">
           Vínculo do cadastro público de nobreza. Não é pacto ratificado nem
           disposição política; não altera Tesouro, Missivas ou fichas.</p>
