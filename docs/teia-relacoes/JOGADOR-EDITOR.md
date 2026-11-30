@@ -74,11 +74,22 @@ enviar propostas, retirar publicações ou consultar notas privadas do Narrador.
   `Cache-Control: private, no-store`. Não são uma nova página aberta
   na internet.
 
-**Limites:** a consulta de publicações é paginada em lotes de 100. O painel
-privado do Narrador falha explicitamente se ultrapassar 100 publicações
-ou 100 propostas pendentes/históricas; a paginação de moderação deve ser
-adicionada antes que esses limites sejam atingidos. A lista privada
-das propostas de um jogador tem o mesmo limite explícito.
+**Paginação e perda de vínculos:** comunicados publicados são consultados em
+páginas de 100; o painel privado de moderação do Narrador e o histórico
+de propostas do jogador usam páginas de 50. Os botões **Carregar mais**
+consultam novas páginas por cursor, sem extrair um arquivo inteiro do
+Firestore a cada acesso. Uma proposta antiga de uma Casa à qual o jogador
+não tem mais acesso fica preservada no acervo privado do Narrador, porém
+deixa de ser entregue ao jogador. Esse bloqueio não impede a consulta
+dos comunicados públicos da campanha. Se o vínculo com a Casa for
+restabelecido para a mesma conta, as propostas dela tornam a aparecer.
+A consulta por cursor sempre confirma o UID autenticado, e a Redação
+não recebe o conteúdo das propostas de nenhuma Casa.
+
+Uma página pode trazer zero propostas autorizadas e indicar que ainda
+há páginas seguintes (por conter somente registros de uma Casa anterior).
+Nesse caso, o botão **Carregar mais propostas** permite continuar sem
+revelar os documentos ocultos.
 
 ## Roteiro de aceite de produção
 
