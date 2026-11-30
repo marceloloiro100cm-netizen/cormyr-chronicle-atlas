@@ -18,7 +18,7 @@ const OBLIGATION_STATES={
   open:['fulfilled','forgiven','broken','cancelled'],
   fulfilled:[],forgiven:[],broken:[],cancelled:[],
 };
-export const validId=x=>typeof x==='string'&&ID.test(x);
+export const validId=x=>typeof x==='string'&&x!=='.'&&x!=='..'&&ID.test(x);
 export const validRef=x=>x&&typeof x==='object'&&!Array.isArray(x)&&
   Object.keys(x).length===2&&KINDS.includes(x.kind)&&validId(x.id);
 export const relationId=(source,target)=>{
