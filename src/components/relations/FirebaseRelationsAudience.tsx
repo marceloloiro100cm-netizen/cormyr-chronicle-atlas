@@ -205,7 +205,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
       </div>
       {role==='jogador'&&data.editableHouseIds.length>0&&<div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass}
-          onClick={()=>{setSearch('');setFocus(houseId||data.editableHouseIds[0]);}}>
+          onClick={()=>{setSearch('');setFocus(houseId||data.editableHouseIds[0]||'');}}>
           Acompanhar minha Casa
         </button>
         <button type="button" className={buttonClass}
