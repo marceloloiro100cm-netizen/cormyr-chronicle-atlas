@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
@@ -195,13 +195,20 @@ export function FirebaseNarratorRelations(){
   const [tieType,setTieType]=useState('treaty');
   const [obligationType,setObligationType]=useState('minor_favor');
   const [tieStatus,setTieStatus]=useState('proposed');
+  const pending=useRef<{signature:string;requestKey:string}|null>(null);
+  const keyed=(payload:Record<string,unknown>)=>{
+    const signature=JSON.stringify(payload);
+    if(pending.current?.signature!==signature)
+      pending.current={signature,requestKey:crypto.randomUUID()};
+    return {...payload,requestKey:pending.current.requestKey};
+  };
   const load=useCallback(async()=>{
     setBusy(true);setError('');
     try{
       const next=await action<Overview>({action:'overview'});
       setData(next);
-      setFocus(old=>old||next.attitudes[0]&&keyOf(next.attitudes[0].source)||
-        (next.houses[0]?keyOf(next.houses[0]):''));
+      setFocus(old=>old||(next.attitudes[0]?keyOf(next.attitudes[0].source):
+        next.houses[0]?keyOf(next.houses[0]):''));
     }catch(e){setData(null);setError(e instanceof Error?e.message:'Erro na consulta.');}
     finally{setBusy(false);}
   },[]);
@@ -224,7 +231,7 @@ export function FirebaseNarratorRelations(){
   const related=(data?.attitudes??[]).filter(a=>
     keyOf(a.source)===focus||keyOf(a.target)===focus);
   const startForm=(type:typeof form,record?:Attitude)=>{
-    setForm(type);setSuccess('');setError('');
+    setForm(type);setSuccess('');setError('');pending.current=null;
     setEditing(record??null);
     setFrom(record?keyOf(record.source):focus);
     setTo(record?keyOf(record.target):'');
@@ -235,21 +242,21 @@ export function FirebaseNarratorRelations(){
     e.preventDefault();
     if(!form||busy)return;
     const source=refFromKey(from),target=refFromKey(to);
-    const common={requestKey:crypto.randomUUID()};
     let payload:Record<string,unknown>;
     if(form==='entity')payload={action:'createEntity',kind:entityKind,name,
-      region,role,description:details,expectedVersion:0,...common};
+      region,role,description:details,expectedVersion:0};
     else if(!source||!target){setError('Selecione as duas entidades.');return;}
     else if(form==='relation')payload={action:'setAttitude',source,target,
-      disposition:score,reason:why,expectedVersion:editing?.version??0,...common};
+      disposition:score,reason:why,expectedVersion:editing?.version??0};
     else if(form==='tie')payload={action:'createTie',source,target,
       tieType,title,terms:details,status:tieStatus,
-      reason:why,expectedVersion:0,...common};
+      reason:why,expectedVersion:0};
     else payload={action:'createObligation',debtor:source,creditor:target,
-      obligationType,title,details,reason:why,expectedVersion:0,...common};
+      obligationType,title,details,reason:why,expectedVersion:0};
     setBusy(true);setError('');setSuccess('');
     try{
-      await action(payload);
+      await action(keyed(payload));
+      pending.current=null;
       setForm(null);
       setSuccess('Registro salvo com histórico e data oficial do HUB.');
       const result=await action<Overview>({action:'overview'});
@@ -263,8 +270,9 @@ export function FirebaseNarratorRelations(){
     if(reason.trim().length<10){setError('Informe pelo menos 10 caracteres.');return;}
     setBusy(true);setError('');setSuccess('');
     try{
-      await action({action:kind==='tie'?'transitionTie':'transitionObligation',
-        id,status,reason,expectedVersion:version,requestKey:crypto.randomUUID()});
+      await action(keyed({action:kind==='tie'?'transitionTie':'transitionObligation',
+        id,status,reason,expectedVersion:version}));
+      pending.current=null;
       setSuccess('Estado atualizado e registrado no histórico.');
       setData(await action<Overview>({action:'overview'}));
     }catch(err){setError(err instanceof Error?err.message:'Erro ao atualizar.');}
