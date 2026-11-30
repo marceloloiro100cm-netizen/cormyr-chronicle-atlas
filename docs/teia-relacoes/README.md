@@ -253,3 +253,39 @@ e homologação Firebase com Narrador, Jogador, Editor e sessão revogada.
 **Aceite pendente:** testes de CI na versão atual, teste com identidades
 Firebase reais e validação da agenda no navegador do Narrador. A flag
 permanece desligada em produção.
+
+### Fontes oficiais: vassalagem e Espionagem (V1.6 — somente Narrador)
+- Nova aba **Fontes oficiais** consulta uma Casa oficial de cada vez, sem exibir
+  dados em jogador, editor ou telas públicas. Toda resposta passa pela mesma
+  autorização Firebase Auth revogada, perfil Narrador/admin, runtime privado,
+  calendário consistente, nova validação antes de retornar e limite de bytes.
+- **Vassalagens:** exclusivamente `houseEconomies` de uma Casa ativa,
+  reconciliada com `migrationNobleHouseStage/sheets`, com IDs, versão e
+  hashes canônicos de ambos os estados conferidos. O estado pode ser
+  *proposto*, *aprovado* ou *encerrado*; somente referências existentes no
+  cadastro oficial de Casas recebem vínculo de Casa. Se a fonte não está
+  reconciliada, a tela diz **indisponível** e nunca interpreta a ausência como
+  inexistência de vassalagens.
+- **Espionagem:** consulta de leitura exclusivamente aos registros da camada
+  operacional `spyOperations`, quando a flag original da Espionagem e
+  `spyReadApproved` estão habilitados. O retorno é reduzido ao ID, Casa de
+  origem, Casa-alvo, tipo, situação e papel da Casa focal. Não expõe nomes ou
+  IDs de agentes, astúcia, objetivos, descobertas, dossiês, conteúdo das
+  investigações, modificadores nem rolagens. O acesso é negado se a aprovação
+  for revogada durante a consulta.
+- A listagem operacional **não equivale ao acervo histórico importado**;
+  esse permanece no módulo Espionagem. Ausência de operações adicionais na
+  camada operacional não é apresentada como ausência de espionagem na campanha.
+- Vassalagens e operações não geram disposição política, pacto, dívida,
+  consequência, alerta, mudança de estado, decisão de Espionagem nem
+  transmissão a jogador/editor. A leitura é completamente isolada dos motores.
+- Testes negativos cobrem Jogador, Editor, identidade inativa, IDs de
+  entidades não oficiais, fontes de vassalagem não conciliadas, operação
+  malformada, identificadores duplicados e ausência de vazamento de agentes.
+- **Gates de publicação:** CI da PR, homologação Firebase Auth com perfis reais,
+  teste negativo de acesso ao endpoint e ausência de exposição em caches
+  públicos; flag da Teia continua desligada.
+
+**Escopo da próxima iteração:** leitura agregada do acervo histórico de
+Espionagem, caso a homologação de segurança e desempenho autorize, mantendo
+origem e camada operacional explicitamente separadas.
