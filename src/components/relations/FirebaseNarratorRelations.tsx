@@ -210,6 +210,7 @@ export function FirebaseNarratorRelations(){
   const [to,setTo]=useState('');
   const [score,setScore]=useState(1);
   const [editing,setEditing]=useState<Attitude|null>(null);
+  const [editingEntity,setEditingEntity]=useState<Entity|null>(null);
   const [why,setWhy]=useState('');
   const [entityKind,setEntityKind]=useState<Ref['kind']>('npc');
   const [name,setName]=useState('');
@@ -257,19 +258,30 @@ export function FirebaseNarratorRelations(){
     keyOf(a.source)===focus||keyOf(a.target)===focus);
   const startForm=(type:typeof form,record?:Attitude)=>{
     setForm(type);setSuccess('');setError('');pending.current=null;
-    setEditing(record??null);
+    setEditing(record??null);setEditingEntity(null);
     setFrom(record?keyOf(record.source):focus);
     setTo(record?keyOf(record.target):'');
     setScore(record?.disposition??1);setWhy('');
     setTitle('');setName('');setRegion('');setRole('');setDetails('');
+  };
+  const startEntityForm=(record?:Entity)=>{
+    startForm('entity');
+    setEditingEntity(record??null);
+    setEntityKind(record?.kind??'npc');
+    setName(record?.name??'');
+    setRegion(record?.region??'');
+    setRole(record?.role??'');
+    setDetails(record?.description??'');
+    setTab('entidades');
   };
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     if(!form||busy)return;
     const source=refFromKey(from),target=refFromKey(to);
     let payload:Record<string,unknown>;
-    if(form==='entity')payload={action:'createEntity',kind:entityKind,name,
-      region,role,description:details,expectedVersion:0};
+    if(form==='entity')payload={action:editingEntity?'updateEntity':'createEntity',
+      ...(editingEntity?{id:editingEntity.id}:{}),kind:entityKind,name,
+      region,role,description:details,expectedVersion:editingEntity?.version??0};
     else if(!source||!target){setError('Selecione as duas entidades.');return;}
     else if(form==='relation')payload={action:'setAttitude',source,target,
       disposition:score,reason:why,expectedVersion:editing?.version??0};
@@ -282,10 +294,14 @@ export function FirebaseNarratorRelations(){
     try{
       await action(keyed(payload));
       pending.current=null;
-      setForm(null);
-      setSuccess('Registro salvo com histórico e data oficial do HUB.');
-      const result=await action<Overview>({action:'overview'});
-      setData(result);
+      setForm(null);setEditingEntity(null);
+      try{
+        const result=await action<Overview>({action:'overview'});
+        setData(result);
+        setSuccess('Registro salvo com histórico e data oficial do HUB.');
+      }catch{
+        setSuccess('O registro foi salvo. Não foi possível atualizar a lista; pressione Atualizar para consultar o resultado.');
+      }
     }catch(err){setError(err instanceof Error?err.message:'Falha ao salvar.');}
     finally{setBusy(false);}
   }
@@ -298,9 +314,29 @@ export function FirebaseNarratorRelations(){
       await action(keyed({action:kind==='tie'?'transitionTie':'transitionObligation',
         id,status,reason,expectedVersion:version}));
       pending.current=null;
-      setSuccess('Estado atualizado e registrado no histórico.');
-      setData(await action<Overview>({action:'overview'}));
+      try{
+        setData(await action<Overview>({action:'overview'}));
+        setSuccess('Estado atualizado e registrado no histórico.');
+      }catch{
+        setSuccess('A mudança foi registrada. Pressione Atualizar para consultar o resultado.');
+      }
     }catch(err){setError(err instanceof Error?err.message:'Erro ao atualizar.');}
+    finally{setBusy(false);}
+  }
+  async function archiveEntity(record:Entity){
+    if(busy||record.kind==='house'||!record.version)return;
+    const reason=window.prompt('Motivo para arquivar esta entidade (mínimo 10 caracteres):');
+    if(reason===null)return;
+    if(reason.trim().length<10){setError('Informe uma justificativa com pelo menos 10 caracteres.');return;}
+    if(!window.confirm('Arquivar '+record.name+'? O histórico será preservado, mas a entidade deixará de receber novos vínculos.'))return;
+    setBusy(true);setError('');setSuccess('');
+    try{
+      await action(keyed({action:'archiveEntity',id:record.id,expectedVersion:record.version,reason}));
+      pending.current=null;
+      setSuccess('Entidade arquivada. Os vínculos históricos foram preservados.');
+      try{setData(await action<Overview>({action:'overview'}));}
+      catch{setSuccess('Entidade arquivada. Atualize a lista para consultar o resultado.');}
+    }catch(e){setError(e instanceof Error?e.message:'Não foi possível arquivar a entidade.');}
     finally{setBusy(false);}
   }
   return <section aria-label="Teia de Relações do Narrador" className="space-y-4">
@@ -347,17 +383,18 @@ export function FirebaseNarratorRelations(){
         </button>
         <button type="button" className={actionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
         <button type="button" className={actionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
-        <button type="button" className={actionClass} onClick={()=>startForm('entity')}>Nova entidade</button>
+        <button type="button" className={actionClass} onClick={()=>startEntityForm()}>Nova entidade</button>
       </div>
       {form&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
         <h3 className="font-serif text-lg font-bold">
           {form==='relation'?'Registrar disposição política':
-            form==='entity'?'Cadastrar entidade':
+            form==='entity'?(editingEntity?'Editar entidade':'Cadastrar entidade'):
             form==='tie'?'Registrar pacto':'Registrar obrigação'}
         </h3>
         {form==='entity'?<div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">Tipo
-            <select className={formClass} value={entityKind} onChange={e=>setEntityKind(e.target.value as Ref['kind'])}>
+            <select className={formClass} value={entityKind} disabled={Boolean(editingEntity)}
+              onChange={e=>setEntityKind(e.target.value as Ref['kind'])}>
               <option value="npc">NPC ou personalidade</option>
               <option value="merchant">Casa mercantil</option>
               <option value="faction">Facção ou ordem</option>
@@ -474,14 +511,24 @@ export function FirebaseNarratorRelations(){
           <input value={search} className={formClass+' max-w-md'}
             onChange={e=>setSearch(e.target.value)} placeholder="Nome da Casa, mercador, facção…"/></label>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map(row=><button type="button" key={keyOf(row)}
-            className="flex items-center gap-2 rounded-lg border border-amber-900/20 bg-white p-3 text-left hover:bg-amber-50"
-            onClick={()=>{setFocus(keyOf(row));setTab('mapa');}}>
-            {row.kind==='house'?<Shield className="size-5 shrink-0 text-amber-900"/>:
-              <Building2 className="size-5 shrink-0 text-amber-900"/>}
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
-              <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
-          </button>)}
+          {filtered.map(row=><div key={keyOf(row)}
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-white p-3">
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline"
+              onClick={()=>{setFocus(keyOf(row));setTab('mapa');}}>
+              {row.kind==='house'?<Shield className="size-5 shrink-0 text-amber-900"/>:
+                <Building2 className="size-5 shrink-0 text-amber-900"/>}
+              <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
+                <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
+            </button>
+            {row.kind!=='house'&&<div className="flex flex-wrap gap-1">
+              <button type="button" className={actionClass} disabled={busy}
+                aria-label={'Editar entidade '+row.name}
+                onClick={()=>startEntityForm(row)}>Editar</button>
+              <button type="button" className={actionClass} disabled={busy}
+                aria-label={'Arquivar entidade '+row.name}
+                onClick={()=>void archiveEntity(row)}>Arquivar</button>
+            </div>}
+          </div>)}
         </div>
         {filtered.length===250&&<p className="text-xs">Refine a busca para localizar outras entidades.</p>}
       </section>}
