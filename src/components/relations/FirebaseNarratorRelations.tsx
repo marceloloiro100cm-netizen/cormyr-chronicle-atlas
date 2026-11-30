@@ -5,6 +5,7 @@ import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
+import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
   Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
@@ -32,15 +33,17 @@ type PageInfo={hasMore:boolean;nextCursor:string|null};
 type PageReply<T>={rows:T[]}&PageInfo;
 type FocusRecords={focus:Ref;attitudes:Attitude[];ties:Tie[];obligations:Obligation[]};
 type Overview={
+  campaignDate:string;calendarVersion:number;
   houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
   obligations:Obligation[];consequences:Consequence[];events:Audit[];
   pagination:Record<PageKind,PageInfo>;
   totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
 };
-type Tab='mapa'|'relacoes'|'pactos'|'consequencias'|'entidades'|'historico';
+type Tab='mapa'|'relacoes'|'pactos'|'prazos'|'consequencias'|'entidades'|'historico';
 const tabs:readonly {key:Tab;label:string}[]=[
   {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
   {key:'pactos',label:'Pactos e Favores'},
+  {key:'prazos',label:'Prazos'},
   {key:'consequencias',label:'Consequências'},
   {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
 ];
@@ -347,6 +350,12 @@ export function FirebaseNarratorRelations(){
   const related=focused?.attitudes??[];
   const activeTies=(focused?.ties??[]).filter(t=>t.status==='active');
   const openObligations=(focused?.obligations??[]).filter(o=>o.status==='open');
+  const deadlineAgenda=useMemo(()=>{
+    if(!focused||!data?.campaignDate)return null;
+    try{return buildDiplomaticDeadlineAgenda({
+      campaignDate:data.campaignDate,ties:focused.ties,obligations:focused.obligations,
+    });}catch{return null;}
+  },[focused,data?.campaignDate]);
   function exportFocusReport(){
     if(!focused||!selected||focalBusy||focalError)return;
     const content=formatDiplomaticFocusReport({
@@ -700,7 +709,49 @@ export function FirebaseNarratorRelations(){
             {paging==='obligations'?'Carregando…':'Carregar mais 100 obrigações'}</button>}
         </section>
       </div>}
-      {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
+      {tab==='prazos'&&<section className="space-y-3" aria-label="Agenda de prazos diplomáticos">
+         <h3 className="font-serif text-lg font-bold"><Clock3 className="mr-2 inline size-5" aria-hidden="true"/>Agenda diplomática</h3>
+         <p className="text-sm text-stone-700">Casa ou entidade: <strong>{selected?.name??'Selecione uma entidade'}</strong>
+           {' · '}Data oficial do HUB: <strong>{data.campaignDate}</strong> (Harptos, versão {data.calendarVersion}).</p>
+         <p className="text-xs text-stone-600">
+           Esta agenda consulta todos os compromissos da entidade selecionada, não apenas os primeiros 100 registros.
+           Vencimentos são alertas informativos: nenhum pacto expira e nenhuma dívida é cobrada automaticamente.
+           O Narrador decide e registra o desfecho em Pactos e Favores.
+         </p>
+         {focalBusy?<p role="status">Consultando prazos diplomáticos…</p>:
+           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
+           !focused?<p role="status">Selecione uma entidade para consultar seus prazos.</p>:
+           deadlineAgenda===null?<p role="alert" className="text-sm text-red-800">
+             A data oficial ou um prazo registrado não pôde ser interpretado. Nenhum prazo foi ocultado como concluído.
+           </p>:
+           deadlineAgenda.length===0?<p className="rounded-lg border border-amber-900/20 p-3 text-sm">
+             Nenhum prazo definido em pactos ativos ou obrigações em aberto desta entidade.
+           </p>:
+           <div className="space-y-2">
+             <p className="text-xs text-stone-600">{deadlineAgenda.length} compromisso(s) com prazo.</p>
+             {deadlineAgenda.map(item=><article key={item.kind+':'+item.id}
+               className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+               <div className="flex flex-wrap items-center justify-between gap-2">
+                 <div>
+                   <p className="font-semibold">{item.title}</p>
+                   <p className="text-xs text-stone-600">{item.kind==='tie'?'Pacto ativo':'Obrigação em aberto'}
+                     {' · '}Prazo: {item.dueDate} (Harptos)</p>
+                 </div>
+                 <span className={item.state==='overdue'?'text-sm font-bold text-red-800':
+                   item.state==='today'?'text-sm font-bold text-amber-900':
+                   'text-sm font-semibold text-stone-700'}>
+                   {item.state==='overdue'?'Prazo ultrapassado há '+(-item.daysRemaining)+' dia(s)':
+                     item.state==='today'?'Vence na data atual':
+                     item.state==='soon'?'Vence em '+item.daysRemaining+' dia(s)':
+                     'Previsto em '+item.daysRemaining+' dia(s)'}
+                 </span>
+               </div>
+             </article>)}
+             <button className={actionClass} type="button" onClick={()=>setTab('pactos')}>
+               Consultar Pactos e Favores</button>
+           </div>}
+       </section>}
+       {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
         entities={active} attitudes={data.attitudes} consequences={data.consequences}
         busy={busy} onMutation={payload=>action(payload)}
         onRefresh={load} />
