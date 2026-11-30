@@ -438,7 +438,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           await requireEntity(tx,payload.debtor);
           await requireEntity(tx,payload.creditor);
         }
-        next={...payload,id:target.id,version:1,schemaVersion:1,
+        next={...payload,...(action==='createObligation'?{status:'open'}:{}),
+          id:target.id,version:1,schemaVersion:1,
           createdAt:at,updatedAt:at,createdBy:uid};
         tx.create(target,next);
       }else{
