@@ -361,17 +361,18 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     return db.runTransaction(async tx=>{
       const context=await approvedViewer(tx,uid);
       if(context.viewer.profile!=='jogador')deny('access_denied',403);
+      const target=forwarded.doc(payload.id);
+      const original=docData(await tx.get(target));
+      // Revalidate current House edit scope even on an idempotent replay.
+      // Revoked players must never recover a prior result through the key cache.
+      if(!original||!context.viewer.editHouseIds.includes(original.targetHouseId))
+        deny('access_denied',403);
       const old=await tx.get(keyRef);
       if(old.exists){
         if(old.data()?.fingerprint!==fingerprint)
           deny('request_key_conflict',409);
         return {...old.data().result,duplicate:true};
       }
-      const target=forwarded.doc(payload.id);
-      const original=docData(await tx.get(target));
-      // No row existence or proposal details are disclosed to an unauthorized House.
-      if(!original||!context.viewer.editHouseIds.includes(original.targetHouseId))
-        deny('access_denied',403);
       if(original.status!=='awaiting'||original.version!==input.expectedVersion)
         deny('diplomatic_forward_version_conflict',409);
       const at=clock();
