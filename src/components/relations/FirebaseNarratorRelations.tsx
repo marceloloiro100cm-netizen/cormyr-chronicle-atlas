@@ -26,9 +26,14 @@ type Consequence={id:string;source:Ref;target:Ref;delta:number;reason:string;
   reviewedCampaignDate?:string};
 type Audit={id:string;action:string;at:string;campaignDate:string;kind:string;
   reason:string;subjectId:string};
+type PageKind='attitudes'|'ties'|'obligations'|'consequences';
+type PageInfo={hasMore:boolean;nextCursor:string|null};
+type PageReply<T>={rows:T[]}&PageInfo;
+type FocusRecords={focus:Ref;attitudes:Attitude[];ties:Tie[];obligations:Obligation[]};
 type Overview={
   houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
   obligations:Obligation[];consequences:Consequence[];events:Audit[];
+  pagination:Record<PageKind,PageInfo>;
   totals:{entities:number;attitudes:number;activeTies:number;openObligations:number;pendingConsequences:number};
 };
 type Tab='mapa'|'relacoes'|'pactos'|'consequencias'|'entidades'|'historico';
@@ -244,6 +249,10 @@ export function FirebaseNarratorRelations(){
   const [error,setError]=useState('');
   const [success,setSuccess]=useState('');
   const [busy,setBusy]=useState(false);
+  const [paging,setPaging]=useState<PageKind|null>(null);
+  const [focal,setFocal]=useState<FocusRecords|null>(null);
+  const [focalBusy,setFocalBusy]=useState(false);
+  const [focalError,setFocalError]=useState('');
   const [tab,setTab]=useState<Tab>('mapa');
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
@@ -293,18 +302,52 @@ export function FirebaseNarratorRelations(){
     });
     return ()=>{off?.();};
   },[load]);
+  useEffect(()=>{
+    const ref=refFromKey(focus);
+    if(!data||!ref){setFocal(null);setFocalBusy(false);setFocalError('');return;}
+    let active=true;
+    setFocal(null);setFocalBusy(true);setFocalError('');
+    void action<FocusRecords>({action:'focusRecords',focus:ref})
+      .then(next=>{if(active)setFocal(next);})
+      .catch(()=>{if(active)setFocalError('Não foi possível consultar todas as relações desta Casa. Atualize a Teia.');})
+      .finally(()=>{if(active)setFocalBusy(false);});
+    return ()=>{active=false;};
+  },[data,focus]);
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
   const active=entities.filter(e=>!e.archived);
   const filtered=active.filter(e=>e.name.toLocaleLowerCase('pt-BR')
     .includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
   const targetRef=refFromKey(focus);
   const selected=entities.find(e=>keyOf(e)===focus);
-  const related=(data?.attitudes??[]).filter(a=>
-    keyOf(a.source)===focus||keyOf(a.target)===focus);
-  const activeTies=(data?.ties??[]).filter(t=>t.status==='active'&&
-    (keyOf(t.source)===focus||keyOf(t.target)===focus));
-  const openObligations=(data?.obligations??[]).filter(o=>o.status==='open'&&
-    (keyOf(o.debtor)===focus||keyOf(o.creditor)===focus));
+  const focused=focal&&keyOf(focal.focus)===focus?focal:null;
+  const related=focused?.attitudes??[];
+  const activeTies=(focused?.ties??[]).filter(t=>t.status==='active');
+  const openObligations=(focused?.obligations??[]).filter(o=>o.status==='open');
+  async function loadNextPage(collection:PageKind){
+    const current=data?.pagination?.[collection];
+    if(!current?.hasMore||!current.nextCursor||paging||busy)return;
+    setPaging(collection);setError('');
+    try{
+      const reply=await action<PageReply<Attitude|Tie|Obligation|Consequence>>({
+        action:'listPage',collection,cursor:current.nextCursor});
+      setData(old=>{
+        if(!old||old.pagination[collection].nextCursor!==current.nextCursor)return old;
+        return {...old,
+          attitudes:collection==='attitudes'?
+            [...old.attitudes,...reply.rows as Attitude[]]:old.attitudes,
+          ties:collection==='ties'?[...old.ties,...reply.rows as Tie[]]:old.ties,
+          obligations:collection==='obligations'?
+            [...old.obligations,...reply.rows as Obligation[]]:old.obligations,
+          consequences:collection==='consequences'?
+            [...old.consequences,...reply.rows as Consequence[]]:old.consequences,
+          pagination:{...old.pagination,
+            [collection]:{hasMore:reply.hasMore,nextCursor:reply.nextCursor}},
+        };
+      });
+    }catch(e){
+      setError(e instanceof Error?e.message:'Não foi possível carregar a próxima página.');
+    }finally{setPaging(null);}
+  }
   const startForm=(type:typeof form,record?:Attitude)=>{
     setForm(type);setSuccess('');setError('');pending.current=null;
     setEditing(record??null);setEditingEntity(null);
