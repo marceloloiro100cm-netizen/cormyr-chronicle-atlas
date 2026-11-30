@@ -11,7 +11,9 @@ import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 import {projectVassalSignals,projectSpyOperationalSignals,projectSpyArchiveSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 import {readWorkspaceTable} from './workspace-import.mjs';
 import {parseBulletin,parseBulletinWithdrawal,parsePlayerProposal,parseReview,
-  publicBulletin,proposalForOwner,proposalForNarrator} from './cloud-relations-sharing.mjs';
+  publicBulletin,proposalForOwner,proposalForNarrator,
+  parseForwardPlayerProposal,parseForwardReply,forwardForRecipient,forwardForNarrator,
+} from './cloud-relations-sharing.mjs';
 import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {
   digest,validId,validRef,validKey,validVersion,narratorAllowed,
@@ -33,7 +35,8 @@ const pageResult=snapshot=>{
 const MUTATIONS=new Set(['createEntity','updateEntity','archiveEntity',
   'setAttitude','createTie','transitionTie','createObligation','transitionObligation',
   'proposeConsequence','applyConsequence','rejectConsequence',
-  'publishBulletin','withdrawBulletin','reviewPlayerProposal']);
+  'publishBulletin','withdrawBulletin','reviewPlayerProposal',
+  'forwardPlayerProposal']);
 export class CloudRelationsError extends Error{
   constructor(code,status=403){super(code);this.name='CloudRelationsError';this.code=code;this.status=status;}
 }
@@ -87,6 +90,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   const keys=runtime.collection('relationsRequestKeys');
   const bulletins=runtime.collection('relationsBulletins');
   const requests=runtime.collection('relationsPlayerRequests');
+  const forwarded=runtime.collection('relationsForwardedProposals');
 
   async function actorId(token){
     if(typeof token!=='string'||token.length<10||token.length>10000)
@@ -224,6 +228,10 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     const rows=docs.map(doc=>{
       const record=doc.data();
       if(record.id!==doc.id)deny('invalid_diplomatic_source',503);
+      if(type==='forwarded'){
+        try{return forwardForNarrator(record);}
+        catch{deny('invalid_diplomatic_forward_source',503);}
+      }
       if(type==='bulletins'){
         if(!['published','withdrawn'].includes(record.state))
           deny('invalid_public_bulletin_source',503);
@@ -302,6 +310,79 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       deny('invalid_request',400);
     return authorizedRead(uid,()=>narratorSharingPage(
       requests,'requests',input.cursor??null,input.status??'all'),token);
+  }
+
+  /** Narrator-only archive of explicitly forwarded proposals. */
+  async function listNarratorForwarded(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','cursor'].includes(k))||
+      !(input.cursor===undefined||validId(input.cursor)))
+      deny('invalid_request',400);
+    return authorizedRead(uid,()=>narratorSharingPage(
+      forwarded,'forwarded',input.cursor??null),token);
+  }
+
+  /** Only a current member of the target House can view the Narrator's text. */
+  async function listIncomingForwarded(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','houseId','cursor'].includes(k))||
+      !validId(input.houseId)||
+      !(input.cursor===undefined||validId(input.cursor)))
+      deny('invalid_diplomatic_incoming_request',400);
+    return audienceRead(uid,async context=>{
+      if(context.viewer.profile!=='jogador'||
+        !context.viewer.memberHouseIds.includes(input.houseId))
+        deny('access_denied',403);
+      let query=forwarded.where('targetHouseId','==',input.houseId)
+        .orderBy('__name__');
+      if(input.cursor){
+        const anchor=await forwarded.doc(input.cursor).get();
+        if(!anchor.exists||anchor.data()?.targetHouseId!==input.houseId)
+          deny('diplomatic_incoming_cursor_unavailable',409);
+        query=query.startAfter(anchor);
+      }
+      const result=await query.limit(AUDIENCE_PAGE_SIZE+1).get();
+      const docs=result.docs.slice(0,AUDIENCE_PAGE_SIZE);
+      const rows=docs.map(doc=>{
+        const record=doc.data();
+        if(record.id!==doc.id)deny('invalid_diplomatic_forward_source',503);
+        try{return forwardForRecipient(record,input.houseId);}
+        catch{deny('invalid_diplomatic_forward_source',503);}
+      });
+      return {rows,hasMore:result.docs.length>AUDIENCE_PAGE_SIZE,
+        nextCursor:result.docs.length>AUDIENCE_PAGE_SIZE?
+          docs.at(-1)?.id??null:null};
+    },token);
+  }
+
+  async function respondForwarded(uid,input){
+    let payload;
+    try{payload=parseForwardReply(input);}catch(e){throw normalizeError(e);}
+    const fingerprint=digest(JSON.stringify(input));
+    const keyRef=keys.doc(digest('teia-forward-reply:'+uid+':'+input.requestKey));
+    return db.runTransaction(async tx=>{
+      const context=await approvedViewer(tx,uid);
+      if(context.viewer.profile!=='jogador')deny('access_denied',403);
+      const old=await tx.get(keyRef);
+      if(old.exists){
+        if(old.data()?.fingerprint!==fingerprint)
+          deny('request_key_conflict',409);
+        return {...old.data().result,duplicate:true};
+      }
+      const target=forwarded.doc(payload.id);
+      const original=docData(await tx.get(target));
+      // No row existence or proposal details are disclosed to an unauthorized House.
+      if(!original||!context.viewer.editHouseIds.includes(original.targetHouseId))
+        deny('access_denied',403);
+      if(original.status!=='awaiting'||original.version!==input.expectedVersion)
+        deny('diplomatic_forward_version_conflict',409);
+      const at=clock();
+      const next={...original,status:'answered',version:original.version+1,
+        reply:payload.reply,answeredAt:at,answeredCampaignDate:context.campaignDate,
+        answeredBy:uid};
+      const result={id:payload.id,status:'answered',version:next.version};
+      tx.update(target,next);
+      tx.create(keyRef,{fingerprint,result,actorUid:uid,createdAt:at});
+      return {...result,duplicate:false};
+    });
   }
 
   async function submitPlayerProposal(uid,input){
@@ -728,6 +809,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       else if(input.action==='publishBulletin')payload=parseBulletin(input);
       else if(input.action==='withdrawBulletin')payload=parseBulletinWithdrawal(input);
       else if(input.action==='reviewPlayerProposal')payload=parseReview(input);
+      else if(input.action==='forwardPlayerProposal')
+        payload=parseForwardPlayerProposal(input);
       else if(input.action==='createTie')payload=parseTie(input);
       else if(input.action==='createObligation')payload=parseObligation(input);
       else if(input.action==='transitionTie')payload=parseTransition(input,'tie');
@@ -759,7 +842,24 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       }
       let target,previous=null,next,kind;
       const action=input.action;
-      if(action==='publishBulletin'){
+      if(action==='forwardPlayerProposal'){
+        const original=docData(await tx.get(requests.doc(payload.proposalId)));
+        if(!original||original.status!=='pending'||
+          original.version!==input.expectedVersion)
+          deny('diplomatic_proposal_version_conflict',409);
+        await requireEntity(tx,{kind:'house',id:original.houseId});
+        await requireEntity(tx,{kind:'house',id:original.targetHouseId});
+        target=forwarded.doc('forward-'+digest('proposal:'+payload.proposalId));
+        if((await tx.get(target)).exists)
+          deny('diplomatic_proposal_already_forwarded',409);
+        kind='forwarded_proposal';
+        next={id:target.id,sourceProposalId:payload.proposalId,
+          sourceHouseId:original.houseId,targetHouseId:original.targetHouseId,
+          title:payload.title,summary:payload.summary,status:'awaiting',
+          version:1,schemaVersion:1,forwardedBy:uid,
+          createdAt:at,campaignDate:context.campaignDate,reply:null};
+        tx.create(target,next);
+      }else if(action==='publishBulletin'){
         for(const id of [payload.sourceHouseId,payload.targetHouseId].filter(Boolean)){
           await requireEntity(tx,{kind:'house',id});
         }
@@ -946,6 +1046,12 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         return listNarratorBulletins(uid,input,token);
       if(input.action==='listNarratorRequests')
         return listNarratorRequests(uid,input,token);
+      if(input.action==='listNarratorForwarded')
+        return listNarratorForwarded(uid,input,token);
+      if(input.action==='listIncomingForwarded')
+        return listIncomingForwarded(uid,input,token);
+      if(input.action==='respondForwarded')
+        return respondForwarded(uid,input);
       if(input.action==='listPage')return listPage(uid,input,token);
       if(input.action==='focusRecords')return focusRecords(uid,input,token);
       if(input.action==='focusSignals')return focusSignals(uid,input,token);
