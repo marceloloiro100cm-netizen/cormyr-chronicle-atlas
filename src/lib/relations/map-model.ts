@@ -3,7 +3,7 @@
  * Um vínculo é visível somente se ambas as pontas estiverem ativas.
  * Um registro formal pendente ou concluído não é confundido com pacto vigente.
  */
-export type RelationMapRef={kind:string;id:string};
+export type RelationMapRef={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
 export type RelationMapEntity=RelationMapRef&{name:string;archived?:boolean};
 export type RelationMapAttitude={
   id:string;source:RelationMapRef;target:RelationMapRef;disposition:number;
