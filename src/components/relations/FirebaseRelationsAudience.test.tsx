@@ -33,7 +33,8 @@ describe('Teia compartilhada na área Firebase',()=>{
     render(<FirebaseRelationsAudiencePanel/>);
     expect(await screen.findByRole('heading',{name:'Relações Diplomáticas'})).toBeInTheDocument();
     expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
-    expect(screen.getByText('Minha proposta')).toBeInTheDocument();
+    expect(await screen.findByRole('heading',{name:'Enviar proposta diplomática'})).toBeInTheDocument();
+    expect(screen.getByText(/Minha proposta/)).toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'Abrir Teia de Relações'})).toBeNull();
   });
   it('Editor-chefe vê somente comunicados, Casas e mapa, sem botões de propostas',async()=>{
