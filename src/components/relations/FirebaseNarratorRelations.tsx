@@ -6,6 +6,7 @@ import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
 import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
+import {compareSpySignalSources} from '@/lib/relations/spy-source-comparison';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
   Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
@@ -443,6 +444,13 @@ export function FirebaseNarratorRelations(){
       campaignDate:data.campaignDate,ties:focused.ties,obligations:focused.obligations,
     });}catch{return null;}
   },[focused,data?.campaignDate]);
+  const spyComparison=useMemo(()=>{
+    if(!signals||signals.spyCoverage!=='operational_only'||!spyArchive||
+      keyOf(signals.focus)!==focus||keyOf(spyArchive.focus)!==focus)return null;
+    try{return compareSpySignalSources({
+      operational:signals.spyMissions,archive:spyArchive.missions,
+    });}catch{return 'conflict' as const;}
+  },[signals,spyArchive,focus]);
   function exportFocusReport(){
     if(!focused||!selected||focalBusy||focalError)return;
     const content=formatDiplomaticFocusReport({
@@ -975,6 +983,32 @@ export function FirebaseNarratorRelations(){
                    </article>)}
                  </div>)}
            </section>
+           {spyComparison==='conflict'?<p role="alert"
+             className="rounded border border-red-700/30 bg-red-50 p-3 text-sm text-red-900">
+             Os registros históricos e operacionais não conferem na identidade de uma operação.
+             Não é possível conciliá-los nesta tela. Verifique a Espionagem antes de tomar decisões.
+           </p>:spyComparison&&<section className="space-y-2 rounded-lg border border-amber-900/20 p-3"
+             aria-label="Conciliação consultiva entre fontes de Espionagem">
+             <h4 className="font-semibold">Conciliação histórica × operacional</h4>
+             <p className="text-xs text-stone-600">
+               Comparação de identificadores da mesma operação, sem fundir as duas fontes.
+               Um registro sem correspondência não comprova situação atual nem encerramento.
+             </p>
+             <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+               <p><strong>{spyComparison.changedCount}</strong> alterada(s) desde a importação</p>
+               <p><strong>{spyComparison.unchangedCount}</strong> mesmo estado nas duas fontes</p>
+               <p><strong>{spyComparison.archivedOnly}</strong> só no arquivo importado</p>
+               <p><strong>{spyComparison.operationalOnly}</strong> só na camada operacional</p>
+             </div>
+             {spyComparison.matched.filter(item=>item.changed).map(item=>
+               <p key={item.id} className="border-t border-amber-900/10 pt-2 text-sm">
+                 Operação {item.id}: <strong>{item.statusAtImport}</strong>
+                 {' → '}<strong>{item.operationalStatus}</strong>
+               </p>)}
+             <p className="text-xs text-stone-600">
+               Leitura de conferência, sem atualizar agentes, dossiês, disposição política ou HUB.
+             </p>
+           </section>}
          </>}
        </section>}
        {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
