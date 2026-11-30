@@ -1,0 +1,463 @@
+import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
+import {
+  ArrowRight,BookOpen,Building2,Clock3,FileText,
+  Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
+} from 'lucide-react';
+
+/** All reads and writes are server-authorized. This component has no demo data. */
+type Ref={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
+type Entity=Ref&{name:string;region?:string;role?:string;description?:string;
+  crest?:string|null;version?:number;archived?:boolean};
+type Attitude={id:string;source:Ref;target:Ref;disposition:number;version:number;
+  reason:string;updatedAt:string};
+type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:string;
+  status:string;version:number;reason:string;endDate?:string|null};
+type Obligation={id:string;debtor:Ref;creditor:Ref;title:string;obligationType:string;
+  status:string;version:number;dueDate?:string|null;details:string};
+type Audit={id:string;action:string;at:string;campaignDate:string;kind:string;
+  reason:string;subjectId:string};
+type Overview={
+  houses:Entity[];entities:Entity[];attitudes:Attitude[];ties:Tie[];
+  obligations:Obligation[];events:Audit[];
+  totals:{entities:number;attitudes:number;activeTies:number;openObligations:number};
+};
+type Tab='mapa'|'relacoes'|'pactos'|'entidades'|'historico';
+const tabs:readonly {key:Tab;label:string}[]=[
+  {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
+  {key:'pactos',label:'Pactos e Favores'},
+  {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
+];
+const relationLabels:Record<number,string>={
+  [-3]:'Inimigo',[-2]:'Hostil',[-1]:'Desconfiado',[0]:'Neutro',
+  [1]:'Favorável',[2]:'Aliado',[3]:'Devotado',
+};
+const tieTypes=[
+  ['alliance','Aliança'],['treaty','Tratado'],['vassalage','Vassalagem'],
+  ['truce','Trégua'],['trade_contract','Contrato comercial'],
+  ['embargo','Embargo'],['rivalry','Rivalidade formal'],
+  ['patronage','Patrocínio'],['political_marriage','Casamento político'],
+  ['protection','Proteção'],
+];
+const obligationTypes=[
+  ['minor_favor','Favor menor'],['major_favor','Favor maior'],
+  ['debt','Dívida'],['promise','Promessa'],
+];
+function keyOf(ref:Ref){return ref.kind+':'+ref.id;}
+function refFromKey(value:string):Ref|null{
+  const idx=value.indexOf(':');
+  if(idx<1)return null;
+  const kind=value.slice(0,idx),id=value.slice(idx+1);
+  if(!['house','merchant','npc','faction','crown_institution'].includes(kind)||!id)return null;
+  return {kind:kind as Ref['kind'],id};
+}
+function titleOf(ref:Ref,entities:Entity[]){
+  return entities.find(e=>e.kind===ref.kind&&e.id===ref.id)?.name??'Entidade não localizada';
+}
+async function action<T>(payload:Record<string,unknown>):Promise<T>{
+  const auth=firebasePilotAuth();
+  const uid=auth?.current()?.uid;
+  if(!auth||!uid)throw Error('Sessão Firebase indisponível.');
+  const token=await auth.getToken();
+  if(!token||auth.current()?.uid!==uid)throw Error('Sessão alterada. Entre novamente.');
+  const response=await fetch('/api/firebase-cloud-relations',{
+    method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify(payload),
+  });
+  if(auth.current()?.uid!==uid)throw Error('Sessão alterada durante a operação.');
+  if(!response.ok){
+    if(response.status===403||response.status===401)
+      throw Error('Somente o Narrador autorizado pode consultar a Teia de Relações.');
+    if(response.status===503)
+      throw Error('A Teia de Relações ainda não foi habilitada neste ambiente.');
+    if(response.status===409)
+      throw Error('Este registro foi alterado ou já existe. Atualize e confira a versão.');
+    if(response.status===400)
+      throw Error('Confira os dados e a justificativa antes de salvar.');
+    throw Error('Não foi possível concluir a operação.');
+  }
+  const data:unknown=await response.json();
+  if(!data||typeof data!=='object'||!('result' in data))
+    throw Error('Resposta inválida do serviço.');
+  return (data as {result:T}).result;
+}
+function relationColor(n:number){return n>0?'#327444':n<0?'#a03832':'#967135';}
+function abbreviate(s:string){return s.replace(/^Casa\s+/i,'').slice(0,19);}
+function RelationshipMap({
+  focus,entities,attitudes,onSelect,polar,
+}:{
+  focus:string;entities:Entity[];attitudes:Attitude[];
+  onSelect:(key:string)=>void;polar:boolean;
+}){
+  const selected=entities.find(e=>keyOf(e)===focus);
+  const edges=attitudes.filter(a=>keyOf(a.source)===focus||keyOf(a.target)===focus);
+  const neighbors=[...new Set(edges.map(a=>
+    keyOf(a.source)===focus?keyOf(a.target):keyOf(a.source)))].slice(0,30);
+  const points=neighbors.map((key,i)=>{
+    const related=edges.filter(a=>keyOf(a.source)===key||keyOf(a.target)===key);
+    const score=related.reduce((sum,a)=>sum+a.disposition,0);
+    const angle=polar?
+      (score>=0?-Math.PI/2+Math.PI*(i+1)/(neighbors.length+1):
+       Math.PI/2+Math.PI*(i+1)/(neighbors.length+1))
+      :(-Math.PI/2+2*Math.PI*i/Math.max(1,neighbors.length));
+    const distance=polar?195:205;
+    return {key,x:450+Math.cos(angle)*distance,y:264+Math.sin(angle)*distance};
+  });
+  const pointByKey=new Map(points.map(p=>[p.key,p]));
+  if(!selected)return <p role="status" className="py-8 text-sm">Escolha uma Casa para visualizar suas relações.</p>;
+  return <div className="overflow-auto rounded-lg border border-amber-900/20 bg-[#faf5e8]">
+    <svg viewBox="0 0 900 525" className="w-full min-w-[560px]" role="img"
+      aria-label={'Mapa de relações registradas de '+selected.name}>
+      <defs>
+        <marker id="relations-arrow-positive" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#327444"/>
+        </marker>
+        <marker id="relations-arrow-negative" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#a03832"/>
+        </marker>
+        <marker id="relations-arrow-neutral" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#967135"/>
+        </marker>
+      </defs>
+      {edges.filter(a=>pointByKey.has(
+        keyOf(a.source)===focus?keyOf(a.target):keyOf(a.source))).map(a=>{
+          const outgoing=keyOf(a.source)===focus;
+          const other=pointByKey.get(outgoing?keyOf(a.target):keyOf(a.source))!;
+          const from=outgoing?{x:450,y:264}:other;
+          const to=outgoing?other:{x:450,y:264};
+          const d=Math.hypot(to.x-from.x,to.y-from.y);
+          const ux=(to.x-from.x)/d,uy=(to.y-from.y)/d;
+          return <g key={a.id}>
+            <line x1={from.x+ux*42} y1={from.y+uy*42}
+              x2={to.x-ux*45} y2={to.y-uy*45}
+              stroke={relationColor(a.disposition)} strokeWidth="2.4"
+              strokeDasharray={a.disposition===0?'6 5':undefined}
+              markerEnd={a.disposition>0?'url(#relations-arrow-positive)':
+                a.disposition<0?'url(#relations-arrow-negative)':
+                'url(#relations-arrow-neutral)'}/>
+          </g>;
+        })}
+      {points.map(p=>{
+        const e=entities.find(row=>keyOf(row)===p.key);
+        return <g key={p.key} role="button" tabIndex={0}
+          aria-label={'Focar '+(e?.name??p.key)}
+          onClick={()=>onSelect(p.key)}
+          onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onSelect(p.key);}}}
+          className="cursor-pointer">
+          <circle cx={p.x} cy={p.y} r="34" fill="#fffdf8" stroke="#ae8e61" strokeWidth="2"/>
+          <text x={p.x} y={p.y+6} textAnchor="middle"
+            fontSize="22" fill="#754222">◆</text>
+          <text x={p.x} y={p.y+53} textAnchor="middle" fontSize="12"
+            fontWeight="600" fill="#362516">{abbreviate(e?.name??'Desconhecido')}</text>
+        </g>;
+      })}
+      <circle cx="450" cy="264" r="50" fill="#f4e3bb" stroke="#793f1b" strokeWidth="3"/>
+      <text x="450" y="258" textAnchor="middle" fill="#793f1b" fontSize="23">♜</text>
+      <text x="450" y="278" textAnchor="middle" fill="#793f1b" fontSize="12" fontWeight="700">FOCO</text>
+      <text x="450" y="329" textAnchor="middle" fill="#362516" fontSize="17"
+        fontWeight="700">{abbreviate(selected.name)}</text>
+    </svg>
+    <p className="px-3 pb-2 text-xs text-[#665b4c]">
+      Linhas direcionais representam apenas disposições registradas.
+      {neighbors.length===30?' Exibindo as primeiras 30 conexões.':''}
+    </p>
+  </div>;
+}
+const formClass='w-full rounded-lg border border-amber-900/25 bg-white p-2 text-sm text-stone-900';
+const actionClass='rounded-lg border border-amber-900/30 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50';
+const primaryClass='rounded-lg bg-[#7c2d12] px-3 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50';
+
+export function FirebaseNarratorRelations(){
+  const [data,setData]=useState<Overview|null>(null);
+  const [error,setError]=useState('');
+  const [success,setSuccess]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [tab,setTab]=useState<Tab>('mapa');
+  const [focus,setFocus]=useState('');
+  const [search,setSearch]=useState('');
+  const [polar,setPolar]=useState(false);
+  const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
+  const [from,setFrom]=useState('');
+  const [to,setTo]=useState('');
+  const [score,setScore]=useState(1);
+  const [editing,setEditing]=useState<Attitude|null>(null);
+  const [why,setWhy]=useState('');
+  const [entityKind,setEntityKind]=useState<Ref['kind']>('npc');
+  const [name,setName]=useState('');
+  const [region,setRegion]=useState('');
+  const [role,setRole]=useState('');
+  const [details,setDetails]=useState('');
+  const [title,setTitle]=useState('');
+  const [tieType,setTieType]=useState('treaty');
+  const [obligationType,setObligationType]=useState('minor_favor');
+  const [tieStatus,setTieStatus]=useState('proposed');
+  const load=useCallback(async()=>{
+    setBusy(true);setError('');
+    try{
+      const next=await action<Overview>({action:'overview'});
+      setData(next);
+      setFocus(old=>old||next.attitudes[0]&&keyOf(next.attitudes[0].source)||
+        (next.houses[0]?keyOf(next.houses[0]):''));
+    }catch(e){setData(null);setError(e instanceof Error?e.message:'Erro na consulta.');}
+    finally{setBusy(false);}
+  },[]);
+  useEffect(()=>{
+    void load();
+    const auth=firebasePilotAuth();
+    const initial=auth?.current()?.uid??null;
+    const off=auth?.subscribe(next=>{
+      if(next?.uid!==initial){setData(null);setForm(null);
+        setError('A sessão mudou. Confirme novamente o acesso do Narrador.');}
+    });
+    return ()=>{off?.();};
+  },[load]);
+  const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
+  const active=entities.filter(e=>!e.archived);
+  const filtered=active.filter(e=>e.name.toLocaleLowerCase('pt-BR')
+    .includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
+  const targetRef=refFromKey(focus);
+  const selected=entities.find(e=>keyOf(e)===focus);
+  const related=(data?.attitudes??[]).filter(a=>
+    keyOf(a.source)===focus||keyOf(a.target)===focus);
+  const startForm=(type:typeof form,record?:Attitude)=>{
+    setForm(type);setSuccess('');setError('');
+    setEditing(record??null);
+    setFrom(record?keyOf(record.source):focus);
+    setTo(record?keyOf(record.target):'');
+    setScore(record?.disposition??1);setWhy('');
+    setTitle('');setName('');setRegion('');setRole('');setDetails('');
+  };
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    if(!form||busy)return;
+    const source=refFromKey(from),target=refFromKey(to);
+    const common={requestKey:crypto.randomUUID()};
+    let payload:Record<string,unknown>;
+    if(form==='entity')payload={action:'createEntity',kind:entityKind,name,
+      region,role,description:details,expectedVersion:0,...common};
+    else if(!source||!target){setError('Selecione as duas entidades.');return;}
+    else if(form==='relation')payload={action:'setAttitude',source,target,
+      disposition:score,reason:why,expectedVersion:editing?.version??0,...common};
+    else if(form==='tie')payload={action:'createTie',source,target,
+      tieType,title,terms:details,status:tieStatus,
+      reason:why,expectedVersion:0,...common};
+    else payload={action:'createObligation',debtor:source,creditor:target,
+      obligationType,title,details,reason:why,expectedVersion:0,...common};
+    setBusy(true);setError('');setSuccess('');
+    try{
+      await action(payload);
+      setForm(null);
+      setSuccess('Registro salvo com histórico e data oficial do HUB.');
+      const result=await action<Overview>({action:'overview'});
+      setData(result);
+    }catch(err){setError(err instanceof Error?err.message:'Falha ao salvar.');}
+    finally{setBusy(false);}
+  }
+  async function transition(kind:'tie'|'obligation',id:string,version:number,status:string){
+    const reason=window.prompt('Justificativa do Narrador para esta decisão (mínimo 10 caracteres):');
+    if(reason===null)return;
+    if(reason.trim().length<10){setError('Informe pelo menos 10 caracteres.');return;}
+    setBusy(true);setError('');setSuccess('');
+    try{
+      await action({action:kind==='tie'?'transitionTie':'transitionObligation',
+        id,status,reason,expectedVersion:version,requestKey:crypto.randomUUID()});
+      setSuccess('Estado atualizado e registrado no histórico.');
+      setData(await action<Overview>({action:'overview'}));
+    }catch(err){setError(err instanceof Error?err.message:'Erro ao atualizar.');}
+    finally{setBusy(false);}
+  }
+  return <section aria-label="Teia de Relações do Narrador" className="space-y-4">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-widest text-amber-900">Chancelaria · Narrador</p>
+        <h2 className="font-serif text-2xl font-bold text-stone-900">Teia de Relações</h2>
+        <p className="text-sm text-stone-600">Registros políticos e compromissos de Cormyr. Consulta reservada.</p>
+      </div>
+      <button type="button" className={actionClass} disabled={busy} onClick={()=>void load()}>
+        <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
+      </button>
+    </header>
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Indicadores diplomáticos">
+      {[
+        ['Relações registradas',data?.totals.attitudes??'—'],
+        ['Pactos ativos',data?.totals.activeTies??'—'],
+        ['Obrigações em aberto',data?.totals.openObligations??'—'],
+        ['Entidades disponíveis',data?.totals.entities??'—'],
+      ].map(([label,value])=><div key={label} className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+        <p className="text-xs text-stone-600">{label}</p>
+        <p className="font-mono text-2xl font-bold text-stone-900">{value}</p>
+      </div>)}
+    </div>
+    {error&&<div role="alert" className="rounded border border-red-600/40 bg-red-50 p-3 text-sm text-red-900">{error}</div>}
+    {success&&<div role="status" className="rounded border border-green-700/30 bg-green-50 p-3 text-sm text-green-900">{success}</div>}
+    {busy&&!data&&<p role="status">Conferindo acesso e carregando registros…</p>}
+    {data&&<>
+      <nav className="flex flex-wrap gap-2" aria-label="Áreas da Teia de Relações">
+        {tabs.map(item=><button key={item.key} type="button"
+          onClick={()=>{setTab(item.key);setForm(null);}}
+          aria-current={tab===item.key?'page':undefined}
+          className={tab===item.key?primaryClass:actionClass}>{item.label}</button>)}
+      </nav>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
+        <label className="text-sm font-semibold" htmlFor="teia-focus">Casa ou entidade central</label>
+        <select id="teia-focus" className={formClass+' max-w-sm'} value={focus}
+          onChange={e=>setFocus(e.target.value)}>
+          {active.map(e=><option key={keyOf(e)} value={keyOf(e)}>{e.name}</option>)}
+        </select>
+        <button type="button" className={primaryClass} onClick={()=>startForm('relation')}>
+          <Plus className="mr-1 inline size-4" aria-hidden="true"/>Nova relação
+        </button>
+        <button type="button" className={actionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
+        <button type="button" className={actionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
+        <button type="button" className={actionClass} onClick={()=>startForm('entity')}>Nova entidade</button>
+      </div>
+      {form&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
+        <h3 className="font-serif text-lg font-bold">
+          {form==='relation'?'Registrar disposição política':
+            form==='entity'?'Cadastrar entidade':
+            form==='tie'?'Registrar pacto':'Registrar obrigação'}
+        </h3>
+        {form==='entity'?<div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm">Tipo
+            <select className={formClass} value={entityKind} onChange={e=>setEntityKind(e.target.value as Ref['kind'])}>
+              <option value="npc">NPC ou personalidade</option>
+              <option value="merchant">Casa mercantil</option>
+              <option value="faction">Facção ou ordem</option>
+              <option value="crown_institution">Instituição da Coroa</option>
+            </select></label>
+          <label className="text-sm">Nome oficial
+            <input required className={formClass} value={name} onChange={e=>setName(e.target.value)}/></label>
+          <label className="text-sm">Sede ou região
+            <input required className={formClass} value={region} onChange={e=>setRegion(e.target.value)}/></label>
+          <label className="text-sm">Cargo ou ramo
+            <input required className={formClass} value={role} onChange={e=>setRole(e.target.value)}/></label>
+        </div>:<div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm">{form==='obligation'?'Devedor':'Origem'}
+            <select required className={formClass} value={from} onChange={e=>setFrom(e.target.value)}>
+              <option value="">Selecionar…</option>
+              {active.map(row=><option key={keyOf(row)} value={keyOf(row)}>{row.name}</option>)}
+            </select></label>
+          <label className="text-sm">{form==='obligation'?'Credor':'Destino'}
+            <select required className={formClass} value={to} onChange={e=>setTo(e.target.value)}>
+              <option value="">Selecionar…</option>
+              {active.map(row=><option key={keyOf(row)} value={keyOf(row)}>{row.name}</option>)}
+            </select></label>
+          {form==='relation'?<label className="text-sm sm:col-span-2">Disposição política: {score>0?'+':''}{score} · {relationLabels[score]}
+            <input type="range" min="-3" max="3" step="1" className="block w-full"
+              value={score} onChange={e=>setScore(Number(e.target.value))}/></label>:
+            <>
+              <label className="text-sm">{form==='tie'?'Natureza do pacto':'Tipo de obrigação'}
+                <select className={formClass} value={form==='tie'?tieType:obligationType}
+                  onChange={e=>form==='tie'?setTieType(e.target.value):setObligationType(e.target.value)}>
+                  {(form==='tie'?tieTypes:obligationTypes).map(([id,label])=>
+                    <option key={id} value={id}>{label}</option>)}
+                </select></label>
+              {form==='tie'&&<label className="text-sm">Situação inicial
+                <select className={formClass} value={tieStatus} onChange={e=>setTieStatus(e.target.value)}>
+                  <option value="proposed">Proposto</option><option value="active">Ativo</option>
+                </select></label>}
+              <label className="text-sm sm:col-span-2">Título do registro
+                <input required className={formClass} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+            </>}
+        </div>}
+        {form!=='relation'&&<label className="block text-sm">Descrição e cláusulas (opcional)
+          <textarea className={formClass} rows={2} value={details} onChange={e=>setDetails(e.target.value)}/></label>}
+        {form!=='entity'&&<label className="block text-sm">Justificativa do Narrador (mínimo 10 caracteres)
+          <textarea required minLength={10} className={formClass} rows={2}
+            value={why} onChange={e=>setWhy(e.target.value)}/></label>}
+        <div className="flex flex-wrap gap-2">
+          <button className={primaryClass} type="submit" disabled={busy}>
+            {busy?'Salvando…':'Salvar registro'}</button>
+          <button className={actionClass} type="button" onClick={()=>setForm(null)}>Cancelar</button>
+        </div>
+      </form>}
+      {tab==='mapa'&&<div className="space-y-3">
+        <div className="flex flex-wrap justify-between gap-2">
+          <h3 className="font-serif text-lg font-bold">Mapa de relações políticas</h3>
+          <button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
+            {polar?'Visualização radial':'Visualização polarizada'}</button>
+        </div>
+        <RelationshipMap focus={focus} entities={active}
+          attitudes={data.attitudes} onSelect={setFocus} polar={polar}/>
+        <h3 className="font-semibold">Relações da entidade selecionada</h3>
+        {related.length===0?<p className="text-sm text-stone-600">Nenhuma disposição política registrada para esta entidade.</p>:
+          <div className="grid gap-2 md:grid-cols-2">
+            {related.map(a=><div className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" key={a.id}>
+              <p className="text-sm font-medium">{titleOf(a.source,entities)} → {titleOf(a.target,entities)}</p>
+              <p className="text-sm" style={{color:relationColor(a.disposition)}}>
+                {a.disposition>0?'+':''}{a.disposition} · {relationLabels[a.disposition]}</p>
+              <p className="text-xs text-stone-600">{a.reason}</p>
+              <button className="mt-2 text-xs font-semibold underline" type="button"
+                onClick={()=>startForm('relation',a)}>Revisar disposição</button>
+            </div>)}
+          </div>}
+      </div>}
+      {tab==='relacoes'&&<div className="space-y-2">
+        <h3 className="font-serif text-lg font-bold">Todas as disposições registradas</h3>
+        {data.attitudes.length===0?<p className="text-sm">Nenhuma disposição registrada.</p>:
+          data.attitudes.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-900/20 p-3">
+            <div><p className="font-medium">{titleOf(a.source,entities)} <ArrowRight className="inline size-4"/> {titleOf(a.target,entities)}</p>
+              <p className="text-sm">{relationLabels[a.disposition]} · {a.disposition>0?'+':''}{a.disposition} · v{a.version}</p>
+              <p className="text-xs text-stone-600">{a.reason}</p></div>
+            <button className={actionClass} type="button" onClick={()=>startForm('relation',a)}>Editar</button>
+          </article>)}
+      </div>}
+      {tab==='pactos'&&<div className="space-y-4">
+        <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Pactos e tratados</h3>
+          {data.ties.length===0?<p className="text-sm">Nenhum pacto registrado.</p>:
+            data.ties.map(t=><article className="mb-2 rounded-lg border p-3" key={t.id}>
+              <p className="font-semibold">{t.title}</p>
+              <p className="text-sm">{titleOf(t.source,entities)} → {titleOf(t.target,entities)} · {t.tieType} · {t.status}</p>
+              {t.terms&&<p className="text-sm text-stone-600">{t.terms}</p>}
+              {t.status==='proposed'&&<button className={actionClass} disabled={busy}
+                type="button" onClick={()=>void transition('tie',t.id,t.version,'active')}>Ratificar</button>}
+              {t.status==='active'&&<button className={actionClass} disabled={busy}
+                type="button" onClick={()=>void transition('tie',t.id,t.version,'fulfilled')}>Registrar cumprimento</button>}
+            </article>)}
+        </section>
+        <section><h3 className="mb-2 font-serif text-lg font-bold"><Handshake className="mr-2 inline size-5"/>Favores e obrigações</h3>
+          {data.obligations.length===0?<p className="text-sm">Nenhuma obrigação registrada.</p>:
+            data.obligations.map(o=><article className="mb-2 rounded-lg border p-3" key={o.id}>
+              <p className="font-semibold">{o.title} · {o.status}</p>
+              <p className="text-sm">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
+              <p className="text-xs text-stone-600">{o.details}</p>
+              {o.status==='open'&&<button className={actionClass} disabled={busy} type="button"
+                onClick={()=>void transition('obligation',o.id,o.version,'fulfilled')}>Registrar quitação</button>}
+            </article>)}
+        </section>
+      </div>}
+      {tab==='entidades'&&<section className="space-y-3">
+        <h3 className="font-serif text-lg font-bold">Banco de entidades</h3>
+        <label className="block text-sm">Pesquisar entre Casas e entidades
+          <input value={search} className={formClass+' max-w-md'}
+            onChange={e=>setSearch(e.target.value)} placeholder="Nome da Casa, mercador, facção…"/></label>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map(row=><button type="button" key={keyOf(row)}
+            className="flex items-center gap-2 rounded-lg border border-amber-900/20 bg-white p-3 text-left hover:bg-amber-50"
+            onClick={()=>{setFocus(keyOf(row));setTab('mapa');}}>
+            {row.kind==='house'?<Shield className="size-5 shrink-0 text-amber-900"/>:
+              <Building2 className="size-5 shrink-0 text-amber-900"/>}
+            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
+              <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
+          </button>)}
+        </div>
+        {filtered.length===250&&<p className="text-xs">Refine a busca para localizar outras entidades.</p>}
+      </section>}
+      {tab==='historico'&&<section className="space-y-2">
+        <h3 className="font-serif text-lg font-bold"><History className="mr-2 inline size-5"/>Últimos acontecimentos</h3>
+        {data.events.length===0?<p className="text-sm">Nenhum acontecimento registrado.</p>:
+          data.events.map(e=><article key={e.id} className="rounded-lg border p-3">
+            <p className="text-sm font-semibold">{e.action} · {e.kind}</p>
+            <p className="text-xs text-stone-600"><Clock3 className="mr-1 inline size-3"/>
+              {e.campaignDate} · {e.at}</p>
+            <p className="text-sm">{e.reason}</p>
+            <p className="text-xs text-stone-600">Registro: {e.subjectId}</p>
+          </article>)}
+      </section>}
+    </>}
+  </section>;
+}
