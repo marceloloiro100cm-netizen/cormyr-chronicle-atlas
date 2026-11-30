@@ -196,7 +196,8 @@ export function reconcileSolarInvestigation({actor,items,catalog,decisions=[],aw
  if(matches.length!==1)return {changes:[],status:matches.length>1?'ambiguous':'not_found'};
  const {timeline:t,operation:o,agent:a}=matches[0];
  if(o.investigationReviewAfterKey==='1522-11-01')return {changes:[],status:'already_corrected'};
- if(o.investigationReviewAfterKey||!Number.isInteger(o.version)||!Number.isInteger(a.version)||
+ if(auditSpyMissionSchedules({items:[matches[0]]}).length||
+   o.investigationReviewAfterKey||!Number.isInteger(o.version)||!Number.isInteger(a.version)||
    decisions.some(d=>d.operationId===o.id)||awards.some(d=>d.operationId===o.id)||
    !['traveling','operating','pending_review'].includes(a.status)||
    (o.status==='pending_narrator_review'&&a.status!=='pending_review')||
