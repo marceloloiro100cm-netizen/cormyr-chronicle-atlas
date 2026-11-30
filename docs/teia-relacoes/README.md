@@ -140,11 +140,11 @@ o serviço operacional de Espionagem.
   e os registros prévios para o Narrador.
 
 ### Limitações ainda abertas
-- A chamada privada `overview` ainda mantém tetos explícitos de coleções
-  (1.000 opiniões, 500 tratados, 500 obrigações e 500 consequências) e
-  850 KiB aproximados na resposta. Antes do crescimento além desses tetos,
-  será necessário particionar a consulta no servidor por Casa/página com
-  índices do Firestore e contagens independentes, sem expor dados privados.
+- A chamada privada `overview` é paginada nas coleções de opiniões,
+  tratados, obrigações, consequências e acontecimentos, mas mantém limites
+  explícitos para o catálogo de Casas e entidades extras e 850 KB por
+  resposta. Contagens globais independentes ainda não foram implementadas;
+  a interface identifica os indicadores como registros **carregados**.
 - O mapa registra estados **informativos**. Pacto, favor ou consequência não
   afetam automaticamente tesouro, exércitos, espionagem ou jogadores.
 - Nenhum teste em emulador ou com identidade real do Firebase substitui o
@@ -152,13 +152,14 @@ o serviço operacional de Espionagem.
 
 ### Paginação e consultas focais (V1.2 — sem deploy)
 - `overview` retorna até 100 registros **por coleção operacional**
-  (`attitudes`, `ties`, `obligations`, `consequences`) com
+  (`attitudes`, `ties`, `obligations`, `consequences`, `events`) com
   `pagination[colecao].hasMore` e `nextCursor`. Não falha simplesmente
   por haver mais de 1.000 disposições na campanha.
 - `listPage` aceita exclusivamente a coleção permitida e um cursor de
   documento originado de página anterior. Ordem determinística pelo ID
-  Firestore (`__name__`); páginas de até 100 itens. Nenhuma paginação
-  é pública ou liberada sem autenticação do Narrador.
+  Firestore (`__name__`) para as coleções de domínio e pela data real do evento
+  (`at` decrescente, desempatada pelo ID) no histórico. Páginas de até
+  100 itens. Nenhuma paginação é pública ou liberada sem Narrador autenticado.
 - `focusRecords` recebe uma referência tipada da Casa/entidade selecionada,
   consulta as seis direções relevantes (disposição, pacto, obrigação), e
   filtra `kind` e `id` completos antes de devolver os vínculos.
@@ -184,3 +185,22 @@ ainda está paginado.
 
 **A integração ainda depende de homologação com contas reais do Firebase,
 testes negativos de segurança e aceite antes de qualquer flag/deploy.**
+
+### Gestão completa de compromissos e histórico (V1.3)
+- O Narrador pode ratificar ou rejeitar uma proposta de pacto; suspender,
+  retomar, registrar cumprimento, rompimento ou expiração quando o estado
+  atual permitir. Tratados encerrados não podem ser reativados.
+- Uma obrigação em aberto pode ser quitada, perdoada, registrada como
+  descumprida ou cancelada. Estados finais não são reabertos.
+- Todas as transições exigem uma justificativa, controle de versão otimista,
+  token autenticado e auditoria transacional. As decisões definitivas pedem
+  confirmação adicional na interface. **Nenhum prazo aplica transições
+  automaticamente.** O HUB Temporal segue intacto.
+- O histórico conserva a ordem temporal e oferece **Carregar mais 100
+  acontecimentos**, sem ocultar ações antigas depois dos primeiros 100.
+  O teste de regressão cobre mais de 200 eventos e horários repetidos.
+- Os testes do serviço cobrem transições válidas e inválidas, reversões
+  indevidas e ausência de mudança automática na disposição política.
+
+A aprovação dos testes locais e de CI não substitui a homologação Firebase
+autenticada com perfis reais de Narrador, Jogador, Editor e sessões revogadas.
