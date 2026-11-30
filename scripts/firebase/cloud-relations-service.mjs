@@ -6,6 +6,7 @@
 import {randomUUID} from 'node:crypto';
 import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
+import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 import {projectVassalSignals,projectSpyOperationalSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {
@@ -275,7 +276,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         const root=await runtime.get();
         if(!validRuntime(docData(root),snapshotId))
           deny('cloud_relations_not_ready',503);
-        if(root.data()?.spyReadApproved===true){
+        if(runtimeApprovalEnabled(root.data(),'spyReadApproved',env)){
           const docs=await spyOperations.limit(1001).get();
           if(docs.size>1000)deny('relations_spy_catalog_too_large',503);
           const rows=docs.docs.map(doc=>{
@@ -289,7 +290,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           }catch{deny('relations_spy_source_invalid',503);}
           const liveAgain=await runtime.get();
           if(!validRuntime(docData(liveAgain),snapshotId)||
-            liveAgain.data()?.spyReadApproved!==true)
+            !runtimeApprovalEnabled(liveAgain.data(),'spyReadApproved',env))
             deny('relations_spy_read_revoked',403);
           spyCoverage='operational_only';
         }else spyCoverage='not_approved';
