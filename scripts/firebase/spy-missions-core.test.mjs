@@ -136,6 +136,73 @@ test('3rd Marpenoth desdia: late arrival investigates until Uktar before narrato
   assert.equal(review[0].operation.status,'pending_narrator_review');
 });
 
+test('Solar/Blacksilver: fixes ONLY one unresolved investigation in Marpenoth week 3', () => {
+ const first=start(),t={...first.timeline,departureKey:'1522-10-01',
+  arrivalKey:'1522-10-11',investigationEndKey:'1522-10-21'};
+ const op={...first.operation,status:'operating'};
+ const a={...first.agent,codename:'Solar',status:'operating'};
+ const items=[{timeline:t,operation:op,agent:a}];
+ const catalog=[{id:op.targetId,name:'Casa Blacksilver'}];
+ const fix=()=>m.reconcileSolarInvestigation({actor:narrator,items,catalog,
+  decisions:[],awards:[],calendar:{...calendar,month:9,day:21},newId,now:NOW});
+ const corrected=fix();
+ assert.equal(corrected.status,'corrected');
+ assert.equal(corrected.changes.length,1);
+ assert.equal(corrected.changes[0].operation.investigationReviewAfterKey,'1522-11-01');
+ assert.equal(corrected.changes[0].operation.status,'operating');
+ assert.equal(corrected.changes[0].agent,null);
+ assert.equal(corrected.changes[0].event.eventType,'mission_schedule_reconciled');
+ const effective={...items[0],operation:corrected.changes[0].operation};
+ assert.equal(m.advanceMissions({actor:narrator,items:[effective],
+  calendar:{...calendar,month:9,day:30},newId}).length,0);
+ const review=m.advanceMissions({actor:narrator,items:[effective],
+  calendar:{...calendar,month:10,day:1},newId});
+ assert.equal(review.length,1);
+ assert.equal(review[0].operation.status,'pending_narrator_review');
+ assert.equal(m.reconcileSolarInvestigation({actor:narrator,items:[effective],catalog,
+  calendar:{...calendar,month:9,day:21},newId}).changes.length,0);
+ assert.equal(code(()=>m.reconcileSolarInvestigation({actor:owner,items,catalog,
+  calendar:{...calendar,month:9,day:21},newId})),'denied');
+});
+test('Solar reconciliation does not alter others, decided missions or ambiguous identities', () => {
+ const first=start(),t={...first.timeline,departureKey:'1522-10-01',
+  arrivalKey:'1522-10-11',investigationEndKey:'1522-10-21'};
+ const o={...first.operation,status:'pending_narrator_review'};
+ const a={...first.agent,codename:'Solar',status:'pending_review'};
+ const catalog=[{id:o.targetId,name:'Blacksilver'}];
+ const attempt=(props={})=>m.reconcileSolarInvestigation({
+  actor:narrator,items:[{timeline:t,operation:o,agent:a}],
+  catalog,decisions:[],awards:[],calendar:{...calendar,month:9,day:21},
+  newId,now:NOW,...props});
+ const fixed=attempt();
+ assert.equal(fixed.changes[0].operation.status,'operating');
+ assert.equal(fixed.changes[0].agent.status,'operating');
+ assert.equal(fixed.changes[0].agent.version,a.version+1);
+ assert.equal(attempt({decisions:[{operationId:o.id}]}).status,'ineligible');
+ assert.equal(attempt({awards:[{operationId:o.id}]}).status,'ineligible');
+ assert.equal(attempt({calendar:{...calendar,month:10,day:1}}).status,'outside_window');
+ assert.equal(attempt({items:[{timeline:t,operation:o,agent:a},
+  {timeline:t,operation:{...o,id:'other'},agent:{...a,id:'other',
+   codename:'Solar'}}]}).status,'not_found');
+ assert.equal(attempt({items:[{timeline:t,operation:{...o,status:'completed'},agent:a}]}).changes.length,0);
+ assert.equal(attempt({catalog:[{id:o.targetId,name:'Blackwater'}]}).changes.length,0);
+});
+test('audit isolates broken dates and wrong phase instead of changing other spies', () => {
+ const first=start(),operation={...first.operation,status:'operating'};
+ const a={...first.agent,status:'operating'};
+ const row={timeline:first.timeline,operation,agent:a};
+ assert.deepEqual(m.auditSpyMissionSchedules({items:[row]}),[]);
+ const mismatch=m.auditSpyMissionSchedules({items:[{...row,
+  agent:{...a,status:'traveling'}}]});
+ assert.equal(mismatch[0].code,'agent_phase_mismatch');
+ const dates=m.auditSpyMissionSchedules({items:[{...row,timeline:{
+  ...first.timeline,investigationEndKey:'1522-01-01'}}]});
+ assert.equal(dates[0].code,'invalid_dates');
+ const identity=m.auditSpyMissionSchedules({items:[{...row,agent:{
+  ...a,ownerHouseId:'someone-else'}}]});
+ assert.equal(identity[0].code,'identity_mismatch');
+});
+
 test('preview uses the corrected difficulty and the source of the law', () => {
   const pv=(o={})=>m.previewMission({actor:owner,houseId:'hA',agent:agent(),target:target(),sheet:null,stats:null,...o});
   assert.equal(pv().source,'regional_fallback');assert.equal(pv().houseDefense,6);
