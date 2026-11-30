@@ -628,7 +628,8 @@ export function FirebaseNarratorRelations(){
     {data&&<>
       <nav className="flex flex-wrap gap-2" aria-label="Áreas da Teia de Relações">
         {tabs.map(item=><button key={item.key} type="button"
-          onClick={()=>{setTab(item.key);setForm(null);}}
+          onClick={()=>{setTab(item.key);setForm(null);
+            if(item.key==='relacoes'&&polarityFilter==='formal')setPolarityFilter('all');}}
           aria-current={tab===item.key?'page':undefined}
           className={tab===item.key?primaryClass:actionClass}>{item.label}</button>)}
       </nav>
