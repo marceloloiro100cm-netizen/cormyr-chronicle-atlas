@@ -184,7 +184,7 @@ export function reconcileSolarInvestigation({actor,items,catalog,decisions=[],aw
  const begin=calendarOrdinal('1522-10-21'),end=calendarOrdinal('1522-11-01');
  if(today<begin||today>=end)return {changes:[],status:'outside_window'};
  const names=new Map(catalog.map(h=>[h.id,String(h.name??'').trim()
-  .replace(/^casa\\s+/i,'').toLowerCase()]));
+  .replace(/^casa\s+/i,'').toLowerCase()]));
  const matches=items.filter(({timeline:t,operation:o,agent:a})=>
   t&&o&&a&&a.id===o.assetId&&a.id===t.agentId&&
   a.ownerHouseId===o.ownerHouseId&&t.ownerHouseId===o.ownerHouseId&&
