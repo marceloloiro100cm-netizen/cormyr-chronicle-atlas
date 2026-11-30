@@ -62,6 +62,14 @@ describe('Teia compartilhada: contratos isolados e projeções sem vazamentos',(
     assert.equal(own.reply,null);
     assert.ok(!JSON.stringify(own).includes('secret'));
     assert.ok(!JSON.stringify(own).includes('uid-jogador'));
+    assert.equal(own.reviewedAt,null);
+    const answered=proposalForOwner({...document,status:'acknowledged',
+      reviewedAt:'2026-11-30T19:00:00Z',reviewedCampaignDate:'1522-10-21',
+      reply:'Foi recebida a proposta, sem gerar tratado automaticamente.',
+      forbiddenSpyDetails:'never-reveal-espionage'},'uid-jogador');
+    assert.equal(answered.reviewedCampaignDate,'1522-10-21');
+    assert.equal(answered.reviewedAt,'2026-11-30T19:00:00Z');
+    assert.ok(!JSON.stringify(answered).includes('never-reveal'));
     const gm=proposalForNarrator(document);
     assert.equal(gm.createdBy,'uid-jogador');
     assert.throws(()=>proposalForOwner(document,'uid-other'),
