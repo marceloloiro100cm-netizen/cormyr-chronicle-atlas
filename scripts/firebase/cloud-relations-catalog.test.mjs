@@ -45,7 +45,7 @@ test('vassalagens: 165 referências resolvidas, sem autorrelação, órfãos ou 
     }
   }
   assert.deepEqual([...CORMYR_HIERARCHY_AUDIT.unassigned].sort(),
-    ['Von der Harten','Erdusking','Marliir','Obarskyr','Montgomery','Drauthglas'].sort());
+    ['Von der Harten','Erdusking','Marliir','Obarskyr','Montgomery','Drauthglas','Susfridun'].sort());
   assert.equal(CORMYR_HIERARCHY_AUDIT.counts.documented,141);
   assert.equal(CORMYR_HIERARCHY_AUDIT.counts.regional,10);
   assert.equal(CORMYR_HIERARCHY_AUDIT.counts.historical,16);
