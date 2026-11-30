@@ -230,7 +230,7 @@ export function RelationshipMap({
     };
     el.addEventListener('wheel',wheel,{passive:false});
     return()=>el.removeEventListener('wheel',wheel);
-  },[]);
+  },[selected?.id]);
   const onPointerDown=(ev:ReactPointerEvent<SVGSVGElement>)=>{
     if(ev.button!==0&&ev.pointerType==='mouse')return;
     const p={x:ev.clientX,y:ev.clientY};
