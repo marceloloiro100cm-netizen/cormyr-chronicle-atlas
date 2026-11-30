@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
-import {projectVassalSignals,projectSpyOperationalSignals} from './cloud-relations-signals.mjs';
+import {projectVassalSignals,projectSpyOperationalSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 const snap='a'.repeat(64);
 describe('Teia — sinais oficiais, somente leitura',()=>{
+  it('uses a stable hash independent of Firestore object insertion order',()=>{
+    const left={houseId:'h1',vassals:[{id:'v1',name:'Vassala',status:'approved'}],
+      identity:{region:'Dragon Coast',motto:'Honor'}};
+    const right={identity:{motto:'Honor',region:'Dragon Coast'},
+      vassals:[{status:'approved',name:'Vassala',id:'v1'}],houseId:'h1'};
+    assert.equal(canonicalHouseStateHash(left),canonicalHouseStateHash(right));
+    assert.notEqual(canonicalHouseStateHash(left),
+      canonicalHouseStateHash({...left,identity:{...left.identity,motto:'Broken'}}));
+    assert.throws(()=>canonicalHouseStateHash({a:undefined}),/invalid_house_state_hash/);
+  });
   it('does not confuse proposed, approved and ended House vassalages',()=>{
     const source={houseId:'h1',vassals:[
       {id:'v1',houseId:'h2',name:'Casa Torchwinter',status:'approved',loyalty:'loyal'},
