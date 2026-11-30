@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {describe,it} from 'node:test';
 import {
   narratorAllowed,relationId,parseAttitude,parseEntity,parseTie,
-  parseObligation,transitionAllowed,digest,
+  parseObligation,transitionAllowed,digest,validHarptosKey,
 } from './cloud-relations-core.mjs';
 import {createFirebaseCloudRelations} from './cloud-relations-service.mjs';
 
@@ -416,5 +416,40 @@ describe('Teia de Relações — edição de entidades e recuperação',()=>{
     assert.equal(f.store.size,count);
     assert.equal((await f.service.execute(token,{action:'overview'})).entities.length,1);
     assert.equal((await f.service.execute(token,input)).id,initial.id);
+  });
+});
+
+describe('Teia de Relações — vencimentos no calendário de Harptos',()=>{
+  it('accepts genuine Harptos days and the leap-year Shieldmeet festival',()=>{
+    assert.equal(validHarptosKey('1522-10-21'),true);
+    assert.equal(validHarptosKey('1524-07-30'),true);
+    assert.equal(validHarptosKey('1524-F-shieldmeet'),true);
+    assert.equal(validHarptosKey('1522-F-midwinter'),true);
+  });
+  it('rejects Gregorian-only dates, invalid months, invalid festivals and missing Shieldmeet',()=>{
+    for(const invalid of ['1522-00-01','1522-13-01','1522-10-31',
+      '1522-10-00','1522-02-31','0000-01-01','1522-2-12',
+      '1522-F-shieldmeet','1524-F-falsefestival','1522-12-32',
+      '2026-11-30T12:00:00Z']){
+      assert.equal(validHarptosKey(invalid),false,invalid);
+      assert.throws(()=>parseTie({source:a,target:b,tieType:'alliance',
+        title:'Acordo de proteção',status:'active',endDate:invalid,
+        reason:'Tratado com prazo oficial',expectedVersion:0,requestKey:key(201)}),
+        /invalid_tie/,invalid);
+      assert.throws(()=>parseObligation({debtor:a,creditor:b,
+        obligationType:'debt',title:'Dívida diplomática',dueDate:invalid,
+        reason:'Pagamento com data oficial',expectedVersion:0,requestKey:key(202)}),
+        /invalid_obligation/,invalid);
+    }
+  });
+  it('keeps historical records isolated when a narrator sends an invalid deadline',async()=>{
+    const f=fixture(),token='valid-narrator';
+    await assert.rejects(f.service.execute(token,{
+      action:'createObligation',debtor:a,creditor:b,
+      obligationType:'promise',title:'Prazo inventado',dueDate:'1522-13-31',
+      reason:'Obrigação não deve ser criada',expectedVersion:0,
+      requestKey:key(203),
+    }),e=>e.status===400);
+    assert.equal((await f.service.execute(token,{action:'overview'})).obligations.length,0);
   });
 });
