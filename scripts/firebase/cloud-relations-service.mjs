@@ -11,12 +11,14 @@ import {
   digest,validId,validRef,validKey,validVersion,narratorAllowed,
   normalizeName,parseEntity,parseAttitude,parseTie,parseObligation,
   parseTransition,transitionAllowed,relationId,
+  parseConsequenceProposal,parseConsequenceDecision,applyPoliticalDelta,
 } from './cloud-relations-core.mjs';
 
 const HASH=/^[a-f0-9]{64}$/;
 const MAX_RETURN_BYTES=850_000;
 const MUTATIONS=new Set(['createEntity','updateEntity','archiveEntity',
-  'setAttitude','createTie','transitionTie','createObligation','transitionObligation']);
+  'setAttitude','createTie','transitionTie','createObligation','transitionObligation',
+  'proposeConsequence','applyConsequence','rejectConsequence']);
 export class CloudRelationsError extends Error{
   constructor(code,status=403){super(code);this.name='CloudRelationsError';this.code=code;this.status=status;}
 }
@@ -60,6 +62,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   const attitudes=runtime.collection('relationsAttitudes');
   const ties=runtime.collection('relationsTies');
   const obligations=runtime.collection('relationsObligations');
+  const consequences=runtime.collection('relationsConsequences');
+  const cloudLetters=runtime.collection('letters');
+  const publishedNewspapers=runtime.collection('publishedNewspapers');
   const events=runtime.collection('relationsEvents');
   const keys=runtime.collection('relationsRequestKeys');
 
@@ -105,6 +110,25 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       deny('entity_unavailable',404);
   }
 
+  async function verifyEvidence(tx,payload){
+    if(payload.evidenceModule==='manual')return;
+    const ref=payload.evidenceModule==='cloud_mail'
+      ?cloudLetters.doc(payload.evidenceId)
+      :publishedNewspapers.doc(payload.evidenceId);
+    const doc=await tx.get(ref),source=docData(doc);
+    if(!doc.exists||source?.id!==payload.evidenceId||
+        source.source!=='firebase-cloud'||
+        source.sourceSnapshotId!==snapshotId)
+      deny('consequence_evidence_unavailable',404);
+    if(payload.evidenceModule==='cloud_mail'){
+      if(source.deletedAt!=null||source.publicationState!=='delivered'||
+          typeof source.deliveredAt!=='string')
+        deny('consequence_evidence_not_final',409);
+    }else if(!['published','archived'].includes(source.state)||
+      typeof source.publishedAt!=='string'||source.cancelledAt!=null)
+      deny('consequence_evidence_not_final',409);
+  }
+
   async function authorizedRead(uid,query){
     // First authorization before any private data is fetched, then revalidate
     // immediately before returning. Never return a partial result on revocation.
@@ -118,13 +142,15 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
 
   async function listAll(uid){
     return authorizedRead(uid,async()=>{
-      const [extra,h,rel,pact,debts,history]=await Promise.all([
+      const [extra,h,rel,pact,debts,effects,history]=await Promise.all([
         entities.limit(301).get(),houses.limit(251).get(),
         attitudes.limit(1001).get(),ties.limit(501).get(),
-        obligations.limit(501).get(),events.orderBy('at','desc').limit(101).get(),
+        obligations.limit(501).get(),consequences.limit(501).get(),
+        events.orderBy('at','desc').limit(101).get(),
       ]);
       if(extra.size>300||h.size>250||rel.size>1000||
-        pact.size>500||debts.size>500)deny('relations_requires_pagination',503);
+        pact.size>500||debts.size>500||effects.size>500)
+        deny('relations_requires_pagination',503);
       const official=h.docs.map(d=>d.data()).filter(v=>
         v?.active===true&&validId(v.sourceId)&&typeof v.name==='string')
         .map(v=>({id:v.sourceId,kind:'house',name:v.name,
@@ -135,12 +161,14 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       const obligationsList=debts.docs.map(view);
       return {
         houses:official,entities:add,attitudes:relations,ties:formal,
-        obligations:obligationsList,events:history.docs.map(view),
+        obligations:obligationsList,consequences:effects.docs.map(view),
+        events:history.docs.map(view),
         totals:{
           entities:official.length+add.filter(e=>!e.archived).length,
           attitudes:relations.length,
           activeTies:formal.filter(t=>t.status==='active').length,
           openObligations:obligationsList.filter(o=>o.status==='open').length,
+          pendingConsequences:effects.docs.filter(d=>d.data()?.status==='pending').length,
         },
       };
     });
@@ -159,6 +187,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       else if(input.action==='createObligation')payload=parseObligation(input);
       else if(input.action==='transitionTie')payload=parseTransition(input,'tie');
       else if(input.action==='transitionObligation')payload=parseTransition(input,'obligation');
+      else if(input.action==='proposeConsequence')payload=parseConsequenceProposal(input);
+      else if(input.action==='applyConsequence'||input.action==='rejectConsequence')
+        payload=parseConsequenceDecision(input);
       else if(input.action==='archiveEntity'){
         const allowed=['action','id','reason','requestKey','expectedVersion'];
         if(Object.keys(input).some(k=>!allowed.includes(k))||
@@ -216,6 +247,54 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
             version:previous.version+1};
         }else next={...previous,archived:true,updatedBy:uid,updatedAt:at,
           version:previous.version+1};
+        tx.update(target,next);
+      }else if(action==='proposeConsequence'){
+        // A proposed effect does NOT modify an attitude. The Narrator can
+        // inspect a linked Cloud mail/publication before any political change.
+        await requireEntity(tx,payload.source);
+        await requireEntity(tx,payload.target);
+        await verifyEvidence(tx,payload);
+        target=consequences.doc('effect-'+operationId);kind='consequence';
+        next={...payload,id:target.id,status:'pending',version:1,
+          schemaVersion:1,createdAt:at,updatedAt:at,createdBy:uid,
+          proposedCampaignDate:context.campaignDate};
+        tx.create(target,next);
+      }else if(action==='applyConsequence'||action==='rejectConsequence'){
+        target=consequences.doc(payload.id);kind='consequence';
+        const existing=await tx.get(target);
+        if(!existing.exists)deny('consequence_unavailable',404);
+        previous=existing.data();
+        if(previous.version!==input.expectedVersion||previous.status!=='pending')
+          deny('consequence_state_conflict',409);
+        if(action==='applyConsequence'){
+          const attitudeRef=attitudes.doc(relationId(previous.source,previous.target));
+          const attitudeDoc=await tx.get(attitudeRef);
+          const before=docData(attitudeDoc);
+          if(!before||before.version!==payload.expectedAttitudeVersion)
+            deny('consequence_attitude_conflict',409);
+          await requireEntity(tx,previous.source);
+          await requireEntity(tx,previous.target);
+          const after={...before,disposition:applyPoliticalDelta(
+            before.disposition,previous.delta),version:before.version+1,
+            updatedAt:at,updatedBy:uid,
+            reason:payload.reason};
+          next={...previous,status:'applied',version:previous.version+1,
+            reviewedBy:uid,reviewReason:payload.reason,reviewedAt:at,
+            reviewedCampaignDate:context.campaignDate,
+            beforeDisposition:before.disposition,afterDisposition:after.disposition,
+            affectedAttitudeId:attitudeRef.id,affectedAttitudeVersion:after.version,
+            updatedAt:at};
+          tx.update(attitudeRef,after);
+          tx.create(events.doc(digest('consequence-attitude:'+keyId)),{
+            action:'consequence_attitude_applied',kind:'attitude',
+            subjectId:attitudeRef.id,before,after,reason:payload.reason,
+            sourceConsequenceId:target.id,actorUid:uid,at,
+            campaignDate:context.campaignDate,
+            calendarVersion:context.calendarVersion,
+            requestKey:input.requestKey,schemaVersion:1});
+        }else next={...previous,status:'rejected',version:previous.version+1,
+          reviewedBy:uid,reviewReason:payload.reason,reviewedAt:at,
+          reviewedCampaignDate:context.campaignDate,updatedAt:at};
         tx.update(target,next);
       }else if(action==='setAttitude'){
         target=attitudes.doc(relationId(payload.source,payload.target));
