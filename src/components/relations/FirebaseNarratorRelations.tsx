@@ -887,8 +887,10 @@ export function FirebaseNarratorRelations(){
         <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
       </button>
     </header>
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-label="Indicadores diplomáticos">
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-6" aria-label="Indicadores diplomáticos">
       {[
+        ['Vassalagens documentais',data?data.houses.filter(h=>
+          h.parentHouseId&&data.houses.some(p=>p.id===h.parentHouseId)).length:'—'],
         ['Relações carregadas',data?String(data.attitudes.length)+(data.pagination.attitudes.hasMore?'+':''):'—'],
         ['Pactos ativos carregados',data?String(data.ties.filter(t=>t.status==='active').length)+(data.pagination.ties.hasMore?'+':''):'—'],
         ['Obrigações abertas carregadas',data?String(data.obligations.filter(o=>o.status==='open').length)+(data.pagination.obligations.hasMore?'+':''):'—'],
