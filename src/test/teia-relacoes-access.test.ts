@@ -49,6 +49,7 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
   it('mantém a regra de negação de leitura e escrita direta no Firestore',()=>{
     const rules=source('firebase/firestore.rules');
     expect(rules).toMatch(/allow read, write: if false/);
-    expect(source('apphosting.yaml')).not.toContain('CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED');
+    expect(source('apphosting.yaml')).toMatch(
+      /variable: CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED\s+value: "true"\s+availability:\s+- RUNTIME/);
   });
 });
