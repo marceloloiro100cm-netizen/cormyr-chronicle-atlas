@@ -90,6 +90,22 @@ export function spyNarratorClockAlerts(operations:readonly SpyNarratorOperation[
    listCrossedHarptosPeriods(milestone,officialDate).direction==='forward');
  });
 }
+/** Read-only checks: expose inconsistent spies to the Narrator without
+ * silently changing a player's mission or disclosing information to Houses. */
+export function spyNarratorIntegrityAlerts(operations:readonly SpyNarratorOperation[]){
+ const phase:Record<string,string>={
+  traveling:'traveling',operating:'operating',pending_narrator_review:'pending_review',
+ };
+ return operations.filter(o=>{
+  const expected=phase[o.status];
+  if(!expected)return false;
+  if(o.agentStatus!==expected)return true;
+  const dates=[o.departureKey,o.arrivalKey,o.investigationEndKey];
+  if(dates.some(d=>!d||!parseDate(d)))return true;
+  return listCrossedHarptosPeriods(o.departureKey!,o.arrivalKey!).direction==='backward'||
+   listCrossedHarptosPeriods(o.arrivalKey!,o.investigationEndKey!).direction!=='forward';
+ });
+}
 export function SpyNarratorOperationsCenter(){
  const reviewRef=useRef<HTMLElement|null>(null);
  const autoSolarCorrectionAttempted=useRef(false);
@@ -163,6 +179,7 @@ export function SpyNarratorOperationsCenter(){
  const counters=spyOperationCounters(operations);
  const officialDate=clock.data&&!clock.isError?dateKey(clock.data):null;
  const clockAlerts=spyNarratorClockAlerts(operations,officialDate);
+ const integrityAlerts=spyNarratorIntegrityAlerts(operations);
  // Reconciliação excepcional autorizada para Solar/Blacksilver. Apenas o
  // Narrador pode executar a RPC, que valida identidade, fase e decisões.
  const solarRepairRequired=Boolean(officialDate&&
@@ -247,6 +264,13 @@ export function SpyNarratorOperationsCenter(){
    {clock.isError&&<p role="alert" className="spy-operations-feedback">
     Não foi possível consultar a data oficial do HUB. Nenhuma previsão será estimada.
    </p>}
+   {integrityAlerts.length>0&&<div className="spy-narrator-clock-alert" role="alert">
+    <strong>{integrityAlerts.length} agente(s) com cronograma ou etapa inconsistente</strong>
+    <p>Não resolva estas missões antes da conferência. Os demais agentes não serão alterados por este aviso.</p>
+    <ul>{integrityAlerts.slice(0,10).map(o=><li key={o.operationId}>
+     {o.ownerHouseName} → {o.targetHouseName} · {o.agentName}
+    </li>)}</ul>
+   </div>}
    {clockAlerts.length>0&&<div className="spy-narrator-clock-alert" role="status">
     <strong>{clockAlerts.length} missão(ões) com marco temporal ultrapassado</strong>
     <p>Confira a sincronização do HUB antes de julgar ou alterar qualquer missão.</p>
