@@ -226,3 +226,30 @@ autenticada com perfis reais de Narrador, Jogador, Editor e sessões revogadas.
 **Validações pendentes antes da produção:** build e suíte da PR após estes
 commits; teste de download em navegador autenticado, revisão de acessibilidade
 e homologação Firebase com Narrador, Jogador, Editor e sessão revogada.
+
+### Agenda de prazos no calendário de Harptos (V1.5 — branch de homologação)
+- A aba **Prazos** consulta a entidade focal inteira usando `focusRecords`,
+  com aviso explícito se o limite privado impedir uma resposta integral.
+  Não deriva conclusões dos primeiros 100 registros da visão geral.
+- A data de referência vem **exclusivamente** do HUB oficial validado na API
+  do Narrador (`overview.campaignDate` e `calendarVersion`). O cliente não
+  utiliza `Date`, relógio local nem calendário gregoriano para calcular prazos.
+- O cálculo considera os doze meses de 30 dias, Midwinter, Greengrass,
+  Midsummer, Highharvestide, Feast of the Moon e o Shieldmeet nos anos
+  divisíveis por quatro, preservando a sequência real dos dias de Harptos.
+- São exibidos pactos **ativos** com `endDate` e obrigações **em aberto**
+  com `dueDate`: prazo ultrapassado, vence hoje, até 10 dias ou futuro.
+  Registros sem prazo e compromissos já encerrados não produzem alertas.
+- Alertas **não alteram estados**, não geram missivas, cobranças, penalidades
+  ou efeitos em outros módulos. O Narrador registra qualquer transição de
+  estado manualmente, com justificativa e auditoria, em **Pactos e Favores**.
+- O servidor confirma autorização e versão da data oficial antes e depois
+  da leitura privada. Se o HUB avançar durante uma consulta, a resposta é
+  rejeitada para evitar classificar prazos com data inconsistente.
+- Novos testes validam festividades, ano bissexto, transição de ano, filtros
+  de estados, prazo inválido e a permanência de pactos e obrigações após o
+  avanço do calendário.
+
+**Aceite pendente:** testes de CI na versão atual, teste com identidades
+Firebase reais e validação da agenda no navegador do Narrador. A flag
+permanece desligada em produção.
