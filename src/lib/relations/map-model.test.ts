@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
-import {buildRelationFocusGraph,mapEntityKey} from './map-model';
+import {buildRelationFocusGraph,mapEntityKey,type RelationMapRef} from './map-model';
 
-const ref=(id:string)=>({kind:'house',id});
+const ref=(id:string):RelationMapRef=>({kind:'house',id});
 const house=(id:string,name=id)=>({...ref(id),name});
 const focus=mapEntityKey(ref('ashkar'));
 const att=(id:string,target:string,disposition=0,source='ashkar')=>
@@ -79,8 +79,8 @@ describe('Teia de Relações — mapa focal e escalabilidade',()=>{
     expect(bounded.neighborKeys).toEqual(final.neighborKeys);
   });
   it('preserva IDs com dois pontos e não representa auto-relações',()=>{
-    const special={kind:'npc',id:'a:b'};
-    const other={kind:'npc',id:'a'};
+    const special:RelationMapRef={kind:'npc',id:'a:b'};
+    const other:RelationMapRef={kind:'npc',id:'a'};
     const g=buildRelationFocusGraph({
       focus:mapEntityKey(special),
       entities:[{...special,name:'NPC A:B'},{...other,name:'NPC A'}],
