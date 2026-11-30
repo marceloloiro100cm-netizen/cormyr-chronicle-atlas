@@ -5,12 +5,14 @@ import {relationsRequest,type AudienceOverview} from './relations-audience-clien
 type SharingPage<T>={rows:T[];hasMore:boolean;nextCursor:string|null};
 type BulletinRecord={
   id:string;title:string;summary:string;state:'published'|'withdrawn';
+  createdAt?:string;publishedAt?:string;withdrawnAt?:string;
   type:string;sourceHouseId:string;targetHouseId:string|null;version:number;
 };
 type RequestRecord={
   id:string;houseId:string;targetHouseId:string;type:string;
   title:string;message:string;status:'pending'|'acknowledged'|'declined';
   version:number;createdBy:string;reply:string|null;
+  createdAt?:string;reviewedAt?:string|null;reviewedCampaignDate?:string|null;
 };
 const types=[
   ['alliance','Aliança'],['treaty','Tratado'],['trade','Comércio'],
@@ -225,6 +227,10 @@ export function FirebaseRelationsSharingDesk(){
       </section>
       <section className="space-y-3">
         <h4 className="font-serif text-lg font-bold">Propostas enviadas pelos jogadores</h4>
+        {requestFilter==='pending'&&<p role="status" className="text-sm font-semibold">
+          Pendências diplomáticas da Teia: {requests.length}{moreRequests?'+':''}.
+          {moreRequests&&' Continue carregando para consultar as demais.'}
+        </p>}
         <div role="group" aria-label="Filtro de propostas diplomáticas"
           className="flex flex-wrap gap-2">
           {(['pending','all'] as const).map(value=><button key={value}
@@ -250,6 +256,9 @@ export function FirebaseRelationsSharingDesk(){
               </span>
             </p>
             <p className="text-xs">{house(req.houseId)} → {house(req.targetHouseId)}</p>
+            {req.createdAt&&<p className="text-xs text-stone-500">Recebida em {req.createdAt}
+              {req.reviewedCampaignDate?' · Resolvida em '+req.reviewedCampaignDate:
+                req.reviewedAt?' · Resolvida em '+req.reviewedAt:''}</p>}
             <p className="whitespace-pre-wrap text-sm">{req.message}</p>
             {req.status==='pending'?<>
               <label className="text-xs font-semibold">Resposta privada à Casa
