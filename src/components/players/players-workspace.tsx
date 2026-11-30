@@ -39,7 +39,6 @@ import {NESTED_URL_PARAMS,hrefWithParams,isPlainLeftClick,readUrlParam,setUrlPar
 // Módulos pesados carregados sob demanda por aba/seção para acelerar a abertura do Conselho.
 const FichaTab=lazy(()=>import('@/components/players/ficha-tab').then(m=>({default:m.FichaTab})));
 const GalleryTab=lazy(()=>import('@/components/players/gallery-tab').then(m=>({default:m.GalleryTab})));
-const FirebaseNarratorRelations=lazy(()=>import('@/components/relations/FirebaseNarratorRelations').then(m=>({default:m.FirebaseNarratorRelations})));
 const AdminPanel=lazy(()=>import('@/components/players/admin-panel').then(m=>({default:m.AdminPanel})));
 const CampaignCalendar=lazy(()=>import('@/components/calendar/calendar').then(m=>({default:m.CampaignCalendar})));
 const NarratorCalendar=lazy(()=>import('@/components/calendar/narrator-calendar').then(m=>({default:m.NarratorCalendar})));
@@ -290,7 +289,7 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
       section==='missivas'?(mailPanel??<MissivasArea data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}
         onOpenHub={()=>goSection('calendario')} initialHouse={mailHouse||undefined}
         classic={<NarratorMissivasHub filterHost={null} data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}/>}/>):
-      <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='teia'?<FirebaseNarratorRelations/>:section==='batalha'&&BATTLE_MODULE_ENABLED?<BattleNarratorHub/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
+      <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='batalha'&&BATTLE_MODULE_ENABLED?<BattleNarratorHub/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
         <NarratorCouncil houses={authorized} players={data.players} onOpenMail={id=>setUrlParams({secao:'missivas',filtroCasa:id},{reset:NESTED_URL_PARAMS})} onOpenSheet={manage}>{conselho}</NarratorCouncil>}</div>}</Suspense></div>:null;
     return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
       extra={['acessos-firebase','Contas e administração'] as const}
