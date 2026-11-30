@@ -227,10 +227,13 @@ export function RelationshipMap({
     pointers.current.set(ev.pointerId,p);
     ev.currentTarget.setPointerCapture?.(ev.pointerId);
     if(pointers.current.size===2){
-      const pair=[...pointers.current.values()],dx=pair[0].x-pair[1].x,dy=pair[0].y-pair[1].y;
+      const pair=[...pointers.current.values()];
+      const first=pair[0],second=pair[1];
+      if(!first||!second)return;
+      const dx=first.x-second.x,dy=first.y-second.y;
       gesture.current={kind:'pinch',pointerId:ev.pointerId,lastX:p.x,lastY:p.y,
-        distance:Math.hypot(dx,dy),midX:(pair[0].x+pair[1].x)/2,
-        midY:(pair[0].y+pair[1].y)/2,moved:true};
+        distance:Math.hypot(dx,dy),midX:(first.x+second.x)/2,
+        midY:(first.y+second.y)/2,moved:true};
       return;
     }
     const element=ev.target as Element;
@@ -250,9 +253,12 @@ export function RelationshipMap({
     const bounds=svgRef.current?.getBoundingClientRect();
     if(!g||!bounds||!bounds.width||!bounds.height)return;
     if(g.kind==='pinch'&&pointers.current.size>=2){
-      const pair=[...pointers.current.values()],dx=pair[0].x-pair[1].x,dy=pair[0].y-pair[1].y;
+      const pair=[...pointers.current.values()];
+      const first=pair[0],second=pair[1];
+      if(!first||!second)return;
+      const dx=first.x-second.x,dy=first.y-second.y;
       const distance=Math.max(1,Math.hypot(dx,dy));
-      const midX=(pair[0].x+pair[1].x)/2,midY=(pair[0].y+pair[1].y)/2;
+      const midX=(first.x+second.x)/2,midY=(first.y+second.y)/2;
       const p=anchor(g.midX??midX,g.midY??midY);
       setViewport(v=>panDiplomaticView(
         zoomDiplomaticView(v,distance/Math.max(1,g.distance??distance),p.x,p.y),
@@ -279,9 +285,12 @@ export function RelationshipMap({
   const onPointerEnd=(ev:ReactPointerEvent<SVGSVGElement>)=>{
     pointers.current.delete(ev.pointerId);
     if(gesture.current?.kind==='pinch'&&pointers.current.size===1){
-      const [id,p]=[...pointers.current.entries()][0];
-      gesture.current={kind:'pan',pointerId:id,lastX:p.x,lastY:p.y,moved:true};
+      const single=pointers.current.entries().next().value;
+      gesture.current=single?{kind:'pan',pointerId:single[0],lastX:single[1].x,
+        lastY:single[1].y,moved:true}:null;
     }else gesture.current=null;
+    if(ignoreNodeClick.current&&typeof window!=='undefined')
+      window.setTimeout(()=>{ignoreNodeClick.current=false;},0);
     if(ev.currentTarget.hasPointerCapture?.(ev.pointerId))
       ev.currentTarget.releasePointerCapture(ev.pointerId);
   };
