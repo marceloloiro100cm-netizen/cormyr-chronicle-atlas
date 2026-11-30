@@ -53,6 +53,11 @@ function makeQuery(path,store,max,sortField=null,sortDirection='asc',filters=[],
       return {docs,size:docs.length};
     },
     limit(n){return makeQuery(path,store,n,sortField,sortDirection,filters,after);},
+    // The real Firestore query uses a field projection to limit read volume.
+    select(...fields){
+      assert.deepEqual(fields,['houseId','state.houseId','state.vassals']);
+      return makeQuery(path,store,max,sortField,sortDirection,filters,after);
+    },
     orderBy(k,d){return makeQuery(path,store,max,k,d??'asc',filters,after);},
     where(field,operator,value){return makeQuery(path,store,max,sortField,
       sortDirection,[...filters,{field,operator,value}],after);},
@@ -420,6 +425,72 @@ describe('Teia de Relações — sinais consultivos de Casas e Espionagem',()=>{
     await assert.rejects(f.service.execute('valid-narrator',{
       action:'focusSignals',focus:a,
     }),e=>e.status===503);
+  });
+});
+
+describe('Teia de Relações — suserania inversa reconciliada',()=>{
+  const putEconomy=(f,{hashValid=true,status='approved'}={})=>{
+    const origin={houseId:b.id,vassals:[]};
+    const current={houseId:b.id,vassals:[{
+      id:'approved-vassal',name:'Casa subordinada',houseId:a.id,
+      status,loyalty:'loyal',
+    }]};
+    f.put('migrationNobleHouseStage/'+snapshot+'/sheets/'+digest('noble-sheet:'+b.id),
+      {houseId:b.id,version:8,state:origin});
+    f.put(f.runtime+'/houseEconomies/'+digest('house:'+b.id),{
+      houseId:b.id,status:'active',private:true,
+      sourceSnapshotId:snapshot,sourceReconciled:true,seedVerified:true,
+      sourceSheetVersion:8,sourceStateHash:canonicalHouseStateHash(origin),
+      stateHash:hashValid?canonicalHouseStateHash(current):'f'.repeat(64),
+      state:current,
+    });
+  };
+
+  it('finds the official suzerain from an independently reconciled foreign House',async()=>{
+    const f=fixture();putEconomy(f);
+    const result=await f.service.execute('valid-narrator',{
+      action:'focusSuzerains',focus:a,
+    });
+    assert.equal(result.coverage,'partial_operational');
+    assert.equal(result.scannedOperationalHouses,1);
+    assert.deepEqual(result.links,[{
+      ownerHouseId:b.id,ownerName:b.id,vassalRecordId:'approved-vassal',
+      status:'approved',loyalty:'loyal',
+    }]);
+    const overview=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.deepEqual(overview.ties,[]);
+    assert.deepEqual(overview.attitudes,[]);
+  });
+
+  it('labels absent operational sources as partial coverage, never an absolute negative',async()=>{
+    const f=fixture();
+    const result=await f.service.execute('valid-narrator',{
+      action:'focusSuzerains',focus:a,
+    });
+    assert.equal(result.coverage,'partial_operational');
+    assert.equal(result.scannedOperationalHouses,0);
+    assert.deepEqual(result.links,[]);
+  });
+
+  it('fails closed on tampered foreign source hashes, never reporting a forged suzerain',async()=>{
+    const f=fixture();putEconomy(f,{hashValid:false});
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSuzerains',focus:a,
+    }),e=>e.status===503);
+  });
+
+  it('rejects non-House targets and blocks player/editor access',async()=>{
+    const f=fixture();putEconomy(f);
+    for(const token of ['valid-jogador','valid-editor','unknown-any'])
+      await assert.rejects(f.service.execute(token,{
+        action:'focusSuzerains',focus:a,
+      }),e=>e.status===401||e.status===403);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSuzerains',focus:{kind:'npc',id:'n1'},
+    }),e=>e.status===400);
+    await assert.rejects(f.service.execute('valid-narrator',{
+      action:'focusSuzerains',focus:a,secret:'x',
+    }),e=>e.status===400);
   });
 });
 
