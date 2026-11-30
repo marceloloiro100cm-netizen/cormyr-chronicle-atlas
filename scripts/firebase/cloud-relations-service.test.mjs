@@ -130,6 +130,8 @@ const key=n=>('test_request_key_'+n);
 describe('Teia de Relações — domínio e autorização',()=>{
   it('separates directional opinions; validates all basic records',()=>{
     assert.notEqual(relationId(a,b),relationId(b,a));
+    assert.throws(()=>relationId({kind:'npc',id:'..'},b),/invalid_entity_ref/);
+    assert.throws(()=>relationId({kind:'npc',id:'.'},b),/invalid_entity_ref/);
     assert.throws(()=>relationId(a,a),/self_relation/);
     assert.equal(narratorAllowed('x',{userId:'x',active:true,
       requirePasswordChange:false,admin:true,profile:'narrador'}),true);
