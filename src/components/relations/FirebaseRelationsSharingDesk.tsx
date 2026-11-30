@@ -1,0 +1,208 @@
+import {useEffect,useState,type FormEvent} from 'react';
+import {AlertTriangle,BookOpen,Check,Send,Trash2} from 'lucide-react';
+import {relationsRequest,type AudienceOverview} from './relations-audience-client';
+
+type BulletinRecord={
+  id:string;title:string;summary:string;state:'published'|'withdrawn';
+  type:string;sourceHouseId:string;targetHouseId:string|null;version:number;
+};
+type RequestRecord={
+  id:string;houseId:string;targetHouseId:string;type:string;
+  title:string;message:string;status:'pending'|'acknowledged'|'declined';
+  version:number;createdBy:string;reply:string|null;
+};
+const types=[
+  ['alliance','Aliança'],['treaty','Tratado'],['trade','Comércio'],
+  ['truce','Trégua'],['announcement','Comunicado'],['other','Outro'],
+] as const;
+const field='w-full rounded border border-amber-900/25 bg-white px-3 py-2 text-sm';
+const btn='rounded border border-amber-900/40 bg-amber-100 px-3 py-2 text-sm font-semibold hover:bg-amber-200 disabled:opacity-50';
+
+export function FirebaseRelationsSharingDesk(){
+  const [audience,setAudience]=useState<AudienceOverview|null>(null);
+  const [bulletins,setBulletins]=useState<BulletinRecord[]>([]);
+  const [requests,setRequests]=useState<RequestRecord[]>([]);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [source,setSource]=useState('');
+  const [target,setTarget]=useState('');
+  const [type,setType]=useState('announcement');
+  const [title,setTitle]=useState('');
+  const [summary,setSummary]=useState('');
+  const [withdrawReason,setWithdrawReason]=useState<Record<string,string>>({});
+  const [replies,setReplies]=useState<Record<string,string>>({});
+  async function refresh(){
+    setBusy(true);setError('');
+    try{
+      const [a,b,r]=await Promise.all([
+        relationsRequest<AudienceOverview>({action:'audienceOverview'}),
+        relationsRequest<BulletinRecord[]>({action:'listNarratorBulletins'}),
+        relationsRequest<RequestRecord[]>({action:'listNarratorRequests'}),
+      ]);
+      if(a.audience!=='narrador')throw Error('Acesso restrito ao Narrador.');
+      setAudience(a);setBulletins(b);setRequests(r);
+      setSource(old=>a.houses.some(h=>h.id===old)?old:a.houses[0]?.id??'');
+    }catch(e){setError(e instanceof Error?e.message:'Falha ao carregar publicações.');}
+    finally{setBusy(false);}
+  }
+  useEffect(()=>{void refresh();},[]);
+  const house=(id:string|null)=>id?audience?.houses.find(h=>h.id===id)?.name??'Casa não localizada':'Comunicado geral';
+  async function publish(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(busy||!source||source===target)return;
+    if(!window.confirm('Publicar este comunicado para jogadores e Editor-chefe? O texto será visível para ambos.'))return;
+    setBusy(true);setError('');setNotice('');
+    try{
+      await relationsRequest({action:'publishBulletin',sourceHouseId:source,
+        targetHouseId:target||null,type,title,summary,expectedVersion:0,
+        requestKey:crypto.randomUUID()});
+      setNotice('Comunicado publicado. Apenas o texto aprovado foi compartilhado.');
+      setTitle('');setSummary('');
+    }catch(e){setError(e instanceof Error?e.message:'Publicação não concluída.');}
+    finally{setBusy(false);void refresh();}
+  }
+  async function withdraw(b:BulletinRecord){
+    const reason=withdrawReason[b.id]??'';
+    if(reason.trim().length<10)return;
+    if(!window.confirm('Retirar este comunicado das visões de jogador e Editor-chefe?'))return;
+    setBusy(true);setError('');setNotice('');
+    try{
+      await relationsRequest({action:'withdrawBulletin',id:b.id,
+        reason,expectedVersion:b.version,requestKey:crypto.randomUUID()});
+      setNotice('Comunicado retirado da camada compartilhada.');
+    }catch(e){setError(e instanceof Error?e.message:'Retirada não concluída.');}
+    finally{setBusy(false);void refresh();}
+  }
+  async function review(req:RequestRecord,decision:'acknowledged'|'declined'){
+    const reply=replies[req.id]??'';
+    if(reply.trim().length<10)return;
+    const verb=decision==='acknowledged'?'Registrar análise':'Recusar proposta';
+    if(!window.confirm(verb+'? A decisão não criará tratados nem alterará a Teia privada.'))return;
+    setBusy(true);setError('');setNotice('');
+    try{
+      await relationsRequest({action:'reviewPlayerProposal',id:req.id,
+        decision,reply,expectedVersion:req.version,requestKey:crypto.randomUUID()});
+      setNotice('Resposta registrada e disponível apenas à Casa autora.');
+    }catch(e){setError(e instanceof Error?e.message:'Revisão não concluída.');}
+    finally{setBusy(false);void refresh();}
+  }
+  return <section className="space-y-5" aria-label="Publicação diplomática e propostas das Casas">
+    <header className="space-y-1">
+      <h3 className="flex items-center gap-2 font-serif text-xl font-bold">
+        <BookOpen className="size-5"/> Visão compartilhada</h3>
+      <p className="text-sm text-stone-600">
+        Só você publica comunicados para jogadores e Editor-chefe. Todo o restante
+        da Teia, inclusive opiniões privadas, dívidas, consequências e Espionagem,
+        permanece reservado ao Narrador.
+      </p>
+    </header>
+    {error&&<p role="alert" className="rounded border border-red-500 bg-red-50 p-3 text-red-900">{error}</p>}
+    {notice&&<p role="status" className="rounded border border-amber-900/20 p-3">{notice}</p>}
+    {!audience&&busy&&<p role="status">Carregando camada compartilhada…</p>}
+    {audience&&<div className="space-y-5">
+      <form className="grid gap-3 rounded-lg border border-amber-900/25 bg-[#fff9ed] p-4"
+        onSubmit={e=>void publish(e)}>
+        <h4 className="font-serif text-lg font-bold">Publicar comunicado diplomático</h4>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm font-semibold">Casa de origem
+            <select className={field} value={source} onChange={e=>setSource(e.target.value)}>
+              {audience.houses.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">Casa relacionada (opcional)
+            <select className={field} value={target} onChange={e=>setTarget(e.target.value)}>
+              <option value="">Comunicado geral</option>
+              {audience.houses.filter(h=>h.id!==source)
+                .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <label className="text-sm font-semibold">Natureza do comunicado
+          <select className={field} value={type} onChange={e=>setType(e.target.value)}>
+            {types.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">Título público
+          <input className={field} value={title} minLength={4} maxLength={140}
+            required onChange={e=>setTitle(e.target.value)} placeholder="Ex.: Trégua na estrada"/>
+        </label>
+        <label className="text-sm font-semibold">Texto exato que será divulgado
+          <textarea className={field} value={summary} required minLength={20}
+            maxLength={1600} rows={4} onChange={e=>setSummary(e.target.value)}
+            placeholder="Redija somente informações que podem chegar a todas as Casas e à Redação."/>
+        </label>
+        <p className="flex gap-2 text-xs text-amber-950">
+          <AlertTriangle className="size-4 shrink-0"/>
+          Esta publicação não copia texto privado de missivas, tratados ou dossiês.
+          Você precisa redigir expressamente o conteúdo público.
+        </p>
+        <button className={btn} disabled={busy||!source||source===target} type="submit">
+          <Send className="mr-1 inline size-4"/> {busy?'Salvando…':'Publicar para Casas e Redação'}
+        </button>
+      </form>
+      <section className="space-y-3">
+        <h4 className="font-serif text-lg font-bold">Comunicados publicados e retirados</h4>
+        {bulletins.length===0?<p className="text-sm">Nenhum comunicado publicado até agora.</p>:
+          bulletins.map(b=><article key={b.id} className="space-y-2 rounded-lg border bg-white p-3">
+            <p className="font-bold">{b.title}
+              <span className="ml-2 text-xs font-normal text-stone-500">
+                {b.state==='published'?'Publicado':'Retirado'}</span></p>
+            <p className="text-xs">{house(b.sourceHouseId)}
+              {b.targetHouseId?' ↔ '+house(b.targetHouseId):''}</p>
+            <p className="whitespace-pre-wrap text-sm">{b.summary}</p>
+            {b.state==='published'&&<div className="flex flex-wrap items-end gap-2">
+              <label className="min-w-[220px] flex-1 text-xs font-semibold">
+                Motivo da retirada (mínimo 10 caracteres)
+                <input value={withdrawReason[b.id]??''} className={field}
+                  onChange={e=>setWithdrawReason(v=>({...v,[b.id]:e.target.value}))}/>
+              </label>
+              <button className={btn} type="button" disabled={busy||
+                (withdrawReason[b.id]??'').trim().length<10} onClick={()=>void withdraw(b)}>
+                <Trash2 className="mr-1 inline size-4"/> Retirar publicação
+              </button>
+            </div>}
+          </article>)}
+      </section>
+      <section className="space-y-3">
+        <h4 className="font-serif text-lg font-bold">Propostas enviadas pelos jogadores</h4>
+        <p className="text-xs text-stone-600">
+          Analisar ou recusar responde apenas ao autor. Nenhuma resposta
+          ratifica pactos, altera opiniões ou publica informações.
+        </p>
+        {requests.length===0?<p className="text-sm">Nenhuma proposta recebida.</p>:
+          requests.map(req=><article key={req.id} className="space-y-2 rounded-lg border bg-white p-3">
+            <p className="font-bold">{req.title}
+              <span className="ml-2 text-xs font-normal text-stone-500">
+                {req.status==='pending'?'Aguardando Narrador':
+                  req.status==='acknowledged'?'Analisada':'Recusada'}
+              </span>
+            </p>
+            <p className="text-xs">{house(req.houseId)} → {house(req.targetHouseId)}</p>
+            <p className="whitespace-pre-wrap text-sm">{req.message}</p>
+            {req.status==='pending'?<>
+              <label className="text-xs font-semibold">Resposta privada à Casa
+                <textarea rows={2} className={field} maxLength={1000}
+                  value={replies[req.id]??''}
+                  onChange={e=>setReplies(v=>({...v,[req.id]:e.target.value}))}/>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={btn} disabled={busy||
+                  (replies[req.id]??'').trim().length<10}
+                  onClick={()=>void review(req,'acknowledged')}>
+                  <Check className="mr-1 inline size-4"/> Marcar analisada
+                </button>
+                <button type="button" className={btn} disabled={busy||
+                  (replies[req.id]??'').trim().length<10}
+                  onClick={()=>void review(req,'declined')}>Recusar</button>
+              </div>
+            </>:req.reply&&<p className="text-sm text-stone-600">
+              Resposta registrada: {req.reply}</p>}
+          </article>)}
+      </section>
+      <button className={btn} type="button" onClick={()=>void refresh()} disabled={busy}>
+        Atualizar publicações e propostas
+      </button>
+    </div>}
+  </section>;
+}
