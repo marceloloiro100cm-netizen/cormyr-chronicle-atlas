@@ -45,6 +45,8 @@ const NarratorCalendar=lazy(()=>import('@/components/calendar/narrator-calendar'
 const PlayerRepresentation=lazy(()=>import('@/components/player-representation').then(m=>({default:m.PlayerRepresentation})));
 const FirebaseRelationsAudiencePanel=lazy(()=>import('@/components/relations/FirebaseRelationsAudience')
   .then(m=>({default:m.FirebaseRelationsAudiencePanel})));
+const FirebaseRelationsNarratorPreview=lazy(()=>import('@/components/relations/FirebaseRelationsNarratorPreview')
+  .then(m=>({default:m.FirebaseRelationsNarratorPreview})));
 const GmEventos=lazy(()=>import('@/components/gm-panels').then(m=>({default:m.GmEventos})));
 const GmAventuras=lazy(()=>import('@/components/gm-panels').then(m=>({default:m.GmAventuras})));
 const FirebaseAccountManager=lazy(()=>import('@/components/firebase/FirebaseAccountManager').then(m=>({default:m.FirebaseAccountManager})));
@@ -198,6 +200,7 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   const [mailHouse]=useUrlParam('filtroCasa','');
   useUrlSearch();
   const [message,setMessage]=useState(''),[representing,setRepresenting]=useState(false),[representedTheme,setRepresentedTheme]=useState<HeraldicHouse|null>(null);
+  const [firebasePreviewPlayer,setFirebasePreviewPlayer]=useState<string|null>(null);
   const tab=tabParam||(baseData?.admin?'casa':'missivas');
   const setTab=(id:string)=>setTabParam(id);
   const setHouse=(id:string)=>setHouseParam(id);
@@ -268,13 +271,28 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
      houseName={current.name} records={data.records.filter(r=>r.house_id===current.id)}/>}
     {tab==='calendario'&&<><WeekFestivalBanner festivals={weekFestivals.festivals}/><CampaignCalendar/></>}
     {tab==='relacoes'&&!data.admin&&firebaseMode&&<FirebaseRelationsAudiencePanel/>}
-    {tab==='ficha'&&current&&<FichaTab playerId={me?.id} admin={data.admin} npcManager={<NpcHub records={data.records.filter(r=>r.house_id===current.id)} houseId={current.id} playerId={me?.id} admin={data.admin} canEdit={canEdit} onSave={afterSave} renderEditor={row=><RecordEditor row={row} canEdit={canEdit} onSave={afterSave}/>}/>} current={current} records={data.records.filter(r=>r.house_id===current.id)} canEdit={canEdit} onSave={afterSave}/>}
+    {tab==='ficha'&&current&&<>{firebaseMode&&!data.admin&&
+      <section className="campaign-form" aria-label="Acesso às Relações Diplomáticas">
+        <p>Consulte seus comunicados publicados e acompanhe propostas diplomáticas ao Narrador.</p>
+        <Button asChild><a {...tabLink({aba:'relacoes'},()=>setTab('relacoes'))}>Abrir Relações Diplomáticas</a></Button>
+      </section>}
+      <FichaTab playerId={me?.id} admin={data.admin} npcManager={<NpcHub records={data.records.filter(r=>r.house_id===current.id)} houseId={current.id} playerId={me?.id} admin={data.admin} canEdit={canEdit} onSave={afterSave} renderEditor={row=><RecordEditor row={row} canEdit={canEdit} onSave={afterSave}/>}/>} current={current} records={data.records.filter(r=>r.house_id===current.id)} canEdit={canEdit} onSave={afterSave}/></>}
     {tab==='documentos'&&current&&<><h2>Documentos do acervo</h2><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind==='document')} canEdit={canEdit} onSave={afterSave}/>{canEdit&&<RecordForm houseId={current.id} playerId={me?.id} admin={data.admin} onSave={afterSave} kind="document"/>}</>}
     {tab==='jornal'&&!data.admin&&<NewspaperHub userId={data.user.id} editor={false} {...(current?{houseId:current.id}:{})}/>}
     {tab==='missivas'&&!data.admin&&(mailPanel??<MissivasArea data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}} classic={<MissivasTab data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}}/>}/>)}
     {tab==='batalha'&&!data.admin&&BATTLE_MODULE_ENABLED&&BATTLE_PLAYERS_ENABLED&&<BattleV3PlayerEntry houseId={current?.id??''}/>}
     </Suspense>
     </>;
+  if(data.admin&&firebaseMode&&firebasePreviewPlayer){
+    const player=data.players.find(p=>p.id===firebasePreviewPlayer);
+    const memberHouses=data.houses.filter(h=>data.members.some(m=>
+      m.player_id===firebasePreviewPlayer&&m.house_id===h.id&&h.active));
+    return <CampaignShell><Suspense fallback={tabLoading}>
+      <FirebaseRelationsNarratorPreview key={firebasePreviewPlayer}
+        playerName={player?.name??'Jogador'} houses={memberHouses}
+        onReturn={()=>setFirebasePreviewPlayer(null)}/>
+    </Suspense></CampaignShell>;
+  }
   if(data.admin&&representing)return <CampaignShell heraldry={representedTheme}><Suspense fallback={tabLoading}><PlayerRepresentation onHouseTheme={setRepresentedTheme} onReturn={()=>{clearRepresentationQueryCache(qc);setRepresentedTheme(null);setRepresenting(false);void refresh();}}/></Suspense></CampaignShell>;
   if(data.admin){
     // Visão do Narrador (layout v5): cabeçalho de uma linha, rail de módulos e área do módulo em tela cheia.
@@ -297,7 +315,9 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
     return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
       extra={['acessos-firebase','Contas e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
-      represent={<select aria-label="Acessar como jogador" className="nw-represent" defaultValue="" onChange={async e=>{const select=e.currentTarget;if(!select.value)return;const r=await supabase.rpc('start_campaign_representation',{p_player:select.value});select.value='';if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}><option value="">Acessar como jogador…</option><RepresentationOptions players={data.players} houses={data.houses} selfUserId={data.user.id}/></select>}
+      represent={<select aria-label="Acessar como jogador" className="nw-represent" defaultValue="" onChange={async e=>{const select=e.currentTarget;if(!select.value)return;
+        if(firebaseMode){setFirebasePreviewPlayer(select.value);select.value='';return;}
+        const r=await supabase.rpc('start_campaign_representation',{p_player:select.value});select.value='';if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}><option value="">Acessar como jogador…</option><RepresentationOptions players={data.players} houses={data.houses} selfUserId={data.user.id}/></select>}
       account={<><ChangePasswordButton/><Button variant="outline" onClick={signout}>Sair</Button></>}
       message={message} onDismissMessage={()=>setMessage('')}>{narratorSection}</NarratorWorkspace>;
   }
