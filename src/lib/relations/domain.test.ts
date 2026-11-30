@@ -32,6 +32,7 @@ describe('Teia de Relações — regras puras', () => {
     expect(validEntityRef({kind: 'house', id: '../house'})).toBe(false);
     expect(validEntityRef({kind: 'unknown', id: 'x'})).toBe(false);
     expect(validEntityRef({kind: 'npc', id: ''})).toBe(false);
+    expect(validEntityRef({kind: 'npc', id: 'bad\\u007f'})).toBe(false);
   });
 
   it('requires a meaningful explanation and a score between -3 and +3', () => {
@@ -55,6 +56,8 @@ describe('Teia de Relações — regras puras', () => {
     expect(applyDispositionDelta(-2, -2)).toBe(-3);
     expect(applyDispositionDelta(1, -1)).toBe(0);
     expect(() => applyDispositionDelta(1, 0))
+      .toThrow('invalid_disposition_delta');
+    expect(() => applyDispositionDelta(1, 3))
       .toThrow('invalid_disposition_delta');
   });
 
