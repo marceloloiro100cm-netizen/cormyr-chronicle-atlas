@@ -1116,7 +1116,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     await assert.rejects(f.service.execute('valid-editor',proposal),
       e=>e.status===403);
     await assert.rejects(f.service.execute('valid-jogador',{
-      ...proposal,houseId:b.id,requestKey:key(9861),
+      ...proposal,houseId:b.id,targetHouseId:a.id,requestKey:key(9861),
     }),e=>e.status===403);
     await assert.rejects(f.service.execute('valid-jogador',{
       ...proposal,targetHouseId:a.id,requestKey:key(9862),
