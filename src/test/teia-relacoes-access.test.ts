@@ -18,10 +18,12 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     const legacy=source('src/components/players/narrator-missives-hub.tsx');
     expect(legacy).not.toContain("['teia','Teia de Relações']");
     const workspace=source('src/components/players/players-workspace.tsx');
-    expect(workspace).toContain("section==='teia'&&firebaseMode?<FirebaseNarratorRelations/>");
-    expect(workspace).toContain("entry[0]==='dossies'&&firebaseMode");
-    expect(workspace).toContain("data.admin");
-    expect(workspace).toContain("const FirebaseNarratorRelations=lazy(");
+    expect(workspace).not.toContain('FirebaseNarratorRelations');
+    const shell=source('src/components/players/narrator/NarratorWorkspace.tsx');
+    expect(shell).toContain("teiaAllowed=firebaseWorkspaceClient()!==null");
+    expect(shell).toContain("teiaAllowed&&section==='teia'");
+    expect(shell).toContain("<FirebaseNarratorRelations/>");
+    expect(shell).toContain("entry[0]==='dossies'");
     expect(source('src/components/players/narrator/narrator-ui.tsx')).toContain("teia:");
     expect(source('public/cormyr/app.js')).not.toContain('Teia de Relações');
   });
