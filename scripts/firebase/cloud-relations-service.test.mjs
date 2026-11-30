@@ -1520,8 +1520,9 @@ describe('Teia — arquivos extintos e sucessão confirmada em Helmlands',()=>{
   it('exibe Marliir e Obarskyr somente no acervo e mantém dez antigas vassalas sob Evenhand',async()=>{
     const f=fixture();
     const view=await f.service.execute('valid-narrator',{action:'overview'});
-    assert.equal(view.houses.length,172);
-    assert.equal(view.houses.filter(h=>!h.archived).length,170);
+    // The fixture adds two operational Houses outside the canonical 172.
+    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped').length,172);
+    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped'&&!h.archived).length,170);
     assert.ok(view.houses.find(h=>h.id==='marliir').archived);
     assert.ok(view.houses.find(h=>h.id==='obarskyr').archived);
     const transfer=view.houses.filter(h=>h.formerParentHouseId==='marliir');
