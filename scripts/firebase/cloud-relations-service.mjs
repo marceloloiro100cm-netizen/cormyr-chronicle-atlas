@@ -1,6 +1,7 @@
 /**
  * Teia de Relações — Firebase Cloud private service.
- * V1: ONLY verified Narrator, no player/editor reads, no public projections.
+ * Narrator-only private domain; player/editor receive only manually published
+ * bulletins and a strictly scoped proposal workflow. Never expose raw domain.
  * All writes are transactional, version-checked, idempotent and audited.
  */
 import {randomUUID} from 'node:crypto';
@@ -9,6 +10,8 @@ import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 import {projectVassalSignals,projectSpyOperationalSignals,projectSpyArchiveSignals,canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 import {readWorkspaceTable} from './workspace-import.mjs';
+import {parseBulletin,parseBulletinWithdrawal,parsePlayerProposal,parseReview,
+  publicBulletin,proposalForOwner,proposalForNarrator} from './cloud-relations-sharing.mjs';
 import {harptosKey,validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {
   digest,validId,validRef,validKey,validVersion,narratorAllowed,
@@ -28,7 +31,8 @@ const pageResult=snapshot=>{
 };
 const MUTATIONS=new Set(['createEntity','updateEntity','archiveEntity',
   'setAttitude','createTie','transitionTie','createObligation','transitionObligation',
-  'proposeConsequence','applyConsequence','rejectConsequence']);
+  'proposeConsequence','applyConsequence','rejectConsequence',
+  'publishBulletin','withdrawBulletin','reviewPlayerProposal']);
 export class CloudRelationsError extends Error{
   constructor(code,status=403){super(code);this.name='CloudRelationsError';this.code=code;this.status=status;}
 }
@@ -80,6 +84,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   const publishedNewspapers=runtime.collection('publishedNewspapers');
   const events=runtime.collection('relationsEvents');
   const keys=runtime.collection('relationsRequestKeys');
+  const bulletins=runtime.collection('relationsBulletins');
+  const requests=runtime.collection('relationsPlayerRequests');
 
   async function actorId(token){
     if(typeof token!=='string'||token.length<10||token.length>10000)
@@ -107,6 +113,175 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       docData(scopeOverlay),docData(live));}catch{deny('access_denied',403);}
     if(!narratorAllowed(uid,effectiveScope))deny('access_denied',403);
     return dateOf(docData(c),docData(live),snapshotId);
+  }
+
+  /**
+   * Distinct audience authorization; not a weakening of approved(Narrator).
+   * A role from the browser never grants access: actual Firebase Auth and
+   * current reconciled Firestore identity are required for every operation.
+   */
+  async function approvedViewer(tx,uid){
+    const [d,a,t,c,scope,scopeOverlay,live]=await Promise.all([
+      tx.get(domain),tx.get(authRoot),tx.get(temporal),tx.get(calendar),
+      tx.get(access.doc(uid)),tx.get(overlay.doc(uid)),tx.get(runtime),
+    ]);
+    if(![d,a,t].every(rootReady))deny('migration_stage_not_ready',503);
+    if(!validRuntime(docData(live),snapshotId))deny('cloud_relations_not_ready',503);
+    let v;
+    try{v=chooseCurrentAccountAccess(uid,docData(scope),
+      docData(scopeOverlay),docData(live));}catch{deny('access_denied',403);}
+    if(v?.userId!==uid||v?.active!==true||v?.requirePasswordChange!==false)
+      deny('access_denied',403);
+    if(v.profile==='narrador'){
+      if(!narratorAllowed(uid,v))deny('access_denied',403);
+    }else if(!['jogador','editor'].includes(v.profile)||v.admin!==false||
+      !Array.isArray(v.memberHouseIds)||!Array.isArray(v.editHouseIds)||
+      v.memberHouseIds.length>250||v.editHouseIds.length>250||
+      !v.memberHouseIds.every(validId)||!v.editHouseIds.every(id=>
+        validId(id)&&v.memberHouseIds.includes(id))||
+      v.profile==='editor'&&(v.memberHouseIds.length>0||
+        v.editHouseIds.length>0))
+      deny('access_denied',403);
+    return {viewer:{
+      profile:v.profile,memberHouseIds:v.memberHouseIds??[],
+      editHouseIds:v.editHouseIds??[],
+    },...dateOf(docData(c),docData(live),snapshotId)};
+  }
+
+  async function audienceRead(uid,query,token){
+    const before=await db.runTransaction(tx=>approvedViewer(tx,uid));
+    const result=await query(before);
+    const after=await db.runTransaction(tx=>approvedViewer(tx,uid));
+    if(JSON.stringify(before)!==JSON.stringify(after))
+      deny('relations_scope_changed',409);
+    if(await actorId(token)!==uid)deny('authentication_required',401);
+    if(Buffer.byteLength(JSON.stringify(result),'utf8')>MAX_RETURN_BYTES)
+      deny('relations_response_too_large',503);
+    return result;
+  }
+
+  const publicPage=async cursor=>{
+    let q=bulletins.where('state','==','published').orderBy('__name__');
+    if(cursor){
+      const anchor=await bulletins.doc(cursor).get();
+      if(!anchor.exists||anchor.data()?.state!=='published')
+        deny('public_bulletin_cursor_unavailable',409);
+      q=q.startAfter(anchor);
+    }
+    const page=await q.limit(PAGE_SIZE+1).get();
+    const rows=page.docs.slice(0,PAGE_SIZE).map(doc=>{
+      const row=doc.data();
+      if(row.id!==doc.id)deny('invalid_public_bulletin_source',503);
+      try{return publicBulletin(row);}
+      catch{deny('invalid_public_bulletin_source',503);}
+    });
+    return {rows,hasMore:page.docs.length>PAGE_SIZE,
+      nextCursor:page.docs.length>PAGE_SIZE?page.docs[PAGE_SIZE-1].id:null};
+  };
+
+  async function audienceOverview(uid,input,token){
+    if(Object.keys(input).length!==1)deny('invalid_request',400);
+    return audienceRead(uid,async context=>{
+      const [official,noticePage]=await Promise.all([
+        houses.limit(251).get(),publicPage(null),
+      ]);
+      if(official.size>250)deny('relations_entity_catalog_too_large',503);
+      const safeHouses=official.docs.map(doc=>doc.data()).filter(row=>
+        row?.active===true&&validId(row.sourceId)&&
+        typeof row.name==='string'&&row.name.length>0)
+        .map(row=>({id:row.sourceId,name:row.name,region:row.region??'',
+          crest:row.crest??null}));
+      const houseIds=new Set(safeHouses.map(row=>row.id));
+      if(noticePage.rows.some(row=>!houseIds.has(row.sourceHouseId)||
+        row.targetHouseId!==null&&!houseIds.has(row.targetHouseId)))
+        deny('invalid_public_bulletin_source',503);
+      const isPlayer=context.viewer.profile==='jogador';
+      const own=isPlayer?await requests.where('createdBy','==',uid)
+        .limit(101).get():null;
+      if(own&&own.size>100)deny('relations_player_inbox_too_large',503);
+      const proposals=own?own.docs.map(doc=>{
+        const row=doc.data();
+        if(row.id!==doc.id||!context.viewer.memberHouseIds.includes(row.houseId))
+          deny('invalid_diplomatic_proposal_source',503);
+        try{return proposalForOwner(row,uid);}
+        catch{deny('invalid_diplomatic_proposal_source',503);}
+      }):[];
+      return {
+        audience:context.viewer.profile,
+        campaignDate:context.campaignDate,calendarVersion:context.calendarVersion,
+        houses:safeHouses,notices:noticePage.rows,
+        pagination:{notices:{hasMore:noticePage.hasMore,
+          nextCursor:noticePage.nextCursor}},
+        editableHouseIds:isPlayer?context.viewer.editHouseIds:[],
+        proposals,
+      };
+    },token);
+  }
+
+  async function audiencePage(uid,input,token){
+    if(Object.keys(input).some(k=>!['action','cursor'].includes(k))||
+      !validId(input.cursor))deny('invalid_public_bulletin_page',400);
+    return audienceRead(uid,async()=>publicPage(input.cursor),token);
+  }
+
+  async function listNarratorBulletins(uid,input,token){
+    if(Object.keys(input).length!==1)deny('invalid_request',400);
+    return authorizedRead(uid,async()=>{
+      const results=await bulletins.orderBy('__name__').limit(101).get();
+      if(results.size>100)deny('relations_bulletin_catalog_too_large',503);
+      return results.docs.map(view).map(row=>({
+        id:row.id,title:row.title,summary:row.summary,state:row.state,
+        version:row.version,sourceHouseId:row.sourceHouseId,
+        targetHouseId:row.targetHouseId,type:row.type,
+      }));
+    },token);
+  }
+  async function listNarratorRequests(uid,input,token){
+    if(Object.keys(input).length!==1)deny('invalid_request',400);
+    return authorizedRead(uid,async()=>{
+      const results=await requests.orderBy('__name__').limit(101).get();
+      if(results.size>100)deny('relations_player_requests_too_many',503);
+      try{return results.docs.map(doc=>{
+        const row=doc.data();
+        if(row.id!==doc.id)deny('invalid_diplomatic_proposal_source',503);
+        return proposalForNarrator(row);
+      });}catch{deny('invalid_diplomatic_proposal_source',503);}
+    },token);
+  }
+
+  async function submitPlayerProposal(uid,input){
+    let payload;
+    try{payload=parsePlayerProposal(input);}catch(e){throw normalizeError(e);}
+    const keyId=digest('teia-player:'+uid+':'+input.requestKey);
+    const fingerprint=digest(JSON.stringify(input));
+    return db.runTransaction(async tx=>{
+      const context=await approvedViewer(tx,uid);
+      if(context.viewer.profile!=='jogador'||
+        !context.viewer.editHouseIds.includes(payload.houseId))
+        deny('access_denied',403);
+      const [origin,target]=await Promise.all([
+        tx.get(houses.doc(digest('house:'+payload.houseId))),
+        tx.get(houses.doc(digest('house:'+payload.targetHouseId))),
+      ]);
+      if(origin.data()?.sourceId!==payload.houseId||origin.data()?.active!==true||
+        target.data()?.sourceId!==payload.targetHouseId||target.data()?.active!==true)
+        deny('house_unavailable',404);
+      const keyRef=keys.doc(keyId);
+      const prior=await tx.get(keyRef);
+      if(prior.exists){
+        if(prior.data()?.fingerprint!==fingerprint)
+          deny('request_key_conflict',409);
+        return {...prior.data().result,duplicate:true};
+      }
+      const id='proposal-'+randomUUID();
+      const time=clock();
+      tx.create(requests.doc(id),{id,...payload,createdBy:uid,
+        status:'pending',version:1,schemaVersion:1,createdAt:time,
+        campaignDate:context.campaignDate,reply:null});
+      const result={id,status:'pending',version:1};
+      tx.create(keyRef,{fingerprint,result,actorUid:uid,createdAt:time});
+      return {...result,duplicate:false};
+    });
   }
 
   /** Verify parties inside the same transaction as the write. */
