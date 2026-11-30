@@ -58,7 +58,7 @@ export function validEntityRef(value: unknown): value is RelationsEntityRef {
   return typeof ref['kind'] === 'string' &&
     ENTITY_KINDS.has(ref['kind'] as RelationsEntityKind) &&
     typeof ref['id'] === 'string' && ref['id'].trim().length > 0 &&
-    ref['id'].length <= 128 && !/[\/\u0000-\u001f]/.test(ref['id']);
+    ref['id'].length <= 128 && !/[\/\u0000-\u001f\u007f]/.test(ref['id']);
 }
 
 export function entityKey(value: RelationsEntityRef): string {
@@ -93,7 +93,7 @@ export function validateAttitudeDraft(value: DirectedAttitude): DirectedAttitude
   if (!isDisposition(value.disposition)) throw new Error('invalid_disposition');
   if (typeof value.reason !== 'string' ||
       value.reason.trim().length < 10 ||
-      value.reason.trim().length > 2000)
+      new TextEncoder().encode(value.reason.trim()).byteLength > 2000)
     throw new Error('invalid_relation_reason');
   return {
     ...value,
@@ -113,7 +113,7 @@ export function applyDispositionDelta(
 ): Disposition {
   if (current === null) throw new Error('unknown_relation_needs_approval');
   if (!isDisposition(current) || !Number.isInteger(delta) ||
-      delta === 0 || Math.abs(delta) > 3)
+      delta === 0 || Math.abs(delta) > 2)
     throw new Error('invalid_disposition_delta');
   return Math.max(-3, Math.min(3, current + delta)) as Disposition;
 }
