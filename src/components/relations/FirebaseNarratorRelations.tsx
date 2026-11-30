@@ -265,6 +265,7 @@ export function FirebaseNarratorRelations(){
   const [tieType,setTieType]=useState('treaty');
   const [obligationType,setObligationType]=useState('minor_favor');
   const [tieStatus,setTieStatus]=useState('proposed');
+  const [deadline,setDeadline]=useState('');
   const pending=useRef<{signature:string;requestKey:string}|null>(null);
   const keyed=(payload:Record<string,unknown>)=>{
     const signature=JSON.stringify(payload);
@@ -310,7 +311,7 @@ export function FirebaseNarratorRelations(){
     setFrom(record?keyOf(record.source):focus);
     setTo(record?keyOf(record.target):'');
     setScore(record?.disposition??1);setWhy('');
-    setTitle('');setName('');setRegion('');setRole('');setDetails('');
+    setTitle('');setName('');setRegion('');setRole('');setDetails('');setDeadline('');
   };
   const startEntityForm=(record?:Entity)=>{
     startForm('entity');
@@ -335,9 +336,10 @@ export function FirebaseNarratorRelations(){
       disposition:score,reason:why,expectedVersion:editing?.version??0};
     else if(form==='tie')payload={action:'createTie',source,target,
       tieType,title,terms:details,status:tieStatus,
-      reason:why,expectedVersion:0};
+      endDate:deadline.trim()||null,reason:why,expectedVersion:0};
     else payload={action:'createObligation',debtor:source,creditor:target,
-      obligationType,title,details,reason:why,expectedVersion:0};
+      obligationType,title,details,dueDate:deadline.trim()||null,
+      reason:why,expectedVersion:0};
     setBusy(true);setError('');setSuccess('');
     try{
       await action(keyed(payload));
@@ -481,6 +483,15 @@ export function FirebaseNarratorRelations(){
                 </select></label>}
               <label className="text-sm sm:col-span-2">Título do registro
                 <input required className={formClass} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+              <label className="text-sm sm:col-span-2">
+                {form==='tie'?'Fim de vigência no calendário de Harptos (opcional)':'Prazo de cumprimento no calendário de Harptos (opcional)'}
+                <input className={formClass} type="text" value={deadline} maxLength={32}
+                  onChange={e=>setDeadline(e.target.value)} placeholder="1522-10-21 ou 1524-F-shieldmeet"/>
+                <span className="mt-1 block text-xs text-stone-600">
+                  Use ano-mês-dia de Harptos (meses 01–12, dias 01–30) ou uma festividade válida.
+                  O servidor confirma o calendário oficial antes de registrar.
+                </span>
+              </label>
             </>}
         </div>}
         {form!=='relation'&&<label className="block text-sm">Descrição e cláusulas (opcional)
@@ -556,6 +567,7 @@ export function FirebaseNarratorRelations(){
               <p className="font-semibold">{t.title}</p>
               <p className="text-sm">{titleOf(t.source,entities)} → {titleOf(t.target,entities)} · {t.tieType} · {t.status}</p>
               {t.terms&&<p className="text-sm text-stone-600">{t.terms}</p>}
+              {t.endDate&&<p className="text-xs text-stone-600">Fim de vigência: {t.endDate} (Harptos)</p>}
               {t.status==='proposed'&&<button className={actionClass} disabled={busy}
                 type="button" onClick={()=>void transition('tie',t.id,t.version,'active')}>Ratificar</button>}
               {t.status==='active'&&<button className={actionClass} disabled={busy}
@@ -568,6 +580,7 @@ export function FirebaseNarratorRelations(){
               <p className="font-semibold">{o.title} · {o.status}</p>
               <p className="text-sm">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
               <p className="text-xs text-stone-600">{o.details}</p>
+              {o.dueDate&&<p className="text-xs text-stone-600">Prazo: {o.dueDate} (Harptos)</p>}
               {o.status==='open'&&<button className={actionClass} disabled={busy} type="button"
                 onClick={()=>void transition('obligation',o.id,o.version,'fulfilled')}>Registrar quitação</button>}
             </article>)}
