@@ -75,7 +75,11 @@ export function proposalForOwner(row,uid){
     type:row.type,title:row.title,message:row.message,status:row.status,
     version:row.version,
     createdAt:row.createdAt,
-    reply:row.status==='pending'?null:row.reply??null};
+    reply:row.status==='pending'?null:row.reply??null,
+    reviewedAt:row.status==='pending'?null:
+      typeof row.reviewedAt==='string'?row.reviewedAt:null,
+    reviewedCampaignDate:row.status==='pending'?null:
+      typeof row.reviewedCampaignDate==='string'?row.reviewedCampaignDate:null};
 }
 export function proposalForNarrator(row){
   if(!row||!validId(row.createdBy))throw Error('invalid_diplomatic_proposal_source');
