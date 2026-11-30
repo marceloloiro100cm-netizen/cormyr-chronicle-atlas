@@ -314,6 +314,9 @@ export function FirebaseNarratorRelations(){
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
   const [regionFilter,setRegionFilter]=useState('');
+  const [entityTypeFilter,setEntityTypeFilter]=useState<'all'|Ref['kind']>('all');
+  const [polarityFilter,setPolarityFilter]=useState<'all'|'positive'|'neutral'|'negative'|'formal'>('all');
+  const [relationSearch,setRelationSearch]=useState('');
   const [polar,setPolar]=useState(false);
   const [includeFormal,setIncludeFormal]=useState(true);
   const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
@@ -433,6 +436,7 @@ export function FirebaseNarratorRelations(){
   const regions=[...new Set(active.map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const filtered=active.filter(e=>(!regionFilter||e.region?.trim()===regionFilter)&&
+    (entityTypeFilter==='all'||e.kind===entityTypeFilter)&&
     e.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
   const targetRef=refFromKey(focus);
   const selected=entities.find(e=>keyOf(e)===focus);
@@ -440,6 +444,22 @@ export function FirebaseNarratorRelations(){
   const related=focused?.attitudes??[];
   const activeTies=(focused?.ties??[]).filter(t=>t.status==='active');
   const openObligations=(focused?.obligations??[]).filter(o=>o.status==='open');
+  const query=relationSearch.trim().toLocaleLowerCase('pt-BR');
+  const matchesRelation=(...parts:string[])=>!query||parts.some(p=>
+    p.toLocaleLowerCase('pt-BR').includes(query));
+  const matchesPolarity=(a:Attitude)=>polarityFilter==='all'||
+    polarityFilter==='positive'&&a.disposition>0||
+    polarityFilter==='negative'&&a.disposition<0||
+    polarityFilter==='neutral'&&a.disposition===0;
+  const filteredRelated=related.filter(a=>matchesPolarity(a)&&
+    matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
+  const filteredList=(data?.attitudes??[]).filter(a=>matchesPolarity(a)&&
+    matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
+  const filteredTies=activeTies.filter(t=>matchesRelation(
+    titleOf(t.source,entities),titleOf(t.target,entities),t.title));
+  const filteredObligations=openObligations.filter(o=>matchesRelation(
+    titleOf(o.debtor,entities),titleOf(o.creditor,entities),o.title));
+  const filteredMapFormal=polarityFilter==='formal'||polarityFilter==='all'&&includeFormal;
   const deadlineAgenda=useMemo(()=>{
     if(!focused||!data?.campaignDate)return null;
     try{return buildDiplomaticDeadlineAgenda({
@@ -713,17 +733,34 @@ export function FirebaseNarratorRelations(){
               <FileText className="mr-1 inline size-4" aria-hidden="true"/>Exportar relatório</button>
           </div>
         </div>
+        <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Filtros diplomáticos do mapa">
+          {([['all','Todos'],['positive','Favoráveis'],['neutral','Neutras'],
+            ['negative','Hostis'],['formal','Pactos e Favores']] as const).map(([value,label])=>
+            <button key={value} type="button"
+              aria-pressed={polarityFilter===value}
+              className={polarityFilter===value?primaryClass:actionClass}
+              onClick={()=>setPolarityFilter(value)}>{label}</button>)}
+          <label className="min-w-[180px] flex-1 text-sm">Buscar vínculo ou Casa
+            <input className={formClass} value={relationSearch}
+              onChange={e=>setRelationSearch(e.target.value)}
+              placeholder="Nome, motivo ou compromisso…"/>
+          </label>
+        </div>
         {focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
           focused?<RelationshipMap focus={focus} entities={active}
-            attitudes={focused.attitudes} ties={focused.ties} obligations={focused.obligations}
-            onSelect={setFocus} polar={polar} includeFormal={includeFormal}/>:
+            attitudes={filteredRelated} ties={filteredTies} obligations={filteredObligations}
+            onSelect={setFocus} polar={polar} includeFormal={filteredMapFormal}/>:
             <p className="text-sm">Selecione uma entidade para consultar seus vínculos.</p>}
         {focused&&!focalBusy&&!focalError&&<>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>
-        {related.length===0?<p className="text-sm text-stone-600">Nenhuma disposição política registrada para esta entidade.</p>:
+        {filteredRelated.length===0?<p className="text-sm text-stone-600">
+          {related.length===0?'Nenhuma disposição política registrada para esta entidade.':
+            'Nenhuma disposição política corresponde aos filtros atuais.'}
+          Disposição desconhecida não significa neutralidade.
+        </p>:
           <div className="grid gap-2 md:grid-cols-2">
-            {related.map(a=><div className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" key={a.id}>
+            {filteredRelated.map(a=><div className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" key={a.id}>
               <p className="text-sm font-medium">{titleOf(a.source,entities)} → {titleOf(a.target,entities)}</p>
               <p className="text-sm" style={{color:relationColor(a.disposition)}}>
                 {a.disposition>0?'+':''}{a.disposition} · {relationLabels[a.disposition]}</p>
@@ -732,16 +769,16 @@ export function FirebaseNarratorRelations(){
                 onClick={()=>startForm('relation',a)}>Revisar disposição</button>
             </div>)}
           </div>}
-        {includeFormal&&(activeTies.length>0||openObligations.length>0)&&
+        {filteredMapFormal&&(filteredTies.length>0||filteredObligations.length>0)&&
           <section className="space-y-2" aria-label="Compromissos vigentes da entidade">
             <h3 className="font-semibold">Pactos e favores vigentes</h3>
             <div className="grid gap-2 md:grid-cols-2">
-              {activeTies.map(t=><article key={t.id}
+              {filteredTies.map(t=><article key={t.id}
                 className="rounded-lg border border-sky-900/20 bg-[#fffdf8] p-3">
                 <p className="text-sm font-semibold text-sky-900">Pacto ativo · {t.title}</p>
                 <p className="text-xs">{titleOf(t.source,entities)} → {titleOf(t.target,entities)}</p>
               </article>)}
-              {openObligations.map(o=><article key={o.id}
+              {filteredObligations.map(o=><article key={o.id}
                 className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
                 <p className="text-sm font-semibold text-amber-900">Obrigação aberta · {o.title}</p>
                 <p className="text-xs">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
@@ -754,16 +791,28 @@ export function FirebaseNarratorRelations(){
       </div>}
       {tab==='relacoes'&&<div className="space-y-2">
         <h3 className="font-serif text-lg font-bold">Disposições registradas</h3>
+        <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Filtros das relações">
+          {([['all','Todas'],['positive','Favoráveis'],['neutral','Neutras'],
+            ['negative','Hostis']] as const).map(([value,label])=>
+            <button type="button" key={value} aria-pressed={polarityFilter===value}
+              className={polarityFilter===value?primaryClass:actionClass}
+              onClick={()=>setPolarityFilter(value)}>{label}</button>)}
+          <label className="min-w-[180px] flex-1 text-sm">Buscar Casa ou justificativa
+            <input className={formClass} value={relationSearch}
+              onChange={e=>setRelationSearch(e.target.value)}/>
+          </label>
+        </div>
         <p className="text-xs text-stone-600">
           Exibindo {data.attitudes.length} registro(s). Use “Carregar mais” para percorrer todo o arquivo, sem perder vínculos antigos.
         </p>
-        {data.attitudes.length===0?<p className="text-sm">Nenhuma disposição registrada.</p>:
-          data.attitudes.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-900/20 p-3">
+        {filteredList.length===0?<p className="text-sm">Nenhuma disposição encontrada entre os registros carregados. Relação ausente não equivale a neutra.</p>:
+          filteredList.map(a=><article key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-900/20 p-3">
             <div><p className="font-medium">{titleOf(a.source,entities)} <ArrowRight className="inline size-4"/> {titleOf(a.target,entities)}</p>
               <p className="text-sm">{relationLabels[a.disposition]} · {a.disposition>0?'+':''}{a.disposition} · v{a.version}</p>
               <p className="text-xs text-stone-600">{a.reason}</p></div>
             <button className={actionClass} type="button" onClick={()=>startForm('relation',a)}>Editar</button>
           </article>)}
+        {data.pagination.attitudes.hasMore&&<p className="text-xs text-amber-900">Há relações em outras páginas ainda não carregadas; o filtro atual não equivale a uma busca global.</p>}
         {data.pagination.attitudes.hasMore&&<button type="button" className={actionClass}
           disabled={busy||paging!==null} onClick={()=>void loadNextPage('attitudes')}>
           {paging==='attitudes'?'Carregando…':'Carregar mais 100 relações'}</button>}
@@ -1031,6 +1080,17 @@ export function FirebaseNarratorRelations(){
             <select className={formClass} value={regionFilter} onChange={e=>setRegionFilter(e.target.value)}>
               <option value="">Todas as regiões</option>
               {regions.map(region=><option key={region} value={region}>{region}</option>)}
+            </select>
+          </label>
+          <label className="block min-w-[200px] flex-1 text-sm">Tipo de entidade
+            <select className={formClass} value={entityTypeFilter}
+              onChange={e=>setEntityTypeFilter(e.target.value as 'all'|Ref['kind'])}>
+              <option value="all">Todos os tipos</option>
+              <option value="house">Casa Nobre</option>
+              <option value="merchant">Casa Mercantil</option>
+              <option value="npc">NPC</option>
+              <option value="faction">Facção ou ordem</option>
+              <option value="crown_institution">Instituição da Coroa</option>
             </select>
           </label>
         </div>
