@@ -1,5 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
+import {vassalCrestUrl} from '@/lib/house/vassal-links';
+import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {
   ArrowRight,BookOpen,Building2,Clock3,FileText,
@@ -91,6 +93,19 @@ async function action<T>(payload:Record<string,unknown>):Promise<T>{
 }
 function relationColor(n:number){return n>0?'#327444':n<0?'#a03832':'#967135';}
 function abbreviate(s:string){return s.replace(/^Casa\s+/i,'').slice(0,19);}
+function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y:number;diameter:number}){
+  const [broken,setBroken]=useState<string|null>(null);
+  const resolved=entity?.kind==='house'?
+    vassalCrestUrl(entity.crest)??heraldicCrestUrl(heraldicHouseKey(entity.name)):null;
+  // Use only registered local campaign artwork in the SVG; unknown or remote
+  // URLs fall back to the original heraldic placeholder, without broken links.
+  const image=resolved&&(resolved.startsWith('/cormyr/')||
+    resolved.startsWith('/house-flags/'))&&broken!==resolved?resolved:null;
+  return image?<image key={image} x={x-diameter/2} y={y-diameter/2}
+    width={diameter} height={diameter} href={image} preserveAspectRatio="xMidYMid meet"
+    onError={()=>setBroken(image)} aria-label={'Brasão da '+(entity?.name??'Casa')}/>:
+    <text x={x} y={y+7} textAnchor="middle" fill="#754222" fontSize={diameter*.45}>◆</text>;
+}
 function RelationshipMap({
   focus,entities,attitudes,onSelect,polar,
 }:{
@@ -138,9 +153,13 @@ function RelationshipMap({
           const to=outgoing?other:{x:450,y:264};
           const d=Math.hypot(to.x-from.x,to.y-from.y);
           const ux=(to.x-from.x)/d,uy=(to.y-from.y)/d;
+          const reciprocal=edges.some(other=>other.id!==a.id&&
+            keyOf(other.source)===keyOf(a.target)&&keyOf(other.target)===keyOf(a.source));
+          // Reciprocal links use opposite parallel tracks so neither arrow is hidden.
+          const shift=reciprocal?7:0,nx=-uy*shift,ny=ux*shift;
           return <g key={a.id}>
-            <line x1={from.x+ux*42} y1={from.y+uy*42}
-              x2={to.x-ux*45} y2={to.y-uy*45}
+            <line x1={from.x+ux*42+nx} y1={from.y+uy*42+ny}
+              x2={to.x-ux*45+nx} y2={to.y-uy*45+ny}
               stroke={relationColor(a.disposition)} strokeWidth="2.4"
               strokeDasharray={a.disposition===0?'6 5':undefined}
               markerEnd={a.disposition>0?'url(#relations-arrow-positive)':
@@ -156,15 +175,14 @@ function RelationshipMap({
           onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onSelect(p.key);}}}
           className="cursor-pointer">
           <circle cx={p.x} cy={p.y} r="34" fill="#fffdf8" stroke="#ae8e61" strokeWidth="2"/>
-          <text x={p.x} y={p.y+6} textAnchor="middle"
-            fontSize="22" fill="#754222">◆</text>
+          <RelationCrest entity={e} x={p.x} y={p.y} diameter={45}/>
           <text x={p.x} y={p.y+53} textAnchor="middle" fontSize="12"
             fontWeight="600" fill="#362516">{abbreviate(e?.name??'Desconhecido')}</text>
         </g>;
       })}
       <circle cx="450" cy="264" r="50" fill="#f4e3bb" stroke="#793f1b" strokeWidth="3"/>
-      <text x="450" y="258" textAnchor="middle" fill="#793f1b" fontSize="23">♜</text>
-      <text x="450" y="278" textAnchor="middle" fill="#793f1b" fontSize="12" fontWeight="700">FOCO</text>
+      <RelationCrest entity={selected} x={450} y={264} diameter={64}/>
+      <text x="450" y="299" textAnchor="middle" fill="#793f1b" fontSize="10" fontWeight="700">FOCO</text>
       <text x="450" y="329" textAnchor="middle" fill="#362516" fontSize="17"
         fontWeight="700">{abbreviate(selected.name)}</text>
     </svg>
