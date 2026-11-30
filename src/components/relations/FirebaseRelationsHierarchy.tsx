@@ -1,0 +1,99 @@
+import {useEffect,useMemo,useState} from 'react';
+export type DiplomaticHouse={id:string;name:string;region?:string;parentHouseId?:string|null;
+  hierarchyKind?:string;hierarchyNote?:string;catalogOnly?:boolean};
+const labels:Record<string,string>={
+  documented:'Documentada',regional:'Regional',historical:'Histórica',
+  unknown:'Indefinida',crown:'Coroa',unmapped:'Não mapeada'};
+const cls='rounded border border-amber-900/25 bg-[#fff8eb] px-3 py-2 text-sm';
+const input='w-full rounded border border-amber-900/25 bg-white p-2 text-sm';
+const normal=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
+  houses:DiplomaticHouse[];focus:string;onFocus:(id:string)=>void;
+}){
+  const [query,setQuery]=useState(''),[kind,setKind]=useState(''),[region,setRegion]=useState(''),[page,setPage]=useState(0);
+  const indexed=useMemo(()=>new Map(houses.map(h=>[h.id,h])),[houses]);
+  const selected=indexed.get(focus),parent=selected?.parentHouseId?indexed.get(selected.parentHouseId):null;
+  const children=houses.filter(h=>h.parentHouseId===focus);
+  const missing=houses.filter(h=>!h.parentHouseId&&h.hierarchyKind!=='crown');
+  const edges=houses.filter(h=>h.parentHouseId&&indexed.has(h.parentHouseId));
+  const regions=[...new Set(houses.map(h=>h.region).filter((r):r is string=>Boolean(r)))]
+    .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const filtered=houses.filter(h=>(!kind||h.hierarchyKind===kind)&&(!region||h.region===region)&&
+    (!query||normal([h.name,h.region??'',indexed.get(h.parentHouseId??'')?.name??''].join(' ')).includes(normal(query))))
+    .sort((a,b)=>(a.region??'').localeCompare(b.region??'','pt-BR')||a.name.localeCompare(b.name,'pt-BR'));
+  useEffect(()=>{setPage(0);},[query,kind,region]);
+  const max=Math.max(1,Math.ceil(filtered.length/24));
+  return <section className="space-y-4" aria-label="Vassalagem documental das Casas de Cormyr">
+    <h3 className="font-serif text-xl font-bold">Vassalagens e suseranias do acervo</h3>
+    <p className="text-sm text-stone-700">Fonte: cadastro público das Casas de Cormyr.
+      Vínculos documentais ou históricos não são pactos operacionais e não criam
+      automaticamente disposição política, lealdade ou obrigação.</p>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {[
+        ['Casas canônicas',houses.filter(h=>h.hierarchyKind!=='unmapped').length],
+        ['Suseranias indicadas',edges.length],
+        ['Documentadas',houses.filter(h=>h.hierarchyKind==='documented').length],
+        ['Sem suserano definido',missing.length],
+      ].map(([title,value])=><div key={title} className="rounded border border-amber-900/20 bg-white p-3">
+        <p className="text-xs text-stone-600">{title}</p>
+        <p className="font-mono text-2xl font-bold">{value}</p>
+      </div>)}
+    </div>
+    {selected&&<div className="rounded-lg border border-amber-900/20 bg-white p-4">
+      <h4 className="font-semibold">{selected.name} · {labels[selected.hierarchyKind??'']??'Não classificada'}</h4>
+      <p className="text-sm">Suserano: <strong>{parent?.name??
+        (selected.hierarchyKind==='crown'?'Coroa':'Não definido no cadastro')}</strong></p>
+      {selected.hierarchyNote&&<p className="mt-1 text-xs text-stone-600">{selected.hierarchyNote}</p>}
+      <p className="mt-2 text-sm">Casas subordinadas indicadas: {children.length}</p>
+      {children.length>0&&<div className="mt-2 flex flex-wrap gap-2">
+        {children.map(h=><button key={h.id} type="button" className={cls}
+          onClick={()=>onFocus(h.id)}>{h.name}</button>)}
+      </div>}
+    </div>}
+    <div className="grid gap-3 sm:grid-cols-3">
+      <label className="text-sm">Pesquisar Casa ou suserano
+        <input className={input} value={query} onChange={e=>setQuery(e.target.value)}/>
+      </label>
+      <label className="text-sm">Região
+        <select className={input} value={region} onChange={e=>setRegion(e.target.value)}>
+          <option value="">Todas</option>{regions.map(r=><option key={r} value={r}>{r}</option>)}
+        </select>
+      </label>
+      <label className="text-sm">Classificação do vínculo
+        <select className={input} value={kind} onChange={e=>setKind(e.target.value)}>
+          <option value="">Todas</option>{Object.entries(labels).map(([k,v])=>
+            <option key={k} value={k}>{v}</option>)}
+        </select>
+      </label>
+    </div>
+    <p className="text-xs" role="status">{filtered.length} Casas encontradas; os seis registros
+      sem suserano conhecido permanecem sem atribuição.</p>
+    <div className="overflow-x-auto rounded border border-amber-900/20">
+      <table className="w-full min-w-[580px] text-left text-sm">
+        <thead className="bg-amber-50"><tr><th className="p-3">Casa</th>
+          <th className="p-3">Região</th><th className="p-3">Suserano indicado</th>
+          <th className="p-3">Natureza</th></tr></thead>
+        <tbody>{filtered.slice(page*24,(page+1)*24).map(h=><tr key={h.id} className="border-t border-amber-900/10">
+          <td className="p-3"><button type="button" className="font-semibold hover:underline"
+            onClick={()=>onFocus(h.id)}>{h.name}</button></td>
+          <td className="p-3">{h.region??'—'}</td>
+          <td className="p-3">{h.parentHouseId?indexed.get(h.parentHouseId)?.name??'Não localizada':
+            h.hierarchyKind==='crown'?'Coroa':'Não informado'}</td>
+          <td className="p-3">{labels[h.hierarchyKind??'']??'Não classificada'}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <nav className="flex items-center justify-between gap-2" aria-label="Páginas da vassalagem">
+      <button type="button" className={cls} disabled={page<=0}
+        onClick={()=>setPage(v=>Math.max(0,v-1))}>Anterior</button>
+      <span className="text-sm">Página {page+1} de {max}</span>
+      <button type="button" className={cls} disabled={page>=max-1}
+        onClick={()=>setPage(v=>Math.min(max-1,v+1))}>Próxima</button>
+    </nav>
+    <details className="rounded border border-amber-900/20 p-3 text-sm">
+      <summary className="cursor-pointer font-semibold">Casas sem suserano indicado ({missing.length})</summary>
+      <p className="mt-2">{missing.map(h=>h.name).join(' · ')}</p>
+      <p className="mt-2 text-xs">Não preencher lacunas sem documento aprovado pelo Narrador.</p>
+    </details>
+  </section>;
+}
