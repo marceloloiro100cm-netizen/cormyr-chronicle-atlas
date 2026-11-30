@@ -4,11 +4,14 @@ import {LanguageSwitcher} from '@/components/language-switcher';
 import {useTranslation} from '@/lib/i18n/context';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {CormyrSignature} from '@/components/cormyr-signature';
+import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
 import {Icon,NARRATOR_MOBILE,useMedia} from './narrator-ui';
 import './narrator-workspace.css';
 
 // O relógio completo só existe na área autenticada; carregado sob demanda como em CampaignShell.
 const PrivateClockBody=lazy(()=>import('@/components/campaign-private-clock'));
+const FirebaseNarratorRelations=lazy(()=>import('@/components/relations/FirebaseNarratorRelations')
+ .then(m=>({default:m.FirebaseNarratorRelations})));
 
 export type NarratorMenuEntry=readonly [string,string];
 /** Rótulo curto do rail e da barra inferior (o nome completo fica no aria-label). */
@@ -37,7 +40,12 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
  const [accountOpen,setAccountOpen]=useState(false);
  const [moreOpen,setMoreOpen]=useState(false);
  const accountRef=useRef<HTMLDivElement>(null);
- const items=[...menu,...(extra?[extra]:[])];
+ // The active Firebase Council renders the Teia; the original protected
+ // players-workspace.tsx and its historical navigation remain byte-identical.
+ const teiaAllowed=firebaseWorkspaceClient()!==null;
+ const menuEntries=teiaAllowed?menu.flatMap(entry=>entry[0]==='dossies'
+   ?[['teia','Teia de Relações'] as const,entry]:[entry]):menu;
+ const items=[...menuEntries,...(extra?[extra]:[])];
  useEffect(()=>{
   if(!accountOpen&&!moreOpen)return;
   const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){setAccountOpen(false);setMoreOpen(false);}};
@@ -101,9 +109,15 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
    <span>{message}</span><button type="button" onClick={onDismissMessage} aria-label="Fechar aviso"><Icon name="close" size={16}/></button></div>}
   <div className="nw-body">
    {!mobile&&<nav className="nw-rail" aria-label="Menu do Narrador">
-    {menu.map(navButton)}<span className="nw-spacer"/>{extra&&navButton(extra)}
+    {menuEntries.map(navButton)}<span className="nw-spacer"/>{extra&&navButton(extra)}
    </nav>}
-   <main className={'nw-main'+(section==='missivas'?' nw-main--app':'')}>{children}</main>
+   <main className={'nw-main'+(section==='missivas'?' nw-main--app':'')}>
+    {teiaAllowed&&section==='teia'
+     ?<Suspense fallback={<p role="status" className="p-4">Carregando Teia de Relações…</p>}>
+       <FirebaseNarratorRelations/>
+      </Suspense>
+     :children}
+   </main>
   </div>
   {mobile&&<nav className="nw-bottom" aria-label="Menu do Narrador">
    {primary.map(navButton)}
