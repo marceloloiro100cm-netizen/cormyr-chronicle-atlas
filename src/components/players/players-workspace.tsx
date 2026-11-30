@@ -315,9 +315,9 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
     return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
       extra={['acessos-firebase','Contas e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
-      represent={<select aria-label="Acessar como jogador" className="nw-represent" defaultValue="" onChange={async e=>{const select=e.currentTarget;if(!select.value)return;
+      represent={<select aria-label={firebaseMode?'Prévia diplomática de jogador':'Acessar como jogador'} className="nw-represent" defaultValue="" onChange={async e=>{const select=e.currentTarget;if(!select.value)return;
         if(firebaseMode){setFirebasePreviewPlayer(select.value);select.value='';return;}
-        const r=await supabase.rpc('start_campaign_representation',{p_player:select.value});select.value='';if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}><option value="">Acessar como jogador…</option><RepresentationOptions players={data.players} houses={data.houses} selfUserId={data.user.id}/></select>}
+        const r=await supabase.rpc('start_campaign_representation',{p_player:select.value});select.value='';if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}><option value="">{firebaseMode?'Prévia diplomática de jogador…':'Acessar como jogador…'}</option><RepresentationOptions players={data.players} houses={data.houses} selfUserId={data.user.id}/></select>}
       account={<><ChangePasswordButton/><Button variant="outline" onClick={signout}>Sair</Button></>}
       message={message} onDismissMessage={()=>setMessage('')}>{narratorSection}</NarratorWorkspace>;
   }
