@@ -230,7 +230,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         return {id:record.id,title:record.title,summary:record.summary,
           state:record.state,version:record.version,
           sourceHouseId:record.sourceHouseId,targetHouseId:record.targetHouseId,
-          type:record.type};
+          type:record.type,createdAt:record.createdAt,publishedAt:record.publishedAt,
+          withdrawnAt:record.state==='withdrawn'?record.withdrawnAt??null:null};
       }
       try{return proposalForNarrator(record);}
       catch{deny('invalid_diplomatic_proposal_source',503);}
