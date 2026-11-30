@@ -58,6 +58,7 @@ export function validEntityRef(value: unknown): value is RelationsEntityRef {
   return typeof ref['kind'] === 'string' &&
     ENTITY_KINDS.has(ref['kind'] as RelationsEntityKind) &&
     typeof ref['id'] === 'string' && ref['id'].trim().length > 0 &&
+    ref['id'] !== '.' && ref['id'] !== '..' &&
     ref['id'].length <= 128 && !/[\/\u0000-\u001f\u007f]/.test(ref['id']);
 }
 
