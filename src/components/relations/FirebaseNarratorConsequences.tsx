@@ -111,11 +111,19 @@ export function FirebaseNarratorConsequences({
     if(locked)return;
     const why=(reviewReasons[item.id]??'').trim();
     if(why.length<10){setError('Escreva uma justificativa de revisão com pelo menos 10 caracteres.');return;}
-    const relation=attitudes.find(a=>keyOf(a.source)===keyOf(item.source)&&
-      keyOf(a.target)===keyOf(item.target));
-    if(kind==='apply'&&!relation){
-      setError('Não há disposição política registrada entre estas entidades. Cadastre a relação A→B antes de aplicar.');
-      return;
+    // A relation may be outside the first 100 registered dispositions.
+    // Resolve its current version from the narrator-only API, not from a
+    // potentially incomplete page, before the transactional approval.
+    let relation:Attitude|null=attitudes.find(a=>keyOf(a.source)===keyOf(item.source)&&
+      keyOf(a.target)===keyOf(item.target))??null;
+    if(kind==='apply'){
+      try{relation=await onMutation({action:'getAttitude',
+        source:item.source,target:item.target}) as Attitude|null;}
+      catch{setError('Não foi possível consultar a versão atual da relação. Atualize e tente novamente.');return;}
+      if(!relation){
+        setError('Não há disposição política registrada entre estas entidades. Cadastre a relação A→B antes de aplicar.');
+        return;
+      }
     }
     const saved=await execute({
       action:kind==='apply'?'applyConsequence':'rejectConsequence',
