@@ -62,7 +62,7 @@ test('fonte operacional prevalece sem modificar atividade nem duplicar organizaÃ
   const houses=mergeDiplomaticHouses([{id:'ashkar',name:'Ashkar',
     region:'Dragon Coast',crest:null},{id:'phelles',name:'Phelles atualizado',
     region:'Crownlands',crest:null}]);
-  assert.equal(houses.length,173);
+  assert.equal(houses.length,172); // Ashkar and Phelles already occur in the source archive.
   assert.equal(houses.find(h=>h.id==='phelles').name,'Phelles atualizado');
   assert.equal(houses.find(h=>h.id==='phelles').catalogOnly,false);
   assert.equal(houses.find(h=>h.id==='evenhand').catalogOnly,true);
