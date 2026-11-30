@@ -113,7 +113,8 @@ export function createEmulatorSpyMissionsService({db,auth,snapshotId,env=process
           if(change.agent)tx.set(assets.doc(change.agent.id),change.agent);
           putEvent(tx,change.event);
         }
-        return {advanced:advanced.length,repaired:repair.changes.length,flagged:problems.length};
+        return {advanced:advanced.length,repaired:repair.changes.length,
+          flagged:problems.length,solarCorrection:repair.status};
       });
     },
     async houseTimeline(idToken,houseId){
