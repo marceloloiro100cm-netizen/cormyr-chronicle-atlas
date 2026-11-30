@@ -41,7 +41,7 @@ export function validHarptosKey(value){
   const day=value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(day)return validateHarptosDate(Number(day[1]),Number(day[2])-1,
     Number(day[3]),null);
-  const festival=value.match(/^(\\d{4})-F-(midwinter|greengrass|midsummer|shieldmeet|highharvestide|feast-moon)$/);
+  const festival=value.match(/^(\d{4})-F-(midwinter|greengrass|midsummer|shieldmeet|highharvestide|feast-moon)$/);
   if(!festival)return false;
   // Festival months are determined by the official Harptos validator.
   const months={midwinter:0,greengrass:3,midsummer:6,
