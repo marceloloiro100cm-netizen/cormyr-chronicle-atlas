@@ -105,11 +105,11 @@ describe('7c: jornadas, decisão e sigilo dos dossiês',()=>{
  });
  it('corrige Solar no Firebase sem mudar outros agentes ou o arquivo original',async()=>{
   const solarSource=structuredClone(source);
-  solarSource.assets[0].codename='Solar';
-  solarSource.catalog[1].name='Casa Blacksilver';
-  solarSource.timeline[0].departureKey='1522-10-01';
-  solarSource.timeline[0].arrivalKey='1522-10-11';
-  solarSource.timeline[0].investigationEndKey='1522-10-21';
+  solarSource.assets[0]!.codename='Solar';
+  solarSource.catalog[1]!.name='Casa Blacksilver';
+  solarSource.timeline[0]!.departureKey='1522-10-01';
+  solarSource.timeline[0]!.arrivalKey='1522-10-11';
+  solarSource.timeline[0]!.investigationEndKey='1522-10-21';
   const snapshotBefore=structuredClone(solarSource);
   const m=memory(),clock={year:1522,month:9,day:21,version:4};
   const payload={db:m.db,snapshotId:snapshot,scope,source:solarSource,
