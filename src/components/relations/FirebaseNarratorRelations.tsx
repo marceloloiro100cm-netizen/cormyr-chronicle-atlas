@@ -312,7 +312,7 @@ export function FirebaseNarratorRelations(){
       .catch(()=>{if(active)setFocalError('Não foi possível consultar todas as relações desta Casa. Atualize a Teia.');})
       .finally(()=>{if(active)setFocalBusy(false);});
     return ()=>{active=false;};
-  },[data,focus]);
+  },[data?.houses,data?.entities,focus]);
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
   const active=entities.filter(e=>!e.archived);
   const filtered=active.filter(e=>e.name.toLocaleLowerCase('pt-BR')
