@@ -149,3 +149,38 @@ o serviço operacional de Espionagem.
   afetam automaticamente tesouro, exércitos, espionagem ou jogadores.
 - Nenhum teste em emulador ou com identidade real do Firebase substitui o
   aceite específico de homologação. O projeto ainda depende desse gate.
+
+### Paginação e consultas focais (V1.2 — sem deploy)
+- `overview` retorna até 100 registros **por coleção operacional**
+  (`attitudes`, `ties`, `obligations`, `consequences`) com
+  `pagination[colecao].hasMore` e `nextCursor`. Não falha simplesmente
+  por haver mais de 1.000 disposições na campanha.
+- `listPage` aceita exclusivamente a coleção permitida e um cursor de
+  documento originado de página anterior. Ordem determinística pelo ID
+  Firestore (`__name__`); páginas de até 100 itens. Nenhuma paginação
+  é pública ou liberada sem autenticação do Narrador.
+- `focusRecords` recebe uma referência tipada da Casa/entidade selecionada,
+  consulta as seis direções relevantes (disposição, pacto, obrigação), e
+  filtra `kind` e `id` completos antes de devolver os vínculos.
+  A consulta focal independe da página aberta em “Relações”.
+- `getAttitude` consulta, por referência exata e autenticação atual, a
+  disposição necessária para aprovação de consequência. A interface não
+  assume que um registro está ausente por não estar na primeira página.
+- A tela mostra contagens **carregadas** e carrega páginas adicionais
+  somente mediante ação explícita, preservando a responsividade.
+  Consulta focal não é repetida a cada avanço da lista geral.
+- Todas as respostas passam pela autorização privada antes e depois
+  da leitura e conservam limite de bytes. Testes abrangem 1.201
+  disposições, navegação completa por cursor e negação para Jogador,
+  Editor e usuário não autenticado.
+
+**Limites remanescentes, sem ocultação silenciosa:** catálogo de
+entidades adicionais com mais de 300, mais de 250 Casas canônicas,
+qualquer uma das seis consultas focais com mais de 500 registros e
+respostas acima de 850 KB falham de forma explícita e sem revelar conteúdo,
+até existir uma paginação de foco ainda maior. Os indicadores da tela
+não se apresentam como totais oficiais quando o conjunto consultado
+ainda está paginado.
+
+**A integração ainda depende de homologação com contas reais do Firebase,
+testes negativos de segurança e aceite antes de qualquer flag/deploy.**
