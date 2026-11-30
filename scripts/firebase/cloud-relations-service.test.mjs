@@ -5,6 +5,7 @@ import {
   parseObligation,transitionAllowed,digest,validHarptosKey,
 } from './cloud-relations-core.mjs';
 import {createFirebaseCloudRelations} from './cloud-relations-service.mjs';
+import {canonicalHouseStateHash} from './cloud-relations-signals.mjs';
 
 const snapshot='a'.repeat(64);
 const a={kind:'house',id:'house-a'},b={kind:'house',id:'house-b'};
@@ -334,12 +335,14 @@ describe('Teia de Relações — sinais consultivos de Casas e Espionagem',()=>{
       {id:'v1',houseId:b.id,name:'Casa Vassala',status:'approved',loyalty:'loyal'},
       {id:'v2',houseId:'house-unknown',name:'Sem Casa oficial',status:'proposed'},
     ]};
+    const originalState={houseId:a.id,vassals:[]};
     f.put('migrationNobleHouseStage/'+snapshot+'/sheets/'+digest('noble-sheet:'+a.id),
-      {houseId:a.id,version:2,state:{houseId:a.id}});
+      {houseId:a.id,version:2,state:originalState});
     f.put(f.runtime+'/houseEconomies/'+digest('house:'+a.id),{
       houseId:a.id,private:true,status:'active',sourceSnapshotId:snapshot,
       sourceReconciled:true,seedVerified:true,sourceSheetVersion:2,
-      stateHash:'f'.repeat(64),sourceStateHash:'a'.repeat(64),state,
+      stateHash:canonicalHouseStateHash(state),
+      sourceStateHash:canonicalHouseStateHash(originalState),state,
     });
     const signals=await f.service.execute(token,{
       action:'focusSignals',focus:a,
