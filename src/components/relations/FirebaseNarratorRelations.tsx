@@ -200,12 +200,17 @@ export function RelationshipMap({
       y:264+Math.sin(angle)*distance+shift.y};
   });
   const pointByKey=new Map(points.map(p=>[p.key,p]));
-  const selectedAttitude=selectedLink?.kind==='attitude'?
-    graph.attitudes.find(a=>a.id===selectedLink.id):null;
-  const selectedTie=selectedLink?.kind==='tie'?
-    graph.ties.find(t=>t.id===selectedLink.id):null;
-  const selectedObligation=selectedLink?.kind==='obligation'?
-    graph.obligations.find(o=>o.id===selectedLink.id):null;
+  // Graph projection owns only safe geometry fields; dossier details come
+  // from the original narrator-authorized records, but only for a visible link.
+  const selectedAttitude=selectedLink?.kind==='attitude'&&
+    graph.attitudes.some(a=>a.id===selectedLink.id)?
+    attitudes.find(a=>a.id===selectedLink.id):null;
+  const selectedTie=selectedLink?.kind==='tie'&&
+    graph.ties.some(t=>t.id===selectedLink.id)?
+    ties.find(t=>t.id===selectedLink.id):null;
+  const selectedObligation=selectedLink?.kind==='obligation'&&
+    graph.obligations.some(o=>o.id===selectedLink.id)?
+    obligations.find(o=>o.id===selectedLink.id):null;
   const selectedTitle=selectedAttitude?
     titleOf(selectedAttitude.source,entities)+' → '+titleOf(selectedAttitude.target,entities):
     selectedTie?titleOf(selectedTie.source,entities)+' → '+titleOf(selectedTie.target,entities):
