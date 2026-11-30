@@ -5,10 +5,11 @@
  */
 export type RelationMapRef={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
 export type RelationMapEntity=RelationMapRef&{name:string;archived?:boolean;
-  parentHouseId?:string|null;hierarchyKind?:string;hierarchyNote?:string};
+  parentHouseId?:string|null;formerParentHouseId?:string|null;
+  hierarchyKind?:string;hierarchyNote?:string};
 export type RelationMapVassalage={
   id:string;vassal:RelationMapRef;suzerain:RelationMapRef;
-  hierarchyKind:string;hierarchyNote:string;
+  hierarchyKind:string;hierarchyNote:string;formerParentHouseId:string|null;
 };
 export type RelationMapAttitude={
   id:string;source:RelationMapRef;target:RelationMapRef;disposition:number;
@@ -61,7 +62,8 @@ export function buildRelationFocusGraph({
       vassal:{kind:'house' as const,id:e.id},
       suzerain:{kind:'house' as const,id:e.parentHouseId!},
       hierarchyKind:e.hierarchyKind??'unknown',
-      hierarchyNote:e.hierarchyNote??''}))
+      hierarchyNote:e.hierarchyNote??'',
+      formerParentHouseId:e.formerParentHouseId??null}))
     .filter(edge=>neighborOf(focus,edge.vassal,edge.suzerain)!==null):[];
   const all=new Set<string>();
   for(const a of political)all.add(neighborOf(focus,a.source,a.target)!);
