@@ -103,8 +103,9 @@ export function FirebaseRelationsSharingDesk(){
       publishKey.current=null;
       setNotice('Comunicado publicado. Apenas o texto aprovado foi compartilhado.');
       setTitle('');setSummary('');
+      await refresh();
     }catch(e){setError(e instanceof Error?e.message:'Publicação não concluída.');}
-    finally{setBusy(false);void refresh();}
+    finally{setBusy(false);}
   }
   async function withdraw(b:BulletinRecord){
     const reason=withdrawReason[b.id]??'';
@@ -118,8 +119,9 @@ export function FirebaseRelationsSharingDesk(){
         reason,expectedVersion:b.version,requestKey:key});
       delete withdrawKeys.current[b.id];
       setNotice('Comunicado retirado da camada compartilhada.');
+      await refresh();
     }catch(e){setError(e instanceof Error?e.message:'Retirada não concluída.');}
-    finally{setBusy(false);void refresh();}
+    finally{setBusy(false);}
   }
   async function review(req:RequestRecord,decision:'acknowledged'|'declined'){
     const reply=replies[req.id]??'';
@@ -135,8 +137,9 @@ export function FirebaseRelationsSharingDesk(){
         decision,reply,expectedVersion:req.version,requestKey:key});
       delete reviewKeys.current[scope];
       setNotice('Resposta registrada e disponível apenas à Casa autora.');
+      await refresh();
     }catch(e){setError(e instanceof Error?e.message:'Revisão não concluída.');}
-    finally{setBusy(false);void refresh();}
+    finally{setBusy(false);}
   }
   return <section className="space-y-5" aria-label="Publicação diplomática e propostas das Casas">
     <header className="space-y-1">
