@@ -109,8 +109,8 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         next.editableHouseIds[0]??next.houses[0]?.id??'');
       setHouseId(old=>next.editableHouseIds.includes(old)?old:next.editableHouseIds[0]??'');
       const firstSource=next.editableHouseIds[0]??'';
-      setTargetId(old=>next.houses.some(h=>h.id===old&&h.id!==firstSource)
-        ?old:next.houses.find(h=>h.id!==firstSource)?.id??'');
+      setTargetId(old=>next.houses.some(h=>h.id===old&&h.id!==firstSource&&!h.extinct)
+        ?old:next.houses.find(h=>h.id!==firstSource&&!h.extinct)?.id??'');
     }catch(e){if(request.current===id)setError(e instanceof Error?e.message:'Consulta indisponível.');}
     finally{if(request.current===id)setBusy(false);}
   }
@@ -154,7 +154,8 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   async function send(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     if(role!=='jogador'||sending||!houseId||!targetId||houseId===targetId)return;
-    if(!data?.editableHouseIds.includes(houseId))return;
+    if(!data?.editableHouseIds.includes(houseId)||
+      data.houses.some(h=>h.id===targetId&&h.extinct))return;
     const key=ticket.current??crypto.randomUUID();ticket.current=key;
     setSending(true);setNotice('');setError('');
     try{
@@ -261,7 +262,8 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             <label className="text-sm font-semibold">Sua Casa
               <select className={inputClass} value={houseId}
                 onChange={e=>{setHouseId(e.target.value);
-                  if(targetId===e.target.value)setTargetId(houses.find(h=>h.id!==e.target.value)?.id??'');
+                  if(targetId===e.target.value)setTargetId(houses.find(h=>
+                    h.id!==e.target.value&&!h.extinct)?.id??'');
                   ticket.current=null;}}>
                 {houses.filter(h=>data.editableHouseIds.includes(h.id))
                   .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
@@ -270,7 +272,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             <label className="text-sm font-semibold">Casa de destino
               <select className={inputClass} value={targetId}
                 onChange={e=>{setTargetId(e.target.value);ticket.current=null;}}>
-                {houses.filter(h=>h.id!==houseId)
+                {houses.filter(h=>h.id!==houseId&&!h.extinct)
                   .map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
             </label>

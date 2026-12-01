@@ -399,6 +399,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       if(context.viewer.profile!=='jogador'||
         !context.viewer.editHouseIds.includes(payload.houseId))
         deny('access_denied',403);
+      if(canonicalHouse(payload.targetHouseId)?.extinct)
+        deny('house_extinct',409);
       const [origin,target]=await Promise.all([
         tx.get(houses.doc(digest('house:'+payload.houseId))),
         tx.get(houses.doc(digest('house:'+payload.targetHouseId))),
@@ -430,6 +432,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     if(!validRef(ref))deny('invalid_entity_ref',400);
     if(ref.kind==='house'){
       const h=await tx.get(houses.doc(digest('house:'+ref.id)));
+      // Extinct Houses remain in the historical catalog, never in new treaties.
+      if(canonicalHouse(ref.id)?.extinct)deny('house_extinct',409);
       // Historical Houses not operating in the Firebase migration still exist
       // in the public noble catalog and may be referenced in diplomatic records.
       if(!canonicalHouse(ref.id)&&
@@ -517,7 +521,8 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           consequences:{hasMore:consequencesPage.hasMore,nextCursor:consequencesPage.nextCursor},
         },
         totals:{
-          entities:official.length+add.filter(e=>!e.archived).length,
+          entities:official.filter(h=>!h.archived).length+
+            add.filter(e=>!e.archived).length,
           attitudes:relations.length,
           activeTies:formal.filter(t=>t.status==='active').length,
           openObligations:obligationsList.filter(o=>o.status==='open').length,

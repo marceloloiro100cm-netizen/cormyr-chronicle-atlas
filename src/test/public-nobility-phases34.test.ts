@@ -4,7 +4,7 @@ import {resolve,extname} from 'node:path';
 import {runInNewContext} from 'node:vm';
 
 const publicFile=(path:string)=>readFileSync(resolve(process.cwd(),'public/cormyr',path),'utf8');
-type House={nobleId:string;name:string;region:string;crest:string;portrait?:string;historyPath?:string;hierarchy?:{kind?:string;parent?:string|null};catalogClassification?:string};
+type House={nobleId:string;name:string;region:string;crest:string;portrait?:string;historyPath?:string;hierarchy?:{kind?:string;parent?:string|null;formerParent?:string|null};catalogClassification?:string};
 type Navigator={
  TYPES:{value:string;label:string}[];
  kindOf:(h:House)=>string;
@@ -27,11 +27,11 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const {nav}=helpers(),all=houses(),app=publicFile('app.js'),html=publicFile('index.html');
   expect(nav.TYPES.map(x=>x.value)).toEqual(['','royal','major','vassal','historical','unconfirmed']);
   const counts=all.reduce((result,h)=>{const type=nav.kindOf(h);result[type]=(result[type]||0)+1;return result;},{} as Record<string,number>);
-  expect(counts).toEqual({royal:1,vassal:141,major:10,historical:16,unconfirmed:4});
+  expect(counts).toEqual({royal:1,vassal:152,major:10,historical:6,unconfirmed:4});
   expect(nav.matchesKind(byName(all,'Phelles'),'royal')).toBe(true);
   expect(nav.matchesKind(byName(all,'Drauthglas'),'unconfirmed')).toBe(true);
   expect(html).toContain('id="noble-kind"');
-  expect(html).toContain('nobility-navigation.js?v=20261127p34');
+  expect(html).toContain('nobility-navigation.js?v=20261130feudal');
   expect(app).toContain("kind:params.get('kind')||''");
   expect(app).toContain("state.noble.kind=e.target.value");
   expect(app).toContain("params.set(key,String(value))");
@@ -41,7 +41,7 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
  });
  it('resolve todos os vínculos explícitos do catálogo sem inventar Casas',()=>{
   const {nav}=helpers(),all=houses();
-  expect(all).toHaveLength(172);
+  expect(all).toHaveLength(173);
   expect(new Set(all.map(h=>h.nobleId)).size).toBe(all.length);
   expect(new Set(all.map(h=>h.name)).size).toBe(all.length);
   for(const house of all){
@@ -50,7 +50,11 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
    if(parentName)expect(relation.parent?.name,house.name+' -> '+parentName).toBe(parentName);
    const allChildren=[...relation.direct,...relation.historical,...relation.pending];
    for(const child of allChildren){
-    expect(child.hierarchy?.parent,child.name+' -> '+house.name).toBe(house.name);
+    expect(
+      child.hierarchy?.parent===house.name||
+      child.hierarchy?.formerParent===house.name,
+      child.name+' -> '+house.name
+    ).toBe(true);
     expect(child.nobleId).not.toBe(house.nobleId);
    }
   }
@@ -63,6 +67,14 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const marliir=nav.relations(all,byName(all,'Marliir'));
   expect(marliir.historical.length).toBe(10);
   expect(marliir.direct).toHaveLength(0);
+  const evenhand=nav.relations(all,byName(all,'Evenhand'));
+  const formerNames=marliir.historical.map(h=>h.name).sort();
+  const currentNames=evenhand.direct.filter(h=>
+    h.hierarchy?.formerParent==='Marliir').map(h=>h.name).sort();
+  expect(currentNames).toEqual(formerNames);
+  expect(byName(all,'Montgomery').hierarchy?.parent).toBe('Iverson');
+  expect(nav.kindOf(byName(all,'Marliir'))).toBe('historical');
+  expect(nav.kindOf(byName(all,'Obarskyr'))).toBe('historical');
   expect(nav.relations(all,byName(all,'Phelles')).direct.some(h=>h.name==='Huntinghorn')).toBe(true);
   const app=publicFile('app.js');
   expect(app).toContain('Casas sob suserania documentada');
@@ -110,11 +122,11 @@ describe('Nobreza — faixa de mídia sem downloads',()=>{
 });
 
 describe('Nobreza — fase 4, integridade de todo o acervo público',()=>{
- it('mantém 172 bandeiras webp válidas, 98 retratos e 170 arquivos históricos acessíveis',()=>{
+ it('mantém 173 brasões válidos, 98 retratos e 171 arquivos históricos acessíveis',()=>{
   const all=houses();
-  expect(all).toHaveLength(172);
+  expect(all).toHaveLength(173);
   expect(all.filter(h=>h.portrait)).toHaveLength(98);
-  expect(all.filter(h=>h.historyPath)).toHaveLength(170);
+  expect(all.filter(h=>h.historyPath)).toHaveLength(171);
   for(const h of all){
    expect(h.crest,h.name).toBeTruthy();
    const crest=resolve(process.cwd(),'public/cormyr',h.crest);
@@ -124,7 +136,7 @@ describe('Nobreza — fase 4, integridade de todo o acervo público',()=>{
    if(h.historyPath)expect(existsSync(resolve(process.cwd(),'public/cormyr',h.historyPath)),h.name+' sem história').toBe(true);
   }
  });
- it('lê e estrutura os 170 históricos sem alterar seu conteúdo de origem',()=>{
+ it('lê e estrutura os 171 históricos sem alterar seu conteúdo de origem',()=>{
   const {format,nav}=helpers();
   for(const h of houses().filter(h=>h.historyPath)){
    const original=JSON.parse(publicFile(h.historyPath!));

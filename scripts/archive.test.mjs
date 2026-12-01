@@ -16,11 +16,11 @@ const local = (path) => {
   return file;
 };
 
-test('archive preserves 11 regions, 172 unique houses and local references', () => {
+test('archive preserves 11 regions, 173 unique houses and local references', () => {
   assert.equal(data.regions.length, 11);
   const houses = data.regions.flatMap(r => r.houses);
-  assert.equal(houses.length, 172);
-  assert.equal(new Set(houses.map(h => h.nobleId)).size, 172);
+  assert.equal(houses.length, 173);
+  assert.equal(new Set(houses.map(h => h.nobleId)).size, 173);
   for (const house of houses) {
     for (const key of ['crest', 'portrait', 'historyPath']) {
       if (house[key]) local(house[key]);

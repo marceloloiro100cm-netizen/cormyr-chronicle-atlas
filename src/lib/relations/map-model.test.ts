@@ -92,4 +92,66 @@ describe('Teia de Relações — mapa focal e escalabilidade',()=>{
     expect(g.neighborKeys).toEqual([mapEntityKey(other)]);
     expect(g.attitudes.map(x=>x.id)).toEqual(['valid']);
   });
+  it('projeta vassalagens documentais sem criar pacto nem disposição',()=>{
+    const data={focus:mapEntityKey(ref('ashkar')),
+      entities:[
+        {...house('ashkar','Ashkar'),parentHouseId:'grandragon',hierarchyKind:'documented',
+          hierarchyNote:'Vassalo documental da Casa Grandragon.'},
+        house('grandragon','Grandragon'),
+        {...house('dependent','Dependent'),parentHouseId:'ashkar',hierarchyKind:'historical'},
+      ],attitudes:[],ties:[],obligations:[]};
+    const ashkar=buildRelationFocusGraph(data);
+    expect(ashkar.neighborKeys).toEqual(['house:dependent','house:grandragon']);
+    expect(ashkar.vassalages.map(v=>[v.vassal.id,v.suzerain.id,v.hierarchyKind])).toEqual([
+      ['ashkar','grandragon','documented'],['dependent','ashkar','historical'],
+    ]);
+    expect(ashkar.attitudes).toEqual([]);
+    expect(ashkar.ties).toEqual([]);
+    const senior=buildRelationFocusGraph({...data,focus:'house:grandragon'});
+    expect(senior.vassalages.map(v=>v.vassal.id)).toEqual(['ashkar']);
+    const off=buildRelationFocusGraph({...data,includeVassalage:false});
+    expect(off.neighborKeys).toEqual([]);
+  });
+  it('paginação da hierarquia conserva todas as Casas e bloqueia ciclos e entidades faltantes',()=>{
+    const rows=Array.from({length:42},(_,i)=>({...house('child-'+i,'Vassalo '+String(i).padStart(2,'0')),
+      parentHouseId:'suzerain',hierarchyKind:'documented'}));
+    const data={focus:'house:suzerain',entities:[house('suzerain','Suserano'),...rows],
+      attitudes:[],ties:[],obligations:[]};
+    const totals=[];
+    for(let offset=0;offset<42;offset+=12){
+      const page=buildRelationFocusGraph({...data,offset});
+      expect(page.vassalages.every(v=>v.suzerain.id==='suzerain')).toBe(true);
+      totals.push(...page.vassalages.map(v=>v.vassal.id));
+    }
+    expect(totals).toHaveLength(42);
+    expect(new Set(totals).size).toBe(42);
+    const invalid=buildRelationFocusGraph({
+      ...data,entities:[house('suzerain','Suserano'),
+        {...house('self'),parentHouseId:'self'},
+        {...house('missing'),parentHouseId:'not-real'}],
+      focus:'house:self',
+    });
+    expect(invalid.vassalages).toEqual([]);
+  });
+
+  it('mantém a antiga Marliir exclusivamente no histórico após transferência para Evenhand',()=>{
+    const data={
+      entities:[
+        {...house('marliir','Marliir'),archived:true,hierarchyKind:'historical'},
+        house('evenhand','Evenhand'),
+        {...house('aunkspear','Aunkspear'),parentHouseId:'evenhand',
+          formerParentHouseId:'marliir',hierarchyKind:'documented'},
+      ],
+      attitudes:[],ties:[],obligations:[],
+    };
+    const current=buildRelationFocusGraph({...data,focus:'house:evenhand'});
+    expect(current.vassalages).toHaveLength(1);
+    expect(current.vassalages[0]?.vassal.id).toBe('aunkspear');
+    expect(current.vassalages[0]?.suzerain.id).toBe('evenhand');
+    expect(current.vassalages[0]?.formerParentHouseId).toBe('marliir');
+    const extinct=buildRelationFocusGraph({...data,focus:'house:marliir'});
+    expect(extinct.neighborKeys).toEqual([]);
+    expect(extinct.vassalages).toEqual([]);
+  });
+
 });

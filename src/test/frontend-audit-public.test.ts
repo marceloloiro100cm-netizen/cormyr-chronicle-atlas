@@ -10,11 +10,11 @@ describe('Public Cormyr frontend implementation package',()=>{
    expect(()=>new Function(publicFile(file)),file).not.toThrow();
   }
  });
- it('retains 11 regions, 172 houses, 164 Lex Castle entries and no narrator data in the public archive',()=>{
+ it('retains 11 regions, 173 houses, 164 Lex Castle entries and no narrator data in the public archive',()=>{
   const raw=publicFile('data.js').replace(/^window\.CORMYR_DATA\s*=\s*/,'').replace(/;\s*$/,'');
   const data=JSON.parse(raw) as {regions:{houses:unknown[]}[];constitution:{entries:unknown[]};events:unknown[];adventures:unknown[]};
   expect(data.regions).toHaveLength(11);
-  expect(data.regions.reduce((n,r)=>n+r.houses.length,0)).toBe(172);
+  expect(data.regions.reduce((n,r)=>n+r.houses.length,0)).toBe(173);
   expect(data.constitution.entries).toHaveLength(164);
   expect(data.events).toHaveLength(0);
   expect(data.adventures).toHaveLength(0);

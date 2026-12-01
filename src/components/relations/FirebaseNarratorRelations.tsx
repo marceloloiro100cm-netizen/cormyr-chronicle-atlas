@@ -24,8 +24,9 @@ import {
 type Ref={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};
 type Entity=Ref&{name:string;region?:string;role?:string;description?:string;
   crest?:string|null;version?:number;archived?:boolean;official?:boolean;
-  catalogOnly?:boolean;parentHouseId?:string|null;hierarchyKind?:string;
-  hierarchyNote?:string};
+  catalogOnly?:boolean;parentHouseId?:string|null;
+  formerParentHouseId?:string|null;hierarchyKind?:string;
+  hierarchyNote?:string;extinct?:boolean};
 type Attitude={id:string;source:Ref;target:Ref;disposition:number;version:number;
   reason:string;updatedAt:string};
 type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:string;
@@ -178,26 +179,29 @@ function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y
 }
 export function RelationshipMap({
   focus,entities,attitudes,ties,obligations,onSelect,polar,includeFormal,
+  includeVassalage=true,
 }:{
   focus:string;entities:Entity[];attitudes:Attitude[];
   ties:Tie[];obligations:Obligation[];
   onSelect:(key:string)=>void;polar:boolean;includeFormal:boolean;
+  includeVassalage?:boolean;
 }){
   const selected=entities.find(e=>keyOf(e)===focus);
   const [page,setPage]=useState(0);
   const [viewport,setViewport]=useState({...BASE_DIPLOMATIC_VIEW});
   const [organize,setOrganize]=useState(false);
   const [offsets,setOffsets]=useState<Record<string,{x:number;y:number}>>({});
-  const [selectedLink,setSelectedLink]=useState<{kind:'attitude'|'tie'|'obligation';id:string}|null>(null);
+  const [selectedLink,setSelectedLink]=useState<{
+    kind:'attitude'|'tie'|'obligation'|'vassalage';id:string}|null>(null);
   const svgRef=useRef<SVGSVGElement|null>(null);
   const pointers=useRef(new Map<number,{x:number;y:number}>());
   const gesture=useRef<{kind:'pan'|'node'|'pinch';pointerId:number;lastX:number;lastY:number;
     key?:string;distance?:number;midX?:number;midY?:number;moved:boolean}|null>(null);
   const ignoreNodeClick=useRef(false);
   useEffect(()=>{setPage(0);setViewport({...BASE_DIPLOMATIC_VIEW});
-    setOffsets({});setSelectedLink(null);},[focus,polar,includeFormal]);
+    setOffsets({});setSelectedLink(null);},[focus,polar,includeFormal,includeVassalage]);
   const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,
-    includeFormal,limit:12,offset:page*12});
+    includeFormal,includeVassalage,limit:12,offset:page*12});
   const edges=graph.attitudes;
   const neighbors=graph.neighborKeys;
   const points=neighbors.map((key,i)=>{
@@ -224,7 +228,12 @@ export function RelationshipMap({
   const selectedObligation=selectedLink?.kind==='obligation'&&
     graph.obligations.some(o=>o.id===selectedLink.id)?
     obligations.find(o=>o.id===selectedLink.id):null;
-  const selectedTitle=selectedAttitude?
+  const selectedVassalage=selectedLink?.kind==='vassalage'?
+    graph.vassalages.find(v=>v.id===selectedLink.id):null;
+  const selectedTitle=selectedVassalage?
+    titleOf(selectedVassalage.vassal,entities)+' → '+
+      titleOf(selectedVassalage.suzerain,entities):
+    selectedAttitude?
     titleOf(selectedAttitude.source,entities)+' → '+titleOf(selectedAttitude.target,entities):
     selectedTie?titleOf(selectedTie.source,entities)+' → '+titleOf(selectedTie.target,entities):
     selectedObligation?titleOf(selectedObligation.debtor,entities)+' → '+
@@ -343,7 +352,7 @@ export function RelationshipMap({
       Arraste o fundo para mover; use roda do mouse ou pinça para ampliar.
       “Organizar nós” permite mover brasões nesta visualização, sem gravar alterações políticas.
     </p>
-    <div className={selectedAttitude||selectedTie||selectedObligation?
+    <div className={selectedAttitude||selectedTie||selectedObligation||selectedVassalage?
       'grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]':'block'}>
     <svg ref={svgRef} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`}
       className="block h-[min(60vh,560px)] min-h-[340px] w-full" role="img" style={{touchAction:'none'}}
@@ -363,7 +372,42 @@ export function RelationshipMap({
           refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
           <path d="M 0 0 L 10 5 L 0 10 z" fill="#967135"/>
         </marker>
+        <marker id="relations-arrow-hierarchy" viewBox="0 0 10 10"
+          refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#73518b"/>
+        </marker>
       </defs>
+      {graph.vassalages.map(v=>{
+        const fromKey=keyOf(v.vassal),toKey=keyOf(v.suzerain);
+        const from=fromKey===focus?{x:450,y:264}:pointByKey.get(fromKey);
+        const to=toKey===focus?{x:450,y:264}:pointByKey.get(toKey);
+        if(!from||!to)return null;
+        const d=Math.hypot(to.x-from.x,to.y-from.y);
+        if(!d)return null;
+        const ux=(to.x-from.x)/d,uy=(to.y-from.y)/d;
+        const x1=from.x+ux*(fromKey===focus?53:37);
+        const y1=from.y+uy*(fromKey===focus?53:37);
+        const x2=to.x-ux*(toKey===focus?57:41);
+        const y2=to.y-uy*(toKey===focus?57:41);
+        const style=v.hierarchyKind==='historical'?'4 6':
+          v.hierarchyKind==='regional'?'11 5':undefined;
+        return <g key={v.id} data-relation-edge={v.id}
+          role="button" tabIndex={0} className="cursor-pointer"
+          aria-label={'Consultar vassalagem '+titleOf(v.vassal,entities)+
+            ' para '+titleOf(v.suzerain,entities)}
+          onClick={()=>setSelectedLink({kind:'vassalage',id:v.id})}
+          onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){
+            event.preventDefault();setSelectedLink({kind:'vassalage',id:v.id});}}}>
+          <line x1={x1} y1={y1} x2={x2} y2={y2}
+            stroke="transparent" strokeWidth="18"/>
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#73518b"
+            strokeWidth="2.6" strokeDasharray={style}
+            markerEnd="url(#relations-arrow-hierarchy)"/>
+          <title>Vassalagem documental: {titleOf(v.vassal,entities)}
+            {' → '}{titleOf(v.suzerain,entities)}
+            {' · '}{v.hierarchyKind}</title>
+        </g>;
+      })}
       {edges.filter(a=>pointByKey.has(
         keyOf(a.source)===focus?keyOf(a.target):keyOf(a.source))).map(a=>{
           const outgoing=keyOf(a.source)===focus;
@@ -448,13 +492,29 @@ export function RelationshipMap({
       <text x="450" y="346" textAnchor="middle" fill="#362516" fontSize="17"
         fontWeight="700">{abbreviate(selected.name)}</text>
     </svg>
-    {(selectedAttitude||selectedTie||selectedObligation)&&<aside className="m-3 rounded border
+    {(selectedAttitude||selectedTie||selectedObligation||selectedVassalage)&&<aside className="m-3 rounded border
       border-amber-900/25 bg-white p-3 lg:ml-0" aria-label="Dossiê contextual do vínculo">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-serif text-base font-bold">Dossiê do vínculo</h4>
         <button className={actionClass} type="button" onClick={()=>setSelectedLink(null)}>Fechar dossiê</button>
       </div>
       <p className="font-semibold">{selectedTitle}</p>
+      {selectedVassalage&&<>
+        <p className="text-sm font-semibold text-[#73518b]">Vassalagem / suserania
+          {' · '}{selectedVassalage.hierarchyKind==='documented'?'Documentada':
+            selectedVassalage.hierarchyKind==='regional'?'Regional':
+            selectedVassalage.hierarchyKind==='historical'?'Histórica':'Não classificada'}
+        </p>
+        {selectedVassalage.hierarchyNote&&
+          <p className="whitespace-pre-wrap text-sm">{selectedVassalage.hierarchyNote}</p>}
+        {selectedVassalage.formerParentHouseId&&
+          <p className="text-xs text-stone-600">Suserana anterior (somente histórico):{' '}
+            {entities.find(e=>e.kind==='house'&&e.id===selectedVassalage.formerParentHouseId)?.name??
+              'Casa Marliir'} — extinta.</p>}
+        <p className="text-xs text-stone-600">
+          Vínculo do cadastro público de nobreza. Não é pacto ratificado nem
+          disposição política; não altera Tesouro, Missivas ou fichas.</p>
+      </>}
       {selectedAttitude&&<>
         <p>{relationLabels[selectedAttitude.disposition]} · {selectedAttitude.disposition>0?'+':''}
           {selectedAttitude.disposition}</p>
@@ -476,8 +536,15 @@ export function RelationshipMap({
       </p>
     </aside>}
     </div>
-    {(edges.length>0||graph.ties.length>0||graph.obligations.length>0)&&
+    {(edges.length>0||graph.ties.length>0||graph.obligations.length>0||
+      graph.vassalages.length>0)&&
       <nav className="flex flex-wrap gap-2 px-3 pb-3" aria-label="Lista acessível de vínculos do mapa">
+        {graph.vassalages.map(v=><button key={v.id} type="button" className={actionClass}
+          onClick={()=>setSelectedLink({kind:'vassalage',id:v.id})}>
+          Vassalagem: {titleOf(v.vassal,entities)} → {titleOf(v.suzerain,entities)}
+          {' · '}{v.hierarchyKind==='historical'?'Histórica':
+            v.hierarchyKind==='regional'?'Regional':'Documentada'}
+        </button>)}
         {edges.map(a=><button key={a.id} type="button" className={actionClass}
           onClick={()=>setSelectedLink({kind:'attitude',id:a.id})}>
           {titleOf(a.source,entities)} → {titleOf(a.target,entities)}
@@ -489,6 +556,8 @@ export function RelationshipMap({
           onClick={()=>setSelectedLink({kind:'obligation',id:o.id})}>Favor: {o.title}</button>)}
       </nav>}
     <p className="px-3 pb-2 text-xs text-[#665b4c]">
+      Linhas roxas com seta: vassalo → suserano (contorno documental; pontilhadas
+      quando históricas, tracejadas quando regionais).
       Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
       {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
       {graph.totalNeighbors>0?' Exibindo '+graph.shownFrom+'–'+graph.shownTo+
@@ -832,8 +901,10 @@ export function FirebaseNarratorRelations(){
         <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
       </button>
     </header>
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-label="Indicadores diplomáticos">
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-6" aria-label="Indicadores diplomáticos">
       {[
+        ['Vassalagens documentais',data?data.houses.filter(h=>
+          h.parentHouseId&&data.houses.some(p=>p.id===h.parentHouseId)).length:'—'],
         ['Relações carregadas',data?String(data.attitudes.length)+(data.pagination.attitudes.hasMore?'+':''):'—'],
         ['Pactos ativos carregados',data?String(data.ties.filter(t=>t.status==='active').length)+(data.pagination.ties.hasMore?'+':''):'—'],
         ['Obrigações abertas carregadas',data?String(data.obligations.filter(o=>o.status==='open').length)+(data.pagination.obligations.hasMore?'+':''):'—'],
