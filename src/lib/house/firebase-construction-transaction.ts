@@ -1,4 +1,6 @@
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
+import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
+import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
 import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
 /**
  * Firebase-only, strictly gated House construction purchases.
@@ -192,7 +194,6 @@ export function createFirebaseCloudConstruction({
       const fingerprint=digest({uid,...req});
       const eventId=hash('construction-purchase:'+uid+':'+req.requestKey);
       const holdingId=hash('construction-holding:'+eventId);
-      const houseRef=stage.collection('houses').doc(hash('house:'+req.houseId));
       const sheetRef=nobleStage.collection('sheets')
         .doc(hash('noble-sheet:'+req.houseId));
       const operationalRef=runtime.collection('houseEconomies')
@@ -205,37 +206,52 @@ export function createFirebaseCloudConstruction({
           stage,authStage,timeStage,nobleStage,
           stage.collection('access').doc(uid),
           timeStage.collection('calendar').doc('current'),
-          runtime,houseRef,sheetRef,operationalRef,auditRef,
+          runtime,sheetRef,operationalRef,auditRef,
         ];
-        const docs=await Promise.all(refs.map(ref=>tx.get(ref)));
-        allowedActor(docs[4]?.data(),uid,req.houseId);
+        const [docs,overlay,houseDoc]=await Promise.all([
+          Promise.all(refs.map(ref=>tx.get(ref))),
+          tx.get(runtime.collection('accountAccess').doc(uid)),
+          txReadHouseDoc(tx,db,snapshotId,req.houseId),
+        ]);
+        const actor=chooseCurrentAccountAccess(uid,docs[4]?.data(),
+          overlay.exists?overlay.data():null,docs[6]?.data());
+        allowedActor(actor,uid,req.houseId);
         if(!docs.slice(0,4).every(d=>d.exists&&rootReady(d.data())))
           return fail('migration_stage_not_ready',503);
         const calendar=campaignCalendar(effectiveCloudCalendar(docs[5]?.data(),docs[6]?.data(),snapshotId));
         if(!runtimeReady(docs[6]?.data(),snapshotId,calendar.version))
           return fail('construction_runtime_not_approved',503);
-        const house=docs[7]?.data();
-        if(!docs[7]?.exists||!record(house)||house['sourceId']!==req.houseId||
+        const house=houseDoc?.data();
+        if(!houseDoc?.exists||!record(house)||house['sourceId']!==req.houseId||
            house['active']!==true||house['season']!==2||
            typeof house['name']!=='string')
           return fail('house_unavailable',404);
-        const sheet=docs[8]?.data();
-        if(!docs[8]?.exists||!record(sheet)||sheet['houseId']!==req.houseId||
-           !version(sheet['version'])||!record(sheet['state'])||
-           sheet['state']['houseId']!==req.houseId)
-          return fail('house_sheet_unavailable',503);
-        const sheetVersion=sheet['version'] as number;
-        const origin=digest(sheet['state']);
-        const operation=docs[9]?.data();
-        if(!docs[9]?.exists||!record(operation))
+        const operation=docs[8]?.data();
+        if(!docs[8]?.exists||!record(operation))
           return fail('construction_source_not_reconciled',503);
-        readyOperational(operation,req.houseId,snapshotId,sheetVersion,origin);
+        const isOperationalOrigin=!docs[7]?.exists&&operation['operationalOrigin']===true;
+        let sheetVersion=0;
+        let origin='';
+        if(!isOperationalOrigin){
+          const sheet=docs[7]?.data();
+          if(!docs[7]?.exists||!record(sheet)||sheet['houseId']!==req.houseId||
+             !version(sheet['version'])||!record(sheet['state'])||
+             sheet['state']['houseId']!==req.houseId)
+            return fail('house_sheet_unavailable',503);
+          sheetVersion=sheet['version'] as number;
+          origin=digest(sheet['state']);
+          readyOperational(operation,req.houseId,snapshotId,sheetVersion,origin);
+        }else{
+          sheetVersion=Number.isSafeInteger(operation['sourceSheetVersion'])?(operation['sourceSheetVersion'] as number):0;
+          origin=typeof operation['sourceStateHash']==='string'?operation['sourceStateHash']:'';
+          readyOperational(operation,req.houseId,snapshotId,sheetVersion,origin);
+        }
         const operationVersion=operation['version'] as number;
         if(!record(operation['state']))
           return fail('construction_source_not_reconciled',503);
 
-        if(docs[10]?.exists){
-          const audit=docs[10].data();
+        if(docs[9]?.exists){
+          const audit=docs[9].data();
           if(!record(audit)||audit['actorUid']!==uid||
              audit['houseId']!==req.houseId||
              audit['requestFingerprint']!==fingerprint||

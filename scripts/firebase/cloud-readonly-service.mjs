@@ -26,6 +26,7 @@ import {planNarratorAccessRemediation}
   from './cloud-access-remediation-plan.mjs';
 import {activeSeason2HouseScopeValid} from './cloud-season2-house-scope.mjs';
 import {currentAccountAccess} from './operational-account-access.mjs';
+import {readHouseDoc} from './operational-houses.mjs';
 
 const SNAPSHOT=/^[a-f0-9]{64}$/;
 const SAFE_ID=/^[^/\u0000-\u001f]{1,128}$/;
@@ -55,8 +56,7 @@ function cachedImmutableHouse(db,snapshotId,houseId){
   if(!byDb){byDb=new Map();immutableHouseCache.set(db,byDb);}
   const key=snapshotId+'|'+houseId,now=Date.now(),hit=byDb.get(key);
   if(hit&&now-hit.at<IMMUTABLE_STAGE_TTL_MS)return hit.promise;
-  const promise=db.collection('migrationDomainStage').doc(snapshotId)
-    .collection('houses').doc(digest('house:'+houseId)).get().then(doc=>{
+  const promise=readHouseDoc(db,snapshotId,houseId).then(doc=>{
       // Only cache valid active season-2 houses; missing/inactive docs are re-read.
       const d=doc.exists?doc.data():null;
       if(!d||d.active!==true||d.season!==2){
@@ -159,12 +159,10 @@ export function createFirebaseCloudReadonly({auth,db,snapshotId,projectId,enable
        (typeof playerId!=='string'||!SAFE_ID.test(playerId)))
       deny('invalid_access_scope',403);
     if(v.profile==='jogador'){
-      const houses=db.collection('migrationDomainStage').doc(snapshotId)
-        .collection('houses');
       const houseDocuments=await Promise.all(memberHouseIds.map(id=>
         cacheImmutableStages
           ?cachedImmutableHouse(db,snapshotId,id)
-          :houses.doc(digest('house:'+id)).get()));
+          :readHouseDoc(db,snapshotId,id)));
       // The historical membership list is not an authorization source
       // until each entry is proven to be an active season-2 House.
       if(!activeSeason2HouseScopeValid({

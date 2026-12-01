@@ -30,6 +30,7 @@ import {verifiedEconomicState,calculateFirebaseHouseEconomy}
 import {constructionStateHash} from './firebase-construction-transaction';
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
 import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
+import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
 // @ts-expect-error: módulo temporal canônico sem declaração TypeScript
 import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
@@ -127,7 +128,6 @@ export function createFirebaseHouseOperation({
    &&valid(args['itemId'])?String(args['itemId']):null;
   const requestFingerprint=constructionStateHash({uid,houseId,version,key,
     action,args,explanation});
-  const houseRef=source.collection('houses').doc(hash('house:'+houseId));
   const sheetRef=nobleStage.collection('sheets').doc(hash('noble-sheet:'+houseId));
   const economyRef=root.collection('houseEconomies').doc(hash('house:'+houseId));
   const eventId=hash('house-operation:'+uid+':'+key);
@@ -148,10 +148,13 @@ export function createFirebaseHouseOperation({
    .doc(hash('rule:'+purchaseItemId)):null;
   return db.runTransaction(async tx=>{
    // Todas as leituras devem ocorrer antes de qualquer escrita.
-   const docs=await Promise.all([
-    tx.get(source),tx.get(authStage),tx.get(timeStage),tx.get(nobleStage),
-    tx.get(root),tx.get(actorRef),tx.get(overlayRef),tx.get(houseRef),
-    tx.get(sheetRef),tx.get(economyRef),tx.get(eventRef),tx.get(calendarRef),
+   const [docs,houseDoc]=await Promise.all([
+    Promise.all([
+     tx.get(source),tx.get(authStage),tx.get(timeStage),tx.get(nobleStage),
+     tx.get(root),tx.get(actorRef),tx.get(overlayRef),
+     tx.get(sheetRef),tx.get(economyRef),tx.get(eventRef),tx.get(calendarRef),
+    ]),
+    txReadHouseDoc(tx,db,snapshotId,houseId),
    ]);
    const [importedRule,liveRule]=await Promise.all([
     importedRuleRef?tx.get(importedRuleRef):Promise.resolve(null),
@@ -177,38 +180,41 @@ export function createFirebaseHouseOperation({
    if(access?.userId!==uid||access?.active!==true||
      access?.requirePasswordChange!==false||
      !(narrator||player))fail('house_access_denied',403);
-   if(!docs[7].exists||docs[7].data()?.['sourceId']!==houseId||
-     docs[7].data()?.['active']!==true||docs[7].data()?.['season']!==2)
+   if(!houseDoc.exists||houseDoc.data()?.['sourceId']!==houseId||
+     houseDoc.data()?.['active']!==true||houseDoc.data()?.['season']!==2)
      fail('house_not_available',404);
-   if(!docs[8].exists||docs[8].data()?.['houseId']!==houseId||
-     !integer(docs[8].data()?.['version'])||!docs[8].data()?.['state']||
-     docs[8].data()?.['state']?.['houseId']!==houseId)
+   const economy=docs[8].data() as (EconomyDoc&{operationalOrigin?:boolean})|undefined;
+   const isOperationalOrigin=!docs[7].exists&&economy?.operationalOrigin===true;
+   if(!isOperationalOrigin){
+    if(!docs[7].exists||docs[7].data()?.['houseId']!==houseId||
+      !integer(docs[7].data()?.['version'])||!docs[7].data()?.['state']||
+      docs[7].data()?.['state']?.['houseId']!==houseId)
+      throw new HouseOperationError('house_sheet_unavailable',503);
+   }
+   const original=docs[7].exists?(docs[7].data() as SourceSheet|undefined):undefined;
+   if(!isOperationalOrigin&&(!original||!original.state||!integer(original.version)))
      throw new HouseOperationError('house_sheet_unavailable',503);
-   const original=docs[8].data() as SourceSheet|undefined;
-   const economy=docs[9].data() as EconomyDoc|undefined;
-   if(!original||!original.state||!integer(original.version))
-     throw new HouseOperationError('house_sheet_unavailable',503);
-   if(!docs[9].exists||!economy||economy.houseId!==houseId||
+   if(!docs[8].exists||!economy||economy.houseId!==houseId||
      economy.status!=='active'||economy.private!==true||
      economy.sourceSnapshotId!==snapshotId||
      economy.sourceReconciled!==true||economy.seedVerified!==true||
-     economy.sourceSheetVersion!==original.version||
-     economy.sourceStateHash!==constructionStateHash(original.state)||
+     (!isOperationalOrigin&&(economy.sourceSheetVersion!==original!.version||
+       economy.sourceStateHash!==constructionStateHash(original!.state!)))||
      !integer(economy.version)||!economy.state||
      economy.state?.['houseId']!==houseId||
      economy.stateHash!==constructionStateHash(economy.state)||
      (economy.version===0&&economy.stateHash!==economy.sourceStateHash))
       throw new HouseOperationError('house_economy_unreconciled',503);
    if(!cfg)throw new HouseOperationError('house_operations_not_approved',503);
-   const c=effectiveCloudCalendar(docs[11].data(),cfg,snapshotId);
+   const c=effectiveCloudCalendar(docs[10].data(),cfg,snapshotId);
    if(!integer(c?.version)||c.version<1||
      !Number.isSafeInteger(c?.year)||!Number.isSafeInteger(c?.month)||
      !Number.isSafeInteger(c?.day)||
      !validateHarptosDate(c.year,c.month,c.day,c.festival??null)||
      cfg.calendarVersion!==c.version)
       fail('house_calendar_unavailable',503);
-   if(docs[10].exists){
-    const old=docs[10].data() as PriorReceipt|undefined;
+   if(docs[9].exists){
+    const old=docs[9].data() as PriorReceipt|undefined;
     if(!old||old.requestFingerprint!==requestFingerprint||
       old.actorUid!==uid||old.houseId!==houseId||old.action!==action)
       throw new HouseOperationError('house_operation_key_conflict',409);

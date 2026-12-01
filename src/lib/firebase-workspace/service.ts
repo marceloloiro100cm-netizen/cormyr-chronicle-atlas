@@ -33,6 +33,7 @@ import {absoluteDay,fromAbsoluteDay,weekPeriod,festivalsInRange,fixedFestivalEnt
  visibleForRegions,dateKeyOf,type HubFestival} from '../../../scripts/firebase/hub-temporal-core.mjs';
 import {NARRATION_GROUPS} from '../mail-groups';
 import {listCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
+import {listOperationalHouses,toCampaignHouseRow,toHouseCatalogRow} from '../../../scripts/firebase/operational-houses.mjs';
 import {readOperationalHouseLedger,mergeHouseLedger} from './operational-house-ledger';
 import {readAllPaged} from './paged-read';
 import {readOperationalRecordDocs,projectOperationalRecords,
@@ -172,9 +173,20 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     };
     const original=await importedTable();
     // Linhas gravadas pelas telas no Firebase (cópia operacional auditada).
-    if(isOverlayTable(name))
-     return mergeOverlay(original,await readOverlayRows(db,snapshotId,name,{useCache:cacheImportedTables&&readOnly}),OVERLAY_TABLES[name]!.key);
-    return original;
+    let merged=isOverlayTable(name)
+     ?mergeOverlay(original,await readOverlayRows(db,snapshotId,name,{useCache:cacheImportedTables&&readOnly}),OVERLAY_TABLES[name]!.key)
+     :original;
+    if(name==='campaign_houses'||name==='house_catalog'){
+     const opHouses=await listOperationalHouses(db,snapshotId).catch(()=>[]);
+     if(opHouses.length>0){
+      const existingIds=new Set(merged.map(r=>r['id']));
+      const extra=opHouses
+       .filter(h=>!existingIds.has(h.sourceId))
+       .map(h=>name==='campaign_houses'?toCampaignHouseRow(h):toHouseCatalogRow(h));
+      merged=[...merged,...extra];
+     }
+    }
+    return merged;
    })());
    return cache.get(name)!;
   };
@@ -476,7 +488,8 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
   })();
   const sheets=async()=>{
    const [imported,live]=await Promise.all([rows('noble_house_sheets'),economies()]);
-   return imported.filter(r=>houseAllowed(r['house_id'])).map(r=>{
+   const importedIds=new Set(imported.map(r=>r['house_id']));
+   const mergedImported=imported.filter(r=>houseAllowed(r['house_id'])).map(r=>{
     const op=live.get(spyDigest('house:'+r['house_id']));
     if(!op)return r;
     if(!operationalHouseEconomyIsReconciled({house_id:r['house_id'],
@@ -484,6 +497,21 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
      throw new CloudAccessError('house_economy_unreconciled',503);
     return {...r,state:op['state'],version:op['version'],operational:true};
    });
+   const operationalOnly:Row[]=[];
+   for(const op of live.values()){
+    if(op?.['operationalOrigin']!==true||typeof op['houseId']!=='string'||
+       importedIds.has(op['houseId'])||!houseAllowed(op['houseId']))continue;
+    if(op['status']!=='active'||op['private']!==true||op['sourceSnapshotId']!==snapshotId||
+       op['sourceReconciled']!==true||op['seedVerified']!==true||
+       !Number.isSafeInteger(op['version'])||(op['version'] as number)<0||
+       !op['state']||typeof op['state']!=='object'||
+       op['stateHash']!==constructionStateHash(op['state']))
+     throw new CloudAccessError('house_economy_unreconciled',503);
+    operationalOnly.push({
+     house_id:op['houseId'],state:op['state'],version:op['version'],operational:true,
+    });
+   }
+   return [...mergedImported,...operationalOnly];
   };
   const sheetFor=async(id:string)=>{
    checkHouse(id);

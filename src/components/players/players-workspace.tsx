@@ -290,7 +290,8 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
         onOpenHub={()=>goSection('calendario')} initialHouse={mailHouse||undefined}
         classic={<NarratorMissivasHub filterHost={null} data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}/>}/>):
       <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='batalha'&&BATTLE_MODULE_ENABLED?<BattleNarratorHub/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
-        <NarratorCouncil houses={authorized} players={data.players} onOpenMail={id=>setUrlParams({secao:'missivas',filtroCasa:id},{reset:NESTED_URL_PARAMS})} onOpenSheet={manage}>{conselho}</NarratorCouncil>}</div>}</Suspense></div>:null;
+        <NarratorCouncil houses={authorized} players={data.players} onOpenMail={id=>setUrlParams({secao:'missivas',filtroCasa:id},{reset:NESTED_URL_PARAMS})} onOpenSheet={manage}
+          onHouseCreated={res=>{setMessage(`Casa ${res.name} criada${res.playerEmail?` com conta ${res.playerEmail}`:''}.`);void refresh();}}>{conselho}</NarratorCouncil>}</div>}</Suspense></div>:null;
     return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
       extra={['acessos-firebase','Contas e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}

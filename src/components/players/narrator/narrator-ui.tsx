@@ -41,7 +41,8 @@ type HouseLike={id:string;name:string;crest?:string|null};
  */
 export function HouseMark({house,size='sm'}:{house:HouseLike|null|undefined;size?:'xs'|'sm'|'lg'}){
  const [failed,setFailed]=useState<string[]>([]);
- const sources=house?[vassalCrestUrl(house.crest??null),heraldicCrestUrl(heraldicHouseKey(house.name)),CORMYR_CREST]:[CORMYR_CREST];
+ const directCrest=house?.crest&&/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(house.crest)?house.crest:null;
+ const sources=house?[directCrest,vassalCrestUrl(house.crest??null),heraldicCrestUrl(heraldicHouseKey(house.name)),CORMYR_CREST]:[CORMYR_CREST];
  const src=sources.filter((s):s is string=>Boolean(s)).find(s=>!failed.includes(s))??null;
  const alt=house?'Estandarte da Casa '+house.name:'Brasão de Cormyr';
  if(!src)return <span className={'nw-mark nw-mark--'+size+' nw-mark--empty'} role="img" aria-label={alt}/>;

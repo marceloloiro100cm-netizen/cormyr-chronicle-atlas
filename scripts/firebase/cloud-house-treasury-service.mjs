@@ -8,6 +8,7 @@ import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
  */
 import {createHash} from 'node:crypto';
 import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
+import {txReadHouseDoc} from './operational-houses.mjs';
 import {validateHarptosDate,harptosKey} from './stage-temporal-emulator.mjs';
 
 const SHA=/^[a-f0-9]{64}$/;
@@ -120,19 +121,19 @@ export function createFirebaseCloudTreasury({
     return decoded.uid;
   }
   async function approve(tx,uid,houseId,mode='adjust'){
-    const houseRef=stage.collection('houses').doc(hash('house:'+houseId));
     const sheetRef=nobleStage.collection('sheets')
       .doc(hash('noble-sheet:'+houseId));
     const treasuryRef=treasury.doc(hash('house:'+houseId));
     // Read all documents before transaction writes.
-    const [docs,overlay]=await Promise.all([
+    const [docs,overlay,houseDoc]=await Promise.all([
       Promise.all([
         tx.get(stage),tx.get(authStage),tx.get(timeStage),tx.get(nobleStage),
         tx.get(stage.collection('access').doc(uid)),
         tx.get(timeStage.collection('calendar').doc('current')),
-        tx.get(runtime),tx.get(houseRef),tx.get(sheetRef),tx.get(treasuryRef),
+        tx.get(runtime),tx.get(sheetRef),tx.get(treasuryRef),
       ]),
       tx.get(runtime.collection('accountAccess').doc(uid)),
+      txReadHouseDoc(tx,db,snapshotId,houseId),
     ]);
     const actor=chooseCurrentAccountAccess(uid,docs[4]?.data(),
       overlay.exists?overlay.data():null,docs[6]?.data());
@@ -143,17 +144,27 @@ export function createFirebaseCloudTreasury({
     const campaignDate=checkCalendar(calendar);
     if(!runtimeReady(docs[6]?.data(),snapshotId,calendar,mode))
       fail('treasury_runtime_not_approved',503);
-    const house=docs[7]?.data(),sheet=docs[8]?.data(),entry=docs[9]?.data();
-    if(!docs[7]?.exists||!house||house.sourceId!==houseId||
+    const house=houseDoc?.data(),sheet=docs[7]?.data(),entry=docs[8]?.data();
+    if(!houseDoc?.exists||!house||house.sourceId!==houseId||
        house.active!==true||house.season!==2)
       fail('house_unavailable',404);
-    if(!docs[8]?.exists||sheet?.houseId!==houseId||
-       !validInt(sheet.version,0,2147483647)||
-       sheet.state?.houseId!==houseId||
-       !validInt(sheet.state?.treasury,0,MAX_TREASURY))
+    if(!docs[8]?.exists)fail('treasury_source_not_reconciled',503);
+    if(docs[7]?.exists){
+      if(sheet?.houseId!==houseId||
+         !validInt(sheet.version,0,2147483647)||
+         sheet.state?.houseId!==houseId||
+         !validInt(sheet.state?.treasury,0,MAX_TREASURY))
+        fail('house_sheet_unavailable',503);
+      checkTreasury(entry,sheet,houseId,snapshotId);
+    }else if(entry?.operationalOrigin===true){
+      if(entry.status!=='active'||entry.private!==true||
+         entry.sourceSnapshotId!==snapshotId||entry.sourceReconciled!==true||
+         entry.houseId!==houseId||!validInt(entry.balance,0,MAX_TREASURY)||
+         !validInt(entry.version,0,2147483646))
+        fail('treasury_source_not_reconciled',503);
+    }else{
       fail('house_sheet_unavailable',503);
-    if(!docs[9]?.exists)fail('treasury_source_not_reconciled',503);
-    checkTreasury(entry,sheet,houseId,snapshotId);
+    }
     return {treasuryRef,treasury:entry,campaignDate};
   }
   return {

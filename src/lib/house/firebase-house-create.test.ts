@@ -1,0 +1,123 @@
+import {describe,expect,it,vi} from 'vitest';
+import {createFirebaseHouseCreator,slugifyHouseId} from './firebase-house-create';
+import {houseDocKey} from '../../../scripts/firebase/operational-houses.mjs';
+
+const SNAP='a'.repeat(64);
+
+function makeFixture(){
+  const docs=new Map<string,Record<string,unknown>>();
+  docs.set(`migrationDomainStage/${SNAP}`,{status:'complete',private:true});
+  docs.set(`migrationAuthStage/${SNAP}`,{status:'complete',private:true});
+  docs.set(`migrationTimeEngineStage/${SNAP}`,{status:'complete',private:true});
+  docs.set(`migrationNobleHouseStage/${SNAP}`,{status:'complete',private:true});
+  docs.set(`migrationDomainStage/${SNAP}/access/gm-uid`,{
+    userId:'gm-uid',profile:'narrador',admin:true,active:true,
+    requirePasswordChange:false,memberHouseIds:[],editHouseIds:[],
+  });
+  docs.set(`migrationDomainStage/${SNAP}/access/player-uid`,{
+    userId:'player-uid',profile:'jogador',admin:false,active:true,
+    requirePasswordChange:false,playerId:'p1',memberHouseIds:['ashkar'],editHouseIds:['ashkar'],
+  });
+  docs.set(`migrationTimeEngineStage/${SNAP}/calendar/current`,{
+    year:1522,month:9,day:21,festival:null,version:1,
+  });
+  docs.set(`campaignCloudRuntime/${SNAP}`,{
+    status:'active',private:true,applicationEnabled:true,
+    sourceSnapshotId:SNAP,sourceSnapshotReconciled:true,
+    calendarVersion:1,openRound:3,
+  });
+
+  const makeRef=(path:string)=>({
+    _path:path,
+    get:async()=>({exists:docs.has(path),data:()=>docs.get(path)}),
+    collection:(sub:string)=>makeCol(`${path}/${sub}`),
+  });
+  const makeCol=(prefix:string)=>({doc:(id:string)=>makeRef(`${prefix}/${id}`)});
+  const db:any={
+    collection:(name:string)=>makeCol(name),
+    runTransaction:async(work:any)=>{
+      const staged=new Map<string,Record<string,unknown>>();
+      const tx={
+        get:async(ref:any)=>ref.get(),
+        create:(ref:any,v:any)=>{
+          if(docs.has(ref._path)||staged.has(ref._path))throw Error('already_exists');
+          staged.set(ref._path,v);
+        },
+      };
+      const out=await work(tx);
+      for(const [k,v] of staged)docs.set(k,v);
+      return out;
+    },
+  };
+  const createdUsers:string[]=[];
+  const deletedUsers:string[]=[];
+  const auth:any={
+    verifyIdToken:vi.fn(async(t:string)=>({uid:t==='gm-valid-token'?'gm-uid':'player-uid'})),
+    getUser:vi.fn(async(uid:string)=>({uid,disabled:false})),
+    getUserByEmail:vi.fn(async()=>{throw Error('not-found');}),
+    createUser:vi.fn(async()=>{const uid='new-player-uid';createdUsers.push(uid);return {uid};}),
+    deleteUser:vi.fn(async(uid:string)=>{deletedUsers.push(uid);}),
+  };
+  const creator=createFirebaseHouseCreator({
+    db,auth,snapshotId:SNAP,projectId:'cormyr',enabled:true,
+    now:()=>'2026-11-30T21:30:00Z',
+  });
+  return {docs,db,auth,creator,createdUsers,deletedUsers};
+}
+
+describe('createFirebaseHouseCreator',()=>{
+  it('slugifica nomes de casas corretamente',()=>{
+    expect(slugifyHouseId('Casa Susfridun')).toBe('susfridun');
+    expect(slugifyHouseId('Dragão da Costa')).toBe('dragao-da-costa');
+  });
+
+  it('cria Casa Susfridun com atributos, economia, tesouro e conta de jogador atomicamente',async()=>{
+    const f=makeFixture();
+    const res=await f.creator.create('gm-valid-token',{
+      name:'Susfridun',
+      region:'Dragon Coast',
+      lordName:'Lorde Davi',
+      motto:'Our Fist Is Your Instrument',
+      crest:'data:image/png;base64,iVBORw0KGgo=',
+      attributes:{defense:35,influence:30,lands:42,law:40,population:30,power:42,wealth:31},
+      treasury:0,
+      player:{name:'Davi Vieira',email:'daviaragaov@gmail.com',password:'cormyr',requirePasswordChange:false},
+    });
+    expect(res).toEqual({
+      houseId:'susfridun',
+      name:'Susfridun',
+      region:'Dragon Coast',
+      playerUid:'new-player-uid',
+      playerEmail:'daviaragaov@gmail.com',
+    });
+    const key=houseDocKey('susfridun');
+    const opHouse=f.docs.get(`campaignCloudRuntime/${SNAP}/operationalHouses/${key}`);
+    expect(opHouse).toMatchObject({
+      sourceId:'susfridun',name:'Susfridun',region:'Dragon Coast',narrationGroup:'1',
+      active:true,season:2,publicReviewed:true,motto:'Our Fist Is Your Instrument',
+    });
+    const econ=f.docs.get(`campaignCloudRuntime/${SNAP}/houseEconomies/${key}`) as any;
+    expect(econ.operationalOrigin).toBe(true);
+    expect(econ.version).toBe(1);
+    expect(econ.state.phase).toBe('active');
+    expect(econ.state.holdings).toEqual([]);
+    expect(econ.state.base).toEqual({defense:35,influence:30,lands:42,law:40,population:30,power:42,wealth:31});
+    const treas=f.docs.get(`campaignCloudRuntime/${SNAP}/houseTreasuries/${key}`) as any;
+    expect(treas).toMatchObject({houseId:'susfridun',operationalOrigin:true,balance:0,version:0});
+    const acc=f.docs.get(`campaignCloudRuntime/${SNAP}/accountAccess/new-player-uid`) as any;
+    expect(acc).toMatchObject({
+      userId:'new-player-uid',email:'daviaragaov@gmail.com',profile:'jogador',
+      active:true,memberHouseIds:['susfridun'],editHouseIds:['susfridun'],
+      rosterHouseId:'susfridun',requirePasswordChange:false,
+    });
+  });
+
+  it('nega criação para jogadores não-narradores e bloqueia duplicidade',async()=>{
+    const f=makeFixture();
+    await expect(f.creator.create('player-valid-token',{name:'Teste',region:'Dragon Coast'}))
+      .rejects.toThrow('narrator_required');
+    await f.creator.create('gm-valid-token',{name:'Susfridun',region:'Dragon Coast'});
+    await expect(f.creator.create('gm-valid-token',{name:'Susfridun',region:'Dragon Coast'}))
+      .rejects.toThrow('house_already_exists');
+  });
+});

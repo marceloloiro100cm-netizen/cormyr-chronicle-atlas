@@ -1,5 +1,6 @@
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
 import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
+import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
 import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
 /**
  * Safe, per-House operational economy read. No Firestore response bodies from
@@ -173,13 +174,13 @@ export function createFirebaseOperationalEconomyRead({
           domain.collection('access').doc(uid),
           time.collection('calendar').doc('current'),
           runtime,
-          domain.collection('houses').doc(hash('house:'+houseId)),
           noble.collection('sheets').doc(hash('noble-sheet:'+houseId)),
           runtime.collection('houseEconomies').doc(hash('house:'+houseId)),
         ];
-        const [docs,overlay]=await Promise.all([
+        const [docs,overlay,houseDoc]=await Promise.all([
           Promise.all(refs.map(ref=>tx.get(ref))),
           tx.get(runtime.collection('accountAccess').doc(uid)),
+          txReadHouseDoc(tx,db,snapshotId,houseId),
         ]);
         authorize(chooseCurrentAccountAccess(uid,docs[4]?.data(),
           overlay.exists?overlay.data():null,docs[6]?.data()),uid,houseId);
@@ -188,33 +189,42 @@ export function createFirebaseOperationalEconomyRead({
         const calendar=validCalendar(effectiveCloudCalendar(docs[5]?.data(),docs[6]?.data(),snapshotId));
         if(!runtimeReady(docs[6]?.data(),snapshotId,calendar.version))
           return reject('operational_economy_read_unapproved',503);
-        const house=docs[7]?.data();
-        if(!docs[7]?.exists||!object(house)||
+        const house=houseDoc?.data();
+        if(!houseDoc?.exists||!object(house)||
            house['sourceId']!==houseId||house['active']!==true||
            house['season']!==2)
           return reject('house_unavailable',404);
-        const sheet=docs[8]?.data();
-        if(!docs[8]?.exists||!object(sheet)||sheet['houseId']!==houseId||
-           !integer(sheet['version'])||!object(sheet['state'])||
-           sheet['state']['houseId']!==houseId)
-          return reject('house_sheet_unavailable',503);
-        const op=docs[9]?.data();
-        if(!docs[9]?.exists||!object(op)||
+        const op=docs[8]?.data();
+        const isOperationalOrigin=!docs[7]?.exists&&object(op)&&op['operationalOrigin']===true;
+        const sheet=docs[7]?.data();
+        if(!isOperationalOrigin){
+          if(!docs[7]?.exists||!object(sheet)||sheet['houseId']!==houseId||
+             !integer(sheet['version'])||!object(sheet['state'])||
+             sheet['state']['houseId']!==houseId)
+            return reject('house_sheet_unavailable',503);
+        }
+        if(!docs[8]?.exists||!object(op)||
            op['houseId']!==houseId||op['status']!=='active'||
            op['private']!==true||op['sourceSnapshotId']!==snapshotId||
            op['sourceReconciled']!==true||op['seedVerified']!==true||
-           op['sourceSheetVersion']!==sheet['version']||
+           (!isOperationalOrigin&&op['sourceSheetVersion']!==sheet!['version'])||
            !integer(op['version'])||!object(op['state']))
           return reject('operational_economy_unavailable',503);
         try{
-          const sourceHash=constructionStateHash(sheet['state']);
           const currentHash=constructionStateHash(op['state']);
-          if(op['sourceStateHash']!==sourceHash||
-             op['stateHash']!==currentHash||
-             (op['version']===0&&currentHash!==sourceHash))
+          if(!isOperationalOrigin){
+            const sourceHash=constructionStateHash(sheet!['state']);
+            if(op['sourceStateHash']!==sourceHash||
+               op['stateHash']!==currentHash||
+               (op['version']===0&&currentHash!==sourceHash))
+              return reject('operational_economy_unavailable',503);
+            return projectEconomy(op['state'],houseId,
+              op['version'],sheet!['version'],calendar.month);
+          }
+          if(op['stateHash']!==currentHash)
             return reject('operational_economy_unavailable',503);
           return projectEconomy(op['state'],houseId,
-            op['version'],sheet['version'],calendar.month);
+            op['version'],0,calendar.month);
         }catch(e){
           if(e instanceof CloudEconomyReadError)throw e;
           return reject('operational_economy_unavailable',503);

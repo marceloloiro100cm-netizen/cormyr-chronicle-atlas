@@ -8,6 +8,7 @@
  */
 import type {Firestore} from 'firebase-admin/firestore';
 import {PUBLIC_TRANSLATION_ENTITY_TYPES} from '@/lib/i18n/public-translations';
+import {listOperationalHouses} from '../../../scripts/firebase/operational-houses.mjs';
 
 const SHA=/^[a-f0-9]{64}$/;
 const KEY=/^[A-Za-z0-9_-]{1,128}$/;
@@ -51,6 +52,10 @@ type PublicHouse={
   updated_at:string|null;
   gallery:string[];
   narrative_text:string|null;
+  crest?:string|null;
+  lord_name?:string|null;
+  castle?:string|null;
+  motto?:string|null;
 };
 type PublicCatalog={
   houses:PublicHouse[];
@@ -137,6 +142,27 @@ export async function readApprovedFirebasePublicCatalog(args:Options):Promise<Pu
        roster.has(item['house_id'] as string))return unavailable();
     roster.add(item['house_id'] as string);
     playerHouses.push({house_id:item['house_id'] as string});
+  }
+  // Inclui Casas novas criadas operacionalmente no Firebase (sem mutar o stage imutável).
+  const opHouses=await listOperationalHouses(args.db,args.snapshotId).catch(()=>[]);
+  for(const op of opHouses){
+    if(op.publicReviewed===false||seen.has(op.sourceId))continue;
+    seen.add(op.sourceId);
+    houses.push({
+      id:op.sourceId,name:op.name,region:op.region,
+      classification:op.classification||'Casa de Jogador',
+      updated_at:op.createdAt??null,
+      gallery:op.crest?[op.crest]:[],
+      narrative_text:op.narrativeText??null,
+      crest:op.crest??null,
+      lord_name:op.lordName??null,
+      castle:op.castle??null,
+      motto:op.motto??null,
+    });
+    if(!roster.has(op.sourceId)){
+      roster.add(op.sourceId);
+      playerHouses.push({house_id:op.sourceId});
+    }
   }
   houses.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||
     a.id.localeCompare(b.id));
