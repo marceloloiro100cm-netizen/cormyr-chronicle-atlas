@@ -1,3 +1,5 @@
+> **Registro histórico (172 Casas):** este documento retrata a base anterior à inclusão de Susfridun. Para os dados atuais de 173 Casas, consulte [VALIDACAO-VASSALAGEM-173.md](./VALIDACAO-VASSALAGEM-173.md) e o CSV correspondente. Os números abaixo não são a contagem atual de produção.
+
 # Validação das vassalagens — Cormyr (1522 CV)
 
 Fonte canônica: `public/cormyr/data.js`, corrigida conforme as determinações do Narrador em 30 de novembro de 2026.
