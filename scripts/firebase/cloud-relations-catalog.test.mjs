@@ -12,6 +12,7 @@ const source=live.regions.flatMap(region=>region.houses.map(h=>({
   id:h.nobleId,name:h.name,region:h.region||region.name,
   parent:h.hierarchy?.parent??null,kind:h.hierarchy?.kind??'unknown',
   formerParent:h.hierarchy?.formerParent??null,extinct:h.extinct===true,
+  note:h.hierarchy?.note??null,
 })));
 const byName=new Map(source.map(h=>[h.name.normalize('NFD')
   .replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^casa\s+/,'').replace(/[^a-z0-9]/g,''),h.id]));
@@ -28,6 +29,7 @@ test('catálogo de 173 Casas confere por ID, nome, região e vínculo com o acer
     assert.equal(out.name,house.name,house.id);
     assert.equal(out.region,house.region,house.id);
     assert.equal(out.hierarchyKind,house.kind,house.id);
+    assert.equal(out.hierarchyNote,house.note,house.id);
     assert.equal(out.parentId,house.parent?parentId(house.parent):null,house.id);
     assert.equal(out.formerParentId??null,house.formerParent?parentId(house.formerParent):null,house.id);
     assert.equal(out.extinct===true,house.extinct,house.id);
