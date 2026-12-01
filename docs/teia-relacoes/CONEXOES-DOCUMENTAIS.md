@@ -4,9 +4,9 @@ Fonte: `public/cormyr/data.js`, espelhada no catálogo `scripts/firebase/cloud-r
 
 ## Estado registrado pelo Narrador
 
-- **172 Casas no acervo**, das quais **170 existentes** e **2 extintas**, Marliir e Obarskyr.
+- **173 Casas no acervo**, das quais **171 existentes** e **2 extintas**, Marliir e Obarskyr.
 - **166 conexões hierárquicas mapeadas** entre Casas existentes; **162 atuais ou regionais** e **4 apenas históricas, com situação atual a confirmar**.
-- **170/170 Casas existentes possuem alguma conexão no catálogo**; **166/170 possuem uma conexão atual/regional identificada**.
+- **170/171 Casas existentes possuem alguma conexão no catálogo**; **166/170 possuem uma conexão atual/regional identificada**.
 - **Montgomery → Iverson**, vassalagem documentada por determinação do Narrador.
 - **Evenhand**, Casa Maior de Helmlands, é a suserana atual das dez antigas vassalas de **Marliir**.
 
@@ -16,7 +16,7 @@ As **quatro ligações somente históricas** são de Arcantlet, Haldoneir, Melli
 
 ## Regras do módulo
 
-1. Marliir e Obarskyr são arquivadas na projeção atual, preservadas no histórico das 172 Casas.
+1. Marliir e Obarskyr são arquivadas na projeção atual, preservadas no histórico das 173 Casas.
 2. Novas propostas, disposições políticas, pactos e favores dirigidos a Casas extintas são bloqueados no backend.
 3. O mapa exibe setas roxas **vassala → suserana**, com traço pontilhado em vínculos históricos e tracejado nos regionais.
 4. Os vínculos históricos de Marliir são guardados no dossiê das dez Casas transferidas, sem duas suseranias vigentes.
@@ -26,3 +26,7 @@ As **quatro ligações somente históricas** são de Arcantlet, Haldoneir, Melli
 ## Consulta e publicação
 
 A auditoria linha a linha consta em `VALIDACAO-VASSALAGEM-172.csv`, com Casa, status, suserano atual e histórico, região, natureza e proveniência. A publicação exige CI verde e integração à `main`.
+
+## Atualização do catálogo em 1º/12/2026
+
+Susfridun integra Dragon Coast como 173ª Casa e 171ª Casa existente, sem suserano presumido. As 166 conexões documentais anteriores permanecem; 170 das 171 Casas existentes possuem conexão mapeada. Consulte a planilha atualizada `VALIDACAO-VASSALAGEM-173.csv`. O arquivo com 172 Casas é o acervo histórico anterior a Susfridun.
