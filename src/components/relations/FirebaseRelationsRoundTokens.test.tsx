@@ -12,7 +12,10 @@ describe('Teia: medalhões e fallback',()=>{
     expect(token?.getAttribute('href')).toContain('drive.google.com/thumbnail');
     expect(token?.getAttribute('clip-path')).toMatch(/^url\(#relations-crest-/);
     fireEvent.error(token!);
-    expect(container.querySelector('svg image')?.getAttribute('href')).toBe('/house-flags/player-ashkar.webp');
-    expect(container.querySelector('svg text')?.textContent).not.toBe('◆');
+    const fallback=container.querySelector('svg image');
+    expect(fallback?.getAttribute('href')).toBe('/house-flags/player-ashkar.webp');
+    fireEvent.error(fallback!);
+    expect(container.querySelector('svg image')).toBeNull();
+    expect(container.querySelector('svg text')?.textContent).toBe('◆');
   });
 });
