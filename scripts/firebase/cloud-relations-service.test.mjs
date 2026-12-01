@@ -210,7 +210,7 @@ describe('Teia de Relações — domínio e autorização',()=>{
       source:a,target:b,disposition:3,reason:'Nova aproximação diplomática',
       expectedVersion:0,requestKey:key(13)}),e=>e.status===409);
     const page=await f.service.execute(token,{action:'overview'});
-    assert.ok(page.houses.length>=172);
+    assert.ok(page.houses.length>=173);
     assert.ok(page.houses.some(h=>h.id==='phelles'&&h.kind==='house'));
     assert.ok(page.houses.some(h=>h.id==='evenhand'));
     assert.equal(page.attitudes.length,2);
@@ -1045,7 +1045,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     f.put(f.runtime+'/spyOperations/spying',{id:'spying',codename:'hidden-agent'});
     for(const token of ['valid-jogador','valid-editor']){
       const view=await f.service.execute(token,{action:'audienceOverview'});
-      assert.ok(view.houses.length>=172);
+      assert.ok(view.houses.length>=173);
       assert.ok(view.houses.some(h=>h.id==='phelles'));
       assert.deepEqual(view.notices,[]);
       assert.deepEqual(view.proposals,[]);
@@ -1182,7 +1182,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
     f.put(f.domain+'/access/uid-jogador',oldScope);
     const shared=await f.service.execute('valid-jogador',{action:'audienceOverview'});
     assert.equal(shared.audience,'jogador');
-    assert.ok(shared.houses.length>=172);
+    assert.ok(shared.houses.length>=173);
     assert.deepEqual(shared.editableHouseIds,[]);
     assert.deepEqual(shared.proposals,[]);
     assert.equal(JSON.stringify(shared).includes(proposal.message),false);
@@ -1520,9 +1520,9 @@ describe('Teia — arquivos extintos e sucessão confirmada em Helmlands',()=>{
   it('exibe Marliir e Obarskyr somente no acervo e mantém dez antigas vassalas sob Evenhand',async()=>{
     const f=fixture();
     const view=await f.service.execute('valid-narrator',{action:'overview'});
-    // The fixture adds two operational Houses outside the canonical 172.
-    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped').length,172);
-    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped'&&!h.archived).length,170);
+    // The fixture adds two operational Houses outside the canonical 173.
+    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped').length,173);
+    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped'&&!h.archived).length,171);
     assert.ok(view.houses.find(h=>h.id==='marliir').archived);
     assert.ok(view.houses.find(h=>h.id==='obarskyr').archived);
     const transfer=view.houses.filter(h=>h.formerParentHouseId==='marliir');
