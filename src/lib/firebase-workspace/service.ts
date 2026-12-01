@@ -564,7 +564,8 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     // Preserve the original House narrative for its authorized members and
     // the Narrator, never publish a foreign House's private historical text.
     const details=houseAllowed(id)&&typeof r['details']==='string'?r['details']:'';
-    return {id,name,region,crest,castle,lord_name,season,active,details};
+    return {id,name,region,crest,castle,lord_name,season,active,details,
+      ...(r['operational']===true?{operational:true,motto:r['motto']??null}:{})};
    });
    if(name==='house_catalog')return (await rows(name)).filter(r=>admin||r['public_reviewed']===true);
    if(name==='noble_house_sheets')return sheets();

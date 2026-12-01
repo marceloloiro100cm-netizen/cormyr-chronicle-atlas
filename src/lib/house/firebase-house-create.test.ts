@@ -32,20 +32,34 @@ function makeFixture(){
     get:async()=>({exists:docs.has(path),data:()=>docs.get(path)}),
     collection:(sub:string)=>makeCol(`${path}/${sub}`),
   });
-  const makeCol=(prefix:string)=>({doc:(id:string)=>makeRef(`${prefix}/${id}`)});
+  const makeCol=(prefix:string)=>({
+    doc:(id:string)=>makeRef(`${prefix}/${id}`),
+    limit:()=>({
+      get:async()=>({
+        docs:[...docs.entries()]
+          .filter(([k])=>k.startsWith(prefix+'/')&&!k.slice(prefix.length+1).includes('/'))
+          .map(([k,v])=>({id:k.split('/').at(-1)!,ref:makeRef(k),data:()=>v})),
+      }),
+    }),
+  });
   const db:any={
     collection:(name:string)=>makeCol(name),
     runTransaction:async(work:any)=>{
-      const staged=new Map<string,Record<string,unknown>>();
+      const staged=new Map<string,Record<string,unknown>|null>();
       const tx={
         get:async(ref:any)=>ref.get(),
         create:(ref:any,v:any)=>{
           if(docs.has(ref._path)||staged.has(ref._path))throw Error('already_exists');
           staged.set(ref._path,v);
         },
+        set:(ref:any,v:any)=>{staged.set(ref._path,v);},
+        delete:(ref:any)=>{staged.set(ref._path,null);},
       };
       const out=await work(tx);
-      for(const [k,v] of staged)docs.set(k,v);
+      for(const [k,v] of staged){
+        if(v===null)docs.delete(k);
+        else docs.set(k,v);
+      }
       return out;
     },
   };
@@ -119,5 +133,38 @@ describe('createFirebaseHouseCreator',()=>{
     await f.creator.create('gm-valid-token',{name:'Susfridun',region:'Dragon Coast'});
     await expect(f.creator.create('gm-valid-token',{name:'Susfridun',region:'Dragon Coast'}))
       .rejects.toThrow('house_already_exists');
+  });
+
+  it('permite consultar, editar atributos/tesouro e apagar Casa operacional (protegendo Casas importadas)',async()=>{
+    const f=makeFixture();
+    await f.creator.create('gm-valid-token',{
+      name:'Susfridun',region:'Dragon Coast',
+      attributes:{defense:10,influence:10,lands:10,law:10,population:10,power:10,wealth:10},
+      treasury:0,
+      player:{name:'Davi Vieira',email:'daviaragaov@gmail.com',password:'cormyr',requirePasswordChange:false},
+    });
+    const loaded=await f.creator.get('gm-valid-token','susfridun');
+    expect(loaded.attributes.defense).toBe(10);
+
+    await f.creator.update('gm-valid-token',{
+      houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',
+      lordName:'Lorde Davi',motto:'Our Fist Is Your Instrument',
+      attributes:{defense:35,influence:30,lands:42,law:40,population:30,power:42,wealth:31},
+      treasury:5,
+    });
+    const after=await f.creator.get('gm-valid-token','susfridun');
+    expect(after.attributes).toEqual({defense:35,influence:30,lands:42,law:40,population:30,power:42,wealth:31});
+    expect(after.treasury).toBe(5);
+    expect(after.lordName).toBe('Lorde Davi');
+
+    const del=await f.creator.remove('gm-valid-token',{houseId:'susfridun',deletePlayerAccounts:true});
+    expect(del).toEqual({houseId:'susfridun',deleted:true,deletedPlayerUids:['new-player-uid']});
+    expect(f.deletedUsers).toEqual(['new-player-uid']);
+    await expect(f.creator.get('gm-valid-token','susfridun')).rejects.toThrow('house_not_found');
+
+    // Casa importada no migrationDomainStage nunca pode ser apagada.
+    f.docs.set(`migrationDomainStage/${SNAP}/houses/${houseDocKey('ashkar')}`,{sourceId:'ashkar',active:true,season:2});
+    await expect(f.creator.remove('gm-valid-token',{houseId:'ashkar'}))
+      .rejects.toThrow('imported_house_cannot_be_deleted');
   });
 });

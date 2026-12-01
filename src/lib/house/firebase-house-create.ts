@@ -350,5 +350,209 @@ export function createFirebaseHouseCreator({
     };
   }
 
-  return {create};
+  async function get(token:string,houseIdRaw:unknown){
+    await verifyNarrator(token);
+    if(typeof houseIdRaw!=='string'||!SLUG.test(houseIdRaw))return fail('invalid_house_id',400);
+    const houseId=houseIdRaw;
+    const key=houseDocKey(houseId);
+    const [opDoc,econDoc,treasDoc]=await Promise.all([
+      opHouses.doc(key).get(),
+      runtime.collection('houseEconomies').doc(key).get(),
+      runtime.collection('houseTreasuries').doc(key).get(),
+    ]);
+    if(!opDoc.exists)return fail('house_not_found',404);
+    const op=opDoc.data() as Record<string,unknown>;
+    const econ=econDoc.exists?(econDoc.data() as Record<string,unknown>):null;
+    const state=(econ?.['state'] as HouseState|undefined)??null;
+    const treas=treasDoc.exists?(treasDoc.data() as Record<string,unknown>):null;
+    return {
+      houseId,
+      name:String(op['name']??''),
+      region:String(op['region']??'Dragon Coast'),
+      lordName:(op['lordName'] as string|null)??null,
+      castle:(op['castle'] as string|null)??null,
+      motto:(op['motto'] as string|null)??null,
+      narrativeText:(op['narrativeText'] as string|null)??null,
+      crest:(op['crest'] as string|null)??null,
+      attributes:state?.base??{defense:0,influence:0,lands:0,law:0,population:0,power:0,wealth:0},
+      treasury:typeof treas?.['balance']==='number'?treas['balance']:(state?.treasury??0),
+      version:typeof op['version']==='number'?op['version']:1,
+    };
+  }
+
+  async function update(token:string,raw:unknown):Promise<{houseId:string;name:string;region:string}>{
+    const actorUid=await verifyNarrator(token);
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return fail('invalid_house_input',400);
+    const input=raw as CreateHouseInput&{houseId?:string};
+    const houseId=typeof input.houseId==='string'?input.houseId.trim():'';
+    if(!SLUG.test(houseId))return fail('invalid_house_id',400);
+    const name=cleanText(input.name,120);
+    if(!name||name.length<2)return fail('house_name_required',400);
+    const region=cleanText(input.region,120);
+    if(!region||!(CORMYR_REGIONS as readonly string[]).includes(region))
+      return fail('invalid_region',400);
+    const lordName=cleanText(input.lordName,160);
+    const castle=cleanText(input.castle,160);
+    const motto=cleanText(input.motto,240);
+    const narrativeText=cleanText(input.narrativeText,15000);
+    const hasCrest='crest' in input;
+    const crest=typeof input.crest==='string'&&input.crest.trim()?input.crest.trim():null;
+    if(hasCrest&&!validCrestUrl(crest))return fail('invalid_crest_image',400);
+    const attributes=parseAttributes(input.attributes);
+    const treasuryRaw=input.treasury===undefined||input.treasury===null?null:Number(input.treasury);
+    if(treasuryRaw!==null&&(!Number.isSafeInteger(treasuryRaw)||treasuryRaw<0||treasuryRaw>1_000_000_000))
+      return fail('invalid_treasury',400);
+
+    const key=houseDocKey(houseId);
+    const at=now();
+    await db.runTransaction(async tx=>{
+      const opRef=runtime.collection('operationalHouses').doc(key);
+      const econRef=runtime.collection('houseEconomies').doc(key);
+      const treasRef=runtime.collection('houseTreasuries').doc(key);
+      const [opDoc,econDoc,treasDoc]=await Promise.all([
+        tx.get(opRef),tx.get(econRef),tx.get(treasRef),
+      ]);
+      if(!opDoc.exists)return fail('house_not_found',404);
+      const prevOp=opDoc.data() as Record<string,unknown>;
+      const nextOpVersion=(typeof prevOp['version']==='number'?prevOp['version']:1)+1;
+      tx.set(opRef,{
+        ...prevOp,
+        name,
+        region,
+        narrationGroup:narrationGroupIdForRegion(region),
+        lordName,
+        castle,
+        motto,
+        narrativeText,
+        details:narrativeText??'',
+        ...(hasCrest?{crest}:{}),
+        updatedAt:at,
+        updatedBy:actorUid,
+        version:nextOpVersion,
+      });
+      if(econDoc.exists){
+        const prevEcon=econDoc.data() as Record<string,unknown>;
+        const prevState=prevEcon['state'] as HouseState;
+        const nextTreasury=treasuryRaw!==null?treasuryRaw:prevState.treasury;
+        const nextState:HouseState={
+          ...prevState,
+          identity:{
+            ...prevState.identity,
+            region,
+            motto:motto??'',
+          },
+          base:attributes,
+          treasury:nextTreasury,
+        };
+        const nextHash=constructionStateHash(nextState);
+        const nextEconVersion=(typeof prevEcon['version']==='number'?prevEcon['version']:1)+1;
+        tx.set(econRef,{
+          ...prevEcon,
+          state:nextState,
+          stateHash:nextHash,
+          version:nextEconVersion,
+          updatedAt:at,
+          updatedBy:actorUid,
+        });
+      }
+      if(treasDoc.exists&&treasuryRaw!==null){
+        const prevTreas=treasDoc.data() as Record<string,unknown>;
+        const nextTreasVersion=(typeof prevTreas['version']==='number'?prevTreas['version']:0)+1;
+        tx.set(treasRef,{
+          ...prevTreas,
+          balance:treasuryRaw,
+          version:nextTreasVersion,
+          updatedAt:at,
+          updatedBy:actorUid,
+        });
+      }
+      tx.create(runtime.collection('houseCreationAudits').doc(hash('update-house:'+houseId+':'+at+':'+nextOpVersion)),{
+        action:'update_operational_house',
+        actorUid,
+        houseId,
+        name,
+        region,
+        sourceSnapshotId:snapshotId,
+        at,
+      });
+    });
+    return {houseId,name,region};
+  }
+
+  async function remove(token:string,raw:unknown):Promise<{houseId:string;deleted:boolean;deletedPlayerUids:string[]}>{
+    const actorUid=await verifyNarrator(token);
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return fail('invalid_house_input',400);
+    const rec=raw as Record<string,unknown>;
+    const houseId=typeof rec['houseId']==='string'?rec['houseId'].trim():'';
+    if(!SLUG.test(houseId))return fail('invalid_house_id',400);
+    const deletePlayerAccounts=rec['deletePlayerAccounts']!==false;
+    const key=houseDocKey(houseId);
+
+    // Nunca permite apagar Casas do acervo importado.
+    const [importedDoc,opDoc]=await Promise.all([
+      domain.collection('houses').doc(key).get(),
+      opHouses.doc(key).get(),
+    ]);
+    if(importedDoc.exists)return fail('imported_house_cannot_be_deleted',409);
+    if(!opDoc.exists)return fail('house_not_found',404);
+
+    // Localiza contas operacionais ligadas a esta Casa.
+    const accSnap=await accounts.limit(251).get();
+    const linkedAccounts=(accSnap?.docs??[])
+      .map((d:any)=>({id:d.id,ref:d.ref,data:d.data()}))
+      .filter((a:any)=>Array.isArray(a.data?.memberHouseIds)&&a.data.memberHouseIds.includes(houseId));
+
+    const at=now();
+    const exclusiveUids:string[]=[];
+    await db.runTransaction(async tx=>{
+      const opRef=runtime.collection('operationalHouses').doc(key);
+      const econRef=runtime.collection('houseEconomies').doc(key);
+      const treasRef=runtime.collection('houseTreasuries').doc(key);
+      const [opCheck,econCheck,treasCheck]=await Promise.all([
+        tx.get(opRef),tx.get(econRef),tx.get(treasRef),
+      ]);
+      if(!opCheck.exists)return fail('house_not_found',404);
+      tx.delete(opRef);
+      if(econCheck.exists)tx.delete(econRef);
+      if(treasCheck.exists)tx.delete(treasRef);
+      for(const a of linkedAccounts){
+        const remainingMembers=(a.data.memberHouseIds as string[]).filter(id=>id!==houseId);
+        const remainingEdits=((a.data.editHouseIds??[]) as string[]).filter(id=>id!==houseId);
+        const remainingAttrs=((a.data.attrHouseIds??[]) as string[]).filter(id=>id!==houseId);
+        if(remainingMembers.length===0){
+          tx.delete(accounts.doc(a.id));
+          exclusiveUids.push(a.id);
+        }else{
+          tx.set(accounts.doc(a.id),{
+            ...a.data,
+            memberHouseIds:remainingMembers,
+            editHouseIds:remainingEdits,
+            attrHouseIds:remainingAttrs,
+            rosterHouseId:a.data.rosterHouseId===houseId?remainingMembers[0]:a.data.rosterHouseId,
+            version:(typeof a.data.version==='number'?a.data.version:1)+1,
+            updatedAt:at,
+            updatedBy:actorUid,
+          });
+        }
+      }
+      tx.create(runtime.collection('houseCreationAudits').doc(hash('delete-house:'+houseId+':'+at)),{
+        action:'delete_operational_house',
+        actorUid,
+        houseId,
+        deletedPlayerUids:exclusiveUids,
+        sourceSnapshotId:snapshotId,
+        at,
+      });
+    });
+
+    const deletedPlayerUids:string[]=[];
+    if(deletePlayerAccounts){
+      for(const uid of exclusiveUids){
+        await auth.deleteUser(uid).then(()=>deletedPlayerUids.push(uid)).catch(()=>{});
+      }
+    }
+    return {houseId,deleted:true,deletedPlayerUids};
+  }
+
+  return {create,get,update,remove};
 }
