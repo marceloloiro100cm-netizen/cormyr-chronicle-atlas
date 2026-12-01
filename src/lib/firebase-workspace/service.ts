@@ -179,10 +179,31 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     if(name==='campaign_houses'||name==='house_catalog'){
      const opHouses=await listOperationalHouses(db,snapshotId).catch(()=>[]);
      if(opHouses.length>0){
-      const existingIds=new Set(merged.map(r=>r['id']));
-      const extra=opHouses
-       .filter(h=>!existingIds.has(h.sourceId))
-       .map(h=>name==='campaign_houses'?toCampaignHouseRow(h):toHouseCatalogRow(h));
+      const byId=new Map(opHouses.map(h=>[h.sourceId,h]));
+      merged=merged.map(r=>{
+       const op=byId.get(String(r['id']));
+       if(!op)return r;
+       byId.delete(op.sourceId);
+       if(name==='campaign_houses'){
+        return {
+         ...r,
+         name:op.name,
+         region:op.region,
+         lord_name:op.lordName??r['lord_name']??null,
+         castle:op.castle??r['castle']??null,
+         motto:op.motto??r['motto']??null,
+         crest:op.crest??r['crest']??null,
+         ...(op.narrativeText?{details:op.narrativeText}:{}),
+        };
+       }
+       return {
+        ...r,
+        name:op.name,
+        region:op.region,
+        ...(op.narrativeText?{narrative_text:op.narrativeText}:{}),
+       };
+      });
+      const extra=[...byId.values()].map(h=>name==='campaign_houses'?toCampaignHouseRow(h):toHouseCatalogRow(h));
       merged=[...merged,...extra];
      }
     }

@@ -162,8 +162,19 @@ describe('createFirebaseHouseCreator',()=>{
     expect(f.deletedUsers).toEqual(['new-player-uid']);
     await expect(f.creator.get('gm-valid-token','susfridun')).rejects.toThrow('house_not_found');
 
-    // Casa importada no migrationDomainStage nunca pode ser apagada.
-    f.docs.set(`migrationDomainStage/${SNAP}/houses/${houseDocKey('ashkar')}`,{sourceId:'ashkar',active:true,season:2});
+    // Casa importada no migrationDomainStage pode ser editada via overlay, mas nunca apagada.
+    f.docs.set(`migrationDomainStage/${SNAP}/houses/${houseDocKey('ashkar')}`,{sourceId:'ashkar',name:'Ashkar',region:'Dragon Coast',active:true,season:2});
+    const impLoaded=await f.creator.get('gm-valid-token','ashkar');
+    expect(impLoaded.canDelete).toBe(false);
+    expect(impLoaded.name).toBe('Ashkar');
+    await f.creator.update('gm-valid-token',{
+      houseId:'ashkar',name:'Ashkar',region:'Dragon Coast',lordName:'Lorde Kael',
+      attributes:{defense:30,influence:25,lands:35,law:28,population:32,power:30,wealth:29},
+      treasury:10,
+    });
+    const impAfter=await f.creator.get('gm-valid-token','ashkar');
+    expect(impAfter.lordName).toBe('Lorde Kael');
+    expect(impAfter.canDelete).toBe(false);
     await expect(f.creator.remove('gm-valid-token',{houseId:'ashkar'}))
       .rejects.toThrow('imported_house_cannot_be_deleted');
   });

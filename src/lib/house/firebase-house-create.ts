@@ -355,28 +355,34 @@ export function createFirebaseHouseCreator({
     if(typeof houseIdRaw!=='string'||!SLUG.test(houseIdRaw))return fail('invalid_house_id',400);
     const houseId=houseIdRaw;
     const key=houseDocKey(houseId);
-    const [opDoc,econDoc,treasDoc]=await Promise.all([
+    const [importedDoc,opDoc,econDoc,sheetDoc,treasDoc]=await Promise.all([
+      domain.collection('houses').doc(key).get(),
       opHouses.doc(key).get(),
       runtime.collection('houseEconomies').doc(key).get(),
+      noble.collection('sheets').doc(hash('noble-sheet:'+houseId)).get(),
       runtime.collection('houseTreasuries').doc(key).get(),
     ]);
-    if(!opDoc.exists)return fail('house_not_found',404);
-    const op=opDoc.data() as Record<string,unknown>;
+    if(!opDoc.exists&&!importedDoc.exists)return fail('house_not_found',404);
+    const op=opDoc.exists?(opDoc.data() as Record<string,unknown>):null;
+    const imp=importedDoc.exists?(importedDoc.data() as Record<string,unknown>):null;
     const econ=econDoc.exists?(econDoc.data() as Record<string,unknown>):null;
-    const state=(econ?.['state'] as HouseState|undefined)??null;
+    const sheet=sheetDoc.exists?(sheetDoc.data() as Record<string,unknown>):null;
+    const state=(econ?.['state'] as HouseState|undefined)??(sheet?.['state'] as HouseState|undefined)??null;
     const treas=treasDoc.exists?(treasDoc.data() as Record<string,unknown>):null;
+    const region=String(op?.['region']??state?.identity?.region??imp?.['region']??'Dragon Coast');
     return {
       houseId,
-      name:String(op['name']??''),
-      region:String(op['region']??'Dragon Coast'),
-      lordName:(op['lordName'] as string|null)??null,
-      castle:(op['castle'] as string|null)??null,
-      motto:(op['motto'] as string|null)??null,
-      narrativeText:(op['narrativeText'] as string|null)??null,
-      crest:(op['crest'] as string|null)??null,
+      name:String(op?.['name']??imp?.['name']??houseId),
+      region:(CORMYR_REGIONS as readonly string[]).includes(region)?region:'Dragon Coast',
+      lordName:(op?.['lordName'] as string|null)??(imp?.['lordName'] as string|null)??null,
+      castle:(op?.['castle'] as string|null)??(imp?.['castle'] as string|null)??null,
+      motto:(op?.['motto'] as string|null)??(state?.identity?.motto||null),
+      narrativeText:(op?.['narrativeText'] as string|null)??null,
+      crest:(op?.['crest'] as string|null)??null,
       attributes:state?.base??{defense:0,influence:0,lands:0,law:0,population:0,power:0,wealth:0},
       treasury:typeof treas?.['balance']==='number'?treas['balance']:(state?.treasury??0),
-      version:typeof op['version']==='number'?op['version']:1,
+      version:typeof op?.['version']==='number'?op['version']:1,
+      canDelete:!importedDoc.exists,
     };
   }
 
@@ -406,17 +412,26 @@ export function createFirebaseHouseCreator({
     const key=houseDocKey(houseId);
     const at=now();
     await db.runTransaction(async tx=>{
+      const impRef=domain.collection('houses').doc(key);
       const opRef=runtime.collection('operationalHouses').doc(key);
       const econRef=runtime.collection('houseEconomies').doc(key);
       const treasRef=runtime.collection('houseTreasuries').doc(key);
-      const [opDoc,econDoc,treasDoc]=await Promise.all([
-        tx.get(opRef),tx.get(econRef),tx.get(treasRef),
+      const [impDoc,opDoc,econDoc,treasDoc]=await Promise.all([
+        tx.get(impRef),tx.get(opRef),tx.get(econRef),tx.get(treasRef),
       ]);
-      if(!opDoc.exists)return fail('house_not_found',404);
-      const prevOp=opDoc.data() as Record<string,unknown>;
-      const nextOpVersion=(typeof prevOp['version']==='number'?prevOp['version']:1)+1;
+      if(!opDoc.exists&&!impDoc.exists)return fail('house_not_found',404);
+      const prevOp=opDoc.exists?(opDoc.data() as Record<string,unknown>):null;
+      const nextOpVersion=(typeof prevOp?.['version']==='number'?prevOp['version']:0)+1;
       tx.set(opRef,{
-        ...prevOp,
+        sourceId:houseId,
+        classification:'Casa de Jogador',
+        active:true,
+        season:2,
+        publicReviewed:true,
+        createdAt:prevOp?.['createdAt']??at,
+        createdBy:prevOp?.['createdBy']??actorUid,
+        sourceSnapshotId:snapshotId,
+        ...(prevOp??{}),
         name,
         region,
         narrationGroup:narrationGroupIdForRegion(region),
@@ -424,7 +439,7 @@ export function createFirebaseHouseCreator({
         castle,
         motto,
         narrativeText,
-        details:narrativeText??'',
+        details:narrativeText??(typeof prevOp?.['details']==='string'?prevOp['details']:''),
         ...(hasCrest?{crest}:{}),
         updatedAt:at,
         updatedBy:actorUid,
