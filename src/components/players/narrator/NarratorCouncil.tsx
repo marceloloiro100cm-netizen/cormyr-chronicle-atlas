@@ -1,4 +1,5 @@
 import {useState,type ReactNode} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {HouseMark,Icon} from './narrator-ui';
 import {CreateHouseModal} from './CreateHouseModal';
@@ -11,13 +12,14 @@ type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|
  * com atalhos para as missivas e a ficha de cada uma, seguidas da
  * administração da Casa selecionada (conteúdo original do Conselho).
  */
-export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,onHouseCreated,children}:{
+export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}:{
  houses:CouncilHouse[];players:CouncilPlayer[];
  onOpenMail:(houseId:string)=>void;onOpenSheet:(houseId:string)=>void;
- onHouseCreated?:(result:{houseId:string;name:string;region:string;playerEmail:string|null})=>void;
  children:ReactNode;
 }){
+ const qc=useQueryClient();
  const [createOpen,setCreateOpen]=useState(false);
+ const [createdNotice,setCreatedNotice]=useState('');
  const ids=houses.map(h=>h.id);
  const regionsByHouse=new Map(houses.map(h=>[h.id,h.region]));
  const grouped=new Set<string>();
@@ -34,12 +36,16 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,onHouseCr
     <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
     <h1 className="nw-title">Conselho do mestre</h1>
    </div>
-   {onHouseCreated&&<button type="button" className="nw-btn nw-btn--primary" onClick={()=>setCreateOpen(true)}>
+   <button type="button" className="nw-btn nw-btn--primary" onClick={()=>setCreateOpen(true)}>
     + Nova Casa Nobre
-   </button>}
+   </button>
   </div>
+  {createdNotice&&<p role="status" style={{margin:'8px 0 0',padding:'8px 12px',borderRadius:'8px',background:'rgba(34,120,66,.12)',color:'#1b5e36',fontWeight:600}}>{createdNotice}</p>}
   <CreateHouseModal open={createOpen} onClose={()=>setCreateOpen(false)}
-   onCreated={res=>{onHouseCreated?.(res);}}/>
+   onCreated={res=>{
+    setCreatedNotice(`Casa ${res.name} criada${res.playerEmail?` com conta ${res.playerEmail}`:''}. Atualizando o Conselho…`);
+    void qc.invalidateQueries();
+   }}/>
   <p className="nw-lead">As Casas jogadoras pelos grupos de narração. Abra as missivas ou a ficha de uma Casa direto daqui.</p>
   {groups.filter(g=>g.houses.length>0).map(g=><section key={g.id} aria-label={g.label}>
    <h2 className="nw-group-title">{g.label}</h2>
