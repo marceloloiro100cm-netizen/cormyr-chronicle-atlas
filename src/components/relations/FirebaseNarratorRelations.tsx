@@ -156,7 +156,7 @@ async function action<T>(payload:Record<string,unknown>):Promise<T>{
 function relationColor(n:number){return n>0?'#327444':n<0?'#a03832':'#967135';}
 function abbreviate(s:string){return s.replace(/^Casa\s+/i,'').slice(0,19);}
 function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y:number;diameter:number}){
-  const [broken,setBroken]=useState<string|null>(null);
+  const [broken,setBroken]=useState<ReadonlySet<string>>(()=>new Set());
   const clipId='relations-crest-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
   const token=entity?.kind==='house'?diplomaticHouseTokenUrl(entity.name):null;
   const local=entity?.kind==='house'?
@@ -164,15 +164,15 @@ function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y
   // Token thumbnails are visual-only and publicly shared by the Narrator.
   // Never replace canonical crests or the House's historical flag artwork.
   const localImage=local&&(local.startsWith('/cormyr/')||
-    local.startsWith('/house-flags/'))&&broken!==local?local:null;
-  const tokenImage=token&&broken!==token?token:null;
+    local.startsWith('/house-flags/'))&&!broken.has(local)?local:null;
+  const tokenImage=token&&!broken.has(token)?token:null;
   const image=tokenImage??localImage;
   return image?<g>
     <defs><clipPath id={clipId}><circle cx={x} cy={y} r={diameter/2}/></clipPath></defs>
     <image key={image} x={x-diameter/2} y={y-diameter/2}
       width={diameter} height={diameter} href={image} clipPath={`url(#${clipId})`}
       preserveAspectRatio="xMidYMid meet"
-      onError={()=>setBroken(image)} aria-label={'Brasão da '+(entity?.name??'Casa')}/>
+      onError={()=>setBroken(old=>new Set(old).add(image))} aria-label={'Brasão da '+(entity?.name??'Casa')}/>
   </g>:
     <text x={x} y={y+7} textAnchor="middle" fill="#754222" fontSize={diameter*.45}>◆</text>;
 }
