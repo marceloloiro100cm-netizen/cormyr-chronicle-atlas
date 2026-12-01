@@ -71,9 +71,9 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
        <Icon name="missivas" size={15}/>Missivas</button>
       <button type="button" className="nw-btn nw-btn--sm" aria-label={'Abrir ficha da Casa '+h.name} onClick={()=>onOpenSheet(h.id)}>
        <Icon name="file" size={15}/>Ficha</button>
-      {h.operational&&<button type="button" className="nw-btn nw-btn--sm" aria-label={'Editar Casa '+h.name}
+      <button type="button" className="nw-btn nw-btn--sm" aria-label={'Editar Casa '+h.name}
         onClick={()=>{setEditHouseId(h.id);setCreateOpen(true);}}>
-       <Icon name="edit" size={15}/>Editar</button>}
+       <Icon name="edit" size={15}/>Editar</button>
      </div>
     </article>;})}
    </div>

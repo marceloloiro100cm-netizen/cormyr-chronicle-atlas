@@ -99,6 +99,7 @@ export function CreateHouseModal({
   const [jsonText,setJsonText]=useState('');
   const [confirmDelete,setConfirmDelete]=useState(false);
   const [deletePlayerAccounts,setDeletePlayerAccounts]=useState(true);
+  const [canDelete,setCanDelete]=useState(false);
   const [loading,setLoading]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -151,6 +152,7 @@ export function CreateHouseModal({
         setPower(String(a['power']??0));
         setWealth(String(a['wealth']??0));
         setTreasury(String(r['treasury']??0));
+        setCanDelete(r['canDelete']===true);
       }catch(err){
         if(!cancelled)setError(err instanceof Error?err.message:'Erro ao carregar dados da Casa.');
       }finally{
@@ -431,7 +433,7 @@ export function CreateHouseModal({
         {error&&<p role="alert" style={{margin:0,padding:'8px 10px',borderRadius:'6px',background:'#fdecea',color:'#8a1c1c',fontSize:'0.88rem'}}>{error}</p>}
 
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'8px',marginTop:'4px',flexWrap:'wrap'}}>
-          {isEdit?<div style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}}>
+          {isEdit&&canDelete?<div style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}}>
             {!confirmDelete
               ?<button type="button" className="nw-btn nw-btn--sm" style={{color:'#9b1c1c',borderColor:'rgba(155,28,28,.45)'}}
                   onClick={()=>setConfirmDelete(true)} disabled={busy}>Apagar Casa…</button>
@@ -446,7 +448,7 @@ export function CreateHouseModal({
                   <button type="button" className="nw-btn nw-btn--sm" onClick={()=>setConfirmDelete(false)} disabled={busy}>Cancelar</button>
                 </div>
               </div>}
-          </div>:<span/>}
+          </div>:isEdit?<span style={{fontSize:'0.8rem',color:'#6d5b6e'}}>Casa histórica protegida contra exclusão.</span>:<span/>}
           <div style={{display:'flex',gap:'8px'}}>
             <button type="button" className="nw-btn" onClick={onClose} disabled={busy}>Cancelar</button>
             <button type="submit" className="nw-btn nw-btn--primary" disabled={busy}>

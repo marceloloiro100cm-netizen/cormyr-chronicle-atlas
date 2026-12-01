@@ -67,7 +67,8 @@
 .nw-house-head p{margin:2px 0 0!important;font-size:12px;color:var(--muted-foreground)}
 .nw-facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
 .nw-facts dt{color:var(--muted-foreground)}.nw-facts dd{margin:0;font-weight:600}
-.nw-house-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.nw-house-actions{display:flex;gap:6px;flex-wrap:nowrap;margin-top:auto}
+.nw-house-actions .nw-btn--sm{padding:5px 9px;font-size:.82rem;white-space:nowrap}
 .nw-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border-radius:7px;border:1px solid var(--border);background:var(--nw-paper);color:var(--foreground);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
 .nw-btn:hover{border-color:var(--ring)}
 .nw-btn--sm{min-height:32px;padding:0 10px;font-size:12.5px}

@@ -261,7 +261,7 @@ const originals={
   'src/components/newspaper/NewspaperHub.tsx':'ecd29ccc8220df7ba234509f8b2a1c757c247528',
   'src/components/newspaper/newspaper-editorial.css':'c9492268317dd68815ff17197c476cc94c3dfad2',
   'src/components/newspaper/NewspaperCanvas.tsx':'95c2c1b259d01d53ce25448885e0d7c7d188338b',
-  'src/components/players/admin-panel.tsx':'5d228c335901891fdba102cd301f92b18927486a',
+  'src/components/players/admin-panel.tsx':'792d17a38d66f69bebe738b2a8778f0845dd272d',
   'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',
   'src/components/calendar/narrator-calendar.tsx':'d4d8a268f8af0f002dcffee0a610b9d712466c7b',
 };

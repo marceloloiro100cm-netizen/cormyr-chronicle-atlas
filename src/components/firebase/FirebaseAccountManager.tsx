@@ -1,154 +1,316 @@
-import {useEffect,useState,type FormEvent} from 'react';
+import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import {firebaseAccountRequest} from '@/lib/firebase-workspace/account-client';
 
 type House={id:string;name:string;season?:number|null};
 type Account={
- uid:string;playerId:string|null;name:string|null;email:string|null;
- profile:'jogador'|'editor'|null;active:boolean;memberHouseIds:string[];
- editHouseIds:string[];attrHouseIds:string[];version:number;
- requirePasswordChange:boolean;
+  uid:string;playerId:string|null;name:string|null;email:string|null;
+  profile:'jogador'|'editor'|null;active:boolean;memberHouseIds:string[];
+  editHouseIds:string[];attrHouseIds:string[];version:number;
+  requirePasswordChange:boolean;
 };
 const key=()=>globalThis.crypto?.randomUUID?.()??'';
 const sorted=(list:string[])=>[...list].sort();
 
-export function FirebaseAccountManager({houses}: {houses:House[]}){
- const [items,setItems]=useState<Account[]>([]);
- const [selected,setSelected]=useState('');
- const [name,setName]=useState('');
- const [email,setEmail]=useState('');
- const [password,setPassword]=useState('');
- const [role,setRole]=useState<'jogador'|'editor'>('jogador');
- const [members,setMembers]=useState<string[]>([]);
- const [edits,setEdits]=useState<string[]>([]);
- const [attrs,setAttrs]=useState<string[]>([]);
- const [active,setActive]=useState(true);
- const [requireChange,setRequireChange]=useState(true);
- const [requestKey,setRequestKey]=useState(key);
- const [busy,setBusy]=useState(false);
- const [message,setMessage]=useState('');
- const [loaded,setLoaded]=useState(false);
- const [readOnly,setReadOnly]=useState(true);
- const allowedHouses=houses.filter(h=>h.season===2);
- const record=items.find(a=>a.uid===selected);
- const dirty=()=>{setRequestKey(key());setMessage('');};
- async function refresh(){
-  setBusy(true);setMessage('');
-  try{
-   const result=await firebaseAccountRequest<{items:Account[];readOnly:boolean}>('list');
-   setItems(result.items);setReadOnly(result.readOnly!==false);setLoaded(true);
-  }catch(e){setMessage(e instanceof Error?e.message:'Não foi possível consultar as contas.');}
-  finally{setBusy(false);}
- }
- useEffect(()=>{void refresh();},[]);
- useEffect(()=>{
-  const a=items.find(x=>x.uid===selected);
-  setName(a?.name??'');setEmail(a?.email??'');
-  setRole(a?.profile==='editor'?'editor':'jogador');
-  setMembers(a?.memberHouseIds??[]);
-  setEdits(a?.editHouseIds??[]);
-  setAttrs(a?.attrHouseIds??[]);
-  setActive(a?.active??true);
-  setRequireChange(a?.requirePasswordChange??true);
-  setPassword('');dirty();
- },[selected,items]);
- const toggle=(id:string,checked:boolean)=>{
-  dirty();
-  setMembers(v=>checked?sorted([...v,id]):v.filter(x=>x!==id));
-  if(!checked){
-   setEdits(v=>v.filter(x=>x!==id));
-   setAttrs(v=>v.filter(x=>x!==id));
+export function FirebaseAccountManager({houses}:{houses:House[]}){
+  const [items,setItems]=useState<Account[]>([]);
+  const [selected,setSelected]=useState<string>('');
+  const [search,setSearch]=useState('');
+  const [statusFilter,setStatusFilter]=useState<'all'|'active'|'inactive'>('all');
+  const [name,setName]=useState('');
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [showPass,setShowPass]=useState(false);
+  const [role,setRole]=useState<'jogador'|'editor'>('jogador');
+  const [members,setMembers]=useState<string[]>([]);
+  const [edits,setEdits]=useState<string[]>([]);
+  const [attrs,setAttrs]=useState<string[]>([]);
+  const [active,setActive]=useState(true);
+  const [requireChange,setRequireChange]=useState(true);
+  const [requestKey,setRequestKey]=useState(key);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const [isError,setIsError]=useState(false);
+  const [loaded,setLoaded]=useState(false);
+  const [readOnly,setReadOnly]=useState(true);
+
+  const allowedHouses=useMemo(
+    ()=>houses.filter(h=>h.season===2).slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')),
+    [houses],
+  );
+  const houseNameById=useMemo(()=>new Map(houses.map(h=>[h.id,h.name])),[houses]);
+  const record=items.find(a=>a.uid===selected);
+  const dirty=()=>{setRequestKey(key());setMessage('');setIsError(false);};
+
+  async function refresh(){
+    setBusy(true);setMessage('');setIsError(false);
+    try{
+      const result=await firebaseAccountRequest<{items:Account[];readOnly:boolean}>('list');
+      setItems(result.items);setReadOnly(result.readOnly!==false);setLoaded(true);
+    }catch(e){
+      setIsError(true);
+      setMessage(e instanceof Error?e.message:'Não foi possível consultar as contas.');
+    }finally{setBusy(false);}
   }
- };
- async function save(e:FormEvent){
-  e.preventDefault();if(busy||!requestKey)return;
-  if(role==='jogador'&&members.length===0){
-   setMessage('Selecione ao menos uma Casa ativa.');return;
+
+  useEffect(()=>{void refresh();},[]);
+
+  useEffect(()=>{
+    const a=items.find(x=>x.uid===selected);
+    setName(a?.name??'');
+    setEmail(a?.email??'');
+    setRole(a?.profile==='editor'?'editor':'jogador');
+    setMembers(a?.memberHouseIds??[]);
+    setEdits(a?.editHouseIds??[]);
+    setAttrs(a?.attrHouseIds??[]);
+    setActive(a?.active??true);
+    setRequireChange(a?.requirePasswordChange??true);
+    setPassword('');
+    setShowPass(false);
+    dirty();
+  },[selected,items]);
+
+  const toggleHouse=(id:string,checked:boolean)=>{
+    dirty();
+    setMembers(v=>checked?sorted([...v,id]):v.filter(x=>x!==id));
+    if(checked){
+      // Ao vincular uma Casa nova, já libera edição da ficha por padrão (prático para o Narrador).
+      setEdits(v=>v.includes(id)?v:sorted([...v,id]));
+    }else{
+      setEdits(v=>v.filter(x=>x!==id));
+      setAttrs(v=>v.filter(x=>x!==id));
+    }
+  };
+
+  async function save(e:FormEvent){
+    e.preventDefault();if(busy||!requestKey)return;
+    if(role==='jogador'&&members.length===0){
+      setIsError(true);setMessage('Selecione ao menos uma Casa ativa.');return;
+    }
+    if(!selected&&password.length<10){
+      setIsError(true);setMessage('Defina uma senha inicial de pelo menos 10 caracteres.');return;
+    }
+    if(selected&&password.length>0&&password.length<10){
+      setIsError(true);setMessage('A nova senha deve ter pelo menos 10 caracteres.');return;
+    }
+    setBusy(true);setMessage('');setIsError(false);
+    try{
+      const result=await firebaseAccountRequest<{uid:string;duplicate:boolean}>('submit',{
+        ...(selected?{targetUid:selected}:{}),
+        expectedVersion:record?.version??0,
+        requestKey,name:name.trim(),email:email.trim(),
+        ...(password?{password}:{}),profile:role,active,requireChange,
+        memberHouseIds:role==='editor'?[]:members,
+        editHouseIds:role==='editor'?[]:edits,
+        attrHouseIds:role==='editor'?[]:attrs,
+      });
+      setPassword('');setSelected(result.uid);setRequestKey(key());
+      setIsError(false);
+      setMessage(result.duplicate?'Conta já atualizada.':'Conta salva com sucesso.');
+      await refresh();
+    }catch(e){
+      setIsError(true);
+      setMessage(e instanceof Error?e.message:'Não foi possível salvar a conta.');
+    }finally{setBusy(false);}
   }
-  if(!selected&&password.length<10){
-   setMessage('Defina uma senha inicial de pelo menos 10 caracteres.');return;
-  }
-  setBusy(true);setMessage('');
-  try{
-   const result=await firebaseAccountRequest<{uid:string;duplicate:boolean}>('submit',{
-    ...(selected?{targetUid:selected}:{}),
-    expectedVersion:record?.version??0,
-    requestKey,name:name.trim(),email:email.trim(),
-    ...(password?{password}:{}),profile:role,active,requireChange,
-    memberHouseIds:role==='editor'?[]:members,
-    editHouseIds:role==='editor'?[]:edits,
-    attrHouseIds:role==='editor'?[]:attrs,
-   });
-   setPassword('');setSelected(result.uid);setRequestKey(key());
-   setMessage(result.duplicate?'Conta já atualizada.':
-    'Conta salva com sucesso.');
-   await refresh();
-  }catch(e){setMessage(e instanceof Error?e.message:'Não foi possível salvar a conta.');}
-  finally{setBusy(false);}
- }
- return <section aria-label="Gerenciamento de contas"
-   className="rounded border border-current/25 p-4 space-y-3">
-   <h2 className="text-lg font-semibold">Gerenciar contas</h2>
-   <p className="text-sm">
-    Cadastre jogadores ou o Editor-Chefe, vincule às Casas e defina permissões de edição.
-   </p>
-   <button type="button" disabled={busy} onClick={()=>void refresh()}
-    className="rounded border px-3 py-1 text-sm">Atualizar lista</button>
-   <label className="block">Conta
-    <select className="block rounded border p-2 w-full" value={selected}
-      disabled={busy} onChange={e=>setSelected(e.target.value)}>
-      <option value="">Cadastrar nova conta</option>
-      {items.map((a,i)=><option key={a.uid} value={a.uid}>
-        {a.name??a.email??`Conta ${i+1}`} · {a.profile} ·
-        {a.active?' ativa':' inativa'}
-      </option>)}
-    </select>
-   </label>
-   {loaded&&readOnly&&<p role="status" className="text-sm">
-     Lista em modo somente leitura.
-   </p>}
-   {loaded&&!readOnly&&<form className="campaign-form" onSubmit={e=>void save(e)}>
-    <label>Nome<input required maxLength={160} value={name} disabled={busy}
-      onChange={e=>{dirty();setName(e.target.value);}}/></label>
-    <label>E-mail<input type="email" required value={email} disabled={busy}
-      onChange={e=>{dirty();setEmail(e.target.value);}}/></label>
-    <label>{selected?'Nova senha (opcional)':'Senha inicial'}
-      <input type="password" autoComplete="new-password" minLength={10}
-       maxLength={128} required={!selected} value={password} disabled={busy}
-       onChange={e=>{dirty();setPassword(e.target.value);}}/>
-    </label>
-    <label>Perfil<select value={role} disabled={busy||Boolean(record?.profile)}
-      onChange={e=>{dirty();setRole(e.target.value as 'jogador'|'editor');
-        setMembers([]);setEdits([]);setAttrs([]);}}>
-      <option value="jogador">Jogador</option>
-      <option value="editor">Editor-Chefe (sem Casa)</option>
-    </select></label>
-    {role==='jogador'&&<fieldset>
-      <legend>Casas e permissões de edição</legend>
-      {allowedHouses.map(h=><div key={h.id}
-        className="grid grid-cols-3 gap-2 text-sm py-1">
-        <label><input type="checkbox" disabled={busy}
-         checked={members.includes(h.id)}
-         onChange={e=>toggle(h.id,e.target.checked)}/> {h.name}</label>
-        <label><input type="checkbox" disabled={busy||!members.includes(h.id)}
-         checked={edits.includes(h.id)} onChange={e=>{
-          dirty();setEdits(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
-          if(!e.target.checked)setAttrs(v=>v.filter(x=>x!==h.id));
-         }}/> Editar</label>
-        <label><input type="checkbox" disabled={busy||!edits.includes(h.id)}
-         checked={attrs.includes(h.id)} onChange={e=>{
-          dirty();setAttrs(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
-         }}/> Atributos</label>
-      </div>)}
-    </fieldset>}
-    <label><input type="checkbox" checked={active} disabled={busy}
-       onChange={e=>{dirty();setActive(e.target.checked);}}/> Conta ativa</label>
-    <label><input type="checkbox" checked={requireChange} disabled={busy}
-       onChange={e=>{dirty();setRequireChange(e.target.checked);}}/>
-       Exigir troca de senha</label>
-    <button className="rounded border px-4 py-2" disabled={busy||!requestKey}>
-      {busy?'Salvando…':'Salvar conta'}
-    </button>
-   </form>}
-   {message&&<p role="status">{message}</p>}
- </section>;
+
+  const counts=useMemo(()=>({
+    active:items.filter(a=>a.active).length,
+    inactive:items.filter(a=>!a.active).length,
+    players:items.filter(a=>a.profile==='jogador'&&a.active).length,
+    editors:items.filter(a=>a.profile==='editor'&&a.active).length,
+  }),[items]);
+
+  const filtered=useMemo(()=>{
+    const q=search.trim().toLowerCase();
+    return items
+      .filter(a=>statusFilter==='all'?true:statusFilter==='active'?a.active:!a.active)
+      .filter(a=>{
+        if(!q)return true;
+        const houseNames=a.memberHouseIds.map(id=>houseNameById.get(id)??id).join(' ');
+        return `${a.name??''} ${a.email??''} ${a.profile??''} ${houseNames}`.toLowerCase().includes(q);
+      })
+      .sort((a,b)=>Number(b.active)-Number(a.active)||(a.name??a.email??'').localeCompare(b.name??b.email??'','pt-BR'));
+  },[items,search,statusFilter,houseNameById]);
+
+  return <section aria-label="Gerenciamento de contas" style={{display:'grid',gap:'16px'}}>
+    <header style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'}}>
+      <div>
+        <p className="nw-eyebrow">Administração · Acessos</p>
+        <h1 className="nw-title" style={{margin:'2px 0 4px'}}>Contas de acesso</h1>
+        <p style={{margin:0,fontSize:'0.9rem',color:'#5c4c5d'}}>
+          <b>{counts.active}</b> ativa{counts.active===1?'':'s'} ({counts.players} jogador{counts.players===1?'':'es'}
+          {counts.editors>0?` · ${counts.editors} editor`:''})
+          {counts.inactive>0?` · ${counts.inactive} inativa${counts.inactive===1?'':'s'}`:''}
+        </p>
+      </div>
+      <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+        <button type="button" className="nw-btn nw-btn--sm" disabled={busy} onClick={()=>void refresh()}>
+          Atualizar
+        </button>
+        {loaded&&!readOnly&&<button type="button" className="nw-btn nw-btn--primary nw-btn--sm" disabled={busy}
+          onClick={()=>setSelected('')}>
+          + Nova conta
+        </button>}
+      </div>
+    </header>
+
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:'16px',alignItems:'start'}}>
+      {/* Coluna 1: lista pesquisável de contas */}
+      <div style={{background:'#fdfaf3',border:'1px solid rgba(154,116,44,.28)',borderRadius:'12px',padding:'14px',display:'grid',gap:'10px'}}>
+        <div style={{display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'center'}}>
+          <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
+            placeholder="Buscar jogador, e-mail ou Casa…" aria-label="Buscar conta"
+            style={{flex:'1 1 180px',padding:'7px 10px',borderRadius:'7px',border:'1px solid #cfc4b0',background:'#fff',fontSize:'0.88rem'}}/>
+          <div style={{display:'inline-flex',border:'1px solid #cfc4b0',borderRadius:'7px',overflow:'hidden',background:'#fff'}}>
+            {([['all','Todas'],['active','Ativas'],['inactive','Inativas']] as const).map(([id,label])=>
+              <button key={id} type="button" onClick={()=>setStatusFilter(id)}
+                style={{padding:'6px 10px',fontSize:'0.8rem',fontWeight:statusFilter===id?700:500,border:0,cursor:'pointer',
+                  background:statusFilter===id?'#311641':'transparent',color:statusFilter===id?'#fff':'#3a2c3d'}}>
+                {label}
+              </button>)}
+          </div>
+        </div>
+
+        <div role="list" style={{display:'grid',gap:'6px',maxHeight:'540px',overflowY:'auto',paddingRight:'2px'}}>
+          {!loaded&&<p style={{margin:'8px 0',fontSize:'0.88rem',color:'#6d5b6e'}}>Carregando contas…</p>}
+          {loaded&&filtered.length===0&&<p style={{margin:'8px 0',fontSize:'0.88rem',color:'#6d5b6e'}}>Nenhuma conta encontrada.</p>}
+          {filtered.map(a=>{
+            const isSel=a.uid===selected;
+            const houseNames=a.memberHouseIds.map(id=>houseNameById.get(id)??id);
+            return <button key={a.uid} type="button" role="listitem" onClick={()=>setSelected(a.uid)}
+              style={{textAlign:'left',padding:'10px 12px',borderRadius:'8px',cursor:'pointer',display:'grid',gap:'3px',
+                border:isSel?'1.5px solid #311641':'1px solid rgba(154,116,44,.22)',
+                background:isSel?'rgba(49,22,65,.07)':'#fff'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'8px'}}>
+                <strong style={{fontSize:'0.92rem',color:'#241926'}}>{a.name||a.email||'Sem nome'}</strong>
+                <span style={{fontSize:'0.74rem',fontWeight:600,padding:'2px 7px',borderRadius:'999px',
+                  background:a.active?'rgba(27,94,54,.12)':'rgba(140,35,35,.12)',
+                  color:a.active?'#1b5e36':'#8c2323'}}>
+                  {a.active?'Ativa':'Inativa'}
+                </span>
+              </div>
+              <span style={{fontSize:'0.8rem',color:'#5c4c5d'}}>{a.email??'Sem e-mail'}</span>
+              <div style={{display:'flex',gap:'6px',flexWrap:'wrap',marginTop:'2px',alignItems:'center'}}>
+                <span style={{fontSize:'0.74rem',padding:'1px 7px',borderRadius:'999px',background:'rgba(154,116,44,.15)',color:'#5a4010',fontWeight:600}}>
+                  {a.profile==='editor'?'Editor-Chefe':'Jogador'}
+                </span>
+                {houseNames.map(hn=><span key={hn} style={{fontSize:'0.74rem',padding:'1px 7px',borderRadius:'999px',background:'#f2ece0',color:'#3c2d3f'}}>
+                  Casa {hn}
+                </span>)}
+                {a.requirePasswordChange&&<span style={{fontSize:'0.72rem',color:'#8a5200'}}>· troca de senha pendente</span>}
+              </div>
+            </button>;
+          })}
+        </div>
+      </div>
+
+      {/* Coluna 2: formulário de criação/edição */}
+      <div style={{background:'#fdfaf3',border:'1px solid rgba(154,116,44,.28)',borderRadius:'12px',padding:'18px 20px'}}>
+        <h2 style={{margin:'0 0 12px',fontSize:'1.08rem',fontWeight:700,color:'#241926'}}>
+          {selected?`Editar conta · ${record?.name||record?.email||''}`:'Cadastrar nova conta'}
+        </h2>
+        {loaded&&readOnly&&<p role="status" style={{fontSize:'0.88rem',color:'#6d5b6e'}}>
+          Lista em modo somente leitura neste ambiente.
+        </p>}
+        {loaded&&!readOnly&&<form onSubmit={e=>void save(e)} style={{display:'grid',gap:'12px'}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
+            <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
+              Nome *
+              <input required maxLength={160} value={name} disabled={busy}
+                onChange={e=>{dirty();setName(e.target.value);}}
+                placeholder="Nome do jogador ou editor"
+                style={{padding:'8px 10px',borderRadius:'7px',border:'1px solid #cfc4b0',background:'#fff'}}/>
+            </label>
+            <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
+              Perfil
+              <select value={role} disabled={busy||Boolean(record?.profile)}
+                onChange={e=>{dirty();setRole(e.target.value as 'jogador'|'editor');setMembers([]);setEdits([]);setAttrs([]);}}
+                style={{padding:'8px 10px',borderRadius:'7px',border:'1px solid #cfc4b0',background:record?.profile?'#f2ece0':'#fff'}}>
+                <option value="jogador">Jogador</option>
+                <option value="editor">Editor-Chefe (sem Casa)</option>
+              </select>
+            </label>
+          </div>
+
+          <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
+            E-mail *
+            <input type="email" required value={email} disabled={busy||Boolean(selected)}
+              onChange={e=>{dirty();setEmail(e.target.value);}}
+              placeholder="jogador@email.com"
+              style={{padding:'8px 10px',borderRadius:'7px',border:'1px solid #cfc4b0',background:selected?'#f2ece0':'#fff'}}/>
+          </label>
+
+          <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
+            {selected?'Redefinir senha (opcional · mín. 10 caracteres)':'Senha inicial * (mín. 10 caracteres)'}
+            <div style={{display:'flex',gap:'6px'}}>
+              <input type={showPass?'text':'password'} autoComplete="new-password"
+                minLength={selected?0:10} maxLength={128} required={!selected} value={password} disabled={busy}
+                onChange={e=>{dirty();setPassword(e.target.value);}}
+                placeholder={selected?'Deixe em branco para manter a senha atual':'Digite uma senha forte'}
+                style={{flex:1,padding:'8px 10px',borderRadius:'7px',border:'1px solid #cfc4b0',background:'#fff'}}/>
+              <button type="button" className="nw-btn nw-btn--sm" onClick={()=>setShowPass(v=>!v)}>
+                {showPass?'Ocultar':'Mostrar'}
+              </button>
+            </div>
+          </label>
+
+          {role==='jogador'&&<fieldset style={{border:'1px solid #d9ceb8',borderRadius:'8px',padding:'10px 12px',margin:0}}>
+            <legend style={{fontSize:'0.84rem',fontWeight:700,padding:'0 6px'}}>Casas e permissões</legend>
+            <div style={{display:'grid',gap:'6px',maxHeight:'220px',overflowY:'auto'}}>
+              {allowedHouses.map(h=>{
+                const isMember=members.includes(h.id);
+                const canEdit=edits.includes(h.id);
+                const canAttr=attrs.includes(h.id);
+                return <div key={h.id} style={{display:'grid',gridTemplateColumns:'1.4fr 1fr 1fr',gap:'8px',alignItems:'center',
+                  padding:'5px 8px',borderRadius:'6px',background:isMember?'rgba(154,116,44,.1)':'transparent',fontSize:'0.84rem'}}>
+                  <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontWeight:isMember?700:500,cursor:'pointer'}}>
+                    <input type="checkbox" disabled={busy} checked={isMember} onChange={e=>toggleHouse(h.id,e.target.checked)}/>
+                    {h.name}
+                  </label>
+                  <label style={{display:'inline-flex',alignItems:'center',gap:'5px',opacity:isMember?1:0.45,cursor:isMember?'pointer':'default'}}>
+                    <input type="checkbox" disabled={busy||!isMember} checked={canEdit} onChange={e=>{
+                      dirty();setEdits(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
+                      if(!e.target.checked)setAttrs(v=>v.filter(x=>x!==h.id));
+                    }}/>
+                    Editar ficha
+                  </label>
+                  <label style={{display:'inline-flex',alignItems:'center',gap:'5px',opacity:canEdit?1:0.45,cursor:canEdit?'pointer':'default'}}>
+                    <input type="checkbox" disabled={busy||!canEdit} checked={canAttr} onChange={e=>{
+                      dirty();setAttrs(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
+                    }}/>
+                    Atributos
+                  </label>
+                </div>;
+              })}
+            </div>
+          </fieldset>}
+
+          <div style={{display:'flex',gap:'18px',flexWrap:'wrap',padding:'4px 0'}}>
+            <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontSize:'0.86rem',fontWeight:600,cursor:'pointer'}}>
+              <input type="checkbox" checked={active} disabled={busy} onChange={e=>{dirty();setActive(e.target.checked);}}/>
+              Conta ativa
+            </label>
+            <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontSize:'0.86rem',cursor:'pointer'}}>
+              <input type="checkbox" checked={requireChange} disabled={busy} onChange={e=>{dirty();setRequireChange(e.target.checked);}}/>
+              Exigir troca de senha no próximo login
+            </label>
+          </div>
+
+          {message&&<p role="status" style={{margin:0,padding:'8px 10px',borderRadius:'7px',fontSize:'0.86rem',fontWeight:600,
+            background:isError?'#fdecea':'rgba(27,94,54,.12)',color:isError?'#8a1c1c':'#1b5e36'}}>
+            {message}
+          </p>}
+
+          <div style={{display:'flex',justifyContent:'flex-end',gap:'8px'}}>
+            {selected&&<button type="button" className="nw-btn nw-btn--sm" disabled={busy} onClick={()=>setSelected('')}>
+              Nova conta
+            </button>}
+            <button type="submit" className="nw-btn nw-btn--primary" disabled={busy||!requestKey}>
+              {busy?'Salvando…':selected?'Salvar alterações':'Criar conta'}
+            </button>
+          </div>
+        </form>}
+      </div>
+    </div>
+  </section>;
 }
