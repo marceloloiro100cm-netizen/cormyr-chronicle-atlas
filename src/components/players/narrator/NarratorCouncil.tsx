@@ -4,7 +4,7 @@ import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {HouseMark,Icon} from './narrator-ui';
 import {CreateHouseModal} from './CreateHouseModal';
 
-type CouncilHouse={id:string;name:string;crest:string|null;lord_name:string|null;castle:string|null;region:string|null};
+type CouncilHouse={id:string;name:string;crest:string|null;lord_name:string|null;castle:string|null;region:string|null;operational?:boolean};
 type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|null};
 
 /**
@@ -19,6 +19,7 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
 }){
  const qc=useQueryClient();
  const [createOpen,setCreateOpen]=useState(false);
+ const [editHouseId,setEditHouseId]=useState<string|null>(null);
  const [createdNotice,setCreatedNotice]=useState('');
  const ids=houses.map(h=>h.id);
  const regionsByHouse=new Map(houses.map(h=>[h.id,h.region]));
@@ -36,14 +37,21 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
     <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
     <h1 className="nw-title">Conselho do mestre</h1>
    </div>
-   <button type="button" className="nw-btn nw-btn--primary" onClick={()=>setCreateOpen(true)}>
+   <button type="button" className="nw-btn nw-btn--primary" onClick={()=>{setEditHouseId(null);setCreateOpen(true);}}>
     + Nova Casa Nobre
    </button>
   </div>
   {createdNotice&&<p role="status" style={{margin:'8px 0 0',padding:'8px 12px',borderRadius:'8px',background:'rgba(34,120,66,.12)',color:'#1b5e36',fontWeight:600}}>{createdNotice}</p>}
-  <CreateHouseModal open={createOpen} onClose={()=>setCreateOpen(false)}
+  <CreateHouseModal open={createOpen} editHouseId={editHouseId}
+   onClose={()=>{setCreateOpen(false);setEditHouseId(null);}}
    onCreated={res=>{
-    setCreatedNotice(`Casa ${res.name} criada${res.playerEmail?` com conta ${res.playerEmail}`:''}. Atualizando o Conselho…`);
+    setCreatedNotice(res.updated
+      ?`Casa ${res.name} atualizada. Recarregando o Conselho…`
+      :`Casa ${res.name} criada${res.playerEmail?` com conta ${res.playerEmail}`:''}. Atualizando o Conselho…`);
+    void qc.invalidateQueries();
+   }}
+   onDeleted={res=>{
+    setCreatedNotice(`Casa ${res.name} apagada. Atualizando o Conselho…`);
     void qc.invalidateQueries();
    }}/>
   <p className="nw-lead">As Casas jogadoras pelos grupos de narração. Abra as missivas ou a ficha de uma Casa direto daqui.</p>
@@ -63,6 +71,9 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
        <Icon name="missivas" size={15}/>Missivas</button>
       <button type="button" className="nw-btn nw-btn--sm" aria-label={'Abrir ficha da Casa '+h.name} onClick={()=>onOpenSheet(h.id)}>
        <Icon name="file" size={15}/>Ficha</button>
+      {h.operational&&<button type="button" className="nw-btn nw-btn--sm" aria-label={'Editar Casa '+h.name}
+        onClick={()=>{setEditHouseId(h.id);setCreateOpen(true);}}>
+       <Icon name="edit" size={15}/>Editar</button>}
      </div>
     </article>;})}
    </div>

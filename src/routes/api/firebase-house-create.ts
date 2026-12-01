@@ -46,7 +46,25 @@ async function handle(request:Request):Promise<Response>{
     const creator=createFirebaseHouseCreator({
       db,auth,snapshotId,projectId:'cormyr',enabled:true,
     });
-    const result=await creator.create(bearer.slice(7),input);
+    const token=bearer.slice(7);
+    const rec=input&&typeof input==='object'&&!Array.isArray(input)?input as Record<string,unknown>:{};
+    const action=typeof rec['action']==='string'?rec['action']:'create';
+    if(action==='get'){
+      const result=await creator.get(token,rec['houseId']);
+      return Response.json({result},{status:200,headers});
+    }
+    if(action==='update'){
+      const result=await creator.update(token,input);
+      clearPublicCatalogCache();
+      return Response.json({result},{status:200,headers});
+    }
+    if(action==='delete'){
+      const result=await creator.remove(token,input);
+      clearPublicCatalogCache();
+      return Response.json({result},{status:200,headers});
+    }
+    if(action!=='create')return fail(400,'invalid_action');
+    const result=await creator.create(token,input);
     clearPublicCatalogCache();
     return Response.json({result},{status:201,headers});
   }catch(e){

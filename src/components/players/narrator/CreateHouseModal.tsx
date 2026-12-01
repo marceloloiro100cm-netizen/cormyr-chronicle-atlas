@@ -1,4 +1,4 @@
-import {useState,type ChangeEvent,type FormEvent} from 'react';
+import {useEffect,useState,type ChangeEvent,type FormEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
 const CORMYR_REGIONS=[
@@ -22,13 +22,15 @@ const REGION_LABELS:Record<string,string>={
 
 const ERROR_MESSAGES:Record<string,string>={
   house_already_exists:'Já existe uma Casa cadastrada com este nome/ID.',
+  house_not_found:'Casa operacional não encontrada.',
+  imported_house_cannot_be_deleted:'Casas do acervo histórico importado não podem ser apagadas.',
   player_email_already_exists:'Este e-mail já está cadastrado no Firebase.',
   invalid_player_email:'Informe um e-mail válido para o jogador.',
   invalid_player_password:'A senha inicial deve ter pelo menos 6 caracteres.',
   house_name_required:'Informe o nome da Casa.',
   invalid_region:'Selecione uma região válida de Cormyr.',
   invalid_crest_image:'A imagem do brasão é inválida ou grande demais.',
-  narrator_required:'Apenas o Narrador pode cadastrar novas Casas.',
+  narrator_required:'Apenas o Narrador pode cadastrar ou editar Casas.',
 };
 
 async function compressCrestFile(file:File):Promise<string>{
@@ -65,12 +67,15 @@ async function compressCrestFile(file:File):Promise<string>{
 }
 
 export function CreateHouseModal({
-  open,onClose,onCreated,
+  open,editHouseId=null,onClose,onCreated,onDeleted,
 }:{
   open:boolean;
+  editHouseId?:string|null;
   onClose:()=>void;
-  onCreated:(result:{houseId:string;name:string;region:string;playerEmail:string|null})=>void;
+  onCreated:(result:{houseId:string;name:string;region:string;playerEmail?:string|null;updated?:boolean})=>void;
+  onDeleted?:(result:{houseId:string;name:string})=>void;
 }){
+  const isEdit=Boolean(editHouseId);
   const [name,setName]=useState('');
   const [region,setRegion]=useState<string>('Dragon Coast');
   const [lordName,setLordName]=useState('');
@@ -92,8 +97,68 @@ export function CreateHouseModal({
   const [playerPassword,setPlayerPassword]=useState('');
   const [requireChange,setRequireChange]=useState(false);
   const [jsonText,setJsonText]=useState('');
+  const [confirmDelete,setConfirmDelete]=useState(false);
+  const [deletePlayerAccounts,setDeletePlayerAccounts]=useState(true);
+  const [loading,setLoading]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+
+  useEffect(()=>{
+    if(!open)return;
+    setError('');
+    setConfirmDelete(false);
+    setDeletePlayerAccounts(true);
+    if(!editHouseId){
+      setName('');setRegion('Dragon Coast');setLordName('');setCastle('');
+      setMotto('');setNarrativeText('');setCrest(null);
+      setDefense('20');setInfluence('20');setLands('20');setLaw('20');
+      setPopulation('20');setPower('20');setWealth('20');setTreasury('0');
+      setWithPlayer(true);setPlayerName('');setPlayerEmail('');setPlayerPassword('');
+      setRequireChange(false);setJsonText('');
+      return;
+    }
+    let cancelled=false;
+    (async()=>{
+      setLoading(true);
+      try{
+        const token=await firebasePilotAuth()?.getToken();
+        if(!token)throw new Error('Sessão Firebase indisponível. Entre novamente.');
+        const res=await fetch('/api/firebase-house-create',{
+          method:'POST',credentials:'omit',cache:'no-store',
+          headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+          body:JSON.stringify({action:'get',houseId:editHouseId}),
+        });
+        const data=await res.json().catch(()=>({})) as {result?:Record<string,unknown>;error?:string};
+        if(cancelled)return;
+        if(!res.ok||!data.result){
+          setError(ERROR_MESSAGES[data.error??'']??`Não foi possível carregar a Casa (${data.error??res.status}).`);
+          return;
+        }
+        const r=data.result;
+        setName(String(r['name']??''));
+        setRegion(String(r['region']??'Dragon Coast'));
+        setLordName(String(r['lordName']??''));
+        setCastle(String(r['castle']??''));
+        setMotto(String(r['motto']??''));
+        setNarrativeText(String(r['narrativeText']??''));
+        setCrest(typeof r['crest']==='string'?r['crest']:null);
+        const a=(r['attributes'] as Record<string,unknown>|undefined)??{};
+        setDefense(String(a['defense']??0));
+        setInfluence(String(a['influence']??0));
+        setLands(String(a['lands']??0));
+        setLaw(String(a['law']??0));
+        setPopulation(String(a['population']??0));
+        setPower(String(a['power']??0));
+        setWealth(String(a['wealth']??0));
+        setTreasury(String(r['treasury']??0));
+      }catch(err){
+        if(!cancelled)setError(err instanceof Error?err.message:'Erro ao carregar dados da Casa.');
+      }finally{
+        if(!cancelled)setLoading(false);
+      }
+    })();
+    return()=>{cancelled=true;};
+  },[open,editHouseId]);
 
   if(!open)return null;
 
@@ -146,17 +211,16 @@ export function CreateHouseModal({
 
   const submit=async(e:FormEvent)=>{
     e.preventDefault();
-    if(busy)return;
+    if(busy||loading)return;
     setError('');
-    const auth=firebasePilotAuth();
-    const token=await auth?.getToken();
+    const token=await firebasePilotAuth()?.getToken();
     if(!token){
       setError('Sessão Firebase indisponível. Entre novamente.');
       return;
     }
     setBusy(true);
     try{
-      const body={
+      const baseBody={
         name:name.trim(),
         region,
         lordName:lordName.trim()||null,
@@ -174,13 +238,19 @@ export function CreateHouseModal({
           wealth:Number(wealth)||0,
         },
         treasury:Number(treasury)||0,
-        player:withPlayer?{
-          name:playerName.trim()||name.trim(),
-          email:playerEmail.trim(),
-          password:playerPassword,
-          requirePasswordChange:requireChange,
-        }:null,
       };
+      const body=isEdit
+        ?{action:'update',houseId:editHouseId,...baseBody}
+        :{
+          action:'create',
+          ...baseBody,
+          player:withPlayer?{
+            name:playerName.trim()||name.trim(),
+            email:playerEmail.trim(),
+            password:playerPassword,
+            requirePasswordChange:requireChange,
+          }:null,
+        };
       const res=await fetch('/api/firebase-house-create',{
         method:'POST',
         credentials:'omit',
@@ -191,33 +261,68 @@ export function CreateHouseModal({
         },
         body:JSON.stringify(body),
       });
-      const data=await res.json().catch(()=>({})) as {result?:{houseId:string;name:string;region:string;playerEmail:string|null};error?:string};
+      const data=await res.json().catch(()=>({})) as {result?:{houseId:string;name:string;region:string;playerEmail?:string|null};error?:string};
       if(!res.ok||!data.result){
         const code=data.error??'house_create_unavailable';
-        setError(ERROR_MESSAGES[code]??`Não foi possível criar a Casa (${code}).`);
+        setError(ERROR_MESSAGES[code]??`Não foi possível salvar a Casa (${code}).`);
         return;
       }
-      onCreated(data.result);
+      onCreated({...data.result,updated:isEdit});
       onClose();
     }catch(err){
-      setError(err instanceof Error?err.message:'Erro de rede ao cadastrar a Casa.');
+      setError(err instanceof Error?err.message:'Erro de rede ao salvar a Casa.');
     }finally{
       setBusy(false);
     }
   };
 
-  return <div role="dialog" aria-modal="true" aria-label="Cadastrar nova Casa Nobre"
+  const handleDelete=async()=>{
+    if(!editHouseId||busy||loading)return;
+    setError('');
+    const token=await firebasePilotAuth()?.getToken();
+    if(!token){
+      setError('Sessão Firebase indisponível. Entre novamente.');
+      return;
+    }
+    setBusy(true);
+    try{
+      const res=await fetch('/api/firebase-house-create',{
+        method:'POST',
+        credentials:'omit',
+        cache:'no-store',
+        headers:{
+          'Content-Type':'application/json',
+          Authorization:`Bearer ${token}`,
+        },
+        body:JSON.stringify({action:'delete',houseId:editHouseId,deletePlayerAccounts}),
+      });
+      const data=await res.json().catch(()=>({})) as {result?:{houseId:string;deleted:boolean};error?:string};
+      if(!res.ok||!data.result?.deleted){
+        const code=data.error??'house_delete_failed';
+        setError(ERROR_MESSAGES[code]??`Não foi possível apagar a Casa (${code}).`);
+        return;
+      }
+      onDeleted?.({houseId:editHouseId,name:name||editHouseId});
+      onClose();
+    }catch(err){
+      setError(err instanceof Error?err.message:'Erro de rede ao apagar a Casa.');
+    }finally{
+      setBusy(false);
+    }
+  };
+
+  return <div role="dialog" aria-modal="true" aria-label={isEdit?'Editar Casa Nobre':'Cadastrar nova Casa Nobre'}
     style={{position:'fixed',inset:0,zIndex:100,background:'rgba(14,8,18,.68)',display:'grid',placeItems:'center',padding:'16px',overflowY:'auto'}}>
     <div style={{background:'#fdfaf3',color:'#241926',border:'1px solid rgba(154,116,44,.42)',borderRadius:'12px',width:'min(680px,100%)',maxHeight:'92vh',overflowY:'auto',padding:'20px 24px',boxShadow:'0 20px 50px rgba(0,0,0,.35)'}}>
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',marginBottom:'12px'}}>
-        <h2 style={{margin:0,fontSize:'1.25rem',fontWeight:700}}>Cadastrar nova Casa Nobre</h2>
+        <h2 style={{margin:0,fontSize:'1.25rem',fontWeight:700}}>{isEdit?`Editar Casa ${name||editHouseId}`:'Cadastrar nova Casa Nobre'}</h2>
         <button type="button" className="nw-btn nw-btn--sm" onClick={onClose} disabled={busy}>Fechar</button>
       </div>
-      <p style={{margin:'0 0 14px',fontSize:'0.9rem',color:'#5c4c5d'}}>
+      {!isEdit&&<p style={{margin:'0 0 14px',fontSize:'0.9rem',color:'#5c4c5d'}}>
         A Casa criada aparece automaticamente em <b>Nobreza</b>, na <b>Região</b>, no <b>Conselho</b>, em <b>Missivas</b>, na <b>Ficha</b> (para o jogador comprar suas posses) e em <b>Contas</b>.
-      </p>
+      </p>}
 
-      <details style={{marginBottom:'14px',border:'1px dashed rgba(154,116,44,.45)',borderRadius:'8px',padding:'8px 12px',background:'rgba(154,116,44,.06)'}}>
+      {!isEdit&&<details style={{marginBottom:'14px',border:'1px dashed rgba(154,116,44,.45)',borderRadius:'8px',padding:'8px 12px',background:'rgba(154,116,44,.06)'}}>
         <summary style={{cursor:'pointer',fontWeight:600,fontSize:'0.88rem'}}>Importar via JSON (colar comando gerado no chat)</summary>
         <textarea rows={4} value={jsonText} onChange={e=>setJsonText(e.target.value)}
           placeholder='{"name":"Susfridun","region":"Dragon Coast","attributes":{"defense":35,...},"player":{"name":"Davi Vieira","email":"...","password":"..."}}'
@@ -225,9 +330,9 @@ export function CreateHouseModal({
         <button type="button" className="nw-btn nw-btn--sm" style={{marginTop:'6px'}} onClick={applyJson} disabled={busy||!jsonText.trim()}>
           Preencher formulário com JSON
         </button>
-      </details>
+      </details>}
 
-      <form onSubmit={e=>void submit(e)} style={{display:'grid',gap:'12px'}}>
+      {loading?<p role="status" style={{padding:'16px 0'}}>Carregando dados da Casa…</p>:<form onSubmit={e=>void submit(e)} style={{display:'grid',gap:'12px'}}>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
           <label style={{display:'grid',gap:'4px',fontSize:'0.86rem',fontWeight:600}}>
             Nome da Casa *
@@ -271,7 +376,9 @@ export function CreateHouseModal({
         </div>
 
         <fieldset style={{border:'1px solid #d9ceb8',borderRadius:'8px',padding:'10px 12px'}}>
-          <legend style={{fontSize:'0.86rem',fontWeight:700,padding:'0 6px'}}>Atributos iniciais (posses ficam livres para o jogador comprar)</legend>
+          <legend style={{fontSize:'0.86rem',fontWeight:700,padding:'0 6px'}}>
+            {isEdit?'Atributos base e Tesouro':'Atributos iniciais (posses ficam livres para o jogador comprar)'}
+          </legend>
           <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:'8px'}}>
             {[
               ['Defesa',defense,setDefense],
@@ -291,7 +398,7 @@ export function CreateHouseModal({
           </div>
         </fieldset>
 
-        <fieldset style={{border:'1px solid #d9ceb8',borderRadius:'8px',padding:'10px 12px'}}>
+        {!isEdit&&<fieldset style={{border:'1px solid #d9ceb8',borderRadius:'8px',padding:'10px 12px'}}>
           <legend style={{fontSize:'0.86rem',fontWeight:700,padding:'0 6px'}}>
             <label style={{display:'inline-flex',alignItems:'center',gap:'6px',cursor:'pointer'}}>
               <input type="checkbox" checked={withPlayer} onChange={e=>setWithPlayer(e.target.checked)}/>
@@ -319,17 +426,35 @@ export function CreateHouseModal({
               Exigir troca de senha no 1º acesso
             </label>
           </div>}
-        </fieldset>
+        </fieldset>}
 
         {error&&<p role="alert" style={{margin:0,padding:'8px 10px',borderRadius:'6px',background:'#fdecea',color:'#8a1c1c',fontSize:'0.88rem'}}>{error}</p>}
 
-        <div style={{display:'flex',justifyContent:'flex-end',gap:'8px',marginTop:'4px'}}>
-          <button type="button" className="nw-btn" onClick={onClose} disabled={busy}>Cancelar</button>
-          <button type="submit" className="nw-btn nw-btn--primary" disabled={busy}>
-            {busy?'Criando Casa…':'Criar Casa Nobre'}
-          </button>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'8px',marginTop:'4px',flexWrap:'wrap'}}>
+          {isEdit?<div style={{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}}>
+            {!confirmDelete
+              ?<button type="button" className="nw-btn nw-btn--sm" style={{color:'#9b1c1c',borderColor:'rgba(155,28,28,.45)'}}
+                  onClick={()=>setConfirmDelete(true)} disabled={busy}>Apagar Casa…</button>
+              :<div style={{display:'grid',gap:'6px',padding:'8px 10px',borderRadius:'8px',background:'#fdecea',border:'1px solid rgba(155,28,28,.35)'}}>
+                <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontSize:'0.82rem',color:'#6b1111'}}>
+                  <input type="checkbox" checked={deletePlayerAccounts} onChange={e=>setDeletePlayerAccounts(e.target.checked)}/>
+                  Também remover conta de jogador exclusiva desta Casa
+                </label>
+                <div style={{display:'flex',gap:'6px'}}>
+                  <button type="button" className="nw-btn nw-btn--sm" style={{background:'#9b1c1c',color:'#fff',borderColor:'#9b1c1c'}}
+                    onClick={()=>void handleDelete()} disabled={busy}>{busy?'Apagando…':'Sim, apagar Casa'}</button>
+                  <button type="button" className="nw-btn nw-btn--sm" onClick={()=>setConfirmDelete(false)} disabled={busy}>Cancelar</button>
+                </div>
+              </div>}
+          </div>:<span/>}
+          <div style={{display:'flex',gap:'8px'}}>
+            <button type="button" className="nw-btn" onClick={onClose} disabled={busy}>Cancelar</button>
+            <button type="submit" className="nw-btn nw-btn--primary" disabled={busy}>
+              {busy?(isEdit?'Salvando…':'Criando Casa…'):(isEdit?'Salvar alterações':'Criar Casa Nobre')}
+            </button>
+          </div>
         </div>
-      </form>
+      </form>}
     </div>
   </div>;
 }
