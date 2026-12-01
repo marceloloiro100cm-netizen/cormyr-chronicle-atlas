@@ -14,7 +14,7 @@ Official website of the **Cormyr (Forgotten Realms)** RPG campaign, bringing tog
 
 | Path | Responsibility |
 | --- | --- |
-| `public/cormyr/` | Static public archive (HTML, CSS, JS, 11 regions, 172 houses, the Harptos calendar, and soundtrack) |
+| `public/cormyr/` | Static public archive (HTML, CSS, JS, 11 regions, 173 houses, the Harptos calendar, and soundtrack) |
 | `public/spy-portraits/`, `public/maps/`, `public/assets/`, `public/battle/`, `public/newspaper/` | Optimized media for the Council, military units, maps, and engravings |
 | `src/routes/` | TanStack Start routes (`/auth`, `/firebase-access`, `/jornal`, `/reset-password`) and server-side APIs (`/api/firebase-*`, `/api/public/*`) |
 | `src/lib/firebase/admin.server.ts` | Shared Firebase Admin SDK singleton (Auth, Firestore, and Storage) |

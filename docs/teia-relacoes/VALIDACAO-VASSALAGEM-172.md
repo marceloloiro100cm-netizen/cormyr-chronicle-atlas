@@ -1,42 +1,38 @@
-# Validação de suserania — 172 Casas de Cormyr
+# Validação das vassalagens — Cormyr (1522 CV)
 
-**Fonte de verdade:** `public/cormyr/data.js` (`regions[].houses[].hierarchy`), sem inferências de textos literários ou de vínculo de jogador.
+Fonte canônica: `public/cormyr/data.js`, corrigida conforme as determinações do Narrador em 30 de novembro de 2026.
 
-## Resultado da auditoria
+## Indicadores
 
-- **172 Casas**, 11 regiões, 172 identificadores únicos;
-- **165 vínculos com suserano resolvido** para IDs existentes no mesmo catálogo;
-- **141 documentados**, **10 regionais**, **14 históricos com suserano**;
-- **6 Casas sem suserano indicado**: Von der Harten, Erdusking, Marliir, Obarskyr, Montgomery e Drauthglas;
-- **1 Casa da Coroa:** Phelles, sem suserano dentro das Casas;
-- Nenhuma referência inválida, ciclo, relação consigo mesma ou duplicidade de ID.
+| Indicador | Resultado |
+|---|---:|
+| Registros de Casas | 172 |
+| Casas existentes | 170 |
+| Casas extintas: Marliir e Obarskyr | 2 |
+| Conexões mapeadas entre Casas existentes | 166 |
+| Vínculos atuais/documentados ou regionais | 162 |
+| Vínculos apenas históricos (não confirmados em 1522) | 4 |
+| Casas existentes com ao menos uma conexão cartográfica | 170 |
+| Casas com ao menos uma conexão atual/regional identificada | 166 |
+| Casas sem nenhuma conexão cartográfica | 0 |
+| Suseranos não localizados, auto-vassalagens ou ciclos | 0 |
 
-### Natureza dos dados
+### Sucessão de Marliir em Helmlands
 
-| Classificação | Casas | Interpretação |
-|---|---:|---|
-| Documented | 141 | Hierarquia registrada no cadastro |
-| Regional | 10 | Organização regional do Atlas; não prova tratado ratificado |
-| Historical | 16 | Referências históricas; duas sem suserano definido |
-| Unknown | 4 | Suserano não identificado |
-| Crown | 1 | Casa da Coroa |
+Evenhand é a Casa Maior de Helmlands. Aunkspear, Axehand, Darendaal, Darstan, Dracohorn, Emmarask, Huntingdown, Longbrooke, Redbow e Skatterhawk são agora suas vassalas diretas. A antiga lealdade a **Marliir**, Casa extinta, permanece registrada como histórico por meio de `formerParent`, nunca como segunda suserania atual.
 
-O arquivo `VALIDACAO-VASSALAGEM-172.csv` contém **todas as 172 linhas**, incluindo IDs de Casa e de suserano, região, classificação e nota original do cadastro.
+Montgomery é vassala direta de **Iverson** em Veilstone. Obarskyr é extinta.
 
-## Importação no módulo
+### Pendência histórica de Drauthglas
 
-O serviço privado `cloud-relations-service.mjs` passa a usar também a projeção canônica `cloud-relations-catalog.mjs` para oferecer todas as Casas no banco da Teia, mesmo quando apenas um subconjunto possui ficha operacional Firebase ativa.
+Os vínculos das Casas **Arcantlet, Haldoneir, Melliholli e Tathcrown** com Drauthglas estão classificados como **históricos**. O cadastro não comprova a validade atual dessas quatro relações em 1522. Drauthglas e três das quatro Casas não possuem outra ligação atual/regional confirmada; Tathcrown possui outra conexão corrente por ser suserana de terceiros. Portanto, o resultado de **170/170 conectadas** refere-se à rede cartográfica completa, **não à confirmação de 170/170 vassalagens atuais**.
 
-**Esta importação é de catálogo de referências**, não uma alteração de `migrationDomainStage`, `houseEconomies` ou `migrationNobleHouseStage`. Um vínculo `parent` é mostrado como hierarquia documental, não criado em `relationsTies`. As disposições `relationsAttitudes` continuam inexistentes até decisões explícitas do Narrador.
+### Casas da Coroa e casas sem suserano superior
 
-Seis entidades adicionais foram incluídas no cadastro: **Zhentarim, Harpistas, Ordem da Manopla, Enclave Esmeralda, Aliança dos Lordes** (facções), e **Companhia de Comércio** (mercantil). Nenhuma organização recebeu relações presumidas.
+Phelles é a Casa da Coroa. Von der Harten, Erdusking e Drauthglas não possuem suserano superior especificado, mas têm vínculos como suseranas documentais ou históricas. A ausência de um suserano acima de uma Casa não equivale, por si, a isolamento.
 
-## Limitação importante
+### Segurança e fonte
 
-A conferência integral acima prova **consistência dos vínculos do cadastro público**. Ela **não comprova que as 165 relações continuam ativas no jogo**: algumas são históricas ou regionais. O confronto com fichas operacionais exige leitura autorizada de `houseEconomies`, conciliação de hash e revisão pelo Narrador para cada Casa com ficha ativa. Casas sem ficha reconciliada não podem ser declaradas sem vassalos nem sem suserano operacional.
+As Casas extintas não podem receber novos atos diplomáticos; são retidas para consultas históricas. A projeção documental não altera automaticamente pactos, opiniões, tesouro, espionagem ou estágio de fichas Firebase.
 
-A Teia contém uma aba `Vassalagens` com a proveniência e os filtros para revisar as Casas individualmente, sem alterar relações políticas nem economia.
-
-## Atualizações e controle de divergência
-
-A suíte `cloud-relations-catalog.test.mjs` compara a projeção com o cadastro público por ID, nome, região e suserano; mudanças futuras em `data.js` devem atualizar juntos o catálogo importado e este relatório, mediante revisão. O Narrador deve aprovar divergências históricas antes de transformá-las em tratados operacionais.
+O CSV correspondente contém as **172 linhas**, com suserano atual (somente comprovado no cadastro como vigente/regional), suserano histórico e notas. Os testes comparam o catálogo derivado à fonte e verificam a separação entre conexões vigentes e históricas.

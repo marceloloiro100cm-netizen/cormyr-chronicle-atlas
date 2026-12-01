@@ -1,6 +1,7 @@
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
-export type PublicHouse={id:string;name:string;region:string;crest?:string|null};
+export type PublicHouse={id:string;name:string;region:string;crest?:string|null;
+  extinct?:boolean};
 export type DiplomaticBulletin={
   id:string;sourceHouseId:string;targetHouseId:string|null;
   type:string;title:string;summary:string;publishedAt:string;

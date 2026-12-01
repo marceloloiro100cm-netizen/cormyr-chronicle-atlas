@@ -10,13 +10,13 @@ type AuditEntry={id:string;name:string;region:string;crest:string};
 const manifest=JSON.parse(readFileSync(
  resolve('src/test/fixtures/battle-house-crest-audit-2026-11-07.json'),'utf8')) as AuditEntry[];
 
-describe('Brasões de Cormyr · 172 casas sem caminhos inferidos',()=>{
- it('audita todos os 172 brasões públicos e nenhum arquivo ausente',()=>{
-  expect(manifest).toHaveLength(172);
-  expect(new Set(manifest.map(h=>h.id)).size).toBe(172);
-  expect(new Set(manifest.map(h=>h.crest)).size).toBe(172);
+describe('Brasões de Cormyr · 173 casas sem caminhos inferidos',()=>{
+ it('audita todos os 173 brasões públicos e nenhum arquivo ausente',()=>{
+  expect(manifest).toHaveLength(173);
+  expect(new Set(manifest.map(h=>h.id)).size).toBe(173);
+  expect(new Set(manifest.map(h=>h.crest)).size).toBe(173);
   const missing=manifest.filter(h=>!h.crest.startsWith('assets/')||
-   !h.crest.endsWith('.webp')||
+   !(/\.(webp|png)$/i.test(h.crest))||
    !existsSync(resolve('public/cormyr',h.crest)));
   expect(missing).toEqual([]);
   expect(manifest.find(h=>h.id==='von-der-harten')?.crest)

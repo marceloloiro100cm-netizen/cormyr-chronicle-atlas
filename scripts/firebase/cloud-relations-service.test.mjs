@@ -703,7 +703,8 @@ describe('Teia de Relações — edição de entidades e recuperação',()=>{
     assert.equal(state.attitudes.find(x=>x.id===first.id).disposition,1);
     assert.equal(state.events.length,4);
     assert.equal(state.totals.entities,
-      state.houses.length+state.entities.filter(e=>!e.archived).length);
+      state.houses.filter(h=>!h.archived).length+
+        state.entities.filter(e=>!e.archived).length);
     await assert.rejects(f.service.execute(token,{action:'setAttitude',
       source:{kind:'npc',id:entity.id},target:b,disposition:1,
       reason:'Tentativa de relação após o arquivamento',expectedVersion:0,
@@ -1511,5 +1512,41 @@ describe('Teia — importação canônica sem alterar o estágio de Casas',()=>{
       ...request,houseId:'phelles',targetHouseId:a.id,
       requestKey:key('forged-crown'),
     }),e=>e.status===403);
+  });
+});
+
+
+describe('Teia — arquivos extintos e sucessão confirmada em Helmlands',()=>{
+  it('exibe Marliir e Obarskyr somente no acervo e mantém dez antigas vassalas sob Evenhand',async()=>{
+    const f=fixture();
+    const view=await f.service.execute('valid-narrator',{action:'overview'});
+    // The fixture adds two operational Houses outside the canonical 172.
+    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped').length,172);
+    assert.equal(view.houses.filter(h=>h.hierarchyKind!=='unmapped'&&!h.archived).length,170);
+    assert.ok(view.houses.find(h=>h.id==='marliir').archived);
+    assert.ok(view.houses.find(h=>h.id==='obarskyr').archived);
+    const transfer=view.houses.filter(h=>h.formerParentHouseId==='marliir');
+    assert.equal(transfer.length,10);
+    assert.ok(transfer.every(h=>h.parentHouseId==='evenhand'&&!h.archived));
+    assert.equal(view.houses.find(h=>h.id==='montgomery').parentHouseId,'iverson');
+    assert.equal(view.totals.entities,view.houses.filter(h=>!h.archived).length+
+      view.entities.filter(e=>!e.archived).length);
+  });
+  it('impede novos atos com Casas extintas preservando a consulta histórica',async()=>{
+    const f=fixture();
+    for(const id of ['marliir','obarskyr']){
+      await assert.rejects(f.service.execute('valid-narrator',{
+        action:'setAttitude',
+        source:a,target:{kind:'house',id},
+        disposition:1,reason:'Teste de ato indevido com Casa extinta',
+        expectedVersion:0,requestKey:key('extinct-attitude-'+id),
+      }),e=>e.status===409);
+      await assert.rejects(f.service.execute('valid-jogador',{
+        action:'submitPlayerProposal',houseId:a.id,targetHouseId:id,
+        type:'contact',title:'Pedido impossível de contato',
+        message:'Solicitamos uma audiência com uma Casa já extinta.',
+        requestKey:key('extinct-proposal-'+id),
+      }),e=>e.status===409);
+    }
   });
 });

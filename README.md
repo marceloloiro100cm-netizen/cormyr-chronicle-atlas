@@ -14,7 +14,7 @@ Site oficial da campanha de RPG **Cormyr (Forgotten Realms)**, reunindo o acervo
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `public/cormyr/` | Acervo público estático (HTML, CSS, JS, 11 regiões, 172 casas, calendário de Harptos e trilha sonora) |
+| `public/cormyr/` | Acervo público estático (HTML, CSS, JS, 11 regiões, 173 casas, calendário de Harptos e trilha sonora) |
 | `public/spy-portraits/`, `public/maps/`, `public/assets/`, `public/battle/`, `public/newspaper/` | Mídias otimizadas do Conselho, unidades militares, mapas e gravuras |
 | `src/routes/` | Rotas TanStack Start (`/auth`, `/firebase-access`, `/jornal`, `/reset-password`) e APIs server-side (`/api/firebase-*`, `/api/public/*`) |
 | `src/lib/firebase/admin.server.ts` | Singleton compartilhado do Firebase Admin SDK (Auth, Firestore e Storage) |
