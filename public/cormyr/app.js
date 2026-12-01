@@ -44,7 +44,26 @@ const state={view:'reino',kingdomTab:'coroa',region:'Crownlands',regionView:'hou
  readHash();regionSelect.value=state.region;
  if(!window.CORMYR_ARCHIVE_ONLY)fetch('/api/public/catalog',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Catálogo indisponível');return r.json();}).then(result=>{
   for(const item of result.playerHouses||[])PLAYER_HOUSES.add(item.house_id);
-  for(const item of result.houses||[]){const h=data.regions.flatMap(r=>r.houses).find(h=>h.nobleId===item.id);if(h){h.catalogClassification=item.classification;h.gallery=item.gallery||[];h.publicNarrative=item.narrative_text;}}
+  let addedRegionHouse=false;
+  for(const item of result.houses||[]){
+   const h=data.regions.flatMap(r=>r.houses).find(h=>h.nobleId===item.id);
+   if(h){h.catalogClassification=item.classification;h.gallery=item.gallery||[];h.publicNarrative=item.narrative_text;}
+   else if(item.id&&item.name&&item.region){
+    const reg=data.regions.find(r=>r.name===item.region||normalize(r.name)===normalize(item.region));
+    if(reg){
+     reg.houses.push({
+      name:item.name,region:reg.name,aliases:[item.id],sourceKind:'Cadastro da campanha',
+      colors:'',symbol:'',motto:item.motto||'',city:'',castle:item.castle||'',
+      crest:item.crest||'',hierarchy:{kind:'documented',parent:null,note:'Casa nobre da Segunda Temporada.'},
+      leader:item.lord_name||'',nobleId:item.id,historyBrief:false,
+      catalogClassification:item.classification||'Casa de Jogador',
+      gallery:item.gallery||[],publicNarrative:item.narrative_text||null,
+     });
+     addedRegionHouse=true;
+    }
+   }
+  }
+  if(addedRegionHouse)renderKingdom();
   renderRegion();renderNobility();
  }).catch(()=>{});
 

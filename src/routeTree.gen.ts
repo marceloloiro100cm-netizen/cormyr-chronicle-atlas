@@ -12,14 +12,48 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as FirebaseAccessRouteImport } from './routes/firebase-access'
+import { Route as FirebaseAcervoRouteImport } from './routes/firebase-acervo'
 import { Route as FirebaseHomologRouteImport } from './routes/firebase-homolog'
+import { Route as FirebaseHubRouteImport } from './routes/firebase-hub'
+import { Route as FirebaseMissivasRouteImport } from './routes/firebase-missivas'
+import { Route as FirebaseRedacaoRouteImport } from './routes/firebase-redacao'
+import { Route as FirebaseTreasuryHistoryRouteImport } from './routes/firebase-treasury-history'
+import { Route as JornalRouteImport } from './routes/jornal'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedDiagnosticoRouteImport } from './routes/_authenticated/diagnostico'
 import { Route as AuthenticatedJogadoresRouteImport } from './routes/_authenticated/jogadores'
-import { Route as ApiFirebaseDomainRouteImport } from './routes/api/firebase-domain'
+import { Route as ApiFirebaseAccountsRouteImport } from './routes/api/firebase-accounts'
 import { Route as ApiFirebaseAuthVerifyRouteImport } from './routes/api/firebase-auth-verify'
+import { Route as ApiFirebaseCloudConstructionRouteImport } from './routes/api/firebase-cloud-construction'
+import { Route as ApiFirebaseCloudHouseQuoteRouteImport } from './routes/api/firebase-cloud-house-quote'
+import { Route as ApiFirebaseCloudMailRouteImport } from './routes/api/firebase-cloud-mail'
+import { Route as ApiFirebaseCloudNewspaperRouteImport } from './routes/api/firebase-cloud-newspaper'
+import { Route as ApiFirebaseCloudReadRouteImport } from './routes/api/firebase-cloud-read'
+import { Route as ApiFirebaseCloudTreasuryRouteImport } from './routes/api/firebase-cloud-treasury'
+import { Route as ApiFirebaseDomainRouteImport } from './routes/api/firebase-domain'
+import { Route as ApiFirebaseHouseActivationRouteImport } from './routes/api/firebase-house-activation'
+import { Route as ApiFirebaseHouseCreateRouteImport } from './routes/api/firebase-house-create'
+import { Route as ApiFirebaseHouseOperationRouteImport } from './routes/api/firebase-house-operation'
+import { Route as ApiFirebaseHouseReconciliationAuditRouteImport } from './routes/api/firebase-house-reconciliation-audit'
+import { Route as ApiFirebaseHouseRulesRouteImport } from './routes/api/firebase-house-rules'
+import { Route as ApiFirebaseHouseSourceRouteImport } from './routes/api/firebase-house-source'
+import { Route as ApiFirebaseNarratorWeekRouteImport } from './routes/api/firebase-narrator-week'
+import { Route as ApiFirebaseNewspaperMediaRouteImport } from './routes/api/firebase-newspaper-media'
+import { Route as ApiFirebaseNewspaperStaffPhotoRouteImport } from './routes/api/firebase-newspaper-staff-photo'
+import { Route as ApiFirebaseOperationalEconomyRouteImport } from './routes/api/firebase-operational-economy'
+import { Route as ApiFirebasePrivateMediaRouteImport } from './routes/api/firebase-private-media'
+import { Route as ApiFirebaseTreasuryAuditRouteImport } from './routes/api/firebase-treasury-audit'
+import { Route as ApiFirebaseWorkspaceRouteImport } from './routes/api/firebase-workspace'
+import { Route as ApiPublicCalendarEventsRouteImport } from './routes/api/public/calendar-events'
 import { Route as ApiPublicCatalogRouteImport } from './routes/api/public/catalog'
 import { Route as ApiPublicGalleryImageRouteImport } from './routes/api/public/gallery-image'
 import { Route as ApiPublicGmContentRouteImport } from './routes/api/public/gm-content'
+import { Route as ApiPublicHouseGalleryRouteImport } from './routes/api/public/house-gallery'
+import { Route as ApiPublicNewspaperRouteImport } from './routes/api/public/newspaper'
+import { Route as ApiPublicNewspaperFileRouteImport } from './routes/api/public/newspaper-file'
+import { Route as ApiPublicNewspaperImageRouteImport } from './routes/api/public/newspaper-image'
+import { Route as ApiPublicNewspaperStaffPhotoRouteImport } from './routes/api/public/newspaper-staff-photo'
 import { Route as ApiPublicTimeRouteImport } from './routes/api/public/time'
 import { Route as ApiPublicTranslationsRouteImport } from './routes/api/public/translations'
 import { Route as ApiPublicJobsDriveSyncRouteImport } from './routes/api/public/jobs/drive-sync'
@@ -38,9 +72,44 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FirebaseAccessRoute = FirebaseAccessRouteImport.update({
+  id: '/firebase-access',
+  path: '/firebase-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirebaseAcervoRoute = FirebaseAcervoRouteImport.update({
+  id: '/firebase-acervo',
+  path: '/firebase-acervo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FirebaseHomologRoute = FirebaseHomologRouteImport.update({
   id: '/firebase-homolog',
   path: '/firebase-homolog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirebaseHubRoute = FirebaseHubRouteImport.update({
+  id: '/firebase-hub',
+  path: '/firebase-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirebaseMissivasRoute = FirebaseMissivasRouteImport.update({
+  id: '/firebase-missivas',
+  path: '/firebase-missivas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirebaseRedacaoRoute = FirebaseRedacaoRouteImport.update({
+  id: '/firebase-redacao',
+  path: '/firebase-redacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirebaseTreasuryHistoryRoute = FirebaseTreasuryHistoryRouteImport.update({
+  id: '/firebase-treasury-history',
+  path: '/firebase-treasury-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JornalRoute = JornalRouteImport.update({
+  id: '/jornal',
+  path: '/jornal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -48,19 +117,141 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDiagnosticoRoute =
+  AuthenticatedDiagnosticoRouteImport.update({
+    id: '/diagnostico',
+    path: '/diagnostico',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedJogadoresRoute = AuthenticatedJogadoresRouteImport.update({
   id: '/jogadores',
   path: '/jogadores',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiFirebaseDomainRoute = ApiFirebaseDomainRouteImport.update({
-  id: '/api/firebase-domain',
-  path: '/api/firebase-domain',
+const ApiFirebaseAccountsRoute = ApiFirebaseAccountsRouteImport.update({
+  id: '/api/firebase-accounts',
+  path: '/api/firebase-accounts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFirebaseAuthVerifyRoute = ApiFirebaseAuthVerifyRouteImport.update({
   id: '/api/firebase-auth-verify',
   path: '/api/firebase-auth-verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseCloudConstructionRoute =
+  ApiFirebaseCloudConstructionRouteImport.update({
+    id: '/api/firebase-cloud-construction',
+    path: '/api/firebase-cloud-construction',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseCloudHouseQuoteRoute =
+  ApiFirebaseCloudHouseQuoteRouteImport.update({
+    id: '/api/firebase-cloud-house-quote',
+    path: '/api/firebase-cloud-house-quote',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseCloudMailRoute = ApiFirebaseCloudMailRouteImport.update({
+  id: '/api/firebase-cloud-mail',
+  path: '/api/firebase-cloud-mail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseCloudNewspaperRoute =
+  ApiFirebaseCloudNewspaperRouteImport.update({
+    id: '/api/firebase-cloud-newspaper',
+    path: '/api/firebase-cloud-newspaper',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseCloudReadRoute = ApiFirebaseCloudReadRouteImport.update({
+  id: '/api/firebase-cloud-read',
+  path: '/api/firebase-cloud-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseCloudTreasuryRoute =
+  ApiFirebaseCloudTreasuryRouteImport.update({
+    id: '/api/firebase-cloud-treasury',
+    path: '/api/firebase-cloud-treasury',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseDomainRoute = ApiFirebaseDomainRouteImport.update({
+  id: '/api/firebase-domain',
+  path: '/api/firebase-domain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseHouseActivationRoute =
+  ApiFirebaseHouseActivationRouteImport.update({
+    id: '/api/firebase-house-activation',
+    path: '/api/firebase-house-activation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseHouseCreateRoute = ApiFirebaseHouseCreateRouteImport.update({
+  id: '/api/firebase-house-create',
+  path: '/api/firebase-house-create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseHouseOperationRoute =
+  ApiFirebaseHouseOperationRouteImport.update({
+    id: '/api/firebase-house-operation',
+    path: '/api/firebase-house-operation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseHouseReconciliationAuditRoute =
+  ApiFirebaseHouseReconciliationAuditRouteImport.update({
+    id: '/api/firebase-house-reconciliation-audit',
+    path: '/api/firebase-house-reconciliation-audit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseHouseRulesRoute = ApiFirebaseHouseRulesRouteImport.update({
+  id: '/api/firebase-house-rules',
+  path: '/api/firebase-house-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseHouseSourceRoute = ApiFirebaseHouseSourceRouteImport.update({
+  id: '/api/firebase-house-source',
+  path: '/api/firebase-house-source',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseNarratorWeekRoute = ApiFirebaseNarratorWeekRouteImport.update({
+  id: '/api/firebase-narrator-week',
+  path: '/api/firebase-narrator-week',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseNewspaperMediaRoute =
+  ApiFirebaseNewspaperMediaRouteImport.update({
+    id: '/api/firebase-newspaper-media',
+    path: '/api/firebase-newspaper-media',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseNewspaperStaffPhotoRoute =
+  ApiFirebaseNewspaperStaffPhotoRouteImport.update({
+    id: '/api/firebase-newspaper-staff-photo',
+    path: '/api/firebase-newspaper-staff-photo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseOperationalEconomyRoute =
+  ApiFirebaseOperationalEconomyRouteImport.update({
+    id: '/api/firebase-operational-economy',
+    path: '/api/firebase-operational-economy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebasePrivateMediaRoute = ApiFirebasePrivateMediaRouteImport.update({
+  id: '/api/firebase-private-media',
+  path: '/api/firebase-private-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseTreasuryAuditRoute =
+  ApiFirebaseTreasuryAuditRouteImport.update({
+    id: '/api/firebase-treasury-audit',
+    path: '/api/firebase-treasury-audit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFirebaseWorkspaceRoute = ApiFirebaseWorkspaceRouteImport.update({
+  id: '/api/firebase-workspace',
+  path: '/api/firebase-workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCalendarEventsRoute = ApiPublicCalendarEventsRouteImport.update({
+  id: '/api/public/calendar-events',
+  path: '/api/public/calendar-events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCatalogRoute = ApiPublicCatalogRouteImport.update({
@@ -78,6 +269,32 @@ const ApiPublicGmContentRoute = ApiPublicGmContentRouteImport.update({
   path: '/api/public/gm-content',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHouseGalleryRoute = ApiPublicHouseGalleryRouteImport.update({
+  id: '/api/public/house-gallery',
+  path: '/api/public/house-gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNewspaperRoute = ApiPublicNewspaperRouteImport.update({
+  id: '/api/public/newspaper',
+  path: '/api/public/newspaper',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNewspaperFileRoute = ApiPublicNewspaperFileRouteImport.update({
+  id: '/api/public/newspaper-file',
+  path: '/api/public/newspaper-file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNewspaperImageRoute = ApiPublicNewspaperImageRouteImport.update({
+  id: '/api/public/newspaper-image',
+  path: '/api/public/newspaper-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNewspaperStaffPhotoRoute =
+  ApiPublicNewspaperStaffPhotoRouteImport.update({
+    id: '/api/public/newspaper-staff-photo',
+    path: '/api/public/newspaper-staff-photo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTimeRoute = ApiPublicTimeRouteImport.update({
   id: '/api/public/time',
   path: '/api/public/time',
@@ -97,14 +314,48 @@ const ApiPublicJobsDriveSyncRoute = ApiPublicJobsDriveSyncRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/firebase-access': typeof FirebaseAccessRoute
+  '/firebase-acervo': typeof FirebaseAcervoRoute
   '/firebase-homolog': typeof FirebaseHomologRoute
+  '/firebase-hub': typeof FirebaseHubRoute
+  '/firebase-missivas': typeof FirebaseMissivasRoute
+  '/firebase-redacao': typeof FirebaseRedacaoRoute
+  '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
+  '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/diagnostico': typeof AuthenticatedDiagnosticoRoute
   '/jogadores': typeof AuthenticatedJogadoresRoute
-  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
+  '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
   '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
+  '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
+  '/api/firebase-cloud-house-quote': typeof ApiFirebaseCloudHouseQuoteRoute
+  '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
+  '/api/firebase-cloud-newspaper': typeof ApiFirebaseCloudNewspaperRoute
+  '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
+  '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
+  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
+  '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
+  '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
+  '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
+  '/api/firebase-house-reconciliation-audit': typeof ApiFirebaseHouseReconciliationAuditRoute
+  '/api/firebase-house-rules': typeof ApiFirebaseHouseRulesRoute
+  '/api/firebase-house-source': typeof ApiFirebaseHouseSourceRoute
+  '/api/firebase-narrator-week': typeof ApiFirebaseNarratorWeekRoute
+  '/api/firebase-newspaper-media': typeof ApiFirebaseNewspaperMediaRoute
+  '/api/firebase-newspaper-staff-photo': typeof ApiFirebaseNewspaperStaffPhotoRoute
+  '/api/firebase-operational-economy': typeof ApiFirebaseOperationalEconomyRoute
+  '/api/firebase-private-media': typeof ApiFirebasePrivateMediaRoute
+  '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
+  '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
+  '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
   '/api/public/catalog': typeof ApiPublicCatalogRoute
   '/api/public/gallery-image': typeof ApiPublicGalleryImageRoute
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
+  '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
+  '/api/public/newspaper': typeof ApiPublicNewspaperRoute
+  '/api/public/newspaper-file': typeof ApiPublicNewspaperFileRoute
+  '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
+  '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
   '/api/public/translations': typeof ApiPublicTranslationsRoute
   '/api/public/jobs/drive-sync': typeof ApiPublicJobsDriveSyncRoute
@@ -112,14 +363,48 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/firebase-access': typeof FirebaseAccessRoute
+  '/firebase-acervo': typeof FirebaseAcervoRoute
   '/firebase-homolog': typeof FirebaseHomologRoute
+  '/firebase-hub': typeof FirebaseHubRoute
+  '/firebase-missivas': typeof FirebaseMissivasRoute
+  '/firebase-redacao': typeof FirebaseRedacaoRoute
+  '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
+  '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/diagnostico': typeof AuthenticatedDiagnosticoRoute
   '/jogadores': typeof AuthenticatedJogadoresRoute
-  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
+  '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
   '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
+  '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
+  '/api/firebase-cloud-house-quote': typeof ApiFirebaseCloudHouseQuoteRoute
+  '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
+  '/api/firebase-cloud-newspaper': typeof ApiFirebaseCloudNewspaperRoute
+  '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
+  '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
+  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
+  '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
+  '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
+  '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
+  '/api/firebase-house-reconciliation-audit': typeof ApiFirebaseHouseReconciliationAuditRoute
+  '/api/firebase-house-rules': typeof ApiFirebaseHouseRulesRoute
+  '/api/firebase-house-source': typeof ApiFirebaseHouseSourceRoute
+  '/api/firebase-narrator-week': typeof ApiFirebaseNarratorWeekRoute
+  '/api/firebase-newspaper-media': typeof ApiFirebaseNewspaperMediaRoute
+  '/api/firebase-newspaper-staff-photo': typeof ApiFirebaseNewspaperStaffPhotoRoute
+  '/api/firebase-operational-economy': typeof ApiFirebaseOperationalEconomyRoute
+  '/api/firebase-private-media': typeof ApiFirebasePrivateMediaRoute
+  '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
+  '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
+  '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
   '/api/public/catalog': typeof ApiPublicCatalogRoute
   '/api/public/gallery-image': typeof ApiPublicGalleryImageRoute
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
+  '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
+  '/api/public/newspaper': typeof ApiPublicNewspaperRoute
+  '/api/public/newspaper-file': typeof ApiPublicNewspaperFileRoute
+  '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
+  '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
   '/api/public/translations': typeof ApiPublicTranslationsRoute
   '/api/public/jobs/drive-sync': typeof ApiPublicJobsDriveSyncRoute
@@ -129,14 +414,48 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/firebase-access': typeof FirebaseAccessRoute
+  '/firebase-acervo': typeof FirebaseAcervoRoute
   '/firebase-homolog': typeof FirebaseHomologRoute
+  '/firebase-hub': typeof FirebaseHubRoute
+  '/firebase-missivas': typeof FirebaseMissivasRoute
+  '/firebase-redacao': typeof FirebaseRedacaoRoute
+  '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
+  '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/diagnostico': typeof AuthenticatedDiagnosticoRoute
   '/_authenticated/jogadores': typeof AuthenticatedJogadoresRoute
-  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
+  '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
   '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
+  '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
+  '/api/firebase-cloud-house-quote': typeof ApiFirebaseCloudHouseQuoteRoute
+  '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
+  '/api/firebase-cloud-newspaper': typeof ApiFirebaseCloudNewspaperRoute
+  '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
+  '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
+  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
+  '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
+  '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
+  '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
+  '/api/firebase-house-reconciliation-audit': typeof ApiFirebaseHouseReconciliationAuditRoute
+  '/api/firebase-house-rules': typeof ApiFirebaseHouseRulesRoute
+  '/api/firebase-house-source': typeof ApiFirebaseHouseSourceRoute
+  '/api/firebase-narrator-week': typeof ApiFirebaseNarratorWeekRoute
+  '/api/firebase-newspaper-media': typeof ApiFirebaseNewspaperMediaRoute
+  '/api/firebase-newspaper-staff-photo': typeof ApiFirebaseNewspaperStaffPhotoRoute
+  '/api/firebase-operational-economy': typeof ApiFirebaseOperationalEconomyRoute
+  '/api/firebase-private-media': typeof ApiFirebasePrivateMediaRoute
+  '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
+  '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
+  '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
   '/api/public/catalog': typeof ApiPublicCatalogRoute
   '/api/public/gallery-image': typeof ApiPublicGalleryImageRoute
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
+  '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
+  '/api/public/newspaper': typeof ApiPublicNewspaperRoute
+  '/api/public/newspaper-file': typeof ApiPublicNewspaperFileRoute
+  '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
+  '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
   '/api/public/translations': typeof ApiPublicTranslationsRoute
   '/api/public/jobs/drive-sync': typeof ApiPublicJobsDriveSyncRoute
@@ -146,14 +465,48 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/firebase-access'
+    | '/firebase-acervo'
     | '/firebase-homolog'
+    | '/firebase-hub'
+    | '/firebase-missivas'
+    | '/firebase-redacao'
+    | '/firebase-treasury-history'
+    | '/jornal'
     | '/reset-password'
+    | '/diagnostico'
     | '/jogadores'
-    | '/api/firebase-domain'
+    | '/api/firebase-accounts'
     | '/api/firebase-auth-verify'
+    | '/api/firebase-cloud-construction'
+    | '/api/firebase-cloud-house-quote'
+    | '/api/firebase-cloud-mail'
+    | '/api/firebase-cloud-newspaper'
+    | '/api/firebase-cloud-read'
+    | '/api/firebase-cloud-treasury'
+    | '/api/firebase-domain'
+    | '/api/firebase-house-activation'
+    | '/api/firebase-house-create'
+    | '/api/firebase-house-operation'
+    | '/api/firebase-house-reconciliation-audit'
+    | '/api/firebase-house-rules'
+    | '/api/firebase-house-source'
+    | '/api/firebase-narrator-week'
+    | '/api/firebase-newspaper-media'
+    | '/api/firebase-newspaper-staff-photo'
+    | '/api/firebase-operational-economy'
+    | '/api/firebase-private-media'
+    | '/api/firebase-treasury-audit'
+    | '/api/firebase-workspace'
+    | '/api/public/calendar-events'
     | '/api/public/catalog'
     | '/api/public/gallery-image'
     | '/api/public/gm-content'
+    | '/api/public/house-gallery'
+    | '/api/public/newspaper'
+    | '/api/public/newspaper-file'
+    | '/api/public/newspaper-image'
+    | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
     | '/api/public/translations'
     | '/api/public/jobs/drive-sync'
@@ -161,14 +514,48 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/firebase-access'
+    | '/firebase-acervo'
     | '/firebase-homolog'
+    | '/firebase-hub'
+    | '/firebase-missivas'
+    | '/firebase-redacao'
+    | '/firebase-treasury-history'
+    | '/jornal'
     | '/reset-password'
+    | '/diagnostico'
     | '/jogadores'
-    | '/api/firebase-domain'
+    | '/api/firebase-accounts'
     | '/api/firebase-auth-verify'
+    | '/api/firebase-cloud-construction'
+    | '/api/firebase-cloud-house-quote'
+    | '/api/firebase-cloud-mail'
+    | '/api/firebase-cloud-newspaper'
+    | '/api/firebase-cloud-read'
+    | '/api/firebase-cloud-treasury'
+    | '/api/firebase-domain'
+    | '/api/firebase-house-activation'
+    | '/api/firebase-house-create'
+    | '/api/firebase-house-operation'
+    | '/api/firebase-house-reconciliation-audit'
+    | '/api/firebase-house-rules'
+    | '/api/firebase-house-source'
+    | '/api/firebase-narrator-week'
+    | '/api/firebase-newspaper-media'
+    | '/api/firebase-newspaper-staff-photo'
+    | '/api/firebase-operational-economy'
+    | '/api/firebase-private-media'
+    | '/api/firebase-treasury-audit'
+    | '/api/firebase-workspace'
+    | '/api/public/calendar-events'
     | '/api/public/catalog'
     | '/api/public/gallery-image'
     | '/api/public/gm-content'
+    | '/api/public/house-gallery'
+    | '/api/public/newspaper'
+    | '/api/public/newspaper-file'
+    | '/api/public/newspaper-image'
+    | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
     | '/api/public/translations'
     | '/api/public/jobs/drive-sync'
@@ -177,14 +564,48 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/firebase-access'
+    | '/firebase-acervo'
     | '/firebase-homolog'
+    | '/firebase-hub'
+    | '/firebase-missivas'
+    | '/firebase-redacao'
+    | '/firebase-treasury-history'
+    | '/jornal'
     | '/reset-password'
+    | '/_authenticated/diagnostico'
     | '/_authenticated/jogadores'
-    | '/api/firebase-domain'
+    | '/api/firebase-accounts'
     | '/api/firebase-auth-verify'
+    | '/api/firebase-cloud-construction'
+    | '/api/firebase-cloud-house-quote'
+    | '/api/firebase-cloud-mail'
+    | '/api/firebase-cloud-newspaper'
+    | '/api/firebase-cloud-read'
+    | '/api/firebase-cloud-treasury'
+    | '/api/firebase-domain'
+    | '/api/firebase-house-activation'
+    | '/api/firebase-house-create'
+    | '/api/firebase-house-operation'
+    | '/api/firebase-house-reconciliation-audit'
+    | '/api/firebase-house-rules'
+    | '/api/firebase-house-source'
+    | '/api/firebase-narrator-week'
+    | '/api/firebase-newspaper-media'
+    | '/api/firebase-newspaper-staff-photo'
+    | '/api/firebase-operational-economy'
+    | '/api/firebase-private-media'
+    | '/api/firebase-treasury-audit'
+    | '/api/firebase-workspace'
+    | '/api/public/calendar-events'
     | '/api/public/catalog'
     | '/api/public/gallery-image'
     | '/api/public/gm-content'
+    | '/api/public/house-gallery'
+    | '/api/public/newspaper'
+    | '/api/public/newspaper-file'
+    | '/api/public/newspaper-image'
+    | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
     | '/api/public/translations'
     | '/api/public/jobs/drive-sync'
@@ -194,13 +615,46 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  FirebaseAccessRoute: typeof FirebaseAccessRoute
+  FirebaseAcervoRoute: typeof FirebaseAcervoRoute
   FirebaseHomologRoute: typeof FirebaseHomologRoute
+  FirebaseHubRoute: typeof FirebaseHubRoute
+  FirebaseMissivasRoute: typeof FirebaseMissivasRoute
+  FirebaseRedacaoRoute: typeof FirebaseRedacaoRoute
+  FirebaseTreasuryHistoryRoute: typeof FirebaseTreasuryHistoryRoute
+  JornalRoute: typeof JornalRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  ApiFirebaseDomainRoute: typeof ApiFirebaseDomainRoute
+  ApiFirebaseAccountsRoute: typeof ApiFirebaseAccountsRoute
   ApiFirebaseAuthVerifyRoute: typeof ApiFirebaseAuthVerifyRoute
+  ApiFirebaseCloudConstructionRoute: typeof ApiFirebaseCloudConstructionRoute
+  ApiFirebaseCloudHouseQuoteRoute: typeof ApiFirebaseCloudHouseQuoteRoute
+  ApiFirebaseCloudMailRoute: typeof ApiFirebaseCloudMailRoute
+  ApiFirebaseCloudNewspaperRoute: typeof ApiFirebaseCloudNewspaperRoute
+  ApiFirebaseCloudReadRoute: typeof ApiFirebaseCloudReadRoute
+  ApiFirebaseCloudTreasuryRoute: typeof ApiFirebaseCloudTreasuryRoute
+  ApiFirebaseDomainRoute: typeof ApiFirebaseDomainRoute
+  ApiFirebaseHouseActivationRoute: typeof ApiFirebaseHouseActivationRoute
+  ApiFirebaseHouseCreateRoute: typeof ApiFirebaseHouseCreateRoute
+  ApiFirebaseHouseOperationRoute: typeof ApiFirebaseHouseOperationRoute
+  ApiFirebaseHouseReconciliationAuditRoute: typeof ApiFirebaseHouseReconciliationAuditRoute
+  ApiFirebaseHouseRulesRoute: typeof ApiFirebaseHouseRulesRoute
+  ApiFirebaseHouseSourceRoute: typeof ApiFirebaseHouseSourceRoute
+  ApiFirebaseNarratorWeekRoute: typeof ApiFirebaseNarratorWeekRoute
+  ApiFirebaseNewspaperMediaRoute: typeof ApiFirebaseNewspaperMediaRoute
+  ApiFirebaseNewspaperStaffPhotoRoute: typeof ApiFirebaseNewspaperStaffPhotoRoute
+  ApiFirebaseOperationalEconomyRoute: typeof ApiFirebaseOperationalEconomyRoute
+  ApiFirebasePrivateMediaRoute: typeof ApiFirebasePrivateMediaRoute
+  ApiFirebaseTreasuryAuditRoute: typeof ApiFirebaseTreasuryAuditRoute
+  ApiFirebaseWorkspaceRoute: typeof ApiFirebaseWorkspaceRoute
+  ApiPublicCalendarEventsRoute: typeof ApiPublicCalendarEventsRoute
   ApiPublicCatalogRoute: typeof ApiPublicCatalogRoute
   ApiPublicGalleryImageRoute: typeof ApiPublicGalleryImageRoute
   ApiPublicGmContentRoute: typeof ApiPublicGmContentRoute
+  ApiPublicHouseGalleryRoute: typeof ApiPublicHouseGalleryRoute
+  ApiPublicNewspaperRoute: typeof ApiPublicNewspaperRoute
+  ApiPublicNewspaperFileRoute: typeof ApiPublicNewspaperFileRoute
+  ApiPublicNewspaperImageRoute: typeof ApiPublicNewspaperImageRoute
+  ApiPublicNewspaperStaffPhotoRoute: typeof ApiPublicNewspaperStaffPhotoRoute
   ApiPublicTimeRoute: typeof ApiPublicTimeRoute
   ApiPublicTranslationsRoute: typeof ApiPublicTranslationsRoute
   ApiPublicJobsDriveSyncRoute: typeof ApiPublicJobsDriveSyncRoute
@@ -229,11 +683,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/firebase-access': {
+      id: '/firebase-access'
+      path: '/firebase-access'
+      fullPath: '/firebase-access'
+      preLoaderRoute: typeof FirebaseAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firebase-acervo': {
+      id: '/firebase-acervo'
+      path: '/firebase-acervo'
+      fullPath: '/firebase-acervo'
+      preLoaderRoute: typeof FirebaseAcervoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/firebase-homolog': {
       id: '/firebase-homolog'
       path: '/firebase-homolog'
       fullPath: '/firebase-homolog'
       preLoaderRoute: typeof FirebaseHomologRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firebase-hub': {
+      id: '/firebase-hub'
+      path: '/firebase-hub'
+      fullPath: '/firebase-hub'
+      preLoaderRoute: typeof FirebaseHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firebase-missivas': {
+      id: '/firebase-missivas'
+      path: '/firebase-missivas'
+      fullPath: '/firebase-missivas'
+      preLoaderRoute: typeof FirebaseMissivasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firebase-redacao': {
+      id: '/firebase-redacao'
+      path: '/firebase-redacao'
+      fullPath: '/firebase-redacao'
+      preLoaderRoute: typeof FirebaseRedacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/firebase-treasury-history': {
+      id: '/firebase-treasury-history'
+      path: '/firebase-treasury-history'
+      fullPath: '/firebase-treasury-history'
+      preLoaderRoute: typeof FirebaseTreasuryHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jornal': {
+      id: '/jornal'
+      path: '/jornal'
+      fullPath: '/jornal'
+      preLoaderRoute: typeof JornalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -243,12 +746,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/diagnostico': {
+      id: '/_authenticated/diagnostico'
+      path: '/diagnostico'
+      fullPath: '/diagnostico'
+      preLoaderRoute: typeof AuthenticatedDiagnosticoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/jogadores': {
       id: '/_authenticated/jogadores'
       path: '/jogadores'
       fullPath: '/jogadores'
       preLoaderRoute: typeof AuthenticatedJogadoresRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/firebase-accounts': {
+      id: '/api/firebase-accounts'
+      path: '/api/firebase-accounts'
+      fullPath: '/api/firebase-accounts'
+      preLoaderRoute: typeof ApiFirebaseAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-auth-verify': {
+      id: '/api/firebase-auth-verify'
+      path: '/api/firebase-auth-verify'
+      fullPath: '/api/firebase-auth-verify'
+      preLoaderRoute: typeof ApiFirebaseAuthVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-construction': {
+      id: '/api/firebase-cloud-construction'
+      path: '/api/firebase-cloud-construction'
+      fullPath: '/api/firebase-cloud-construction'
+      preLoaderRoute: typeof ApiFirebaseCloudConstructionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-house-quote': {
+      id: '/api/firebase-cloud-house-quote'
+      path: '/api/firebase-cloud-house-quote'
+      fullPath: '/api/firebase-cloud-house-quote'
+      preLoaderRoute: typeof ApiFirebaseCloudHouseQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-mail': {
+      id: '/api/firebase-cloud-mail'
+      path: '/api/firebase-cloud-mail'
+      fullPath: '/api/firebase-cloud-mail'
+      preLoaderRoute: typeof ApiFirebaseCloudMailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-newspaper': {
+      id: '/api/firebase-cloud-newspaper'
+      path: '/api/firebase-cloud-newspaper'
+      fullPath: '/api/firebase-cloud-newspaper'
+      preLoaderRoute: typeof ApiFirebaseCloudNewspaperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-read': {
+      id: '/api/firebase-cloud-read'
+      path: '/api/firebase-cloud-read'
+      fullPath: '/api/firebase-cloud-read'
+      preLoaderRoute: typeof ApiFirebaseCloudReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-treasury': {
+      id: '/api/firebase-cloud-treasury'
+      path: '/api/firebase-cloud-treasury'
+      fullPath: '/api/firebase-cloud-treasury'
+      preLoaderRoute: typeof ApiFirebaseCloudTreasuryRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/firebase-domain': {
       id: '/api/firebase-domain'
@@ -257,11 +823,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFirebaseDomainRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/firebase-auth-verify': {
-      id: '/api/firebase-auth-verify'
-      path: '/api/firebase-auth-verify'
-      fullPath: '/api/firebase-auth-verify'
-      preLoaderRoute: typeof ApiFirebaseAuthVerifyRouteImport
+    '/api/firebase-house-activation': {
+      id: '/api/firebase-house-activation'
+      path: '/api/firebase-house-activation'
+      fullPath: '/api/firebase-house-activation'
+      preLoaderRoute: typeof ApiFirebaseHouseActivationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-house-create': {
+      id: '/api/firebase-house-create'
+      path: '/api/firebase-house-create'
+      fullPath: '/api/firebase-house-create'
+      preLoaderRoute: typeof ApiFirebaseHouseCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-house-operation': {
+      id: '/api/firebase-house-operation'
+      path: '/api/firebase-house-operation'
+      fullPath: '/api/firebase-house-operation'
+      preLoaderRoute: typeof ApiFirebaseHouseOperationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-house-reconciliation-audit': {
+      id: '/api/firebase-house-reconciliation-audit'
+      path: '/api/firebase-house-reconciliation-audit'
+      fullPath: '/api/firebase-house-reconciliation-audit'
+      preLoaderRoute: typeof ApiFirebaseHouseReconciliationAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-house-rules': {
+      id: '/api/firebase-house-rules'
+      path: '/api/firebase-house-rules'
+      fullPath: '/api/firebase-house-rules'
+      preLoaderRoute: typeof ApiFirebaseHouseRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-house-source': {
+      id: '/api/firebase-house-source'
+      path: '/api/firebase-house-source'
+      fullPath: '/api/firebase-house-source'
+      preLoaderRoute: typeof ApiFirebaseHouseSourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-narrator-week': {
+      id: '/api/firebase-narrator-week'
+      path: '/api/firebase-narrator-week'
+      fullPath: '/api/firebase-narrator-week'
+      preLoaderRoute: typeof ApiFirebaseNarratorWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-newspaper-media': {
+      id: '/api/firebase-newspaper-media'
+      path: '/api/firebase-newspaper-media'
+      fullPath: '/api/firebase-newspaper-media'
+      preLoaderRoute: typeof ApiFirebaseNewspaperMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-newspaper-staff-photo': {
+      id: '/api/firebase-newspaper-staff-photo'
+      path: '/api/firebase-newspaper-staff-photo'
+      fullPath: '/api/firebase-newspaper-staff-photo'
+      preLoaderRoute: typeof ApiFirebaseNewspaperStaffPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-operational-economy': {
+      id: '/api/firebase-operational-economy'
+      path: '/api/firebase-operational-economy'
+      fullPath: '/api/firebase-operational-economy'
+      preLoaderRoute: typeof ApiFirebaseOperationalEconomyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-private-media': {
+      id: '/api/firebase-private-media'
+      path: '/api/firebase-private-media'
+      fullPath: '/api/firebase-private-media'
+      preLoaderRoute: typeof ApiFirebasePrivateMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-treasury-audit': {
+      id: '/api/firebase-treasury-audit'
+      path: '/api/firebase-treasury-audit'
+      fullPath: '/api/firebase-treasury-audit'
+      preLoaderRoute: typeof ApiFirebaseTreasuryAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-workspace': {
+      id: '/api/firebase-workspace'
+      path: '/api/firebase-workspace'
+      fullPath: '/api/firebase-workspace'
+      preLoaderRoute: typeof ApiFirebaseWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/calendar-events': {
+      id: '/api/public/calendar-events'
+      path: '/api/public/calendar-events'
+      fullPath: '/api/public/calendar-events'
+      preLoaderRoute: typeof ApiPublicCalendarEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/catalog': {
@@ -283,6 +940,41 @@ declare module '@tanstack/react-router' {
       path: '/api/public/gm-content'
       fullPath: '/api/public/gm-content'
       preLoaderRoute: typeof ApiPublicGmContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/house-gallery': {
+      id: '/api/public/house-gallery'
+      path: '/api/public/house-gallery'
+      fullPath: '/api/public/house-gallery'
+      preLoaderRoute: typeof ApiPublicHouseGalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/newspaper': {
+      id: '/api/public/newspaper'
+      path: '/api/public/newspaper'
+      fullPath: '/api/public/newspaper'
+      preLoaderRoute: typeof ApiPublicNewspaperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/newspaper-file': {
+      id: '/api/public/newspaper-file'
+      path: '/api/public/newspaper-file'
+      fullPath: '/api/public/newspaper-file'
+      preLoaderRoute: typeof ApiPublicNewspaperFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/newspaper-image': {
+      id: '/api/public/newspaper-image'
+      path: '/api/public/newspaper-image'
+      fullPath: '/api/public/newspaper-image'
+      preLoaderRoute: typeof ApiPublicNewspaperImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/newspaper-staff-photo': {
+      id: '/api/public/newspaper-staff-photo'
+      path: '/api/public/newspaper-staff-photo'
+      fullPath: '/api/public/newspaper-staff-photo'
+      preLoaderRoute: typeof ApiPublicNewspaperStaffPhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/time': {
@@ -310,10 +1002,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDiagnosticoRoute: typeof AuthenticatedDiagnosticoRoute
   AuthenticatedJogadoresRoute: typeof AuthenticatedJogadoresRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDiagnosticoRoute: AuthenticatedDiagnosticoRoute,
   AuthenticatedJogadoresRoute: AuthenticatedJogadoresRoute,
 }
 
@@ -324,13 +1018,47 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  FirebaseAccessRoute: FirebaseAccessRoute,
+  FirebaseAcervoRoute: FirebaseAcervoRoute,
   FirebaseHomologRoute: FirebaseHomologRoute,
+  FirebaseHubRoute: FirebaseHubRoute,
+  FirebaseMissivasRoute: FirebaseMissivasRoute,
+  FirebaseRedacaoRoute: FirebaseRedacaoRoute,
+  FirebaseTreasuryHistoryRoute: FirebaseTreasuryHistoryRoute,
+  JornalRoute: JornalRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  ApiFirebaseDomainRoute: ApiFirebaseDomainRoute,
+  ApiFirebaseAccountsRoute: ApiFirebaseAccountsRoute,
   ApiFirebaseAuthVerifyRoute: ApiFirebaseAuthVerifyRoute,
+  ApiFirebaseCloudConstructionRoute: ApiFirebaseCloudConstructionRoute,
+  ApiFirebaseCloudHouseQuoteRoute: ApiFirebaseCloudHouseQuoteRoute,
+  ApiFirebaseCloudMailRoute: ApiFirebaseCloudMailRoute,
+  ApiFirebaseCloudNewspaperRoute: ApiFirebaseCloudNewspaperRoute,
+  ApiFirebaseCloudReadRoute: ApiFirebaseCloudReadRoute,
+  ApiFirebaseCloudTreasuryRoute: ApiFirebaseCloudTreasuryRoute,
+  ApiFirebaseDomainRoute: ApiFirebaseDomainRoute,
+  ApiFirebaseHouseActivationRoute: ApiFirebaseHouseActivationRoute,
+  ApiFirebaseHouseCreateRoute: ApiFirebaseHouseCreateRoute,
+  ApiFirebaseHouseOperationRoute: ApiFirebaseHouseOperationRoute,
+  ApiFirebaseHouseReconciliationAuditRoute:
+    ApiFirebaseHouseReconciliationAuditRoute,
+  ApiFirebaseHouseRulesRoute: ApiFirebaseHouseRulesRoute,
+  ApiFirebaseHouseSourceRoute: ApiFirebaseHouseSourceRoute,
+  ApiFirebaseNarratorWeekRoute: ApiFirebaseNarratorWeekRoute,
+  ApiFirebaseNewspaperMediaRoute: ApiFirebaseNewspaperMediaRoute,
+  ApiFirebaseNewspaperStaffPhotoRoute: ApiFirebaseNewspaperStaffPhotoRoute,
+  ApiFirebaseOperationalEconomyRoute: ApiFirebaseOperationalEconomyRoute,
+  ApiFirebasePrivateMediaRoute: ApiFirebasePrivateMediaRoute,
+  ApiFirebaseTreasuryAuditRoute: ApiFirebaseTreasuryAuditRoute,
+  ApiFirebaseWorkspaceRoute: ApiFirebaseWorkspaceRoute,
+  ApiPublicCalendarEventsRoute: ApiPublicCalendarEventsRoute,
   ApiPublicCatalogRoute: ApiPublicCatalogRoute,
   ApiPublicGalleryImageRoute: ApiPublicGalleryImageRoute,
   ApiPublicGmContentRoute: ApiPublicGmContentRoute,
+  ApiPublicHouseGalleryRoute: ApiPublicHouseGalleryRoute,
+  ApiPublicNewspaperRoute: ApiPublicNewspaperRoute,
+  ApiPublicNewspaperFileRoute: ApiPublicNewspaperFileRoute,
+  ApiPublicNewspaperImageRoute: ApiPublicNewspaperImageRoute,
+  ApiPublicNewspaperStaffPhotoRoute: ApiPublicNewspaperStaffPhotoRoute,
   ApiPublicTimeRoute: ApiPublicTimeRoute,
   ApiPublicTranslationsRoute: ApiPublicTranslationsRoute,
   ApiPublicJobsDriveSyncRoute: ApiPublicJobsDriveSyncRoute,

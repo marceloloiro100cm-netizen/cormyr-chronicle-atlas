@@ -1,6 +1,8 @@
-import type {ReactNode} from 'react';
+import {useState,type ReactNode} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {HouseMark,Icon} from './narrator-ui';
+import {CreateHouseModal} from './CreateHouseModal';
 
 type CouncilHouse={id:string;name:string;crest:string|null;lord_name:string|null;castle:string|null;region:string|null};
 type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|null};
@@ -12,20 +14,38 @@ type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|
  */
 export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}:{
  houses:CouncilHouse[];players:CouncilPlayer[];
- onOpenMail:(houseId:string)=>void;onOpenSheet:(houseId:string)=>void;children:ReactNode;
+ onOpenMail:(houseId:string)=>void;onOpenSheet:(houseId:string)=>void;
+ children:ReactNode;
 }){
+ const qc=useQueryClient();
+ const [createOpen,setCreateOpen]=useState(false);
+ const [createdNotice,setCreatedNotice]=useState('');
  const ids=houses.map(h=>h.id);
+ const regionsByHouse=new Map(houses.map(h=>[h.id,h.region]));
  const grouped=new Set<string>();
  const groups:{id:string;label:string;houses:CouncilHouse[]}[]=NARRATION_GROUPS.map(g=>{
-  const members=narrationHouseIds(g.id,ids);members.forEach(id=>grouped.add(id));
+  const members=narrationHouseIds(g.id,ids,regionsByHouse);members.forEach(id=>grouped.add(id));
   return {id:g.id,label:g.label,houses:members.map(id=>houses.find(h=>h.id===id)!).filter(Boolean)};
  });
  const others=houses.filter(h=>!grouped.has(h.id));
  if(others.length)groups.push({id:'outras',label:'Outras Casas da temporada',houses:others});
  const playerOf=(houseId:string)=>players.filter(p=>p.active&&p.roster_house_id===houseId).map(p=>p.name).join(', ');
  return <div className="nw-council">
-  <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
-  <h1 className="nw-title">Conselho do mestre</h1>
+  <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'}}>
+   <div>
+    <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
+    <h1 className="nw-title">Conselho do mestre</h1>
+   </div>
+   <button type="button" className="nw-btn nw-btn--primary" onClick={()=>setCreateOpen(true)}>
+    + Nova Casa Nobre
+   </button>
+  </div>
+  {createdNotice&&<p role="status" style={{margin:'8px 0 0',padding:'8px 12px',borderRadius:'8px',background:'rgba(34,120,66,.12)',color:'#1b5e36',fontWeight:600}}>{createdNotice}</p>}
+  <CreateHouseModal open={createOpen} onClose={()=>setCreateOpen(false)}
+   onCreated={res=>{
+    setCreatedNotice(`Casa ${res.name} criada${res.playerEmail?` com conta ${res.playerEmail}`:''}. Atualizando o Conselho…`);
+    void qc.invalidateQueries();
+   }}/>
   <p className="nw-lead">As Casas jogadoras pelos grupos de narração. Abra as missivas ou a ficha de uma Casa direto daqui.</p>
   {groups.filter(g=>g.houses.length>0).map(g=><section key={g.id} aria-label={g.label}>
    <h2 className="nw-group-title">{g.label}</h2>

@@ -22,6 +22,7 @@ import {readWorkspaceTable} from './workspace-import.mjs';
 import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
 import {activeSeason2HouseScopeValid} from './cloud-season2-house-scope.mjs';
 import {effectiveCloudMail,deliveryOptions,deliveryPlan} from './cloud-mail-delivery-core.mjs';
+import {txReadHouseDoc} from './operational-houses.mjs';
 import {chooseCurrentAccountAccess,currentAccountAccess} from './operational-account-access.mjs';
 
 const SNAPSHOT=/^[a-f0-9]{64}$/;
@@ -259,10 +260,11 @@ export function createFirebaseCloudMail({
       deny('authentication_required',401);
     return decoded.uid;
   }
-  async function verifyMemberHouses(actor,read){
+  async function verifyMemberHouses(actor,txOrRead){
     if(actor.role!=='jogador')return;
+    const tx=typeof txOrRead==='function'?{get:txOrRead}:txOrRead;
     const documents=await Promise.all(actor.memberHouses.map(id=>
-      read(stage.collection('houses').doc(hash('house:'+id)))));
+      txReadHouseDoc(tx,db,snapshotId,id)));
     if(!activeSeason2HouseScopeValid({
       memberHouseIds:actor.memberHouses,
       editHouseIds:actor.editHouses,
@@ -288,7 +290,7 @@ export function createFirebaseCloudMail({
        overlayDoc.exists?overlayDoc.data():null,live.data()));
     // Every active player membership is verified against its exact House
     // document INSIDE the same transaction as mail authorization.
-    await verifyMemberHouses(actor,ref=>tx.get(ref));
+    await verifyMemberHouses(actor,tx);
     if(!cloudMailRuntimeApproved(live.data(),mailGate.data(),
       calendar.data(),snapshotId))deny('mail_runtime_not_approved',503);
     return {actor,date:campaignDate,round:live.data().openRound};
@@ -447,12 +449,11 @@ export function createFirebaseCloudMail({
     const audit=audits.doc(id);
         const houseIds=[req.originHouseId,req.recipientKind==='house'
           ?req.recipientHouseId:null].filter(Boolean);
-        const houseRefs=[...new Set(houseIds)].map(x=>
-          stage.collection('houses').doc(hash('house:'+x)));
-        const found=await Promise.all(houseRefs.map(r=>tx.get(r)));
+        const uniqueHouseIds=[...new Set(houseIds)];
+        const found=await Promise.all(uniqueHouseIds.map(x=>txReadHouseDoc(tx,db,snapshotId,x)));
         if(found.some((d,i)=>!d.exists||d.data()?.active!==true||
            d.data()?.season!==2||
-           d.data()?.sourceId!==[...new Set(houseIds)][i]))
+           d.data()?.sourceId!==uniqueHouseIds[i]))
           deny('house_unavailable',404);
 
         const limitRef=limits.doc(hash('mail-count:'+uid+':'+round));
@@ -1058,13 +1059,11 @@ export function createFirebaseCloudMail({
         const houseIds=[...new Set(requests.flatMap(req=>[
           req.originHouseId,req.recipientKind==='house'?req.recipientHouseId:null,
         ]).filter(Boolean))];
-        const docRefs=houseIds.map(h=>
-          stage.collection('houses').doc(hash('house:'+h)));
         const ids=requests.map(req=>hash('cloud-mail:'+uid+':'+req.requestKey));
         const mailRefs=ids.map(id=>letters.doc(id));
         const limitRef=limits.doc(hash('mail-count:'+uid+':'+round));
         const [houses,existing,counter]=await Promise.all([
-          Promise.all(docRefs.map(ref=>tx.get(ref))),
+          Promise.all(houseIds.map(h=>txReadHouseDoc(tx,db,snapshotId,h))),
           Promise.all(mailRefs.map(ref=>tx.get(ref))),
           tx.get(limitRef),
         ]);

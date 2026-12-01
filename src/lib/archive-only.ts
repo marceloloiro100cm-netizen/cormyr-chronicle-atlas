@@ -50,6 +50,7 @@ export function shouldBlockLegacyRequest(pathname: string, handlerType?: string)
        // The route is gated in apphosting.yaml and revalidates the original
        // House sheet inside Firestore before each create-only transaction.
        pathname === '/api/firebase-house-activation' ||
+       pathname === '/api/firebase-house-create' ||
        // Migrated endpoints retain their own feature flags, Firebase Auth
        // and transaction-level scope checks. Routing is not write approval.
        pathname === '/api/firebase-accounts' ||

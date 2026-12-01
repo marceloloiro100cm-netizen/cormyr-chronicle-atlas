@@ -14,6 +14,7 @@ const OK_HEADERS={
 };
 const CATALOG_CACHE_TTL_MS=30_000;
 let cachedCatalog:{snapshotId:string;at:number;value:Promise<unknown>}|null=null;
+export function clearPublicCatalogCache(){cachedCatalog=null;}
 
 /** Only a separately approved and reconciled Firebase public projection. */
 async function readPublicCatalog():Promise<Response>{

@@ -5,6 +5,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {currentAccountAccess,listCurrentAccountAccess,
   operationalAccessCollection} from './operational-account-access.mjs';
+import {readHouseDoc,txReadHouseDoc} from './operational-houses.mjs';
 
 const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
@@ -77,8 +78,7 @@ export function createFirebaseAccountService({
   if(!listIds(member)||!listIds(edit)||!listIds(attr)||
      edit.some(id=>!member.includes(id))||
      attr.some(id=>!edit.includes(id)))deny('invalid_house_scope');
-  const docs=await Promise.all(member.map(id=>
-   domain.collection('houses').doc(hash('house:'+id)).get()));
+  const docs=await Promise.all(member.map(id=>readHouseDoc(db,snapshotId,id)));
   if(docs.some((d,i)=>!d.exists||d.data()?.sourceId!==member[i]||
      d.data()?.active!==true||d.data()?.season!==2))
    deny('invalid_house_scope',403);
@@ -206,15 +206,13 @@ export function createFirebaseAccountService({
      // Revalidate the Narrator, target access and all selected Houses inside
      // the same transaction. An access revocation after token verification
      // must never authorize a stale account change.
-     const houseRefs=next.memberHouseIds.map(houseId=>
-       domain.collection('houses').doc(hash('house:'+houseId)));
      const [live,source,previous,request,actorArchived,actorOverlay,...houseDocs]=
        await Promise.all([
          tx.get(runtime),tx.get(domain.collection('access').doc(uid)),
          tx.get(accounts.doc(uid)),tx.get(requestRef),
          tx.get(domain.collection('access').doc(actorUid)),
          tx.get(accounts.doc(actorUid)),
-         ...houseRefs.map(ref=>tx.get(ref)),
+         ...next.memberHouseIds.map(houseId=>txReadHouseDoc(tx,db,snapshotId,houseId)),
        ]);
      if(!runtimeReady(live.data(),snapshotId))
        deny('account_runtime_not_ready',503);
