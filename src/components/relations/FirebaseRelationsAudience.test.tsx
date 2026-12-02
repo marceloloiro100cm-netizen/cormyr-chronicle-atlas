@@ -170,7 +170,7 @@ it('redação copia somente comunicado autorizado com referência e alterna para
   await waitFor(()=>expect(writeText).toHaveBeenCalledOnce());
   expect(writeText.mock.calls[0]?.[0]).toContain('pub-1');
   expect(writeText.mock.calls[0]?.[0]).not.toContain('Minha proposta');
-  fireEvent.click(screen.getByRole('button',{name:'Lista',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:/^Lista$/}));
   expect(screen.queryByRole('img',{name:/Rede divulgada/})).toBeNull();
   expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Filtrar pautas por vínculo'),{target:{value:'alliance'}});
