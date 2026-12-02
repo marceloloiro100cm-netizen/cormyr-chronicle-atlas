@@ -52,6 +52,20 @@ describe('Teia: mapa acessível do Narrador',()=>{
     expect(screen.getByText(/sem gravar alterações políticas/)).toBeInTheDocument();
     expect(select).not.toHaveBeenCalled();
   });
+  it('só captura a roda após clique e libera com clique externo ou Escape',()=>{
+    render(<RelationshipMap focus="house:a" entities={[{...a,name:'Casa Ashkar'}]}
+      attitudes={[]} ties={[]} obligations={[]} polar={false} includeFormal={false} onSelect={()=>{}}/>);
+    const svg=screen.getByRole('img',{name:'Mapa de relações registradas de Casa Ashkar'});
+    const wheel=()=>{const ev=new WheelEvent('wheel',{deltaY:-100,bubbles:true,cancelable:true});fireEvent(svg,ev);return ev.defaultPrevented;};
+    expect(wheel()).toBe(false);
+    fireEvent.click(svg);
+    expect(wheel()).toBe(true);
+    fireEvent.pointerDown(document.body);
+    expect(wheel()).toBe(false);
+    fireEvent.click(svg);
+    fireEvent.keyDown(document,{key:'Escape'});
+    expect(wheel()).toBe(false);
+  });
   it('mostra a conexão feudal mesmo sem pactos ou disposições políticas',()=>{
     const {container}=render(<RelationshipMap focus="house:a"
       entities={[{...a,name:'Casa Ashkar',parentHouseId:'b',

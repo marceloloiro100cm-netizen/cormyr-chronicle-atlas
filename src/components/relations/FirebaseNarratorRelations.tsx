@@ -7,6 +7,8 @@ import {diplomaticHouseTokenUrl} from '@/lib/relations/house-token-artwork';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {FirebaseRelationsHierarchy} from './FirebaseRelationsHierarchy';
+import {ExpandableHierarchyMap} from './ExpandableHierarchyMap';
+import {useMapActivation} from './useMapActivation';
 import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {BASE_DIPLOMATIC_VIEW,zoomDiplomaticView,panDiplomaticView,
@@ -194,6 +196,8 @@ export function RelationshipMap({
   const [selectedLink,setSelectedLink]=useState<{
     kind:'attitude'|'tie'|'obligation'|'vassalage';id:string}|null>(null);
   const svgRef=useRef<SVGSVGElement|null>(null);
+  const mapRef=useRef<HTMLDivElement>(null);
+  const {active:mapActive,activate:activateMap,deactivate:deactivateMap}=useMapActivation(mapRef);
   const pointers=useRef(new Map<number,{x:number;y:number}>());
   const gesture=useRef<{kind:'pan'|'node'|'pinch';pointerId:number;lastX:number;lastY:number;
     key?:string;distance?:number;midX?:number;midY?:number;moved:boolean}|null>(null);
@@ -249,6 +253,7 @@ export function RelationshipMap({
     const el=svgRef.current;
     if(!el)return;
     const wheel=(ev:WheelEvent)=>{
+      if(!mapActive||ev.deltaY===0)return;
       ev.preventDefault();
       const bounds=el.getBoundingClientRect();
       const x=bounds.width?(ev.clientX-bounds.left)/bounds.width:.5;
@@ -257,13 +262,14 @@ export function RelationshipMap({
     };
     el.addEventListener('wheel',wheel,{passive:false});
     return()=>el.removeEventListener('wheel',wheel);
-  },[selected?.id]);
+  },[selected?.id,mapActive]);
+  useEffect(()=>{if(!mapActive){pointers.current.clear();gesture.current=null;}},[mapActive]);
   const onPointerDown=(ev:ReactPointerEvent<SVGSVGElement>)=>{
-    if(ev.button!==0&&ev.pointerType==='mouse')return;
+    if(!mapActive||ev.button!==0&&ev.pointerType==='mouse')return;
     const p={x:ev.clientX,y:ev.clientY};
     pointers.current.set(ev.pointerId,p);
-    ev.currentTarget.setPointerCapture?.(ev.pointerId);
     if(pointers.current.size===2){
+      ev.currentTarget.setPointerCapture?.(ev.pointerId);
       const pair=[...pointers.current.values()];
       const first=pair[0],second=pair[1];
       if(!first||!second)return;
@@ -277,9 +283,11 @@ export function RelationshipMap({
     const node=element.closest?.('[data-relation-node]');
     const edge=element.closest?.('[data-relation-edge]');
     if(node&&organize){
+      ev.currentTarget.setPointerCapture?.(ev.pointerId);
       gesture.current={kind:'node',key:node.getAttribute('data-relation-node')??'',
         pointerId:ev.pointerId,lastX:p.x,lastY:p.y,moved:false};
     }else if(!node&&!edge){
+      ev.currentTarget.setPointerCapture?.(ev.pointerId);
       gesture.current={kind:'pan',pointerId:ev.pointerId,lastX:p.x,lastY:p.y,moved:false};
     }
   };
@@ -332,9 +340,10 @@ export function RelationshipMap({
       ev.currentTarget.releasePointerCapture(ev.pointerId);
   };
   if(!selected)return <p role="status" className="py-8 text-sm">Escolha uma Casa para visualizar suas relações.</p>;
-  return <div className="overflow-hidden rounded-lg border border-amber-900/20 bg-[#faf5e8]">
+  return <div ref={mapRef} className={'overflow-hidden rounded-lg border bg-[#faf5e8] '+(mapActive?'border-amber-700 ring-2 ring-amber-600/30':'border-amber-900/20')}>
     <div className="flex flex-wrap items-center justify-end gap-2 p-2"
       role="group" aria-label="Controles do mapa diplomático">
+      <button type="button" className={actionClass} aria-pressed={mapActive} onClick={mapActive?deactivateMap:activateMap}>{mapActive?'Liberar rolagem':'Ativar mapa'}</button>
       <button className={actionClass} type="button" aria-label="Reduzir zoom"
         onClick={()=>setViewport(v=>zoomDiplomaticView(v,1/1.2))}>−</button>
       <button className={actionClass} type="button" aria-label="Restaurar zoom 100%"
@@ -349,14 +358,14 @@ export function RelationshipMap({
         disabled={!Object.keys(offsets).length}>Restaurar posições</button>
     </div>
     <p className="px-3 text-xs text-stone-600">
-      Arraste o fundo para mover; use roda do mouse ou pinça para ampliar.
+      {mapActive?'Mapa ativo: arraste o fundo, use a roda ou pinça. Clique fora ou pressione Esc para liberar a rolagem.':'Clique no mapa para ativar o zoom; a rolagem da página permanece livre.'}
       “Organizar nós” permite mover brasões nesta visualização, sem gravar alterações políticas.
     </p>
     <div className={selectedAttitude||selectedTie||selectedObligation||selectedVassalage?
       'grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]':'block'}>
     <svg ref={svgRef} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`}
-      className="block h-[min(60vh,560px)] min-h-[340px] w-full" role="img" style={{touchAction:'none'}}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+      className="block h-[min(60vh,560px)] min-h-[340px] w-full" role="img" style={{touchAction:mapActive?'none':'pan-y'}}
+      onClick={activateMap} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       aria-label={'Mapa de relações registradas de '+selected.name}>
       <defs>
@@ -607,6 +616,7 @@ export function FirebaseNarratorRelations(){
   const [polarityFilter,setPolarityFilter]=useState<'all'|'positive'|'neutral'|'negative'|'formal'>('all');
   const [relationSearch,setRelationSearch]=useState('');
   const [polar,setPolar]=useState(false);
+  const [mapMode,setMapMode]=useState<'hierarchy'|'political'>('hierarchy');
   const [includeFormal,setIncludeFormal]=useState(true);
   const [showSharedPreview,setShowSharedPreview]=useState(false);
   const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
@@ -638,8 +648,8 @@ export function FirebaseNarratorRelations(){
     try{
       const next=await action<Overview>({action:'overview'});
       setData(next);
-      setFocus(old=>old||(next.attitudes[0]?keyOf(next.attitudes[0].source):
-        next.houses[0]?keyOf(next.houses[0]):''));
+      setFocus(old=>old||(next.houses.some(h=>h.id==='phelles'&&!h.extinct)?'house:phelles':
+        next.houses[0]?keyOf(next.houses[0]):next.attitudes[0]?keyOf(next.attitudes[0].source):''));
     }catch(e){setData(null);setError(e instanceof Error?e.message:'Erro na consulta.');}
     finally{setBusy(false);}
   },[]);
@@ -1014,13 +1024,16 @@ export function FirebaseNarratorRelations(){
         onFocus={id=>{setFocus('house:'+id);setTab('mapa');}}/>}
       {tab==='mapa'&&<div className="space-y-3">
         <div className="flex flex-wrap justify-between gap-2">
-          <h3 className="font-serif text-lg font-bold">Mapa de relações políticas</h3>
+          <h3 className="font-serif text-lg font-bold">{mapMode==='hierarchy'&&selected?.kind==='house'?'Mapa de vassalagens':'Mapa de relações políticas'}</h3>
           <div className="flex flex-wrap gap-2">
-            <button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
+            {selected?.kind==='house'&&<><button className={mapMode==='hierarchy'?primaryClass:actionClass} type="button" aria-pressed={mapMode==='hierarchy'} onClick={()=>setMapMode('hierarchy')}>Hierarquia do reino</button>
+            <button className={mapMode==='political'?primaryClass:actionClass} type="button" aria-pressed={mapMode==='political'} onClick={()=>setMapMode('political')}>Relações políticas</button>
+            <button className={actionClass} type="button" onClick={()=>{setFocus('house:phelles');setMapMode('hierarchy');}} disabled={!data.houses.some(h=>h.id==='phelles')}>Centralizar Phelles</button></>}
+            {(mapMode==='political'||selected?.kind!=='house')&&<><button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
               {polar?'Visualização radial':'Visualização polarizada'}</button>
             <button className={actionClass} type="button" aria-pressed={includeFormal}
               onClick={()=>setIncludeFormal(s=>!s)}>
-              {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button>
+              {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button></>}
             {selected?.kind==='house'&&<button type="button" className={actionClass}
               aria-expanded={showSharedPreview}
               onClick={()=>setShowSharedPreview(value=>!value)}>
@@ -1044,7 +1057,7 @@ export function FirebaseNarratorRelations(){
           <button type="button" className={actionClass} onClick={()=>setTab('vassalagens')}>
             Conferir vassalagens</button>
         </div>}
-        <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Filtros diplomáticos do mapa">
+        {(mapMode==='political'||selected?.kind!=='house')&&<div className="flex flex-wrap items-end gap-2" role="group" aria-label="Filtros diplomáticos do mapa">
           {([['all','Todos'],['positive','Favoráveis'],['neutral','Neutras'],
             ['negative','Hostis'],['formal','Pactos e Favores']] as const).map(([value,label])=>
             <button key={value} type="button"
@@ -1056,13 +1069,15 @@ export function FirebaseNarratorRelations(){
               onChange={e=>setRelationSearch(e.target.value)}
               placeholder="Nome, motivo ou compromisso…"/>
           </label>
-        </div>
+        </div>}
         {showSharedPreview&&selected?.kind==='house'&&
           <FirebaseRelationsNarratorPreview key={selected.id}
             playerName={selected.name}
             houses={[{id:selected.id,name:selected.name}]}
             onReturn={()=>setShowSharedPreview(false)}/>}
-        {focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
+        {mapMode==='hierarchy'&&selected?.kind==='house'?<ExpandableHierarchyMap key={selected.id} rootId={selected.id} entities={data.houses}
+          crest={(id,x,y,diameter)=><RelationCrest entity={data.houses.find(h=>h.id===id)} x={x} y={y} diameter={diameter}/>}
+          onFocus={setFocus}/>:focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
           focused?<RelationshipMap focus={focus} entities={active}
             attitudes={filteredRelated} ties={filteredTies} obligations={filteredObligations}
