@@ -2,6 +2,7 @@ import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent
 import {createPortal} from 'react-dom';
 import {buildHierarchyMap,hierarchyBranchPoints,type HierarchyHouse,type HierarchyPoint} from '@/lib/relations/hierarchy-map';
 import {fitHierarchyCamera,resizeHierarchyCamera,zoomHierarchyCamera,type HierarchyCamera} from '@/lib/relations/hierarchy-camera';
+import {layoutOverviewLabels} from '@/lib/relations/hierarchy-labels';
 import {useMapActivation} from './useMapActivation';
 const button='rounded border border-amber-900/25 bg-white px-3 py-2 text-xs font-semibold text-amber-950 disabled:opacity-40';
 const base:HierarchyCamera={x:-450,y:-262.5,width:900,height:525};
@@ -137,6 +138,8 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
  const overview=fitHierarchyCamera(graph.points,ratio);
  const scale=Math.min(size.width/camera.width,size.height/camera.height);
  const namesReadable=13*scale>=9;
+ const overviewLabels=namesReadable?[]:layoutOverviewLabels(graph.points,camera,scale,selected);
+ const overviewById=new Map(overviewLabels.map(l=>[l.id,l]));
  const sectorById=new Map(graph.sectors.map(s=>[s.id,s]));
  const outerRadius=Math.max(...graph.rings.map(r=>r.radius+r.envelope),100)+12;
  const innerRadius=Math.max(85,(graph.rings[0]?.radius??100)-(graph.rings[0]?.envelope??0)-6);
@@ -157,7 +160,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
     </select></label>
   </div>
   <p className="px-3 text-xs text-stone-600">{active?'Mapa ativo: arraste ou use a roda/pinça. Clique fora ou pressione Esc para voltar à rolagem normal.':'Clique no mapa para ativar o zoom. Fora dele a página rola normalmente.'} Clique em uma Casa para abrir ou fechar seus vassalos.</p>
-  {!namesReadable&&<p className="px-3 text-xs text-stone-600">Visão geral: aproxime um ramo ou localize uma Casa para ler os nomes. Todos os brasões continuam disponíveis.</p>}
+  {!namesReadable&&<p className="px-3 text-xs text-stone-600">Visão geral: nomes prioritários aparecem onde há espaço. Aproxime um ramo ou localize uma Casa para ver os demais.</p>}
   <svg ref={svg} role="group" aria-label={'Mapa hierárquico de '+root.name} viewBox={`${camera.x} ${camera.y} ${camera.width} ${camera.height}`}
    className={fullscreen?"block min-h-[240px] w-full flex-1":"block h-[min(68vh,680px)] min-h-[340px] w-full"} style={{touchAction:active?'none':'pan-y',cursor:active?'grab':'default'}}
    onClick={activate} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
@@ -182,6 +185,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
     <circle cx={p.x} cy={p.y} r={radius} fill={p.depth===0?'#f4e3bb':'#fffdf8'} stroke={p.id===selected?'#793f1b':p.regional?'#73518b':'#ae8e61'} strokeWidth={p.id===selected?4:2}/>
     {crest(p.id,p.x,p.y,radius*1.78)}
     {namesReadable&&<text x={p.x} y={p.y+radius+15} textAnchor="middle" fontSize={13} fontWeight="700" textLength={p.labelWidth} lengthAdjust="spacingAndGlyphs" fill="#362516" paintOrder="stroke" stroke="#faf5e8" strokeWidth={4}>{h.name.replace(/^Casa\s+/i,'')}</text>}
+    {!namesReadable&&overviewById.has(p.id)&&(()=>{const l=overviewById.get(p.id)!;return <text x={l.x} y={l.y} textAnchor="middle" fontSize={l.fontSize} fontWeight="700" textLength={l.width} lengthAdjust="spacingAndGlyphs" fill="#362516" paintOrder="stroke" stroke="#faf5e8" strokeWidth={3/scale}>{h.name.replace(/^Casa\s+/i,'')}</text>;})()}
     {p.children>0&&<g><circle cx={p.x+radius-1} cy={p.y-radius+1} r={13} fill="#73518b"/><text x={p.x+radius-1} y={p.y-radius+5} fontSize={11} fontWeight="700" textAnchor="middle" fill="white">{open?'−':p.children}</text></g>}
     <title>{h.name}{p.regional?' · Casa Maior regional':''} · {p.children} vassalos diretos</title>
    </g>;})}
