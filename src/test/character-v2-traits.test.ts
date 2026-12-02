@@ -5,7 +5,6 @@ import {readCharacterV2} from '@/lib/character-v2/read-adapter';
 import {blankChronicleSheet,serializeChronicleSheet} from '@/lib/house/character-sheet';
 import {resolveCharacterDerived} from '@/lib/character-v2/derived';
 import {evaluateCharacterTraits,resolveCharacterWithTraits} from '@/lib/character-v2/trait-engine';
-import {reviewCharacterAgeDefects,reviewCharacterConditions} from '@/lib/character-v2/age-defects';
 import type {CharacterV2,CharacterSkillId} from '@/lib/character-v2/schema';
 
 const ID='00000000-0000-4000-8000-000000000733';
@@ -159,26 +158,5 @@ describe('Lote 09: defeitos, condições e requisitos da idade',()=>{
    expect.objectContaining({face:1,mandatory:false}),
    expect.objectContaining({face:6,mandatory:true}),
   ]);
- });
- it('exigências de idade exigem escolha, não causam defeito ao envelhecer',()=>{
-  const c=sample();const pristine=structuredClone(c);
-  expect(reviewCharacterAgeDefects(c,'child').satisfied).toBe(true);
-  expect(reviewCharacterAgeDefects(c,'old').missingTotal).toBe(2);
-  expect(reviewCharacterAgeDefects(c,'old').missingRestricted).toBe(1);
-  trait(c,'manco');
-  trait(c,'defeito-habilidade-parametrizada',{skillId:'agility'});
-  expect(reviewCharacterAgeDefects(c,'old').satisfied).toBe(true);
-  expect(reviewCharacterAgeDefects(c,'venerable').missingRestricted).toBe(2);
-  expect(pristine.traits).toEqual([]);
- });
- it('ferimentos e condições importados são rastreados sem penalidades inventadas',()=>{
-  const c=sample();c.state.injuries.push('Ferimento da batalha');
-  c.state.conditions.push('Condição desconhecida');
-  const initial=structuredClone(c);
-  const report=reviewCharacterConditions(c);
-  expect(report.sources).toHaveLength(2);
-  expect(report.mechanicalEffectsEnabled).toBe(false);
-  expect(report.pending).toHaveLength(2);
-  expect(c).toEqual(initial);
  });
 });

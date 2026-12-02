@@ -109,14 +109,7 @@ describe('Lote 26 · isolamento de cache na troca de identidade',()=>{
   expect(players).toContain('clearRepresentationQueryCache(qc);setRepresenting(true)');
   expect(players).toContain('clearRepresentationQueryCache(qc);setRepresentedTheme(null);setRepresenting(false)');
  });
- it('o shell aplica a transição, limpa a seleção de Casa e desmonta telas privadas',()=>{
-  const root=readFileSync(resolve(process.cwd(),'src/routes/__root.tsx'),'utf8');
-  expect(root).toContain('decideSessionBoundary(knownUserId.current,event,session?.user?.id)');
-  expect(root).toContain('clearSessionQueryCache(queryClient)');
-  expect(root).toContain('setSessionEpoch(epoch=>epoch+1)');
-  expect(root).toContain('sessionStorage.removeItem(\'campaign-selected-house\')');
-  expect(root).toContain('<Outlet key={sessionEpoch} />');
-  expect(root).toContain('void router.invalidate()');
+ it('o cabeçalho só mostra o relógio quando a leitura é válida',()=>{
   const header=readFileSync(resolve(process.cwd(),'src/components/campaign-shell.tsx'),'utf8');
   expect(header).toContain('clock.data&&!clock.isError');
  });

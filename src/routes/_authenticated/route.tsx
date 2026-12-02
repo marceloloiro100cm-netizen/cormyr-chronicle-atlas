@@ -1,3 +1,0 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
-// Cliente legado carregado só ao entrar nesta rota: fora do pacote de entrada de todas as páginas.
-export const Route=createFileRoute('/_authenticated')({ssr:false,beforeLoad:async()=>{const {supabase}=await import('@/integrations/supabase/client');const {data,error}=await supabase.auth.getUser();if(error||!data.user)throw redirect({to:'/auth',search:{next:'/'}});return {user:data.user};},component:Outlet});

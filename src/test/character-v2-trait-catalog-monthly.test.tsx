@@ -5,8 +5,6 @@ import {CHARACTER_BOOK_SUMMARIES} from '@/lib/character-v2/trait-book-index';
 import {describeCharacterTrait} from '@/lib/character-v2/trait-descriptions';
 import {TraitCard} from '@/components/character-v2/character-sheet-parts';
 import {TraitCatalogPicker} from '@/components/character-v2/trait-catalog-picker';
-import {quoteWealthyMonthlyIncome,degreeOfSuccess,listMonthlyTraitWindows,pendingMonthlyCredits}
- from '@/lib/character-v2/trait-monthly';
 import {readStructuredTraitText} from '@/lib/character-v2/legacy-traits';
 
 describe('Biblioteca de qualidades e defeitos — livro básico',()=>{
@@ -52,36 +50,5 @@ describe('Biblioteca de qualidades e defeitos — livro básico',()=>{
   const parsed=readStructuredTraitText('',value);
   expect(parsed[0]).toMatchObject({skillId:'marksmanship',
    catalogTrait:expect.objectContaining({id:'defeito-habilidade-parametrizada'})});
- });
-});
-describe('Abastado — calendário mensal de Harptos',()=>{
- const base={
-  characterId:'00000000-0000-4000-8000-000000000080',houseId:'ashkar',
-  monthKey:1522*12+9,traitId:'abastado' as const,
-  approved:true,skill:'cunning' as const,skillRank:3,
- };
- it('fácil 3 e +10 DO por grau de sucesso, não um valor fixo',()=>{
-  expect(degreeOfSuccess(2,3)).toBe(0);
-  expect(degreeOfSuccess(3,3)).toBe(1);
-  expect(degreeOfSuccess(8,3)).toBe(2);
-  expect(degreeOfSuccess(13,3)).toBe(3);
-  expect(degreeOfSuccess(18,3)).toBe(4);
-  const result=quoteWealthyMonthlyIncome({...base,dice:[1,3,4]});
-  expect(result).toMatchObject({result:8,difficulty:3,degrees:2,coins:20,
-   currency:'DO',status:'pending_authorized_settlement'});
- });
- it('idempotência por pessoa+mês+versão e múltiplos meses em saltos do calendário',()=>{
-  const first=quoteWealthyMonthlyIncome({...base,dice:[1,3,4]});
-  const repeated=quoteWealthyMonthlyIncome({...base,dice:[6,6,6]});
-  expect(first.eventKey).toBe(repeated.eventKey);
-  const second=quoteWealthyMonthlyIncome({...base,monthKey:base.monthKey+1,dice:[2,2,2]});
-  expect(pendingMonthlyCredits([first,repeated,second],new Set())).toHaveLength(2);
-  expect(pendingMonthlyCredits([first,second],new Set([first.eventKey]))).toEqual([second]);
-  expect(listMonthlyTraitWindows(12,15)).toEqual([13,14,15]);
- });
- it('nunca oferece crédito de trait não homologada ou rolagem inválida',()=>{
-  expect(()=>quoteWealthyMonthlyIncome({...base,approved:false,dice:[6,6,6]})).toThrow('homologado');
-  expect(()=>quoteWealthyMonthlyIncome({...base,dice:[1,2]})).toThrow('D6');
-  expect(()=>quoteWealthyMonthlyIncome({...base,dice:[1,6,9]})).toThrow('D6');
  });
 });

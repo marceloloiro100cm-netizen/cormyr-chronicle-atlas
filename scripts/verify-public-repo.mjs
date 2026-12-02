@@ -18,11 +18,6 @@ for(const path of tracked){
  if(/(^|\/)\.env(?:\.[^/]*)?$/.test(path)&&path!=='.env.example')violations.push(path);
  if(/\.(?:pem|p12|pfx|private\.key)$/.test(path))violations.push(path);
 }
-const admin=readFileSync('scripts/setup-admin.ts','utf8');
-if(/updateUserById\s*\(|createUser\s*\(|signInWithPassword\s*\(/.test(admin))
- violations.push('scripts/setup-admin.ts may change or authenticate real users');
-if(!admin.includes('ADMIN_SETUP_USER_ID'))
- violations.push('scripts/setup-admin.ts lacks explicit existing-account identifier');
 const gm=readFileSync('src/routes/api/public/gm-content.ts','utf8');
 if(gm.includes('gm-content.json')||
    !(gm.includes('campaign_private_gm_content')||

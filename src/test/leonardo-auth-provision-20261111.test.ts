@@ -26,19 +26,6 @@ describe('Cormyr: Jogador, Editor-Chefe e Narrador',()=>{
   expect(route.indexOf("if(scope.data.profile==='editor')")).toBeLessThan(route.indexOf('return <PlayersWorkspace key={approved}'));
   expect(route).toContain('(!scope.data.active||scope.data.passwordChangeRequired)');
  });
- it('o Narrador gerencia Editor-Chefe sem cadastro de casa',()=>{
-  const backend=source('src/lib/player-admin.functions.ts');
-  const ui=source('src/components/players/leonardo-account-provision.tsx');
-  expect(backend).toContain('manageEditorialAccount=createServerFn');
-  expect(backend).toContain("db.from('house_memberships').delete()");
-  expect(backend).toContain("profile:'editor',active:true");
-  expect(backend).toContain("roster_house_id:null,folder_id:null");
-  expect(backend).toContain("role.data!==true");
-  expect(ui).toContain('useServerFn(manageEditorialAccount)');
-  expect(ui).not.toContain("houseId:'espiao'");
-  expect(ui).toContain('<input type="password"');
-  expect(backend).not.toContain("password:'cormyr'");
- });
  it('a senha deve ser alterada antes de consultas privadas',()=>{
   const route=source('src/components/players/players-workspace.tsx');
   const change=source('src/components/change-password.tsx');

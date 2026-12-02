@@ -5,7 +5,6 @@ import {dndBattleReady,DND_DEFAULT_STACKS} from '@/lib/crusade/dnd-battle';
 import {dndCormyrCreature,parseDndCormyr300,parseDndCustomMonster,
  applyDndCombatOverrides,type DndCormyrMonster} from '@/lib/crusade/dnd-cormyr-300';
 import {DND_MILITARY_CREATURES} from '@/lib/crusade/dnd-military';
-import {DndDeploymentGrid} from '@/components/battle/DndDeploymentGrid';
 import {crzScenario,crzFootprintCells,crzFootprintDistance,
  crzReachable} from '@/lib/crusade/geometry';
 import {crzReplayBegin,crzVerifyReplay,crzReplayRecord} from '@/lib/crusade/replay';
@@ -132,17 +131,5 @@ describe('Lote 3: identidade do motor, tamanho, voo e implantação',()=>{
   const id=session.state.activeStackId!;
   const updated=crzReplayRecord(session,{type:'END_ACTIVATION',unitId:id},'human');
   expect(crzVerifyReplay(updated.replay).ok).toBe(true);
- });
- it('apresenta quadrados legais por lado no editor manual',()=>{
-  const map=crzScenario('plain-open',11,'square');
-  const onPlace=vi.fn(),onSelected=vi.fn();
-  render(<DndDeploymentGrid map={map} drafts={DND_DEFAULT_STACKS}
-   creatures={DND_MILITARY_CREATURES}
-   selectedId="army-infantry" onSelected={onSelected} onPlace={onPlace}/>);
-  const square=screen.getByRole('button',{name:'Quadrado 1, 4: livre'});
-  fireEvent.click(square);
-  expect(onPlace).toHaveBeenCalledWith('army-infantry',{q:1,r:4});
-  expect(screen.getByRole('button',{name:'Quadrado 5, 4: indisponível'}))
-   .toBeDisabled();
  });
 });

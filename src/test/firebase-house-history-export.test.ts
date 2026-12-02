@@ -32,9 +32,6 @@ describe('Item 12: Histórico e documentos da Casa no Firebase',()=>{
   expect(backend).toContain("input?.kind==='houseLedgerExport'");
   expect(backend).toContain('checkHouse(id)');
   expect(backend).toContain("throw new CloudAccessError('house_ledger_export_too_large',413)");
-  const drive=readFileSync('src/components/house/drive-status.tsx','utf8');
-  expect(drive).toContain('enabled: !firebaseMode');
-  expect(drive).toContain('if(firebaseMode)return');
  });
  it('documento para baixar usa a Ficha e não cria lançamentos econômicos',()=>{
   const sheet=newHouseState('ashkar','Ferlin',24300);

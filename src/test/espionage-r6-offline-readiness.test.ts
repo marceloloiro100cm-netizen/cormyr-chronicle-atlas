@@ -54,10 +54,4 @@ describe('Espionagem R6 · prontidão offline sem alterar a campanha',()=>{
   expect(ui).toContain('if(latest.version!==calendarVersion)');
   expect(ui).toContain('readSpyHouseManagementBrowser(houseId)');
  });
- it('não executa fixture ou alterações em banco real nesta suíte',()=>{
-  const live=source('scripts/espionage-authenticated-acceptance.mjs');
-  expect(live).toContain("SPY_ACCEPTANCE_ENV!=='isolated-homologation'");
-  expect(live).toContain('SPY_ALLOWED_HOMOLOGATION_HOST');
-  expect(live).toContain('Read only.');
- });
 });

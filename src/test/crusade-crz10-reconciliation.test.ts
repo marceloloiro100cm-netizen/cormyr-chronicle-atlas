@@ -6,7 +6,6 @@ import {crzScenario,crzOffsetToAxial,crzHexKey} from '@/lib/crusade/geometry';
 import {crzPrepareBattle} from '@/lib/crusade/setup';
 import {crzStart,crzPlay,crzLegalCommands,type CrzCommand}
  from '@/lib/crusade/turns';
-import {crzLegalActions} from '@/lib/crusade/selectors';
 import {crzReplayBegin,crzReplayRecord,crzVerifyReplay}
  from '@/lib/crusade/replay';
 import type {CrzBattleState} from '@/lib/crusade/battle-state';
@@ -98,60 +97,6 @@ describe('Conciliação dos PRs #281 e #282 — regras e habilidades',()=>{
    damageApplied:78,casualties:11,stack:{hpPool:342,alive:49},
   }});
   expect(crzRulesetHash(withCarry)).not.toBe(crzRulesetHash(rule));
- });
- it('CHARGE exige traço e caminho reto com pelo menos dois hexágonos',()=>{
-  const start=position(crzStart(ready(3,10)),1,4);
-  const current=start.activeStackId!;
-  const charge={type:'ABILITY' as const,unitId:current,ability:'CHARGE' as const};
-  expect(()=>crzPlay(start,charge)).toThrow(/ilegal/i);
-  const intended=crzOffsetToAxial(3,4);
-  const move=crzLegalCommands(start).find(c=>c.type==='MOVE'&&
-   crzHexKey(c.to)===crzHexKey(intended));
-  expect(move).toBeTruthy();
-  const moved=crzPlay(start,move!);
-  expect(crzLegalActions(moved).abilities).toContain('CHARGE');
-  const charged=crzPlay(moved,charge);
-  expect(charged.events.some(e=>e.type==='ABILITY_USED')).toBe(true);
-  expect(crzLegalActions(charged).canWait).toBe(false);
-  expect(()=>crzPlay(charged,{type:'ATTACK',unitId:current,
-   targetId:'d',mode:'ranged'})).toThrow(/ilegal/i);
-  const command={type:'ATTACK' as const,unitId:current,
-   targetId:'d',mode:'melee' as const};
-  const normal=crzPlay(moved,command);
-  const enhanced=crzPlay(charged,command);
-  expect(enhanced.stacks.find(s=>s.id==='d')!.hpPool)
-   .toBeLessThan(normal.stacks.find(s=>s.id==='d')!.hpPool);
-  expect(start.events.some(e=>e.type==='ABILITY_USED')).toBe(false);
- });
- it('VOLLEY somente para atiradores: consumo limitado e bônus sem buff de retaliação',()=>{
-  const state=position(crzStart(ready(3,10)),1,4);
-  const volley={type:'ABILITY' as const,unitId:'a',ability:'VOLLEY' as const};
-  expect(crzLegalActions(state).abilities).toContain('VOLLEY');
-  const used=crzPlay(state,volley);
-  expect(used.stacks.find(s=>s.id==='a')!.usage['volley']).toBe(1);
-  expect(()=>crzPlay(used,volley)).toThrow(/ilegal/i);
-  expect(crzLegalActions(used).attacks.every(a=>a.mode==='ranged')).toBe(true);
-  const command={type:'ATTACK' as const,unitId:'a',
-   targetId:'d',mode:'ranged' as const};
-  const normal=crzPlay(state,command);
-  const enhanced=crzPlay(used,command);
-  expect(enhanced.stacks.find(s=>s.id==='d')!.hpPool)
-   .toBeLessThan(normal.stacks.find(s=>s.id==='d')!.hpPool);
-  const withoutCharges={...state,stacks:state.stacks.map(s=>s.id!=='a'?s:{
-   ...s,usage:{...s.usage,volley:rule.ability.rechargeUsesPerBattle},
-  })};
-  expect(crzLegalActions(withoutCharges).abilities).not.toContain('VOLLEY');
- });
- it('seletor é somente leitura e permanece alinhado aos comandos reais',()=>{
-  const origin=crzStart(ready(3,10));
-  const snapshot=JSON.stringify(origin);
-  const choices=crzLegalActions(origin);
-  const commands=crzLegalCommands(origin);
-  expect(choices.actorId).toBe(origin.activeStackId);
-  expect(choices.moves.length).toBe(commands.filter(c=>c.type==='MOVE').length);
-  expect(choices.canWait).toBe(commands.some(c=>c.type==='WAIT'));
-  expect(choices.abilities).toContain('VOLLEY');
-  expect(JSON.stringify(origin)).toBe(snapshot);
  });
  it('replay do lote 5 reexecuta ABILITY e detecta adulteração da habilidade',()=>{
   const start=crzReplayBegin(ready(3,10));

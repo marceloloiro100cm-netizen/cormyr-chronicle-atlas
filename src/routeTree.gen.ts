@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FirebaseAccessRouteImport } from './routes/firebase-access'
 import { Route as FirebaseAcervoRouteImport } from './routes/firebase-acervo'
@@ -21,8 +20,6 @@ import { Route as FirebaseRedacaoRouteImport } from './routes/firebase-redacao'
 import { Route as FirebaseTreasuryHistoryRouteImport } from './routes/firebase-treasury-history'
 import { Route as JornalRouteImport } from './routes/jornal'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedDiagnosticoRouteImport } from './routes/_authenticated/diagnostico'
-import { Route as AuthenticatedJogadoresRouteImport } from './routes/_authenticated/jogadores'
 import { Route as ApiFirebaseAccountsRouteImport } from './routes/api/firebase-accounts'
 import { Route as ApiFirebaseAuthVerifyRouteImport } from './routes/api/firebase-auth-verify'
 import { Route as ApiFirebaseCloudConstructionRouteImport } from './routes/api/firebase-cloud-construction'
@@ -63,10 +60,6 @@ import { Route as ApiPublicJobsDriveSyncRouteImport } from './routes/api/public/
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -118,17 +111,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedDiagnosticoRoute =
-  AuthenticatedDiagnosticoRouteImport.update({
-    id: '/diagnostico',
-    path: '/diagnostico',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedJogadoresRoute = AuthenticatedJogadoresRouteImport.update({
-  id: '/jogadores',
-  path: '/jogadores',
-  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiFirebaseAccountsRoute = ApiFirebaseAccountsRouteImport.update({
   id: '/api/firebase-accounts',
@@ -337,8 +319,6 @@ export interface FileRoutesByFullPath {
   '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/diagnostico': typeof AuthenticatedDiagnosticoRoute
-  '/jogadores': typeof AuthenticatedJogadoresRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
   '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
   '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
@@ -388,8 +368,6 @@ export interface FileRoutesByTo {
   '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/diagnostico': typeof AuthenticatedDiagnosticoRoute
-  '/jogadores': typeof AuthenticatedJogadoresRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
   '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
   '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
@@ -430,7 +408,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
   '/firebase-acervo': typeof FirebaseAcervoRoute
@@ -441,8 +418,6 @@ export interface FileRoutesById {
   '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/diagnostico': typeof AuthenticatedDiagnosticoRoute
-  '/_authenticated/jogadores': typeof AuthenticatedJogadoresRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
   '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
   '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
@@ -494,8 +469,6 @@ export interface FileRouteTypes {
     | '/firebase-treasury-history'
     | '/jornal'
     | '/reset-password'
-    | '/diagnostico'
-    | '/jogadores'
     | '/api/firebase-accounts'
     | '/api/firebase-auth-verify'
     | '/api/firebase-cloud-construction'
@@ -545,8 +518,6 @@ export interface FileRouteTypes {
     | '/firebase-treasury-history'
     | '/jornal'
     | '/reset-password'
-    | '/diagnostico'
-    | '/jogadores'
     | '/api/firebase-accounts'
     | '/api/firebase-auth-verify'
     | '/api/firebase-cloud-construction'
@@ -586,7 +557,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/_authenticated'
     | '/auth'
     | '/firebase-access'
     | '/firebase-acervo'
@@ -597,8 +567,6 @@ export interface FileRouteTypes {
     | '/firebase-treasury-history'
     | '/jornal'
     | '/reset-password'
-    | '/_authenticated/diagnostico'
-    | '/_authenticated/jogadores'
     | '/api/firebase-accounts'
     | '/api/firebase-auth-verify'
     | '/api/firebase-cloud-construction'
@@ -639,7 +607,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   FirebaseAccessRoute: typeof FirebaseAccessRoute
   FirebaseAcervoRoute: typeof FirebaseAcervoRoute
@@ -695,13 +662,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -773,20 +733,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/diagnostico': {
-      id: '/_authenticated/diagnostico'
-      path: '/diagnostico'
-      fullPath: '/diagnostico'
-      preLoaderRoute: typeof AuthenticatedDiagnosticoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/jogadores': {
-      id: '/_authenticated/jogadores'
-      path: '/jogadores'
-      fullPath: '/jogadores'
-      preLoaderRoute: typeof AuthenticatedJogadoresRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/firebase-accounts': {
       id: '/api/firebase-accounts'
@@ -1043,22 +989,8 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedDiagnosticoRoute: typeof AuthenticatedDiagnosticoRoute
-  AuthenticatedJogadoresRoute: typeof AuthenticatedJogadoresRoute
-}
-
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedDiagnosticoRoute: AuthenticatedDiagnosticoRoute,
-  AuthenticatedJogadoresRoute: AuthenticatedJogadoresRoute,
-}
-
-const AuthenticatedRouteRouteWithChildren =
-  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   FirebaseAccessRoute: FirebaseAccessRoute,
   FirebaseAcervoRoute: FirebaseAcervoRoute,

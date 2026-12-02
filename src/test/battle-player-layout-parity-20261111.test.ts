@@ -10,8 +10,6 @@ describe('Batalha do jogador · mesmo layout do Narrador',()=>{
  const entries=[
   {path:'src/components/battle/BattleV3PlayerEntry.tsx',
    got:"mode==='got-training'",dnd:"mode==='dnd-training'"},
-  {path:'src/components/battle/BattleLeonardoSandbox.tsx',
-   got:"active==='got'",dnd:"active==='dnd'"},
  ] as const;
 
  for(const entry of entries){

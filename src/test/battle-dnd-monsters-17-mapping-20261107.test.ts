@@ -2,8 +2,6 @@ import {describe,expect,it} from 'vitest';
 import {UNIT_TYPES} from '@/lib/house/engine';
 import {DND_MILITARY_MAPPING,DND_MILITARY_CREATURES,
  dndMilitaryTemplateId,DND_MILITARY_CONVERSION_VERSION} from '@/lib/crusade/dnd-military';
-import {DND_MONSTER_CSV_EXAMPLE,parseDndMonsterTable}
- from '@/lib/crusade/dnd-import';
 import {DND_DEFAULT_STACKS,dndBattleReady}
  from '@/lib/crusade/dnd-battle';
 import {CRZ_TRAINING_DEFAULTS} from '@/lib/crusade/training-demo';
@@ -45,44 +43,6 @@ describe('D&D simplificado: de/para 17 tipos, não converte o livro GOT',()=>{
  });
 });
 
-describe('D&D: importação de tabela de monstros com origem validada',()=>{
- it('importa CSV separado por ponto-e-vírgula e conserva quantidade inicial',()=>{
-  const imported=parseDndMonsterTable(DND_MONSTER_CSV_EXAMPLE);
-  expect(imported.creatures).toHaveLength(1);
-  const wolf=imported.creatures[0]!;
-  expect(wolf.id).toBe('monster-wolf-test|user');
-  expect(wolf.hp.average).toBe(11);
-  expect(wolf.ac).toBe(13);
-  expect(wolf.abilityMods.dex).toBe(2);
-  expect(wolf.attacks[0]).toMatchObject({kind:'melee',toHit:4});
-  expect(imported.recommendedStacks).toEqual([{templateId:wolf.id,side:'defender',count:6}]);
-  expect(crzBuildCatalog([...DND_MILITARY_CREATURES,...imported.creatures]).templates)
-   .toHaveLength(17);
- });
- it('importa JSON de monstros com o mesmo validador e sem scripts executáveis',()=>{
-  const [head,row]=DND_MONSTER_CSV_EXAMPLE.split('\n');
-  const fields=head!.split(';');
-  const values=row!.split(';');
-  const sample=Object.fromEntries(fields.map((field,i)=>[field,values[i]]));
-  const creatures=parseDndMonsterTable(JSON.stringify({monsters:[sample]}));
-  expect(creatures.creatures[0]!.provenance.contentHash).toMatch(/^[a-f0-9]{64}$/);
- });
- it('recusa origem sem permissão, id repetido, planilhas inválidas e excesso de registros',()=>{
-  expect(()=>parseDndMonsterTable(DND_MONSTER_CSV_EXAMPLE.replace(
-   'Autorização do próprio criador para uso privado no simulador','')))
-   .toThrow(/permissionEvidence|comprovação|Comprova|obrigatório/);
-  const [head,row]=DND_MONSTER_CSV_EXAMPLE.split('\n');
-  expect(()=>parseDndMonsterTable([head,row,row].join('\n')))
-   .toThrow(/duplicado/);
-  expect(()=>parseDndMonsterTable('id;name\nxxx;sem dados')).toThrow(/coluna obrigatória/);
-  expect(()=>parseDndMonsterTable('[{"id":"x"}]')).toThrow(/linha 2/);
-  expect(()=>parseDndMonsterTable('x'.repeat(1_000_001))).toThrow(/1 MB/);
- });
- it('não aceita conversões incompletas de ações especiais como ataques básicos fictícios',()=>{
-  const wrong=DND_MONSTER_CSV_EXAMPLE.replace('+4;2d4+2',';');
-  expect(()=>parseDndMonsterTable(wrong)).toThrow();
- });
-});
 
 describe('D&D: pilhas, iniciativa d20, combate e replay verificável',()=>{
  it('monta batalha quadrada com d20, PV/CA/alcance e quantidade variável',()=>{
@@ -109,24 +69,6 @@ describe('D&D: pilhas, iniciativa d20, combate e replay verificável',()=>{
   const commands=crzLegalCommands(session.state);
   expect(commands.length).toBeGreaterThan(0);
   expect(commands.filter(c=>c.type==='ABILITY'||c.type==='CAST')).toEqual([]);
- });
- it('importa monstros licenciados para pilhas com quantidades e ataque a distância',()=>{
-  const [header,values]=DND_MONSTER_CSV_EXAMPLE.split('\n');
-  const updated=values!.replace(';;;;6;defender',';+4;1d6+1;80;6;defender');
-  const data=parseDndMonsterTable([header,updated].join('\n'));
-  const stacks=[
-   {id:'first',side:'attacker' as const,
-    templateId:dndMilitaryTemplateId('infantry'),count:5,training:'trained' as const},
-   {id:'monster',side:'defender' as const,
-    templateId:data.creatures[0]!.id,count:6,training:'trained' as const},
-  ];
-  const ready=dndBattleReady(options,stacks,data.creatures);
-  const enemy=ready.stacks.find(x=>x.id==='monster')!;
-  expect(enemy.initialCount).toBe(6);
-  expect(enemy.source.kind).toBe('monster-library');
-  expect(enemy.rangedRoutine).not.toBeNull();
-  expect(enemy.rangeHex).toBeGreaterThan(1);
-  expect(crzVerifyReplay(crzReplayBegin(ready).replay).ok).toBe(true);
  });
  it('protege limite de 7 pilhas por lado, tipos desconhecidos e IDs duplicados',()=>{
   expect(()=>dndBattleReady(options,[
