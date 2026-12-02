@@ -32,6 +32,7 @@ import {planEventSave,parseEventDate,isEventId} from '../../../scripts/firebase/
 import {absoluteDay,fromAbsoluteDay,weekPeriod,festivalsInRange,fixedFestivalEntries,
  visibleForRegions,dateKeyOf,type HubFestival} from '../../../scripts/firebase/hub-temporal-core.mjs';
 import {NARRATION_GROUPS} from '../mail-groups';
+import {retroactiveGeneralCandidates} from '../mail/retroactive-general';
 import {listCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
 import {listOperationalHouses,toCampaignHouseRow,toHouseCatalogRow} from '../../../scripts/firebase/operational-houses.mjs';
 import {readOperationalHouseLedger,mergeHouseLedger} from './operational-house-ledger';
@@ -934,6 +935,50 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     }
    }
    if(name.startsWith('spy_'))return readWorkspaceSpy({scope,name,args,rows,snapshotId,db,sheet:async(h:string)=>{checkHouse(h);const s=await sheetFor(h) as any;return {houseId:h,state:s.state,version:s.version};}});
+   // Explicit authenticated Narrator action; never a CI migration.
+   if(name==='retroactive_general_preview'||name==='retroactive_general_send'){
+    if(!admin)denied();
+    mailFlag();
+    if(!await runtimeApproved())throw new CloudAccessError('mail_runtime_not_approved',503);
+    const houseId=args['p_house'];
+    if(typeof houseId!=='string'||!NARRATION_GROUPS.some(g=>g.houseIds.some(id=>id===houseId)))
+     throw new CloudAccessError('invalid_mail_request',400);
+    const ds=await mail();
+    const candidates=retroactiveGeneralCandidates(ds,houseId);
+    if(name==='retroactive_general_preview'){
+     return candidates.map(c=>({id:c.row.id,subject:c.row.subject,week:c.week,date:c.date,
+      conflict:c.conflict,already:c.already,regional:c.regional}));
+    }
+    const items=args['p_items'];
+    if(!Array.isArray(items)||items.length<1||items.length>40||
+       Object.keys(args).some(k=>!['p_house','p_items'].includes(k)))
+     throw new CloudAccessError('invalid_mail_request',400);
+    const sources:{row:typeof ds.letters[number];week:number;date:string}[]=[];
+    const seen=new Set<string>();
+    let already=0;
+    for(const item of items){
+     if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(k=>!['id','date'].includes(k))||
+        typeof item.id!=='string'||seen.has(item.id)||typeof item.date!=='string'||!parseDate(item.date))
+      throw new CloudAccessError('invalid_mail_request',400);
+     seen.add(item.id);
+     const c=candidates.find(x=>x.row.id===item.id);
+     if(!c||c.conflict||c.date&&item.date!==c.date)throw new CloudAccessError('letter_version_conflict',409);
+     if(c.already){already++;continue;}
+     // When the original is undated, a Narrator-entered date must fall in
+     // a known period for that recorded week. Never synthesize a date.
+     if(!c.date){
+      const chosen=parseDate(item.date)!;
+      const peers=candidates.filter(x=>x.week===c.week&&x.date).map(x=>parseDate(x.date!)!);
+      if(peers.length&&!peers.some(d=>d.year===chosen.year&&d.month===chosen.month&&d.festival===chosen.festival&&
+         Math.floor((d.day-1)/10)===Math.floor((chosen.day-1)/10)))
+       throw new CloudAccessError('invalid_mail_request',400);
+     }
+     sources.push({row:c.row,week:c.week,date:item.date});
+    }
+    if(!sources.length)return {sent:0,already,ids:[]};
+    const result=await asAccess(()=>cloudMail().backfillGeneral(token,{houseId,sources}));
+    return {...result,already:result.already+already};
+   }
    if(name==='dated_mail_action'){
     if(scope.profile==='editor')denied();
     if(process.env['CORMYR_FIREBASE_CLOUD_MAIL_ENABLED']!=='true')
