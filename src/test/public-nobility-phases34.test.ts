@@ -27,9 +27,12 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const {nav}=helpers(),all=houses(),app=publicFile('app.js'),html=publicFile('index.html');
   expect(nav.TYPES.map(x=>x.value)).toEqual(['','royal','major','vassal','historical','unconfirmed']);
   const counts=all.reduce((result,h)=>{const type=nav.kindOf(h);result[type]=(result[type]||0)+1;return result;},{} as Record<string,number>);
-  expect(counts).toEqual({royal:1,vassal:152,major:10,historical:6,unconfirmed:4});
+  expect(counts).toEqual({royal:1,vassal:156,major:10,historical:6});
   expect(nav.matchesKind(byName(all,'Phelles'),'royal')).toBe(true);
-  expect(nav.matchesKind(byName(all,'Drauthglas'),'unconfirmed')).toBe(true);
+  expect(nav.matchesKind(byName(all,'Drauthglas'),'vassal')).toBe(true);
+  expect(nav.matchesKind(byName(all,'Erdusking'),'vassal')).toBe(true);
+  expect(nav.matchesKind(byName(all,'Susfridun'),'vassal')).toBe(true);
+  expect(nav.matchesKind(byName(all,'Von der Harten'),'vassal')).toBe(true);
   expect(html).toContain('id="noble-kind"');
   expect(html).toContain('nobility-navigation.js?v=20261130feudal');
   expect(app).toContain("kind:params.get('kind')||''");

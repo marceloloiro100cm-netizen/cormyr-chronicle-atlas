@@ -5,7 +5,7 @@
 A Casa Susfridun está adicionada ao acervo de **Dragon Coast** e ao catálogo da **Teia de Relações**, com lema **Our Fist Is Your Instrument** e brasão oficial local em `public/cormyr/assets/dragoncoast-susfridun.png`.
 
 - Governante, sede e atributos: a definir manualmente pelo Narrador.
-- Suserania: **não definida**; não vincular automaticamente à Grandragon.
+- Suserania: **Grandragon**, confirmada por decisão do Narrador em 01/12/2026 (1522 CV).
 - Não criar compras, exército, unidades ou recursos narrativos presumidos.
 - A antiga PR #765 continha um script de escrita na camada histórica. **Esse script não foi integrado**, pois a PR #766 já introduziu um fluxo operacional transacional para novas Casas.
 
