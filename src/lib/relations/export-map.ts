@@ -43,3 +43,66 @@ export async function serializeDiplomaticMap(svg:SVGSVGElement,title:string,capt
  });
  return {content:new XMLSerializer().serializeToString(clone),missingImages};
 }
+
+/** Photograph the live SVG viewport without moving its camera or expanding any branch. */
+export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string,caption:string){
+ const ns='http://www.w3.org/2000/svg';
+ // Clone synchronously, before any asset request, so later interaction cannot alter the capture.
+ const clone=svg.cloneNode(true) as SVGSVGElement;
+ const box=(svg.getAttribute('viewBox')??'').trim().split(/[ ,]+/).map(Number);
+ if(box.length!==4||!box.every(Number.isFinite)||box[2]!<=0||box[3]!<=0)throw Error('Invalid viewport');
+ const rect=svg.getBoundingClientRect();
+ const width=rect.width,height=rect.height;
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Map is not visible');
+ const outer=document.createElementNS(ns,'svg');
+ const scale=Math.max(4,4096/Math.max(width,height));
+ outer.setAttribute('width',String(Math.round(width*scale)));
+ outer.setAttribute('height',String(Math.round(height*scale)));
+ outer.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const titleNode=document.createElementNS(ns,'title');titleNode.textContent=title;
+ const desc=document.createElementNS(ns,'desc');desc.textContent=caption;
+ outer.append(titleNode,desc);
+ let background='#faf5e8';
+ for(let el:Element|null=svg;el;el=el.parentElement){
+  const color=getComputedStyle(el).backgroundColor;
+  if(color&&color!=='transparent'&&color!=='rgba(0, 0, 0, 0)'){background=color;break;}
+ }
+ const bg=document.createElementNS(ns,'rect');
+ bg.setAttribute('width',String(width));bg.setAttribute('height',String(height));bg.setAttribute('fill',background);outer.append(bg);
+ // A nested SVG retains the live camera and its aspect-ratio/letterboxing, including
+ // the exact positions of labels selected by the smart zoom.
+ const computed=getComputedStyle(svg);
+ clone.removeAttribute('style');clone.removeAttribute('class');
+ clone.setAttribute('x','0');clone.setAttribute('y','0');
+ clone.setAttribute('width',String(width));clone.setAttribute('height',String(height));
+ clone.setAttribute('overflow','hidden');
+ for(const name of ['font-family','font-size','font-weight','color']){
+  const value=computed.getPropertyValue(name);if(value)clone.setAttribute(name,value);
+ }
+ outer.append(clone);
+ let missingImages=0;
+ const assetCache=new Map<string,Promise<string>>();
+ await Promise.all(Array.from(clone.querySelectorAll('image')).map(async img=>{
+  const href=img.getAttribute('href')??img.getAttributeNS('http://www.w3.org/1999/xlink','href');
+  if(!href||href.startsWith('data:'))return;
+  try{
+   let asset=assetCache.get(href);
+   if(!asset){
+    asset=(async()=>{
+     const response=await fetch(href,{credentials:'omit',signal:AbortSignal.timeout(8000)});
+     if(!response.ok)throw Error('image');
+     const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('type');
+     return new Promise<string>((resolve,reject)=>{
+      const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
+     });
+    })();
+    assetCache.set(href,asset);
+   }
+   img.setAttribute('href',await asset);img.removeAttributeNS('http://www.w3.org/1999/xlink','href');
+  }catch{img.remove();missingImages++;}
+ }));
+ for(const el of [outer,...Array.from(outer.querySelectorAll('*'))]){
+  for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
+ }
+ return {content:new XMLSerializer().serializeToString(outer),missingImages};
+}
