@@ -3,6 +3,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {HouseMark,Icon} from './narrator-ui';
 import {CreateHouseModal} from './CreateHouseModal';
+import {RegionalMailSyncModal} from './RegionalMailSyncModal';
 
 type CouncilHouse={id:string;name:string;crest:string|null;lord_name:string|null;castle:string|null;region:string|null;operational?:boolean};
 type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|null};
@@ -20,6 +21,7 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
  const qc=useQueryClient();
  const [createOpen,setCreateOpen]=useState(false);
  const [editHouseId,setEditHouseId]=useState<string|null>(null);
+ const [syncOpen,setSyncOpen]=useState(false);
  const [createdNotice,setCreatedNotice]=useState('');
  const ids=houses.map(h=>h.id);
  const regionsByHouse=new Map(houses.map(h=>[h.id,h.region]));
@@ -37,11 +39,22 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
     <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
     <h1 className="nw-title">Conselho do mestre</h1>
    </div>
-   <button type="button" className="nw-btn nw-btn--primary" onClick={()=>{setEditHouseId(null);setCreateOpen(true);}}>
-    + Nova Casa Nobre
-   </button>
+   <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+    <button type="button" className="nw-btn" onClick={()=>setSyncOpen(true)}>
+     <Icon name="missivas" size={15}/>Missivas gerais da região
+    </button>
+    <button type="button" className="nw-btn nw-btn--primary" onClick={()=>{setEditHouseId(null);setCreateOpen(true);}}>
+     + Nova Casa Nobre
+    </button>
+   </div>
   </div>
   {createdNotice&&<p role="status" style={{margin:'8px 0 0',padding:'8px 12px',borderRadius:'8px',background:'rgba(34,120,66,.12)',color:'#1b5e36',fontWeight:600}}>{createdNotice}</p>}
+  <RegionalMailSyncModal open={syncOpen} houses={houses}
+   onClose={()=>setSyncOpen(false)}
+   onDelivered={res=>{
+    setCreatedNotice(`${res.deliveredCount} missiva(s) geral(is) entregue(s) para Casa ${res.houseName}. Atualizando a Chancelaria…`);
+    void qc.invalidateQueries();
+   }}/>
   <CreateHouseModal open={createOpen} editHouseId={editHouseId}
    onClose={()=>{setCreateOpen(false);setEditHouseId(null);}}
    onCreated={res=>{
