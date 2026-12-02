@@ -62,7 +62,7 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
       </div>
     </nav>}
     <div hidden={profile==='jogador'&&relationsOpen}>
-      <PlayersArea onSignOut={onSignOut} hideBattle/>
+      <PlayersArea onSignOut={onSignOut}/>
     </div>
     {profile==='jogador'&&relationsOpen&&
       <main className="min-h-screen bg-[#f8f2e7] px-3 py-5 sm:px-6">
