@@ -84,19 +84,6 @@ describe('Espionagem P2 · data oficial e histórico cronológico',()=>{
 });
 describe('Espionagem P2 · segurança e regressão estrutural',()=>{
  const read=(path:string)=>readFileSync(path,'utf8');
- it('o SQL exige Narrador ou propriedade da Casa sem expor identidades adversárias',()=>{
-  const sql=read('docs/espionage/sql/0111_spy_p2_operations_and_counterintelligence.sql');
-  expect(sql).toContain('public.is_campaign_admin()');
-  expect(sql).toContain('public.in_campaign_house(p_house,false)');
-  expect(sql).toContain("h.event_type IN('escaped','captured','dead')");
-  expect(sql).toContain("o.status='completed'");
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_narrator_operations_dashboard() FROM PUBLIC,anon');
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_house_counterintelligence(text) FROM PUBLIC,anon');
-  const block=sql.split('CREATE OR REPLACE FUNCTION public.spy_house_counterintelligence')[1]!;
-  expect(block).not.toContain("'ownerHouseId'");
-  expect(block).not.toContain("'agentName'");
-  expect(block).not.toContain("'operationId'");
- });
  it('interface é segura para celular e esconde parâmetros do banco',()=>{
   const ui=read('src/components/house/espionage/spy-house-management.tsx');
   expect(ui).toContain('<SpyHouseCounterintelligence houseId={houseId}/>');

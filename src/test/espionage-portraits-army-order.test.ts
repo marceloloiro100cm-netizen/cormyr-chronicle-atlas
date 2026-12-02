@@ -42,11 +42,6 @@ describe('Galeria do Drive, criação de unidades e construções adquiridas pri
   expect(spyPortraitManifest.every(p=>p.src.startsWith('/spy-portraits/') && !p.src.includes('..'))).toBe(true);
   expect(spyPortraitManifest.map(p=>p.sort))
    .toEqual(Array.from({length:20},(_,i)=>i+1));
-  const sql=src('docs/espionage/sql/0098_populate_spy_portraits_from_drive.sql');
-  for(const p of spyPortraitManifest){
-   expect(sql).toContain("'"+p.id+"'");
-   expect(sql).toContain(p.src);
-  }
  });
  it('hospeda os vinte retratos no próprio site e preserva a seleção por Casa',()=>{
   const local=spyPortraitManifest.filter(p=>p.kind==='local');

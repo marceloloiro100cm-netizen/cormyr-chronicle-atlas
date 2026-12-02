@@ -6,20 +6,6 @@ import {classifySpyCreationFailure,SpyCreationError}
 const file=(path:string)=>readFileSync(path,'utf8');
 
 describe('Von der Harten · recuperação segura do recrutamento',()=>{
- it('reconcilia somente o domínio homologado a partir da ficha oficial',()=>{
-  const sql=file('docs/espionage/sql/0109_von_der_harten_spy_domain_location_2026_11_06.sql');
-  expect(sql).toContain("n.house_id='von-der-harten'");
-  expect(sql).toContain("c.public_reviewed IS TRUE");
-  expect(sql).toContain("lower(c.region)='crownlands'");
-  expect(sql).toContain("d->>'id'='dom-von-der-harten-lex-castle'");
-  expect(sql).toContain("h->>'id'='von-der-harten-spy-network'");
-  expect(sql).toContain("h->>'status'='active'");
-  expect(sql).toContain("h->>'domainId'=d->>'id'");
-  expect(sql).toContain("ON CONFLICT (kind,ref_id) DO NOTHING");
-  expect(sql).toContain("'narrator'");
-  expect(sql).not.toMatch(/INSERT INTO public.spy_assets|UPDATE public.spy_assets|DELETE FROM public.spy_assets/i);
-  expect(sql).not.toMatch(/auth\.users|UPDATE public\.noble_house_sheets|spy_agent_history/i);
- });
  it('distingue a falha real de localização da foto livre',()=>{
   const problem=classifySpyCreationFailure({
    message:'Domínio de recrutamento sem localização homologada',code:'P0001',

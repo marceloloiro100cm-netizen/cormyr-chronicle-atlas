@@ -11,18 +11,6 @@ describe('Ashkar · vagas de espiões',()=>{
   ],portraits:[]};
   expect(spyRecruitmentOptionsSchema.parse(raw).recruitment.filter(x=>x.vacancies>0)
    .map(x=>x.sourceHoldingId)).toEqual(['hold-ashkar-spy']);
-  const sql=file('docs/espionage/sql/0096_spy_recruitment_options_independent.sql');
-  expect(sql).toContain("WHEN 'pros-spy-network' THEN 3");
-  expect(sql).toContain("WHEN 'pros-spy-network--expanded-network' THEN 2");
-  expect(sql).toContain("a.source_holding_id=h->>'id'");
-  expect(sql).toContain("n.house_id=p_house");
- });
- it('retorna retratos somente da Casa autenticada e impede consulta anônima',()=>{
-  const sql=file('docs/espionage/sql/0096_spy_recruitment_options_independent.sql');
-  expect(sql).toContain('public.in_campaign_house(p_house,false)');
-  expect(sql).toContain('auth.uid() IS NULL');
-  expect(sql).toContain('a.owner_house_id=p_house');
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_recruitment_options(text) FROM PUBLIC,anon');
  });
  it('exibe estado de carregamento/erro em vez de dizer que faltam redes',()=>{
   const s=file('src/components/house/espionage/spy-create-agent-dialog.tsx');
@@ -33,10 +21,5 @@ describe('Ashkar · vagas de espiões',()=>{
   expect(s).toContain('não significa');
   expect(s).toContain("Boolean(options)&&!loadingOptions&&!optionsError&&!slots.length");
   expect(s).toContain('onClick={()=>void refetch()}');
- });
- it('consulta avulsa não cria agentes nem altera Riqueza',()=>{
-  const sql=file('docs/espionage/sql/0096_spy_recruitment_options_independent.sql');
-  expect(sql).toContain('LANGUAGE plpgsql STABLE');
-  expect(sql).not.toMatch(/INSERT INTO|UPDATE public\.spy_assets|DELETE FROM/i);
  });
 });

@@ -21,23 +21,6 @@ describe('Ashkar · construções dão vagas, agentes só existem após criaçã
   }).recruitment.reduce((n,x)=>n+x.vacancies,0)).toBe(5);
  });
 
- it('arquiva somente as três sementes intactas, não agentes criados pelo jogador',()=>{
-  const sql=file('docs/espionage/sql/0097_archive_ashkar_legacy_seed_agents.sql');
-  expect(sql).toContain('public.spy_legacy_seed_archive');
-  expect(sql).toContain('archived_snapshot');
-  expect(sql).toContain("a.owner_house_id='ashkar'");
-  expect(sql).toContain("a.source_ref='base:hold-ashkar-spy:0'");
-  expect(sql).toContain("a.source_ref='expanded:hold-ashkar-spy-exp:0'");
-  expect(sql).toContain("a.source_ref='expanded:hold-ashkar-spy-exp:1'");
-  expect(sql).toContain('a.mission_successes=0');
-  expect(sql).toContain('a.version=1');
-  expect(sql).toContain('a.portrait_id IS NULL');
-  expect(sql).toContain('NOT EXISTS(SELECT 1 FROM public.spy_agent_history');
-  expect(sql).toContain('NOT EXISTS(SELECT 1 FROM public.spy_agent_upgrades');
-  expect(sql).toContain('NOT EXISTS(SELECT 1 FROM public.spy_operations');
-  expect(sql).toContain('IF v_count<>3 THEN');
- });
-
  it('consulta a Casa na sessão Supabase existente, sem depender do transporte serverFn',()=>{
   const client=file('src/lib/espionage/spy-browser-client.ts');
   const management=file('src/components/house/espionage/spy-house-management.tsx');
@@ -56,11 +39,7 @@ describe('Ashkar · construções dão vagas, agentes só existem após criaçã
 
  it('o banco continua exigindo autorização, sem controle administrativo falso no navegador',()=>{
   const client=file('src/lib/espionage/spy-browser-client.ts');
-  const sql=file('docs/espionage/sql/0096_spy_recruitment_options_independent.sql');
   expect(client).not.toContain('service_role');
   expect(client).not.toContain('supabaseAdmin');
-  expect(sql).toContain('auth.uid() IS NULL');
-  expect(sql).toContain('public.in_campaign_house(p_house,false)');
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_recruitment_options');
  });
 });

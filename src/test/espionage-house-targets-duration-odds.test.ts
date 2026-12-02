@@ -17,10 +17,6 @@ describe('Espionagem · catálogo oficial de casas, prazo e chance',()=>{
   expect(panel).toContain('queryFn:readSpyNobleHouseTargetsBrowser');
   expect(panel).not.toContain('useServerFn(listSpyHouseTargets)');
   expect(panel).toContain('houseChoices.map(h=><option');
-  const sql=file('docs/espionage/sql/0087_import_cormyr_noble_stats_2026_11_03.sql');
-  expect(sql).toContain('public.spy_public_noble_targets()');
-  expect(sql).toContain('c.public_reviewed IS TRUE');
-  expect(sql).not.toContain('campaign_houses c\n WHERE');
  });
  it('reconhece nomes das 11 regiões conforme a lista das Casas',()=>{
   expect(regionId('Crownlands')).toBe('crownlands');
@@ -56,7 +52,5 @@ describe('Espionagem · catálogo oficial de casas, prazo e chance',()=>{
   expect(client).toContain('spyMissionOdds(data.houseDefense,data.agentCunning)');
   expect(client).not.toContain('service_role');
   expect(client).not.toContain(".select('*')");
-  const sql=file('docs/espionage/sql/0088_spy_player_mission_preview_2026_11_03.sql');
-  expect(sql).toContain('public.in_campaign_house(p_house,false)');
  });
 });

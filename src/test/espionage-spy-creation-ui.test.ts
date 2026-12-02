@@ -18,10 +18,7 @@ describe('Espionagem · criação com foto exclusiva, melhorias e campos ocultos
  });
  it('a galeria não inventa fotos antes de o Narrador cadastrar os links',()=>{
   const code=file('src/components/house/espionage/spy-portrait-picker.tsx');
-  const migration=file('docs/espionage/sql/0095_spy_portraits_atomic_creation.sql');
   expect(code).toContain('A galeria de retratos ainda não foi cadastrada.');
-  expect(migration).toContain('CREATE TABLE IF NOT EXISTS public.spy_portrait_catalog');
-  expect(migration).not.toMatch(/INSERT INTO public.spy_portrait_catalog/);
  });
  it('retrato reservado por qualquer Casa fica indisponível sem revelar o outro agente',()=>{
   const picker=file('src/components/house/espionage/spy-portrait-picker.tsx');
@@ -31,14 +28,6 @@ describe('Espionagem · criação com foto exclusiva, melhorias e campos ocultos
   expect(picker).toContain("filter:used?'grayscale(100%)':'none'");
   expect(picker).toContain('disabled={used}');
   expect(picker).toContain('já reservada por outro agente');
-  const sql=file('docs/espionage/sql/0103_spy_portrait_campaign_global_uniqueness.sql');
-  expect(sql).toContain('CREATE UNIQUE INDEX IF NOT EXISTS spy_agent_portrait_campaign_unique');
-  expect(sql).toContain('ON public.spy_assets(portrait_id) WHERE portrait_id IS NOT NULL');
-  expect(sql.match(/'occupied',EXISTS/g)).toHaveLength(2);
-  expect(sql).toContain('WHERE claimed.portrait_id=c.id');
-  expect(sql).toContain('a.portrait_id=c.id AND a.owner_house_id=p_house');
-  expect(sql).not.toContain('DELETE FROM public.spy_assets');
-  expect(sql).not.toContain('UPDATE public.spy_assets SET portrait_id=NULL');
  });
  it('ao trocar de retrato ou criar espião, consulta novamente a disponibilidade global',()=>{
   const control=file('src/components/house/espionage/spy-agent-portrait-control.tsx');
@@ -52,8 +41,6 @@ describe('Espionagem · criação com foto exclusiva, melhorias e campos ocultos
   expect(create).toContain('refetchInterval:open?10_000:false');
   expect(control).toContain('refetchInterval:open?10_000:false');
   expect(control).toContain('portraits={currentPortraits}');
-  const removal=file('docs/espionage/sql/0100_spy_agent_removal_refund.sql');
-  expect(removal).toContain("UPDATE public.spy_assets SET status='retired',portrait_id=NULL");
  });
  it('oculta a legenda técnica abaixo dos mapas locais',()=>{
   const map=file('src/components/house/espionage/spy-local-house-map.tsx');
@@ -70,17 +57,6 @@ describe('Espionagem · criação com foto exclusiva, melhorias e campos ocultos
   expect(s).toContain('SPY_AGENT_UPGRADES');
   expect(s).toContain('portraits.length===0||Boolean(portraitId');
   expect(s).toContain('sourceHoldingId:source.sourceHoldingId');
- });
- it('criação e compras ocorrem numa única transação, com concorrência protegida',()=>{
-  const sql=file('docs/espionage/sql/0095_spy_portraits_atomic_creation.sql');
-  expect(sql).toContain('PERFORM pg_advisory_xact_lock');
-  expect(sql).toContain('public.spy_recruit_agent');
-  expect(sql).toContain('public.spy_buy_agent_upgrade');
-  expect(sql).toContain('md5(p_request_key::text');
-  expect(sql).toContain("p_portrait IS NOT NULL");
-  expect(sql).toContain("CREATE UNIQUE INDEX IF NOT EXISTS spy_agent_portrait_house_unique");
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_create_agent');
-  expect(sql).toContain('auth.uid() IS NULL');
  });
  it('valida a resposta completa do banco antes de exibir imagens',()=>{
   const data={

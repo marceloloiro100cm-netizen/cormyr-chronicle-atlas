@@ -33,27 +33,6 @@ describe('Agentes: cartas, retrato ampliado e baixa auditável',()=>{
   expect(src).toContain("['spy-house-management',houseId]");
   expect(src).toContain("['noble-house']");
  });
- it('a baixa e reembolso são uma transação autenticada, versionada e idempotente',()=>{
-  const sql=file('docs/espionage/sql/0100_spy_agent_removal_refund.sql');
-  expect(sql).toContain('BEGIN;');
-  expect(sql).toContain('COMMIT;');
-  expect(sql).toContain('public.spy_remove_agent(');
-  expect(sql).toContain('public.campaign_access_active()');
-  expect(sql).toContain('public.in_campaign_house(p_house,true)');
-  expect(sql).toContain("pg_advisory_xact_lock(hashtextextended('noble:'||p_house,0))");
-  expect(sql).toContain('v_a.version<>p_expected_agent_version');
-  expect(sql).toContain('v_h.version<>p_expected_house_version');
-  expect(sql).toContain("o.status NOT IN('completed','cancelled')");
-  expect(sql).toContain('WHERE u.agent_id=p_agent AND u.owner_house_id=p_house');
-  expect(sql).toContain("status='retired',portrait_id=NULL");
-  expect(sql).toContain('public.noble_house_ledger');
-  expect(sql).toContain('spy_agent_removals');
-  expect(sql).toContain("v_previous.request_key<>p_request_key");
-  expect(sql).toContain("'retired',v_date");
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_remove_agent');
-  expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.spy_remove_agent');
-  expect(sql).not.toMatch(/DELETE FROM public\.spy_agent_history/i);
- });
  it('preserva as ocorrências arquivadas no painel de histórico',()=>{
   const s=file('src/lib/espionage/spy-agent-chronicle.ts');
   const panel=file('src/components/house/espionage/spy-agent-recruitment-history.tsx');

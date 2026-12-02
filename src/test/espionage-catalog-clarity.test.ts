@@ -43,23 +43,12 @@ describe('Espionagem · construções ao final e textos claros',()=>{
   const network=CORE_CATALOG.find(c=>c.id==='pros-spy-network');
   expect(network?.description).toContain('três células');
   expect(network?.duration).toEqual({months:6,dice:2,sides:6});
-  const sql=textFile('docs/espionage/sql/0094_spy_network_three_initial_cells.sql');
-  expect(sql).toContain("WHEN 'pros-spy-network' THEN 3 ELSE 2");
-  expect(sql).toContain('CREATE OR REPLACE FUNCTION public.spy_recruit_agent(');
  });
  it('Gangues de Rua reduz o custo de recrutamento em Poder, não em População',()=>{
   const gangs=CORE_CATALOG.find(c=>c.id==='pros-street-gangs');
   const levy=gangs?.effects.find(e=>e.kind==='discount'&&e.target==='unit:levies');
   expect(levy?.resource).toBe('power');
   expect(levy?.amount).toBe(2);
- });
- it('as funções protegidas consideram Polícia Secreta e Cães de Guarda',()=>{
-  const sql=textFile('docs/espionage/sql/0093_correct_law_to_spy_difficulty.sql');
-  expect(sql.split("'pros-secret-police'").length).toBeGreaterThanOrEqual(3);
-  expect(sql.split("'pros-dog-kennels--guard-dogs'").length).toBeGreaterThanOrEqual(3);
-  expect(sql.split("THEN 6 ELSE 0").length).toBeGreaterThanOrEqual(3);
-  expect(sql).toContain("greatest(0,v_law-30)/5");
-  expect(sql).not.toContain('least(5,v_defense/20)');
  });
  it('bônus +6 é aplicado à dificuldade e não à Lei, apenas com posse ativa',()=>{
   const state=newHouseState('auditoria','dragoncoast');

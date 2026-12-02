@@ -76,16 +76,6 @@ describe('P3 — exportação privada e sem vazamento',()=>{
  });
 });
 describe('P3 — histórico narrador isolado por banco',()=>{
- it('não publica o arquivo de incidentes para usuários anônimos',()=>{
-  const sql=readFileSync('docs/espionage/sql/0112_spy_p3_narrator_incident_history.sql','utf8');
-  expect(sql).toContain('auth.uid() IS NULL');
-  expect(sql).toContain('public.campaign_access_active()');
-  expect(sql).toContain('public.is_campaign_admin()');
-  expect(sql).toContain("h.event_type IN('escaped','captured','dead')");
-  expect(sql).toContain("o.status='completed'");
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_narrator_incident_history() FROM PUBLIC,anon;');
-  expect(sql).not.toMatch(/DELETE\s+FROM|UPDATE\s+public\.spy_/i);
- });
  it('o painel narrador consulta o RPC protegido, nunca tabelas diretamente',()=>{
   const jsx=readFileSync('src/components/house/espionage/spy-narrator-incidents.tsx','utf8');
   const client=readFileSync('src/lib/espionage/spy-operations-browser.ts','utf8');

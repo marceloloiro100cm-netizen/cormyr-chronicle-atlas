@@ -12,6 +12,7 @@ const privatePaths=[
  'scripts/test-house-workbook-import.sql',
  'scripts/test-house-linked-workbooks.sql',
  'drizzle/migrations/0042_reconcile_house_workbooks.sql',
+ 'docs/espionage/sql/0087_import_cormyr_noble_stats_2026_11_03.sql',
  'bun_output.txt', 'css_extract.txt', 'page_content.html',
 ];
 const violations=privatePaths.filter(path=>tracked.has(path));
@@ -26,9 +27,6 @@ if(gm.includes('gm-content.json')||
       gm.includes('CORMYR_FIREBASE_PRIVATE_GM_ENABLED')&&
       !gm.includes('resolvePublicSupabase')&&!gm.includes('is_campaign_admin'))))
  violations.push('GM endpoint is not exclusively backed by private storage');
-const nobleStats=readFileSync('docs/espionage/sql/0087_import_cormyr_noble_stats_2026_11_03.sql','utf8');
-if(nobleStats.includes('jsonb_to_recordset($cca_noble_stat_source_2026_11_03$['))
- violations.push('Private 170-house statistical snapshots appear in public SQL');
 if(violations.length){
  console.error('Security gate failed. Tracked private files or unsafe patterns:');
  for(const v of violations)console.error('- '+v);
