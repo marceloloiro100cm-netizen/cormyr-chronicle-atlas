@@ -21,7 +21,7 @@ stonecastle;Stonecastle;Crownlands;existente;phelles;Phelles;;documented;Suseran
 thorntower;Thorntower;Crownlands;existente;crownsilver;Crownsilver;;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
 torchwinter;Torchwinter;Crownlands;existente;phelles;Phelles;;documented;Suserano indicado no documento da casa.
 torith;Torith;Crownlands;existente;phelles;Phelles;;documented;Vassalagem confirmada no documento da casa, consultado em 23/10/2026.
-von-der-harten;Von der Harten;Crownlands;existente;;;;unknown;Suserano direto não identificado nas fontes consultadas.
+von-der-harten;Von der Harten;Crownlands;existente;phelles;Phelles;;documented;Vassalagem vigente em 1522 CV confirmada por decisão do Narrador em 01/12/2026.
 wyvernspur;Wyvernspur;Crownlands;existente;von-der-harten;Von der Harten;;documented;Casa citada na lista de vassalos do suserano.
 thundersword;Thundersword;Swordmark;existente;phelles;Phelles;;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
 ambershield;Ambershield;Swordmark;existente;thundersword;Thundersword;;documented;Suserano indicado no documento da casa.
@@ -47,7 +47,7 @@ ashkar;Ashkar;Dragon Coast;existente;grandragon;Grandragon;;documented;Suserano 
 qazir;Qazir;Dragon Coast;existente;ashkar;Ashkar;;documented;Suserano indicado no documento da casa.
 fewmerry;Fewmerry;Dragon Coast;existente;grandragon;Grandragon;;documented;Suserano indicado no documento da casa.
 grantass;Grantass;Dragon Coast;existente;grandragon;Grandragon;;documented;Suserano indicado no documento da casa.
-susfridun;Susfridun;Dragon Coast;existente;;;;unknown;"Suserania ainda não definida pelo Narrador; não atribuir automaticamente à Casa Maior da região."
+susfridun;Susfridun;Dragon Coast;existente;grandragon;Grandragon;;documented;Vassalagem vigente em 1522 CV confirmada por decisão do Narrador em 01/12/2026.
 huntinghorn;Huntinghorn;Ferlin;existente;phelles;Phelles;;regional;Casa principal de Ferlin, ligada à Coroa de Cormyr. As nove demais casas da região são suas vassalas diretas.
 alamber;Alamber;Ferlin;existente;huntinghorn;Huntinghorn;;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
 dawninghunt;Dawninghunt;Ferlin;existente;huntinghorn;Huntinghorn;;documented;Vassala direta da Casa Huntinghorn, casa principal de Ferlin. Não há vassalos próprios definidos nos registros atuais.
@@ -69,7 +69,7 @@ darstan;Darstan;Helmlands;existente;evenhand;Evenhand;Marliir;documented;"Vassal
 dracohorn;Dracohorn;Helmlands;existente;evenhand;Evenhand;Marliir;documented;"Vassala da Casa Evenhand, Casa Maior de Helmlands em 1522, conforme decisão do Narrador. Antiga vassalagem à Casa Marliir preservada como histórico; Marliir está extinta."
 eldroon;Eldroon;Helmlands;existente;dracohorn;Dracohorn;;documented;Suserano indicado no documento da casa.
 emmarask;Emmarask;Helmlands;existente;evenhand;Evenhand;Marliir;documented;"Vassala da Casa Evenhand, Casa Maior de Helmlands em 1522, conforme decisão do Narrador. Antiga vassalagem à Casa Marliir preservada como histórico; Marliir está extinta."
-erdusking;Erdusking;Helmlands;existente;;;;unknown;Suserano direto não identificado nas fontes consultadas.
+erdusking;Erdusking;Helmlands;existente;evenhand;Evenhand;;documented;Vassalagem vigente em 1522 CV confirmada por decisão do Narrador em 01/12/2026.
 fiddlemantle;Fiddlemantle;Helmlands;existente;erdusking;Erdusking;;documented;Suserano indicado no documento da casa.
 grandwillow;Grandwillow;Helmlands;existente;skatterhawk;Skatterhawk;;documented;Suserano indicado no documento da casa.
 huntingdown;Huntingdown;Helmlands;existente;evenhand;Evenhand;Marliir;documented;"Vassala da Casa Evenhand, Casa Maior de Helmlands em 1522, conforme decisão do Narrador. Antiga vassalagem à Casa Marliir preservada como histórico; Marliir está extinta."
@@ -123,7 +123,7 @@ sorndrake;Sorndrake;Stonelands;existente;rowanmantle;Rowanmantle;;documented;Sus
 vaylan;Vaylan;Elfhold;existente;phelles;Phelles;;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
 arcantlet;Arcantlet;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
 dagohnlar;Dagohnlar;Elfhold;existente;tathcrown;Tathcrown;;documented;Suserano indicado no documento da casa.
-drauthglas;Drauthglas;Elfhold;existente;;;;unknown;Suserano direto não identificado nas fontes consultadas.
+drauthglas;Drauthglas;Elfhold;existente;vaylan;Vaylan;;documented;Vassalagem vigente em 1522 CV confirmada por decisão do Narrador em 01/12/2026.
 haldoneir;Haldoneir;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
 lorelei;Lorelei;Elfhold;existente;tathcrown;Tathcrown;;documented;Suserano indicado no documento da casa.
 melliholli;Melliholli;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.

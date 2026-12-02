@@ -5,8 +5,8 @@ Fonte: `public/cormyr/data.js`, espelhada no catálogo `scripts/firebase/cloud-r
 ## Estado registrado pelo Narrador
 
 - **173 Casas no acervo**, das quais **171 existentes** e **2 extintas**, Marliir e Obarskyr.
-- **166 conexões hierárquicas mapeadas** entre Casas existentes; **162 atuais ou regionais** e **4 apenas históricas, com situação atual a confirmar**.
-- **170/171 Casas existentes possuem alguma conexão no catálogo**; **166/170 possuem uma conexão atual/regional identificada**.
+- **170 conexões hierárquicas mapeadas** entre Casas existentes; **166 atuais ou regionais** e **4 apenas históricas, com situação atual a confirmar**.
+- **171/171 Casas existentes possuem alguma conexão no catálogo**; **168/171 possuem uma conexão atual/regional identificada**.
 - **Montgomery → Iverson**, vassalagem documentada por determinação do Narrador.
 - **Evenhand**, Casa Maior de Helmlands, é a suserana atual das dez antigas vassalas de **Marliir**.
 
@@ -29,4 +29,4 @@ A auditoria linha a linha consta em `VALIDACAO-VASSALAGEM-172.csv`, com Casa, st
 
 ## Atualização do catálogo em 1º/12/2026
 
-Susfridun integra Dragon Coast como 173ª Casa e 171ª Casa existente, sem suserano presumido. As 166 conexões documentais anteriores permanecem; 170 das 171 Casas existentes possuem conexão mapeada. Consulte a planilha atualizada `VALIDACAO-VASSALAGEM-173.csv`. O arquivo com 172 Casas é o acervo histórico anterior a Susfridun.
+Susfridun integra Dragon Coast como 173ª Casa e 171ª Casa existente. Por decisão do Narrador, Drauthglas responde a Vaylan, Erdusking a Evenhand, Susfridun a Grandragon e Von der Harten a Phelles. As quatro vassalagens são vigentes em 1522 CV; as ligações históricas anteriores permanecem. Consulte a planilha atualizada `VALIDACAO-VASSALAGEM-173.csv`. O arquivo com 172 Casas é o acervo histórico anterior a Susfridun.
