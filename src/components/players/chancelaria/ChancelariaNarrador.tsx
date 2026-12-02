@@ -5,6 +5,7 @@ import {CampaignContent,ImagePicker,uploadImages,type PendingImage} from '@/comp
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
 import {ChancelariaReplyComposer,type ReplySubmitPayload} from './ChancelariaReplyComposer';
+import {RetroactiveGeneralMail} from './RetroactiveGeneralMail';
 import {copyTextToClipboard,formatConversationForAI} from './copy-thread';
 import {readExportMail,formatMailArchive,downloadMailArchive,type ExportMailPage} from './export-mail';
 import {loadCampaignAccessScope,assertUnchangedAccessScope} from '@/lib/auth/campaign-access-scope';
@@ -92,6 +93,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const [timeline,setTimeline]=useState(false);
   const [compose,setCompose]=useState<Compose>(false);
   const [message,setMessage]=useState('');
+  const [retroactiveOpen,setRetroactiveOpen]=useState(false);
   const [exporting,setExporting]=useState(false);
   const exportLock=useRef(false);
   const [contextOpen,setContextOpen]=useState(false);
@@ -333,8 +335,11 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         {admin&&<button type="button" className="chn-btn" disabled={exporting} aria-busy={exporting}
           title="Baixa todas as missivas ativas e suas respostas, sem os filtros da tela, em Markdown para análise por IA."
           onClick={()=>void exportArchive()}><Icon name="file" size={16}/>{exporting?'Exportando…':'Baixar todas (MD)'}</button>}
+        {admin&&<button type="button" className="chn-btn" aria-expanded={retroactiveOpen} onClick={()=>setRetroactiveOpen(v=>!v)}><Icon name="inbox" size={16}/>Enviar histórico geral</button>}
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}><Icon name="feather" size={16}/>Nova missiva</button>
       </div>
+      {admin&&retroactiveOpen&&<RetroactiveGeneralMail houses={data.houses} rpc={loose} onClose={()=>setRetroactiveOpen(false)}
+        onDone={m=>{setMessage(m);refresh();}} onError={m=>{setMessage(m);onError(m);}}/>}
       <div className={'chn-filters'+(filtersOpen?' chn-filters--open':'')} role="group" aria-label="Filtros">
         <div className="chn-sheet-h"><span>Filtros</span>
           <button type="button" className="chn-btn chn-btn--ghost" aria-label="Fechar filtros" onClick={()=>setFiltersOpen(false)}><Icon name="close" size={16}/></button></div>
