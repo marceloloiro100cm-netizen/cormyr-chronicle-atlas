@@ -26,22 +26,11 @@ export async function serializeDiplomaticMap(svg:SVGSVGElement,title:string,capt
   label.setAttribute('text-anchor','middle');label.setAttribute('fill','#59351d');
   label.setAttribute('font-size',String(size));label.setAttribute('font-family','serif');clone.append(label);
  }
- let missingImages=0;
- await Promise.all(Array.from(clone.querySelectorAll('image')).map(async img=>{
-  const href=img.getAttribute('href');if(!href)return;
-  try{
-   const response=await fetch(href,{credentials:'omit',signal:AbortSignal.timeout(8000)});
-   if(!response.ok)throw Error('image');
-   const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('type');
-   const data=await new Promise<string>((resolve,reject)=>{
-    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
-   });img.setAttribute('href',data);
-  }catch{img.remove();missingImages++;}
- }));
+ const {missingImages,fallbackImages}=await embedMapImages(clone);
  clone.querySelectorAll('*').forEach(el=>{
   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
  });
- return {content:new XMLSerializer().serializeToString(clone),missingImages};
+ return {content:new XMLSerializer().serializeToString(clone),missingImages,fallbackImages};
 }
 
 /** Photograph the live SVG viewport without moving its camera or expanding any branch. */
@@ -80,29 +69,48 @@ export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string
   const value=computed.getPropertyValue(name);if(value)clone.setAttribute(name,value);
  }
  outer.append(clone);
- let missingImages=0;
- const assetCache=new Map<string,Promise<string>>();
- await Promise.all(Array.from(clone.querySelectorAll('image')).map(async img=>{
-  const href=img.getAttribute('href')??img.getAttributeNS('http://www.w3.org/1999/xlink','href');
-  if(!href||href.startsWith('data:'))return;
-  try{
-   let asset=assetCache.get(href);
-   if(!asset){
-    asset=(async()=>{
-     const response=await fetch(href,{credentials:'omit',signal:AbortSignal.timeout(8000)});
-     if(!response.ok)throw Error('image');
-     const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('type');
-     return new Promise<string>((resolve,reject)=>{
-      const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
-     });
-    })();
-    assetCache.set(href,asset);
-   }
-   img.setAttribute('href',await asset);img.removeAttributeNS('http://www.w3.org/1999/xlink','href');
-  }catch{img.remove();missingImages++;}
- }));
+ const {missingImages,fallbackImages}=await embedMapImages(clone);
  for(const el of [outer,...Array.from(outer.querySelectorAll('*'))]){
   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
  }
- return {content:new XMLSerializer().serializeToString(outer),missingImages};
+ return {content:new XMLSerializer().serializeToString(outer),missingImages,fallbackImages};
+}
+
+const xlink='http://www.w3.org/1999/xlink';
+async function embedMapImages(root:SVGSVGElement){
+ const cache=new Map<string,Promise<string>>();
+ let missingImages=0,fallbackImages=0;
+ const read=(href:string)=>{
+  if(href.startsWith('data:image/'))return Promise.resolve(href);
+  let existing=cache.get(href);
+  if(!existing){
+   existing=(async()=>{
+    const response=await fetch(href,{credentials:'omit',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error('image');
+    const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('type');
+    return new Promise<string>((resolve,reject)=>{
+     const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
+    });
+   })();cache.set(href,existing);
+  }
+  return existing;
+ };
+ const images=Array.from(root.querySelectorAll('image'));
+ let cursor=0;
+ const worker=async()=>{while(cursor<images.length){
+  const img=images[cursor++]!;
+  const href=img.getAttribute('href')??img.getAttributeNS(xlink,'href');
+  const fallback=img.getAttribute('data-export-fallback');
+  const match=href?.match(/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=w320$/);
+  const source=match?'/api/firebase-relations-token?id='+encodeURIComponent(match[1]!):href;
+  try{
+   let data:string;
+   try{if(!source)throw Error('source');data=await read(source);}
+   catch(error){if(!fallback||fallback===href)throw error;data=await read(fallback);fallbackImages++;}
+   img.setAttribute('href',data);
+   img.setAttributeNS(xlink,'xlink:href',data);
+  }catch{img.remove();missingImages++;}
+ }};
+ await Promise.all(Array.from({length:Math.min(images.length,8)},worker));
+ return {missingImages,fallbackImages};
 }

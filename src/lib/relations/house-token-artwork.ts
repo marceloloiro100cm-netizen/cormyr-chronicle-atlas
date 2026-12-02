@@ -199,3 +199,8 @@ export function diplomaticHouseTokenUrl(name:string):string|null {
 }
 
 export const DIPLOMATIC_HOUSE_TOKEN_COUNT=Object.keys(PUBLIC_DRIVE_TOKEN_IDS).length;
+
+/** Only the public, curated token collection may be fetched by the export endpoint. */
+export function isPublicDiplomaticTokenId(id:string):boolean {
+ return Object.values(PUBLIC_DRIVE_TOKEN_IDS).includes(id);
+}

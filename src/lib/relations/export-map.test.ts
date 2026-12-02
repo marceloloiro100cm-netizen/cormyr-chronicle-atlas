@@ -32,3 +32,28 @@ it('fotografa o viewport atual com proporção real e sem reenquadrar ou expandi
  expect(svg.getAttribute('viewBox')).toBe('-100 -80 400 200');
  expect(out.missingImages).toBe(0);
 });
+
+it('incorpora brasões do Drive via endpoint local e escreve href e xlink:href',async()=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 900 525');
+ svg.innerHTML='<image href="https://drive.google.com/thumbnail?id=knownPublicId&sz=w320"/>';
+ const fetcher=vi.fn().mockResolvedValue({ok:true,blob:async()=>new Blob(['image bytes'],{type:'image/png'})});
+ vi.stubGlobal('fetch',fetcher);
+ const out=await serializeDiplomaticMap(svg,'Casa','Recorte');
+ expect(fetcher).toHaveBeenCalledWith('/api/firebase-relations-token?id=knownPublicId',expect.anything());
+ expect(out.missingImages).toBe(0);
+ const img=new DOMParser().parseFromString(out.content,'image/svg+xml').querySelector('image');
+ expect(img?.getAttribute('href')).toMatch(/^data:image\/png;base64,/);
+ expect(img?.getAttributeNS('http://www.w3.org/1999/xlink','href')).toBe(img?.getAttribute('href'));
+});
+it('usa o brasão local se o token público não puder ser obtido',async()=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 900 525');
+ svg.innerHTML='<image href="https://drive.google.com/thumbnail?id=knownPublicId&sz=w320" data-export-fallback="/cormyr/assets/crest.webp"/>';
+ const fetcher=vi.fn().mockRejectedValueOnce(Error('offline')).mockResolvedValueOnce({ok:true,blob:async()=>new Blob(['crest'],{type:'image/webp'})});
+ vi.stubGlobal('fetch',fetcher);
+ const out=await serializeDiplomaticMap(svg,'Casa','Recorte');
+ expect(out.missingImages).toBe(0);expect(out.fallbackImages).toBe(1);
+ expect(out.content).toContain('data:image/webp;base64,');
+ expect(out.content).not.toContain('data-export-fallback');
+});

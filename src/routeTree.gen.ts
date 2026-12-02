@@ -34,6 +34,7 @@ import { Route as ApiFirebaseNewspaperStaffPhotoRouteImport } from './routes/api
 import { Route as ApiFirebaseOperationalEconomyRouteImport } from './routes/api/firebase-operational-economy'
 import { Route as ApiFirebasePrivateMediaRouteImport } from './routes/api/firebase-private-media'
 import { Route as ApiFirebaseRegionalMailSyncRouteImport } from './routes/api/firebase-regional-mail-sync'
+import { Route as ApiFirebaseRelationsTokenRouteImport } from './routes/api/firebase-relations-token'
 import { Route as ApiFirebaseTreasuryAuditRouteImport } from './routes/api/firebase-treasury-audit'
 import { Route as ApiFirebaseWorkspaceRouteImport } from './routes/api/firebase-workspace'
 import { Route as ApiPublicCalendarEventsRouteImport } from './routes/api/public/calendar-events'
@@ -185,6 +186,12 @@ const ApiFirebaseRegionalMailSyncRoute =
     path: '/api/firebase-regional-mail-sync',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiFirebaseRelationsTokenRoute =
+  ApiFirebaseRelationsTokenRouteImport.update({
+    id: '/api/firebase-relations-token',
+    path: '/api/firebase-relations-token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiFirebaseTreasuryAuditRoute =
   ApiFirebaseTreasuryAuditRouteImport.update({
     id: '/api/firebase-treasury-audit',
@@ -279,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/api/firebase-operational-economy': typeof ApiFirebaseOperationalEconomyRoute
   '/api/firebase-private-media': typeof ApiFirebasePrivateMediaRoute
   '/api/firebase-regional-mail-sync': typeof ApiFirebaseRegionalMailSyncRoute
+  '/api/firebase-relations-token': typeof ApiFirebaseRelationsTokenRoute
   '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
   '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
   '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
@@ -319,6 +327,7 @@ export interface FileRoutesByTo {
   '/api/firebase-operational-economy': typeof ApiFirebaseOperationalEconomyRoute
   '/api/firebase-private-media': typeof ApiFirebasePrivateMediaRoute
   '/api/firebase-regional-mail-sync': typeof ApiFirebaseRegionalMailSyncRoute
+  '/api/firebase-relations-token': typeof ApiFirebaseRelationsTokenRoute
   '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
   '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
   '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
@@ -360,6 +369,7 @@ export interface FileRoutesById {
   '/api/firebase-operational-economy': typeof ApiFirebaseOperationalEconomyRoute
   '/api/firebase-private-media': typeof ApiFirebasePrivateMediaRoute
   '/api/firebase-regional-mail-sync': typeof ApiFirebaseRegionalMailSyncRoute
+  '/api/firebase-relations-token': typeof ApiFirebaseRelationsTokenRoute
   '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
   '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
   '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/api/firebase-operational-economy'
     | '/api/firebase-private-media'
     | '/api/firebase-regional-mail-sync'
+    | '/api/firebase-relations-token'
     | '/api/firebase-treasury-audit'
     | '/api/firebase-workspace'
     | '/api/public/calendar-events'
@@ -442,6 +453,7 @@ export interface FileRouteTypes {
     | '/api/firebase-operational-economy'
     | '/api/firebase-private-media'
     | '/api/firebase-regional-mail-sync'
+    | '/api/firebase-relations-token'
     | '/api/firebase-treasury-audit'
     | '/api/firebase-workspace'
     | '/api/public/calendar-events'
@@ -482,6 +494,7 @@ export interface FileRouteTypes {
     | '/api/firebase-operational-economy'
     | '/api/firebase-private-media'
     | '/api/firebase-regional-mail-sync'
+    | '/api/firebase-relations-token'
     | '/api/firebase-treasury-audit'
     | '/api/firebase-workspace'
     | '/api/public/calendar-events'
@@ -523,6 +536,7 @@ export interface RootRouteChildren {
   ApiFirebaseOperationalEconomyRoute: typeof ApiFirebaseOperationalEconomyRoute
   ApiFirebasePrivateMediaRoute: typeof ApiFirebasePrivateMediaRoute
   ApiFirebaseRegionalMailSyncRoute: typeof ApiFirebaseRegionalMailSyncRoute
+  ApiFirebaseRelationsTokenRoute: typeof ApiFirebaseRelationsTokenRoute
   ApiFirebaseTreasuryAuditRoute: typeof ApiFirebaseTreasuryAuditRoute
   ApiFirebaseWorkspaceRoute: typeof ApiFirebaseWorkspaceRoute
   ApiPublicCalendarEventsRoute: typeof ApiPublicCalendarEventsRoute
@@ -715,6 +729,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFirebaseRegionalMailSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/firebase-relations-token': {
+      id: '/api/firebase-relations-token'
+      path: '/api/firebase-relations-token'
+      fullPath: '/api/firebase-relations-token'
+      preLoaderRoute: typeof ApiFirebaseRelationsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/firebase-treasury-audit': {
       id: '/api/firebase-treasury-audit'
       path: '/api/firebase-treasury-audit'
@@ -836,6 +857,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFirebaseOperationalEconomyRoute: ApiFirebaseOperationalEconomyRoute,
   ApiFirebasePrivateMediaRoute: ApiFirebasePrivateMediaRoute,
   ApiFirebaseRegionalMailSyncRoute: ApiFirebaseRegionalMailSyncRoute,
+  ApiFirebaseRelationsTokenRoute: ApiFirebaseRelationsTokenRoute,
   ApiFirebaseTreasuryAuditRoute: ApiFirebaseTreasuryAuditRoute,
   ApiFirebaseWorkspaceRoute: ApiFirebaseWorkspaceRoute,
   ApiPublicCalendarEventsRoute: ApiPublicCalendarEventsRoute,
