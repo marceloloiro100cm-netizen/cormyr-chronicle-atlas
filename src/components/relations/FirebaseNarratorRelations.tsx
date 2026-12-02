@@ -990,10 +990,13 @@ export function FirebaseNarratorRelations(){
         setTab(next);setForm(null);
         if(next==='relacoes'&&polarityFilter==='formal')setPolarityFilter('all');
       }}/>
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-2"
+        style={{display:'flex',flexWrap:'wrap',alignItems:'flex-end',gap:8}}>
+        <div style={{display:'grid',gridTemplateColumns:'minmax(0, 1fr) minmax(0, 1.15fr)',gap:8,flex:'0 1 400px',minWidth:0,maxWidth:'100%'}}>
+          <div style={{display:'flex',flexDirection:'column',gap:4,minWidth:0}}>
           <label className="text-xs font-semibold" htmlFor="teia-focus-region">Região</label>
-          <select id="teia-focus-region" className="h-9 w-40 max-w-full rounded-md border border-amber-900/25 bg-white px-2 text-sm text-stone-900"
+          <select id="teia-focus-region" className="rounded-md border border-amber-900/25 bg-white px-2 text-sm text-stone-900"
+            style={{width:"100%",minWidth:0,maxWidth:"100%",height:36,minHeight:36,padding:"0 8px",boxSizing:"border-box"}}
             value={focusRegion} onChange={e=>changeFocusRegion(e.target.value)}>
             <option value="">Todas as regiões</option>
             {focusRegions.map(r=><option key={r} value={'region:'+r}>{r}</option>)}
@@ -1001,20 +1004,26 @@ export function FirebaseNarratorRelations(){
             <option value={FOCUS_GUILDS}>Guildas</option>
             {active.some(e=>focusGroup(e)===FOCUS_OTHER)&&<option value={FOCUS_OTHER}>Outras entidades</option>}
           </select>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:4,minWidth:0}}>
           <label className="text-xs font-semibold" htmlFor="teia-focus">{focusLabel}</label>
-          <select id="teia-focus" className="h-9 w-48 max-w-full rounded-md border border-amber-900/25 bg-white px-2 text-sm text-stone-900"
+          <select id="teia-focus" className="rounded-md border border-amber-900/25 bg-white px-2 text-sm text-stone-900"
+            style={{width:"100%",minWidth:0,maxWidth:"100%",height:36,minHeight:36,padding:"0 8px",boxSizing:"border-box"}}
             value={focusOptions.some(e=>keyOf(e)===focus)?focus:''} onChange={e=>selectFocus(e.target.value)}
             disabled={!focusOptions.length}>
             {!focusOptions.some(e=>keyOf(e)===focus)&&<option value="" disabled>{focusOptions.length?'Selecione':'Nenhum registro'}</option>}
             {focusOptions.map(e=><option key={keyOf(e)} value={keyOf(e)}>{e.name}</option>)}
           </select>
+          </div>
         </div>
+        <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,minWidth:0,maxWidth:"100%"}}>
         <button type="button" className={compactPrimaryClass} onClick={()=>startForm('relation')}>
           <Plus className="mr-1 inline size-4" aria-hidden="true"/>Nova relação
         </button>
         <button type="button" className={compactActionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
         <button type="button" className={compactActionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
         <button type="button" className={compactActionClass} onClick={()=>startEntityForm()}>Nova entidade</button>
+        </div>
       </div>
       {form&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
         <h3 className="font-serif text-lg font-bold">
