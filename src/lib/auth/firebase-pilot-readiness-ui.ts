@@ -34,7 +34,7 @@ export function describeFirebasePilotSignals(input:FirebasePilotSignalInput):{
     detail:confirmed?passDetail:pendingDetail,
   });
   const signals:FirebasePilotSignal[]=[
-    flag('session','Sessão Firebase',input.sessionConfirmed,
+    flag('session','Sessão',input.sessionConfirmed,
       'Perfil consultado no servidor nesta sessão.',
       'É necessário autenticar e validar a conta no servidor.'),
     flag('isolation','Isolamento de perfis',input.roleSelfTestPassed,

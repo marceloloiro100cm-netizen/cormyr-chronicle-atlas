@@ -64,6 +64,6 @@ describe('Lote 35 · consultas temporais e revogação de leitura',()=>{
   const s=readFileSync(resolve(process.cwd(),'src/components/players/players-workspace.tsx'),'utf8');
   expect(s).toContain('if(!scope.data?.admin||revoked.data)return;');
   expect(s).toContain('return watchNarratorPrivateReadRevocations(qc);');
-  expect(s).toContain('if(revoked.data)return <section role="alert">');
+  expect(s).toContain('if(revoked.data)return <CouncilOpening><section role="alert">');
  });
 });

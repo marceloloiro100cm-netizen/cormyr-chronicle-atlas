@@ -19,7 +19,7 @@ export function HouseDriveStatus({ houseId, version, canEdit }: { houseId: strin
   // nem função legada da Ficha enquanto a escrita Drive não for homologada.
   if(firebaseMode)return <div className="house-ledger" aria-label="Ficha no Google Drive">
     <h4>Ficha no Google Drive</h4>
-    <p className="house-caption">A sincronização com o Google Drive ainda não está homologada no Firebase.</p>
+    <p className="house-caption">A sincronização com o Google Drive ainda não está homologada no Atlas.</p>
     <p role="status">As fichas e o histórico permanecem preservados no Atlas. Nenhuma exportação automática ou substituição de arquivo remoto foi executada nesta tela.</p>
     <p className="house-caption">A exportação só será liberada após validar o vínculo da Casa, a pasta técnica, a identidade Google, a versão do arquivo e os conflitos de sincronização.</p>
   </div>;

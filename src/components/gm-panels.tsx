@@ -14,15 +14,15 @@ function useGmContent() {
     queryKey: ['gm-content'],
     queryFn: async (): Promise<GmContent> => {
       const token = await firebasePilotAuth()?.getToken();
-      if (!token) throw new Error('Entre no portal Firebase do Narrador.');
+      if (!token) throw new Error('Entre no portal do Narrador.');
       const res = await fetch('/api/public/gm-content', {
         credentials:'omit',cache:'no-store',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.status === 401) throw new Error('A sessão do Firebase expirou. Entre novamente.');
+      if (res.status === 401) throw new Error('A sessão do Atlas expirou. Entre novamente.');
       if (res.status === 403) throw new Error('Este acervo é exclusivo do Narrador.');
       if (res.status === 503) throw new Error(
-        'O acervo de Eventos e Aventuras não está disponível no Firebase. Verifique a importação privada e a aprovação em Contas.');
+        'O acervo de Eventos e Aventuras não está disponível no Atlas. Verifique a importação privada e a aprovação em Contas.');
       if (!res.ok) throw new Error('Não foi possível carregar o acervo do Narrador.');
       const content=await res.json() as GmContent;
       if(!Array.isArray(content.events)||!Array.isArray(content.adventures))

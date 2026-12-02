@@ -80,7 +80,7 @@ async function readFirebaseArchive<T>(action:string,extra:Record<string,unknown>
   const token=await auth?.getToken();
   const callerUid=auth?.current()?.uid;
   if(!token||!callerUid)
-    throw Error('Sessão Firebase ausente. Entre novamente pelo portal.');
+    throw Error('Sessão ausente. Entre novamente pelo portal.');
   const response=await fetch('/api/firebase-cloud-read',{
     method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -93,14 +93,14 @@ async function readFirebaseArchive<T>(action:string,extra:Record<string,unknown>
     :'O acervo real ainda não está disponível para esta consulta.');
   const data:unknown=await response.json();
   if(auth?.current()?.uid!==callerUid)
-    throw Error('A identidade Firebase mudou. Entre novamente.');
+    throw Error('A identidade mudou. Entre novamente.');
   if(!data||typeof data!=='object'||!('result' in data))
-    throw Error('Resposta incompleta do Firebase.');
+    throw Error('Resposta incompleta do Atlas.');
   return (data as {result:T}).result;
 }
 export const Route=createFileRoute('/firebase-acervo')({
   component:FirebaseOriginalArchive,
-  head:()=>({meta:[{title:'Conferência do acervo Firebase — Cormyr'}]}),
+  head:()=>({meta:[{title:'Conferência do acervo — Cormyr'}]}),
 });
 
 function FirebaseOriginalArchive(){
@@ -138,7 +138,7 @@ function FirebaseOriginalArchive(){
         if(checked.authenticated!==true||
           !['narrador','jogador','editor'].includes(checked.profile)||
           !Array.isArray(checked.memberHouseIds))
-          throw Error('Perfil Firebase não confirmado.');
+          throw Error('Perfil não confirmado.');
         const catalog=checked.profile==='editor'?[]:
           await readFirebaseArchive<House[]>('listHouses');
         if(generation.current!==current)return;
@@ -147,7 +147,7 @@ function FirebaseOriginalArchive(){
         setHouseId(checked.profile==='jogador'?checked.memberHouseIds[0]??'':'');
       }catch(e){
         if(generation.current===current)setError(e instanceof Error?e.message:
-          'Não foi possível confirmar o Firebase.');
+          'Não foi possível confirmar o Atlas.');
       }finally{if(generation.current===current)setLoading(false);}
     })();
     const auth=firebasePilotAuth();
@@ -164,7 +164,7 @@ function FirebaseOriginalArchive(){
         setNewspapers(null);setNewspaper(null);
         setPaperRevisions(null);setPaperRevision(null);
         setSpies(null);setBusy(false);setLoading(false);
-        setError('A identidade Firebase mudou. Entre novamente.');
+        setError('A identidade mudou. Entre novamente.');
       }
       observedUid=nextUid;
     });
@@ -176,7 +176,7 @@ function FirebaseOriginalArchive(){
     const callerUid=firebasePilotAuth()?.current()?.uid;
     setBusy(true);setError('');
     try{
-      if(!callerUid||!session)throw Error('Sessão Firebase não confirmada.');
+      if(!callerUid||!session)throw Error('Sessão não confirmada.');
       await work();
       // Recheck identity, role AND authorized House list before publishing
       // a new private result in the same browser tab.
@@ -313,15 +313,15 @@ function FirebaseOriginalArchive(){
         </a>
       </div>
     </header>
-    {loading&&<p role="status">Validando a sessão no Firebase…</p>}
+    {loading&&<p role="status">Validando a sessão no Atlas…</p>}
     {error&&<p role="alert" className="rounded border p-3 text-sm">{error}</p>}
-    {!loading&&!session&&<p className="text-sm">Entre pelo portal Firebase e
+    {!loading&&!session&&<p className="text-sm">Entre pelo portal e
       abra este endereço na mesma aba para conferir o acervo.</p>}
     {session&&<p className="text-sm">Perfil autorizado nesta sessão:
       <strong> {session.profile==='narrador'?'Narrador':
         session.profile==='editor'?'Editor-Chefe':'Jogador'}</strong>.</p>}
     {session?.profile==='narrador'&&<p className="text-sm">
-      <a className="underline" href="/firebase-hub">Abrir HUB Temporal Firebase
+      <a className="underline" href="/firebase-hub">Abrir Hub Temporal
         para configurar a semana oficial</a>
     </p>}
     {session?.profile==='narrador'&&<section className="space-y-3 rounded border p-4">
@@ -353,7 +353,7 @@ function FirebaseOriginalArchive(){
     {(session?.profile==='editor'||session?.profile==='narrador')&&
       <p className="text-sm">
         <a className="underline" href="/firebase-redacao">
-          Abrir redação operacional Firebase (se a rodada estiver habilitada)
+          Abrir redação operacional (se a rodada estiver habilitada)
         </a>
       </p>}
     {session?.profile==='editor'&&<section className="rounded border p-4 text-sm">
@@ -362,7 +362,7 @@ function FirebaseOriginalArchive(){
     </section>}
     {session&&<section className="space-y-3 rounded border p-4">
       <h2 className="text-lg font-semibold">A Folha Sem Selo · Acervo editorial real</h2>
-      <p className="text-sm">Edições preservadas no Firebase. Os 355 registros de
+      <p className="text-sm">Edições preservadas no Atlas. Os 355 registros de
         alterações são versões históricas, não novas edições.
         Nenhum botão desta tela publica, edita ou apaga o jornal.</p>
       <button type="button" disabled={busy} onClick={loadNewspapers}
@@ -539,7 +539,7 @@ function FirebaseOriginalArchive(){
     {canView&&<section className="space-y-3 rounded border p-4">
       <h2 className="text-lg font-semibold">Espionagem · Agentes e missões originais</h2>
       <p className="text-sm">Consulta histórica dos agentes e das operações
-        importadas. Apenas Casas autorizadas pelo Firebase aparecem para o
+        importadas. Apenas Casas autorizadas aparecem para o
         jogador; nenhum segredo de outras Casas ou decisão reservada
         do Narrador é incluído.</p>
       <div className="flex flex-wrap items-end gap-3">
@@ -663,6 +663,6 @@ function FirebaseOriginalArchive(){
         </div>
       </div>}
     </section>}
-    {busy&&<p role="status" className="text-sm">Consultando o Firebase…</p>}
+    {busy&&<p role="status" className="text-sm">Consultando o Atlas…</p>}
   </main>;
 }

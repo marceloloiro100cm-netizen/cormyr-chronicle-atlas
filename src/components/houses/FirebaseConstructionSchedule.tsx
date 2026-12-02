@@ -114,7 +114,7 @@ export function FirebaseConstructionSchedule({houseName,state,calendar}:{
     <header className="space-y-1">
       <h2 className="text-lg font-semibold">Cronograma de obras e projetos</h2>
       <p className="text-sm opacity-75">
-        {houseName} · leitura do snapshot autorizado e do calendário Firebase
+        {houseName} · leitura do snapshot autorizado e do calendário
       </p>
     </header>
     {!data.available

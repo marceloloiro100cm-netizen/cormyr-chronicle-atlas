@@ -26,6 +26,8 @@
 .nw-represent{height:36px;max-width:240px;border-radius:7px;border:1px solid #c5a66a;background:#fffdf8;color:#3f1863;font-size:13px;font-weight:600;padding:0 8px;cursor:pointer}
 .nw-represent:hover{border-color:#9a6b24}
 .nw-represent option,.nw-represent optgroup{color:var(--foreground);background:#fff}
+.nw-represent-form{display:flex;align-items:center;gap:6px;margin:0}
+.nw-represent-form button{height:36px}
 .nw-account{position:relative}
 .nw-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#3f1863;color:#f7ead1;border:2px solid #b5893a;font:700 15px Georgia,serif;cursor:pointer}
 .nw-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:70;min-width:240px;background:var(--nw-paper);color:var(--foreground);border:1px solid var(--nw-gold);border-radius:10px;box-shadow:0 12px 32px rgb(39 17 53/.28);padding:8px;display:none;gap:6px}

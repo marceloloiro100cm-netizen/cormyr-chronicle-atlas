@@ -85,7 +85,7 @@ describe('Firebase calendar opt-in polling — emulador apenas',()=>{
     });
     await flush();
     expect(error).toHaveBeenCalledOnce();
-    expect(error).toHaveBeenCalledWith('Calendário Firebase indisponível.');
+    expect(error).toHaveBeenCalledWith('Calendário indisponível.');
     expect(received).not.toHaveBeenCalled();
     monitor.stop();
   });

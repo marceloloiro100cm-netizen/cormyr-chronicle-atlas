@@ -30,6 +30,7 @@ import { Route as ApiFirebaseCloudHouseQuoteRouteImport } from './routes/api/fir
 import { Route as ApiFirebaseCloudMailRouteImport } from './routes/api/firebase-cloud-mail'
 import { Route as ApiFirebaseCloudNewspaperRouteImport } from './routes/api/firebase-cloud-newspaper'
 import { Route as ApiFirebaseCloudReadRouteImport } from './routes/api/firebase-cloud-read'
+import { Route as ApiFirebaseCloudRelationsRouteImport } from './routes/api/firebase-cloud-relations'
 import { Route as ApiFirebaseCloudTreasuryRouteImport } from './routes/api/firebase-cloud-treasury'
 import { Route as ApiFirebaseDomainRouteImport } from './routes/api/firebase-domain'
 import { Route as ApiFirebaseHouseActivationRouteImport } from './routes/api/firebase-house-activation'
@@ -166,6 +167,12 @@ const ApiFirebaseCloudReadRoute = ApiFirebaseCloudReadRouteImport.update({
   path: '/api/firebase-cloud-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFirebaseCloudRelationsRoute =
+  ApiFirebaseCloudRelationsRouteImport.update({
+    id: '/api/firebase-cloud-relations',
+    path: '/api/firebase-cloud-relations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiFirebaseCloudTreasuryRoute =
   ApiFirebaseCloudTreasuryRouteImport.update({
     id: '/api/firebase-cloud-treasury',
@@ -332,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
   '/api/firebase-cloud-newspaper': typeof ApiFirebaseCloudNewspaperRoute
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
+  '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
   '/api/firebase-domain': typeof ApiFirebaseDomainRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
@@ -381,6 +389,7 @@ export interface FileRoutesByTo {
   '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
   '/api/firebase-cloud-newspaper': typeof ApiFirebaseCloudNewspaperRoute
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
+  '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
   '/api/firebase-domain': typeof ApiFirebaseDomainRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
@@ -432,6 +441,7 @@ export interface FileRoutesById {
   '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
   '/api/firebase-cloud-newspaper': typeof ApiFirebaseCloudNewspaperRoute
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
+  '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
   '/api/firebase-domain': typeof ApiFirebaseDomainRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
@@ -483,6 +493,7 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-mail'
     | '/api/firebase-cloud-newspaper'
     | '/api/firebase-cloud-read'
+    | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
     | '/api/firebase-domain'
     | '/api/firebase-house-activation'
@@ -532,6 +543,7 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-mail'
     | '/api/firebase-cloud-newspaper'
     | '/api/firebase-cloud-read'
+    | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
     | '/api/firebase-domain'
     | '/api/firebase-house-activation'
@@ -582,6 +594,7 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-mail'
     | '/api/firebase-cloud-newspaper'
     | '/api/firebase-cloud-read'
+    | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
     | '/api/firebase-domain'
     | '/api/firebase-house-activation'
@@ -631,6 +644,7 @@ export interface RootRouteChildren {
   ApiFirebaseCloudMailRoute: typeof ApiFirebaseCloudMailRoute
   ApiFirebaseCloudNewspaperRoute: typeof ApiFirebaseCloudNewspaperRoute
   ApiFirebaseCloudReadRoute: typeof ApiFirebaseCloudReadRoute
+  ApiFirebaseCloudRelationsRoute: typeof ApiFirebaseCloudRelationsRoute
   ApiFirebaseCloudTreasuryRoute: typeof ApiFirebaseCloudTreasuryRoute
   ApiFirebaseDomainRoute: typeof ApiFirebaseDomainRoute
   ApiFirebaseHouseActivationRoute: typeof ApiFirebaseHouseActivationRoute
@@ -807,6 +821,13 @@ declare module '@tanstack/react-router' {
       path: '/api/firebase-cloud-read'
       fullPath: '/api/firebase-cloud-read'
       preLoaderRoute: typeof ApiFirebaseCloudReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-cloud-relations': {
+      id: '/api/firebase-cloud-relations'
+      path: '/api/firebase-cloud-relations'
+      fullPath: '/api/firebase-cloud-relations'
+      preLoaderRoute: typeof ApiFirebaseCloudRelationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/firebase-cloud-treasury': {
@@ -1034,6 +1055,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFirebaseCloudMailRoute: ApiFirebaseCloudMailRoute,
   ApiFirebaseCloudNewspaperRoute: ApiFirebaseCloudNewspaperRoute,
   ApiFirebaseCloudReadRoute: ApiFirebaseCloudReadRoute,
+  ApiFirebaseCloudRelationsRoute: ApiFirebaseCloudRelationsRoute,
   ApiFirebaseCloudTreasuryRoute: ApiFirebaseCloudTreasuryRoute,
   ApiFirebaseDomainRoute: ApiFirebaseDomainRoute,
   ApiFirebaseHouseActivationRoute: ApiFirebaseHouseActivationRoute,

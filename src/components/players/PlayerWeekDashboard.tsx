@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {CalendarDays,Castle,Feather,Mail,Newspaper,Swords} from 'lucide-react';
+import {AlertTriangle,CalendarDays,Feather,Mail,Newspaper,Sparkles,Swords} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {useServerFn} from '@/lib/visual-preview/server-fn';
 import {loadHouseHub} from '@/lib/house/house.functions';
@@ -56,12 +56,11 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
  return <section className="player-week-dash" aria-label="Resumo da semana da Casa">
   <div className="pwd-head">
    <div>
-    <p className="campaign-eyebrow">MINHA SEMANA · CASA {house.name.toUpperCase()}</p>
     <h2>Mesa do Conselho</h2>
+    <p className="pwd-sub">Casa {house.name} · resumo da semana</p>
    </div>
    <div className="pwd-head-actions">
     <Button onClick={()=>onOpenTab('missivas',{compor:'1'})}><Feather size={16}/>Escrever missiva</Button>
-    <Button variant="outline" onClick={()=>onOpenTab('ficha')}><Castle size={16}/>Gerir Casa</Button>
    </div>
   </div>
 
@@ -69,11 +68,11 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
    <article className="pwd-card">
     <div className="pwd-card-top">
      <span className="pwd-ic"><CalendarDays size={18}/></span>
-     <h3>Tempo oficial</h3>
+     <h3>Calendário</h3>
     </div>
     <p className="pwd-big">{openRound!==null?`Semana ${openRound} aberta`:'Entre semanas'}</p>
     <p className="pwd-sub">{clock?`${formatDate(dateKey(clock))} · ${formatCampaignPeriod(clock)}`:'Consultando calendário de Harptos…'}</p>
-    {weekFestivals.length>0&&<p className="pwd-pill pwd-pill--gold">✦ {weekFestivals.map(f=>f.name).join(', ')}</p>}
+    {weekFestivals.length>0&&<p className="pwd-pill pwd-pill--gold"><Sparkles size={13} aria-hidden="true"/>{weekFestivals.map(f=>f.name).join(', ')}</p>}
     <div className="pwd-card-foot">
      <Button size="sm" variant="outline" onClick={()=>onOpenTab('calendario')}>Abrir Calendário</Button>
     </div>
@@ -92,7 +91,6 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
     </p>
     <div className="pwd-card-foot">
      <Button size="sm" variant={unreadMail>0?'default':'outline'} onClick={()=>onOpenTab('missivas')}>Abrir Missivas</Button>
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('missivas',{compor:'1'})}>Nova carta</Button>
     </div>
    </article>
 
@@ -104,7 +102,9 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
     {state&&bal?<>
      <div className="pwd-res-mini">
       {RESOURCE_KEYS.map(k=><span key={k} className={'pwd-res-chip'+(bal.available[k]<0?' pwd-res-chip--neg':'')}>
-       {RESOURCE_NAMES[k].slice(0,3)}. <b>{bal.available[k]}</b>
+       {bal.available[k]<0&&<AlertTriangle size={12} aria-hidden="true"/>}
+       {RESOURCE_NAMES[k]} <b>{bal.available[k]}</b>
+       {bal.available[k]<0&&<span className="sr-only"> (déficit)</span>}
       </span>)}
      </div>
      <p className="pwd-sub">
@@ -128,7 +128,7 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
     <div className="pwd-card-foot">
      <Button size="sm" variant={newspaperUnread>0?'default':'outline'} onClick={()=>onOpenTab('jornal')}>Ler Jornal</Button>
      <Button size="sm" variant="outline" onClick={()=>onOpenTab('galeria')}>Galeria</Button>
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('documentos')}>Docs</Button>
+     <Button size="sm" variant="outline" onClick={()=>onOpenTab('documentos')}>Documentos</Button>
     </div>
    </article>
   </div>

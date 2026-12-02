@@ -207,7 +207,7 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
        {admin&&section==='reconciliation'&&<HouseReconciliation houses={[house]} records={records} admin={admin}/>}
       {admin&&section==='coverage'&&<HouseCoverage/>}
        {admin&&section==='history'&&(firebaseWorkspaceClient()!==null?
-        <p role="note" className="house-caption">Caderno reservado do Narrador ainda não homologado no Firebase. As notas privadas não entram no PDF nem no Excel.</p>:
+        <p role="note" className="house-caption">Caderno reservado do Narrador ainda não homologado no Atlas. As notas privadas não entram no PDF nem no Excel.</p>:
         <GmHouseNotes houseId={house.id}/>)}
       {section==='history'&&<>
        {admin&&houseOperationsWritable&&<AdminResourceCorrection busy={busy} run={run}/>}
@@ -225,7 +225,7 @@ function RuleEditor({catalog,houseId,writable}:{catalog:CatalogItem[];houseId:st
  const save=useServerFn(saveHouseRule),qc=useQueryClient(),[item,setItem]=useState<CatalogItem|null>(null),[message,setMessage]=useState('');
  const retry=useRef<{payload:string;key:string}|null>(null);
  const custom=()=>setItem({id:'custom-'+crypto.randomUUID(),name:'',original:'Personalizado',category:'personage',description:'',costs:[{resource:'wealth',amount:0,mode:'allocation'}],requirements:[],effects:[],duration:{months:0},source:'Adaptação do Narrador',section:'Decisão personalizada',version:'1',repeatable:false,custom:true});
- if(!writable)return <p role="note" className="house-caption">Adaptações do Narrador disponíveis para consulta. O Firebase ainda não autorizou gravar novas regras desta Casa.</p>;
+ if(!writable)return <p role="note" className="house-caption">Adaptações do Narrador disponíveis para consulta. O Atlas ainda não autorizou gravar novas regras desta Casa.</p>;
  return <details className="house-ledger"><summary>Adaptações do Narrador</summary><Button variant="outline" onClick={custom}><Plus size={16}/>Criar item personalizado</Button><label>Item<select value={item?.id??''} onChange={e=>setItem(catalog.find(i=>i.id===e.target.value)??null)}><option value="">Selecione um item</option>{catalog.map(i=><option value={i.id} key={i.id}>{i.name} · {i.original}</option>)}</select></label>{item&&<form className="campaign-form" onSubmit={async e=>{e.preventDefault();const payload=JSON.stringify({houseId,item});
  if(retry.current?.payload!==payload)retry.current={payload,key:crypto.randomUUID()};
  try{const result=await save({data:{...item,source:'Adaptação explícita do Narrador',custom:true,

@@ -22,7 +22,7 @@ describe('Firebase — visão operacional da Casa',()=>{
   it('mostra recursos atualizados sem controles de compra',()=>{
     const {container}=render(<FirebaseOperationalEconomy
       houseName="Evenhand" houseId="house-a" data={view}/>);
-    expect(screen.getByText('Economia operacional · Firebase')).toBeInTheDocument();
+    expect(screen.getByText('Economia operacional')).toBeInTheDocument();
     expect(screen.getByText('Recursos operacionais conciliados')).toBeInTheDocument();
     expect(screen.getByText('90')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Posses atualizadas · 1 exibidas'));

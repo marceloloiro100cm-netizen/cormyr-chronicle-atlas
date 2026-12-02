@@ -11,7 +11,7 @@ export async function submitFirebaseHouseOperation(
  const auth=firebasePilotAuth(),uid=auth?.current()?.uid;
  const token=await auth?.getToken();
  if(!uid||!token||uid!==auth?.current()?.uid)
-  throw Error('Sessão Firebase encerrada. Entre novamente.');
+  throw Error('Sessão encerrada. Entre novamente.');
  let confirmedRequest=request;
  if(request.action==='crest_import'){
   const {base64,mime}=request.args;
@@ -64,15 +64,15 @@ export async function submitFirebaseHouseOperation(
   if(response.status===403)
    throw Error('Você não tem permissão de edição para esta Casa.');
   if(response.status===501)
-   throw Error('Esta ação ainda não foi migrada para o Firebase. Nada foi gravado.');
+   throw Error('Esta ação ainda não foi migrada para o Atlas. Nada foi gravado.');
   if(response.status===503)
-   throw Error('A gravação desta Ficha ainda não foi homologada no Firebase. Nada foi gravado.');
+   throw Error('A gravação desta Ficha ainda não foi homologada no Atlas. Nada foi gravado.');
   if(response.status===401)
    throw Error('Sua sessão expirou. Entre novamente.');
-  throw Error('Não foi possível concluir a operação no Firebase. Nada foi confirmado.');
+  throw Error('Não foi possível concluir a operação no Atlas. Nada foi confirmado.');
  }
  const v:unknown=await response.json();
  if(!v||typeof v!=='object'||!('result' in v))
-  throw Error('O Firebase retornou uma confirmação inválida.');
+  throw Error('O Atlas retornou uma confirmação inválida.');
  return (v as {result:HouseOperationReply}).result;
 }

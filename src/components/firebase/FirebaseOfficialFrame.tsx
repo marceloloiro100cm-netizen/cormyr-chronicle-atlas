@@ -136,7 +136,7 @@ export function FirebaseOfficialHome({
       </div>
     </div>
     <div className="firebase-official-quickstats" aria-label="Resumo dos serviços">
-      <div><ShieldCheck aria-hidden="true" size={19}/><span>Identidade Firebase confirmada</span></div>
+      <div><ShieldCheck aria-hidden="true" size={19}/><span>Identidade confirmada</span></div>
       <div><CalendarDays aria-hidden="true" size={19}/>
         <span>{hasCalendar?'Calendário disponível':'Calendário temporariamente indisponível'}</span></div>
       {profile!=='editor'&&<div><Mail aria-hidden="true" size={19}/>

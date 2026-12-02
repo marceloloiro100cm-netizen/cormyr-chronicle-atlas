@@ -59,7 +59,7 @@ export function FirebaseConstructionQuote({houseId,state,onQuote}:{
     finally{setBusy(false);}
   }
   return <section className="rounded border border-current/25 p-4 space-y-3"
-    aria-label="Simulador de construções Firebase">
+    aria-label="Simulador de construções">
     <h2 className="text-lg font-semibold">Planejar construções · Simulação</h2>
     <p className="text-xs">
       Simula custos, descontos e impedimentos do catálogo oficial

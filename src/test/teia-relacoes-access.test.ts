@@ -30,7 +30,7 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(bridge).toContain("profile==='editor'&&");
     expect(bridge).not.toContain("(profile==='jogador'||profile==='editor')");
     expect(workspace).not.toContain('FirebaseRelationsAudiencePanel');
-    expect(bridge).toContain('Áreas do Conselho Firebase do Jogador');
+    expect(bridge).toContain('Áreas do Conselho do Jogador');
     expect(bridge).toContain('<FirebaseRelationsAudiencePanel/>');
     expect(bridge).toContain('relationsOpen');
     expect(bridge).toContain('<PlayersArea onSignOut={onSignOut} hideBattle/>');

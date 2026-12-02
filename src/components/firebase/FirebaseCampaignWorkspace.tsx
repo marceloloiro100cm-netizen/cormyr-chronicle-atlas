@@ -41,7 +41,7 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
     };
   }, [profile, houseKey, qc]);
   return <>
-    {profile==='jogador'&&<nav aria-label="Áreas do Conselho Firebase do Jogador"
+    {profile==='jogador'&&<nav aria-label="Áreas do Conselho do Jogador"
       className="sticky top-0 z-[100] border-b-2 border-amber-700 bg-[#f8f2e7] px-3 py-2 text-stone-900 shadow-sm">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
         <span className="mr-2 text-sm font-bold">Conselho da Casa</span>

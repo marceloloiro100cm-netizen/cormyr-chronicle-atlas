@@ -244,6 +244,19 @@
  * salvamento e dados publicados permanecem intactos. HTML histórico
  * comparado antes/depois, incluindo matéria já assinada, sem diferenças.
  * Somente os três hashes desses componentes foram recapturados.
+ *
+ * 2026-12-01 (revisão de design Impeccable, aprovada pelo proprietário):
+ * players-workspace.tsx agrupa as abas do jogador em Casa · Missivas ·
+ * Calendário · Jornal (+ Batalha); Ficha, Galeria e Documentos viram seções
+ * da Casa com os mesmos ids, rótulos e endereços (?aba=ficha etc.). A aba
+ * inicial passa a ser a Casa (Mesa do Conselho) para jogador e Narrador.
+ * "Acessar como jogador" mantém o seletor e a mesma RPC, mas só inicia a
+ * representação pelo botão Entrar. Erros de acesso ganham moldura, texto
+ * humano, Tentar novamente e Sair; o detalhe técnico fica recolhido.
+ * missivas-tab.tsx, NewspaperHub.tsx, NewspaperEditorialDesk.tsx e
+ * NewspaperCanvas.tsx só trocam "Firebase" por "Atlas"/"acervo de imagens"
+ * em textos visíveis. Nenhum controle, filtro ou RPC foi removido; os cinco
+ * hashes foram recapturados com git hash-object após revisão do diff.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -254,13 +267,13 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'af556ee42209cc9e915eb2e8d8f183044abfb872',
+  'src/components/players/players-workspace.tsx':'7d6fcaa36468ac31dcc09f1c5e8e04bb9ab797a6',
   'src/components/players/narrator-missives-hub.tsx':'0d0dd9d9d0a3c5e8df4da7285062551bcb845b9c',
-  'src/components/players/missivas-tab.tsx':'c52a9ec0184a8721c44f5be73b5d2e2dc98b746e',
-  'src/components/newspaper/NewspaperEditorialDesk.tsx':'b17210253c659d17e5da949b7664d1ab16db8c05',
-  'src/components/newspaper/NewspaperHub.tsx':'ecd29ccc8220df7ba234509f8b2a1c757c247528',
+  'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
+  'src/components/newspaper/NewspaperEditorialDesk.tsx':'9d1b5bf9f4780761c11bf4108a183ef0b33ed0ea',
+  'src/components/newspaper/NewspaperHub.tsx':'9729caa18ced9b9220b4ac3790e870042e19b6ca',
   'src/components/newspaper/newspaper-editorial.css':'c9492268317dd68815ff17197c476cc94c3dfad2',
-  'src/components/newspaper/NewspaperCanvas.tsx':'95c2c1b259d01d53ce25448885e0d7c7d188338b',
+  'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
   'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
   'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',
   'src/components/calendar/narrator-calendar.tsx':'d4d8a268f8af0f002dcffee0a610b9d712466c7b',

@@ -15,7 +15,7 @@ async function currentAuth(){
  const uid=session?.current()?.uid;
  if(!session||!uid||!token||(beforeUid&&beforeUid!==uid)||
     uid!==session.current()?.uid)
-  throw Error('Sessão Firebase encerrada. Entre novamente.');
+  throw Error('Sessão encerrada. Entre novamente.');
  return {session,uid,token};
 }
 async function requestJson(action:'upload'|'sign',args:Record<string,unknown>){
@@ -27,12 +27,12 @@ async function requestJson(action:'upload'|'sign',args:Record<string,unknown>){
  });
  if(uid!==session.current()?.uid)throw Error('Sessão alterada durante a operação.');
  if(!response.ok)throw Error(response.status===503
-  ?'Armazenamento privado ainda não homologado no Firebase.'
+  ?'Armazenamento privado ainda não homologado no Atlas.'
   :'Arquivo privado indisponível ou sem permissão.');
  const data:unknown=await response.json();
  if(!data||typeof data!=='object'||!('result' in data)||
     typeof data.result!=='object'||!data.result)
-  throw Error('O Firebase não confirmou o arquivo privado.');
+  throw Error('O Atlas não confirmou o arquivo privado.');
  return data.result as Record<string,unknown>;
 }
 /** ID estável por operação e posição, evitando duplicações em reenvios. */

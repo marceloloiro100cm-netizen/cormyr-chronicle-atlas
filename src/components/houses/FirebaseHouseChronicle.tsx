@@ -97,7 +97,7 @@ export function FirebaseHouseChronicle({houseName,state}:{
     <header className="space-y-1">
       <h2 className="text-lg font-semibold">Histórico, Fortuna e Vassalagem</h2>
       <p className="text-sm opacity-75">
-        {houseName} · Somente dados da ficha autorizada no Firebase
+        {houseName} · Somente dados da ficha autorizada no Atlas
       </p>
     </header>
     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">

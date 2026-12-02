@@ -44,20 +44,20 @@ function firebase(){
 }
 async function request<T>(path:string,body:Record<string,unknown>):Promise<T>{
   const jwt=await firebase()?.getToken();
-  if(!jwt)throw Error('Acesse sua conta pela página principal do Firebase.');
+  if(!jwt)throw Error('Acesse sua conta pela página principal do Atlas.');
   const res=await fetch(path,{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${jwt}`},
     body:JSON.stringify(body),
   });
   if(!res.ok)throw Error(res.status===401
-    ?'Sua sessão Firebase expirou; entre novamente.':
+    ?'Sua sessão expirou; entre novamente.':
     res.status===403?'Sua Casa não tem acesso a este histórico.':
     res.status===503?'Histórico ainda não homologado ou indisponível.':
     'Não foi possível consultar o histórico.');
   const raw:unknown=await res.json();
   if(!raw||typeof raw!=='object'||!('result' in raw))
-    throw Error('Resposta inválida do Firebase.');
+    throw Error('Resposta inválida do Atlas.');
   return (raw as {result:T}).result;
 }
 const number=(value:number)=>value.toLocaleString('pt-BR');
@@ -102,9 +102,9 @@ function FirebaseTreasuryHistory(){
     <header className="space-y-2">
       <h1 className="text-2xl font-semibold">Cormyr · Histórico de Tesouro</h1>
       <p className="text-sm">Somente leitura, com conferência da cadeia de
-        lançamentos no Firebase. Não altera fichas ou saldos.</p>
+        lançamentos no Atlas. Não altera fichas ou saldos.</p>
       <a className="underline text-sm" href="/firebase-access">
-        Voltar ao acesso Firebase
+        Voltar ao acesso
       </a>
     </header>
     {session&&session.profile==='editor'&&

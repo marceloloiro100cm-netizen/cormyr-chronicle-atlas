@@ -12,14 +12,14 @@ const HASH=/^[a-f0-9]{64}$/;
 const SAFE_CODE=/^[a-z_]{1,64}$/;
 
 export const HOUSE_ACTIVATION_MESSAGES:Record<string,string>={
- authentication_required:'Sua sessão Firebase expirou. Entre novamente como Narrador.',
+ authentication_required:'Sua sessão expirou. Entre novamente como Narrador.',
  narrator_required:'Esta conta não está autorizada como Narrador para ativar Casas.',
  access_denied:'A solicitação foi bloqueada pela proteção de origem.',
- house_activation_disabled:'A ativação de Casas está desabilitada nesta revisão do Firebase.',
+ house_activation_disabled:'A ativação de Casas está desabilitada nesta revisão do Atlas.',
  house_activation_unavailable:'O serviço de ativação está indisponível. Nenhuma ativação foi confirmada por esta resposta.',
  house_access_unavailable:'O servidor não conseguiu validar o perfil de Narrador no Firestore.',
  house_catalog_unavailable:'O servidor não conseguiu consultar o catálogo de Casas no Firestore.',
- publish_campaign_first:'Publique primeiro o HUB oficial e confirme que o Firebase é a fonte da campanha.',
+ publish_campaign_first:'Publique primeiro o HUB oficial e confirme que o Atlas é a fonte da campanha.',
  calendar_unavailable:'O calendário operacional da campanha está indisponível.',
  source_stage_unavailable:'As etapas históricas de importação ainda não estão prontas.',
  house_source_unavailable:'A ficha importada desta Casa não está disponível.',
@@ -33,7 +33,7 @@ export const HOUSE_ACTIVATION_MESSAGES:Record<string,string>={
  state_exceeds_firestore_budget:'A ficha excede o limite seguro de armazenamento.',
  existing_document_requires_review:'Já há documentos operacionais parciais. A ativação não sobrescreveu nenhum.',
  house_month_catch_up_failed:'Não foi possível reconciliar o mês da ficha sem alterar a origem.',
- house_activation_invalid_response:'O Firebase retornou um resultado de ativação inválido.',
+ house_activation_invalid_response:'O Atlas retornou um resultado de ativação inválido.',
 };
 export function houseActivationMessage(code:string,status=0):string{
  return HOUSE_ACTIVATION_MESSAGES[code]??

@@ -51,7 +51,7 @@ async function submitPlayer(value:Record<string,unknown>){
   requireChange:value['requireChange']===true,
   memberHouseIds:[houseId],editHouseIds:edits,attrHouseIds:attrs,
  });
- return {message:'Conta e vínculo salvos no Firebase.',playerId:r.playerId};
+ return {message:'Conta e vínculo salvos no Atlas.',playerId:r.playerId};
 }
 let stop:ReturnType<typeof setTimeout>|null=null;
 export function activateFirebaseWorkspace(){
@@ -183,10 +183,10 @@ export function activateFirebaseWorkspace(){
  registerWorkspaceFunction(registerPlayer,async input=>{
   const data=input?.data??{};
   if(!data.userId)
-    throw Error('Para criar uma conta Firebase, use Cadastrar conta e jogador com e-mail e senha.');
+    throw Error('Para criar uma conta, use Cadastrar conta e jogador com e-mail e senha.');
   const account=(await listAccounts()).find(x=>x.uid===data.userId);
   if(!account||!account.email)
-    throw Error('Conta Firebase não localizada. Use a gestão de contas Firebase.');
+    throw Error('Conta não localizada. Use a gestão de contas.');
   return submitPlayer({
    playerId:account.playerId,name:data.name,email:account.email,
    houseId:data.houseId,active:true,canEdit:data.canEdit,
@@ -205,7 +205,7 @@ export function activateFirebaseWorkspace(){
    profile:'editor',active:true,requireChange:true,
    memberHouseIds:[],editHouseIds:[],attrHouseIds:[],
   });
-  return {message:'Conta editorial salva no Firebase sem vínculo com Casas.'};
+  return {message:'Conta editorial salva no Atlas sem vínculo com Casas.'};
  });
  registerWorkspaceFunction(inspectLeonardoAccess,async input=>{
   const email=String(input?.data?.email??'').trim().toLowerCase();

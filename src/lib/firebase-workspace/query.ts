@@ -1,6 +1,6 @@
 export type Row=Record<string,any>;
 export type QueryStep={op:string;args:any[]};
-const bad=()=>{throw Error('Consulta não suportada pelo Firebase.');};
+const bad=()=>{throw Error('Consulta não suportada.');};
 /** Filters are applied only AFTER server authorization has removed unreadable rows. */
 export function queryRows(source:Row[],steps:QueryStep[]){
  if(!Array.isArray(steps)||steps.length>40)bad();

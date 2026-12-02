@@ -75,7 +75,7 @@ export function applyHouseCrestOperation(
  const {path}=z.object({path:z.string().min(1).max(400)}).parse(args);
  const match=/^private\/([a-f0-9]{64})\/([^/\u0000-\u001f\u007f]{1,128})\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp)$/i.exec(path);
  if(!match||match[1]!==context.snapshotId||match[2]!==context.actorUid)
-  throw Error('Brasão privado não pertence à sessão Firebase atual.');
+  throw Error('Brasão privado não pertence à sessão atual.');
  if(state.phase!=='draft'&&!context.admin)
   throw Error('Brasão de casa ativa exige edição do Narrador.');
  if(!context.admin&&state.importSources.length)

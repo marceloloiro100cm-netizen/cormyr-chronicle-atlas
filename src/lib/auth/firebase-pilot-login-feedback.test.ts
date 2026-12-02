@@ -4,7 +4,7 @@ import {firebasePilotLoginFailure} from './firebase-pilot-login-feedback';
 describe('Firebase login and Cloud role acceptance are distinct states',()=>{
   it('does not call a successful login a failed password when Cloud is disabled',()=>{
     const message=firebasePilotLoginFailure(true);
-    expect(message).toContain('senha foi aceita pelo Firebase');
+    expect(message).toContain('senha foi aceita');
     expect(message).toContain('Atlas está indisponível');
     expect(message).not.toContain('senha incorreta');
   });

@@ -35,7 +35,7 @@ async function requestArchive<T>(action:'listOriginalMail'|'listOriginalMailOpti
   fields:Record<string,unknown>={}):Promise<T>{
   const auth=firebasePilotAuth();
   const startingUid=auth?.current()?.uid;
-  if(!auth||!startingUid)throw Error('Sessão Firebase indisponível.');
+  if(!auth||!startingUid)throw Error('Sessão indisponível.');
   const token=await auth.getToken();
   if(!token||auth.current()?.uid!==startingUid)
     throw Error('Sua sessão mudou. Entre novamente.');
@@ -46,7 +46,7 @@ async function requestArchive<T>(action:'listOriginalMail'|'listOriginalMailOpti
   });
   if(!response.ok)throw Error(response.status===403||response.status===401
     ?'Sua conta não tem mais acesso às missivas.'
-    :'As missivas históricas ainda não estão disponíveis no Firebase.');
+    :'As missivas históricas ainda não estão disponíveis no Atlas.');
   const json:unknown=await response.json();
   if(!json||typeof json!=='object'||!('result' in json)||
      auth.current()?.uid!==startingUid)
@@ -197,7 +197,7 @@ export function FirebaseOriginalMissivas({
     {filterHost?createPortal(filterPanel,filterHost):filterPanel}
     <div>
       <p className="campaign-status-banner" role="status">
-        Acervo original do Firebase · Somente consulta.
+        Acervo original do Atlas · Somente consulta.
         O envio, a leitura confirmada, a edição e a troca de semana permanecem
         bloqueados nesta tela até homologação operacional.
       </p>
@@ -298,7 +298,7 @@ export function FirebaseOriginalMissivas({
                   </article>)}
                 </section>}
                 <p className="text-xs opacity-70">
-                  Referência histórica original. Nenhuma ação será gravada no Firebase.
+                  Referência histórica original. Nenhuma ação será gravada no Atlas.
                 </p>
               </div>}
             </article>;
@@ -312,7 +312,7 @@ export function FirebaseOriginalMissivas({
       <p className="campaign-eyebrow">NARRADOR · CORRESPONDÊNCIA</p>
       <h2>Central de missivas</h2>
       <p>Filtros, cartas e respostas do acervo original importado, conferidos
-        pelo Firebase conforme a sessão do Narrador.</p>
+        conforme a sessão do Narrador.</p>
     </header>
     {view}
   </section>;

@@ -375,9 +375,9 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
     {props.offlineRecovery&&<div className="folha-alert" role="alert">
      <strong>Texto recuperável neste dispositivo.</strong>
      {' '}Há uma cópia local da edição feita em {new Date(props.offlineRecovery.updatedAt).toLocaleString('pt-BR')}.
-     {' '}Ela não será enviada nem substituirá a versão do Firebase sem sua escolha.
+     {' '}Ela não será enviada nem substituirá a versão do Atlas sem sua escolha.
      {current&&props.offlineRecovery.baseVersion!==current.version&&
-      <p>A versão do Firebase mudou desde essa cópia; confira o texto antes de salvar.</p>}
+      <p>A versão do Atlas mudou desde essa cópia; confira o texto antes de salvar.</p>}
      <div className="folha-check-actions">
       <button type="button" className="folha-text-action" disabled={busy}
        onClick={props.onRecoverOffline}>Recuperar texto local</button>
@@ -386,12 +386,12 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
      </div>
     </div>}
     {props.offlineNeedsReview&&<div className="folha-alert" role="alert">
-     O conteúdo deste dispositivo precisa de confirmação antes de substituir a versão do Firebase.
+     O conteúdo deste dispositivo precisa de confirmação antes de substituir a versão do Atlas.
      Confira a edição e clique em <strong>Salvar</strong> para confirmar. O autosave fica
      suspenso até sua decisão, evitando sobrescrever alterações mais recentes.
     </div>}
     {props.offlineStorageDenied&&<div className="folha-alert" role="alert">
-     Este navegador bloqueou a cópia local. A edição continuará tentando salvar no Firebase,
+     Este navegador bloqueou a cópia local. A edição continuará tentando salvar no Atlas,
      mas a proteção contra fechamento sem conexão não está disponível neste dispositivo.
     </div>}
     {props.error&&<div className="folha-alert" role="alert">{props.error}</div>}
@@ -518,7 +518,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
         <h4>Cópias locais neste dispositivo</h4>
         <p>Histórico de versões deste navegador, incluindo alterações ainda não sincronizadas.
          Exporte o texto (.txt) ou a cópia integral (.json) quando quiser guardar um arquivo.
-         Recuperar grava a versão na edição em andamento, depois de confirmar; o Firebase guarda a anterior.</p>
+         Recuperar grava a versão na edição em andamento, depois de confirmar; o Atlas guarda a anterior.</p>
         {props.localBackups.slice(0,100).map((backup,index)=><div key={backup.editionId+':'+backup.updatedAt+':'+index} className="folha-archive-row">
          <div><strong>{backup.snapshot.title}</strong>
           <small>{backup.snapshot.subtitle} · {new Date(backup.updatedAt).toLocaleString('pt-BR')}</small></div>

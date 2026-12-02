@@ -45,7 +45,7 @@ export function FirebaseRelationsNarratorPreview({playerName,houses,onReturn}:{
     <p className="text-sm">
       Esta prévia mostra somente o recorte de comunicados diplomáticos publicados.
       Não simula permissões, propostas privadas, correspondências ou edição do jogador.
-      O teste real de acesso exige entrar com uma conta de Jogador Firebase.
+      O teste real de acesso exige entrar com uma conta de Jogador.
     </p>
     {houses.length===0?<p role="status">Este jogador não possui Casa vinculada na campanha.</p>:
       <label className="block text-sm font-semibold">Casa representada

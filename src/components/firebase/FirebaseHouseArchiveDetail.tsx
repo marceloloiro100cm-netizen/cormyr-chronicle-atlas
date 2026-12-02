@@ -38,7 +38,7 @@ export function FirebaseHouseArchiveDetail({houseId}:{houseId:string}){
       const uid=auth?.current()?.uid;
       const token=await auth?.getToken();
       if(!token||!uid||auth?.current()?.uid!==uid)
-        throw Error('Sessão Firebase não confirmada.');
+        throw Error('Sessão não confirmada.');
       const response=await fetch('/api/firebase-house-source',{
         method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},

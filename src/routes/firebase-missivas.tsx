@@ -26,10 +26,10 @@ function FirebaseOriginalMailRoute(){
     const auth=firebasePilotAuth();
     setRole(null);setLoading(true);setMessage('');
     try{
-      if(!auth)throw Error('Firebase não configurado neste ambiente.');
+      if(!auth)throw Error('Login não configurado neste ambiente.');
       const token=await auth.getToken();
       const uid=auth.current()?.uid;
-      if(!token||!uid)throw Error('Entre pelo portal Firebase para consultar as missivas.');
+      if(!token||!uid)throw Error('Entre pelo portal para consultar as missivas.');
       const response=await fetch('/api/firebase-cloud-read',{
         method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
@@ -42,11 +42,11 @@ function FirebaseOriginalMailRoute(){
       if(!raw||raw.authenticated!==true||
          (raw.profile!=='jogador'&&raw.profile!=='narrador')||
          !Array.isArray(raw.memberHouseIds)||
-         auth.current()?.uid!==uid)throw Error('Perfil ou sessão não confirmado pelo Firebase.');
+         auth.current()?.uid!==uid)throw Error('Perfil ou sessão não confirmado.');
       if(id===generation.current)setRole(raw.profile);
     }catch{
       if(id===generation.current)
-        setMessage('As missivas reais não puderam ser abertas. Confira a sessão Firebase e as permissões da campanha.');
+        setMessage('As missivas reais não puderam ser abertas. Confira a sessão e as permissões da campanha.');
     }finally{
       if(id===generation.current)setLoading(false);
     }
@@ -58,7 +58,7 @@ function FirebaseOriginalMailRoute(){
     const stop=auth?.subscribe(next=>{
       if(!next||(observedUid!==null&&next.uid!==observedUid)){
         generation.current++;setRole(null);
-        setMessage('A sessão Firebase mudou. Verifique seu acesso novamente.');
+        setMessage('A sessão mudou. Verifique seu acesso novamente.');
       }
       observedUid=next?.uid??null;
     });
@@ -78,7 +78,7 @@ function FirebaseOriginalMailRoute(){
         <a className="underline" href="/firebase-access">Voltar ao Conselho</a>
       </div>
     </header>
-    {loading&&<p role="status">Confirmando acesso no Firebase…</p>}
+    {loading&&<p role="status">Confirmando acesso no Atlas…</p>}
     {!loading&&message&&<div role="alert" className="campaign-status-banner">
       {message}
       <button type="button" className="ml-2 underline" onClick={()=>void verify()}>

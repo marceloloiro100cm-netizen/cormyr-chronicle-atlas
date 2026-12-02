@@ -54,11 +54,11 @@ export function FirebaseDomainPreview(){
       setPending(false);
     }
   }
-  return <section className="mt-8 rounded border p-4" aria-label="Módulos Firebase em homologação">
-    <h2 className="text-lg font-semibold">Módulos Firebase · homologação isolada</h2>
+  return <section className="mt-8 rounded border p-4" aria-label="Módulos em homologação">
+    <h2 className="text-lg font-semibold">Módulos · homologação isolada</h2>
     <p className="my-2 text-sm">
-      Esta bancada consulta apenas os serviços no Firebase Emulator local.
-      Não importa dados e não concede acesso à campanha ou permissões além das verificadas no Firebase.
+      Esta bancada consulta apenas os serviços no Atlas Emulator local.
+      Não importa dados e não concede acesso à campanha ou permissões além das verificadas no Atlas.
       Somente leituras são oferecidas aqui; as permissões são conferidas no servidor.
     </p>
     {!enabled?<p role="status">A bancada de módulos não está habilitada neste ambiente.</p>:
@@ -88,7 +88,7 @@ export function FirebaseDomainPreview(){
         </div>}
         <button type="button" className="rounded border px-4 py-2" disabled={pending}
           onClick={()=>void run()}>
-          {pending?'Consultando…':'Consultar módulo Firebase'}
+          {pending?'Consultando…':'Consultar módulo'}
         </button>
         {selected.key==='calendar'&&<button type="button"
           className="rounded border px-4 py-2" onClick={()=>setWatching(v=>!v)}>

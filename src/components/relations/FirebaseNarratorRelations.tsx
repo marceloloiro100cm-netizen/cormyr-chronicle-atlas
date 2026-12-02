@@ -129,7 +129,7 @@ function titleOf(ref:Ref,entities:Entity[]){
 async function action<T>(payload:Record<string,unknown>):Promise<T>{
   const auth=firebasePilotAuth();
   const uid=auth?.current()?.uid;
-  if(!auth||!uid)throw Error('Sessão Firebase indisponível.');
+  if(!auth||!uid)throw Error('Sessão indisponível.');
   const token=await auth.getToken();
   if(!token||auth.current()?.uid!==uid)throw Error('Sessão alterada. Entre novamente.');
   const response=await fetch('/api/firebase-cloud-relations',{
@@ -1285,7 +1285,7 @@ export function FirebaseNarratorRelations(){
              </div>
            </section>
            <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
-             <h4 className="font-semibold">Espionagem — operações no Firebase</h4>
+             <h4 className="font-semibold">Espionagem — operações no Atlas</h4>
              {signals.spyCoverage==='disabled'?
                <p className="text-sm">Integração operacional de Espionagem desabilitada.
                  Consulte o módulo original de Espionagem para o acervo.</p>:

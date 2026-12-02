@@ -15,7 +15,7 @@ describe('Firebase Hub Temporal — leitura Harptos',()=>{
     expect(container.querySelector('[aria-current="date"]'))
       .toHaveTextContent('1ª désdia');
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByText(/Data preservada no Firebase/))
+    expect(screen.getByText(/Data preservada no Atlas/))
       .toBeInTheDocument();
   });
 

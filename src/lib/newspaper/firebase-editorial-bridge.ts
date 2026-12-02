@@ -21,7 +21,7 @@ type HistoricalDraft={id:string;editionNo:number;sourceVersion:number;
   title:string;subtitle:string;template:NewspaperTemplate;font_style:NewspaperFont;
   blocks:NewspaperBlock[];version:number;state:'draft';campaignDate:string;updatedAt?:string|null};
 const HISTORICAL_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const prohibited='Esta funcionalidade do jornal ainda requer a integração do Firebase Storage ou das configurações editoriais.';
+const prohibited='Esta funcionalidade do jornal ainda requer a integração do acervo de imagens ou das configurações editoriais.';
 // If a save commits but its HTTP response is lost, retry the exact same
 // requestKey so the server's idempotent audit returns the committed version.
 const pendingEditionKeys=new Map<string,string>();
@@ -59,7 +59,7 @@ async function request<T>(body:Record<string,unknown>):Promise<T>{
  const auth=firebasePilotAuth(),uid=auth?.current()?.uid;
  const token=await auth?.getToken();
  if(!uid||!token||auth?.current()?.uid!==uid)
-  throw Error('Sessão Firebase inválida. Entre novamente.');
+  throw Error('Sessão inválida. Entre novamente.');
  // Never leave the editor indefinitely in "saving" on a stalled request.
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),20_000);
@@ -71,7 +71,7 @@ async function request<T>(body:Record<string,unknown>):Promise<T>{
    signal:controller.signal,body:JSON.stringify(body),
   });
  }catch{
-  throw Object.assign(Error('Sem confirmação do Firebase. A cópia permanece neste dispositivo.'),{status:503});
+  throw Object.assign(Error('Sem confirmação do Atlas. A cópia permanece neste dispositivo.'),{status:503});
  }finally{clearTimeout(timeout);}
  if(auth?.current()?.uid!==uid)throw Error('Sessão alterada durante a redação.');
  // Limite semanal definido pelo Narrador no Hub Temporal (Ajustes).
@@ -97,7 +97,7 @@ async function request<T>(body:Record<string,unknown>):Promise<T>{
 }
 async function publishedRequest<T>(action:'listNewspaper'|'getNewspaper',id?:string):Promise<T>{
  const auth=firebasePilotAuth(),uid=auth?.current()?.uid,token=await auth?.getToken();
- if(!uid||!token||auth?.current()?.uid!==uid)throw Error('Sessão Firebase expirada.');
+ if(!uid||!token||auth?.current()?.uid!==uid)throw Error('Sessão expirada.');
  const response=await fetch('/api/firebase-cloud-read',{
   method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
   headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
@@ -295,7 +295,7 @@ const content=(v:DraftInput)=>({
  publishOn:v.publish_on??null,
 });
 export async function createFirebaseNewspaperEdition(input:DraftInput):Promise<NewspaperEdition>{
- if(!isFirebaseNewspaperWorkspace())throw Error('Área Firebase não está ativa.');
+ if(!isFirebaseNewspaperWorkspace())throw Error('Área editorial não está ativa.');
  if(!input.blocks.length||input.blocks.some(b=>b.imagePath))
   throw Error(prohibited);
  const saved=await request<CloudEdition>({action:'saveEdition',requestKey:crypto.randomUUID(),
@@ -322,14 +322,14 @@ export async function loadFirebaseNewspaperReceipts():Promise<{
  }
 }
 export async function markFirebaseNewspaperRead(id:string,read:boolean):Promise<void>{
- if(!isFirebaseNewspaperWorkspace())throw Error('Área Firebase não está ativa.');
+ if(!isFirebaseNewspaperWorkspace())throw Error('Área editorial não está ativa.');
  if(typeof id!=='string'||!/^[-a-zA-Z0-9]{1,128}$/.test(id))
   throw Error('Edição inválida.');
  await request({action:read?'markRead':'markUnread',id});
 }
 export async function updateFirebaseNewspaperEdition(
  current:NewspaperEdition,input:UpdateInput):Promise<NewspaperEdition>{
- if(!isFirebaseNewspaperWorkspace())throw Error('Área Firebase não está ativa.');
+ if(!isFirebaseNewspaperWorkspace())throw Error('Área editorial não está ativa.');
  if(!CLOUD.test(current.id)){
   if(!HISTORICAL_ID.test(current.id)||current.state!=='draft')
    throw Error('Esta edição histórica não é um rascunho editável. O original permanece preservado.');
@@ -355,7 +355,7 @@ export async function updateFirebaseNewspaperEdition(
    content:{...content(input),campaignDate:input.campaign_date}});
   if(saved.id!==current.id||saved.editionNo!==current.edition_no||
      saved.state!=='draft'||saved.version!==current.version+1)
-   throw Error('Versão devolvida pelo Firebase não corresponde ao rascunho.');
+   throw Error('Versão devolvida não corresponde ao rascunho.');
   return {...current,title:saved.title,subtitle:saved.subtitle,
    template:saved.template,font_style:saved.font_style,
    campaign_date:saved.campaignDate,blocks:safeNewspaperBlocks(saved.blocks),

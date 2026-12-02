@@ -79,7 +79,7 @@ export function FirebaseCouncilHouseTools({
       if(result.houseId!==houseId)throw Error('Resposta de Tesouro de outra Casa recusada.');
       setTreasury({...treasury,balance:result.balance,version:result.version});
       setMessage(result.duplicate?'Lançamento já registrado.':
-        'Lançamento registrado no Tesouro operacional Firebase.');
+        'Lançamento registrado no Tesouro operacional.');
       setDelta('');setReason('');setRequestKey(newRequestKey());
     }catch(e){
       // Preserva a chave e os dados em falha de rede para repetição idempotente.
@@ -87,10 +87,10 @@ export function FirebaseCouncilHouseTools({
     }finally{setSaving(false);}
   }
 
-  return <section aria-label={`Ferramentas Firebase da Casa ${houseName}`}
+  return <section aria-label={`Ferramentas da Casa ${houseName}`}
     className="space-y-4">
     <header className="space-y-1">
-      <h2 className="text-xl font-semibold">Economia e construções no Firebase</h2>
+      <h2 className="text-xl font-semibold">Economia e construções no Atlas</h2>
       <p className="text-sm opacity-75">
         Casa {houseName}. Consultas autorizadas pelo servidor; acervo histórico preservado.
       </p>
@@ -99,11 +99,11 @@ export function FirebaseCouncilHouseTools({
     {!loading&&<>
       <FirebaseOperationalEconomy houseName={houseName} houseId={houseId} data={economy}/>
       <section className="rounded border border-current/25 p-4 space-y-3"
-        aria-label="Tesouro operacional Firebase">
+        aria-label="Tesouro operacional">
         <h3 className="text-lg font-semibold">Tesouro operacional</h3>
         {narrator?
           !treasury?.canAdjust||treasury.version===null
-            ?<p>Os lançamentos ainda não estão liberados para esta Casa no Firebase.</p>
+            ?<p>Os lançamentos ainda não estão liberados para esta Casa no Atlas.</p>
             :<>
               <p>Saldo operacional: <strong>{treasury.balance?.toLocaleString('pt-BR')
                 ??'Não informado'}</strong>. Versão {treasury.version}.</p>

@@ -32,7 +32,7 @@ export function FirebaseHouseReconciliationAudit({houseId,report}:{
         Diagnóstico administrativo de reconciliação
       </h2>
       <p className="text-sm opacity-75">
-        Visível apenas ao Narrador · consulta Firebase somente leitura
+        Visível apenas ao Narrador · consulta somente leitura
       </p>
     </header>
     {!available?<p role="status" className="text-sm">

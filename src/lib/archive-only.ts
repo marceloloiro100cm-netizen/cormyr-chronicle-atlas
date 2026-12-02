@@ -103,4 +103,4 @@ export function shouldBlockLegacyRequest(pathname: string, handlerType?: string)
 }
 
 export const ARCHIVE_UNAVAILABLE_MESSAGE =
-  'Conselho em manutenção. Os dados históricos estão preservados para a migração ao Firebase.' as const;
+  'Conselho em manutenção. Os dados históricos estão preservados para a migração ao Atlas.' as const;

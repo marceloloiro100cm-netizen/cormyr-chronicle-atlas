@@ -7,7 +7,7 @@ import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 type Session={authenticated:boolean;profile:string;memberHouseIds:string[]};
 export const Route=createFileRoute('/firebase-hub')({
   component:FirebaseNarratorHubRoute,
-  head:()=>({meta:[{title:'HUB Temporal do Narrador — Cormyr'}]}),
+  head:()=>({meta:[{title:'Hub Temporal do Narrador — Cormyr'}]}),
 });
 
 /**
@@ -25,7 +25,7 @@ function FirebaseNarratorHubRoute(){
     const auth=firebasePilotAuth();
     setApproved(false);setChecking(true);setMessage('');
     try{
-      if(!auth)throw Error('Firebase não configurado');
+      if(!auth)throw Error('Login não configurado');
       const token=await auth.getToken();
       const uid=auth.current()?.uid;
       if(!token||!uid)throw Error('Sessão não encontrada');
@@ -34,7 +34,7 @@ function FirebaseNarratorHubRoute(){
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({action:'session'}),
       });
-      if(!response.ok)throw Error('Firebase negou o acesso');
+      if(!response.ok)throw Error('O servidor negou o acesso');
       const body:unknown=await response.json();
       const session=body&&typeof body==='object'&&'result' in body
         ?(body as {result:Session}).result:null;
@@ -44,7 +44,7 @@ function FirebaseNarratorHubRoute(){
       if(id===sequence.current)setApproved(true);
     }catch{
       if(id===sequence.current)
-        setMessage('HUB protegido: entre com uma conta de Narrador autorizada e confirme as permissões do Firebase.');
+        setMessage('HUB protegido: entre com uma conta de Narrador autorizada e confirme as permissões do Atlas.');
     }finally{
       if(id===sequence.current)setChecking(false);
     }
@@ -56,7 +56,7 @@ function FirebaseNarratorHubRoute(){
     const unsubscribe=auth?.subscribe(next=>{
       if(!next||(observedUid!==null&&next.uid!==observedUid)){
         sequence.current++;setApproved(false);
-        setMessage('A identidade Firebase mudou. Verifique o acesso ao HUB novamente.');
+        setMessage('A identidade mudou. Verifique o acesso ao HUB novamente.');
       }
       observedUid=next?.uid??null;
     });
@@ -68,8 +68,8 @@ function FirebaseNarratorHubRoute(){
     <header className="campaign-heading">
       <div>
         <p className="campaign-eyebrow">SEGUNDA TEMPORADA · NARRADOR</p>
-        <h1>HUB Temporal · Firebase oficial</h1>
-        <p>Configure e confira a semana do Reino no Firebase, sem alterar
+        <h1>Hub Temporal</h1>
+        <p>Configure e confira a semana do Reino no Atlas, sem alterar
           as telas históricas do Conselho.</p>
       </div>
       <div className="campaign-actions">

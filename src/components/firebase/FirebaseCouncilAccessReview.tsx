@@ -12,12 +12,12 @@ export function FirebaseCouncilAccessReview({
 }:{narrator:boolean;houses:House[]}){
   if(!narrator)return null;
   const available=houses.filter(h=>h.season===2).map(h=>({id:h.id,name:h.name}));
-  return <section aria-label="Revisão de contas Firebase" className="space-y-3">
-    <h2 className="text-xl font-semibold">Contas pendentes do Firebase</h2>
+  return <section aria-label="Revisão de contas" className="space-y-3">
+    <h2 className="text-xl font-semibold">Contas pendentes do Atlas</h2>
     <p className="text-sm">
       Consulta reservada ao Narrador. O diagnóstico histórico abaixo é
       somente uma prévia e não altera contas. A gestão operacional é separada
-      e só fica disponível depois da homologação de segurança no Firebase.
+      e só fica disponível depois da homologação de segurança no Atlas.
     </p>
     <FirebaseAccountManager houses={houses}/>
     <FirebasePendingAccessReview

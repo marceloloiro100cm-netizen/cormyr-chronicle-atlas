@@ -40,7 +40,7 @@
   results.replaceChildren();
   if(q.length<2){const p=document.createElement('p');p.textContent='Digite ao menos duas letras para buscar casas, regiões, artigos e músicas.';results.append(p);return;}
   const found=entries.filter(e=>matches(e,q)).slice(0,40);
-  const status=document.createElement('p');status.className='global-search-status';status.textContent=found.length===40?'Exibindo os 40 primeiros resultados. Refine a busca.':found.length+' resultados.';results.append(status);
+  const status=document.createElement('p');status.className='global-search-status';status.textContent=found.length===40?'Exibindo os 40 primeiros resultados. Refine a busca.':found.length+(found.length===1?' resultado.':' resultados.');results.append(status);
   if(!found.length)return;
   for(const entry of found){
    const b=document.createElement('button');b.type='button';b.className='global-search-result';

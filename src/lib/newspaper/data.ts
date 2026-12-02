@@ -125,7 +125,7 @@ export async function signedNewspaperAsset(path:string):Promise<string>{
  if(isFirebaseNewspaperWorkspace()){
   if(/^\/api\/public\/newspaper-file\?edition=[-A-Za-z0-9_]{1,128}$/.test(path))return path;
   if(isFirebaseNewspaperMediaPath(path))return readFirebaseNewspaperMedia(path);
-  throw Error('Anexo original ainda não reconciliado no Firebase Storage.');
+  throw Error('Anexo original ainda não reconciliado no acervo de imagens.');
  }
  const {data,error}=await db.storage.from(PAPER_BUCKET).createSignedUrl(path,3600);
  if(error||!data?.signedUrl)throw error??new Error('Arquivo temporariamente indisponível.');
@@ -164,7 +164,7 @@ export async function preflightNewspaperSourceImage(
 ):Promise<void>{
  if(!isFirebaseNewspaperWorkspace())return;
  if(!isFirebaseNewspaperMediaPath(path)||!path.includes('/'+kind+'/'))
-  throw Error('Imagem histórica ou origem incorreta ainda não reconciliada com Firebase Storage.');
+  throw Error('Imagem histórica ou origem incorreta ainda não reconciliada com o acervo de imagens.');
  const url=await readFirebaseNewspaperMedia(path);
  if(typeof URL!=='undefined'&&typeof URL.revokeObjectURL==='function')
   URL.revokeObjectURL(url);
@@ -172,7 +172,7 @@ export async function preflightNewspaperSourceImage(
 export async function signedCommissionImage(path:string):Promise<string>{
  if(isFirebaseNewspaperWorkspace()){
   if(isFirebaseNewspaperMediaPath(path))return readFirebaseNewspaperMedia(path);
-  throw new Error('Imagem histórica de encomenda não reconciliada com o Firebase Storage.');
+  throw new Error('Imagem histórica de encomenda não reconciliada com o acervo de imagens.');
  }
  const {data,error}=await db.storage.from(COMMISSION_BUCKET).createSignedUrl(path,3600);
  if(error||!data?.signedUrl)throw error??new Error('Imagem temporariamente indisponível.');
@@ -264,7 +264,7 @@ export async function uploadStaffPhoto(file:File):Promise<string>{
  // usa saveNewspaperStaffWithPhoto, que salva a foto E o funcionário juntos.
  // Não atribuir uma falha deste adaptador antigo à homologação do Storage.
  if(isFirebaseNewspaperWorkspace())
-  throw new Error('Esta tela do Jornal usa o envio antigo. Reabra o Jornal para carregar a versão atualizada e enviar a fotografia pelo Firebase.');
+  throw new Error('Esta tela do Jornal usa o envio antigo. Reabra o Jornal para carregar a versão atualizada e enviar a fotografia.');
  if(file.size>5*1024*1024)throw new Error('A foto deve ter no máximo 5 MB.');
  const ext={'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp'}[file.type];
  if(!ext)throw new Error('Envie PNG, JPG ou WebP.');
@@ -280,7 +280,7 @@ export async function uploadStaffPhoto(file:File):Promise<string>{
 export async function saveNewspaperStaffWithPhoto(input:{
  id?:string;requestId:string;name:string;specialty:string;bio:string;sortOrder?:number;
 },file:File):Promise<void>{
- if(!isFirebaseNewspaperWorkspace())throw Error('Área editorial Firebase indisponível.');
+ if(!isFirebaseNewspaperWorkspace())throw Error('Área editorial indisponível.');
  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||
     file.size<1||file.size>5*1024*1024)
   throw Error('Escolha uma foto PNG, JPG ou WebP de até 5 MB.');
@@ -298,13 +298,13 @@ export async function saveNewspaperStaffWithPhoto(input:{
   'A foto é inválida ou ultrapassa 5 MB. Envie PNG, JPG ou WebP.':
   response.status===403?'Sua conta não tem permissão para fotos da Redação.':
   response.status===409?'O cadastro mudou durante o envio. Reabra a ficha e tente novamente.':
-  response.status===503?'O armazenamento de fotos da Redação não está disponível no Firebase.':
-  'Não foi possível salvar a fotografia no Firebase.');
+  response.status===503?'O armazenamento de fotos da Redação não está disponível no Atlas.':
+  'Não foi possível salvar a fotografia no Atlas.');
  const body:unknown=await response.json();
  if(!body||typeof body!=='object'||!('result' in body)||
     typeof body.result!=='object'||!body.result||
     typeof (body.result as {id?:unknown}).id!=='string')
-  throw Error('O Firebase não confirmou a fotografia do funcionário.');
+  throw Error('O Atlas não confirmou a fotografia do funcionário.');
 }
 export async function signedStaffPhoto(path:string):Promise<string>{
  const {data,error}=await db.storage.from(STAFF_BUCKET).createSignedUrl(path,3600);
@@ -413,7 +413,7 @@ export async function uploadEngraving(file:File,name:string,requestKey?:string):
 export async function signedEngravingImage(path:string):Promise<string>{
  if(isFirebaseNewspaperWorkspace()){
   if(isFirebaseNewspaperMediaPath(path))return readFirebaseNewspaperMedia(path);
-  throw Error('Gravura histórica ainda não reconciliada no Firebase Storage.');
+  throw Error('Gravura histórica ainda não reconciliada no acervo de imagens.');
  }
  const {data,error}=await db.storage.from(ENGRAVINGS_BUCKET).createSignedUrl(path,3600);
  if(error||!data?.signedUrl)throw error??new Error('Gravura temporariamente indisponível.');

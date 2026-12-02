@@ -126,11 +126,11 @@ export function googleAuthFeedback(code: string): string {
     case 'ACCOUNT_LINK_REQUIRED':
       return 'Esta conta Google precisa ser vinculada à sua conta já existente. Entre com e-mail e senha e clique em «Conta Google» no topo do Conselho para vincular.';
     case 'CREDENTIAL_ALREADY_IN_USE':
-      return 'Esta conta Google já está vinculada a outro usuário do Firebase. Use outra conta Google ou fale com o Narrador.';
+      return 'Esta conta Google já está vinculada a outro usuário do Atlas. Use outra conta Google ou fale com o Narrador.';
     case 'ALREADY_LINKED':
       return 'Sua conta já possui um login Google vinculado.';
     case 'USER_DISABLED':
-      return 'Esta conta está desativada no Firebase. Fale com o Narrador.';
+      return 'Esta conta está desativada no Atlas. Fale com o Narrador.';
     case 'NETWORK':
       return 'Falha de conexão ao comunicar com o Google. Tente novamente.';
     default:

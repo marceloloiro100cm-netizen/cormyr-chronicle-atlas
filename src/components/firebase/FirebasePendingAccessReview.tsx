@@ -243,7 +243,7 @@ export function FirebasePendingAccessReview({
       Casas nem modifica o snapshot histórico.</p>
     <button type="button" onClick={()=>void run()} disabled={pending}
       className="rounded border px-3 py-2 text-sm">
-      {pending?'Conferindo…':'Conferir cadastros no Firebase'}
+      {pending?'Conferindo…':'Conferir cadastros no Atlas'}
     </button>
     {error&&<p role="alert" className="text-sm">
       Não foi possível reconciliar o histórico com as contas atuais com segurança.

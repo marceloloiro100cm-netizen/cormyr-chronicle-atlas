@@ -9,7 +9,7 @@ export async function firebaseAccountRequest<T>(
  const token=await auth?.getToken();
  const uid=auth?.current()?.uid;
  if(!token||!uid||(beforeUid&&beforeUid!==uid)||auth?.current()?.uid!==uid)
-   throw Error('Entre novamente com sua conta Firebase.');
+   throw Error('Entre novamente com sua conta.');
  const response=await fetch('/api/firebase-accounts',{
    method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
@@ -22,11 +22,11 @@ export async function firebaseAccountRequest<T>(
     response.status===404?'A conta não está disponível para esta operação.':
     response.status===409?'Outra atualização alterou esta conta. Recarregue os dados e confira antes de salvar.':
     response.status===400?'Confira os dados e as permissões selecionadas.':
-    'Gestão de contas Firebase ainda não está liberada ou está indisponível.';
+    'Gestão de contas ainda não está liberada ou está indisponível.';
    throw Error(message);
  }
  const raw:unknown=await response.json();
  if(!raw||typeof raw!=='object'||!('result' in raw))
-   throw Error('Resposta de contas Firebase inválida.');
+   throw Error('Resposta de contas inválida.');
  return (raw as {result:T}).result;
 }
