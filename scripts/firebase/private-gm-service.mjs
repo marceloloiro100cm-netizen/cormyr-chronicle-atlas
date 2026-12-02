@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Narrator-private content and audited representation. Firestore Emulator
  * ONLY; no public endpoint. Authorization comes from server-side access docs.
@@ -12,7 +13,6 @@ import {requireNarrator,startRepresentation,stopRepresentation,requireSession,re
   auditFor,ACTIONS,PrivateGmError} from './private-gm-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const h=(t,id)=>createHash('sha256').update(t+':'+id).digest('hex');
 
 export function createEmulatorPrivateGmService({db,auth,snapshotId,handlers={},env=process.env}){

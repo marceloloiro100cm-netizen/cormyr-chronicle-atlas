@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure rules of the canonical character registry (port of 0062/0063:
  * save_campaign_character, save_character_relation, review_character_source,
@@ -10,7 +11,6 @@ const REVIEW=['pending','reviewed','conflict'];
 const POLICY=['year_turn','manual_exception'];
 const RELATIONS=['parent','spouse','sibling','guardian','other'];
 const ACTIONS=['link','ignore','conflict','reopen'];
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE=/^(\d{4})-\d{2}-\d{2}$/;
 
 export class CharacterError extends Error {

@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Runtime stage of the newspaper domain in Firestore Emulator ONLY. Unlike the
  * read-only projection (stage-newspaper-emulator.mjs), these collections are
@@ -20,7 +21,6 @@ const T={
   engravings:'public.campaign_newspaper_engravings',settings:'public.campaign_newspaper_settings',
 };
 const MAX_DOC=850*1024;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const readDocId=(newspaperId,userId)=>createHash('sha256').update('read:'+newspaperId+':'+userId).digest('hex');
 const int=v=>v==null||v===''?null:/^-?\d+$/.test(v)?Number(v):NaN;
 const bool=v=>v==='t'||v==='true'?true:v==='f'||v==='false'?false:null;

@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Itens 4a e 4b: gravação transacional das 55 ações da Ficha.
  * Recursos, versão, permissão e auditoria são validados em cada operação.
@@ -36,7 +37,6 @@ import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
 import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const DOMAINS=new Set(['domain','domain_edit','domain_delete']);
 const ECONOMICS=new Set<string>([...HOUSE_ECONOMIC_ACTIONS,...HOUSE_MILITARY_ACTIONS,...HOUSE_CREATION_ACTIONS,...HOUSE_DICE_ACTIONS,...HOUSE_CONTEXT_ACTIONS,...HOUSE_PURCHASE_ACTIONS,...HOUSE_LINK_ACTIONS,'undo','import']);

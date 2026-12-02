@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Read-only, bounded readiness probe for Firebase Cloud.
  * Uses the already-configured GitHub OIDC service account. Does not mutate
@@ -20,7 +21,6 @@ const SAFE_ERROR_STATUSES=new Set([
   'INVALID_ARGUMENT','FAILED_PRECONDITION','PERMISSION_DENIED',
   'UNAUTHENTICATED','NOT_FOUND','UNAVAILABLE','RESOURCE_EXHAUSTED',
 ]);
-const HASH=/^[a-f0-9]{64}$/;
 const STAGES=Object.freeze([
   'migrationDomainStage','migrationAuthStage','migrationTimeEngineStage',
   'migrationNobleHouseStage','migrationNewspaperRuntimeStage','migrationSpyStage',

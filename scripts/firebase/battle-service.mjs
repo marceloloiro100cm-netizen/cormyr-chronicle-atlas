@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Transactional battle service. Firestore Emulator ONLY; no public endpoint.
  * Authorization comes from server-side access docs at request time. The game
@@ -15,7 +16,6 @@ import * as core from './battle-core.mjs';
 
 const {BattleError}=core;
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const houseDocId=id=>createHash('sha256').update('house:'+id).digest('hex');
 
 export function createEmulatorBattleService({db,auth,snapshotId,engine={},env=process.env}){

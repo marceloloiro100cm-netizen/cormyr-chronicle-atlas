@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Owner-approved one-off Firestore correction, 21 Marpenoth 1522:
  * undo the accidental operational week 3 -> 4 while retaining the intended
@@ -18,7 +19,6 @@ const PROJECT='cormyr';
 const TARGET=Object.freeze({year:1522,month:9,day:21,festival:null});
 const REPAIR_ID='owner-repair-week-4-to-3-marpenoth-1522-20261121';
 const ACK='OWNER_FIX_21_MARPENOTH_WEEK_3_20261121';
-const HASH=/^[a-f0-9]{64}$/;
 const EVENT_ID=/^[A-Za-z0-9_-]{8,128}$/;
 function requireState(ok,reason){
   if(!ok)throw Error(reason);

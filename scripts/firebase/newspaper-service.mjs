@@ -1,3 +1,4 @@
+import {HEX64 as HASH,UUID} from './validators.mjs';
 /**
  * Transactional newspaper service. Firestore Emulator ONLY; no public
  * endpoint. Authorization is resolved from server-side access/player docs at
@@ -14,8 +15,6 @@ import * as core from './newspaper-core.mjs';
 
 const {NewspaperError}=core;
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sha=(t,id)=>createHash('sha256').update(t+':'+id).digest('hex');
 const byId=(a,b)=>String(a.id).localeCompare(String(b.id));
 

@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure Drive sync rules (port of src/lib/drive-sync.ts and SQL 0003/0004/0005).
  * Canonical form and digests are byte-compatible with the files already in the
@@ -9,7 +10,6 @@ export class DriveError extends Error {
   constructor(code,message){super(message);this.name='DriveError';this.code=code;}
 }
 const fail=(code,m)=>{throw new DriveError(code,m);};
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KEYS=['schema','entityType','id','houseId','playerId','visibility','version','baseVersion','title','content',
   'kind','letterId','createdAt','updatedAt','authorName','mailLinks','mutationId','origin'];
 const REQUIRED=['schema','entityType','id','houseId','playerId','visibility','version','baseVersion','title','content',

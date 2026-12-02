@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Transactional espionage intelligence service. Firestore Emulator ONLY; no
  * public endpoint. Authorization comes from server-side access docs at
@@ -13,7 +14,6 @@ import {spyScope} from './spy-agents-core.mjs';
 
 const {SpyError,findingDocId}=core;
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 
 export function createEmulatorSpyIntelService({db,auth,snapshotId,env=process.env}){
   assertEmulatorOnly(env,PROJECT);

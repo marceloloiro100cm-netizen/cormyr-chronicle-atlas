@@ -1,9 +1,9 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure rules of the noble house operation (port of the SQL function
  * commit_noble_house_operation). No I/O: the transactional service feeds it
  * the current sheet and ledger entry and persists the returned result.
  */
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_STATE_BYTES=900_000;
 const MAX_TEXT=20_000;
 // In SQL only unit/unit_state get special handling (commander resolution

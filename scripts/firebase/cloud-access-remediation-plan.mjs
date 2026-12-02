@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Narrator access decision DRY RUN for the immutable Firebase migration stage.
  *
@@ -7,7 +8,6 @@
  */
 import {createHash} from 'node:crypto';
 
-const HASH=/^[a-f0-9]{64}$/;
 const ID=/^[^\/\u0000-\u001f\u007f]{1,128}$/;
 const ROLES=new Set(['jogador','editor','narrador']);
 const INPUT_KEYS=['active','editHouseIds','manualReviewConfirmed',

@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
 /**
  * Cloud-only, narrator-scoped reader for archived GM Events/Adventures.
  * A completed import is not a publication decision. The Admin SDK ignores
@@ -8,7 +9,6 @@ import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval
 import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
 
-const HASH=/^[a-f0-9]{64}$/;
 const KEY=/^[A-Za-z0-9_-]{1,128}$/;
 const DOC=createHash('sha256').update('gm:atlas').digest('hex');
 export class PrivateGmCloudError extends Error{

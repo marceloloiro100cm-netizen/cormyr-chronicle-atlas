@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure rules of "A Folha Sem Selo" (port of SQL 0111 and 0117 to 0123):
  * edition stamp/audit triggers, state machine, read receipts, commissions with
@@ -13,7 +14,6 @@ export const PUBLISHED=new Set(['published','archived']);
 export const TEMPLATES=new Set(['classico','guerra','gazeta']);
 export const FONTS=new Set(['classico','editorial','condensado','gotica','romana']);
 export const COMMISSION_STATES=new Set(['pending','published','rejected']);
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PUBLIC_SRC=/^\/newspaper\/gravuras\/[A-Za-z0-9_.-]+$/;
 const FESTIVAL_ORD={midwinter:0,greengrass:3000,midsummer:6000,shieldmeet:6000,highharvestide:8000,'feast-moon':10000};
 export const MAX_PENDING_PER_HOUSE=3;

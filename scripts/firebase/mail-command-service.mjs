@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Cormyr Firebase — mail command engine. Isolated Firestore Emulator ONLY.
  *
@@ -11,7 +12,6 @@ import {assertEmulatorOnly} from './stage-firestore-emulator.mjs';
 import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const KEY=/^[a-zA-Z0-9_-]{8,128}$/;
 const MAX_SCAN=2000;
 const MAX_CONTENT=100_000;

@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Resolvers for storage-access-service.mjs over the staged domains
  * (Firestore Emulator ONLY). Each returns a strict boolean and can only
@@ -20,7 +21,6 @@ import {pathDocId} from './storage-references-core.mjs';
 import {canReadRecord} from './record-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_STRING=v=>typeof v==='string'&&v.length>0;
 
 function letterReadable(l,actor){

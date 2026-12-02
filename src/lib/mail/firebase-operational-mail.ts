@@ -1,8 +1,8 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /** Strict server-side adaptation of approved mutable Firebase mail to the original UI. */
 import type {Row} from '../firebase-workspace/query';
 import {effectiveCloudMail} from '../../../scripts/firebase/cloud-mail-delivery-core.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const validId=(v:unknown):v is string=>typeof v==='string'&&ID.test(v);
 const validThreadId=(v:unknown):v is string=>validId(v)&&(SHA.test(v)||v.length>=8);

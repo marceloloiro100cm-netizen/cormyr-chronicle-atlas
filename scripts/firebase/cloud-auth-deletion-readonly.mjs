@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Protected read-only Auth deletion audit. The approved UID arrives only via
  * GitHub protected environment secret, never CLI arguments or source control.
@@ -7,7 +8,6 @@ import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {reconcileAuthorizedAuthDeletions} from './auth-deletion-reconciliation.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const fail=code=>{throw Error('protected_auth_deletion_audit_'+code);};
 const neverWrite=()=>fail('write_forbidden');
 

@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Stage noble house sheets, ledger and rule overrides in the Firestore
  * Emulator ONLY. Source stays immutable; no data values are printed.
@@ -16,7 +17,6 @@ const T={
   houses:'public.campaign_houses',
 };
 const MAX_DOC=900_000;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const digest=s=>createHash('sha256').update(s).digest('hex');
 export const idOf=(type,id)=>digest(type+':'+id);
 export const sheetDocId=houseId=>idOf('noble-sheet',houseId);

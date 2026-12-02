@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Storage access service. Firestore Emulator ONLY; no public endpoint. It
  * authenticates the ID token, resolves the actor from the server-side access
@@ -18,7 +19,6 @@ import {newspaperScope} from './newspaper-core.mjs';
 import {canAccess,StorageAccessError,BUCKETS} from './storage-access-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const sha=(t,id)=>createHash('sha256').update(t+':'+id).digest('hex');
 const ids=v=>Array.isArray(v)&&v.every(x=>typeof x==='string'&&x.length>0);
 const RESOLVERS=['referencedByReadableContent','publicGalleryImage','newspaperAssetReadable','newspaperAssetUploadAllowed'];

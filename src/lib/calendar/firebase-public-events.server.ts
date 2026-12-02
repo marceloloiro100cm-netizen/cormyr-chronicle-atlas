@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
 /**
  * Anonymous calendar projection. Unlike the private Hub and the player's
  * region-scoped calendar, this publishes only events explicitly marked public
@@ -9,7 +10,6 @@ import {parseEventDate} from '../../../scripts/firebase/cloud-schedule-events-co
 import {festivalOccurrence,fromAbsoluteDay,dateKeyOf,type HubFestival}
   from '../../../scripts/firebase/hub-temporal-core.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const safe=(x:unknown):x is Record<string,unknown>=>Boolean(x)&&typeof x==='object'&&!Array.isArray(x);
 const valid=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
 const ready=(x:unknown)=>safe(x)&&x['status']==='complete'&&x['private']===true;

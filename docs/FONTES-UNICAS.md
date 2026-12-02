@@ -11,6 +11,8 @@ ou são conferidos contra ele; nenhum guarda uma cópia editável à mão.
 | Região → grupo de narração | `scripts/firebase/narration-groups.mjs` | Missivas, Conselho, criação de Casa, CLI | Teste confere cada Casa de `NARRATION_GROUPS` com a região do acervo. |
 | Dados públicos da Casa (nome, região, brasão, cores, sede, titular) | `data.js`, lido por `src/lib/public-archive.ts` | Atlas/Nobreza e batalha | Um download, uma interpretação, uma validação de brasão (sem `..`). |
 | Chave e identificador de nome de Casa | `scripts/firebase/house-name-key.mjs` | Atlas, Teia, gerador, criação de Casa | Mesmo nome sempre gera a mesma chave/ID. |
+| Formato de ID de documento, SHA-256 e UUID | `scripts/firebase/validators.mjs` (`DOC_ID`, `HEX64`, `UUID`) | ~80 serviços Firebase e telas | Nenhum módulo redeclara a expressão. |
+| JSON canônico (hash da batalha e da ficha) | `scripts/firebase/canonical-json.mjs` | Replay da batalha (navegador e servidor), ficha/construção, Teia | Mesma serialização nos dois lados; cada chamador mantém seu código de erro. |
 
 ## Ficam separados de propósito
 - **Ficha da Nobreza:** guarda os *efeitos de regra* da vassalagem (Poder, Influência, lealdade, mini-ficha) e os vassalos menores criados nela, que não são Casas do acervo.

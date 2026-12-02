@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Criação transacional de Casa Nobre operacional + Ficha/Economia/Tesouro + Conta de Jogador.
  *
@@ -21,7 +22,6 @@ import {houseSlug} from '../../../scripts/firebase/house-name-key.mjs';
 import {constructionStateHash} from './firebase-construction-transaction';
 import {newHouseState,RESOURCE_KEYS,type HouseState,type Resources} from './types';
 
-const SHA=/^[a-f0-9]{64}$/;
 const SLUG=/^[a-z0-9][a-z0-9-]{1,62}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const EMAIL=/^[^\s@]{1,100}@[^\s@]{1,150}\.[^\s@]{2,24}$/;

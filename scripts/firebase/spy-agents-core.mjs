@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure rules of the spy-agent roster of a house (port of SQL 0089, 0090, 0092,
  * 0094 to 0096, 0100 and 0103): recruitment into Spy Network cells, creation
@@ -15,7 +16,6 @@ export const UPGRADES={forged_documents:'Documentos falsificados',ace_in_the_hol
 export const FREE_STATUSES=new Set(['captured','dead','lost','retired']);
 export const NETWORK_ITEMS=new Set(['pros-spy-network','pros-spy-network--expanded-network']);
 const RANKS=['Verde','Treinada','Veterana','Elite'];
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CONTROL=/[\u0000-\u001f\u007f-\u009f]/;
 
 export class SpyError extends Error {

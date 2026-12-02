@@ -1,3 +1,4 @@
+import {HEX64 as HASH,UUID} from './validators.mjs';
 /**
  * Runtime stage in Firestore Emulator ONLY of the small public tables that no
  * other stager consumed: mission-link graph, migration backups, profiles,
@@ -21,8 +22,6 @@ const T={
   sourceLinks:'public.noble_house_source_links',workbooks:'public.noble_house_workbook_imports',
   legacySeed:'public.spy_legacy_seed_archive',
 };
-const HASH=/^[a-f0-9]{64}$/;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_DOC=900*1024;
 const CHUNK_THRESHOLD=400*1024,CHUNK_CHARS=150000;
 export const chunkText=t=>{const out=[];for(let i=0;i<t.length;i+=CHUNK_CHARS)out.push(t.slice(i,i+CHUNK_CHARS));return out;};

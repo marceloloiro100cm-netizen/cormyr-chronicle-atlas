@@ -1,8 +1,8 @@
+import {HEX64 as HASH} from './validators.mjs';
 /** Server-derived participants for historical and Cloud correspondence.
  * Never accept House or recipient from the reply form.
  */
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
-const HASH=/^[a-f0-9]{64}$/;
 const validId=v=>typeof v==='string'&&ID.test(v);
 
 export function cloudReplyRoute(actor,letter,snapshotId,{recipientPersonHouseId=null}={}){

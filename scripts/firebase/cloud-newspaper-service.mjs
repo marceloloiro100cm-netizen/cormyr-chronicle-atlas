@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from './validators.mjs';
 import {validateEditorialContent} from './cloud-editorial-content.mjs';
 import {validateHistoricalDraft,historicalDraftId} from './cloud-newspaper-legacy-draft.mjs';
 import {deletedNewspaperIds,deletedEditionDocId} from './newspaper-deleted.mjs';
@@ -14,7 +15,6 @@ import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 import {createHash} from 'node:crypto';
 import {validateHarptosDate,harptosKey} from './stage-temporal-emulator.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f]{1,128}$/;
 const KEY=/^[a-zA-Z0-9_-]{8,128}$/;
 const validId=value=>typeof value==='string'&&ID.test(value);

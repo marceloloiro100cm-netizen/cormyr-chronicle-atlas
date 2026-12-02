@@ -1,9 +1,9 @@
+import {HEX64 as HASH} from './validators.mjs';
 /** Protected, DISABLED Cloud runtime bootstrap: never open gameplay. */
 import {pathToFileURL} from 'node:url';
 import {inspectCloudRuntimeSources} from './cloud-runtime-source-preflight.mjs';
 import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const APPROVAL='CREATE_DISABLED_CORMYR_RUNTIME_DRAFTS';
 const ROOTS=['migrationDomainStage','migrationAuthStage',
   'migrationTimeEngineStage','migrationNobleHouseStage',

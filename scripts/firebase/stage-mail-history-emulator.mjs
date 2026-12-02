@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from './validators.mjs';
 /**
  * Private mail-history migration for verified PostgreSQL COPY snapshots.
  * Stages every receipt, reply, version, round, submission and narrator note
@@ -20,7 +21,6 @@ const TABLES=[
   'public.mail_submissions','public.narrator_mail_notes',
   'public.campaign_letter_consequences',
 ];
-const SHA=/^[a-f0-9]{64}$/;
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const objBytes=o=>Buffer.byteLength(JSON.stringify(o),'utf8');
 const validDate=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))

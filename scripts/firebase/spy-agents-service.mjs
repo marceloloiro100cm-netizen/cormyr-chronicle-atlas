@@ -1,3 +1,4 @@
+import {HEX64 as HASH,UUID} from './validators.mjs';
 /**
  * Transactional spy-agent service. Firestore Emulator ONLY; no public
  * endpoint. Authorization comes from server-side access docs at request time.
@@ -13,8 +14,6 @@ import * as core from './spy-agents-core.mjs';
 
 const {SpyError}=core;
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OPEN=op=>op.status!=='completed'&&op.status!=='cancelled';
 
 export function createEmulatorSpyAgentsService({db,auth,snapshotId,env=process.env}){

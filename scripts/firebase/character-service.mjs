@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Narrator-only transactional commands for the canonical character registry.
  * Firestore Emulator ONLY; no public endpoint. Authorization is read from the
@@ -13,7 +14,6 @@ import {requireNarrator,applyCharacterSave,validateRelation,applyReviewAction,
   characterAgeState,CharacterError} from './character-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const MAX_DASHBOARD=2000;
 
 export function createEmulatorCharacterService({db,auth,snapshotId,env=process.env}){

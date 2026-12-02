@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Cormyr: unified historical + newly authored mail inbox.
  * Backend-only, loopback Firebase Emulator preview. This module does NOT
@@ -9,7 +10,6 @@ import {createEmulatorInbox} from './letter-inbox-service.mjs';
 import {createEmulatorMailCommands} from './mail-command-service.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const ISO=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
 const FOLDERS=new Set(['all','received','sent','drafts','scheduled']);
 const SOURCES=new Set(['all','imported','runtime']);

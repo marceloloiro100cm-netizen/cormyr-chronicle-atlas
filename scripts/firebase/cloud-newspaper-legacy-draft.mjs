@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * An operational working copy of an imported DRAFT.
  * The imported stage is never mutated. Publication of imported drafts is a
@@ -5,7 +6,6 @@
  */
 import {validateEditorialContent} from './cloud-editorial-content.mjs';
 import {isNewspaperDate} from './newspaper-core.mjs';
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FIELDS=new Set(['id','type','text','subtitle','byline','caption','imageSrc',
  'titleFont','bodyFont','span','height','icon','align','imageStyle',
  'autoHeight','imageFocus','focusX','focusY','cropZoom','pinned','dropCap','commissionId']);

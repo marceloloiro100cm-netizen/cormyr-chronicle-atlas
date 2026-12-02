@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Offline-only preflight for narrator-reviewed Season 2 access corrections.
  *
@@ -12,7 +13,6 @@
  */
 import {createHash} from 'node:crypto';
 
-const HASH=/^[a-f0-9]{64}$/;
 const ID=/^[A-Za-z0-9_-]{1,128}$/;
 const REASON=/^[^\u0000-\u001f\u007f]{15,500}$/u;
 const PROFILE=new Set(['narrador','jogador','editor']);

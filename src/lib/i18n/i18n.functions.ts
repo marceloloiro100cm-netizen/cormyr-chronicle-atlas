@@ -1,9 +1,9 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 import {isPublicTranslationEntityType} from './public-translations';
 import {projectFirebaseDynamicTranslations} from './firebase-dynamic-dictionary';
 
-const SHA=/^[a-f0-9]{64}$/;
 
 export const loadDynamicTranslations=createServerFn({method:'POST'})
   .inputValidator(z.object({

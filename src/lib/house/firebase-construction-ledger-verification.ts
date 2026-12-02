@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Pure, bounded validation for construction audit event hashes and versions.
  * Does NOT re-execute purchase/quote or certify economic side effects,
@@ -6,7 +7,6 @@
 import {createHash} from 'node:crypto';
 import {RESOURCE_KEYS} from './types';
 
-const SHA=/^[a-f0-9]{64}$/;
 const SAFE=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const KEY=/^[A-Za-z0-9_-]{8,128}$/;
 const hash=(v:string)=>createHash('sha256').update(v).digest('hex');

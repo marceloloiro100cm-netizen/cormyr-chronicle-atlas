@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Transactional commands over campaign records. Firestore Emulator ONLY; no
  * public endpoint. Authorization is read from the server-side access scope at
@@ -10,7 +11,6 @@ import {recordScopeOf,canReadRecord,applyRecordCreate,applyRecordSave,applyImpor
   RecordError} from './record-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const MAX_SCAN=5000;
 const h=(t,id)=>createHash('sha256').update(t+':'+id).digest('hex');
 

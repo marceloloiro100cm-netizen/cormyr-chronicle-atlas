@@ -1,10 +1,10 @@
+import {HEX64 as SHA} from './validators.mjs';
 /** Verified read-only Treasury audit history for an already reconciled
  * Firebase Cloud runtime. Never reads secret notes or mutates migration
  * snapshots. Player responses omit actor identity and private reasons.
  */
 import {createHash} from 'node:crypto';
 
-const SHA=/^[a-f0-9]{64}$/;
 const SAFE=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const ID64=/^[a-f0-9]{64}$/;
 const MAX_TREASURY=1_000_000_000;

@@ -1,3 +1,5 @@
+import {HEX64 as HASH,UUID} from './validators.mjs';
+import {battleCanonicalJson} from './canonical-json.mjs';
 /**
  * Pure persistence rules of the battle domain (port of SQL 0076 to 0084 and of
  * the server functions battle-session, v3/live, v3/invitations and the private
@@ -15,8 +17,6 @@ export class BattleError extends Error {
 }
 const fail=(code,m)=>{throw new BattleError(code,m);};
 const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const HASH=/^[a-f0-9]{64}$/;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MAX_STATE_BYTES=800000,MAX_COMMANDS=1200,MAX_LIVE_VERSION=1500;
 export const MODEL_IDS=['evenhand-model','ashkar-model','phelles-model','stonecastle-model','torchwinter-model','grantass-model'];
 export const COMMANDERS=['tillet','noble','knight','war-mage','purple-dragon','ranger','priest','engineer','quartermaster','ashkar-raider'];
@@ -26,20 +26,7 @@ export const SCENARIOS=['plain-open','contested-woods','border-hills','narrow-pa
 
 /** Same canonical JSON as src/lib/battle/domain/replay.ts, so hashes agree. */
 export function canonicalJson(value){
-  if(value===null)return 'null';
-  if(typeof value==='string'||typeof value==='boolean')return JSON.stringify(value);
-  if(typeof value==='number'){
-    if(!Number.isSafeInteger(value)&&!Number.isSafeInteger(value*2))
-      throw new BattleError('invalid','Replay exige números seguros em passos de meio ponto.');
-    return JSON.stringify(value);
-  }
-  if(Array.isArray(value))return '['+value.map(canonicalJson).join(',')+']';
-  if(typeof value==='object'){
-    const entries=Object.entries(value).filter(([,v])=>v!==undefined)
-      .sort(([a],[b])=>a<b?-1:a>b?1:0);
-    return '{'+entries.map(([k,v])=>JSON.stringify(k)+':'+canonicalJson(v)).join(',')+'}';
-  }
-  throw new BattleError('invalid','Valor não serializável na batalha.');
+  try{return battleCanonicalJson(value);}catch(e){throw new BattleError('invalid',e.message);}
 }
 export const battleHash=value=>createHash('sha256').update(canonicalJson(value),'utf8').digest('hex');
 const bytes=v=>Buffer.byteLength(JSON.stringify(v),'utf8');

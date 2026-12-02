@@ -1,31 +1,14 @@
+import {HEX64 as HASH} from '../../../../scripts/firebase/validators.mjs';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import {z} from 'zod';
+import {battleCanonicalJson} from '../../../../scripts/firebase/canonical-json.mjs';
 import type {BattleState,BattleCommand} from './types';
 import {battleCommandSchema,applyBattleCommand,startBattle} from './turns';
 import {battleDraftSchema} from './setup';
 
 export const REPLAY_FORMAT='CCA-BATTLE-REPLAY-1' as const;
-const HASH=/^[a-f0-9]{64}$/;
-function canonical(value:unknown):string{
- if(value===null)return 'null';
- if(typeof value==='string'||typeof value==='boolean')return JSON.stringify(value);
- if(typeof value==='number'){
-  // Custos diagonais quadrados usam incrementos exatos de 0,5.
-  // A serialização anterior de inteiros e seus hashes não mudam.
-  if(!Number.isSafeInteger(value)&&!Number.isSafeInteger(value*2))
-   throw new Error('Replay exige números seguros em passos de meio ponto.');
-  return JSON.stringify(value);
- }
- if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
- if(typeof value==='object'){
-  const entries=Object.entries(value as Record<string,unknown>)
-   .filter(([,v])=>v!==undefined)
-   .sort(([a],[b])=>a<b?-1:a>b?1:0);
-  return '{'+entries.map(([k,v])=>JSON.stringify(k)+':'+canonical(v)).join(',')+'}';
- }
- throw new Error('Valor não serializável na batalha.');
-}
+const canonical=(value:unknown):string=>battleCanonicalJson(value);
 export function canonicalJson(value:unknown):string{return canonical(value);}
 export function battleHash(value:unknown):string{
  return bytesToHex(sha256(utf8ToBytes(canonical(value))));

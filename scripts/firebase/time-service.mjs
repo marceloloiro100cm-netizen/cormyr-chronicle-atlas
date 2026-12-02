@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Transactional Hub Temporal commands. Firestore Emulator ONLY; no public
  * endpoint. The whole change (calendar, houses, ledger, event snapshots,
@@ -14,7 +15,6 @@ import {previewTimeChange} from './harptos-core.mjs';
 import {planTimeChange,previewHouseTimeImpacts,requireNarratorScope,TimeError} from './time-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 
 export function createEmulatorTimeService({db,auth,snapshotId,env=process.env}){
   assertEmulatorOnly(env,PROJECT);

@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Cormyr — authenticated, read-only missiva service for the PRIVATE
  * Firestore Emulator. This is a backend library, NOT a public HTTP route.
@@ -15,7 +16,6 @@ import {assertEmulatorOnly} from './stage-firestore-emulator.mjs';
 const DEMO='demo-cormyr-migration';
 const MAX_SCAN=5000;
 const MAX_PAGE_SIZE=50;
-const HASH=/^[a-f0-9]{64}$/;
 const ISO=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
 
 export class InboxDenied extends Error {

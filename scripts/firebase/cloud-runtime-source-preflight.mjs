@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Read-only, privacy-safe prerequisite inspection for Cormyr Cloud runtimes.
  * The archived game/calendar does NOT itself authorize live operations.
@@ -7,7 +8,6 @@ import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const CORE=Object.freeze([
   'migrationDomainStage','migrationAuthStage','migrationTimeEngineStage',
   'migrationNobleHouseStage','migrationNewspaperRuntimeStage','migrationSpyStage',

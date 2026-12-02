@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Transactional noble house commit. Firestore Emulator ONLY; no public
  * endpoint. Authorization is resolved from the server-side access scope at
@@ -11,7 +12,6 @@ import {ROOT,sheetDocId,ledgerDocId} from './stage-noble-house-emulator.mjs';
 import {scopeOf,applyNobleHouseOperation,validateOperationRequest,NobleHouseError} from './noble-house-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 
 export function createEmulatorNobleHouseService({db,auth,snapshotId,env=process.env}){
   assertEmulatorOnly(env,PROJECT);

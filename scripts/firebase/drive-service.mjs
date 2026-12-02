@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Drive sync for campaign records on Firestore Emulator ONLY. Port of
  * claim_drive_binding, apply_drive_record, resolve_drive_import, the requeue
@@ -14,7 +15,6 @@ import {allowed,canonical,digest,decide,retryDelay,filename,validateEnvelope,rec
   resolveDriveImport,bindingReady,leaseFree,LEASE_MS,NAME_RE,DriveError} from './drive-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 const MAX_FILE=2_100_000;
 const MAX_SCAN=5000;
 

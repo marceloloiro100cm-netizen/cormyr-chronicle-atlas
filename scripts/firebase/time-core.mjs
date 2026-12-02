@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure Hub Temporal engine (port of 0060 publish_campaign_time_change and
  * 0065 preview_house_time_impacts / apply_calendar_months). No I/O: the
@@ -9,7 +10,6 @@ import {previewTimeChange,absoluteMonth,monthOfCalendar,calendarOrdinal,
 import {applyNobleHouseOperation} from './noble-house-core.mjs';
 
 export {TimeError};
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UINT=/^[0-9]{1,6}$/,SINT=/^-?[0-9]{1,6}$/;
 const FESTIVAL_MONTH={midwinter:0,greengrass:3,midsummer:6,shieldmeet:6,highharvestide:8,'feast-moon':10};
 const fail=(code,m)=>{throw new TimeError(code,m);};

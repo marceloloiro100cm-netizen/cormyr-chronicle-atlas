@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Public archive vs. private snapshot: READ-ONLY coverage by exact House name.
  *
@@ -6,7 +7,6 @@
  * use these matches to publish, grant scope or populate Firestore.
  */
 import {readFileSync} from 'node:fs';
-const HASH=/^[a-f0-9]{64}$/;
 const validName=v=>typeof v==='string'&&v.length>0&&v.length<=160&&
   !/[\u0000-\u001f\u007f]/.test(v);
 const normalize=v=>v.normalize('NFKC').trim().replace(/\s+/gu,' ')

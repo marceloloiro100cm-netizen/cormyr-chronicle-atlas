@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Transactional commands over the shared schedule. Firestore Emulator ONLY;
  * no public endpoint. Authorization comes from the server-side access scope.
@@ -9,7 +10,6 @@ import {requireActive,requireNarrator,applyScheduleSave,publishScheduleSnapshots
   draftsView,publishedForMonth,ScheduleError} from './schedule-core.mjs';
 
 const PROJECT='demo-cormyr-migration';
-const HASH=/^[a-f0-9]{64}$/;
 
 export function createEmulatorScheduleService({db,auth,snapshotId,env=process.env}){
   assertEmulatorOnly(env,PROJECT);
