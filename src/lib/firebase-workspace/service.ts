@@ -968,8 +968,9 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
      // a known period for that recorded week. Never synthesize a date.
      if(!c.date){
       const chosen=parseDate(item.date)!;
-      const peers=candidates.filter(x=>x.week===c.week&&x.date).map(x=>parseDate(x.date!)!);
-      if(peers.length&&!peers.some(d=>d.year===chosen.year&&d.month===chosen.month&&d.festival===chosen.festival&&
+      const peers=ds.letters.filter(x=>(x.delivery_week??x.letter_number)===c.week&&x.deleted_at===null&&x.publication_state==='delivered')
+       .map(x=>typeof x['campaign_date']==='string'?parseDate(x['campaign_date']):null).filter(d=>d!==null);
+      if(!peers.length||!peers.some(d=>d.year===chosen.year&&d.month===chosen.month&&d.festival===chosen.festival&&
          Math.floor((d.day-1)/10)===Math.floor((chosen.day-1)/10)))
        throw new CloudAccessError('invalid_mail_request',400);
      }
