@@ -193,6 +193,662 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
     "personB": "Olivier Monthor",
     "status": "disputed",
     "note": "Monthor descreve Olivier como cônjuge, mas Buckfast e planilha descrevem Olivier como mãe falecida. Não ativar."
+  },
+  {
+    "a": "bleyshar",
+    "b": "cordallar",
+    "personA": "Carmatezo Bleyshar",
+    "personB": "Palmirka Cordallar",
+    "status": "current",
+    "note": "Bleyshar, 71–74: esposa nascida Cordallar."
+  },
+  {
+    "a": "calantar",
+    "b": "bleyshar",
+    "personA": "Merith Calantar",
+    "personB": "Elliot Bleyshar",
+    "status": "current",
+    "note": "Calantar, 180–185; Bleyshar, 75: matrimônio explícito."
+  },
+  {
+    "a": "cordallar",
+    "b": "scatterstars",
+    "personA": "Furtado Cordallar",
+    "personB": "Isadora Scatterstars",
+    "status": "current",
+    "note": "Cordallar, 74–75: consorte nascida Scatterstars."
+  },
+  {
+    "a": "bleyshar",
+    "b": "illance",
+    "personA": "Clarissa Bleyshar",
+    "personB": "Valerius Illance",
+    "status": "current",
+    "note": "Bleyshar, 79–80; Illance, 75: casamento recente em 1521."
+  },
+  {
+    "a": "farrowbrace",
+    "b": "ravenhill",
+    "personA": "Halric Farrowbrace",
+    "personB": "Nyra Ravenhill",
+    "status": "disputed",
+    "note": "Farrowbrace, 47 e 56, e Lords: Nyra é esposa; o mesmo texto, linha 57, indica Selene Calantar."
+  },
+  {
+    "a": "farrowbrace",
+    "b": "calantar",
+    "personA": "Halric Farrowbrace",
+    "personB": "Selene Calantar",
+    "status": "disputed",
+    "note": "Farrowbrace, 57: outra esposa atribuída a Halric; conflito com linha 47 e Lords."
+  },
+  {
+    "a": "lornsar",
+    "b": "torith",
+    "personA": "Claude Lornsar",
+    "personB": "Evelyne Torith",
+    "status": "current",
+    "note": "Lornsar, 31: casado com Evelyne."
+  },
+  {
+    "a": "thorntower",
+    "b": "torith",
+    "personA": "Rodrigo Thorntower",
+    "personB": "Cassandra Torith",
+    "status": "current",
+    "note": "Thorntower, 59–76: Lady nascida Torith e pais dos herdeiros; Lords confirma."
+  },
+  {
+    "a": "barelder",
+    "b": "ravenhill",
+    "personA": "Anastacia Barelder",
+    "personB": "Tristan Ravenhill",
+    "status": "historical",
+    "note": "Barelder, 26 e 61: viúva de Tristan."
+  },
+  {
+    "a": "ravenhill",
+    "b": "monthor",
+    "personA": "Abadaccus Ravenhill",
+    "personB": "Tiara Monthor",
+    "status": "historical",
+    "note": "Ravenhill, 61 e 86: falecida Tiara; Lords identifica viuvez."
+  },
+  {
+    "a": "scatterstars",
+    "b": "monthor",
+    "personA": "Avelino Scatterstars",
+    "personB": "Estela Monthor",
+    "status": "historical",
+    "note": "Scatterstars, 70: viúvo há quinze anos."
+  },
+  {
+    "a": "illance",
+    "b": "torith",
+    "personA": "Tiazinha Illance",
+    "personB": "Roderick Torith",
+    "status": "historical",
+    "note": "Illance, 73: viúva; falecimento em 1512."
+  },
+  {
+    "a": "von-der-harten",
+    "b": "torith",
+    "personA": "Villis Von der Harten",
+    "personB": "Suli Torith",
+    "status": "historical",
+    "note": "Von der Harten, 46: cônjuge falecida em 1515."
+  },
+  {
+    "a": "wyvernspur",
+    "b": "von-der-harten",
+    "personA": "Everend Paerevel Wyvernspur",
+    "personB": "Cassandra Von der Harten",
+    "status": "disputed",
+    "note": "História Wyvernspur, 49–54, e Lords registram união, mas catálogo atual identifica Boris como governante. Vigência do vínculo não esclarecida."
+  },
+  {
+    "a": "immerdusk",
+    "b": "wyvernspur",
+    "personA": "Bron Immerdusk",
+    "personB": "Elena Wyvernspur",
+    "status": "disputed",
+    "note": "Lords registra união, mas história e catálogo apontam Thomas como governante e não confirmam o casal atual."
+  },
+  {
+    "a": "ambershield",
+    "b": "longflail",
+    "personA": "Renée Ambershield",
+    "personB": "Halvar Longflail",
+    "status": "current",
+    "note": "Ambershield, 59–62: esposo da Casa Longflail."
+  },
+  {
+    "a": "creth",
+    "b": "thundersword",
+    "personA": "Bartolomeu Creth",
+    "personB": "Thyra Thundersword",
+    "status": "current",
+    "note": "Creth, 112–115: esposa filha da Casa Thundersword."
+  },
+  {
+    "a": "greenmantle",
+    "b": "skatterhawk",
+    "personA": "Elastar Greenmantle",
+    "personB": "Éléonore Skatterhawk",
+    "status": "current",
+    "note": "Greenmantle, 91–92: esposa identificada."
+  },
+  {
+    "a": "hargryphon",
+    "b": "kessemer",
+    "personA": "Salazar Hargryphon",
+    "personB": "Victoria Kessemer",
+    "status": "current",
+    "note": "Hargryphon, 118–119: esposa identificada."
+  },
+  {
+    "a": "kessemer",
+    "b": "thistle",
+    "personA": "Toren Kessemer",
+    "personB": "Elise Thistle",
+    "status": "historical",
+    "note": "Kessemer, 84–85: esposa falecida."
+  },
+  {
+    "a": "spurbright",
+    "b": "marliir",
+    "personA": "Nestor Spurbright",
+    "personB": "Elizabeth Marliir",
+    "status": "current",
+    "note": "Spurbright, 114–115: esposa; Marliir é extinta, portanto sem aresta no mapa vigente."
+  },
+  {
+    "a": "tammarast",
+    "b": "spurbright",
+    "personA": "Helgar Tammarast",
+    "personB": "Baudouin Spurbright",
+    "status": "current",
+    "note": "Tammarast, 154–165: estado civil casada; consorte."
+  },
+  {
+    "a": "burnig",
+    "b": "thorntower",
+    "personA": "Garron Burnig",
+    "personB": "Isabella Thorntower",
+    "status": "current",
+    "note": "Burnig, 110: esposa originária de Thorntower."
+  },
+  {
+    "a": "greenhorns",
+    "b": "hardcastle",
+    "personA": "Korban Greenhorns",
+    "personB": "Felícia Hardcastle",
+    "status": "current",
+    "note": "Greenhorns, 88 e 96: pais dos filhos; Lords registra casamento."
+  },
+  {
+    "a": "alamber",
+    "b": "imbranneth",
+    "personA": "Sira Alamber",
+    "personB": "Kadar Imbranneth",
+    "status": "current",
+    "note": "Alamber, 102; Imbranneth, 48: união explícita."
+  },
+  {
+    "a": "aunkspear",
+    "b": "skatterhawk",
+    "personA": "Avelardo Aunkspear",
+    "personB": "Jussara Skatterhawk",
+    "status": "current",
+    "note": "Aunkspear, 82–105: mãe dos quatro filhos; Lords registra casamento."
+  },
+  {
+    "a": "axehand",
+    "b": "darendaal",
+    "personA": "Roger Axehand",
+    "personB": "Quenelle Darendal",
+    "status": "current",
+    "note": "Axehand, 95–101: casamento arranjado; grafia canônica Darendaal."
+  },
+  {
+    "a": "brassfinger",
+    "b": "rowanmantle",
+    "personA": "Hugo Brassfinger",
+    "personB": "Judi Rowanmantle",
+    "status": "current",
+    "note": "Brassfinger, 153–160: união explícita."
+  },
+  {
+    "a": "darstan",
+    "b": "torith",
+    "personA": "Ophelia Darstan",
+    "personB": "Pierre Torith",
+    "status": "historical",
+    "note": "Darstan, 96–99 e 165: viúva desde 1515."
+  },
+  {
+    "a": "dracohorn",
+    "b": "darendaal",
+    "personA": "Alex Dracohorn",
+    "personB": "Isabelle Darendall",
+    "status": "current",
+    "note": "Dracohorn, 111–113: esposa nascida Darendall."
+  },
+  {
+    "a": "eldroon",
+    "b": "dracohorn",
+    "personA": "Léopold Eldroon",
+    "personB": "Nicole Dracohorn",
+    "status": "current",
+    "note": "Eldroon, 98–100: esposa nascida Dracohorn."
+  },
+  {
+    "a": "emmarask",
+    "b": "lornsar",
+    "personA": "Flora Emmarask",
+    "personB": "Olomun Lornsar",
+    "status": "current",
+    "note": "Emmarask, 95 e 105: pais dos herdeiros; Lords identifica casamento."
+  },
+  {
+    "a": "huntingdown",
+    "b": "rowanmantle",
+    "personA": "Roffelos Huntingdown",
+    "personB": "Helena Rowanmantle",
+    "status": "current",
+    "note": "Huntingdown, 130–133: esposa nascida Rowanmantle."
+  },
+  {
+    "a": "longbrooke",
+    "b": "dracohorn",
+    "personA": "Tomas Longbrooke",
+    "personB": "Ysabeau Dracohorn",
+    "status": "current",
+    "note": "Longbrooke, 99–100: esposa."
+  },
+  {
+    "a": "staghunt",
+    "b": "longbrooke",
+    "personA": "Tomenn Staghunt",
+    "personB": "Deteck Longbrooke",
+    "status": "current",
+    "note": "Staghunt, 110: casamento explícito."
+  },
+  {
+    "a": "wyrvar",
+    "b": "silversword",
+    "personA": "Homero Wyrvar",
+    "personB": "Francine Silversword",
+    "status": "current",
+    "note": "Wyrvar, 84: pais da herdeira; Lords confirma casamento."
+  },
+  {
+    "a": "mantlepard",
+    "b": "haelbroke",
+    "personA": "Selvara Mantlepard",
+    "personB": "Edmund Haelbroke",
+    "status": "current",
+    "note": "Mantlepard, 97–99; Haelbroke, 99: consorte e casamento."
+  },
+  {
+    "a": "everet",
+    "b": "torith",
+    "personA": "Afonso Everet",
+    "personB": "Leonor Torith",
+    "status": "current",
+    "note": "Everet, 136–137: senhora consorte; Lords confirma."
+  },
+  {
+    "a": "erdenor",
+    "b": "yellander",
+    "personA": "Aldaeric Erdenor",
+    "personB": "Odette Yellander",
+    "status": "current",
+    "note": "Erdenor, 55 e 61–62: esposa nascida Yellander, sobrenome marital Erdenor."
+  },
+  {
+    "a": "bracegauntlet",
+    "b": "creth",
+    "personA": "Tomme Bracegauntlet",
+    "personB": "Venel Creth",
+    "status": "current",
+    "note": "Bracegauntlet, 60–65: casamento explícito, irmã de Bartolomeu."
+  },
+  {
+    "a": "ironcastle",
+    "b": "warblade",
+    "personA": "Brom Ironcastle",
+    "personB": "Joldra Warblade",
+    "status": "current",
+    "note": "Ironcastle, 120–121: esposa."
+  },
+  {
+    "a": "braelbane",
+    "b": "indesm",
+    "personA": "Saahir al-Ghani Braelbane",
+    "personB": "Laleh Indesm",
+    "status": "current",
+    "note": "Braelbane, 144–145: casamento em 1498."
+  },
+  {
+    "a": "downshield",
+    "b": "braelbane",
+    "personA": "Farid Downshield",
+    "personB": "Samira Braelbane",
+    "status": "current",
+    "note": "Downshield, 79 e 104–106: esposa."
+  },
+  {
+    "a": "helstallion",
+    "b": "rowanmantle",
+    "personA": "Aric Helstallion",
+    "personB": "Elyse Rowanmantle",
+    "status": "current",
+    "note": "Helstallion, 124 e 155: esposa."
+  },
+  {
+    "a": "sorndrake",
+    "b": "ambrival",
+    "personA": "Korlys Sorndrake",
+    "personB": "Eleanor Ambrival",
+    "status": "current",
+    "note": "Sorndrake, 55 e 91: esposa nascida Ambrival."
+  },
+  {
+    "a": "ridinghound",
+    "b": "wyvernspur",
+    "personA": "Caelan Ridinghound",
+    "personB": "Marisa Wyvernspur",
+    "status": "historical",
+    "note": "Ridinghound, 69, 74 e 77: esposa falecida."
+  },
+  {
+    "a": "brightaxe",
+    "b": "warblade",
+    "personA": "Horis Brightaxe",
+    "personB": "Thrain Warblade",
+    "status": "historical",
+    "note": "Brightaxe, 114: viúva de Thrain."
+  },
+  {
+    "a": "warblade",
+    "b": "brightaxe",
+    "personA": "Regard Warblade",
+    "personB": "Signe Brightaxe",
+    "status": "current",
+    "note": "Warblade, 76–77: consorte nascida Brightaxe."
+  },
+  {
+    "a": "helmstone",
+    "b": "tolon",
+    "personA": "Dagna Helmstone",
+    "personB": "Thrain Tolon",
+    "status": "historical",
+    "note": "Helmstone, 77: viúva desde 1490."
+  },
+  {
+    "a": "summerstar",
+    "b": "warblade",
+    "personA": "Balin Summerstar",
+    "personB": "Miriel Warblade",
+    "status": "current",
+    "note": "Summerstar, 75–76: consorte e casamento."
+  },
+  {
+    "a": "tolon",
+    "b": "braerwinter",
+    "personA": "Durn Tolon",
+    "personB": "Astrid Braerwinter",
+    "status": "current",
+    "note": "Tolon, 75–77; Talcontin, 74: esposa."
+  },
+  {
+    "a": "blester",
+    "b": "tolon",
+    "personA": "Gunhilda Blester",
+    "personB": "Torvald Tolon",
+    "status": "historical",
+    "note": "Blester, 70 e 94: viúva."
+  },
+  {
+    "a": "talcontin",
+    "b": "braerwinter",
+    "personA": "Borin Talcontin",
+    "personB": "Valdis Braerwinter",
+    "status": "current",
+    "note": "Talcontin, 73–75: consorte e casamento."
+  },
+  {
+    "a": "braerwinter",
+    "b": "warblade",
+    "personA": "Hargrim Braerwinter",
+    "personB": "Kára Warblade",
+    "status": "historical",
+    "note": "Braerwinter, 36 e 75–76: viúvo; Kára desaparecida/presumida falecida."
+  },
+  {
+    "a": "thunderfall",
+    "b": "harefollow",
+    "personA": "Orgrund Thunderfall",
+    "personB": "Brynhild Harefollow",
+    "status": "current",
+    "note": "Thunderfall, 80–81: consorte e casamento."
+  },
+  {
+    "a": "dauntinghorn",
+    "b": "rowanmantle",
+    "personA": "Alaric Dauntinghorn",
+    "personB": "Elyra Rowanmantle",
+    "status": "disputed",
+    "note": "Lords registra união, história atual de Dauntinghorn não cita Elyra; falta confirmação individual."
+  },
+  {
+    "a": "battlestar",
+    "b": "helmstone",
+    "personA": "Vaelor Battlestar",
+    "personB": "Astrid Helmstone",
+    "status": "historical",
+    "note": "Lords registra viuvez e cônjuge falecida; história individual Battlestar não consta no catálogo. Histórico somente, não aresta vigente."
+  },
+  {
+    "a": "belorgan",
+    "b": "gyrlond",
+    "personA": "Hesta Belorgan",
+    "personB": "Roderick Gyrlond",
+    "status": "historical",
+    "note": "Belorgan, 74: viúva há doze anos."
+  },
+  {
+    "a": "blackgate",
+    "b": "rallyhorn",
+    "personA": "Demetrius Blackgate",
+    "personB": "Helena Rallyhorn",
+    "status": "historical",
+    "note": "Blackgate, 49–51: esposa morreu em combate em 1508."
+  },
+  {
+    "a": "briarbroke",
+    "b": "blackgate",
+    "personA": "Ellyn Briarbroke",
+    "personB": "Walder Blackgate",
+    "status": "current",
+    "note": "Briarbroke, 26–31: marido da Lady."
+  },
+  {
+    "a": "crownrood",
+    "b": "mareforte",
+    "personA": "Harvin Crownrood",
+    "personB": "Leonora Mareforte",
+    "status": "disputed",
+    "note": "Lords registra casamento; história atual de Crownrood não cita Leonora; falta confirmação."
+  },
+  {
+    "a": "dawningdown",
+    "b": "hiloar",
+    "personA": "Kaedric Dawningdown",
+    "personB": "Helena Hiloar",
+    "status": "current",
+    "note": "Dawningdown, 73–81: consorte nascida Hiloar."
+  },
+  {
+    "a": "gyrlond",
+    "b": "hlombur",
+    "personA": "Felicia Gyrlond",
+    "personB": "Hendrik Hlombur",
+    "status": "current",
+    "note": "Gyrlond, 75–80: consorte e casamento."
+  },
+  {
+    "a": "hardivyper",
+    "b": "mareforte",
+    "personA": "Cassian Hardivyper",
+    "personB": "Vespera Mareforte",
+    "status": "current",
+    "note": "Hardivyper, 73–81: consorte nascida Mareforte."
+  },
+  {
+    "a": "hlombur",
+    "b": "belorgan",
+    "personA": "Thargrim Hlombur",
+    "personB": "Maera Belorgan",
+    "status": "current",
+    "note": "Hlombur, 82–84: consorte e casamento."
+  },
+  {
+    "a": "huntcrown",
+    "b": "torith",
+    "personA": "Darin Huntcrown",
+    "personB": "Clarissa Torith",
+    "status": "historical",
+    "note": "Huntcrown, 95 e 101: falecida em 1515; Lords confirma viuvez."
+  },
+  {
+    "a": "summertree",
+    "b": "ambrival",
+    "personA": "Zahir Summertree",
+    "personB": "Samira Ambrival",
+    "status": "current",
+    "note": "Summertree, 66–72: consorte nascida Ambrival."
+  },
+  {
+    "a": "valwater",
+    "b": "briarbroke",
+    "personA": "Cyrisse Valwater",
+    "personB": "Steffan Briarbroke",
+    "status": "historical",
+    "note": "Valwater, 25 e 49–50: casamento e morte de Steffan; data diverge, vínculo histórico."
+  },
+  {
+    "a": "wintersun",
+    "b": "crownrood",
+    "personA": "Tarvolos Wintersun",
+    "personB": "Astrid Crownrood",
+    "status": "current",
+    "note": "Wintersun, 66–70: consorte nascida Crownrood."
+  },
+  {
+    "a": "aunkspear",
+    "b": "torchmore",
+    "personA": "Dimas Aunkspear",
+    "personB": "Anne Tochmore",
+    "status": "current",
+    "note": "Aunkspear, 85–86: esposa; grafia Tochmore, Casa Torchmore (confirmar grafia)."
+  },
+  {
+    "a": "aunkspear",
+    "b": "wyrvar",
+    "personA": "Deccos Aunkspear",
+    "personB": "Mariza Wyvar",
+    "status": "current",
+    "note": "Aunkspear, 92: esposa; grafia Wyvar, Casa Wyrvar (confirmar grafia)."
+  },
+  {
+    "a": "aunkspear",
+    "b": "dracohorn",
+    "personA": "Carmilu Aunkspear",
+    "personB": "Vinia Dracohorn",
+    "status": "current",
+    "note": "Aunkspear, 99–100: esposa."
+  },
+  {
+    "a": "aunkspear",
+    "b": "evenhand",
+    "personA": "Fergus Aunkspear",
+    "personB": "Semile Evenhand",
+    "status": "current",
+    "note": "Aunkspear, 106–107: recém-casado."
+  },
+  {
+    "a": "farrowbrace",
+    "b": "paertrover",
+    "personA": "Nyra Farrowbrace",
+    "personB": "Darius Paertrover",
+    "status": "current",
+    "note": "Farrowbrace, 58: casados."
+  },
+  {
+    "a": "lorelei",
+    "b": "stonetower",
+    "personA": "Alester Lorelei",
+    "personB": "Corliss Stonetower",
+    "status": "current",
+    "note": "Lorelei: filho de Moriel casado com Lady Corliss."
+  },
+  {
+    "a": "stonecastle",
+    "b": "monthor",
+    "personA": "Romeu Stonecastle",
+    "personB": "Carla Monthor",
+    "status": "current",
+    "note": "Stonecastle: Romeu casado com Lady Carla Monthor."
+  },
+  {
+    "a": "braerwinter",
+    "b": "blester",
+    "personA": "Sigrid Braerwinter",
+    "personB": "Thrain Blester",
+    "status": "current",
+    "note": "Braerwinter, 78: filha casada com Thrain."
+  },
+  {
+    "a": "thunderfall",
+    "b": "talcontin",
+    "personA": "Filha de Orgrund (nome a confirmar)",
+    "personB": "Kaelar Talcontin",
+    "status": "disputed",
+    "note": "Thunderfall, 84: casamento explícito; nome da filha precisa ser confirmado."
+  },
+  {
+    "a": "wintersun",
+    "b": "indulshields",
+    "personA": "Marcus II Wintersun",
+    "personB": "Brígida Indulshields",
+    "status": "current",
+    "note": "Wintersun: herdeiro casado com Dama Brígida Indulshields."
+  },
+  {
+    "a": "harcourt",
+    "b": "mantlepard",
+    "personA": "Celia Harcourt",
+    "personB": "Benedict Mantlepard",
+    "status": "current",
+    "note": "Harcourt, 111: Celia casada com Benedict."
+  },
+  {
+    "a": "loround",
+    "b": "evenhand",
+    "personA": "Timas Loround",
+    "personB": "Maria Evenhand",
+    "status": "historical",
+    "note": "Loround, 67: casamento por amor; Timas morreu em 1518."
+  },
+  {
+    "a": "ravenhill",
+    "b": "calantar",
+    "personA": "Herdeira Ravenhill (nome a confirmar)",
+    "personB": "Silas Calantar",
+    "status": "disputed",
+    "note": "Ravenhill, 86: esposa de Silas; nome da pessoa precisa ser confirmado."
   }
 ];
 export const marriagePair=(a:string,b:string)=>[a,b].sort().join(':');
