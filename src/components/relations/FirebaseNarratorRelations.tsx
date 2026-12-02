@@ -510,7 +510,7 @@ export function RelationshipMap({
         {selectedVassalage.formerParentHouseId&&
           <p className="text-xs text-stone-600">Suserana anterior (somente histórico):{' '}
             {entities.find(e=>e.kind==='house'&&e.id===selectedVassalage.formerParentHouseId)?.name??
-              'Casa Marliir'} — extinta.</p>}
+              selectedVassalage.formerParentHouseId} (vínculo histórico).</p>}
         <p className="text-xs text-stone-600">
           Vínculo do cadastro público de nobreza. Não é pacto ratificado nem
           disposição política; não altera Tesouro, Missivas ou fichas.</p>

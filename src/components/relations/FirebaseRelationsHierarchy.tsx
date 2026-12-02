@@ -57,7 +57,7 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
           (selected.hierarchyKind==='crown'?'Coroa':'Não definido no cadastro')}</strong></p>
       {selected.hierarchyNote&&<p className="mt-1 text-xs text-stone-600">{selected.hierarchyNote}</p>}
       {selected.formerParentHouseId&&<p className="mt-1 text-xs text-stone-600">
-        Suserana anterior (histórica): {indexed.get(selected.formerParentHouseId)?.name??'Marliir'} — extinta
+        Suserana anterior (histórica): {indexed.get(selected.formerParentHouseId)?.name??selected.formerParentHouseId}{indexed.get(selected.formerParentHouseId)?.extinct?' — extinta':''}
       </p>}
       <p className="mt-2 text-sm">Casas subordinadas indicadas: {children.length}
         {children.some(h=>h.hierarchyKind==='historical')?' (inclui históricos a confirmar)':''}
@@ -104,7 +104,7 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
               indexed.get(h.parentHouseId)?.name??'Não localizada':
               h.hierarchyKind==='crown'?'Coroa':'Sem suserano indicado'}</td>
           <td className="p-3">{h.formerParentHouseId?
-            indexed.get(h.formerParentHouseId)?.name??'Marliir':
+            indexed.get(h.formerParentHouseId)?.name??h.formerParentHouseId:
             h.hierarchyKind==='historical'&&h.parentHouseId?
               indexed.get(h.parentHouseId)?.name??'Histórico não localizado':'—'}</td>
           <td className="p-3">{h.extinct?'Extinta / histórico':

@@ -121,16 +121,16 @@ indesm;Indesm;Stonelands;existente;rowanmantle;Rowanmantle;;documented;Suserano 
 misrim;Misrim;Stonelands;existente;hammerfalling;Hammerfalling;;documented;Suserano indicado no documento da casa.
 sorndrake;Sorndrake;Stonelands;existente;rowanmantle;Rowanmantle;;documented;Suserano indicado no documento da casa.
 vaylan;Vaylan;Elfhold;existente;phelles;Phelles;;regional;"Casa principal da região no quadro político de 1522; ligada à Coroa de Cormyr."
-arcantlet;Arcantlet;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+arcantlet;Arcantlet;Elfhold;existente;vaylan;Vaylan;Drauthglas;documented;Vassalagem transferida à Casa Vaylan após a mudança de autoridade de Elfhold em 1522 CV, por decisão do Narrador. Drauthglas permanece como suserana anterior.
 dagohnlar;Dagohnlar;Elfhold;existente;tathcrown;Tathcrown;;documented;Suserano indicado no documento da casa.
 drauthglas;Drauthglas;Elfhold;existente;vaylan;Vaylan;;documented;Vassalagem vigente em 1522 CV confirmada por decisão do Narrador em 01/12/2026.
-haldoneir;Haldoneir;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+haldoneir;Haldoneir;Elfhold;existente;vaylan;Vaylan;Drauthglas;documented;Vassalagem transferida à Casa Vaylan após a mudança de autoridade de Elfhold em 1522 CV, por decisão do Narrador. Drauthglas permanece como suserana anterior.
 lorelei;Lorelei;Elfhold;existente;tathcrown;Tathcrown;;documented;Suserano indicado no documento da casa.
-melliholli;Melliholli;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+melliholli;Melliholli;Elfhold;existente;vaylan;Vaylan;Drauthglas;documented;Vassalagem transferida à Casa Vaylan após a mudança de autoridade de Elfhold em 1522 CV, por decisão do Narrador. Drauthglas permanece como suserana anterior.
 ridinghound;Ridinghound;Elfhold;existente;vaylan;Vaylan;;documented;Suserano indicado no documento da casa.
 roaringhorn;Roaringhorn;Elfhold;existente;vaylan;Vaylan;;documented;Suserano indicado no documento da casa.
 sauvrurn;Sauvrurn;Elfhold;existente;vaylan;Vaylan;;documented;Suserano indicado no documento da casa.
-tathcrown;Tathcrown;Elfhold;existente;drauthglas;Drauthglas;;historical;Vínculo registrado antes da mudança de autoridade regional. A vassalagem direta em 1522 precisa de confirmação.
+tathcrown;Tathcrown;Elfhold;existente;vaylan;Vaylan;Drauthglas;documented;Vassalagem transferida à Casa Vaylan após a mudança de autoridade de Elfhold em 1522 CV, por decisão do Narrador. Drauthglas permanece como suserana anterior.
 thalthallow;Thalthallow;Elfhold;existente;tathcrown;Tathcrown;;documented;Suserano indicado no documento da casa.
 brightaxe;Brightaxe;Volkumburgh;existente;phelles;Phelles;;regional;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.
 warblade;Warblade;Volkumburgh;existente;brightaxe;Brightaxe;;documented;Vassalagem direta confirmada no dossiê de 1522. A precedência de Ouro, Prata e Cobre organiza os ramos e não estabelece vassalagem entre os nove clãs.

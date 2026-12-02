@@ -35,14 +35,14 @@ test('catálogo de 173 Casas confere por ID, nome, região e vínculo com o acer
     assert.equal(out.extinct===true,house.extinct,house.id);
   }
 });
-test('vassalagens: 166 vínculos atuais, 4 históricos e nenhum com Casa extinta',()=>{
+test('vassalagens: 170 vínculos atuais, nenhum histórico pendente e nenhum com Casa extinta',()=>{
   assert.equal(CORMYR_HIERARCHY_AUDIT.parentLinks,170);
   assert.equal(CORMYR_HIERARCHY_AUDIT.mappedLinks,170);
-  assert.equal(CORMYR_HIERARCHY_AUDIT.activeLinks,166);
-  assert.equal(CORMYR_HIERARCHY_AUDIT.historicalLinks,4);
-  assert.equal(CORMYR_HIERARCHY_AUDIT.confirmedConnectedExtant,168);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.activeLinks,170);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.historicalLinks,0);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.confirmedConnectedExtant,171);
   assert.deepEqual([...CORMYR_HIERARCHY_AUDIT.unconfirmedCurrent].sort(),
-    ['Arcantlet','Haldoneir','Melliholli'].sort());
+    []);
   assert.equal(CORMYR_HIERARCHY_AUDIT.extant,171);
   assert.equal(CORMYR_HIERARCHY_AUDIT.extinct,2);
   assert.equal(CORMYR_HIERARCHY_AUDIT.connectedExtant,171);
@@ -61,9 +61,9 @@ test('vassalagens: 166 vínculos atuais, 4 históricos e nenhum com Casa extinta
   }
   assert.deepEqual([...CORMYR_HIERARCHY_AUDIT.unassigned].sort(),
     ['Marliir','Obarskyr'].sort());
-  assert.equal(CORMYR_HIERARCHY_AUDIT.counts.documented,156);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.counts.documented,160);
   assert.equal(CORMYR_HIERARCHY_AUDIT.counts.regional,10);
-  assert.equal(CORMYR_HIERARCHY_AUDIT.counts.historical,6);
+  assert.equal(CORMYR_HIERARCHY_AUDIT.counts.historical,2);
 });
 test('Cinco organizações e Companhia de Comércio, sem opiniões políticas inventadas',()=>{
   assert.equal(CORMYR_ENTITIES.length,6);
@@ -88,7 +88,7 @@ test('fonte operacional prevalece sem modificar atividade nem duplicar organiza�
   assert.equal(organizations.find(e=>e.name==='Harpistas').id,'custom-id');
 });
 
-test('171 das 171 Casas existentes conectadas; quatro suseranias confirmadas',()=>{
+test('171 das 171 Casas existentes conectadas; suseranias confirmadas',()=>{
   const extant=CORMYR_HOUSES.filter(h=>!h.extinct);
   const ids=new Set(extant.map(h=>h.id));
   const degrees=new Map(extant.map(h=>[h.id,0]));
@@ -110,6 +110,9 @@ test('171 das 171 Casas existentes conectadas; quatro suseranias confirmadas',()
     'Emmarask','Huntingdown','Longbrooke','Redbow','Skatterhawk'].sort());
   assert.equal(canonicalHouse('montgomery').parentId,'iverson');
   assert.equal(canonicalHouse('drauthglas').parentId,'vaylan');
+  for(const id of ['arcantlet','haldoneir','melliholli','tathcrown']){
+    const house=canonicalHouse(id);assert.equal(house.parentId,'vaylan');assert.equal(house.formerParentId,'drauthglas');assert.equal(house.hierarchyKind,'documented');
+  }
   assert.equal(canonicalHouse('erdusking').parentId,'evenhand');
   assert.equal(canonicalHouse('susfridun').parentId,'grandragon');
   assert.equal(canonicalHouse('von-der-harten').parentId,'phelles');

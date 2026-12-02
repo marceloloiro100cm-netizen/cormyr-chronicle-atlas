@@ -27,12 +27,15 @@ describe('Nobreza — fase 3, navegação sem inferência política',()=>{
   const {nav}=helpers(),all=houses(),app=publicFile('app.js'),html=publicFile('index.html');
   expect(nav.TYPES.map(x=>x.value)).toEqual(['','royal','major','vassal','historical','unconfirmed']);
   const counts=all.reduce((result,h)=>{const type=nav.kindOf(h);result[type]=(result[type]||0)+1;return result;},{} as Record<string,number>);
-  expect(counts).toEqual({royal:1,vassal:156,major:10,historical:2,unconfirmed:4});
+  expect(counts).toEqual({royal:1,vassal:160,major:10,historical:2});
   expect(nav.TYPES.find(t=>t.value==='historical')?.label).toBe('Casa extinta');
   expect(all.filter(h=>nav.matchesKind(h,'historical')).map(h=>h.name).sort()).toEqual(['Marliir','Obarskyr']);
   for(const name of ['Arcantlet','Haldoneir','Melliholli','Tathcrown']){
-   const house=byName(all,name);expect(house.region).toBe('Elfhold');expect(nav.matchesKind(house,'historical')).toBe(false);expect(nav.matchesKind(house,'unconfirmed')).toBe(true);
+   const house=byName(all,name);expect(house.region).toBe('Elfhold');expect(nav.matchesKind(house,'historical')).toBe(false);expect(nav.matchesKind(house,'unconfirmed')).toBe(false);expect(nav.matchesKind(house,'vassal')).toBe(true);expect(house.hierarchy?.parent).toBe('Vaylan');expect(house.hierarchy?.formerParent).toBe('Drauthglas');
   }
+  expect(all.filter(h=>nav.matchesKind(h,'unconfirmed'))).toHaveLength(0);
+  expect(nav.relations(all,byName(all,'Vaylan')).direct.map(h=>h.name).sort()).toEqual(['Arcantlet','Drauthglas','Haldoneir','Melliholli','Ridinghound','Roaringhorn','Sauvrurn','Tathcrown']);
+  expect(nav.relations(all,byName(all,'Drauthglas')).historical.map(h=>h.name).sort()).toEqual(['Arcantlet','Haldoneir','Melliholli','Tathcrown']);
   expect(nav.matchesKind(byName(all,'Phelles'),'royal')).toBe(true);
   expect(nav.matchesKind(byName(all,'Drauthglas'),'vassal')).toBe(true);
   expect(nav.matchesKind(byName(all,'Erdusking'),'vassal')).toBe(true);
@@ -160,8 +163,8 @@ describe('Nobreza — fase 4, integridade de todo o acervo público',()=>{
   const html=publicFile('index.html'),css=publicFile('nobility-layout.css'),loader=publicFile('gm-loader.js');
   expect(html.indexOf('nobility-navigation.js')).toBeLessThan(html.indexOf('gm-loader.js'));
   expect(html).toContain('nobility-layout.css?v=20261127hist1');
-  expect(html).toContain('app.js?v=20261201map1522');
-  expect(loader).toContain("s.src='app.js?v=20261201map1522'");
+  expect(html).toContain('app.js?v=20261201elfhold');
+  expect(loader).toContain("s.src='app.js?v=20261201elfhold'");
   for(const path of ['app.js','nobility-format.js','nobility-navigation.js']){
    expect(()=>new Function(publicFile(path)),path).not.toThrow();
   }
