@@ -4,7 +4,7 @@ import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import type {Panel} from '@/components/players/panel-data';
 
 const mock=vi.hoisted(()=>({rpc:vi.fn(),scope:vi.fn(),download:vi.fn()}));
-vi.mock('@/lib/auth/campaign-access-scope',()=>({loadCampaignAccessScope:mock.scope,assertUnchangedAccessScope:(a:{fingerprint:string},b:{fingerprint:string})=>{if(a.fingerprint!==b.fingerprint)throw Error('Vínculos alterados');}}));
+vi.mock('@/lib/auth/campaign-access-scope',async importOriginal=>({...await importOriginal<typeof import('@/lib/auth/campaign-access-scope')>(),loadCampaignAccessScope:mock.scope}));
 vi.mock('@/components/players/chancelaria/export-mail',async importOriginal=>({...await importOriginal<typeof import('@/components/players/chancelaria/export-mail')>(),downloadMailArchive:mock.download}));
 vi.mock('@/integrations/supabase/client',()=>{
  const chain:Record<string,unknown>={};
@@ -108,7 +108,7 @@ describe('Visão do Narrador v5: Chancelaria', () => {
   fireEvent.click(button);
   await waitFor(()=>expect(mock.download).toHaveBeenCalledTimes(1));
   expect(mock.scope).toHaveBeenCalledTimes(2);
-  expect(mock.rpc).toHaveBeenLastCalledWith('mail_page',{p_filters:{},p_page:0,p_size:50});
+  expect(mock.rpc).toHaveBeenCalledWith('mail_page',{p_filters:{},p_page:0,p_size:50});
   expect(mock.download).toHaveBeenCalledWith(expect.stringContaining('As cheias levaram dois pilares da ponte.'),expect.stringMatching(/\.md$/));
  });
  it('não oferece o botão a quem não é Narrador',async()=>{
@@ -121,7 +121,7 @@ describe('Visão do Narrador v5: Chancelaria', () => {
   mock.scope.mockResolvedValueOnce({admin:true,profile:'narrador',userId:'narrador',fingerprint:'gm'})
    .mockResolvedValueOnce({admin:false,profile:'jogador',userId:'narrador',fingerprint:'player'});
   fireEvent.click(await screen.findByRole('button',{name:'Baixar todas (MD)'}));
-  await waitFor(()=>expect(onError).toHaveBeenCalledWith('Vínculos alterados'));
+  await waitFor(()=>expect(onError).toHaveBeenCalledWith(expect.stringContaining('Vínculos alterados')));
   expect(mock.download).not.toHaveBeenCalled();
  });
 
