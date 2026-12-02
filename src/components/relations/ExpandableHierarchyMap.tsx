@@ -27,7 +27,8 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
  const contacts=useRef(new Map<number,{x:number;y:number}>());
  const graph=useMemo(()=>buildHierarchyMap(entities,rootId,expanded),[entities,rootId,expanded]);
  const layoutKey=graph.points.map(p=>p.id+':'+p.x+':'+p.y).join('|');
- useEffect(()=>{setCamera(fit(graph.points));},[layoutKey]); // fit only when visible geometry changes
+ const lastLayout=useRef('');
+ useEffect(()=>{if(lastLayout.current!==layoutKey){lastLayout.current=layoutKey;setCamera(fit(graph.points));}},[layoutKey,graph.points]); // fit only when visible geometry changes
  useEffect(()=>{if(!active){drag.current=null;contacts.current.clear();}},[active]);
  useEffect(()=>{
   const el=svg.current;if(!el)return;
@@ -35,7 +36,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
    if(!active||ev.deltaY===0)return;
    ev.preventDefault();
    const matrix=el.getScreenCTM?.();
-   setCamera(v=>{let x=.5,y=.5;if(matrix){const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix.inverse());x=(p.x-v.x)/v.width;y=(p.y-v.y)/v.height;}
+   setCamera(v=>{let x=.5,y=.5;if(matrix&&typeof DOMPoint!=='undefined'){const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix.inverse());x=Math.max(0,Math.min(1,(p.x-v.x)/v.width));y=Math.max(0,Math.min(1,(p.y-v.y)/v.height));}
     return zoom(v,ev.deltaY<0?1.13:1/1.13,x,y);});
   };
   el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);
