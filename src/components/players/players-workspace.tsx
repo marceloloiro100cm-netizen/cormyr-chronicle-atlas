@@ -50,6 +50,8 @@ const SpyNarratorDossiers=lazy(()=>import('@/components/house/espionage/spy-doss
 const BattleNarratorHub=lazy(()=>import('@/components/battle/BattleNarratorHub').then(m=>({default:m.BattleNarratorHub})));
 const BattleV3PlayerEntry=lazy(()=>import('@/components/battle/BattleV3PlayerEntry').then(m=>({default:m.BattleV3PlayerEntry})));
 const tabLoading=<p role="status" className="py-4 text-sm opacity-75">Carregando módulo…</p>;
+/** Abas que pertencem à Casa e aparecem como seções dela. */
+const HOUSE_TABS=['casa','ficha','galeria','documentos'];
 
 /**
  * Área interna original da segunda temporada (Conselho dos jogadores, do
@@ -71,6 +73,29 @@ function useAreaSignout(onSignOut:PlayersAreaProps['onSignOut']){
     await supabase.auth.signOut();
     await navigate({to:'/auth',search:{next:'/'},replace:true});
   };
+}
+
+/**
+ * Representação do Narrador: escolher o jogador não troca a identidade;
+ * só o botão "Entrar" inicia a sessão representada (uma seta no teclado
+ * dentro do seletor não dispara mais a RPC).
+ */
+function RepresentAsPlayer({players,houses,selfUserId,onStart}:{
+  players:Parameters<typeof RepresentationOptions>[0]['players'];
+  houses:Parameters<typeof RepresentationOptions>[0]['houses'];
+  selfUserId:string;onStart:(playerId:string)=>Promise<void>;
+}){
+  const [playerId,setPlayerId]=useState(''),[busy,setBusy]=useState(false);
+  return <form className="nw-represent-form" onSubmit={async e=>{
+    e.preventDefault();if(!playerId||busy)return;
+    setBusy(true);try{await onStart(playerId);setPlayerId('');}finally{setBusy(false);}
+  }}>
+    <select aria-label="Acessar como jogador" className="nw-represent" value={playerId} onChange={e=>setPlayerId(e.target.value)}>
+      <option value="">Acessar como jogador…</option>
+      <RepresentationOptions players={players} houses={houses} selfUserId={selfUserId}/>
+    </select>
+    <Button type="submit" size="sm" variant="outline" disabled={!playerId||busy} aria-label="Entrar como o jogador escolhido">{busy?'Entrando…':'Entrar'}</Button>
+  </form>;
 }
 
 /** Negativas do servidor (nunca repetidas): sessão, perfil ou vínculo recusados. */
@@ -138,15 +163,16 @@ export function PlayersArea({onSignOut,hideBattle=false}:PlayersAreaProps={}){
     previous.current=next;
     setApproved(next);
   },[qc,scope.data?.fingerprint,scope.isError]);
-  if(revoked.data)return <section role="alert">
-    O acesso administrativo foi bloqueado após revogação. Aguardando uma nova confirmação das permissões.
-    <Button onClick={()=>void scope.refetch()}>Verificar permissões novamente</Button>
-  </section>;
-  if(scope.isError)return <CouncilOpening><section role="alert">
-    Não foi possível confirmar seus vínculos e permissões. O acervo reservado está bloqueado.
-    {scope.error instanceof Error&&<small className="block text-xs opacity-80">Detalhe técnico: {scope.error.message}</small>}
-    <div className="campaign-actions"><Button onClick={()=>void scope.refetch()}>Verificar novamente</Button>
+  if(revoked.data)return <CouncilOpening><section role="alert">
+    <p>O acesso de Narrador foi suspenso enquanto as permissões são conferidas de novo. Nada foi apagado.</p>
+    <div className="campaign-actions"><Button onClick={()=>void scope.refetch()}>Verificar permissões novamente</Button>
     <Button variant="outline" onClick={()=>void signout()}>Sair</Button></div>
+  </section></CouncilOpening>;
+  if(scope.isError)return <CouncilOpening><section role="alert">
+    <p>Não foi possível confirmar seus vínculos com a campanha. Por segurança, o acervo reservado fica fechado até a próxima verificação.</p>
+    <div className="campaign-actions"><Button onClick={()=>void scope.refetch()}>Tentar novamente</Button>
+    <Button variant="outline" onClick={()=>void signout()}>Sair</Button></div>
+    {scope.error instanceof Error&&<details className="campaign-tech-detail"><summary>Detalhe técnico</summary><code>{scope.error.message}</code></details>}
   </section></CouncilOpening>;
   // Mesma tela de abertura do login até o acervo carregar (uma única tela).
   if(!scope.data||approved!==scope.data.fingerprint)return <CouncilOpening/>;
@@ -161,7 +187,10 @@ export function PlayersArea({onSignOut,hideBattle=false}:PlayersAreaProps={}){
     <Button variant="outline" onClick={signout}>Sair</Button>
    </CampaignShell>;
   if(scope.data.profile==='editor')return <EditorialWorkspace key={approved} expectedUserId={scope.data.userId} onSignOut={onSignOut}/>;
-  if(scope.data.profile!=='jogador'&&scope.data.profile!=='narrador')return <section role="alert">Conta sem perfil autorizado na campanha.</section>;
+  if(scope.data.profile!=='jogador'&&scope.data.profile!=='narrador')return <CouncilOpening><section role="alert">
+    <p>Esta conta entrou, mas ainda não tem um papel na campanha. Peça ao Narrador para vinculá-la a uma Casa.</p>
+    <div className="campaign-actions"><Button variant="outline" onClick={()=>void signout()}>Sair</Button></div>
+  </section></CouncilOpening>;
   return <PlayersWorkspace key={approved} expectedUserId={scope.data.userId} onSignOut={onSignOut} hideBattle={hideBattle}/>;
 }
 function EditorialWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut']}){
@@ -196,7 +225,8 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   const [mailHouse]=useUrlParam('filtroCasa','');
   useUrlSearch();
   const [message,setMessage]=useState(''),[representing,setRepresenting]=useState(false),[representedTheme,setRepresentedTheme]=useState<HeraldicHouse|null>(null);
-  const tab=tabParam||(baseData?.admin?'casa':'missivas');
+  // Jogador e Narrador abrem na Casa: a Mesa do Conselho é o resumo da semana.
+  const tab=tabParam||'casa';
   const setTab=(id:string)=>setTabParam(id);
   const setHouse=(id:string)=>setHouseParam(id);
   const setSection=(id:string)=>setSectionParam(id);
@@ -231,9 +261,11 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   if(isPending)return <CouncilOpening/>;
   if(data&&data.user.id!==expectedUserId)return <p role="status">Revalidando a identidade do acervo…</p>;
   if(error||!data){
-    return <CampaignShell><h1>Não foi possível consultar seu acervo</h1>
-      <p role="alert">{error?.message}</p>
-      <Button onClick={()=>void refresh()}>Tentar novamente</Button>
+    return <CampaignShell><h1>Não foi possível abrir o Conselho</h1>
+      <p role="alert">O acervo da campanha não respondeu agora. Seus textos e cartas continuam guardados.</p>
+      <div className="campaign-actions"><Button onClick={()=>void refresh()}>Tentar novamente</Button>
+      <Button variant="outline" onClick={()=>void signout()}>Sair</Button></div>
+      {error instanceof Error&&<details className="campaign-tech-detail"><summary>Detalhe técnico</summary><code>{error.message}</code></details>}
     </CampaignShell>;
   }
   const mailPanel=firebaseMode&&(mailbox.isPending||mailbox.isError)
@@ -259,7 +291,11 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
       {current&&<HousePlaylistButton key={current.id} houseName={current.name}/>}
       {data.admin&&<select aria-label="Selecionar casa para administração" value={current?.id??''} onChange={e=>{setHouse(e.target.value);sessionStorage.setItem('campaign-selected-house',e.target.value);}}>{authorized.map(h=><option value={h.id} key={h.id}>{h.name}</option>)}</select>}
     </div>
-    <nav className="campaign-tabs" aria-label="Painel do jogador">{[['casa','Casa'],['ficha','Ficha'],['galeria','Galeria'],['calendario','Calendário'],['documentos','Documentos'],...(!data.admin?[['missivas','Missivas'],['jornal','Jornal']]:[]),...(!data.admin&&BATTLE_MODULE_ENABLED&&BATTLE_PLAYERS_ENABLED?[['batalha','Batalha']]:[])].map(([id,label])=><Button asChild key={id} variant={tab===id?'default':'outline'}><a {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={tab===id?'page':undefined} aria-label={id==='calendario'&&weekFestivals.unseen?'Calendário: festival nesta semana':id==='jornal'&&newspaperUnread>0?`Jornal: ${newspaperUnread} novidade(s)`:id==='missivas'&&unread>0?`${label}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:undefined}>{label}{id==='calendario'&&weekFestivals.unseen&&<span className="campaign-tab-count" aria-hidden="true">✦</span>}{id==='missivas'&&unread>0&&<span className="campaign-tab-count" aria-hidden="true">{unread}</span>}{id==='jornal'&&newspaperUnread>0&&<span className="campaign-tab-count" aria-hidden="true">{newspaperUnread}</span>}</a></Button>)}</nav>
+    {/* Quatro abas principais; Ficha, Galeria e Documentos vivem dentro da Casa
+        (os endereços ?aba=ficha|galeria|documentos continuam válidos). */}
+    <nav className="campaign-tabs" aria-label="Painel do jogador">{[['casa','Casa'],...(!data.admin?[['missivas','Missivas']]:[]),['calendario','Calendário'],...(!data.admin?[['jornal','Jornal']]:[]),...(!data.admin&&BATTLE_MODULE_ENABLED&&BATTLE_PLAYERS_ENABLED?[['batalha','Batalha']]:[])].map(([id,label])=>{const active=id==='casa'?HOUSE_TABS.includes(tab):tab===id;return <Button asChild key={id} variant={active?'default':'outline'}><a {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={active?'page':undefined} aria-label={id==='calendario'&&weekFestivals.unseen?'Calendário: festival nesta semana':id==='jornal'&&newspaperUnread>0?`Jornal: ${newspaperUnread} novidade(s)`:id==='missivas'&&unread>0?`${label}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:undefined}>{label}{id==='calendario'&&weekFestivals.unseen&&<span className="campaign-tab-count" aria-hidden="true">✦</span>}{id==='missivas'&&unread>0&&<span className="campaign-tab-count" aria-hidden="true">{unread}</span>}{id==='jornal'&&newspaperUnread>0&&<span className="campaign-tab-count" aria-hidden="true">{newspaperUnread}</span>}</a></Button>;})}</nav>
+    {HOUSE_TABS.includes(tab)&&<nav className="campaign-subtabs" aria-label="Seções da Casa">{[['casa','Resumo'],['ficha','Ficha'],['galeria','Galeria'],['documentos','Documentos']].map(([id,label])=>
+      <a key={id} {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={tab===id?'page':undefined}>{label}</a>)}</nav>}
     <Suspense fallback={tabLoading}>
     {tab==='casa'&&current&&<>{!data.admin&&<PlayerWeekDashboard house={current} data={data} unreadMail={unread} newspaperUnread={newspaperUnread} weekFestivals={weekFestivals.festivals} onOpenTab={(nextTab,extra)=>setUrlParams({aba:nextTab,...(extra??{})},{reset:NESTED_URL_PARAMS})}/>}<section><p className="campaign-eyebrow">{current.region} · CASA NOBRE</p><h2>{current.name}</h2><CampaignContent content={narrativeText(current.details)}/></section><CollapsibleText title={<h2>Textos da casa</h2>}><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind!=='document'&&r.kind!=='character'&&!isFichaCasa(r.title,r.content)&&!isFichaPersonagem(r.title,r.content)&&Boolean(narrativeText(r.content)))} narrativeOnly canEdit={canEdit} onSave={afterSave}/></CollapsibleText></>}
     {tab==='galeria'&&current&&<GalleryTab key={current.id} houseId={current.id}
@@ -294,7 +330,8 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
     return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
       extra={['acessos-firebase','Contas e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
-      represent={<select aria-label="Acessar como jogador" className="nw-represent" defaultValue="" onChange={async e=>{const select=e.currentTarget;if(!select.value)return;const r=await supabase.rpc('start_campaign_representation',{p_player:select.value});select.value='';if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}><option value="">Acessar como jogador…</option><RepresentationOptions players={data.players} houses={data.houses} selfUserId={data.user.id}/></select>}
+      represent={<RepresentAsPlayer players={data.players} houses={data.houses} selfUserId={data.user.id}
+        onStart={async playerId=>{const r=await supabase.rpc('start_campaign_representation',{p_player:playerId});if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}/>}
       account={<><ChangePasswordButton/><Button variant="outline" onClick={signout}>Sair</Button></>}
       message={message} onDismissMessage={()=>setMessage('')}>{narratorSection}</NarratorWorkspace>;
   }

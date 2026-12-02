@@ -48,7 +48,7 @@ async function loadPanelFirebase(){
 
 /** Load only the mail index (never bodies); a failure is shown in Missivas. */
 export async function loadFirebasePanelMail(){
-  if(!firebaseWorkspaceClient())throw new Error('Sessão Firebase do Conselho indisponível.');
+  if(!firebaseWorkspaceClient())throw new Error('Sessão do Conselho indisponível.');
   const db=supabase as unknown as SupabaseClient;
   const [letters,receipts,replyRows,rounds]=await Promise.all([
     allRows<Omit<Panel['letters'][number],'content'>&{source?:string}>((from,to)=>db.from('campaign_letters').select('id,source,sender_user_id,sender_player_id,sender_name,recipient_house_id,recipient_player_id,subject,created_at,sync_state,last_synced_at,letter_number,letter_kind,publication_state,delivery_week,creation_week,conversation_id,deleted_at,delivered_at,version,batch_key,origin_house_id,court_member_id,court_assignment,military_unit_id,house_sheet_version,campaign_date').order('id').range(from,to)),

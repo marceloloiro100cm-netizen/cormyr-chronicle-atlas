@@ -53,7 +53,7 @@ export function FirebaseCalendarSnapshot({date}:{date:FirebaseCalendarDate}){
         </div>)}
       </div>}
     <p className="text-xs opacity-70">
-      Data preservada no Firebase. O avanço do tempo é reservado ao Narrador
+      Data preservada no Atlas. O avanço do tempo é reservado ao Narrador
       e permanece indisponível neste portal.
     </p>
   </section>;

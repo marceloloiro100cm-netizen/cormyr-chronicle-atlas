@@ -10,17 +10,17 @@ function workspaceError(status:number,input:Record<string,unknown>,serverCode?:s
   recipient_not_allowed:'Esta conta não pode responder como o destinatário indicado pela conversa.',
   access_denied:'Acesso não autorizado para esta operação. Confira a conta e a permissão da Casa.',
  };
- const message=status===401?'Sessão Firebase expirada.':
+ const message=status===401?'Sessão expirada.':
   status===403?(mailDenials[serverCode??'']??'Acesso não autorizado.'):
   status===409?'A data ou o registro mudou. Atualize a página e confira a semana do HUB antes de repetir.':
   status===429?'Limite de missivas desta semana atingido.':
   status===413&&input['kind']==='houseLedgerExport'?
    'O histórico ultrapassa 1.000 lançamentos. A exportação integral exige paginação homologada; nenhum arquivo parcial foi gerado.':
   status===501?(input['name']==='dated_mail_action'
-   ?'Esta modalidade de missiva ainda não está disponível no Firebase (por exemplo, múltiplos destinatários, rascunho, agendamento ou vínculos). Nada foi enviado.'
-   :'Esta função ainda não está disponível no Firebase. Nada foi alterado.'):
+   ?'Esta modalidade de missiva ainda não está disponível no Atlas (por exemplo, múltiplos destinatários, rascunho, agendamento ou vínculos). Nada foi enviado.'
+   :'Esta função ainda não está disponível no Atlas. Nada foi alterado.'):
   status===400?'Dados da operação inválidos. Confira os campos da missiva.':
-  'Não foi possível acessar os dados operacionais do Firebase. Tente novamente após a homologação.';
+  'Não foi possível acessar os dados operacionais do Atlas. Tente novamente após a homologação.';
  // Only a fixed lowercase server code (never provider text) is kept for diagnosis.
  const code=typeof serverCode==='string'&&/^[a-z_]{3,60}$/.test(serverCode)?serverCode:undefined;
  return Object.assign(Error(message),{code:'FIREBASE_'+status,...(code?{serverCode:code}:{})});
@@ -36,7 +36,7 @@ function withWorkspaceDeadline<T>(work:(signal:AbortSignal)=>Promise<T>):Promise
  let timer:ReturnType<typeof setTimeout>|undefined;
  const deadline=new Promise<never>((_,reject)=>{
   timer=setTimeout(()=>{
-   reject(Object.assign(new Error('A consulta ao Firebase demorou além do limite. Tente novamente.'),{
+   reject(Object.assign(new Error('A consulta ao Atlas demorou além do limite. Tente novamente.'),{
     code:'FIREBASE_TIMEOUT',serverCode:'request_timeout',
    }));
    controller.abort();
@@ -54,7 +54,7 @@ async function send(body:Record<string,unknown>):Promise<{ok:true;result:any}|{o
  const uid=auth?.current()?.uid;
  if((beforeUid&&beforeUid!==uid)||auth?.current()?.uid!==uid)throw Error('Sessão alterada durante a consulta.');
  if(signal.aborted)throw Error('Consulta cancelada por tempo excedido.');
- if(!token||!uid)throw Error('Entre novamente com sua conta Firebase.');
+ if(!token||!uid)throw Error('Entre novamente com sua conta.');
  const r=await fetch('/api/firebase-workspace',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal,
   headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(body)});
  if(auth?.current()?.uid!==uid)throw Error('Sessão alterada durante a consulta.');
@@ -92,7 +92,7 @@ async function flush(){
     if(!reply.ok){for(const p of part)p.reject(workspaceError(reply.status,p.input,reply.serverCode));return;}
     const results=reply.result;
     if(!Array.isArray(results)||results.length!==part.length)
-     throw Error('Resposta do Firebase incompleta.');
+     throw Error('Resposta do Atlas incompleta.');
     part.forEach((p,index)=>{
      const item=results[index];
      if(item?.ok===true)p.resolve(item.result);
@@ -209,7 +209,7 @@ async function privateMediaRequest(input:Record<string,unknown>,binary=false){
  const auth=firebasePilotAuth(),beforeUid=auth?.current()?.uid;
  const token=await auth?.getToken(),uid=auth?.current()?.uid;
  if(signal.aborted)throw Error('Consulta cancelada por tempo excedido.');
- if(!token||!uid||(beforeUid&&beforeUid!==uid)||auth?.current()?.uid!==uid)throw Error('Sessão Firebase inválida.');
+ if(!token||!uid||(beforeUid&&beforeUid!==uid)||auth?.current()?.uid!==uid)throw Error('Sessão inválida.');
  const response=await fetch('/api/firebase-private-media',{
   method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal,
   headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
@@ -220,7 +220,7 @@ async function privateMediaRequest(input:Record<string,unknown>,binary=false){
   response.status===404?'Imagem não localizada.':
   response.status===413?'Imagem maior que o limite de 5 MB.':
   response.status===501||response.status===503?
-   'Arquivos privados ainda não homologados no Firebase.':
+   'Arquivos privados ainda não homologados no Atlas.':
    'Não foi possível acessar o arquivo privado.');
  if(binary)return response.blob();
  const result:unknown=await response.json();
@@ -280,7 +280,7 @@ function workspaceStorage(){
    return {data:items.map((item,i)=>({path:paths[i],
     signedUrl:item.data?.signedUrl??null,error:item.error??null})),error:null};
   },
-  remove:async()=>({data:null,error:{message:'Remoção de arquivos não autorizada no Firebase.'}}),
+  remove:async()=>({data:null,error:{message:'Remoção de arquivos não autorizada no Atlas.'}}),
  };
 }
 
@@ -293,7 +293,7 @@ export function createWorkspaceClient(){
   }});return builder;
  };
  const channel=()=>({on(){return this;},subscribe(){return this;},unsubscribe:async()=>undefined});
- const unsupported=async()=>({data:null,error:{message:'Operação de arquivo ainda não disponível no Firebase.'}});
+ const unsupported=async()=>({data:null,error:{message:'Operação de arquivo ainda não disponível no Atlas.'}});
  return {from,rpc:(name:string,args:Record<string,unknown>={})=>{
    const p:any=response(()=>workspaceRequest({kind:'rpc',name,args}));
    p.single=()=>p;p.maybeSingle=()=>p;return p;

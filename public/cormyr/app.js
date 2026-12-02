@@ -567,6 +567,8 @@ function renderNobility(){
  const n=state.noble,fmt=window.CORMYR_NOBILITY_FORMAT;
  for(const key of ['region','name','leader','castle','city'])document.getElementById('noble-'+key).value=n[key];
  $('noble-kind').value=n.kind||'';
+ const moreFilters=document.querySelector('.noble-more');
+ if(moreFilters&&(n.kind||n.leader||n.castle||n.city))moreFilters.open=true;
  const selected=nobleHouses.find(h=>h.nobleId===n.house);
  $('noble-detail').hidden=!selected;$('noble-catalog').hidden=!!selected;
  if(selected){renderHouse(selected);return;}historyRequest++;

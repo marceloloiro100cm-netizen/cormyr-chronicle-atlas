@@ -60,6 +60,6 @@ export const upsertTranslationsBatch=createServerFn({method:'POST'})
   }))
   .handler(async():Promise<{message:string}>=>{
     throw new Error(
-      'Edicao de traducoes desabilitada ate a homologacao do editor Firebase.',
+      'Edicao de traducoes desabilitada ate a homologacao do editor.',
     );
   });

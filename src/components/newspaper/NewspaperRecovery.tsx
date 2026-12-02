@@ -27,13 +27,13 @@ export function NewspaperRecovery({candidates,workingId,nextNumber,draftCount,un
  return <section aria-label="Recuperar a edição em andamento" className="folha-archive-local folha-recovery">
   <h4>Edição em andamento ({label}): versões disponíveis</h4>
   <p>O Jornal mantém uma única edição em andamento. Escolha a versão mais completa e clique em
-   {' '}<strong>Usar esta versão</strong>: o texto vai para essa edição e é salvo no Firebase.
-   Nenhuma versão é apagada: o Firebase guarda a anterior no histórico de revisões e este dispositivo mantém suas cópias.</p>
+   {' '}<strong>Usar esta versão</strong>: o texto vai para essa edição e é salvo no Atlas.
+   Nenhuma versão é apagada: o Atlas guarda a anterior no histórico de revisões e este dispositivo mantém suas cópias.</p>
   {unreadable>0&&<p role="alert" className="folha-field-hint">
-   {unreadable===1?'1 rascunho do Firebase não pôde ser lido agora':`${unreadable} rascunhos do Firebase não puderam ser lidos agora`}.
+   {unreadable===1?'1 rascunho do Atlas não pôde ser lido agora':`${unreadable} rascunhos do Atlas não puderam ser lidos agora`}.
    {' '}Atualize a página em instantes antes de escolher.</p>}
   {draftCount>1&&<div className="folha-check-actions">
-   <span>Há {draftCount} rascunhos no Firebase. Depois de escolher a versão certa, mantenha só a edição em andamento.</span>
+   <span>Há {draftCount} rascunhos no Atlas. Depois de escolher a versão certa, mantenha só a edição em andamento.</span>
    <button type="button" disabled={busy||!workingId} onClick={onKeepOnlyWorking}>Manter só a edição em andamento</button>
   </div>}
   {candidates.slice(0,60).map(c=><div key={c.key} className="folha-archive-row">

@@ -58,6 +58,18 @@ function toEdition(v:EditionReply):NewspaperEdition{
     published_at:v.publishedAt,archived_at:null,cancelled_at:null,publish_on:null};
 }
 
+/** Falha de leitura na voz da Folha, sempre com uma saída. */
+function FolhaProblem({title,detail,onRetry,retrying,embed}:{title:string;detail:string;onRetry:()=>void;retrying:boolean;embed:boolean}){
+  return <section role="alert" className="public-folha-problem">
+    <h2>{title}</h2>
+    <p>{detail}</p>
+    <div className="public-folha-problem-actions">
+      <button type="button" onClick={onRetry} disabled={retrying}>{retrying?'Tentando…':'Tentar novamente'}</button>
+      <a href="/cormyr/index.html" target={embed?'_top':undefined}>Voltar ao Atlas</a>
+    </div>
+  </section>;
+}
+
 function PublicNewspaper(){
   const params=useMemo(()=>new URLSearchParams(typeof window==='undefined'?'':window.location.search),[]);
   const embed=params.get('embed')==='1';
@@ -171,14 +183,18 @@ function PublicNewspaper(){
       </nav>}
     </div>
     {list.isPending&&<p role="status" className="public-folha-status">Abrindo o arquivo do jornal…</p>}
-    {list.isError&&<p role="alert" className="public-folha-status">{list.error instanceof Error?list.error.message:'Jornal indisponível.'}</p>}
+    {list.isError&&<FolhaProblem embed={embed} title="A prensa da Folha está parada"
+      detail={(list.error instanceof Error?list.error.message+' ':'')+'As edições publicadas continuam guardadas; tente de novo em instantes.'}
+      onRetry={()=>void list.refetch()} retrying={list.isFetching}/>}
     {list.data&&view==='redacao'&&(staff.length?<NewspaperTeam staff={staff}/>:
       <p className="public-folha-status">A Redação ainda não apresentou sua equipe.</p>)}
     {list.data&&view==='edicoes'&&(items.length===0?<p className="public-folha-status">Nenhuma edição publicada ainda.</p>:
       <div className="public-folha-layout">
         <main className="public-folha-reader">
           {edition.isPending&&<p role="status" className="public-folha-status">Abrindo a edição…</p>}
-          {edition.isError&&<p role="alert" className="public-folha-status">{edition.error instanceof Error?edition.error.message:'Edição indisponível.'}</p>}
+          {edition.isError&&<FolhaProblem embed={embed} title="Esta edição não abriu"
+            detail={(edition.error instanceof Error?edition.error.message+' ':'')+'Escolha outra em Edições ou tente de novo.'}
+            onRetry={()=>void edition.refetch()} retrying={edition.isFetching}/>}
           {edition.data&&<NewspaperCanvas edition={toEdition(edition.data)}/>}
         </main>
       </div>)}

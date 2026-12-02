@@ -23,7 +23,7 @@ const primary='rounded-md bg-[#7c2d12] px-3 py-2 text-sm font-semibold text-whit
 const secondary='rounded-md border border-amber-900/30 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50';
 const keyOf=(v:Ref)=>JSON.stringify([v.kind,v.id]);
 const sourceTitle=(kind:Consequence['evidenceModule'])=>
-  kind==='manual'?'Registro manual':kind==='cloud_mail'?'Missiva Firebase entregue':'Jornal Firebase publicado';
+  kind==='manual'?'Registro manual':kind==='cloud_mail'?'Missiva entregue':'Jornal publicado';
 
 export function FirebaseNarratorConsequences({
   entities,attitudes,consequences,busy,onMutation,onRefresh,
@@ -174,8 +174,8 @@ export function FirebaseNarratorConsequences({
         <select className={formClass} value={evidenceModule}
           onChange={e=>setEvidenceModule(e.target.value as Consequence['evidenceModule'])}>
           <option value="manual">Decisão manual do Narrador</option>
-          <option value="cloud_mail">Missiva entregue pelo Firebase</option>
-          <option value="cloud_newspaper">Edição publicada no Firebase</option>
+          <option value="cloud_mail">Missiva entregue</option>
+          <option value="cloud_newspaper">Edição publicada no Atlas</option>
         </select>
       </label>
       {evidenceModule!=='manual'&&<div className="space-y-2 md:col-span-2">
@@ -197,7 +197,7 @@ export function FirebaseNarratorConsequences({
               placeholder={evidenceModule==='cloud_mail'?'ID da Missiva Cloud':'ID da edição Cloud'}/>}
         </label>
         <p className="text-xs text-stone-600">
-          São oferecidas somente fontes definitivas do Firebase, sem exibir o conteúdo das cartas.
+          São oferecidas somente fontes definitivas do Atlas, sem exibir o conteúdo das cartas.
           Se a fonte não aparecer, utilize seu identificador oficial.</p>
       </div>}
       <label className="text-sm md:col-span-2">Por que essa relação deve mudar?

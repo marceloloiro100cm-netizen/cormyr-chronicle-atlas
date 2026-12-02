@@ -29,7 +29,7 @@ export function FirebaseOperationalEconomy({houseName,houseId,data}:{
   return <section aria-label={`Economia operacional da Casa ${houseName}`}
     className="rounded-lg border border-current/25 p-4 space-y-4">
     <header className="space-y-1">
-      <h2 className="text-lg font-semibold">Economia operacional · Firebase</h2>
+      <h2 className="text-lg font-semibold">Economia operacional</h2>
       <p className="text-sm opacity-75">{houseName} · Fonte operacional privada</p>
     </header>
     {!ready

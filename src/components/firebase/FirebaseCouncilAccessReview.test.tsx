@@ -13,9 +13,9 @@ describe('Revisão de acesso Firebase no Conselho',()=>{
   });
   it('renderiza a ferramenta existente apenas para o Narrador',()=>{
     render(<FirebaseCouncilAccessReview narrator houses={houses}/>);
-    expect(screen.getByRole('region',{name:'Revisão de contas Firebase'}))
+    expect(screen.getByRole('region',{name:'Revisão de contas'}))
       .toBeInTheDocument();
-    expect(screen.getByText('Contas pendentes do Firebase'))
+    expect(screen.getByText('Contas pendentes do Atlas'))
       .toBeInTheDocument();
     expect(screen.getByText(/só fica disponível depois da homologação/))
       .toBeInTheDocument();

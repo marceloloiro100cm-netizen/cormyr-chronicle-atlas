@@ -16,12 +16,12 @@ export const FIREBASE_CALENDAR_POLL_MS=15_000;
 
 export function validateFirebaseCalendarVersion(value:unknown):FirebaseCalendarVersion{
   if(!value||typeof value!=='object'||Array.isArray(value))
-    throw Error('Calendário Firebase inválido.');
+    throw Error('Calendário inválido.');
   const v=value as Record<string,unknown>;
   if(!Number.isSafeInteger(v['year'])||!Number.isSafeInteger(v['month'])||
     !Number.isSafeInteger(v['day'])||!Number.isSafeInteger(v['version'])||
     (v['version'] as number)<0||(v['festival']!==null&&typeof v['festival']!=='string'))
-    throw Error('Calendário Firebase inválido.');
+    throw Error('Calendário inválido.');
   const row=v as FirebaseCalendarVersion;
   const parsed=parseDate(dateKey(row));
   if(!parsed||parsed.year!==row.year||parsed.month!==row.month||
@@ -56,7 +56,7 @@ export function watchFirebaseCalendar({
       const key=JSON.stringify([data.version,data.year,data.month,data.day,data.festival]);
       if(key!==fingerprint){fingerprint=key;onSnapshot(data);}
     }catch{
-      if(active)onError('Calendário Firebase indisponível.');
+      if(active)onError('Calendário indisponível.');
     }finally{
       inFlight=false;
     }

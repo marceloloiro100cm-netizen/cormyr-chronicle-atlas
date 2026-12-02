@@ -101,7 +101,7 @@ export function EditorMailReader({userId}:{userId:string}){
   };
   const pautaText=pauta.map(p=>`## ${p.title}\nFonte: ${p.source}\n${p.excerpt}\n`).join('\n');
   if(!firebase)return <p role="status" className="campaign-status-banner">
-    A leitura de missivas do Editor-Chefe está disponível na área Firebase da campanha.
+    A leitura de missivas do Editor-Chefe está disponível na área da campanha.
   </p>;
   const letters=mailbox.data?.letters??[];
   const replies=mailbox.data?.replies??[];

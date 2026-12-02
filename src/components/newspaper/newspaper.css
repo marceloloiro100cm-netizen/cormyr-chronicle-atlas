@@ -798,5 +798,15 @@
 /* Jornal em tela cheia: monograma e nome conectados. */
 .public-folha-brand .cormyr-signature__mark{width:58px;height:66px;object-fit:contain;border-radius:0}
 .public-folha-brand .cormyr-signature__word{color:#3f1863}
-.public-folha-brand .cormyr-signature__kicker{color:#9a6b24}
+.public-folha-brand .cormyr-signature__kicker{color:#7d5518}
+
+/* Falha de leitura do Jornal: cartão de papel com saída clara. */
+.public-folha-problem{box-sizing:border-box;max-width:560px;margin:48px auto;padding:28px clamp(20px,4vw,32px);background:#f0e1bd;color:#231d2a;border:1px solid #c09455;border-radius:12px;box-shadow:0 12px 30px #0c061b33;text-align:center}
+.public-folha-problem h2{margin:0 0 10px;font:600 clamp(1.4rem,3vw,1.75rem)/1.2 Georgia,'Times New Roman',serif;color:#3f1863}
+.public-folha-problem p{margin:0 auto 20px;max-width:46ch;font:16px/1.55 system-ui,sans-serif;color:#3a3142}
+.public-folha-problem-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.public-folha-problem-actions button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #3f1863;background:#3f1863;color:#fbf2dd;font:600 15px system-ui,sans-serif;cursor:pointer}
+.public-folha-problem-actions button:hover:not(:disabled){background:#552483}
+.public-folha-problem-actions button:disabled{opacity:.6;cursor:default}
+.public-folha-problem-actions a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;color:#3f1863;font:600 15px system-ui,sans-serif;text-underline-offset:3px}
 .public-folha-brand .cormyr-signature__subtitle{color:#5c367c}

@@ -58,7 +58,7 @@ export function FirebaseTemporalCalendarManager({
     args:{p_year:year,p_month:month}}),
   ]);
   if(!Array.isArray(d)||!Array.isArray(p))
-   throw Error('O Firebase não retornou a lista de eventos esperada.');
+   throw Error('O Atlas não retornou a lista de eventos esperada.');
   setDrafts(d as SavedEvent[]);setPublished(p as CalendarEvent[]);
  },[year,month]);
  useEffect(()=>{

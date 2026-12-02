@@ -36,7 +36,8 @@ describe('Galeria da Casa · acervo privado separado por tópicos',()=>{
  });
  it('navegação contém a Galeria ao lado das fichas, com tópicos e filtro de missivas',()=>{
   const route=file('src/components/players/players-workspace.tsx');
-  expect(route).toContain("['ficha','Ficha'],['galeria','Galeria'],['calendario','Calendário']");
+  // 2026-12 (revisão de design): Ficha, Galeria e Documentos são seções da Casa.
+  expect(route).toContain("['ficha','Ficha'],['galeria','Galeria'],['documentos','Documentos']");
   expect(route).toContain("tab==='galeria'&&current");
   expect(route).toContain("records={data.records.filter(r=>r.house_id===current.id)}");
   expect(route).toContain('key={current.id}');

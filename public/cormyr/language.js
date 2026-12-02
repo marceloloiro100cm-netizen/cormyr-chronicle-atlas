@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const LANGUAGES = ['pt', 'en', 'es', 'de'];
-  const LABELS = {pt:'Português (PT)',en:'English (EN)',es:'Español (ES)',de:'Deutsch (DE)'};
+  const LABELS = {pt:'Português (BR)',en:'English (EN)',es:'Español (ES)',de:'Deutsch (DE)'};
   const FLAGS = {
     pt:'<rect width="22" height="16" fill="#009b3a"/><polygon points="11,2 20,8 11,14 2,8" fill="#fedf00"/><circle cx="11" cy="8" r="3.5" fill="#002776"/>',
     en:'<rect width="22" height="16" fill="#012169"/><path d="M0,0 L22,16 M22,0 L0,16" stroke="#ffffff" stroke-width="2"/><path d="M0,0 L22,16 M22,0 L0,16" stroke="#C8102E" stroke-width="1"/><path d="M11,0 L11,16 M0,8 L22,8" stroke="#ffffff" stroke-width="3"/><path d="M11,0 L11,16 M0,8 L22,8" stroke="#C8102E" stroke-width="2"/>',

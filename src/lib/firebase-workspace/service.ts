@@ -60,7 +60,7 @@ const KNOWN_WORKSPACE_ERRORS:Record<string,string>={
  workspace_source_table_missing:'workspace_source_table_missing',
  workspace_table_not_supported:'workspace_table_not_supported',
  'Registro não encontrado ou ambíguo.':'workspace_ambiguous_record',
- 'Consulta não suportada pelo Firebase.':'workspace_query_not_supported',
+ 'Consulta não suportada.':'workspace_query_not_supported',
  firebase_operational_mail_integrity_failed:'operational_mail_integrity_failed',
  workspace_mail_contract_invalid:'workspace_mail_contract_invalid',
  workspace_archive_integrity_failed:'workspace_archive_integrity_failed',
@@ -1287,7 +1287,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
      .sort((a:any,b:any)=>String(b.at).localeCompare(String(a.at))).slice(0,limit as number)
      .map((a:any)=>({id:a.id,from:key(a.from)??'',to:key(a.to??a.calendar)??'',
       mode:a.action==='advance_week'?'advance':'set',
-      reason:typeof a.reason==='string'?a.reason:'Lançamento da campanha no Firebase',
+      reason:typeof a.reason==='string'?a.reason:'Lançamento da campanha no Atlas',
       created_at:a.at}));
    }
    if(name==='current_campaign_profile')return scope.profile;

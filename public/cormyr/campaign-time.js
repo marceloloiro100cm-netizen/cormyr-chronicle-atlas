@@ -13,6 +13,7 @@
   if(data.version<lastVersion)return; // Resposta atrasada nunca rebaixa o painel.
   lastVersion=data.version;
   current.textContent=data.period;
+  current.classList.remove('is-unavailable');
   current.dataset.version=String(data.version);
  }
  let lastSyncAt=0;
@@ -28,6 +29,7 @@
   }catch{
    // Nunca inventar 1522 nem exibir um dado persistido indefinidamente.
    current.textContent=FALLBACK;
+   current.classList.add('is-unavailable');
    delete current.dataset.version;
    lastVersion=-1;
   }

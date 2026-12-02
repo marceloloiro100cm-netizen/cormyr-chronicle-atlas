@@ -46,7 +46,7 @@ describe('Teia: consequência diplomática pela Chancelaria Firebase',()=>{
     });
     render(<FirebaseRelationsMailShortcut/>);
     fireEvent.click(screen.getByRole('button',{name:'Abrir impacto diplomático de Missiva'}));
-    expect(await screen.findByText(/Não existem Missivas Firebase entregues/)).toBeInTheDocument();
+    expect(await screen.findByText(/Não existem Missivas entregues/)).toBeInTheDocument();
     expect(screen.getByRole('button',{name:'Adicionar consequência à fila da Teia'})).toBeDisabled();
     expect(mocks.request).not.toHaveBeenCalledWith(
       expect.objectContaining({action:'proposeConsequence'}));

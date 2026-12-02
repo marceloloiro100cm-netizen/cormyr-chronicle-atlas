@@ -168,6 +168,10 @@ button.ht-it{cursor:pointer}button.ht-it:hover{border-color:var(--ht-ms)}
 .ht-fg>label,.ht-fg>.ht-lab{font-size:13px;font-weight:600;color:var(--muted-foreground)}
 .ht-fg2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 @media(max-width:560px){.ht-fg2{grid-template-columns:minmax(0,1fr)}}
+.ht-fg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.ht-fg3{grid-template-columns:minmax(0,1fr)}}
+.ht-confirm{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.ht-confirm input{margin-top:3px}
 .ht-rowf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ht-rowf input{width:120px}
 .ht-seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}

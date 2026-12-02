@@ -75,7 +75,7 @@ function NewspaperPicture({item}:{item:DisplayBlock}){
        loading="lazy" className="max-h-[480px] w-full object-contain sepia-[.2]"/>
    :<div className="flex min-h-28 items-center justify-center
       border border-dashed border-[#af9167] p-4 text-center text-sm italic">
-      Gravura original ainda não disponível no Firebase Storage.
+      Gravura original ainda não disponível no acervo de imagens.
      </div>}
   {item.caption&&<figcaption className="mt-1 text-center text-xs italic">
     {item.caption}</figcaption>}

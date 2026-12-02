@@ -26,12 +26,12 @@ export function FirebaseRuntimeApprovals(){
   }catch(e){setMessage(e instanceof Error?e.message:'Não foi possível gravar as aprovações.');}
   finally{setBusy(false);}
  };
- if(query.isPending)return <p role="status">Consultando aprovações do Firebase…</p>;
+ if(query.isPending)return <p role="status">Consultando aprovações do Atlas…</p>;
  if(query.isError||!query.data)return <p role="alert">Aprovações indisponíveis: {query.error instanceof Error?query.error.message:'tente novamente.'}</p>;
  const off=query.data.items.filter(i=>!i.approved);
  return <section className="nw-approvals" aria-label="Aprovações das funções">
   <h2 className="nw-group-title">Aprovações das funções</h2>
-  <p>Ligue aqui as funções que gravam dados no Firebase. Cada mudança fica registrada.
+  <p>Ligue aqui as funções que gravam dados no Atlas. Cada mudança fica registrada.
    {!query.data.runtimeActive&&' O runtime ainda não está ativo: as aprovações ficam guardadas, mas só valem depois da ativação.'}</p>
   {off.length>0&&<Button type="button" disabled={busy}
    onClick={()=>void apply(Object.fromEntries(off.map(i=>[i.key,true])))}>

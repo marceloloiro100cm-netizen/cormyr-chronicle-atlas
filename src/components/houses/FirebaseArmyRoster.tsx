@@ -93,7 +93,7 @@ export function FirebaseArmyRoster({houseName,state}:{
     className="rounded-lg border border-current/25 p-4 space-y-4">
     <header className="space-y-1">
       <h2 className="text-lg font-semibold">Exército da Casa</h2>
-      <p className="text-sm opacity-75">{houseName} · Dados preservados do Firebase</p>
+      <p className="text-sm opacity-75">{houseName} · Dados preservados do Atlas</p>
     </header>
     <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
       {([
@@ -164,12 +164,12 @@ export function FirebaseArmyRoster({houseName,state}:{
       </div>}
     {roster.limited&&<p role="status" className="text-sm">
       A lista excede o limite de exibição do painel. Nenhum registro foi
-      modificado no Firebase; consulte a ficha preservada para obter
+      modificado no Atlas; consulte a ficha preservada para obter
       os demais dados.
     </p>}
     <p className="text-xs opacity-70">
       Consulta somente leitura. Alterações de unidades, treinamento e batalhas
-      permanecem indisponíveis até a homologação do Firebase Cloud.
+      permanecem indisponíveis até a homologação do Atlas Cloud.
     </p>
   </section>;
 }

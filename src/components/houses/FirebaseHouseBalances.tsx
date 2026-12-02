@@ -69,7 +69,7 @@ export function FirebaseHouseBalances({houseName,state}:{
         <p className="text-xs opacity-75">
           Este é o saldo calculado da ficha histórica, não uma confirmação
           de migração operacional. Para simular compras e descontos, use
-          o quadro de construções do Firebase, validado pelo servidor.
+          o quadro de construções do Atlas, validado pelo servidor.
         </p>
       </>}
   </section>;

@@ -70,7 +70,7 @@ export function FirebaseHouseResources({houseName,state}:{
     <header className="space-y-1">
       <h2 className="text-lg font-semibold">Recursos e Tesouro</h2>
       <p className="text-sm opacity-75">
-        {houseName} · Consulta exclusiva do snapshot autorizado no Firebase
+        {houseName} · Consulta exclusiva do snapshot autorizado no Atlas
       </p>
     </header>
     <dl className="grid grid-cols-2 md:grid-cols-4 gap-2">

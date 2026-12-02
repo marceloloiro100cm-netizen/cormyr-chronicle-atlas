@@ -248,3 +248,17 @@ html.is-embedded .chronicle{padding:4px 0 28px;max-width:none}
 .chronicle-brand-copy strong{color:#3f1863;font:800 28px/1.03 'Cinzel',Georgia,serif;letter-spacing:-.01em;margin:2px 0}
 .chronicle-brand-copy em{font-style:normal;color:#5c367c;font:600 9.5px/1.2 'Cinzel',Georgia,serif;letter-spacing:.05em}
 html.is-embedded .chronicle-brand{display:none}
+
+/* Revisão de design 2026-12 (Impeccable): bloco aditivo. */
+.chronicle-brand-copy small{color:#7d5518}
+.chronicle-brand-copy em{font-size:11px}
+.chronicle-tab-badge{color:#5c3d10}
+@media(max-width:600px){
+  /* "‹ Mês ›" ficam juntos na mesma linha; ano e "Hoje" vêm abaixo. */
+  .chronicle-nav-group{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+  #chronicle-previous{order:1}
+  #chronicle-month{order:2;width:100%;min-width:0}
+  #chronicle-next{order:3}
+  .chronicle-year-box{order:4;grid-column:1/-1;justify-content:center}
+  #chronicle-current{order:5;grid-column:1/-1}
+}

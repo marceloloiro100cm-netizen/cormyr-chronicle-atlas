@@ -47,7 +47,7 @@ describe('ponte de imagens Firebase',()=>{
   vi.stubGlobal('fetch',vi.fn());
   try{
    await expect(downloadFirebasePrivateImage('historico/retrato.png'))
-    .rejects.toThrow('Sessão Firebase encerrada');
+    .rejects.toThrow('Sessão encerrada');
    expect(fetch).not.toHaveBeenCalled();
   }finally{vi.unstubAllGlobals();}
  });

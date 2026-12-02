@@ -9,10 +9,10 @@ const RESET_CODE=/^[A-Za-z0-9_-]{8,4096}$/;
 export const Route=createFileRoute('/reset-password')({
   head:()=>({meta:[
     {title:'Redefinir senha · Atlas de Cormyr'},
-    {name:'description',content:'Recuperação segura da conta Firebase.'},
+    {name:'description',content:'Recuperação segura da conta.'},
     {name:'referrer',content:'no-referrer'},
     {property:'og:title',content:'Redefinir senha · Atlas de Cormyr'},
-    {property:'og:description',content:'Defina uma nova senha para sua conta Firebase.'},
+    {property:'og:description',content:'Defina uma nova senha para sua conta.'},
     {property:'og:type',content:'website'},
     {name:'twitter:card',content:'summary'},
   ]}),
@@ -57,7 +57,7 @@ function Reset(){
       auth.signOut();
       setPassword('');setConfirmPassword('');
       setResetCode(null);setSuccess(true);
-      setMessage('Senha redefinida. Entre novamente com sua conta Firebase.');
+      setMessage('Senha redefinida. Entre novamente com sua conta.');
     }catch{
       // No provider error details or reset codes in the user-facing response.
       setMessage('Não foi possível redefinir a senha. Solicite um novo link de recuperação.');
@@ -65,10 +65,10 @@ function Reset(){
   }
 
   return <CampaignShell publicTime>
-    <h1>Redefinir senha Firebase</h1>
+    <h1>Redefinir senha</h1>
     {!checked&&<p role="status">Verificando o link de recuperação…</p>}
     {checked&&!resetCode&&!success&&<p role="status">
-      Abra o link de recuperação enviado pelo Firebase para definir sua senha.
+      Abra o link de recuperação enviado para definir sua senha.
       Se o link expirou, peça outro pela página de entrada.
     </p>}
     {checked&&resetCode&&<form className="campaign-form campaign-auth" onSubmit={submit}>
@@ -85,6 +85,6 @@ function Reset(){
       <Button disabled={busy} type="submit">{busy?'Salvando…':'Salvar senha'}</Button>
     </form>}
     {message&&<p role="status">{message}</p>}
-    {success&&<p><a href="/auth">Entrar no Atlas com Firebase</a></p>}
+    {success&&<p><a href="/auth">Entrar no Conselho</a></p>}
   </CampaignShell>;
 }

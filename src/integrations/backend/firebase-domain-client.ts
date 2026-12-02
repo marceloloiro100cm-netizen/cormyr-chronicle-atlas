@@ -23,7 +23,7 @@ export async function callFirebaseDomain<T=unknown>(
   deps:{getToken?:()=>Promise<string|null>;fetcher?:typeof fetch}={},
 ):Promise<T>{
   const token=await (deps.getToken??(async()=>firebaseHomologationAuth()?.getToken()??null))();
-  if(!token)throw new Error('Sessão Firebase de homologação indisponível.');
+  if(!token)throw new Error('Sessão de homologação indisponível.');
   const res=await (deps.fetcher??fetch)('/api/firebase-domain',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -32,6 +32,6 @@ export async function callFirebaseDomain<T=unknown>(
   const value:unknown=await res.json();
   if(!res.ok||!value||typeof value!=='object'||!('result' in value))
     throw new Error(res.status===403?'Acesso não autorizado neste módulo.':
-      'Serviço Firebase indisponível ou configuração incompleta.');
+      'Serviço indisponível ou configuração incompleta.');
   return (value as {result:T}).result;
 }

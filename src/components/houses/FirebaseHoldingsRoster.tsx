@@ -82,7 +82,7 @@ export function FirebaseHoldingsRoster({houseName,state}:{
     className="rounded-lg border border-current/25 p-4 space-y-4">
     <header className="space-y-1">
       <h2 className="text-lg font-semibold">Posses e construções</h2>
-      <p className="text-sm opacity-75">{houseName} · Snapshot autorizado do Firebase</p>
+      <p className="text-sm opacity-75">{houseName} · Snapshot autorizado do Atlas</p>
     </header>
     <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
       {([

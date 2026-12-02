@@ -30,7 +30,7 @@ export function FirebaseFirstAccessPassword({onDone,onSignOut}:{
     setMessage(e instanceof Error?e.message:'Não foi possível trocar a senha.');
   }finally{setBusy(false);}
  }
- return <section aria-label="Troca obrigatória de senha Firebase"
+ return <section aria-label="Troca obrigatória de senha"
    className="mx-auto max-w-xl rounded border p-6 space-y-3">
    <h1 className="text-xl font-semibold">Alterar senha para entrar no Conselho</h1>
    <p className="text-sm">

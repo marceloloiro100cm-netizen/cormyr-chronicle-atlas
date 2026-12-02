@@ -640,3 +640,67 @@
   .brand .cormyr-signature-word{font-size:29px;letter-spacing:.02em}
   .brand .cormyr-signature-tagline{font-size:9.7px;letter-spacing:.01em}
 }
+
+/* Revisão de design 2026-12 (Impeccable). Bloco aditivo: as regras acima ficam
+   preservadas e estas sobreposições podem ser removidas em bloco. */
+
+/* Títulos de página em Cinzel (já carregada); corpo e dados seguem iguais. */
+.page-heading h1,.kingdom-infobox h2,.notebook-copy h2{font-family:"Cinzel",var(--serif);font-weight:600;letter-spacing:.01em}
+.page-heading h1{font-size:clamp(30px,3vw,42px);line-height:1.15}
+
+/* O rótulo de contexto passa para baixo do título, que fala primeiro. */
+:is(.page-heading>div,.kingdom-infobox header>div,.notebook-copy):has(>.eyebrow+:is(h1,h2)){display:flex;flex-direction:column}
+:is(.page-heading>div,.kingdom-infobox header>div,.notebook-copy):has(>.eyebrow+:is(h1,h2))>:is(h1,h2){order:-1}
+:is(.page-heading>div,.kingdom-infobox header>div,.notebook-copy)>.eyebrow{margin:8px 0 0;font-size:12px;letter-spacing:.14em;color:#7d5518}
+
+/* Data oficial: falha discreta, nunca com a tipografia de destaque. */
+.sidebar-note .eyebrow{font-size:12px;color:#e2c995}
+#public-campaign-current-time.is-unavailable{font:500 14px/1.5 var(--sans);color:#cdbfd8}
+
+/* Menu: item ativo com contorno dourado inteiro, sem faixa lateral. */
+.nav button.active,.nav a.active{box-shadow:none;border-color:#bd9454}
+
+/* Entrar no Conselho: discreto numa página de leitura. */
+.login-cta{background:transparent!important;color:var(--plum)!important;border:1px solid #cdbfd9!important}
+.login-cta:hover{background:var(--soft)!important;border-color:var(--plum)!important}
+
+/* Idiomas: área de toque de 44px e destaque sem brilho. */
+.public-language-button{width:auto;height:auto;min-width:44px;min-height:44px;padding:10px 8px}
+.public-language-button[aria-pressed="true"]{box-shadow:0 1px 3px #0000002e;transform:none}
+
+/* Chamadas: contorno inteiro em vez de faixa num só lado. */
+.clan-branch{border-top-width:1px;border-color:#dcc9a3}
+.music-links{border-left-width:1px;border-color:#dcc9a3}
+.kingdom-callout{border:1px solid #dcc9a3;border-radius:8px}
+html #view-nobreza .noble-source-metadata{border-left-width:1px;border-color:#dcc9a3}
+html #view-nobreza .noble-history-toc{border-top-width:1px;border-color:#d5c6aa}
+
+/* Nobreza: busca por nome e região na frente; o resto em "Mais filtros". */
+.noble-filters>.noble-more{grid-column:1/-1}
+.noble-more>summary{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--plum)}
+.noble-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
+.noble-more-grid label{display:grid;gap:6px;font-size:14px;font-weight:600}
+
+/* Assinatura e rótulo do menu: nenhum texto abaixo de 10,5px, ouro legível. */
+.brand .cormyr-signature-kicker{font-size:11px;color:#7d5518}
+.brand .cormyr-signature-tagline{font-size:10.5px;letter-spacing:.04em}
+.nav-label{font-size:11.5px}
+
+/* História da casa: h2 (antes h3) com a mesma aparência. */
+.noble-story>summary>h2{margin:0}
+html #view-nobreza .noble-story summary h2{font:500 23px Georgia,serif}
+@media(max-width:900px){
+  /* Menu rolável: o esmaecimento na borda indica que há mais itens. */
+  .nav{mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:36px}
+}
+@media(max-width:600px){
+  /* Login e idiomas numa só linha: o título sobe cerca de 60px. */
+  .workspace-bar{flex-wrap:nowrap}
+  .workspace-bar-right,.public-language-switcher{gap:0}
+  .login-cta{white-space:nowrap}
+}
+@media(max-width:700px){
+  .noble-more-grid{grid-template-columns:1fr}
+  /* Texto curto justificado abre "rios" no celular. */
+  .region-description,.politics,.region-full-text p,#noble-history p,.house-detail-grid>div>p,.house-data dd,.era-context,.hierarchy-help{text-align:left;hyphens:manual}
+}

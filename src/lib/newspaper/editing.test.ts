@@ -230,10 +230,10 @@ describe('transformar bloco',()=>{
 });
 describe('situação do salvamento',()=>{
  it('descreve cada estado em português',()=>{
-  expect(saveStatusText({status:'saving',dirty:true})).toBe('Sincronizando com Firebase…');
+  expect(saveStatusText({status:'saving',dirty:true})).toBe('Sincronizando com o Atlas…');
   expect(saveStatusText({status:'failed',dirty:true})).toMatch(/Falha de sincronização/);
   expect(saveStatusText({status:'idle',dirty:true})).toBe('Alterações pendentes de sincronização');
-  expect(saveStatusText({status:'saved',at:'14:02',dirty:false})).toBe('Salvo no Firebase às 14:02');
+  expect(saveStatusText({status:'saved',at:'14:02',dirty:false})).toBe('Salvo no Atlas às 14:02');
   expect(saveStatusText({status:'idle',dirty:false})).toBe('Aguardando confirmação de salvamento');
  });
  it('resume o bloco para o esboço',()=>{

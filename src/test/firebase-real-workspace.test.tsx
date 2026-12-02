@@ -14,7 +14,7 @@ it('official entry uses the real connector and never grants access from profile 
  const view=render(<QueryClientProvider client={qc}><I18nProvider><Workspace profile="narrador" memberHouseIds={['ashkar']} onSignOut={()=>{}}/></I18nProvider></QueryClientProvider>);
  expect(isVisualPreview()).toBe(false);
  expect(firebaseWorkspaceClient()).not.toBeNull();
- expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível confirmar seus vínculos e permissões');
+ expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível confirmar seus vínculos com a campanha');
  expect(screen.queryByRole('heading',{name:'Conselho do mestre'})).toBeNull();
  view.unmount();
  await waitFor(()=>expect(firebaseWorkspaceClient()).toBeNull());

@@ -55,7 +55,10 @@ describe('área interna Firebase com a interface original (prévia visual)', () 
     for (const tab of ['Casa', 'Ficha', 'Galeria', 'Calendário', 'Documentos', 'Jornal'])
       expect(screen.getByRole('link', {name: new RegExp('^' + tab)})).toBeInTheDocument();
     expect(screen.queryByRole('link', {name: /^Batalha/})).toBeNull();
+    // O jogador abre na Casa (Mesa do Conselho); as cartas ficam em Missivas.
+    fireEvent.click(screen.getByRole('link', {name: /^Missivas/}));
     expect(await screen.findByText('Convocação ao Conselho de Suzail')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', {name: /^Casa/}));
 
     fireEvent.click(screen.getByRole('link', {name: /^Ficha/}));
     expect(await screen.findByRole('heading', {name: 'Casa Ashkar'}, {timeout: 5000})).toBeInTheDocument();
@@ -87,6 +90,9 @@ describe('área interna Firebase com a interface original (prévia visual)', () 
     fireEvent.click(screen.getByRole('link', {name: /^Conselho das casas/}));
 
     fireEvent.change(screen.getByRole('combobox', {name: 'Acessar como jogador'}), {target: {value: '00000000-0000-4000-8000-000000000fa2'}});
+    // Escolher não troca a identidade; só o botão inicia a representação.
+    expect(screen.queryByText(/Representação administrativa/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Entrar como o jogador escolhido'}));
     expect(await screen.findByText(/Representação administrativa/)).toBeInTheDocument();
   });
 

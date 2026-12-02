@@ -58,7 +58,7 @@ export function FirebaseRelationsMailShortcut(){
         setFrom(origin?keyOf(origin):'');
         setTo(target&&target.id!==origin?.id?keyOf(target):'');
       }else if(selected){
-        setNotice('A Missiva selecionada não consta entre as fontes Firebase entregues consultadas. Escolha uma fonte válida.');
+        setNotice('A Missiva selecionada não consta entre as fontes entregues consultadas. Escolha uma fonte válida.');
       }
     }).catch(e=>{if(active)setError(e instanceof Error?e.message:'Não foi possível consultar a Teia.');})
       .finally(()=>{if(active)setLoading(false);});
@@ -79,7 +79,7 @@ export function FirebaseRelationsMailShortcut(){
     const source=refFromKey(from,entities),target=refFromKey(to,entities);
     if(!source||!target||from===to){setError('Escolha duas entidades diferentes e a direção política.');return;}
     if(!mail.some(m=>m.id===evidenceId)){
-      setError('Selecione uma Missiva entregue e comprovada pelo Firebase.');return;
+      setError('Selecione uma Missiva entregue e comprovada.');return;
     }
     if(reason.trim().length<10){setError('Descreva o impacto em pelo menos 10 caracteres.');return;}
     const req={action:'proposeConsequence',source,target,delta,
@@ -110,7 +110,7 @@ export function FirebaseRelationsMailShortcut(){
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto p-4">
         <div className="mx-auto max-w-2xl space-y-4">
-          <p className="text-sm">Atalho reservado ao Narrador: seleciona uma Missiva Firebase entregue
+          <p className="text-sm">Atalho reservado ao Narrador: seleciona uma Missiva entregue
             e cria uma proposta de impacto. A aprovação ou rejeição ocorre depois em
             Teia → Consequências. Não altera recursos da Casa, cartas nem pactos automaticamente.</p>
           {loading&&<p role="status">Conferindo fontes oficiais e entidades…</p>}
@@ -159,7 +159,7 @@ export function FirebaseRelationsMailShortcut(){
             </button>
           </form>}
           {!loading&&mail.length===0&&<p role="status">
-            Não existem Missivas Firebase entregues entre as fontes verificadas da página atual.
+            Não existem Missivas entregues entre as fontes verificadas da página atual.
             A Teia permanecerá sem alterações.
           </p>}
         </div>

@@ -40,7 +40,7 @@ async function requestWeek<T=WeekView>(action:HubAction|string,fields?:Record<st
     try{const b:unknown=await r.clone().json();
       if(b&&typeof b==='object'&&'error' in b)code=String((b as {error:unknown}).error);}catch{/* sem corpo */}
     throw Object.assign(Error(r.status===401
-      ?'Sua sessão Firebase expirou. Entre novamente.'
+      ?'Sua sessão expirou. Entre novamente.'
       :r.status===403?'Somente o Narrador autorizado pode configurar esta proposta.'
       :r.status===409?await conflictMessage(r)
       :r.status===400?'Revise a data, a rodada e a justificativa.'
@@ -48,7 +48,7 @@ async function requestWeek<T=WeekView>(action:HubAction|string,fields?:Record<st
   }
   const body:unknown=await r.json();
   if(!body||typeof body!=='object'||!('result' in body))
-    throw Error('Resposta inválida do Firebase.');
+    throw Error('O servidor respondeu de forma inesperada. Tente de novo.');
   return (body as {result:T}).result;
 }
 
@@ -57,7 +57,7 @@ async function conflictMessage(r:Response){
     const b=await r.clone().json();
     if(b?.error==='house_effects_acknowledgement_required')
       return 'Esta abertura vira o mês: confirme que os efeitos mensais das Casas ficam pendentes.';
-    if(b?.error==='campaign_not_launched')return 'A campanha ainda não foi publicada no Firebase.';
+    if(b?.error==='campaign_not_launched')return 'A campanha ainda não foi publicada.';
   }catch{/* sem corpo */}
   return 'O calendário ou a proposta mudou. Atualize antes de salvar.';
 }
@@ -79,12 +79,12 @@ function HouseActivationTool({onDone}:{onDone:()=>void}){
   const [message,setMessage]=useState('');
   const [confirming,setConfirming]=useState(false);
   async function activate(){
-      setBusy(true);setConfirming(false);setMessage('Conferindo o catálogo de Casas no Firebase…');
+      setBusy(true);setConfirming(false);setMessage('Conferindo o catálogo de Casas…');
       try{
         const auth=firebasePilotAuth(),uid=auth?.current()?.uid;
         const token=await auth?.getToken();
         if(!uid||!token||uid!==auth?.current()?.uid)
-          throw Error('Sua sessão Firebase expirou. Entre novamente como Narrador.');
+          throw Error('Sua sessão expirou. Entre novamente como Narrador.');
         const result=await activateImportedHouses({token,onProgress:p=>{
           setMessage('Casas verificadas: '+p.processed+'/'+p.total+
             ' · ativadas: '+p.activated+' · já existentes: '+p.alreadyInitialized+
@@ -109,7 +109,7 @@ function HouseActivationTool({onDone}:{onDone:()=>void}){
       }finally{setBusy(false);}
   }
   return <div className="space-y-2">
-    <p className="text-sm">Confere e ativa individualmente as Casas da temporada no Firebase, preservando fichas e tesouros importados. Não abre outra semana.</p>
+    <p className="text-sm">Confere e ativa individualmente as Casas da temporada, preservando fichas e tesouros importados. Não abre outra semana.</p>
     {confirming?<div className="flex flex-wrap gap-2">
       <button type="button" disabled={busy} className="rounded border px-3 py-1 text-sm" onClick={()=>void activate()}>Confirmar ativação</button>
       <button type="button" className="rounded border px-3 py-1 text-sm" onClick={()=>setConfirming(false)}>Cancelar</button></div>
@@ -169,7 +169,7 @@ export function FirebaseNarratorWeekDraft(){
         loaded.archivedCalendar,loaded.draft?.draftVersion??0);
       const result=await requestWeek('save',proposal);
       populate(result);
-      setMessage('A 3ª désdia (dia 21) e a rodada 3 foram salvas como proposta. Revise abaixo e confirme a publicação.');
+      setMessage('Sugestão salva como proposta: 3ª désdia (dia 21) e rodada 3. Revise e publique abaixo.');
     }catch(e){
       setMessage(e instanceof Error?e.message:'Não foi possível preparar a terceira désdia.');
     }finally{setBusy(false);}
@@ -187,7 +187,7 @@ export function FirebaseNarratorWeekDraft(){
         openRound:Number(round),reason:reason.trim(),
       });
       populate(v);
-      setMessage('Proposta registrada no Firebase, com auditoria. Ainda não publicada na campanha.');
+      setMessage('Proposta salva e registrada no histórico. Ela ainda não foi publicada.');
     }catch(e){setMessage(e instanceof Error?e.message:'Falha ao salvar.');}
     finally{setBusy(false);}
   }
@@ -206,76 +206,54 @@ export function FirebaseNarratorWeekDraft(){
     return <HubTemporal calendar={loaded.operationalCalendar} openRound={loaded.openRound}
       pendingHouseEffectMonths={loaded.pendingHouseEffectMonths??0}
       request={requestWeek} advance={advanceWeek} onChanged={()=>void refresh()}/>;
-  return <section aria-label="Configuração de semana pelo Narrador no Firebase"
-    className="rounded border border-amber-800/40 p-4 space-y-3">
-    <div>
-      <h2 className="text-xl font-semibold">HUB Temporal · Administração Firebase</h2>
-      <p className="text-sm opacity-80">
-        Configure a data e a rodada inicial da campanha. Salve para conferir
-        os valores e publique para abrir as missivas e a edição do jornal.
-        O histórico importado será preservado.
-      </p>
-    </div>
-    {!loaded?<div className="space-y-2">
-      <p role="status">{message||'Carregando calendário e permissões…'}</p>
-      <button type="button" className="rounded border px-3 py-1" disabled={busy}
-        onClick={()=>void refresh()}>Tentar novamente</button>
-    </div>:<>
-      <p className="text-sm">Calendário histórico preservado: versão
-        {' '}{loaded.archivedCalendar.version}. Nenhuma rodada foi inferida
-        do histórico.</p>
-      <p className="text-sm rounded border p-3">
-        No calendário de Harptos, a 2ª désdia termina no dia 20 e a
-        <strong> 3ª désdia começa no dia 21</strong>. A rodada 3 das
-        Missivas é configurada explicitamente, não deduzida da data.
-      </p>
-      {loaded.requiresReconciliation&&<p role="alert" className="rounded border p-3">
-        O calendário operacional já está ativo, mas contém versões ou
-        aprovações inconsistentes. Não é seguro preparar ou publicar outra
-        rodada antes da reconciliação técnica.
+  const draft=loaded?.draft??null;
+  const canEdit=Boolean(loaded&&!loaded.calendarPublished&&loaded.editable);
+  return <div className="ht" aria-label="Abertura da campanha">
+    <header>
+      <h1>Abrir a campanha</h1>
+      <p className="ht-sub">Defina a data de Harptos e a rodada de Missivas que inauguram a temporada.
+        Salvar guarda uma proposta; só a publicação abre as cartas e o Jornal. O histórico importado fica preservado.</p>
+    </header>
+    {!loaded?<section className="ht-card" aria-busy={!message}>
+      <p role={message?'alert':'status'} className={message?'ht-err':'ht-hint'}>{message||'Carregando o calendário e as permissões do Narrador…'}</p>
+      {message&&<div><button type="button" className="ht-btn ht-btn--sm" disabled={busy}
+        onClick={()=>void refresh()}>Tentar novamente</button></div>}
+    </section>:<>
+      {loaded.requiresReconciliation&&<p role="alert" className="ht-err">
+        O calendário da campanha já está ativo, mas há versões ou aprovações divergentes.
+        Não abra outra rodada antes de conferir o calendário com o suporte técnico.
       </p>}
-      {!loaded.calendarPublished&&loaded.editable&&!loaded.requiresReconciliation&&<button type="button"
-        disabled={busy} onClick={()=>void prepareThirdTenday()}
-        className="rounded border px-4 py-2 disabled:opacity-50">
-        Preparar 3ª désdia e rodada 3 com a data oficial
-      </button>}
-      {loaded.draft&&!loaded.calendarPublished&&<p className="text-sm">
-        Proposta anterior: versão {loaded.draft.draftVersion} · pendente de publicação.
-      </p>}
-      {loaded.calendarPublished&&<p role="status" className="rounded border p-3">
-        Calendário operacional publicado:
-        {' '}{loaded.operationalCalendar
-          ?formatCampaignPeriod(loaded.operationalCalendar)
-          :'versão operacional não disponível'}.
-        {' '}Rodada aberta: {loaded.openRound??'não confirmada'}.
-        {' '}{loaded.mailEnabled
-          ?'Controles de Missivas alinhados nos dois runtimes.'
-          :'Missivas ainda bloqueadas: os dois runtimes não estão alinhados.'}
-        {' '}O histórico importado permanece preservado.
-      </p>}
-      {!loaded.calendarPublished&&loaded.editable&&<form onSubmit={event=>void save(event)} className="space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label className="text-sm">Ano (CV)
-            <input type="number" min="1" max="9999" required
-              className="block w-full rounded border p-2"
-              value={year} onChange={e=>setYear(e.target.value)}/>
-          </label>
-          <label className="text-sm">Mês
-            <select className="block w-full rounded border p-2"
-              value={month} disabled={Boolean(festival)}
+      {loaded.calendarPublished&&<section className="ht-card" role="status">
+        <div className="ht-head"><h2>Campanha publicada</h2>
+          <span className={'ht-pill '+(loaded.mailEnabled?'ht-pill--ok':'ht-pill--warn')}>{loaded.mailEnabled?'Missivas abertas':'Missivas bloqueadas'}</span></div>
+        <p>{loaded.operationalCalendar?formatCampaignPeriod(loaded.operationalCalendar):'Data da campanha ainda não disponível'}
+          {' '}· Rodada aberta: {loaded.openRound??'não confirmada'}.</p>
+        {!loaded.mailEnabled&&<p className="ht-hint">As Missivas continuam fechadas até a liberação das gravações em Contas.</p>}
+      </section>}
+      {canEdit&&<form onSubmit={event=>void save(event)} className="ht-card" aria-labelledby="ht-open-step1">
+        <div className="ht-head"><h2 id="ht-open-step1">1. Data e rodada de abertura</h2>
+          {draft&&<span className="ht-pill ht-pill--gold">Proposta salva · versão {draft.draftVersion}</span>}</div>
+        <p className="ht-hint">Em Harptos, a 2ª désdia termina no dia 20 e a 3ª começa no dia 21.
+          A rodada das Missivas é escolhida por você, nunca deduzida da data.</p>
+        {!loaded.requiresReconciliation&&<div><button type="button" className="ht-btn ht-btn--ghost ht-btn--sm"
+          disabled={busy} onClick={()=>void prepareThirdTenday()}>
+          Usar a sugestão: 3ª désdia (dia 21) e rodada 3</button></div>}
+        <div className="ht-fg3">
+          <div className="ht-fg"><label htmlFor="ht-open-year">Ano (CV)</label>
+            <input id="ht-open-year" type="number" min="1" max="9999" required
+              value={year} onChange={e=>setYear(e.target.value)}/></div>
+          <div className="ht-fg"><label htmlFor="ht-open-month">Mês</label>
+            <select id="ht-open-month" value={month} disabled={Boolean(festival)}
               onChange={e=>setMonth(e.target.value)}>
               {MONTHS.map((name,index)=><option key={name} value={index}>{name}</option>)}
-            </select>
-          </label>
-          <label className="text-sm">Dia
-            <input type="number" min="1" max="30" required
-              className="block w-full rounded border p-2"
+            </select></div>
+          <div className="ht-fg"><label htmlFor="ht-open-day">Dia</label>
+            <input id="ht-open-day" type="number" min="1" max="30" required
               value={day} disabled={Boolean(festival)}
-              onChange={e=>setDay(e.target.value)}/>
-          </label>
+              onChange={e=>setDay(e.target.value)}/></div>
         </div>
-        <label className="block text-sm">Festival (opcional)
-          <select className="block w-full rounded border p-2" value={festival}
+        <div className="ht-fg"><label htmlFor="ht-open-festival">Festival (opcional)</label>
+          <select id="ht-open-festival" value={festival}
             onChange={e=>{
               const selected=e.target.value;
               setFestival(selected);
@@ -287,46 +265,43 @@ export function FirebaseNarratorWeekDraft(){
             }}>
             <option value="">Dia comum da campanha</option>
             {FESTIVALS.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm">Rodada que deseja abrir
-          <input type="number" min="1" max="2147483647" required
-            className="block w-full rounded border p-2"
-            value={round} onChange={e=>setRound(e.target.value)}
-            placeholder="Informe a rodada oficial — não é preenchida automaticamente"/>
-        </label>
-        <label className="block text-sm">Justificativa da configuração
-          <textarea minLength={12} maxLength={300} required rows={2}
-            className="block w-full rounded border p-2"
+          </select></div>
+        <div className="ht-fg"><label htmlFor="ht-open-round">Rodada de Missivas a abrir</label>
+          <input id="ht-open-round" type="number" min="1" max="2147483647" required
+            value={round} onChange={e=>setRound(e.target.value)} aria-describedby="ht-open-round-hint"/>
+          <span id="ht-open-round-hint" className="ht-hint">Informe a rodada oficial; ela não é preenchida sozinha.</span></div>
+        <div className="ht-fg"><label htmlFor="ht-open-reason">Motivo, para o histórico</label>
+          <textarea id="ht-open-reason" minLength={12} maxLength={300} required rows={2}
             value={reason} onChange={e=>setReason(e.target.value)}
-            placeholder="Ex.: Abertura da próxima désdia após conferência do Narrador"/>
-        </label>
-        <button type="submit" disabled={busy||!loaded.editable}
-          className="rounded border px-4 py-2 disabled:opacity-50">
-          {busy?'Salvando…':'Salvar proposta no Firebase'}
-        </button>
-        <button type="button" disabled={busy}
-          onClick={()=>void refresh()} className="ml-2 rounded border px-3 py-2">
-          Atualizar
-        </button>
+            placeholder="Ex.: Abertura da próxima désdia após conferência do Narrador"/></div>
+        <div className="ht-dact">
+          <button type="submit" className="ht-btn" disabled={busy||!loaded.editable}>
+            {busy?'Salvando…':draft?'Atualizar proposta':'Salvar proposta'}</button>
+          <button type="button" className="ht-btn ht-btn--ghost" disabled={busy}
+            onClick={()=>void refresh()}>Recarregar</button>
+        </div>
       </form>}
-      {!loaded.calendarPublished&&loaded.editable&&loaded.draft&&<div className="rounded border p-4 space-y-3">
-        <h3 className="font-semibold">Publicar configuração inicial</h3>
-        <p className="text-sm">Rodada {loaded.draft.proposedOpenRound} ·
-          {' '}{loaded.draft.proposedDate.day}/{loaded.draft.proposedDate.month+1}/{loaded.draft.proposedDate.year} CV.
-          A publicação usa estes valores salvos, sem entregar cartas antigas novamente.
-          Novas missivas serão entregues na rodada definida.</p>
-        <label className="flex gap-2 text-sm">
+      {canEdit&&draft&&<section className="ht-card" aria-labelledby="ht-open-step2">
+        <div className="ht-head"><h2 id="ht-open-step2">2. Revisar e publicar</h2></div>
+        <dl className="ht-dl">
+          <dt>Data de abertura</dt><dd>{formatCampaignPeriod(draft.proposedDate)}</dd>
+          <dt>Rodada</dt><dd>{draft.proposedOpenRound}</dd>
+          <dt>Motivo</dt><dd>{draft.reason}</dd>
+        </dl>
+        <p className="ht-hint">Publicar abre as Missivas na rodada {draft.proposedOpenRound} e libera a edição do Jornal.
+          Cartas antigas não são entregues de novo.</p>
+        <label className="ht-confirm">
           <input type="checkbox" checked={adoptSource}
             onChange={e=>setAdoptSource(e.target.checked)}/>
-          Confirmo os dados importados no Firebase como base oficial e esta data e rodada.
+          <span>Confirmo os dados importados como base oficial, com esta data e esta rodada.</span>
         </label>
-        <button type="button" disabled={busy||!adoptSource}
-          className="rounded border px-4 py-2 disabled:opacity-50"
-          onClick={()=>void publish()}>Publicar semana e abrir missivas</button>
-      </div>}
-      {message&&<p role="status" className="text-sm">{message}</p>}
+      </section>}
+      {message&&<p role="status" className="ht-hint">{message}</p>}
+      {canEdit&&draft&&<div className="ht-actionbar"><div className="ht-ab"><b>Abrir a temporada · rodada {draft.proposedOpenRound}</b>
+        <span>{formatCampaignPeriod(draft.proposedDate)}</span></div>
+        <button type="button" className="ht-gold" disabled={busy||!adoptSource}
+          onClick={()=>void publish()}>{busy?'Publicando…':'Publicar e abrir as Missivas'}</button></div>}
     </>}
-  </section>;
+  </div>;
 }
 

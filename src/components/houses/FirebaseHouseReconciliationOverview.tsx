@@ -125,7 +125,7 @@ export function FirebaseHouseReconciliationOverview({
     className="rounded-lg border border-current/25 p-4 space-y-3">
     <h2 className="text-lg font-semibold">Reconciliação das Casas · Narrador</h2>
     <p className="text-sm opacity-75">
-      Verificação Firebase por Casa, em lotes de até 8 e 2 consultas simultâneas.
+      Verificação por Casa, em lotes de até 8 e 2 consultas simultâneas.
       Nenhuma Casa é homologada, provisionada ou alterada por este painel.
     </p>
     <div className="flex flex-wrap gap-2 items-center">
@@ -149,7 +149,7 @@ export function FirebaseHouseReconciliationOverview({
       {' '}Os números não representam homologação global.
     </p>
     {visible.length===0
-      ?<p className="text-sm">Nenhuma Casa disponível no catálogo Firebase.</p>
+      ?<p className="text-sm">Nenhuma Casa disponível no catálogo.</p>
       :<ul className="space-y-2">
         {visible.map(h=>{
           const result=results[h.id];

@@ -23,7 +23,7 @@ describe('Firebase domain client',()=>{
   const fetcher=vi.fn();
   await expect(callFirebaseDomain({domain:'records',action:'listRecords',args:[]},{
     getToken:async()=>null,fetcher:fetcher as never,
-  })).rejects.toThrow(/Sessão Firebase/);
+  })).rejects.toThrow(/Sessão de homologação/);
   expect(fetcher).not.toHaveBeenCalled();
  });
 });

@@ -18,7 +18,7 @@ export const Route = createFileRoute('/auth')({
  }),
  head: () => ({meta: [
   {title: 'Entrar no Atlas de Cormyr'},
-  {name: 'description', content: 'Entrada segura pelo Firebase para jogadores da segunda temporada de Cormyr.'},
+  {name: 'description', content: 'Entrada segura para jogadores da segunda temporada de Cormyr.'},
   {property: 'og:title', content: 'Entrar no Atlas de Cormyr'},
   {property: 'og:description', content: 'Área reservada às casas e jogadores autorizados.'},
   {property: 'og:type', content: 'website'},
@@ -142,12 +142,11 @@ function Auth() {
  }
 
  return <CampaignShell publicTime>
-  <p className="campaign-eyebrow">SEGUNDA TEMPORADA · CORMYR</p>
-  <h1>Portal de Cormyr</h1>
   <div className="campaign-auth-layout">
-   <section className="campaign-auth">
-    <h2>Entrar no Conselho</h2>
-    <form onSubmit={submit} className="campaign-form">
+   <section className="campaign-auth" aria-labelledby="campaign-auth-title">
+    <h1 id="campaign-auth-title">Entrar no Conselho</h1>
+    <p className="campaign-hint">Área dos jogadores e do Narrador da segunda temporada de Cormyr.</p>
+    <form onSubmit={submit} className="campaign-form" aria-describedby={message?'campaign-auth-message':undefined}>
      <label>E-mail
       <input type="email" required autoComplete="email" value={email}
        onChange={e=>setEmail(e.target.value)}/>
@@ -156,9 +155,12 @@ function Auth() {
       <input type="password" minLength={6} required autoComplete="current-password"
        value={password} onChange={e=>setPassword(e.target.value)}/>
      </label>
-     <Button disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</Button>
-     <Button disabled={busy||!email.trim()} type="button" variant="outline"
-      onClick={()=>void requestPasswordReset()}>Recuperar senha</Button>
+     <div className="campaign-auth-actions">
+      <Button disabled={busy} type="submit">{busy?'Entrando…':'Entrar'}</Button>
+      <Button disabled={busy} type="button" variant="ghost"
+       onClick={()=>void requestPasswordReset()}>Esqueci minha senha</Button>
+     </div>
+     {message&&<p id="campaign-auth-message" role="alert" className="campaign-auth-message">{message}</p>}
     </form>
     <div className="campaign-auth-google">
      <p className="campaign-hint">Ou entre com sua conta Google:</p>
@@ -167,7 +169,6 @@ function Auth() {
       Já tem conta com e-mail e senha? Entre normalmente e vincule seu Google em <strong>Senha e Google</strong> no topo do Conselho para manter sua Casa.
      </p>
     </div>
-    {message&&<p role="status">{message}</p>}
    </section>
    {houses.length>0&&<section>
     <h2>Casas da segunda temporada</h2>

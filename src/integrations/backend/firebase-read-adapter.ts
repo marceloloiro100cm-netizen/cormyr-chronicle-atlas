@@ -34,7 +34,7 @@ export interface ReadContext { houseId?: string; year?: number; month?: number }
  */
 export function buildReadRequest(surface: ReadSurface, context: ReadContext = {}): DomainRequest {
   const entry = READ_SURFACES.find(x => x.key === surface);
-  if (!entry) throw new Error('Consulta Firebase não reconhecida.');
+  if (!entry) throw new Error('Consulta não reconhecida.');
   const houseId = context.houseId?.trim();
   if ('house' in entry && entry.house && (!houseId || houseId.length > 128 ||
       !/^[\p{L}\p{N}_ .:-]+$/u.test(houseId))) {
@@ -63,6 +63,6 @@ export async function readFirebaseSurface<T = unknown>(
   context: ReadContext,
   config: {enabled: boolean; invoke: (request: DomainRequest) => Promise<T>},
 ): Promise<T> {
-  if (!config.enabled) throw new Error('Consulta Firebase desabilitada neste ambiente.');
+  if (!config.enabled) throw new Error('Consulta desabilitada neste ambiente.');
   return config.invoke(buildReadRequest(surface, context));
 }

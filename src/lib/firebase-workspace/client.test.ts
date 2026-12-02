@@ -52,7 +52,7 @@ describe('Firebase identity boundary',()=>{
   vi.useFakeTimers();
   session.token.mockImplementation(()=>new Promise(()=>{}));
   const pending=workspaceRequest({kind:'house',houseId:'ashkar'});
-  const checked=expect(pending).rejects.toThrow('A consulta ao Firebase demorou além do limite');
+  const checked=expect(pending).rejects.toThrow('A consulta ao Atlas demorou além do limite');
   await vi.advanceTimersByTimeAsync(18_001);
   await checked;
   expect(fetch).not.toHaveBeenCalled();
@@ -65,7 +65,7 @@ describe('Firebase identity boundary',()=>{
    signal.addEventListener('abort',()=>reject(Error('Aborted')),{once:true});
   }));
   const pending=workspaceRequest({kind:'house',houseId:'ashkar'});
-  const checked=expect(pending).rejects.toThrow('A consulta ao Firebase demorou além do limite');
+  const checked=expect(pending).rejects.toThrow('A consulta ao Atlas demorou além do limite');
   await vi.advanceTimersByTimeAsync(18_001);
   await checked;
   expect(signal?.aborted).toBe(true);

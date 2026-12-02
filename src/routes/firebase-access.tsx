@@ -110,7 +110,7 @@ async function readCloud<T>(action:'session'|'listAccessRemediation'|
   houseId?:string,editionId?:string,
   remediation?:{targetUid:string;proposal:PendingDecisionProposal}):Promise<T>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-cloud-read',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -119,17 +119,17 @@ async function readCloud<T>(action:'session'|'listAccessRemediation'|
   });
   if(!response.ok)throw Object.assign(Error(response.status===403
     ? 'Seu perfil não tem permissão para esta consulta.'
-    :response.status===401?'Sua sessão não está ativa no Firebase.'
-    :'Serviço Firebase indisponível ou ainda não liberado.'),{status:response.status});
+    :response.status===401?'Sua sessão não está ativa no Atlas.'
+    :'Serviço indisponível ou ainda não liberado.'),{status:response.status});
   const body:unknown=await response.json();
   if(!body||typeof body!=='object'||!('result' in body))
-    throw Error('Resposta inválida do serviço Firebase.');
+    throw Error('Resposta inválida do serviço.');
   return (body as {result:T}).result;
 }
 
 async function cloudMail<T>(body:Record<string,unknown>):Promise<T>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-cloud-mail',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -139,7 +139,7 @@ async function cloudMail<T>(body:Record<string,unknown>):Promise<T>{
     response.status===409?'Essa chave já pertence a outra missiva.':
     response.status===403?'Seu perfil não está autorizado a enviar essa missiva.':
     response.status===429?'Limite de missivas desta rodada atingido.':
-    'Envio Firebase ainda não liberado ou indisponível.'
+    'Envio ainda não liberado ou indisponível.'
   );
   const raw:unknown=await response.json();
   if(!raw||typeof raw!=='object'||!('result' in raw))
@@ -149,7 +149,7 @@ async function cloudMail<T>(body:Record<string,unknown>):Promise<T>{
 
 async function cloudPaper<T>(body:Record<string,unknown>):Promise<T>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-cloud-newspaper',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -167,7 +167,7 @@ async function cloudPaper<T>(body:Record<string,unknown>):Promise<T>{
 
 async function cloudTreasury<T>(input:Record<string,unknown>):Promise<T>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-cloud-treasury',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -178,7 +178,7 @@ async function cloudTreasury<T>(input:Record<string,unknown>):Promise<T>{
       ?'Versão de Tesouro desatualizada ou chave de lançamento já utilizada.'
       :response.status===403?'Somente o Narrador autorizado pode registrar esta operação.'
       :response.status===400?'Lançamento inválido: confira valor e justificativa.'
-      :'Tesouro operacional não autorizado ou indisponível no Firebase.'
+      :'Tesouro operacional não autorizado ou indisponível no Atlas.'
   );
   const payload:unknown=await response.json();
   if(!payload||typeof payload!=='object'||!('result' in payload))
@@ -188,7 +188,7 @@ async function cloudTreasury<T>(input:Record<string,unknown>):Promise<T>{
 
 async function cloudHouseReconciliation(houseId:string):Promise<HouseReconciliationReport>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-house-reconciliation-audit',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -203,7 +203,7 @@ async function cloudHouseReconciliation(houseId:string):Promise<HouseReconciliat
 
 async function cloudOperationalEconomy(houseId:string):Promise<OperationalEconomyView>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-operational-economy',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -218,7 +218,7 @@ async function cloudOperationalEconomy(houseId:string):Promise<OperationalEconom
 
 async function cloudHouseQuote(input:Record<string,unknown>):Promise<ConstructionQuoteView>{
   const token=await firebaseAuth()?.getToken();
-  if(!token)throw Error('Entre novamente com sua conta Firebase.');
+  if(!token)throw Error('Entre novamente com sua conta.');
   const response=await fetch('/api/firebase-cloud-house-quote',{
     method:'POST',credentials:'omit',cache:'no-store',
     headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -227,11 +227,11 @@ async function cloudHouseQuote(input:Record<string,unknown>):Promise<Constructio
   if(!response.ok)throw Error(response.status===403
     ?'Seu perfil não pode consultar a ficha desta Casa.'
     :response.status===404?'Item, domínio ou posse não localizado.'
-    :response.status===503?'Ficha ou simulador Firebase indisponível.'
+    :response.status===503?'Ficha ou simulador indisponível.'
     :'Dados inválidos para a simulação.');
   const raw:unknown=await response.json();
   if(!raw||typeof raw!=='object'||!('result' in raw))
-    throw Error('Simulação Firebase com resposta inválida.');
+    throw Error('Simulação com resposta inválida.');
   return (raw as {result:ConstructionQuoteView}).result;
 }
 
@@ -399,7 +399,7 @@ function FirebaseAccess(){
     catch{
       // Only a revoked/invalid server-side session aborts the pilot entirely.
       signOut();
-      setMessage('Sua sessão Firebase não pôde ser confirmada. Entre novamente.');
+      setMessage('Sua sessão não pôde ser confirmada. Entre novamente.');
     }finally{setBusy(false);}
   }
 
@@ -408,7 +408,7 @@ function FirebaseAccess(){
     setBusy(true);setRoleCheck(null);
     try{
       const token=await firebaseAuth()?.getToken();
-      if(!token)throw Error('Sessão Firebase indisponível.');
+      if(!token)throw Error('Sessão indisponível.');
       const report=await runFirebaseRoleSelfAcceptance({
         token,session:view,houses,
       });
@@ -496,7 +496,7 @@ function FirebaseAccess(){
       });
       const updated=await readCloud<Inbox>('listMailbox');
       setInbox(updated);
-      setMessage('Leitura registrada no Firebase.');
+      setMessage('Leitura registrada no Atlas.');
     }catch{
       setMessage('Não foi possível registrar a leitura. A mensagem original foi preservada.');
     }finally{setBusy(false);}
@@ -514,7 +514,7 @@ function FirebaseAccess(){
       });
       setMessage(result.duplicate
         ?'Esta resposta já havia sido enviada.'
-        :'Resposta enviada pelo Firebase.');
+        :'Resposta enviada.');
       setReplyLetter(null);setReplyContent('');setReplyKey(null);
       try{setInbox(await readCloud<Inbox>('listMailbox'));}
       catch{setMessage('Resposta enviada. Atualize a caixa postal para vê-la.');}
@@ -541,7 +541,7 @@ function FirebaseAccess(){
       setTreasuryStatus({...treasuryStatus,balance:result.balance,
         version:result.version});
       setMessage(result.duplicate?'Lançamento já registrado.':
-        'Lançamento registrado no Tesouro operacional Firebase.');
+        'Lançamento registrado no Tesouro operacional.');
       setTreasuryDelta('');setTreasuryReason('');
       setTreasuryKey(typeof crypto!=='undefined'&&
         typeof crypto.randomUUID==='function'?crypto.randomUUID():null);
@@ -565,7 +565,7 @@ function FirebaseAccess(){
       });
       setMessage(result.duplicate
         ?'Esta missiva já havia sido enviada.'
-        :'Missiva enviada pelo Firebase nesta rodada.');
+        :'Missiva enviada nesta rodada.');
       setMailSubject('');setMailContent('');
       setMailKey(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'
         ?crypto.randomUUID():null);
@@ -593,8 +593,8 @@ function FirebaseAccess(){
         subtitle:paperSubtitle,article:paperArticle,
       });
       setMessage(result.duplicate
-        ?`Edição ${result.editionNo} já estava publicada no Firebase.`
-        :`Edição ${result.editionNo} publicada no Firebase.`);
+        ?`Edição ${result.editionNo} já estava publicada no Atlas.`
+        :`Edição ${result.editionNo} publicada no Atlas.`);
       setPaperTitle('');setPaperSubtitle('');setPaperArticle('');
       setPaperKey(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'
         ?crypto.randomUUID():null);
@@ -675,7 +675,7 @@ function FirebaseAccess(){
       (activeModule==='inicio'||activeModule==='casas')&&<section role="status"
       aria-label="Catálogo de Casas temporariamente indisponível"
       className="rounded border border-current/25 p-4 space-y-2">
-      <p className="text-sm">Sua sessão Firebase foi validada, mas o
+      <p className="text-sm">Sua sessão foi validada, mas o
         catálogo de Casas está indisponível nesta consulta. As funções
         que dependem das Casas continuam bloqueadas; os demais módulos
         autorizados podem ser consultados.</p>
@@ -723,9 +723,9 @@ function FirebaseAccess(){
           das ações. Nenhum resultado aqui habilita usuários.</p>
       </section>}
       <section className="rounded border border-current/25 p-3 space-y-2"
-        aria-label="Teste de isolamento Firebase da conta atual">
+        aria-label="Teste de isolamento da conta atual">
         <h2 className="font-semibold">Homologação de acesso desta conta</h2>
-        <p className="text-xs">Comprova respostas reais do Firebase, incluindo
+        <p className="text-xs">Comprova respostas reais do Atlas, incluindo
           bloqueio anônimo e acesso ou recusa entre Casas. Não libera
           automaticamente outros jogadores ou a produção.</p>
         <button type="button" disabled={busy}
@@ -760,7 +760,7 @@ function FirebaseAccess(){
           hidden={activeModule!=='administracao'}
           className="firebase-module space-y-3">
           <h2 className="font-semibold">Eventos e aventuras do Narrador</h2>
-          <p className="text-sm">Conteúdo privado do Firebase, liberado apenas
+          <p className="text-sm">Conteúdo privado do Atlas, liberado apenas
             após a revisão dos dados e autorização desta conta.</p>
           <button type="button" className="rounded border px-3 py-1 text-sm"
             aria-expanded={narratorLibraryOpen}
@@ -781,7 +781,7 @@ function FirebaseAccess(){
       <div id="calendario" className="firebase-module"
         hidden={activeModule!=='calendario'}>
         {calendar?<FirebaseCalendarSnapshot date={calendar}/>:
-          <p role="status">O calendário ainda não está disponível nesta sessão Firebase.</p>}
+          <p role="status">O calendário ainda não está disponível nesta sessão.</p>}
       </div>
       {view.profile!=='editor'&&<div id="casas"
         className="firebase-module space-y-2" hidden={activeModule!=='casas'}>
@@ -816,7 +816,7 @@ function FirebaseAccess(){
                 </strong></p>
                 <p className="text-sm">Versão operacional: {treasurySummary.version}</p>
                 <p className="text-xs">
-                  Consulta da sua Casa no Firebase, sem acesso a lançamentos.
+                  Consulta da sua Casa no Atlas, sem acesso a lançamentos.
                   O Tesouro do snapshot é preservado separadamente.
                 </p>
               </>
@@ -830,13 +830,13 @@ function FirebaseAccess(){
             <h2 className="text-lg font-semibold">Tesouro operacional · Narrador</h2>
             <p className="text-xs">
               O Tesouro do snapshot histórico não é editado. O lançamento
-              separado exige saldo inicial e versão reconciliados no Firebase.
+              separado exige saldo inicial e versão reconciliados no Atlas.
               Não modifica Defesa, Influência, Terras, Lei, População, Poder,
               Riqueza ou construções.
             </p>
             {!treasuryStatus?.canAdjust||treasuryStatus.version===null
               ?<p className="text-sm">
-                Alterações de Tesouro bloqueadas até homologação do Firebase Cloud.
+                Alterações de Tesouro bloqueadas até homologação do Atlas Cloud.
               </p>
               :<>
                 <p className="text-sm">
@@ -873,7 +873,7 @@ function FirebaseAccess(){
           className="rounded-lg border border-current/25 p-4 space-y-3">
           <h2 className="text-lg font-semibold">Batalhas registradas</h2>
           {!battles?<p className="text-sm">
-            Batalhas do Firebase ainda não disponíveis para consulta.
+            Batalhas do Atlas ainda não disponíveis para consulta.
           </p>:battles.items.length===0?<p className="text-sm">
             Nenhuma batalha registrada para esta Casa.
           </p>:<ul className="space-y-2">
@@ -1037,7 +1037,7 @@ function FirebaseAccess(){
         {replyLetter&&replyLetter.canReply&&mailStatus?.canSend&&
           <form onSubmit={sendReply} className="space-y-3 border-t pt-3">
             <h3 className="font-semibold">Responder: {replyLetter.subject}</h3>
-            <p className="text-xs">Destino definido pelo Firebase a partir da missiva original.</p>
+            <p className="text-xs">Destino definido a partir da missiva original.</p>
             <label className="block text-sm">Texto da resposta
               <textarea rows={5} required maxLength={18000}
                 className="block w-full rounded border p-2"

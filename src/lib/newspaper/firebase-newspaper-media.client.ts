@@ -11,29 +11,29 @@ export function newspaperMediaErrorMessage(status:number,code:unknown):string{
    case 'newspaper_media_disabled':
     return 'A rota de mídias do Jornal não está habilitada nesta revisão do Firebase App Hosting.';
    case 'media_not_approved':
-    return 'O Jornal não está autorizado a gravar no Firebase. O Narrador deve verificar em Contas as aprovações operacionais do Jornal.';
+    return 'O Jornal não está autorizado a gravar no Atlas. O Narrador deve verificar em Contas as aprovações operacionais do Jornal.';
    case 'media_storage_permission_denied':
     return 'O Firebase App Hosting não tem permissão para gravar no bucket do Jornal. É necessário revisar o IAM da conta de serviço do backend, sem tornar o bucket público.';
    case 'media_storage_unavailable':
-    return 'Falha no acesso ao Firebase Storage. Nenhum registro da gravura foi confirmado; tente novamente após verificar o serviço.';
+    return 'Falha no acesso ao acervo de imagens. Nenhum registro da gravura foi confirmado; tente novamente após verificar o serviço.';
    case 'media_registry_unavailable':
     return 'O arquivo pode ter chegado ao Storage, mas o registro da gravura falhou no Firestore. Preserve o original e solicite auditoria antes de repetir muitos envios.';
    case 'migration_stage_not_ready':
-    return 'O serviço de autenticação da migração ainda não está pronto para enviar imagens. Verifique os estágios Auth/Domain do Firebase.';
+    return 'O serviço de autenticação da migração ainda não está pronto para enviar imagens. Verifique os estágios Auth/Domain do Atlas.';
    case 'invalid_server_configuration':
    case 'cloud_read_disabled':
    case 'media_not_ready':
    case 'media_sdk_initialization_failed':
    case 'media_service_initialization_failed':
-    return 'O serviço Firebase do Jornal não inicializou corretamente na revisão publicada. É necessário revisar a configuração do servidor.';
+    return 'O serviço do Jornal não inicializou corretamente na revisão publicada. É necessário revisar a configuração do servidor.';
    case 'media_runtime_lookup_failed':
     return 'O Jornal não conseguiu consultar suas aprovações no Firestore. Verifique a conexão e as permissões de leitura do App Hosting.';
    case 'media_scope_backend_unavailable':
-    return 'O Jornal não conseguiu verificar sua sessão no serviço Firebase. Verifique a autenticação do backend; nenhuma imagem foi confirmada.';
+    return 'O Jornal não conseguiu verificar sua sessão no serviço. Verifique a autenticação do backend; nenhuma imagem foi confirmada.';
    case 'media_parse_backend_unavailable':
     return 'A API do Jornal falhou ao receber o arquivo. Verifique o limite da requisição e o servidor.';
    case 'media_operation_unavailable':
-    return 'O envio falhou em uma operação interna do Firebase, antes de ser confirmado. Verifique os logs do App Hosting para a etapa exata.';
+    return 'O envio falhou em uma operação interna do Atlas, antes de ser confirmado. Verifique os logs do App Hosting para a etapa exata.';
    case 'media_integrity':
     return 'O objeto no Storage não corresponde ao registro original. Preserve o arquivo e solicite reconciliação.';
    case 'media_503_no_handler':
@@ -41,14 +41,14 @@ export function newspaperMediaErrorMessage(status:number,code:unknown):string{
    case 'media_503_unexpected_reply':
     return 'A API do Jornal respondeu HTTP 503 em formato inesperado. O arquivo não foi confirmado; verifique os logs do servidor.';
    default:
-    return 'Serviço de mídia do Jornal indisponível (HTTP 503). A causa precisa ser verificada no Firebase; isso não comprova falta de autorização.';
+    return 'Serviço de mídia do Jornal indisponível (HTTP 503). A causa precisa ser verificada no Atlas; isso não comprova falta de autorização.';
   }
  }
  const messages:Record<number,string>={
   400:'O formato do arquivo ou o vínculo com a edição é inválido.',
-  401:'Sessão Firebase expirada. Entre novamente.',
+  401:'Sessão expirada. Entre novamente.',
   403:'Sua conta não tem acesso a este arquivo.',
-  404:'Arquivo ainda não disponível no Firebase Storage.',
+  404:'Arquivo ainda não disponível no acervo de imagens.',
   409:'A edição mudou ou já foi publicada. Reabra um rascunho.',
   413:'Arquivo acima do limite permitido.',
   415:'Envie um arquivo PNG, JPG, WebP ou PDF válido.',
@@ -101,7 +101,7 @@ async function uploadRaw(input:UploadInput):Promise<{path:string;engravingId?:st
  const auth=firebasePilotAuth(),uid=auth?.current()?.uid;
  const token=await auth?.getToken();
  if(!uid||!token||auth?.current()?.uid!==uid)
-  throw Error('Sua sessão Firebase expirou. Entre novamente.');
+  throw Error('Sua sessão expirou. Entre novamente.');
  const headers:Record<string,string>={
   'Authorization':'Bearer '+token,
   'Content-Type':input.file.type,
@@ -122,10 +122,10 @@ async function uploadRaw(input:UploadInput):Promise<{path:string;engravingId?:st
  const value:unknown=await response.json();
  if(!value||typeof value!=='object'||!('result' in value)||
     !value.result||typeof value.result!=='object')
-  throw Error('O Firebase não confirmou o arquivo.');
+  throw Error('O Atlas não confirmou o arquivo.');
  const result=value.result as Record<string,unknown>;
  if(typeof result['path']!=='string'||!isFirebaseNewspaperMediaPath(result['path']))
-  throw Error('O Firebase devolveu um caminho inválido para o arquivo.');
+  throw Error('O Atlas devolveu um caminho inválido para o arquivo.');
  return {path:result['path'],
   ...(typeof result['engravingId']==='string'?{engravingId:result['engravingId']}:{})};
 }
@@ -133,7 +133,7 @@ async function call(body:Record<string,unknown>,binary=false):Promise<any>{
  const auth=firebasePilotAuth(),uid=auth?.current()?.uid;
  const token=await auth?.getToken();
  if(!uid||!token||auth?.current()?.uid!==uid)
-  throw Error('Sua sessão Firebase expirou. Entre novamente.');
+  throw Error('Sua sessão expirou. Entre novamente.');
  const response=await fetch('/api/firebase-newspaper-media',{
   method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
   headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
@@ -144,12 +144,12 @@ async function call(body:Record<string,unknown>,binary=false):Promise<any>{
  if(binary){
   const blob=await response.blob();
   if(!['image/png','image/jpeg','image/webp','application/pdf'].includes(blob.type))
-   throw Error('O Firebase devolveu um arquivo inválido.');
+   throw Error('O Atlas devolveu um arquivo inválido.');
   return URL.createObjectURL(blob);
  }
  const value:unknown=await response.json();
  if(!value||typeof value!=='object'||!('result' in value))
-  throw Error('O Firebase devolveu uma resposta editorial inválida.');
+  throw Error('O Atlas devolveu uma resposta editorial inválida.');
  return (value as {result:unknown}).result;
 }
 export async function uploadFirebaseNewspaperMedia(input:{
@@ -165,7 +165,7 @@ export async function uploadFirebaseEngraving(
  const result=await uploadRaw({kind:'engraving',file,name,requestKey,registerEngraving:true});
  if(typeof result.engravingId!=='string'||
     !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(result.engravingId))
-  throw Error('O Firebase não confirmou o registro da gravura.');
+  throw Error('O Atlas não confirmou o registro da gravura.');
  return {path:result.path,engravingId:result.engravingId};
 }
 export async function readFirebaseNewspaperMedia(path:string):Promise<string>{
@@ -174,7 +174,7 @@ export async function readFirebaseNewspaperMedia(path:string):Promise<string>{
 export async function cloneFirebaseNewspaperMedia(sourcePath:string,editionId:string,commissionId?:string):Promise<string>{
  const v=await call({action:'clone',sourcePath,editionId,
   ...(commissionId?{commissionId}:{})}) as {path:string};
- if(typeof v.path!=='string')throw Error('O Firebase não confirmou a cópia da imagem.');
+ if(typeof v.path!=='string')throw Error('O Atlas não confirmou a cópia da imagem.');
  return v.path;
 }
 export function isFirebaseNewspaperMediaPath(path:string):boolean{

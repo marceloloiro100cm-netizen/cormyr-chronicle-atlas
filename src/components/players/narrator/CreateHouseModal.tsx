@@ -24,7 +24,7 @@ const ERROR_MESSAGES:Record<string,string>={
   house_already_exists:'Já existe uma Casa cadastrada com este nome/ID.',
   house_not_found:'Casa operacional não encontrada.',
   imported_house_cannot_be_deleted:'Casas do acervo histórico importado não podem ser apagadas.',
-  player_email_already_exists:'Este e-mail já está cadastrado no Firebase.',
+  player_email_already_exists:'Este e-mail já está cadastrado no Atlas.',
   invalid_player_email:'Informe um e-mail válido para o jogador.',
   invalid_player_password:'A senha inicial deve ter pelo menos 6 caracteres.',
   house_name_required:'Informe o nome da Casa.',
@@ -123,7 +123,7 @@ export function CreateHouseModal({
       setLoading(true);
       try{
         const token=await firebasePilotAuth()?.getToken();
-        if(!token)throw new Error('Sessão Firebase indisponível. Entre novamente.');
+        if(!token)throw new Error('Sessão indisponível. Entre novamente.');
         const res=await fetch('/api/firebase-house-create',{
           method:'POST',credentials:'omit',cache:'no-store',
           headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -217,7 +217,7 @@ export function CreateHouseModal({
     setError('');
     const token=await firebasePilotAuth()?.getToken();
     if(!token){
-      setError('Sessão Firebase indisponível. Entre novamente.');
+      setError('Sessão indisponível. Entre novamente.');
       return;
     }
     setBusy(true);
@@ -283,7 +283,7 @@ export function CreateHouseModal({
     setError('');
     const token=await firebasePilotAuth()?.getToken();
     if(!token){
-      setError('Sessão Firebase indisponível. Entre novamente.');
+      setError('Sessão indisponível. Entre novamente.');
       return;
     }
     setBusy(true);

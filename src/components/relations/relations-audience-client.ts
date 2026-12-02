@@ -27,7 +27,7 @@ export type BulletinPage={
 export async function relationsRequest<T>(payload:Record<string,unknown>):Promise<T>{
   const session=firebasePilotAuth();
   const uid=session?.current()?.uid;
-  if(!session||!uid)throw Error('Sessão Firebase indisponível.');
+  if(!session||!uid)throw Error('Sessão indisponível.');
   const token=await session.getToken();
   if(!token||session.current()?.uid!==uid)throw Error('A sessão mudou. Entre novamente.');
   const response=await fetch('/api/firebase-cloud-relations',{

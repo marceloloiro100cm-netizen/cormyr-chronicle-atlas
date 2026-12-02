@@ -152,8 +152,8 @@ describe('Nobreza — fase 4, integridade de todo o acervo público',()=>{
   const html=publicFile('index.html'),css=publicFile('nobility-layout.css'),loader=publicFile('gm-loader.js');
   expect(html.indexOf('nobility-navigation.js')).toBeLessThan(html.indexOf('gm-loader.js'));
   expect(html).toContain('nobility-layout.css?v=20261127hist1');
-  expect(html).toContain('app.js?v=20261127hist1');
-  expect(loader).toContain("s.src='app.js?v=20261127hist1'");
+  expect(html).toContain('app.js?v=20261201design');
+  expect(loader).toContain("s.src='app.js?v=20261201design'");
   for(const path of ['app.js','nobility-format.js','nobility-navigation.js']){
    expect(()=>new Function(publicFile(path)),path).not.toThrow();
   }

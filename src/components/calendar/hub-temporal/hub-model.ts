@@ -177,7 +177,7 @@ export const HUB_ERRORS:Record<string,string>={
   festival_not_found:'O festival não existe mais.',
   invalid_festival:'Revise nome, região, data e duração do festival.',
   invalid_settings:'Ajuste inválido.',
-  campaign_not_launched:'A campanha ainda não foi publicada no Firebase.',
+  campaign_not_launched:'A campanha ainda não foi publicada no Atlas.',
   calendar_version_conflict:'O calendário mudou em outra aba. Atualize o Hub.',
   draft_date_invalid:'Data inválida no calendário de Harptos.',
   draft_reason_invalid:'A nota precisa ter entre 12 e 300 caracteres.',

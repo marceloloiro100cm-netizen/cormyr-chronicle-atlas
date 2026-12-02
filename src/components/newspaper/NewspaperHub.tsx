@@ -233,7 +233,7 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
   if(!editor||busy)return;
   const at=candidate.updatedAt?new Date(candidate.updatedAt).toLocaleString('pt-BR'):'data não informada';
   if(!window.confirm('Usar a versão de '+at+' ('+candidate.words+' palavras) como a edição em andamento?\n\n'+
-    'Ela será salva no Firebase agora. A versão substituída continua no histórico de revisões e as cópias deste dispositivo são mantidas.'))return;
+    'Ela será salva no Atlas agora. A versão substituída continua no histórico de revisões e as cópias deste dispositivo são mantidas.'))return;
   setBusy(true);setError('');
   try{
    const drafts=editableDrafts(history);
@@ -279,7 +279,7 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
    setBlockId(null);setEditing(true);
    setUrlParams({redacao:'capa'});
    notice((created?'Edição em andamento recriada':'Versão aplicada à edição em andamento')+
-    ' e salva no Firebase.'+(lostImages?' '+lostImages+' imagem(ns) precisam ser anexadas de novo (a legenda foi mantida).':''));
+    ' e salva no Atlas.'+(lostImages?' '+lostImages+' imagem(ns) precisam ser anexadas de novo (a legenda foi mantida).':''));
    await Promise.all([refresh(),qc.invalidateQueries({queryKey:['campaign-newspaper-revisions',result.id]})]);
   }catch(cause){setError('Nada foi apagado; a versão continua disponível. '+safeError(cause));}
   finally{setBusy(false);}
@@ -374,7 +374,7 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
    setRecoverNeedsReview(false);setOfflineRecovery(null);
    setSelectedId(edition.id);setDraft(cloneEditableEdition(edition));
    setBlockId(extra?.id??edition.blocks[0]?.id??null);setEditing(true);
-   notice('Rascunho criado no Firebase. O texto será protegido neste dispositivo e salvo automaticamente.');
+   notice('Rascunho criado no Atlas. O texto será protegido neste dispositivo e salvo automaticamente.');
    await refresh();
   }catch(cause){setError(safeError(cause));}
   finally{setBusy(false);}
@@ -466,9 +466,9 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
     // is the only action permitted to rebase a local draft.
     const remote=(await getNewspaperEditions()).find(e=>e.id===current.id);
     if(!remote||remote.state!=='draft')
-     throw Error('O rascunho do Firebase não está disponível para reconciliação.');
+     throw Error('O rascunho do Atlas não está disponível para reconciliação.');
     if(!window.confirm(
-      'O Firebase tem uma versão que precisa de revisão. Salvar agora criará uma nova versão com o texto desta tela, preservando a anterior no histórico. Confirmar?'
+      'O Atlas tem uma versão que precisa de revisão. Salvar agora criará uma nova versão com o texto desta tela, preservando a anterior no histórico. Confirmar?'
     ))return;
     submission={...current,version:remote.version};
    }
@@ -746,7 +746,7 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
    setSelectedId(selected.id);setDraft(recoverOfflineEdition(selected,newest));
    setEditing(true);setBlockId(null);
    notice('Texto deste dispositivo ('+new Date(newest.updatedAt).toLocaleString('pt-BR')+
-    ') reaberto e sendo salvo no Firebase.');
+    ') reaberto e sendo salvo no Atlas.');
    return;
   }
   // Older device copies stay listed in Arquivo; they never block writing.
@@ -760,14 +760,14 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
   setRecoverNeedsReview(true);
   setBlockId(restored.blocks[0]?.id??null);setEditing(true);
   setOfflineRecovery(null);
-  notice('Texto local recuperado na tela. Revise e clique Salvar para registrar no Firebase.');
+  notice('Texto local recuperado na tela. Revise e clique Salvar para registrar no Atlas.');
  };
  const discardLocal=()=>{
   if(!offlineRecovery)return;
-  if(!window.confirm('Descartar definitivamente esta cópia local? O rascunho do Firebase não será alterado.'))return;
+  if(!window.confirm('Descartar definitivamente esta cópia local? O rascunho do Atlas não será alterado.'))return;
   clearOfflineEdition(browserOfflineStore(),userId,offlineRecovery.editionId);
   setOfflineRecovery(null);
-  notice('Cópia local descartada; o rascunho do Firebase foi mantido.');
+  notice('Cópia local descartada; o rascunho do Atlas foi mantido.');
  };
  const revisionsQuery=useQuery({queryKey:['campaign-newspaper-revisions',current?.id],
   queryFn:()=>getNewspaperRevisions(current!.id),enabled:Boolean(editorial&&editor&&current?.id),
@@ -832,7 +832,7 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
        setRetryTick(tick=>tick+1);
       }else{
        setRecoverNeedsReview(true);
-       setError('Outra versão foi salva no Firebase. Seu texto continua neste dispositivo; clique em Salvar para registrá-lo (a outra versão fica no histórico).');
+       setError('Outra versão foi salva no Atlas. Seu texto continua neste dispositivo; clique em Salvar para registrá-lo (a outra versão fica no histórico).');
       }
       return refresh();
      }).catch(()=>{
@@ -1060,7 +1060,7 @@ const useStoryModel=async(model:StoryModel)=>{
   if(item.public_src){useEngraving(item.public_src,item.name);return;}
   if(!item.image_path){setError('Esta gravura não tem imagem.');return;}
   if(isFirebaseNewspaperWorkspace()&&!isFirebaseNewspaperMediaPath(item.image_path)){
-   setError('Gravura histórica ainda não reconciliada com o Firebase Storage. Nenhum rascunho foi criado.');
+   setError('Gravura histórica ainda não reconciliada com o acervo de imagens. Nenhum rascunho foi criado.');
    return;
   }
   setBusy(true);setError('');

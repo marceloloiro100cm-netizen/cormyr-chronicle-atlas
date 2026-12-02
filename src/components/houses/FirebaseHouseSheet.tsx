@@ -55,7 +55,7 @@ export function FirebaseHouseSheet({sheet}:{sheet:NobleSheet}){
       <p className="text-sm opacity-80">{sheet.castle??'Sem castelo cadastrado'}
         {' '}· Ficha v{sheet.version}</p>
       <p className="mt-1 text-xs opacity-70">
-        Dados preservados no Firebase · consulta somente leitura
+        Dados preservados no Atlas · consulta somente leitura
       </p>
     </header>
     {simple.length>0&&<section className="px-4 py-3">
