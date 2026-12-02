@@ -1123,6 +1123,69 @@ export function createFirebaseCloudMail({
       });
     },
 
+    // Only the workspace server may supply approved source rows. No browser
+    // text, audience, or round is trusted. Copies are independent roots.
+    async backfillGeneral(idToken,{houseId,sources}){
+      const uid=await uidFromToken(idToken);
+      if(!validId(houseId)||!Array.isArray(sources)||!sources.length||sources.length>40)
+        deny('invalid_mail_request',400);
+      return db.runTransaction(async tx=>{
+        const {actor,round}=await readyTransaction(tx,uid);
+        if(actor.role!=='narrador')deny('access_denied',403);
+        const house=await txReadHouseDoc(tx,db,snapshotId,houseId);
+        if(!house.exists||house.data()?.active!==true||house.data()?.season!==2||house.data()?.sourceId!==houseId)
+          deny('house_unavailable',404);
+        const norm=s=>s.normalize('NFC').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+        const prepared=[],seen=new Set();
+        for(const {row,week,date} of sources){
+          if(!row||!validId(row.id)||row.letter_kind!=='geral'||row.origin_house_id!==null||
+             row.recipient_player_id!==null||row.deleted_at!==null||row.publication_state!=='delivered'||
+             row.reply_to_id||!validText(row.subject,MAX_SUBJECT_BYTES)||!validText(row.content,MAX_CONTENT_BYTES)||
+             !Number.isSafeInteger(week)||week<1||week>round||
+             week!==(row.delivery_week??row.letter_number)||!parseHarptosDateKey(date))
+            deny('invalid_mail_request',400);
+          if(row.source==='firebase-cloud'){
+            const source=await tx.get(letters.doc(row.id));
+            const v=source.exists?effectiveCloudMail(source.data(),round):null;
+            if(!v||v.sourceSnapshotId!==snapshotId||v.deletedAt!==null||v.publicationState!=='delivered'||
+               v.originHouseId!==null||!v.batchKey||v.replyToId||v.subject!==row.subject||
+               v.content!==row.content||v.deliveryRound!==week||v.version!==(row.version??1))
+              deny('letter_version_conflict',409);
+          }else{
+            const mod=await tx.get(importedModeration.doc(hash('legacy-mail:'+row.id)));
+            if(mod.exists&&mod.data()?.deletedAt!==null)deny('letter_version_conflict',409);
+          }
+          const key=hash(JSON.stringify(['general-backfill',houseId,norm(row.subject),week]));
+          if(seen.has(key))deny('invalid_mail_request',400);
+          seen.add(key);
+          const ref=letters.doc(key),old=await tx.get(ref);
+          if(old.exists){
+            const v=old.data();
+            if(v.recipientHouseId!==houseId||v.deliveryRound!==week||norm(v.subject)!==norm(row.subject)||
+               v.deletedAt!==null)deny('request_key_conflict',409);
+            continue;
+          }
+          try{await verifyMediaReferences({tx,root:runtime,snapshotId,uid,content:row.content});}
+          catch(e){if(e instanceof MediaReferenceError)deny(e.code,e.status);throw e;}
+          prepared.push({row,week,date,key,ref});
+        }
+        const at=serverTime();
+        for(const {row,week,date,key,ref} of prepared){
+          const signature=typeof row.sender_name==='string'&&row.sender_name.trim()&&
+             Buffer.byteLength(row.sender_name,'utf8')<=120?{signedBy:row.sender_name.trim()}:{};
+          tx.create(ref,{id:key,source:'firebase-cloud',sourceSnapshotId:snapshotId,
+            requestKey:key,requestFingerprint:key,batchKey:key,senderUid:uid,senderPlayerId:null,
+            senderName:'Narrador',...signature,originHouseId:null,recipientKind:'house',
+            recipientHouseId:houseId,recipientPlayerId:null,subject:row.subject,content:row.content,
+            createdAt:at,deliveredAt:at,campaignDate:date,creationRound:week,deliveryRound:week,
+            publicationState:'delivered',deletedAt:null,version:1,backfillSourceId:row.id});
+          tx.create(audits.doc(key),{action:'general_backfill',actorUid:uid,letterId:key,
+            sourceLetterId:row.id,recipientHouseId:houseId,deliveryRound:week,campaignDate:date,occurredAt:at});
+        }
+        return {sent:prepared.length,already:sources.length-prepared.length,ids:prepared.map(p=>p.key)};
+      });
+    },
+
     async send(idToken,input){
       const uid=await uidFromToken(idToken);
       const req=validateRequest(input);
