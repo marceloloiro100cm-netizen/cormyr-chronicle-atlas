@@ -12,8 +12,8 @@ export function fitHierarchyCamera(points:HierarchyPoint[],ratio=BASE_HIERARCHY_
 }
 export function resizeHierarchyCamera(v:HierarchyCamera,ratio:number):HierarchyCamera{
  if(!Number.isFinite(ratio)||ratio<=0)return v;
- const height=v.width/ratio;
- return {...v,y:v.y+(v.height-height)/2,height};
+ const width=Math.max(v.width,v.height*ratio),height=width/ratio;
+ return {x:v.x+(v.width-width)/2,y:v.y+(v.height-height)/2,width,height};
 }
 export function zoomHierarchyCamera(v:HierarchyCamera,factor:number,x=.5,y=.5,maxWidth=30000):HierarchyCamera{
  if(!Number.isFinite(factor)||factor<=0)return v;
