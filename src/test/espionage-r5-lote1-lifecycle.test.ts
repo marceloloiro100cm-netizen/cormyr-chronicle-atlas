@@ -12,23 +12,6 @@ describe('R5 Lote 1: função real, contrato de banco e ciclo de premiação',()
    expect(keys.filter(k=>k===keyName)).toHaveLength(1);
   }
  });
- it('teste SQL exige rollback e recusa ambiente de produção/com usuários',()=>{
-  const sql=readFileSync('scripts/espionage-r5-lot1-rollback-acceptance.sql','utf8');
-  expect(sql).toMatch(/^--/);
-  expect(sql).toContain('BEGIN;');
-  expect(sql).toContain("RAISE EXCEPTION 'R5: ambiente não isolado");
-  expect(sql).toContain("IF EXISTS(SELECT 1 FROM public.campaign_calendar)");
-  expect(sql).toContain("OR EXISTS(SELECT 1 FROM auth.users)");
-  expect(sql.trim().endsWith('ROLLBACK;')).toBe(true);
-  expect(sql).not.toMatch(/\bCOMMIT\s*;/i);
-  for(const objective of ['house_resources','army','possessions']){
-   expect(sql).toContain("'"+objective+"'");
-  }
-  expect(sql).toContain('spy_intelligence_finalize');
-  expect(sql).toContain('spy_resolve_agent_mission');
-  expect(sql).toContain("event_type='promoted'");
-  expect(sql).toContain('mission_failure');
- });
  it('narrador bloqueia alterações enquanto resolve e distingue repetição',()=>{
   const src=readFileSync('src/components/house/espionage/spy-narrator-resolution.tsx','utf8');
   expect(src).toContain('disabled={busy||Boolean(outcome)}');

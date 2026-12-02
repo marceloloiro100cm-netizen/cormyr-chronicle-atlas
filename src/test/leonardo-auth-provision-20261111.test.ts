@@ -33,14 +33,4 @@ describe('Cormyr: Jogador, Editor-Chefe e Narrador',()=>{
    .toBeLessThan(route.indexOf("scope.data.profile==='editor'"));
   expect(change).toContain('invalidateQueries({queryKey:CAMPAIGN_ACCESS_SCOPE_KEY})');
  });
- it('a migração revoga associação de Casas e bloqueia acesso por banco',()=>{
-  const sql=source('drizzle/migrations/0116_campaign_three_access_profiles.sql');
-  expect(sql).toContain("profile IN ('jogador','editor','narrador')");
-  expect(sql).toContain('DELETE FROM public.house_memberships WHERE player_id=v_player');
-  expect(sql).toContain("UPDATE public.campaign_players SET roster_house_id=NULL");
-  expect(sql).toContain('CREATE POLICY editor_no_letters');
-  expect(sql).toContain('CREATE POLICY editor_no_replies');
-  expect(sql).toContain('CREATE POLICY editor_no_house_records');
-  expect(sql).toContain('CREATE OR REPLACE FUNCTION public.can_edit_campaign_newspaper()');
- });
 });

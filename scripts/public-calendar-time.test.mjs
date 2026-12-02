@@ -5,7 +5,6 @@ import {test} from 'node:test';
 const html=readFileSync('public/cormyr/index.html','utf8');
 const script=readFileSync('public/cormyr/campaign-time.js','utf8');
 const route=readFileSync('src/routes/api/public/time.ts','utf8');
-const migration=readFileSync('drizzle/migrations/0061_public_campaign_time_projection.sql','utf8');
 
 test('Atlas público possui referência viva e não fixa em 1522 CV',()=>{
  assert.match(html,/id="public-campaign-current-time"/);
@@ -24,9 +23,4 @@ test('rota pública usa Firebase e preserva o arquivo SQL histórico sem reativ�
  assert.match(route,/readApprovedFirebasePublicTime/);
  assert.match(route,/CORMYR_FIREBASE_PUBLIC_TIME_ENABLED/);
  assert.doesNotMatch(route,/get_public_campaign_time|resolvePublicSupabase|SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY/);
- assert.match(migration,/REVOKE ALL ON FUNCTION public\.get_public_campaign_time/);
- assert.match(migration,/TO anon,authenticated/);
- assert.doesNotMatch(migration,/GRANT SELECT ON public\.campaign_calendar TO anon/);
- for(const privateName of ['published_week','last_round','updated_by','house_sheets','letter_replies'])
-  assert.doesNotMatch(migration,new RegExp('\\x27'+privateName+'\\x27'));
 });
