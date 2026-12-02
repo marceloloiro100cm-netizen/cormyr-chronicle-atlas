@@ -34,6 +34,7 @@ export interface CloudMailRuntime {
   sendBatch(idToken:string,input:unknown):Promise<{
     ids:string[];duplicate:boolean;state:string;deliveryRound:number;
   }>;
+  backfillGeneral(idToken:string,input:{houseId:string;sources:{row:unknown;week:number;date:string}[]}):Promise<{sent:number;already:number;ids:string[]}>;
   send(idToken:string,input:unknown):Promise<{
     id:string;duplicate:boolean;state:string;deliveryRound:number;
   }>;
