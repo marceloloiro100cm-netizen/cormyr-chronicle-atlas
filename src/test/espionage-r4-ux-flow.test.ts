@@ -36,26 +36,6 @@ describe('R4 · jornada de espionagem utilizável numa sessão real',()=>{
   expect(resolution).toContain('(!operationId||o.id===operationId)');
   expect(resolution).toContain("queryKey:['spy-narrator-operations']");
  });
- it('a conclusão informa claramente quando o prêmio ainda não foi materializado',()=>{
-  const src=file('src/components/house/espionage/spy-narrator-operations-center.tsx');
-  expect(src).toContain("result.intelligenceStatus==='complete'");
-  expect(src).toContain('Missão salva; dossiê pendente de fonte oficial.');
-  const server=file('src/lib/espionage/spy-agent-actions.functions.ts');
-  expect(server).toContain("='retry_required';");
-  expect(server).toContain("parsed.data.outcome==='mission_success'");
- });
- it('a API preserva receiver em todas as ações server-side de espionagem',()=>{
-  const names=[
-   'spy-agent-actions.functions.ts','spy-management.functions.ts',
-   'spy-recruitment.functions.ts','spy-target-defense.functions.ts',
-   'spy-narrator-house-defense.functions.ts','region-review.functions.ts',
-  ];
-  for(const name of names){
-   const src=file('src/lib/espionage/'+name);
-   expect(src).not.toContain('const rpc=context.supabase.rpc as unknown as Rpc;');
-   expect(src).toContain('context.supabase.rpc.bind(context.supabase)');
-  }
- });
  it('o painel mantém um único fluxo de criação, planejamento, adjudicação e dossiê',()=>{
   expect(file('src/components/house/espionage/spy-create-agent-dialog.tsx'))
    .toContain('Criar espião');

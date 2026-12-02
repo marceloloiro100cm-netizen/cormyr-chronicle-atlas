@@ -10,7 +10,6 @@ export const NARRATOR_MENU=[
  ['jornal','Jornal'],
  ['calendario','Hub Temporal'],
  ['dossies','Dossiês de Espionagem'],
- ['batalha','Módulo de batalha'],
  ['eventos','Eventos'],
  ['aventuras','Aventuras'],
 ] as const;

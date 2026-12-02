@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from './validators.mjs';
 /** Contas do Firebase, com alterações somente no runtime operacional.
  * Não reescreve migrationDomainStage, migração de senhas, fichas ou histórico.
  * Falha fechado quando o runtime ou as permissões não estão reconciliados.
@@ -7,7 +8,6 @@ import {currentAccountAccess,listCurrentAccountAccess,
   operationalAccessCollection} from './operational-account-access.mjs';
 import {readHouseDoc,txReadHouseDoc} from './operational-houses.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const EMAIL=/^[^\s@]{1,100}@[^\s@]{1,150}\.[^\s@]{2,24}$/;
 const KEY=/^[a-zA-Z0-9_-]{8,128}$/;

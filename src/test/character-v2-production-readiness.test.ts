@@ -2,7 +2,6 @@ import {describe,it,expect} from 'vitest';
 import {classifyCharacterV2Source,summarizeCharacterV2Sources} from '@/lib/character-v2/readiness';
 import {readCharacterV2} from '@/lib/character-v2/read-adapter';
 import {blankChronicleSheet,serializeChronicleSheet} from '@/lib/house/character-sheet';
-import {CHARACTER_V2_RELEASE_GATE,assertCharacterV2ReleaseAuthorized} from '@/lib/character-v2/migration-review';
 
 const id='00000000-0000-4000-8000-000000000777';
 const legacy=[
@@ -61,9 +60,5 @@ describe('Publicação segura da Ficha V2 — inventário e portas de migração
   const result=classifyCharacterV2Source({id,title:'Registro completo',
    kind:'character',content:serializeChronicleSheet(v1)});
   expect(result).toMatchObject({kind:'structured',inspectable:true,recognizedSkills:19});
- });
- it('não libera jogadores mesmo se a prévia tiver sido produzida',()=>{
-  expect(CHARACTER_V2_RELEASE_GATE).toBe(false);
-  expect(()=>assertCharacterV2ReleaseAuthorized()).toThrow('bloqueada');
  });
 });

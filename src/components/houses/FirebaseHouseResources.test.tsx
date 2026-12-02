@@ -63,8 +63,8 @@ describe('Firebase Cloud — recursos e Tesouro por Casa',()=>{
     const {container}=render(<FirebaseHouseResources houseName="Evenhand" state={state}/>);
     expect(container.textContent).toContain('não o saldo disponível');
     expect(container.querySelector('form,button,input,[contenteditable]')).toBeNull();
-    const link=screen.getByRole('link',{name:'Consultar lançamentos auditados do Tesouro'});
-    expect(link).toHaveAttribute('href','/firebase-treasury-history');
+    // The retired treasury-history page always redirected home; no link to it.
+    expect(container.querySelector('a[href="/firebase-treasury-history"]')).toBeNull();
   });
   it('exibe conteúdo como texto e nunca executa HTML da fonte',()=>{
     const {container}=render(<FirebaseHouseResources houseName="Evenhand"

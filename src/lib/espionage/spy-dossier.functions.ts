@@ -1,6 +1,5 @@
-import {createServerFn} from '@tanstack/react-start';
+import {legacyServerFn,type LegacyInput} from '@/lib/legacy-server-fn';
 import {z} from 'zod';
-import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
 import {balances} from '@/lib/house/engine';
 import type {HouseState} from '@/lib/house/types';
 import {supabase} from '@/integrations/supabase/client';
@@ -145,40 +144,26 @@ export async function finishSpyIntelligence(
  ])}).passthrough().parse(result.data).status;
  return finalStatus;
 }
-const retryInput=z.object({operationId:z.string().uuid()}).strict();
-export const retrySpyIntelligence=createServerFn({method:'POST'})
- .middleware([requireSupabaseAuth])
- .inputValidator(retryInput)
- .handler(async({data,context})=>{
-  const db=context.supabase as unknown as ServerSupabase;
-  return {status:await finishSpyIntelligence(db,data.operationId)};
- });
-
-const actionInput=z.object({
- dossierId:z.string().uuid(),objective:spyDossierObjectiveSchema,
- subjectKey:z.string().min(1).max(160),
- action:z.enum(['reveal','revalidate','revoke']),
- reason:z.string().trim().min(10).max(1200),
-}).strict();
-export const adjustSpyIntelligence=createServerFn({method:'POST'})
- .middleware([requireSupabaseAuth])
- .inputValidator(actionInput)
- .handler(async({data,context})=>{
-  const db=context.supabase as unknown as ServerSupabase;
-  await requireNarrator(db);
-  const all=await db.rpc('spy_intelligence_read',{p_house:null});
-  if(all.error)throw new Error('Não foi possível confirmar o dossiê.');
-  const dossier=spyDossierListSchema.parse(all.data).find(d=>d.id===data.dossierId);
-  if(!dossier)throw new Error('Dossiê não encontrado.');
-  const resources=data.objective==='house_resources'&&data.action!=='revoke'
-   ?await officialResourceSnapshot(db,dossier.targetHouseId):null;
-  const result=await db.rpc('spy_intelligence_admin_action',{
-   p_dossier:data.dossierId,p_objective:data.objective,
-   p_subject_key:data.subjectKey,p_action:data.action,p_reason:data.reason,
-   p_resources:resources,
-  });
-  if(result.error)throw new Error('Não foi possível registrar a alteração do dossiê. Confira a fonte oficial, a justificativa e suas permissões.');
-  return z.object({
-   status:z.literal('applied'),knownCount:z.number().int().nonnegative(),
-  }).parse(result.data);
- });
+export const retrySpyIntelligence=legacyServerFn<LegacyInput<z.ZodObject<{
+    operationId: z.ZodString;
+}, z.core.$strict>>,{
+    status: "complete" | "waiting_catalog" | "no_success_award";
+}>('retrySpyIntelligence');
+export const adjustSpyIntelligence=legacyServerFn<LegacyInput<z.ZodObject<{
+    dossierId: z.ZodString;
+    objective: z.ZodEnum<{
+        house_resources: "house_resources";
+        army: "army";
+        possessions: "possessions";
+    }>;
+    subjectKey: z.ZodString;
+    action: z.ZodEnum<{
+        reveal: "reveal";
+        revalidate: "revalidate";
+        revoke: "revoke";
+    }>;
+    reason: z.ZodString;
+}, z.core.$strict>>,{
+    status: "applied";
+    knownCount: number;
+}>('adjustSpyIntelligence');

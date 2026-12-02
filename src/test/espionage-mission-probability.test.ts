@@ -41,14 +41,4 @@ describe('Espionagem · chance matemática demonstrativa de missão',()=>{
   const chances=Array.from({length:95},(_,n)=>spyMissionOdds(n+6).successPercent);
   for(let i=1;i<chances.length;i++)expect(chances[i]).toBeLessThanOrEqual(chances[i-1]!);
  });
- it('consulta somente uma Casa com JWT e jamais transmite fichas integrais ao browser',()=>{
-  const sql=readFileSync(resolve('docs/espionage/sql/0088_spy_player_mission_preview_2026_11_03.sql'),'utf8');
-  expect(sql).toContain('public.campaign_access_active()');
-  expect(sql).toContain('public.in_campaign_house(p_house,false)');
-  expect(sql).toContain('a.owner_house_id=p_house');
-  expect(sql).toContain("REVOKE ALL ON FUNCTION public.spy_player_mission_preview");
-  const server=readFileSync(resolve('src/lib/espionage/spy-mission-preview.functions.ts'),'utf8');
-  expect(server).toContain('requireSupabaseAuth');
-  expect(server).not.toContain('return source.data;');
- });
 });

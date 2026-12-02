@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
 import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
 import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
@@ -17,7 +18,6 @@ import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 // @ts-expect-error The .mjs module has no TypeScript declaration.
 import {validateHarptosDate} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const object=(v:unknown):v is Record<string,unknown>=>

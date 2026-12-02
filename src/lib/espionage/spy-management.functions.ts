@@ -1,8 +1,5 @@
-import {createServerFn} from '@tanstack/react-start';
+import {legacyServerFn,type LegacyInput} from '@/lib/legacy-server-fn';
 import {z} from 'zod';
-import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
-import {resolveSpyPortraitImageUrl} from '@/lib/espionage/spy-portrait-manifest';
-const input=z.object({houseId:z.string().trim().min(1).max(100)}).strict();
 const status=z.enum(['available','assigned','traveling','operating','returning',
  'missing','captured','retired','lost','dead','pending_review']);
 export const agentRowSchema=z.object({
@@ -65,70 +62,86 @@ export const spyManagementSchema=z.object({
 export type SpyManagement=z.infer<typeof spyManagementSchema> & {
 availableWealth:number|null;
 };
-type RpcResult={data:unknown;error:{message:string}|null};
-type Rpc=(name:string,args:Record<string,unknown>)=>Promise<RpcResult>;
 
 /** Authenticated, house-scoped read; raw agent purchases are joined only
  * AFTER spy_house_management validates membership in PostgreSQL.
  */
-export const loadSpyHouseManagement=createServerFn({method:'POST'})
- .middleware([requireSupabaseAuth])
- .inputValidator(input)
- .handler(async({data,context})=>{
-  const rpc=context.supabase.rpc.bind(context.supabase) as unknown as Rpc;
-  const result=await rpc('spy_house_management',{p_house:data.houseId});
-  if(result.error){
-   const denied=/não autorizado|nao autorizado|permission|unauthorized|JWT/i.test(result.error.message);
-   throw new Error(denied
-    ?'Seu acesso aos agentes desta Casa não está autorizado.'
-    :'Não foi possível consultar os agentes. Atualize a tela e tente novamente.');
-  }
-  const parsed=spyManagementSchema.safeParse(result.data);
-  if(!parsed.success||parsed.data.houseId!==data.houseId)
-   throw new Error('Dados de espionagem inconsistentes para esta Casa.');
-
-  const sheet=await context.supabase.from('noble_house_sheets')
-   .select('state,version').eq('house_id',data.houseId).maybeSingle();
-  // Wealth is supplementary: a sheet-RLS denial or pending migration must
-  // never erase an already authorized agent roster. Protected SQL enforces
-  // affordability at purchase time regardless of this UI estimate.
-  let availableWealth:number|null=null;
-  if(!sheet.error&&sheet.data?.state){
-   try{
-    const state=sheet.data.state as unknown as import('@/lib/house/types').HouseState;
-    const {balances}=await import('@/lib/house/engine');
-    const amount=balances(state).available.wealth;
-    availableWealth=Number.isSafeInteger(amount)?amount:null;
-   }catch{availableWealth=null;}
-  }
-  // Preserve RLS-scoped availability/assignments from PostgreSQL, but serve
-  // official portrait images from the local website even while older database
-  // rows still hold public Drive thumbnails. This changes no saved assignments.
-  const portraits=parsed.data.portraits.map(p=>({
-   ...p,imageUrl:resolveSpyPortraitImageUrl(p.id,p.imageUrl),
-  }));
-  return {...parsed.data,portraits,availableWealth};
- });
-const renameSchema=input.extend({
- agentId:z.string().uuid(),expectedVersion:z.number().int().positive(),
- name:z.string().trim().min(2).max(80).refine(v=>!/[\x00-\x1F\x7F]/.test(v),'Nome inválido.'),
- requestKey:z.string().uuid(),
-}).strict();
-export const renameSpyAgent=createServerFn({method:'POST'})
- .middleware([requireSupabaseAuth])
- .inputValidator(renameSchema)
- .handler(async({data,context})=>{
-  const rpc=context.supabase.rpc.bind(context.supabase) as unknown as Rpc;
-  const result=await rpc('spy_rename_agent',{
-   p_house:data.houseId,p_agent:data.agentId,
-   p_name:data.name,p_expected_version:data.expectedVersion,
-   p_request_key:data.requestKey,
-  });
-  if(result.error)throw new Error('Não foi possível salvar o nome. Verifique a autorização ou recarregue o agente.');
-  const validated=z.object({
-   id:z.string().uuid(),codename:z.string().min(2),version:z.number().int().positive(),
-  }).strict().safeParse(result.data);
-  if(!validated.success||validated.data.id!==data.agentId)
-   throw new Error('Renomeação não pôde ser confirmada pelo banco.');
-  return validated.data;
- });
+export const loadSpyHouseManagement=legacyServerFn<LegacyInput<z.ZodObject<{
+    houseId: z.ZodString;
+}, z.core.$strict>>,{
+    portraits: {
+        imageUrl: string;
+        id: string;
+        label: string;
+        assignedAgentId: string | null;
+        occupied?: boolean | undefined;
+    }[];
+    availableWealth: number | null;
+    houseId: string;
+    agents: {
+        id: string;
+        codename: string;
+        status: "missing" | "traveling" | "operating" | "returning" | "captured" | "dead" | "available" | "assigned" | "retired" | "lost" | "pending_review";
+        version: number;
+        currentRegion: string | null;
+        missionSuccesses: number;
+        rank: "Verde" | "Elite" | "Treinada" | "Veterana";
+        cunning: number;
+        toNextRank: number;
+        sourceHoldingId: string | null;
+        portraitId: string | null;
+        forgedDocuments: boolean;
+        aceInTheHole: boolean;
+    }[];
+    operations: {
+        id: string;
+        assetId: string;
+        missionKind: string;
+        targetType: "house" | "region" | "person";
+        targetId: string;
+        status: "cancelled" | "draft" | "completed" | "planned" | "traveling" | "operating" | "pending_narrator_review" | "returning";
+        travelDays: number | null;
+        arrivalKey: string | null;
+        createdAt: string;
+        departureKey?: string | null | undefined;
+        investigationEndKey?: string | null | undefined;
+        originRegion?: string | null | undefined;
+        destinationRegion?: string | null | undefined;
+        targetHouseName?: string | null | undefined;
+        objective?: "house_resources" | "army" | "possessions" | undefined;
+        version?: number | undefined;
+    }[];
+    history: {
+        id: string;
+        agentId: string;
+        eventType: "escaped" | "captured" | "dead" | "retired" | "recruited" | "mission_success" | "mission_failure" | "promoted" | "upgrade_purchased";
+        dateKey: string;
+        targetName: string | null;
+        targetRegion: string | null;
+        detail: string;
+        rank: "Verde" | "Elite" | "Treinada" | "Veterana";
+        cunning: number;
+        totalSuccesses: number;
+        failureDegrees: number | null;
+        operationId: string | null;
+    }[];
+    recruitment: {
+        sourceHoldingId: string;
+        name: string;
+        capacity: number;
+        occupied: number;
+        vacancies: number;
+    }[];
+    houseVersion: number;
+}>('loadSpyHouseManagement');
+export const renameSpyAgent=legacyServerFn<LegacyInput<z.ZodObject<{
+    houseId: z.ZodString;
+    agentId: z.ZodString;
+    expectedVersion: z.ZodNumber;
+    name: z.ZodString;
+    requestKey: z.ZodString;
+}, z.core.$strict>>,{
+    id: string;
+    codename: string;
+    version: number;
+}>('renameSpyAgent');

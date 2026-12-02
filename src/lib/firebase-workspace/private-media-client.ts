@@ -1,3 +1,4 @@
+import {UUID} from '../../../scripts/firebase/validators.mjs';
 /**
  * Ponte única de imagens privadas no workspace Firebase.
  * O navegador nunca obtém acesso direto ao bucket nem utiliza tokens Supabase.
@@ -5,7 +6,6 @@
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
 const accepted=new Set(['image/png','image/jpeg','image/webp','image/gif']);
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PATH=/^private\/[a-f0-9]{64}\/[^/\u0000-\u001f\u007f]{1,128}\/[0-9a-f-]{36}\.(?:png|jpg|webp|gif)$/i;
 
 async function currentAuth(){

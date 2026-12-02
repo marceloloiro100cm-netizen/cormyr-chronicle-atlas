@@ -4,11 +4,9 @@ import { CORMYR_ARCHIVE_ONLY, shouldBlockLegacyRequest, isFirebasePilotPage, isP
 import { readFileSync } from 'node:fs';
 
 describe('Firebase archive-only cutover', () => {
-  it('does not eagerly import the retired Supabase session provider into the archive entrypoint', () => {
+  it('never references the removed Supabase session provider in the archive entrypoint', () => {
     const source = readFileSync('src/routes/__root.tsx', 'utf8');
-    expect(source).not.toMatch(/import\s*\{\s*supabase\s*\}\s*from/);
-    expect(source).toContain('if (CORMYR_ARCHIVE_ONLY) return;');
-    expect(source).toContain("void import('@/integrations/supabase/client')");
+    expect(source).not.toContain('integrations/supabase');
   });
 
   it('keeps the emergency archive mode on until Firebase production acceptance', () => {

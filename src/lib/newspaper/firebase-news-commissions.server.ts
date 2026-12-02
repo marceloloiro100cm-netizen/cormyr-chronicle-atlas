@@ -1,3 +1,4 @@
+import {UUID} from '../../../scripts/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firestore Admin valida as fontes. */
 /**
  * Item 10: pedidos pagos de notícias na economia operacional Firebase.
@@ -16,7 +17,6 @@ import type {Scope} from '../firebase-workspace/service';
 import {readAllPaged} from '../firebase-workspace/paged-read';
 
 const hash=(v:string)=>createHash('sha256').update(v).digest('hex');
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const valid=(x:unknown):x is string=>typeof x==='string'&&ID.test(x);
 export class FirebaseCommissionError extends Error{

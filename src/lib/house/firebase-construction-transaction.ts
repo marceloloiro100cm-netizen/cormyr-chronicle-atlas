@@ -1,3 +1,5 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {houseStateJson} from '../../../scripts/firebase/canonical-json.mjs';
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
 import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
 import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
@@ -21,7 +23,6 @@ import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 // @ts-expect-error This .mjs has no TypeScript declarations.
 import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const KEY=/^[A-Za-z0-9_-]{8,128}$/;
 const MAX_VERSION=2147483646;
@@ -40,18 +41,9 @@ export class CloudConstructionError extends Error{
 }
 
 /** Canonical JSON hash is independent of Firestore property insertion order. */
-function normalized(v:unknown):unknown{
-  if(v===null||typeof v==='string'||typeof v==='boolean')return v;
-  if(typeof v==='number'&&Number.isFinite(v))return v;
-  if(Array.isArray(v))return v.map(normalized);
-  if(record(v)){
-    const out:Record<string,unknown>={};
-    for(const k of Object.keys(v).sort())out[k]=normalized(v[k]);
-    return out;
-  }
-  return fail('invalid_operational_state',503);
-}
-const serialize=(v:unknown)=>JSON.stringify(normalized(v));
+const serialize=(v:unknown):string=>{
+  try{return houseStateJson(v);}catch{return fail('invalid_operational_state',503);}
+};
 const digest=(v:unknown)=>hash(serialize(v));
 /** For offline seed reconciliation; never exported through a public API. */
 export const constructionStateHash=(v:unknown):string=>digest(v);

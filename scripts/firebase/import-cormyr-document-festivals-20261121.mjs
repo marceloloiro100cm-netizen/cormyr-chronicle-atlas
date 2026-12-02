@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Import source-catalog festivals to the Firebase Hub, preserving already
  * visible player/editor observances and registered scheduleEvents.
@@ -17,7 +18,6 @@ import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 
 const PROJECT='cormyr';
 const ACK='OWNER_IMPORT_CORMYR_DOCUMENT_FESTIVALS_20261121';
-const HASH=/^[a-f0-9]{64}$/;
 const AUDIT_ID='owner-import-docfest-cormyr-20261121';
 const fail=(condition,code)=>{if(!condition)throw Error(code);};
 const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')

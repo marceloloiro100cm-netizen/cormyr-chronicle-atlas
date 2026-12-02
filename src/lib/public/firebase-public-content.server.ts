@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Firebase-only public catalog and approved translations.
  *
@@ -10,7 +11,6 @@ import type {Firestore} from 'firebase-admin/firestore';
 import {PUBLIC_TRANSLATION_ENTITY_TYPES} from '@/lib/i18n/public-translations';
 import {listOperationalHouses} from '../../../scripts/firebase/operational-houses.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const KEY=/^[A-Za-z0-9_-]{1,128}$/;
 const LOCALES=['en','es','de'] as const;
 type Locale=typeof LOCALES[number];

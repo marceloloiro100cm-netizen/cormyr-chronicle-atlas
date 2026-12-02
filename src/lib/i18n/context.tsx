@@ -5,7 +5,7 @@ import { en } from './locales/en';
 import { es } from './locales/es';
 import { de } from './locales/de';
 import { SupportedLocale, SUPPORTED_LOCALES, TranslatableEntityType } from './types';
-import { loadDynamicTranslations } from './i18n.functions';
+import { projectFirebaseDynamicTranslations } from './firebase-dynamic-dictionary';
 
 const translations = { pt, en, es, de };
 type TranslationKey = string; // Using dot notation, e.g. "common.save"
@@ -42,8 +42,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     queryKey: ['campaign-translations', locale],
     queryFn: async () => {
       if (locale === 'pt') return {};
-      const result = await loadDynamicTranslations({ data: { locale } });
-      return result || {};
+      // Same approved Firebase projection as the public route; the old
+      // server function was always refused by the archive-only middleware.
+      const response = await fetch(`/api/public/translations?locale=${locale}`);
+      return response.ok ? projectFirebaseDynamicTranslations(await response.json()) : {};
     },
     enabled: locale !== 'pt',
     staleTime: 5 * 60 * 1000,

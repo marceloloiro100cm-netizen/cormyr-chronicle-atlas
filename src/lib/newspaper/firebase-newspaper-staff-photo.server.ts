@@ -1,3 +1,4 @@
+import {UUID} from '../../../scripts/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firebase Admin boundary. */
 import {createHash} from 'node:crypto';
 import {createFirebaseCloudReadonly} from '../../../scripts/firebase/cloud-readonly-service.mjs';
@@ -7,7 +8,6 @@ import {commitNewspaperStaffPhoto,NewspaperStaffError}
 
 const SNAP=/^[a-f0-9]{64}$/;
 const ID=/^[A-Za-z0-9_-]{1,80}$/;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX=5*1024*1024;
 const B64=/^[A-Za-z0-9+/]+={0,2}$/;
 type Input={id?:string;requestId:string;name:string;specialty:string;bio:string;

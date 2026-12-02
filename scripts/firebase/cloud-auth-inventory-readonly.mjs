@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Independent protected, read-only inventory of Firebase Auth vs immutable
  * historical access. Does NOT authorize any deletion or gameplay release.
@@ -6,7 +7,6 @@
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const UID=/^[A-Za-z0-9_-]{1,128}$/;
-const HASH=/^[a-f0-9]{64}$/;
 const fail=()=>{throw Error('auth_inventory_not_verified');};
 export function compareHistoricalAuthInventory({historicalAccess,liveUsers,
   complete=false}={}){

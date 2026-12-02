@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from './validators.mjs';
 /**
  * Item 5 — acceptance audit using only GET and temporary GitHub OIDC.
  * Never exposes names, House IDs, UIDs, source states, definition text or hashes.
@@ -8,7 +9,6 @@ import {execFileSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const BASE='https://firestore.googleapis.com/v1/projects/cormyr/databases/(default)/documents';
-const SHA=/^[a-f0-9]{64}$/;
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const readField=v=>{
  if(!v||typeof v!=='object')throw Error('invalid_field');

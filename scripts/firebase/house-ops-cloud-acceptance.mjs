@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from './validators.mjs';
 /**
  * Auditoria somente leitura dos itens 4b/4c. Nunca ativa chaves nem altera
  * Firestore, Auth ou IAM. Os dados privados são processados somente na memória
@@ -9,7 +10,6 @@ import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 const BASE='https://firestore.googleapis.com/v1/projects/cormyr/databases/(default)/documents';
-const SHA=/^[a-f0-9]{64}$/;
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const decode=v=>{
  if(v==null||typeof v!=='object')throw Error('invalid_value');

@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {useServerFn} from '@/lib/visual-preview/server-fn';
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { ChangePassword, ChangePasswordButton } from '@/components/change-password';
@@ -12,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { CampaignContent } from '@/components/campaign-content';
 import { narrativeText } from '@/lib/campaign-content';
 import { isFichaCasa, isFichaPersonagem } from '@/lib/ficha';
-import { syncPlayerFolder } from '@/lib/player-sync.functions';
 import { unreadReceivedCount, type LetterRow } from '@/lib/letters';
 import {clearRepresentationQueryCache} from '@/lib/auth/session-boundary';
 import {CAMPAIGN_ACCESS_SCOPE_KEY,CAMPAIGN_ACCESS_SCOPE_POLL_MS,loadCampaignAccessScope,clearRevokedAccessCache} from '@/lib/auth/campaign-access-scope';
@@ -33,7 +31,6 @@ import {heraldicHouseKey,type HeraldicHouse} from '@/lib/house/heraldry';
 import { NarratorMissivasHub, NARRATOR_MENU } from '@/components/players/narrator-missives-hub';
 import {NarratorWorkspace,RepresentationOptions} from '@/components/players/narrator/NarratorWorkspace';
 import {NarratorCouncil} from '@/components/players/narrator/NarratorCouncil';
-import {BATTLE_MODULE_ENABLED as BATTLE_MODULE_BUILD_ENABLED,BATTLE_PLAYERS_ENABLED} from '@/lib/battle/feature-flag';
 import {NESTED_URL_PARAMS,hrefWithParams,isPlainLeftClick,readUrlParam,setUrlParams,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
 
 // Módulos pesados carregados sob demanda por aba/seção para acelerar a abertura do Conselho.
@@ -47,8 +44,6 @@ const GmEventos=lazy(()=>import('@/components/gm-panels').then(m=>({default:m.Gm
 const GmAventuras=lazy(()=>import('@/components/gm-panels').then(m=>({default:m.GmAventuras})));
 const FirebaseAccountManager=lazy(()=>import('@/components/firebase/FirebaseAccountManager').then(m=>({default:m.FirebaseAccountManager})));
 const SpyNarratorDossiers=lazy(()=>import('@/components/house/espionage/spy-dossier-panel').then(m=>({default:m.SpyNarratorDossiers})));
-const BattleNarratorHub=lazy(()=>import('@/components/battle/BattleNarratorHub').then(m=>({default:m.BattleNarratorHub})));
-const BattleV3PlayerEntry=lazy(()=>import('@/components/battle/BattleV3PlayerEntry').then(m=>({default:m.BattleV3PlayerEntry})));
 const tabLoading=<p role="status" className="py-4 text-sm opacity-75">Carregando módulo…</p>;
 /** Abas que pertencem à Casa e aparecem como seções dela. */
 const HOUSE_TABS=['casa','ficha','galeria','documentos'];
@@ -62,7 +57,6 @@ export type PlayersAreaProps={
   /** Substitui a saída padrão (Supabase + /auth), por exemplo pelo logout Firebase. */
   onSignOut?:(()=>void)|undefined;
   /** Oculta o módulo de batalha mesmo quando habilitado no build. */
-  hideBattle?:boolean|undefined;
 };
 /** Encerra a sessão limpando o cache privado antes de sair. */
 function useAreaSignout(onSignOut:PlayersAreaProps['onSignOut']){
@@ -104,7 +98,7 @@ const ACCESS_DENIAL=/access_denied|authentication_required|invalid_access_scope|
  * must first prove the CURRENT memberships before showing cached private data.
  * Refetch on focus/reconnect, plus a 15s fallback for missed RLS Realtime.
  */
-export function PlayersArea({onSignOut,hideBattle=false}:PlayersAreaProps={}){
+export function PlayersArea({onSignOut}:PlayersAreaProps={}){
   const qc=useQueryClient();
   const signout=useAreaSignout(onSignOut);
   const scope=useQuery({
@@ -191,7 +185,7 @@ export function PlayersArea({onSignOut,hideBattle=false}:PlayersAreaProps={}){
     <p>Esta conta entrou, mas ainda não tem um papel na campanha. Peça ao Narrador para vinculá-la a uma Casa.</p>
     <div className="campaign-actions"><Button variant="outline" onClick={()=>void signout()}>Sair</Button></div>
   </section></CouncilOpening>;
-  return <PlayersWorkspace key={approved} expectedUserId={scope.data.userId} onSignOut={onSignOut} hideBattle={hideBattle}/>;
+  return <PlayersWorkspace key={approved} expectedUserId={scope.data.userId} onSignOut={onSignOut}/>;
 }
 function EditorialWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut']}){
   const signout=useAreaSignout(onSignOut);
@@ -200,11 +194,10 @@ function EditorialWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;on
   return <NewspaperHub userId={expectedUserId} editor editorial onSignout={()=>{void signout();}}
     missivas={<EditorMailReader userId={expectedUserId}/>}/>;
 }
-function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut'];hideBattle:boolean}){
+function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut']}){
   const qc=useQueryClient();
   const signout=useAreaSignout(onSignOut);
   // A área interna Firebase não exibe o módulo de batalha.
-  const BATTLE_MODULE_ENABLED=BATTLE_MODULE_BUILD_ENABLED&&!hideBattle;
   const firebaseMode=firebaseWorkspaceClient()!==null;
   const {data:baseData,error,isPending}=useQuery({queryKey:['campaign-panel'],queryFn:loadPanel});
   const mailbox=useQuery({
@@ -235,7 +228,6 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   /** Link real de uma aba ou módulo (nova guia, Ctrl+clique); clique comum troca aqui mesmo. */
   const tabLink=(changes:Record<string,string|null>,go:()=>void)=>({href:hrefWithParams(changes,NESTED_URL_PARAMS),
     onClick:(e:MouseEvent<HTMLAnchorElement>)=>{if(!isPlainLeftClick(e))return;e.preventDefault();go();}});
-  const sync=useServerFn(syncPlayerFolder);
   const refresh=async()=>{
     await Promise.all([
       qc.invalidateQueries({queryKey:['campaign-panel']}),
@@ -284,7 +276,7 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   const unread=firebaseMode
     ?yourTurnCount(data.letters as MailRow[],data.replies as ReplyRow[],data.receipts,data.user.id,data.admin,openRound,editHouses,me?.id,me?.roster_house_id)
     :unreadReceivedCount(data.letters as LetterRow[],data.replies,data.receipts,data.user.id,data.admin);
-  const afterSave=async()=>{await refresh();if(!current)return;try{const result=await sync({data:{houseId:data.admin?'':current.id,importFiles:false}});setMessage(result.message);await refresh();}catch{setMessage('Salvo no site.');}};
+  const afterSave=async()=>{await refresh();if(!current)return;setMessage('Salvo no site.');};
   const conselho=!current&&!data.admin?<section><h2>Vínculo aguardando autorização</h2><p>Sua identidade foi autenticada, mas nenhuma casa foi autorizada para esta conta. O administrador precisa cadastrar seu jogador e aprovar o vínculo.</p><p>Identificador da conta: <code>{data.user.id}</code></p><p>Não há acesso a documentos, personagens ou missivas de outras casas.</p></section>:<>
     <div className="campaign-toolbar">
       {current&&<HouseIdentity house={current}/>}
@@ -293,7 +285,7 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
     </div>
     {/* Quatro abas principais; Ficha, Galeria e Documentos vivem dentro da Casa
         (os endereços ?aba=ficha|galeria|documentos continuam válidos). */}
-    <nav className="campaign-tabs" aria-label="Painel do jogador">{[['casa','Casa'],...(!data.admin?[['missivas','Missivas']]:[]),['calendario','Calendário'],...(!data.admin?[['jornal','Jornal']]:[]),...(!data.admin&&BATTLE_MODULE_ENABLED&&BATTLE_PLAYERS_ENABLED?[['batalha','Batalha']]:[])].map(([id,label])=>{const active=id==='casa'?HOUSE_TABS.includes(tab):tab===id;return <Button asChild key={id} variant={active?'default':'outline'}><a {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={active?'page':undefined} aria-label={id==='calendario'&&weekFestivals.unseen?'Calendário: festival nesta semana':id==='jornal'&&newspaperUnread>0?`Jornal: ${newspaperUnread} novidade(s)`:id==='missivas'&&unread>0?`${label}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:undefined}>{label}{id==='calendario'&&weekFestivals.unseen&&<span className="campaign-tab-count" aria-hidden="true">✦</span>}{id==='missivas'&&unread>0&&<span className="campaign-tab-count" aria-hidden="true">{unread}</span>}{id==='jornal'&&newspaperUnread>0&&<span className="campaign-tab-count" aria-hidden="true">{newspaperUnread}</span>}</a></Button>;})}</nav>
+    <nav className="campaign-tabs" aria-label="Painel do jogador">{[['casa','Casa'],...(!data.admin?[['missivas','Missivas']]:[]),['calendario','Calendário'],...(!data.admin?[['jornal','Jornal']]:[])].map(([id,label])=>{const active=id==='casa'?HOUSE_TABS.includes(tab):tab===id;return <Button asChild key={id} variant={active?'default':'outline'}><a {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={active?'page':undefined} aria-label={id==='calendario'&&weekFestivals.unseen?'Calendário: festival nesta semana':id==='jornal'&&newspaperUnread>0?`Jornal: ${newspaperUnread} novidade(s)`:id==='missivas'&&unread>0?`${label}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:undefined}>{label}{id==='calendario'&&weekFestivals.unseen&&<span className="campaign-tab-count" aria-hidden="true">✦</span>}{id==='missivas'&&unread>0&&<span className="campaign-tab-count" aria-hidden="true">{unread}</span>}{id==='jornal'&&newspaperUnread>0&&<span className="campaign-tab-count" aria-hidden="true">{newspaperUnread}</span>}</a></Button>;})}</nav>
     {HOUSE_TABS.includes(tab)&&<nav className="campaign-subtabs" aria-label="Seções da Casa">{[['casa','Resumo'],['ficha','Ficha'],['galeria','Galeria'],['documentos','Documentos']].map(([id,label])=>
       <a key={id} {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={tab===id?'page':undefined}>{label}</a>)}</nav>}
     <Suspense fallback={tabLoading}>
@@ -305,7 +297,6 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
     {tab==='documentos'&&current&&<><h2>Documentos do acervo</h2><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind==='document')} canEdit={canEdit} onSave={afterSave}/>{canEdit&&<RecordForm houseId={current.id} playerId={me?.id} admin={data.admin} onSave={afterSave} kind="document"/>}</>}
     {tab==='jornal'&&!data.admin&&<NewspaperHub userId={data.user.id} editor={false} {...(current?{houseId:current.id}:{})}/>}
     {tab==='missivas'&&!data.admin&&(mailPanel??<MissivasArea data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}} classic={<MissivasTab data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}}/>}/>)}
-    {tab==='batalha'&&!data.admin&&BATTLE_MODULE_ENABLED&&BATTLE_PLAYERS_ENABLED&&<BattleV3PlayerEntry houseId={current?.id??''}/>}
     </Suspense>
     </>;
   if(data.admin&&representing)return <CampaignShell heraldry={representedTheme}><Suspense fallback={tabLoading}><PlayerRepresentation onHouseTheme={setRepresentedTheme} onReturn={()=>{clearRepresentationQueryCache(qc);setRepresentedTheme(null);setRepresenting(false);void refresh();}}/></Suspense></CampaignShell>;
@@ -325,9 +316,9 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
       section==='missivas'?(mailPanel??<MissivasArea data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}
         onOpenHub={()=>goSection('calendario')} initialHouse={mailHouse||undefined}
         classic={<NarratorMissivasHub filterHost={null} data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}/>}/>):
-      <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='batalha'&&BATTLE_MODULE_ENABLED?<BattleNarratorHub/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
+      <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
         <NarratorCouncil houses={authorized} players={data.players} onOpenMail={id=>setUrlParams({secao:'missivas',filtroCasa:id},{reset:NESTED_URL_PARAMS})} onOpenSheet={manage}>{conselho}</NarratorCouncil>}</div>}</Suspense></div>:null;
-    return <NarratorWorkspace menu={NARRATOR_MENU.filter(([id])=>id!=='batalha'||BATTLE_MODULE_ENABLED)}
+    return <NarratorWorkspace menu={NARRATOR_MENU}
       extra={['acessos-firebase','Contas e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
       represent={<RepresentAsPlayer players={data.players} houses={data.houses} selfUserId={data.user.id}

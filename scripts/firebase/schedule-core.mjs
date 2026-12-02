@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure rules of the shared campaign schedule (port of 0043/0060):
  * save_campaign_schedule_event, the event half of publication and
@@ -7,7 +8,6 @@
 import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 
 const FESTIVAL_MONTH={midwinter:0,greengrass:3,midsummer:6,shieldmeet:6,highharvestide:8,'feast-moon':10};
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class ScheduleError extends Error {
   constructor(code,message){super(message);this.name='ScheduleError';this.code=code;}

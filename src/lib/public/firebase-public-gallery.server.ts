@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Public gallery transport backed exclusively by independently reviewed Firebase
  * metadata and a private migrated GCS bucket. No Supabase, no implicit publish.
@@ -6,7 +7,6 @@
 import {createHash} from 'node:crypto';
 import type {Firestore} from 'firebase-admin/firestore';
 
-const SHA=/^[a-f0-9]{64}$/;
 const PATH=/^public-house\/[a-z0-9-]{1,90}\/[A-Za-z0-9_-]{1,130}$/;
 const BUCKET=/^cormyr-[a-z0-9-]{1,120}$/;
 const MAX_BYTES=20*1024*1024;

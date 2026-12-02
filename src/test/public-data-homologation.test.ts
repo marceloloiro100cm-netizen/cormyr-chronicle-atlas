@@ -26,28 +26,24 @@ describe('Homologação · catálogo e traduções públicos com privilégio mí
  });
  it('limita tanto a rota pública como a função server-side das traduções',()=>{
   const route=read('src/routes/api/public/translations.ts');
-  const fn=read('src/lib/i18n/i18n.functions.ts');
+  const fn=read('src/lib/i18n/context.tsx');
+  const editor=read('src/lib/i18n/i18n.functions.ts');
   expect(route).toContain('readApprovedFirebasePublicTranslations');
   expect(route).toContain('CORMYR_FIREBASE_PUBLIC_TRANSLATIONS_ENABLED');
   expect(route).not.toContain('resolvePublicSupabase');
   const service=read('src/lib/public/firebase-public-content.server.ts');
   expect(service).toContain('PUBLIC_TRANSLATION_ENTITY_TYPES');
   expect(service).toContain('publicReviewed');
-  // The server function must now use the same approved Firebase projection
-  // as the anonymous route and never fall back to the old database.
-  expect(fn).toContain("readApprovedFirebasePublicTranslations");
-  expect(fn).toContain("projectFirebaseDynamicTranslations");
-  expect(fn).toContain("CORMYR_FIREBASE_PUBLIC_TRANSLATIONS_ENABLED");
-  expect(fn).toContain("!isPublicTranslationEntityType(data.entityType)");
-  expect(fn).toMatch(/data\.locale\s*===\s*'pt'/);
+  // The browser reads only the approved public route and re-projects it
+  // locally; it never falls back to the old database.
+  expect(fn).toContain('/api/public/translations?locale=');
+  expect(fn).toContain('projectFirebaseDynamicTranslations');
   expect(fn).not.toContain("supabase");
-  expect(fn).not.toContain("SUPABASE_");
-  expect(fn).not.toContain("createClient");
   expect(fn).not.toContain("campaign_translations");
-  const disabledEditor=fn.slice(fn.indexOf('export const upsertTranslationsBatch'));
-  expect(disabledEditor).toContain("Edicao de traducoes desabilitada");
-  expect(disabledEditor).not.toContain(".upsert(");
-  expect(disabledEditor).not.toContain("requireSupabaseAuth");
+  // Translation editing stays refused (no writes, no legacy auth).
+  expect(editor).toContain("legacyServerFn");
+  expect(editor).not.toContain(".upsert(");
+  expect(editor).not.toContain("requireSupabaseAuth");
  });
  it('mantém a leitura da ficha autenticada do vassalo, mas tira archive_data do papel anon',()=>{
   const sql=read('docs/security/sql/2026_11_04_homolog_public_read_boundaries.sql');

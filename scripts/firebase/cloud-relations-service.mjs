@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Teia de Relações — Firebase Cloud private service.
  * Narrator-only private domain; player/editor receive only manually published
@@ -25,7 +26,6 @@ import {
   parseConsequenceProposal,parseConsequenceDecision,applyPoliticalDelta,
 } from './cloud-relations-core.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const MAX_RETURN_BYTES=850_000;
 const PAGE_SIZE=100;
 const AUDIENCE_PAGE_SIZE=50;

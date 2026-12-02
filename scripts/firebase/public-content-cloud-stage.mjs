@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Atomic publication of an ALREADY REVIEWED public-content stage.
  * There is deliberately no CLI/automatic invocation: an independent protected
@@ -7,7 +8,6 @@
 import {createHash} from 'node:crypto';
 import {planReviewedPublicContent} from './public-content-review-plan.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const safe=code=>{throw Error('reviewed_public_stage_'+code);};
 const short=v=>typeof v==='string'&&v.length>0&&v.length<=160;
 const CATALOG_FIELDS=new Set(['snapshotId','houses','playerHouses','catalogVersion']);

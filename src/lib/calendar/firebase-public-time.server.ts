@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
 /**
  * Firebase-only public campaign clock.
@@ -10,7 +11,6 @@ import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operationa
 import type {Firestore} from 'firebase-admin/firestore';
 import {publicCampaignTimeProjection,type PublicCampaignTime} from './public-time';
 
-const HASH=/^[a-f0-9]{64}$/;
 
 export class PublicFirebaseTimeUnavailable extends Error {
   constructor(){

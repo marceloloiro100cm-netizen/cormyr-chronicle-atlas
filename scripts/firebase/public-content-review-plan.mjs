@@ -1,9 +1,9 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Offline-only reviewed public catalog and translation plan.
  * Pure function: no network, file reads, SDK, cloud writes or Supabase.
  * Output contains private draft content. Never log the full privatePlan.
  */
-const HASH=/^[a-f0-9]{64}$/;
 const KEY=/^[A-Za-z0-9_-]{1,128}$/;
 const LOCALES=Object.freeze(['en','es','de']);
 const TYPES=Object.freeze(['region','house','constitution']);

@@ -9,13 +9,11 @@ import {
   type ErrorComponentProps,
   redirect,
 } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportClientError } from "../lib/error-reporting";
-import { oauthReturnPath } from '@/lib/oauth-return-path';
 import { I18nProvider } from '@/lib/i18n/context';
-import {decideSessionBoundary,clearSessionQueryCache} from '@/lib/auth/session-boundary';
 
 import { CORMYR_ARCHIVE_ONLY, isFirebasePilotPage, isPublicReaderPage, shouldRedirectToFirebasePilot } from '@/lib/archive-only';
 
@@ -145,53 +143,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
-  const knownUserId=useRef<string|null|undefined>(undefined);
-  const [sessionEpoch,setSessionEpoch]=useState(0);
-  useEffect(() => {
-    if (CORMYR_ARCHIVE_ONLY) return;
-    // Keep the discontinued provider entirely out of the active Firebase
-    // archive bundle. This import is reached only after a separately audited
-    // legacy-mode reversal, never during the Firebase pilot.
-    let active = true;
-    let unsubscribe: (() => void) | null = null;
-    void import('@/integrations/supabase/client').then(({ supabase }) => {
-      if (!active) return;
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((event,session) => {
-      const decision=decideSessionBoundary(knownUserId.current,event,session?.user?.id);
-      if(decision.reason==='ignored')return;
-      knownUserId.current=decision.userId;
-      if(decision.clearPrivateCache){
-        // Invalidation retains old letters/house sheets on screen; clear also
-        // cancels old requests before a different identity can render them.
-        clearSessionQueryCache(queryClient);
-        setSessionEpoch(epoch=>epoch+1);
-      }
-      if(decision.clearSelectedHouse){
-        sessionStorage.removeItem('campaign-selected-house');
-        sessionStorage.removeItem('campaign-oauth-next');
-      }
-      if(decision.recheckRoute)void router.invalidate();
-      if(event==='SIGNED_IN'){
-        const next=sessionStorage.getItem('campaign-oauth-next');
-        if(next){sessionStorage.removeItem('campaign-oauth-next');void router.navigate({to:oauthReturnPath(next)});}
-      }
-      });
-      unsubscribe = () => subscription.unsubscribe();
-    }).catch(() => {
-      // No alternate Auth provider is automatically selected on failure.
-    });
-    return () => {
-      active = false;
-      unsubscribe?.();
-    };
-  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet key={sessionEpoch} />
+        <Outlet />
       </I18nProvider>
     </QueryClientProvider>
   );

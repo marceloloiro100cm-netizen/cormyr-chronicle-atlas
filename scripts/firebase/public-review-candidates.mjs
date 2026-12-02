@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Build a PRIVATE editorial draft for the ten active Season 2 Houses.
  *
@@ -9,7 +10,6 @@
 import {readFileSync} from 'node:fs';
 import {parsePublicArchivePayload} from './public-archive-coverage-readonly.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const ID=/^[A-Za-z0-9_-]{1,128}$/;
 const CREST=/^assets\/[A-Za-z0-9/_-]+\.(?:webp|png|jpe?g)$/i;
 const HISTORY=/^histories\/[A-Za-z0-9/_-]+\.json$/i;

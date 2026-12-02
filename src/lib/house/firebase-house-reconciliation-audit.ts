@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
 import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
 /**
@@ -23,7 +24,6 @@ import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 // @ts-expect-error Harptos source is a shared .mjs without TS declarations.
 import {validateHarptosDate} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 const record=(value:unknown):value is Record<string,unknown>=>

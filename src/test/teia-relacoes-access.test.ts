@@ -33,7 +33,7 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(bridge).toContain('Áreas do Conselho do Jogador');
     expect(bridge).toContain('<FirebaseRelationsAudiencePanel/>');
     expect(bridge).toContain('relationsOpen');
-    expect(bridge).toContain('<PlayersArea onSignOut={onSignOut} hideBattle/>');
+    expect(bridge).toContain('<PlayersArea onSignOut={onSignOut}/>');
     expect(bridge).toContain('<FirebaseRelationsAudienceLauncher profile={profile}/>');
     const shared=source('src/components/relations/FirebaseRelationsAudience.tsx');
     expect(shared).toContain("role==='jogador'");

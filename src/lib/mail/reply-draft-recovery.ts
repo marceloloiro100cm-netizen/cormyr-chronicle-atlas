@@ -1,9 +1,9 @@
+import {UUID} from '../../../scripts/firebase/validators.mjs';
 /**
  * A reply keeps its request id across a reload or an ambiguous network error.
  * Replaying the same id is deduplicated by the Firebase transaction.
  * Keys are scoped to the authenticated UID and conversation by the caller.
  */
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const suffix=':request-key';
 export function replyMutationKey(draftKey:string):string {
   try {

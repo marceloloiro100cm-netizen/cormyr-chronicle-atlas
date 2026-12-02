@@ -25,12 +25,6 @@ describe('Espionagem R6 · prontidão offline sem alterar a campanha',()=>{
   expect(ui).toContain("requestKey.current=null;agentVersion.current=null");
   expect(ui).not.toContain('setError(e instanceof Error?e.message');
  });
- it('registra falha de materialização sem expor detalhes de banco ou da Casa',()=>{
-  const server=source('src/lib/espionage/spy-agent-actions.functions.ts');
-  expect(server).toContain('dossier reconciliation required (details redacted)');
-  expect(server).not.toContain("console.error('Mission adjudicated; dossier retry required',error)");
-  expect(server).toContain('return {...parsed.data,intelligenceStatus}');
- });
  it('garante toque, foco e legibilidade em celular pequeno',()=>{
   for(const p of [
    'src/components/house/espionage/spy-operations-center.css',
@@ -53,11 +47,5 @@ describe('Espionagem R6 · prontidão offline sem alterar a campanha',()=>{
   expect(ui).toContain('const latest=await getCampaignTime()');
   expect(ui).toContain('if(latest.version!==calendarVersion)');
   expect(ui).toContain('readSpyHouseManagementBrowser(houseId)');
- });
- it('não executa fixture ou alterações em banco real nesta suíte',()=>{
-  const live=source('scripts/espionage-authenticated-acceptance.mjs');
-  expect(live).toContain("SPY_ACCEPTANCE_ENV!=='isolated-homologation'");
-  expect(live).toContain('SPY_ALLOWED_HOMOLOGATION_HOST');
-  expect(live).toContain('Read only.');
  });
 });

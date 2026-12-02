@@ -82,16 +82,6 @@ describe('Espionagem · criação com foto exclusiva, melhorias e campos ocultos
   expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_create_agent');
   expect(sql).toContain('auth.uid() IS NULL');
  });
- it('leitura de agentes e equipamentos é única e não depende de RLS separado',()=>{
-  const sql=file('docs/espionage/sql/0095_spy_portraits_atomic_creation.sql');
-  expect(sql).toContain("'forgedDocuments',EXISTS");
-  expect(sql).toContain("'aceInTheHole',EXISTS");
-  expect(sql).toContain("'houseVersion',(SELECT n.version");
-  const code=file('src/lib/espionage/spy-management.functions.ts');
-  expect(code).not.toContain("db.from('spy_agent_upgrades')");
-  expect(code).toContain('if(!sheet.error&&sheet.data?.state)');
-  expect(code).toContain('portraits:z.array(');
- });
  it('valida a resposta completa do banco antes de exibir imagens',()=>{
   const data={
    houseId:'ashkar',houseVersion:7,agents:[{

@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Pure preflight for an operator-reviewed Firebase House economy seed.
  * NEVER writes or approves anything. Draft remains deliberately ineligible
@@ -12,7 +13,6 @@ import {constructionStateHash} from './firebase-construction-transaction';
 import {calculateFirebaseHouseEconomy} from './firebase-economic-readonly';
 import {RESOURCE_KEYS,type HouseState,type Resources} from './types';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 const object=(value:unknown):value is Record<string,unknown>=>

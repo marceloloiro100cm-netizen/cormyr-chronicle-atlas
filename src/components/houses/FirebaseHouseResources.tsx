@@ -131,11 +131,5 @@ export function FirebaseHouseResources({houseName,state}:{
       Lançamentos do Tesouro operacional, quando autorizados, são registrados
       separadamente e não substituem o snapshot desta ficha.
     </p>
-    <p className="text-sm">
-      <a href="/firebase-treasury-history"
-        className="underline underline-offset-2">
-        Consultar lançamentos auditados do Tesouro
-      </a>
-    </p>
   </section>;
 }

@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firebase Admin boundary. */
 import {createFirebaseCloudReadonly} from '../../../scripts/firebase/cloud-readonly-service.mjs';
 import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
@@ -6,7 +7,6 @@ import {PRIVATE_MEDIA_LIMIT,PRIVATE_MEDIA_UUID,privateMediaType,
  privateMediaHash,privateMediaRef,privateMediaFail,privateMediaReferenced,
  validatePrivateMediaSource,privateMediaTokens} from './private-media-core';
 
-const SHA=/^[a-f0-9]{64}$/;
 const b64=/^[A-Za-z0-9+/]+={0,2}$/;
 const safe=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=128&&
  !/[\/\u0000-\u001f\u007f]/.test(v);

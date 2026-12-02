@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Narrator-only Firebase proposal of the campaign's next official week.
  *
@@ -13,7 +14,6 @@ import {publishEvent} from './cloud-schedule-events-core.mjs';
 import {weekPeriod,dateKeyInRange,planFestivalSave,isFestivalId,FIXED_FESTIVALS}
   from './hub-temporal-core.mjs';
 
-const HASH=/^[a-f0-9]{64}$/;
 const UID=/^[^/\u0000-\u001f]{1,128}$/;
 const REASON=/^[\s\S]{12,300}$/;
 const EVENT_ID=/^[A-Za-z0-9_-]{8,128}$/;

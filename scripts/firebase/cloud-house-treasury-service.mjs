@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from './validators.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 /** Cloud-only noble House Treasury adjustments, authorized to the Narrator.
  * Imported migration stages are immutable. An independently reconciled
@@ -11,7 +12,6 @@ import {chooseCurrentAccountAccess} from './operational-account-access.mjs';
 import {txReadHouseDoc} from './operational-houses.mjs';
 import {validateHarptosDate,harptosKey} from './stage-temporal-emulator.mjs';
 
-const SHA=/^[a-f0-9]{64}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const KEY=/^[A-Za-z0-9_-]{8,128}$/;
 const MAX_TREASURY=1_000_000_000;

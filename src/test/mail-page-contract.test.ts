@@ -148,9 +148,4 @@ describe('contrato mail_page (porta literal do SQL original)', () => {
     const insight = mailInsights(ds, {uid: NARRATOR}).find(r => r.court_member_id === 'c1');
     expect(insight).toMatchObject({origin_house_id: 'ashkar', military_unit_id: 'u1', messages: 1, delivered: 1, answered: 1});
   });
-  it('segue as funções SQL de origem', () => {
-    const sql = readFileSync(resolve(process.cwd(), 'drizzle/migrations/0074_mediator_copies_view.sql'), 'utf8');
-    for (const fragment of ["WHEN 'awaiting-narrator'", "coalesce(p_filters->>'box','')<>'copias'", 'scheduled_replies_next', "coalesce(l.delivery_week,l.letter_number)"])
-      expect(sql).toContain(fragment);
-  });
 });

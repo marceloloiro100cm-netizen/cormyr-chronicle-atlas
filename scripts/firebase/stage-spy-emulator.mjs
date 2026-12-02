@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Runtime stage of the espionage domain (agents slice) in Firestore Emulator
  * ONLY: assets, history, upgrades, removals, portrait catalog, locations,
@@ -30,7 +31,6 @@ export const findingDocId=(dossierId,objective,subjectKey)=>
 const jsonOf=v=>{if(v===undefined||v===null||v==='')return null;if(typeof v!=='string')return v;
   try{return JSON.parse(v);}catch{return undefined;}};
 const MAX_DOC=850*1024;
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ASSET_STATUS=new Set(['available','assigned','traveling','operating','returning','missing','captured','retired','lost','dead','pending_review']);
 const EVENTS=new Set(['recruited','mission_success','mission_failure','escaped','captured','dead','promoted','upgrade_purchased','retired']);
 const RANKS=new Set(['Verde','Treinada','Veterana','Elite']);

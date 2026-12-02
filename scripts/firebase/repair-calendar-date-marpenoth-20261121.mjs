@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Owner-approved, one-off Firestore date-only correction.
  * Live read-only evidence on 2026-11-22: week 3, 20 Marpenoth 1522.
@@ -15,7 +16,6 @@ const SOURCE=Object.freeze({year:1522,month:9,day:20,festival:null});
 const TARGET=Object.freeze({year:1522,month:9,day:21,festival:null});
 const CORRECTION_ID='owner-set-date-21-marpenoth-week-3-20261121';
 const ACK='OWNER_SET_21_MARPENOTH_WEEK_3_20261121';
-const HASH=/^[a-f0-9]{64}$/;
 const requireSafe=(ok,code)=>{if(!ok)throw Error(code);};
 const same=(a,b)=>a?.year===b.year&&a?.month===b.month&&
   a?.day===b.day&&(a?.festival??null)===(b.festival??null);

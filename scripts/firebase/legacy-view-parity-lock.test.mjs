@@ -257,6 +257,15 @@
  * NewspaperCanvas.tsx só trocam "Firebase" por "Atlas"/"acervo de imagens"
  * em textos visíveis. Nenhum controle, filtro ou RPC foi removido; os cinco
  * hashes foram recapturados com git hash-object após revisão do diff.
+ * 2026-12-02: players-workspace.tsx perde só a sincronização de pasta do
+ * Supabase (syncPlayerFolder, sem versão Firebase); salvar continua
+ * mostrando "Salvo no site.". Nenhum controle ou filtro removido; hash
+ * recapturado com git ls-files -s após revisão do diff.
+ * 2026-12-02 (2): o módulo de batalha foi apagado a pedido do dono do
+ * projeto. players-workspace.tsx perde a aba Batalha do jogador, a seção do
+ * Narrador e o controle hideBattle; narrator-missives-hub.tsx perde o item
+ * "Módulo de batalha" do menu. Os demais itens e filtros ficam; os dois
+ * hashes foram recapturados com git ls-files -s.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -267,8 +276,8 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'7d6fcaa36468ac31dcc09f1c5e8e04bb9ab797a6',
-  'src/components/players/narrator-missives-hub.tsx':'0d0dd9d9d0a3c5e8df4da7285062551bcb845b9c',
+  'src/components/players/players-workspace.tsx':'507379134d9502465f8010a0e0640a976d7f1940',
+  'src/components/players/narrator-missives-hub.tsx':'2a648fbb4e5afa898e9222cb061188f620d3d1a6',
   'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'9d1b5bf9f4780761c11bf4108a183ef0b33ed0ea',
   'src/components/newspaper/NewspaperHub.tsx':'9729caa18ced9b9220b4ac3790e870042e19b6ca',
@@ -294,7 +303,6 @@ test('Narrator historic navigation includes every original section',()=>{
     "['jornal','Jornal']",
     "['calendario','Hub Temporal']",
     "['dossies','Dossiês de Espionagem']",
-    "['batalha','Módulo de batalha']",
     "['eventos','Eventos']",
     "['aventuras','Aventuras']",
   ])assert.ok(code.includes(key),'Original Narrator menu is missing '+key);
@@ -316,7 +324,7 @@ test('legacy player and Mail filters remain reference contracts',()=>{
   const player=readFileSync(resolve(root,'src/components/players/players-workspace.tsx'),'utf8');
   for(const id of ["['casa','Casa']","['ficha','Ficha']","['galeria','Galeria']",
     "['calendario','Calendário']","['documentos','Documentos']",
-    "['missivas','Missivas']","['jornal','Jornal']","['batalha','Batalha']"])
+    "['missivas','Missivas']","['jornal','Jornal']"])
     assert.ok(player.includes(id),'Original player tab missing: '+id);
   const mail=readFileSync(resolve(root,'src/components/players/missivas-tab.tsx'),'utf8');
   for(const feature of ['mail_page','mail_trash_page','reply_delivery_week',

@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from './validators.mjs';
 /**
  * Cloud Shell operator audit for Auth -> private Firestore access linkage.
  * At most four bounded GETs, fixed project, no writes or public identities.
@@ -11,7 +12,6 @@ const PROJECT='cormyr';
 const ROOT='https://firestore.googleapis.com/v1/projects/cormyr/databases/(default)/documents/';
 const PREFIX='projects/cormyr/databases/(default)/documents/migrationDomainStage/';
 const AUTH='https://identitytoolkit.googleapis.com/v1/projects/cormyr/accounts:batchGet?maxResults=1000';
-const HASH=/^[a-f0-9]{64}$/;
 const PROFILE_TYPES=['narrador','jogador','editor'];
 const MASK=['userId','profile','active','admin','requirePasswordChange',
   'memberHouseIds','editHouseIds'];

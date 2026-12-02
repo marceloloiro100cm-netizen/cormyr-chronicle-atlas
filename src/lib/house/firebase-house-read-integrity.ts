@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Ficha 4c — leitura de economia operacional deve ser tão estrita quanto a
  * gravação transacional. Um overlay inconsistente NUNCA é substituído por
@@ -5,7 +6,6 @@
  */
 import {constructionStateHash} from './firebase-construction-transaction';
 import {verifiedEconomicState} from './firebase-economic-readonly';
-const SHA=/^[a-f0-9]{64}$/;
 const object=(v:unknown):v is Record<string,unknown>=>
  v!==null&&typeof v==='object'&&!Array.isArray(v);
 const number=(v:unknown):v is number=>

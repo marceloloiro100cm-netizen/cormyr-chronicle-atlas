@@ -1,3 +1,4 @@
+import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /**
  * Cloud-only Drive Scheduler boundary. This phase deliberately exposes a
  * read-only reconciliation audit, NOT a simulated successful Drive sync.
@@ -5,7 +6,6 @@
  */
 import {createHash,timingSafeEqual} from 'node:crypto';
 import type {Firestore} from 'firebase-admin/firestore';
-const SHA=/^[a-f0-9]{64}$/;
 const COUNTS=['bindings','files','inbox','outbox','conflicts'] as const;
 const hash=(s:string)=>createHash('sha256').update(s,'utf8').digest();
 const safe=(s:unknown):s is string=>

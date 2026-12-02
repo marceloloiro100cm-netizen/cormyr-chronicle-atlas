@@ -1,3 +1,4 @@
+import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
 /**
  * Narrator-only House activation client. One authorized Firestore transaction
  * per House, not a potentially timed-out multi-House HTTP request.
@@ -8,7 +9,6 @@ export type HouseActivationProgress={
  needsReview:number;results:{houseId:string;status:string}[];
 };
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
-const HASH=/^[a-f0-9]{64}$/;
 const SAFE_CODE=/^[a-z_]{1,64}$/;
 
 export const HOUSE_ACTIVATION_MESSAGES:Record<string,string>={

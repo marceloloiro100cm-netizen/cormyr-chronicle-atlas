@@ -1,3 +1,4 @@
+import {UUID} from './validators.mjs';
 /**
  * Pure rules of espionage missions (port of SQL 0088, 0091, 0093, 0101, 0102,
  * 0111 and 0112): regional route, immediate start with travel and timeline,
@@ -16,7 +17,6 @@ import {advanceDesdia,calendarOrdinal} from './harptos-core.mjs';
 export {SpyError,spyScope,requireRead,requireWrite};
 const fail=(code,m)=>{throw new SpyError(code,m);};
 const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const keyOk=k=>typeof k==='string'&&UUID.test(k);
 const intAt=(v,min)=>Number.isInteger(v)&&v>=min;
 const TARGET_CLASSES=new Set(['noble','major','royal']);
