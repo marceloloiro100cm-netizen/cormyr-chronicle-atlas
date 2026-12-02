@@ -126,11 +126,13 @@ export function auditHistories(archive,readHistory=p=>JSON.parse(readFileSync(re
   for(const h of houses){
     if(!h.historyPath)continue;
     const text=readHistory(h.historyPath)??'';
-    const lines=[...text.matchAll(/^[^\S\r\n]*(Suserano[^:\r\n]*):[^\S\r\n]*(.*)$/gmi)]
+    const lines=[...text.matchAll(/^[^\S\r\n]*(Suseran[oa][^:\r\n]*):[^\S\r\n]*(.*)$/gmi)]
       .filter(m=>!/anterior|antigo|original/i.test(m[1]));
     const parent=h.hierarchy?.parent?byKey.get(key(h.hierarchy.parent))??null:null;
     const former=h.hierarchy?.formerParent?byKey.get(key(h.hierarchy.formerParent))??null:null;
     const base={id:h.nobleId,name:h.name,archive:parent,former};
+    // The Crown and extinct Houses have no suzerain in the archive: nothing to cite.
+    if(!lines.length&&!parent)continue;
     if(!lines.length){rows.push({...base,status:'sem_linha',text:''});continue;}
     const pick=lines.find(m=>/vigente|1522/i.test(m[1]+m[2]))??lines[0];
     const raw=pick[2].trim();
@@ -161,6 +163,9 @@ automaticamente: esta lista só aponta onde o texto e o acervo discordam.
 - Divergem do acervo: ${n('diverge').length}
 - Suserano não identificado no texto: ${n('nao_identificado').length}
 - Sem linha "Suserano:": ${n('sem_linha').length}
+
+## Sem linha "Suserano:"
+${table(n('sem_linha'))}
 
 ## Divergem do acervo — decidir qual está certo
 ${table(n('diverge'))}
