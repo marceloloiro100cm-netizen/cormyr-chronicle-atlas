@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import {firebaseAccountRequest} from '@/lib/firebase-workspace/account-client';
+import './firebase-account-manager.css';
 
 type House={id:string;name:string;season?:number|null};
 type Account={
@@ -132,7 +133,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
       .sort((a,b)=>Number(b.active)-Number(a.active)||(a.name??a.email??'').localeCompare(b.name??b.email??'','pt-BR'));
   },[items,search,statusFilter,houseNameById]);
 
-  return <section aria-label="Gerenciamento de contas" style={{display:'grid',gap:'16px'}}>
+  return <section className="firebase-account-manager" aria-label="Gerenciamento de contas" style={{display:'grid',gap:'16px'}}>
     <header style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'}}>
       <div>
         <p className="nw-eyebrow">Administração · Acessos</p>
@@ -154,7 +155,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
       </div>
     </header>
 
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:'16px',alignItems:'start'}}>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 300px),1fr))',gap:'16px',alignItems:'start'}}>
       {/* Coluna 1: lista pesquisável de contas */}
       <div style={{background:'#fdfaf3',border:'1px solid rgba(154,116,44,.28)',borderRadius:'12px',padding:'14px',display:'grid',gap:'10px'}}>
         <div style={{display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'center'}}>
@@ -213,7 +214,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
           Lista em modo somente leitura neste ambiente.
         </p>}
         {loaded&&!readOnly&&<form onSubmit={e=>void save(e)} style={{display:'grid',gap:'12px'}}>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
+          <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:'10px'}}>
             <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
               Nome *
               <input required maxLength={160} value={name} disabled={busy}
@@ -254,45 +255,50 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
             </div>
           </label>
 
-          {role==='jogador'&&<fieldset style={{border:'1px solid #d9ceb8',borderRadius:'8px',padding:'10px 12px',margin:0}}>
-            <legend style={{fontSize:'0.84rem',fontWeight:700,padding:'0 6px'}}>Casas e permissões</legend>
-            <div style={{display:'grid',gap:'6px',maxHeight:'220px',overflowY:'auto'}}>
-              {allowedHouses.map(h=>{
-                const isMember=members.includes(h.id);
-                const canEdit=edits.includes(h.id);
-                const canAttr=attrs.includes(h.id);
-                return <div key={h.id} style={{display:'grid',gridTemplateColumns:'1.4fr 1fr 1fr',gap:'8px',alignItems:'center',
-                  padding:'5px 8px',borderRadius:'6px',background:isMember?'rgba(154,116,44,.1)':'transparent',fontSize:'0.84rem'}}>
-                  <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontWeight:isMember?700:500,cursor:'pointer'}}>
-                    <input type="checkbox" disabled={busy} checked={isMember} onChange={e=>toggleHouse(h.id,e.target.checked)}/>
-                    {h.name}
-                  </label>
-                  <label style={{display:'inline-flex',alignItems:'center',gap:'5px',opacity:isMember?1:0.45,cursor:isMember?'pointer':'default'}}>
-                    <input type="checkbox" disabled={busy||!isMember} checked={canEdit} onChange={e=>{
-                      dirty();setEdits(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
-                      if(!e.target.checked)setAttrs(v=>v.filter(x=>x!==h.id));
-                    }}/>
-                    Editar ficha
-                  </label>
-                  <label style={{display:'inline-flex',alignItems:'center',gap:'5px',opacity:canEdit?1:0.45,cursor:canEdit?'pointer':'default'}}>
-                    <input type="checkbox" disabled={busy||!canEdit} checked={canAttr} onChange={e=>{
-                      dirty();setAttrs(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
-                    }}/>
-                    Atributos
-                  </label>
-                </div>;
-              })}
+          {role==='jogador'&&<fieldset className="account-house-permissions">
+            <legend>Casas e permissões</legend>
+            <div className="account-permission-summary">
+              <span>Selecione as Casas e defina o que o jogador pode editar.</span>
+              <strong>{members.length} {members.length===1?'Casa selecionada':'Casas selecionadas'}</strong>
             </div>
+            {allowedHouses.length===0?<p className="account-permission-empty">Nenhuma Casa disponível nesta temporada.</p>:
+              <table className="account-permission-table">
+                <colgroup><col className="account-house-col"/><col/><col/><col/></colgroup>
+                <thead><tr><th scope="col">Casa</th><th scope="col">Acesso</th><th scope="col">Editar ficha</th><th scope="col">Atributos</th></tr></thead>
+                <tbody>{allowedHouses.map(h=>{
+                  const isMember=members.includes(h.id);
+                  const canEdit=edits.includes(h.id);
+                  const canAttr=attrs.includes(h.id);
+                  return <tr key={h.id} data-selected={isMember}>
+                    <th scope="row">{h.name}</th>
+                    <td><label className="account-permission-option">
+                      <input type="checkbox" aria-label={`Acesso à Casa ${h.name}`} disabled={busy} checked={isMember}
+                        onChange={e=>toggleHouse(h.id,e.target.checked)}/>
+                    </label></td>
+                    <td><label className="account-permission-option">
+                      <input type="checkbox" aria-label={`Editar ficha da Casa ${h.name}`} disabled={busy||!isMember} checked={canEdit} onChange={e=>{
+                        dirty();setEdits(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
+                        if(!e.target.checked)setAttrs(v=>v.filter(x=>x!==h.id));
+                      }}/>
+                    </label></td>
+                    <td><label className="account-permission-option">
+                      <input type="checkbox" aria-label={`Editar atributos da Casa ${h.name}`} disabled={busy||!canEdit} checked={canAttr} onChange={e=>{
+                        dirty();setAttrs(v=>e.target.checked?sorted([...v,h.id]):v.filter(x=>x!==h.id));
+                      }}/>
+                    </label></td>
+                  </tr>;
+                })}</tbody>
+              </table>}
           </fieldset>}
 
-          <div style={{display:'flex',gap:'18px',flexWrap:'wrap',padding:'4px 0'}}>
-            <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontSize:'0.86rem',fontWeight:600,cursor:'pointer'}}>
+          <div className="account-status-options">
+            <label className="account-status-option">
               <input type="checkbox" checked={active} disabled={busy} onChange={e=>{dirty();setActive(e.target.checked);}}/>
-              Conta ativa
+              <span>Conta ativa</span>
             </label>
-            <label style={{display:'inline-flex',alignItems:'center',gap:'6px',fontSize:'0.86rem',cursor:'pointer'}}>
+            <label className="account-status-option">
               <input type="checkbox" checked={requireChange} disabled={busy} onChange={e=>{dirty();setRequireChange(e.target.checked);}}/>
-              Exigir troca de senha no próximo login
+              <span>Exigir troca de senha no próximo login</span>
             </label>
           </div>
 

@@ -1,0 +1,30 @@
+/* Scoped to the account form; text inputs and other campaign screens are untouched. */
+.firebase-account-manager .account-house-permissions{min-inline-size:0;margin:0;padding:10px 12px 12px;border:1px solid #d9ceb8;border-radius:8px}
+.firebase-account-manager .account-house-permissions>legend{padding:0 6px;font-size:.84rem;font-weight:700}
+.firebase-account-manager .account-permission-summary{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 10px;font-size:.76rem;line-height:1.4;color:#6b5a67}
+.firebase-account-manager .account-permission-summary strong{color:#573c28;white-space:nowrap}
+.firebase-account-manager .account-permission-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.82rem;line-height:1.35;border:1px solid #e2d8c7;border-radius:7px;overflow:hidden}
+.firebase-account-manager .account-house-col{width:37%}
+.firebase-account-manager .account-permission-table thead th{background:#f0e9dc;color:#51433e;font-size:.72rem;font-weight:650;text-align:center;padding:7px 3px;overflow-wrap:normal}
+.firebase-account-manager .account-permission-table th:first-child{text-align:left;padding-left:9px}
+.firebase-account-manager .account-permission-table tbody th{font-weight:550;overflow-wrap:anywhere}
+.firebase-account-manager .account-permission-table tbody :is(th,td){border-top:1px solid #e8e0d4;vertical-align:middle;background:#fffdf9}
+.firebase-account-manager .account-permission-table tbody tr[data-selected="true"] :is(th,td){background:#f1eadc}
+.firebase-account-manager .account-permission-table tbody tr[data-selected="true"] th{font-weight:700}
+.firebase-account-manager .account-permission-table td{padding:0;text-align:center}
+.firebase-account-manager .account-permission-option{display:flex;align-items:center;justify-content:center;min-height:36px;margin:0;cursor:pointer}
+.firebase-account-manager input[type="checkbox"]{appearance:auto!important;display:inline-block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;margin:0!important;padding:0!important;accent-color:#5b3972;cursor:pointer}
+.firebase-account-manager input[type="checkbox"]:disabled{opacity:.45;cursor:not-allowed}
+.firebase-account-manager input[type="checkbox"]:focus-visible{outline:2px solid #5b3972;outline-offset:3px}
+.firebase-account-manager .account-status-options{display:grid;gap:4px;padding:4px 0}
+.firebase-account-manager .account-status-option{display:flex;align-items:center;gap:9px;min-height:32px;font-size:.84rem;line-height:1.35;cursor:pointer}
+.firebase-account-manager .account-status-option span{min-width:0;overflow-wrap:anywhere}
+.firebase-account-manager .account-permission-empty{margin:8px 0;font-size:.84rem;color:#6b5a67}
+@media(max-width:520px){
+ .firebase-account-manager .account-house-permissions{padding:8px 6px}
+ .firebase-account-manager .account-house-col{width:34%}
+ .firebase-account-manager .account-permission-table{font-size:.76rem}
+ .firebase-account-manager .account-permission-table thead th{font-size:.68rem;padding:6px 2px}
+ .firebase-account-manager .account-permission-table th:first-child{padding-left:5px}
+ .firebase-account-manager .account-permission-option{min-height:40px}
+}
