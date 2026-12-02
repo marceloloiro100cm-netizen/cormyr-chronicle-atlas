@@ -1,16 +1,12 @@
 import {useMemo} from 'react';
-import {CORMYR_HOUSES} from '../../../scripts/firebase/cloud-relations-catalog.mjs';
-import {canonicalSuzerain,type VassalageHouse} from '@/lib/relations/vassalage-sources';
+import {canonicalSuzerain} from '@/lib/relations/vassalage-sources';
+import {ARCHIVE_HOUSES as houses,ARCHIVE_INDEX as index} from '@/lib/relations/archive-vassalage';
 
 /**
  * Vassalagem da Casa para jogadores e Redação. Só usa a hierarquia do acervo
  * público (a mesma exibida no Atlas aberto); nenhum dado privado da Teia.
  * "Contestar" apenas preenche uma proposta de correção para o Narrador.
  */
-const houses:VassalageHouse[]=CORMYR_HOUSES.map(h=>({id:h.id,name:h.name,
-  parentHouseId:h.parentId,formerParentHouseId:h.formerParentId??null,
-  hierarchyKind:h.hierarchyKind,extinct:h.extinct===true}));
-const index=new Map(houses.map(h=>[h.id,h]));
 const button='rounded border border-amber-900/30 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-100';
 
 export function FirebaseHouseVassalagePublic({houseId,onContest,onChoose}:{

@@ -12,6 +12,7 @@ import {validatePrivateMediaSource}
  from '@/lib/firebase-workspace/private-media-core';
 import {applyHouseImportOperation,type HouseImportArchive} from './operation-import-core';
 import {CORE_CATALOG} from './catalog';
+import {assertArchiveVassalage} from '../relations/archive-vassalage';
 import {applyHouseCrestOperation,applyHouseDomainOperation,applyHouseNonEconomicOperation,
  applyHouseEconomicOperation,applyHouseMilitaryOperation,
  applyHouseCreationOperation,applyHouseDiceOperation,
@@ -273,6 +274,14 @@ export function createFirebaseHouseOperation({
         typeof target.data()?.['name']!=='string')
       fail('vassal_house_not_found',404);
      targetHouseName=String(target!.data()?.['name']);
+    }
+    // Fonte única: Casa do acervo só entra como vassala da suserana que o
+    // acervo aponta (public/cormyr/data.js). Vassalos menores não são Casas.
+    const linkedHouse=action==='vassal'?args['houseId']:action==='vassal_approve'?
+     state.vassals?.find(v=>v.id===args['id'])?.houseId:null;
+    if(typeof linkedHouse==='string'){
+     try{assertArchiveVassalage(houseId,linkedHouse);}
+     catch{fail('vassal_not_in_archive',409);}
     }
     if(npcIds.length){
      const recordStage=db.collection('migrationRecordStage').doc(snapshotId);

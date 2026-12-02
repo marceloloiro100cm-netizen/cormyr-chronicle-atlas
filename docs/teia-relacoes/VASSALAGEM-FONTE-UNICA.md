@@ -9,7 +9,8 @@ de `public/cormyr/data.js` (o mesmo acervo público já validado em
 | --- | --- |
 | Acervo (`data.js`) + cópia manual em `cloud-relations-catalog.mjs` | Cópia **gerada**: `node scripts/firebase/generate-relations-catalog.mjs`. Um teste falha se o catálogo não bater com `data.js`. O gerador recusa suserano inexistente e ciclos. |
 | Pactos da Teia com tipo `vassalage` | **Não podem mais ser criados** (servidor responde `vassalage_uses_catalog`). Os antigos continuam legíveis e podem ser encerrados; não aparecem no mapa e são listados como divergência quando contradizem o acervo. |
-| Ficha operacional (`houseEconomies.state.vassals`), mostrada à parte em "Fontes oficiais" | Conferida **contra o acervo** na aba **Mesa diplomática → Vassalagem**: *confere*, *falta na ficha*, *proposta*, *encerrada* ou *diverge*. Vassalos menores sem Casa no acervo aparecem separados. Nada é corrigido automaticamente. |
+| Ficha operacional (`houseEconomies.state.vassals`), mostrada à parte em "Fontes oficiais" | A ficha guarda só os **efeitos de regra** (Poder 20/10/5, penalidade de Influência, lealdade, mini-ficha). **Quem** é vassalo vem do acervo: "Anexar Casa Existente" só oferece as Casas que o acervo aponta como vassalas, e o servidor recusa as outras (`vassal_not_in_archive`), inclusive na aprovação de propostas antigas. Fichas antigas que divergem aparecem na aba **Mesa diplomática → Vassalagem** para o Narrador encerrar na Nobreza. |
+| Vassalos menores criados na ficha ("Criar Casa Vassala") | Não são Casas do acervo e continuam existindo só na ficha da suserana. Para virar Casa oficial, entram em `data.js`. |
 
 ## Como alterar uma vassalagem
 1. Edite `hierarchy.parent` (e, se for o caso, `formerParent` e `note`) da Casa em `public/cormyr/data.js`.
