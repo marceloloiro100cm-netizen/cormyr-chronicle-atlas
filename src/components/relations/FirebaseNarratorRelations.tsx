@@ -131,6 +131,18 @@ function refFromKey(value:string):Ref|null{
   if(!['house','merchant','npc','faction','crown_institution'].includes(kind)||!id)return null;
   return {kind:kind as Ref['kind'],id};
 }
+// The existing diplomatic model stores guilds and organizations as merchant/faction.
+const FOCUS_GUILDS='guilds';
+const FOCUS_OTHER='other';
+const FOCUS_UNASSIGNED='unassigned';
+function focusGroup(entity:Entity){
+  if(entity.kind==='house')return entity.region?.trim()?'region:'+entity.region.trim():FOCUS_UNASSIGNED;
+  return entity.kind==='merchant'||entity.kind==='faction'?FOCUS_GUILDS:FOCUS_OTHER;
+}
+function focusChoices(entities:Entity[],group:string){
+  return entities.filter(e=>!e.archived&&(!group||focusGroup(e)===group))
+    .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
 function titleOf(ref:Ref,entities:Entity[]){
   return entities.find(e=>e.kind===ref.kind&&e.id===ref.id)?.name??'Entidade não localizada';
 }
@@ -592,6 +604,9 @@ const formClass='w-full rounded-lg border border-amber-900/25 bg-white p-2 text-
 const actionClass='rounded-lg border border-amber-900/30 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50';
 const primaryClass='rounded-lg bg-[#7c2d12] px-3 py-2 text-sm font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50';
 
+const compactActionClass='inline-flex min-h-9 items-center justify-center rounded-md border border-amber-900/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50';
+const compactPrimaryClass='inline-flex min-h-9 items-center justify-center rounded-md bg-[#7c2d12] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50';
+
 export function FirebaseNarratorRelations(){
   const [data,setData]=useState<Overview|null>(null);
   const [error,setError]=useState('');
@@ -614,6 +629,7 @@ export function FirebaseNarratorRelations(){
   const suzerainRequest=useRef(0);
   const [tab,setTab]=useState<Tab>('mapa');
   const [focus,setFocus]=useState('');
+  const [focusRegion,setFocusRegion]=useState('');
   const [search,setSearch]=useState('');
   const [regionFilter,setRegionFilter]=useState('');
   const [entityTypeFilter,setEntityTypeFilter]=useState<'all'|Ref['kind']>('all');
@@ -743,6 +759,23 @@ export function FirebaseNarratorRelations(){
   const filtered=active.filter(e=>(!regionFilter||e.region?.trim()===regionFilter)&&
     (entityTypeFilter==='all'||e.kind===entityTypeFilter)&&
     e.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
+  const focusRegions=[...new Set(active.filter(e=>e.kind==='house')
+    .map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
+    .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const focusOptions=focusChoices(active,focusRegion);
+  const focusLabel=focusRegion===FOCUS_GUILDS?'Guilda':focusRegion===FOCUS_OTHER?'Entidade':
+    focusRegion?'Casa':'Casa ou entidade';
+  function changeFocusRegion(group:string){
+    const options=focusChoices(active,group);
+    setFocusRegion(group);
+    if(!options.some(e=>keyOf(e)===focus))setFocus(options[0]?keyOf(options[0]):'');
+  }
+  function selectFocus(value:string){
+    const entity=active.find(e=>keyOf(e)===value);
+    // Map navigation may cross regional boundaries; keep the selectors in sync.
+    if(focusRegion&&entity&&focusGroup(entity)!==focusRegion)setFocusRegion(focusGroup(entity));
+    setFocus(value);
+  }
   const targetRef=refFromKey(focus);
   const selected=entities.find(e=>keyOf(e)===focus);
   const focused=focal&&keyOf(focal.focus)===focus?focal:null;
@@ -942,18 +975,31 @@ export function FirebaseNarratorRelations(){
         setTab(next);setForm(null);
         if(next==='relacoes'&&polarityFilter==='formal')setPolarityFilter('all');
       }}/>
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
-        <label className="text-sm font-semibold" htmlFor="teia-focus">Casa ou entidade central</label>
-        <select id="teia-focus" className={formClass+' max-w-sm'} value={focus}
-          onChange={e=>setFocus(e.target.value)}>
-          {active.map(e=><option key={keyOf(e)} value={keyOf(e)}>{e.name}</option>)}
-        </select>
-        <button type="button" className={primaryClass} onClick={()=>startForm('relation')}>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <label className="text-xs font-semibold" htmlFor="teia-focus-region">Região</label>
+          <select id="teia-focus-region" className="h-9 w-40 max-w-full rounded-md border border-amber-900/25 bg-white px-2 text-sm text-stone-900"
+            value={focusRegion} onChange={e=>changeFocusRegion(e.target.value)}>
+            <option value="">Todas as regiões</option>
+            {focusRegions.map(r=><option key={r} value={'region:'+r}>{r}</option>)}
+            {active.some(e=>focusGroup(e)===FOCUS_UNASSIGNED)&&<option value={FOCUS_UNASSIGNED}>Sem região</option>}
+            <option value={FOCUS_GUILDS}>Guildas</option>
+            {active.some(e=>focusGroup(e)===FOCUS_OTHER)&&<option value={FOCUS_OTHER}>Outras entidades</option>}
+          </select>
+          <label className="text-xs font-semibold" htmlFor="teia-focus">{focusLabel}</label>
+          <select id="teia-focus" className="h-9 w-48 max-w-full rounded-md border border-amber-900/25 bg-white px-2 text-sm text-stone-900"
+            value={focusOptions.some(e=>keyOf(e)===focus)?focus:''} onChange={e=>selectFocus(e.target.value)}
+            disabled={!focusOptions.length}>
+            {!focusOptions.some(e=>keyOf(e)===focus)&&<option value="" disabled>{focusOptions.length?'Selecione':'Nenhum registro'}</option>}
+            {focusOptions.map(e=><option key={keyOf(e)} value={keyOf(e)}>{e.name}</option>)}
+          </select>
+        </div>
+        <button type="button" className={compactPrimaryClass} onClick={()=>startForm('relation')}>
           <Plus className="mr-1 inline size-4" aria-hidden="true"/>Nova relação
         </button>
-        <button type="button" className={actionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
-        <button type="button" className={actionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
-        <button type="button" className={actionClass} onClick={()=>startEntityForm()}>Nova entidade</button>
+        <button type="button" className={compactActionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
+        <button type="button" className={compactActionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
+        <button type="button" className={compactActionClass} onClick={()=>startEntityForm()}>Nova entidade</button>
       </div>
       {form&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
         <h3 className="font-serif text-lg font-bold">
@@ -1027,25 +1073,25 @@ export function FirebaseNarratorRelations(){
       </form>}
       {tab==='vassalagens'&&<FirebaseRelationsHierarchy
         houses={data.houses} focus={selected?.kind==='house'?selected.id:''}
-        onFocus={id=>{setFocus('house:'+id);setTab('mapa');}}/>}
+        onFocus={id=>{selectFocus('house:'+id);setTab('mapa');}}/>}
       {tab==='mapa'&&<div className="space-y-3">
-        <div className="flex flex-wrap justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-serif text-lg font-bold">{mapMode==='hierarchy'&&selected?.kind==='house'?'Mapa de vassalagens':'Mapa de relações políticas'}</h3>
-          <div className="flex flex-wrap gap-2">
-            {selected?.kind==='house'&&<><button className={mapMode==='hierarchy'?primaryClass:actionClass} type="button" aria-pressed={mapMode==='hierarchy'} onClick={()=>setMapMode('hierarchy')}>Hierarquia do reino</button>
-            <button className={mapMode==='political'?primaryClass:actionClass} type="button" aria-pressed={mapMode==='political'} onClick={()=>setMapMode('political')}>Relações políticas</button>
-            <button className={actionClass} type="button" onClick={()=>{setFocus('house:phelles');setMapMode('hierarchy');}} disabled={!data.houses.some(h=>h.id==='phelles')}>Centralizar Phelles</button></>}
-            {(mapMode==='political'||selected?.kind!=='house')&&<><button className={actionClass} type="button" onClick={()=>setPolar(s=>!s)}>
+          <div className="flex flex-wrap items-center gap-2">
+            {selected?.kind==='house'&&<><button className={mapMode==='hierarchy'?compactPrimaryClass:compactActionClass} type="button" aria-pressed={mapMode==='hierarchy'} onClick={()=>setMapMode('hierarchy')}>Hierarquia do reino</button>
+            <button className={mapMode==='political'?compactPrimaryClass:compactActionClass} type="button" aria-pressed={mapMode==='political'} onClick={()=>setMapMode('political')}>Relações políticas</button>
+            <button className={compactActionClass} type="button" onClick={()=>{selectFocus('house:phelles');setMapMode('hierarchy');}} disabled={!data.houses.some(h=>h.id==='phelles')}>Centralizar Phelles</button></>}
+            {(mapMode==='political'||selected?.kind!=='house')&&<><button className={compactActionClass} type="button" onClick={()=>setPolar(s=>!s)}>
               {polar?'Visualização distribuída':'Visualização polarizada'}</button>
-            <button className={actionClass} type="button" aria-pressed={includeFormal}
+            <button className={compactActionClass} type="button" aria-pressed={includeFormal}
               onClick={()=>setIncludeFormal(s=>!s)}>
               {includeFormal?'Ocultar pactos, casamentos e favores':'Mostrar pactos, casamentos e favores'}</button></>}
-            {selected?.kind==='house'&&<button type="button" className={actionClass}
+            {selected?.kind==='house'&&<button type="button" className={compactActionClass}
               aria-expanded={showSharedPreview}
               onClick={()=>setShowSharedPreview(value=>!value)}>
               {showSharedPreview?'Fechar prévia pública':'Prévia publicada para esta Casa'}
             </button>}
-            <button className={actionClass} type="button" disabled={!focused||focalBusy||Boolean(focalError)}
+            <button className={compactActionClass} type="button" disabled={!focused||focalBusy||Boolean(focalError)}
               onClick={exportFocusReport} aria-label="Exportar relatório diplomático da entidade selecionada">
               <FileText className="mr-1 inline size-4" aria-hidden="true"/>Exportar relatório</button>
           </div>
@@ -1083,11 +1129,11 @@ export function FirebaseNarratorRelations(){
             onReturn={()=>setShowSharedPreview(false)}/>}
         {mapMode==='hierarchy'&&selected?.kind==='house'?<ExpandableHierarchyMap key={selected.id} rootId={selected.id} entities={data.houses} campaignDate={data.campaignDate}
           crest={(id,x,y,diameter)=><RelationCrest entity={data.houses.find(h=>h.id===id)} x={x} y={y} diameter={diameter}/>}
-          onFocus={setFocus}/>:focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
+          onFocus={selectFocus}/>:focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
           focused?<RelationshipMap focus={focus} entities={active}
             attitudes={filteredRelated} ties={mapTies} obligations={filteredObligations}
-            onSelect={setFocus} polar={polar} includeFormal={filteredMapFormal} campaignDate={data.campaignDate}/>:
+            onSelect={selectFocus} polar={polar} includeFormal={filteredMapFormal} campaignDate={data.campaignDate}/>:
             <p className="text-sm">Selecione uma entidade para consultar seus vínculos.</p>}
         {selected?.kind==='house'&&<section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" aria-label="Vínculos matrimoniais documentais">
            <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1103,7 +1149,7 @@ export function FirebaseNarratorRelations(){
                  <p className="font-semibold">{m.personA} × {m.personB}</p>
                  <p className="text-xs">{m.status==='current'?'Vigente · documental':m.status==='historical'?'Histórico · sem vínculo vigente':'Divergência · a confirmar'}</p>
                  <p className="mt-1 text-xs text-stone-600">{m.note}</p>
-                 {target&&!target.archived&&<button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>setFocus('house:'+other)}>Consultar Casa {target.name}</button>}
+                 {target&&!target.archived&&<button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>selectFocus('house:'+other)}>Consultar Casa {target.name}</button>}
                </article>;
              })}</div>}
          </section>}
@@ -1457,7 +1503,7 @@ export function FirebaseNarratorRelations(){
           {filtered.map(row=><div key={keyOf(row)}
             className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-900/20 bg-white p-3">
             <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline"
-              onClick={()=>{setFocus(keyOf(row));setTab('mapa');}}>
+              onClick={()=>{selectFocus(keyOf(row));setTab('mapa');}}>
               <DiplomaticSymbol file={entitySymbol[row.kind]!}/>
               <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
                 <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
