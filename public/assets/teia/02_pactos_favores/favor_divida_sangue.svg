@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Dívida de Sangue / Juramento Solene">
+  <title>Dívida de Sangue / Juramento Solene</title>
+  <path d="M22 43l-5 16 8-4 7 6 7-6 8 4-5-16z" fill="#631318"/>
+  <circle cx="32" cy="28" r="22" fill="#631318" stroke="#b47b19" stroke-width="2.8"/>
+  <circle cx="32" cy="28" r="16.5" fill="none" stroke="#f3d9a4" stroke-width="1.5" stroke-dasharray="2 2"/>
+  <path d="M32 17c0 0-7 8-7 12.5a7 7 0 0 0 14 0C39 25 32 17 32 17z" fill="#8b1e24" stroke="#f3d9a4" stroke-width="1.5"/>
+  <path d="M24 16l3-3 5 2 5-2 3 3" stroke="#f3d9a4" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

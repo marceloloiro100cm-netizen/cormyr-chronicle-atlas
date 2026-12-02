@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Acordo Comercial">
+  <title>Acordo Comercial</title>
+  <defs>
+    <radialGradient id="bgGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#e9f2ec"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#bgGrad)" stroke="#2d5a3d" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#b47b19" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <path d="M32 17v28M22 45h20" stroke="#221c16" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M18 24h28" stroke="#b47b19" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M20 24l-4 10h8l-4-10zM44 24l-4 10h8l-4-10z" stroke="#2d5a3d" stroke-width="1.6" fill="#fffdf8" stroke-linejoin="round"/>
+  <path d="M15.5 34a4.5 4.5 0 0 0 9 0h-9zM39.5 34a4.5 4.5 0 0 0 9 0h-9z" fill="#2d5a3d"/>
+  <circle cx="32" cy="18" r="2.5" fill="#b47b19"/>
+</svg>

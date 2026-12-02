@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Rixa de Sangue">
+  <title>Rixa de Sangue</title>
+  <defs>
+    <radialGradient id="bgGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#f7dfdf"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#bgGrad)" stroke="#631318" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#8b1e24" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <path d="M32 16c0 0-12 13.5-12 21a12 12 0 0 0 24 0c0-7.5-12-21-12-21z" fill="#8b1e24" stroke="#631318" stroke-width="2"/>
+  <path d="M28 37c0-3 2-6 4-9" stroke="#faeaea" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <path d="M18 26l4 2-2 4M46 26l-4 2 2 4" stroke="#221c16" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,3 +1,5 @@
+import {DiplomaticSymbol} from './DiplomaticSymbol';
+import {ExportDiplomaticMap} from './ExportDiplomaticMap';
 import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {BookOpen,Handshake,Network,RefreshCw,X} from 'lucide-react';
 import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
@@ -19,6 +21,7 @@ function BulletinMap({data,focus,onChoose}:{
   data:AudienceOverview;focus:string;onChoose:(houseId:string)=>void;
 }){
   const [page,setPage]=useState(0);
+  const svgRef=useRef<SVGSVGElement>(null);
   useEffect(()=>setPage(0),[focus]);
   const connected=data.notices.filter(x=>
     x.sourceHouseId===focus||x.targetHouseId===focus);
@@ -41,7 +44,8 @@ function BulletinMap({data,focus,onChoose}:{
       {neighbors.length} {neighbors.length===1?'Casa relacionada':'Casas relacionadas'} nos comunicados carregados
       {neighbors.length>0&&` · exibindo ${page*pageSize+1}–${page*pageSize+visible.length}`}.
     </p>
-    <svg viewBox="0 0 720 320" role="img"
+    <ExportDiplomaticMap svg={svgRef} title={'Teia divulgada · '+name(focus)} caption={data.campaignDate+' · Comunicados autorizados · Página '+(page+1)}/>
+    <svg ref={svgRef} viewBox="0 0 720 320" role="img"
       aria-label={'Rede divulgada de '+name(focus)+', com '+visible.length+' Casas nesta página'}
       className="w-full" style={{maxHeight:340}}>
       {visible.map((id,index)=>{
@@ -88,6 +92,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   const [sending,setSending]=useState(false);
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
+  const [noticeType,setNoticeType]=useState('all');
   const [houseId,setHouseId]=useState('');
   const [targetId,setTargetId]=useState('');
   const [kind,setKind]=useState('contact');
@@ -96,6 +101,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   const [notice,setNotice]=useState('');
   const [proposalFilter,setProposalFilter]=useState<'all'|'pending'|'answered'>('all');
   const [showIncoming,setShowIncoming]=useState(false);
+  const [view,setView]=useState<'map'|'list'>('map');
   const ticket=useRef<string|null>(null);
   const request=useRef(0);
   async function load(){
@@ -175,7 +181,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   const shownProposals=data?.proposals.filter(row=>
     proposalFilter==='all'||(proposalFilter==='pending'?row.status==='pending':row.status!=='pending'))??[];
   const filteredNotices=data?.notices.filter(row=>
-    !focus||row.sourceHouseId===focus||row.targetHouseId===focus)??[];
+    (!focus||row.sourceHouseId===focus||row.targetHouseId===focus)&&(noticeType==='all'||row.type===noticeType))??[];
   const name=(id:string|null)=>id?houses.find(h=>h.id===id)?.name??'Casa não identificada':'Reino e região';
   return <div className="space-y-5">
     {error&&<p role="alert" className="rounded border border-red-400 bg-red-50 p-3 text-red-900">{error}</p>}
@@ -222,11 +228,18 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         {(data.pagination.notices.hasMore||data.pagination.proposals.hasMore)&&
           <p className="text-xs text-stone-600">Há páginas adicionais; estes números não são totais da campanha.</p>}
       </section>}
-      {focus&&<BulletinMap data={data} focus={focus} onChoose={setFocus}/>}
+      <div role="group" aria-label="Visualização diplomática" className="flex gap-2">{(['map','list'] as const).map(mode=><button key={mode} type="button" className={buttonClass} aria-pressed={view===mode} onClick={()=>setView(mode)}>{mode==='map'?'Mapa':'Lista'}</button>)}</div>
+      {focus&&view==='map'&&<BulletinMap data={data} focus={focus} onChoose={setFocus}/>}
       <section className="space-y-3" aria-label="Comunicados diplomáticos publicados">
-        <h3 className="font-serif text-xl font-bold">Comunicados oficiais</h3>
+        <h3 className="font-serif text-xl font-bold"><DiplomaticSymbol file="04_visoes_perfis/camada_fato_publico.svg"/> Comunicados oficiais</h3>
         <p className="text-xs text-stone-600">Nenhuma opinião privada, espião, favor,
           obrigação ou rascunho do Narrador é exibido nesta visão.</p>
+        {role==='editor'&&<label className="block text-sm font-semibold">Filtrar pautas por vínculo
+          <select className={inputClass} value={noticeType} onChange={e=>setNoticeType(e.target.value)}>
+            <option value="all">Todos os comunicados</option>
+            {Object.entries(typeLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>}
         {filteredNotices.length===0?<p className="rounded border p-4 text-sm">
           {data.pagination.notices.hasMore?
             'Nenhum comunicado desta Casa na página carregada. Consulte mais publicações.':
@@ -240,6 +253,12 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             <h4 className="font-serif text-lg font-bold">{item.title}</h4>
             <p className="whitespace-pre-wrap text-sm leading-relaxed">{item.summary}</p>
             <p className="text-xs text-stone-500">Publicado em {item.publishedAt}</p>
+            {role==='editor'&&<button type="button" className={buttonClass} onClick={async()=>{
+              try{await navigator.clipboard.writeText([item.title,item.summary,
+                'Fonte: comunicado diplomático '+item.id+' · publicado em '+item.publishedAt].join('\n\n'));
+                setNotice('Pauta copiada com a fonte. Cole no rascunho da Folha Sem Selo.');
+              }catch{setError('Não foi possível copiar. Selecione o título e o texto do comunicado.');}
+            }}>Copiar pauta para a Folha</button>}
           </article>)}
         {data.pagination.notices.hasMore&&<button type="button" className={buttonClass}
           onClick={()=>void loadMore()} disabled={busy}>Carregar mais comunicados</button>}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Layout Radial">
+  <title>Layout Radial</title>
+  <circle cx="16" cy="16" r="4" fill="#7c2d12"/>
+  <circle cx="16" cy="5" r="2.5" fill="#b47b19"/>
+  <circle cx="26" cy="12" r="2.5" fill="#2d5a3d"/>
+  <circle cx="23" cy="25" r="2.5" fill="#8b1e24"/>
+  <circle cx="9" cy="25" r="2.5" fill="#8c6239"/>
+  <circle cx="6" cy="12" r="2.5" fill="#4c2a6a"/>
+  <path d="M16 12V7.5M19.5 14.5l4-1.8M18.5 19.2l3 3.8M13.5 19.2l-3 3.8M12.5 14.5l-4-1.8" stroke="#665b4c" stroke-width="1.5"/>
+</svg>

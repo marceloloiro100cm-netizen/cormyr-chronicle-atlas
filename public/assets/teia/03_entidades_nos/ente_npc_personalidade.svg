@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" role="img" aria-label="Medalhão NPC / Personalidade">
+  <title>Medalhão NPC / Personalidade</title>
+  <ellipse cx="40" cy="40" rx="28" ry="33" fill="#fffdf8" stroke="#665b4c" stroke-width="2.6"/>
+  <ellipse cx="40" cy="40" rx="23" ry="28" fill="#ebe4d4" stroke="#d9ceb7" stroke-width="1.2"/>
+  <circle cx="40" cy="31" r="9" fill="#221c16" opacity="0.85"/>
+  <path d="M24 57c2-10 9-14 16-14s14 4 16 14" fill="#221c16" opacity="0.85"/>
+</svg>

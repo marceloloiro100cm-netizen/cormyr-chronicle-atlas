@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" role="img" aria-label="Textura Grade Cartográfica de Chancelaria">
+  <title>Textura Grade Cartográfica de Chancelaria</title>
+  <rect width="200" height="200" fill="#f5f1e8"/>
+  <path d="M0 50h200M0 100h200M0 150h200M50 0v200M100 0v200M150 0v200" stroke="#d9ceb7" stroke-width="0.6" opacity="0.45"/>
+  <circle cx="100" cy="100" r="48" stroke="#d9ceb7" stroke-width="0.7" stroke-dasharray="3 5" opacity="0.5"/>
+  <path d="M96 100h8M100 96v8" stroke="#b47b19" stroke-width="0.8" opacity="0.6"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Fato Público na Corte">
+  <title>Fato Público na Corte</title>
+  <defs>
+    <radialGradient id="bgGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#fbf4e2"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#bgGrad)" stroke="#7c2d12" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#b47b19" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <path d="M18 35l18-10v16l-18-6z" fill="#b47b19" stroke="#7c2d12" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M36 25l8-4v24l-8-4V25z" fill="#7c2d12"/>
+  <path d="M47 26c2 2 2 10 0 12M51 23c3 4 3 14 0 18" stroke="#b47b19" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

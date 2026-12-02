@@ -159,3 +159,20 @@ describe('Teia compartilhada na área Firebase',()=>{
         targetHouseId:'house-b',type:'contact',title:'Quero um encontro'})));
   });
 });
+
+it('redação copia somente comunicado autorizado com referência e alterna para lista',async()=>{
+  const writeText=vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText}});
+  mocks.request.mockResolvedValue(sample('editor'));
+  render(<FirebaseRelationsAudienceLauncher profile="editor"/>);
+  fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Copiar pauta para a Folha'}));
+  await waitFor(()=>expect(writeText).toHaveBeenCalledOnce());
+  expect(writeText.mock.calls[0]?.[0]).toContain('pub-1');
+  expect(writeText.mock.calls[0]?.[0]).not.toContain('Minha proposta');
+  fireEvent.click(screen.getByRole('button',{name:'Lista',exact:true}));
+  expect(screen.queryByRole('img',{name:/Rede divulgada/})).toBeNull();
+  expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Filtrar pautas por vínculo'),{target:{value:'alliance'}});
+  expect(screen.queryByText('Acordo da Estrada')).toBeNull();
+});

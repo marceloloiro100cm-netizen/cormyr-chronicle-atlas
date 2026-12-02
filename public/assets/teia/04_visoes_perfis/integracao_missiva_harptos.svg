@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Integração Missiva e Harptos">
+  <title>Integração Missiva e Harptos</title>
+  <defs>
+    <radialGradient id="bgGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#ebe4d4"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#bgGrad)" stroke="#7c2d12" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#b47b19" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <rect x="16" y="22" width="32" height="22" rx="3" fill="#fffdf8" stroke="#7c2d12" stroke-width="2"/>
+  <path d="M16 24l16 11 16-11" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="32" cy="34" r="5" fill="#8b1e24" stroke="#f3d9a4" stroke-width="1.3"/>
+  <circle cx="46" cy="20" r="4" fill="#b47b19" stroke="#fffdf8" stroke-width="1.2"/>
+</svg>

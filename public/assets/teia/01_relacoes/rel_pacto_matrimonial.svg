@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Pacto Matrimonial">
+  <title>Pacto Matrimonial</title>
+  <defs>
+    <radialGradient id="bgGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#fbf4e2"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#bgGrad)" stroke="#b47b19" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#8b1e24" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <circle cx="26" cy="35" r="10.5" stroke="#b47b19" stroke-width="3.2"/>
+  <circle cx="38" cy="35" r="10.5" stroke="#7c2d12" stroke-width="3.2"/>
+  <path d="M32 26.5a10.5 10.5 0 0 1 0 17" stroke="#b47b19" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M27 19l5-5 5 5-5 4-5-4z" fill="#8b1e24" stroke="#b47b19" stroke-width="1.2"/>
+  <circle cx="32" cy="18.5" r="1.8" fill="#fffdf8"/>
+</svg>

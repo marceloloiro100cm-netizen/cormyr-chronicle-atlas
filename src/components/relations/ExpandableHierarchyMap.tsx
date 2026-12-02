@@ -1,3 +1,4 @@
+import {ExportDiplomaticMap} from './ExportDiplomaticMap';
 import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {buildHierarchyMap,hierarchyBranchPoints,type HierarchyHouse,type HierarchyPoint} from '@/lib/relations/hierarchy-map';
@@ -21,7 +22,7 @@ function focusPoints(points:HierarchyPoint[],id:string){
  // branch camera to zoom out over hundreds of empty logical units.
  return branch.filter(p=>p.id!==selected.parentId||Math.hypot(p.x-selected.x,p.y-selected.y)<=450);
 }
-export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:string;entities:HierarchyHouse[];
+export function ExpandableHierarchyMap({rootId,entities,crest,onFocus,campaignDate=''}:{rootId:string;entities:HierarchyHouse[];campaignDate?:string;
  crest:(id:string,x:number,y:number,diameter:number)=>ReactNode;onFocus:(key:string)=>void}){
  const [expanded,setExpanded]=useState<Set<string>>(()=>new Set([rootId]));
  const [selected,setSelected]=useState(rootId);
@@ -150,6 +151,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
    <button type="button" className={button} aria-label="Reduzir zoom da árvore" onClick={()=>setCamera(v=>zoomHierarchyCamera(v,1/1.2,.5,.5,overview.width*3))}>−</button>
    <button type="button" className={button} aria-label="Ampliar zoom da árvore" onClick={()=>setCamera(v=>zoomHierarchyCamera(v,1.2))}>+</button>
    <button type="button" className={button} onClick={fitAll}>Enquadrar</button>
+   <ExportDiplomaticMap svg={svg} title={'Hierarquia · '+root.name} caption={campaignDate+' · Vassalagens documentais · Recorte visível'}/>
    <button type="button" className={button} onClick={()=>{cameraRequest.current={kind:'overview'};setExpanded(new Set(graph.reachable));if(graph.points.length===graph.reachable.size)fitAll();}}>Abrir todos</button>
    <button type="button" className={button} onClick={()=>{cameraRequest.current={kind:'overview'};setExpanded(new Set([rootId]));setSelected(rootId);if(graph.points.length===1+(graph.children.get(rootId)?.length??0))fitAll();}}>Recolher ramos</button>
    <button ref={fullscreenButton} type="button" className={button} onClick={()=>setFullscreen(v=>!v)} aria-pressed={fullscreen}>{fullscreen?'Sair da tela cheia':'Tela cheia'}</button>

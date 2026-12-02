@@ -1,0 +1,300 @@
+{
+  "project": "Cormyr Chronicle Atlas - Teia Diplomática SVG Pack",
+  "total_assets": 42,
+  "assets": [
+    {
+      "file": "01_relacoes/rel_alianca_formal.svg",
+      "category": "01_relacoes",
+      "title": "Aliança Formal",
+      "viewBox": "0 0 64 64",
+      "bytes": 1001
+    },
+    {
+      "file": "01_relacoes/rel_pacto_matrimonial.svg",
+      "category": "01_relacoes",
+      "title": "Pacto Matrimonial",
+      "viewBox": "0 0 64 64",
+      "bytes": 943
+    },
+    {
+      "file": "01_relacoes/rel_vassalagem.svg",
+      "category": "01_relacoes",
+      "title": "Vassalagem Leal",
+      "viewBox": "0 0 64 64",
+      "bytes": 942
+    },
+    {
+      "file": "01_relacoes/rel_acordo_comercial.svg",
+      "category": "01_relacoes",
+      "title": "Acordo Comercial",
+      "viewBox": "0 0 64 64",
+      "bytes": 998
+    },
+    {
+      "file": "01_relacoes/rel_tregua_fragil.svg",
+      "category": "01_relacoes",
+      "title": "Trégua Frágil",
+      "viewBox": "0 0 64 64",
+      "bytes": 1116
+    },
+    {
+      "file": "01_relacoes/rel_negociacao.svg",
+      "category": "01_relacoes",
+      "title": "Negociação em Curso",
+      "viewBox": "0 0 64 64",
+      "bytes": 950
+    },
+    {
+      "file": "01_relacoes/rel_rivalidade_corte.svg",
+      "category": "01_relacoes",
+      "title": "Rivalidade de Corte",
+      "viewBox": "0 0 64 64",
+      "bytes": 920
+    },
+    {
+      "file": "01_relacoes/rel_disputa_territorial.svg",
+      "category": "01_relacoes",
+      "title": "Disputa Territorial",
+      "viewBox": "0 0 64 64",
+      "bytes": 854
+    },
+    {
+      "file": "01_relacoes/rel_embargo_economico.svg",
+      "category": "01_relacoes",
+      "title": "Embargo Econômico",
+      "viewBox": "0 0 64 64",
+      "bytes": 892
+    },
+    {
+      "file": "01_relacoes/rel_rixa_sangue.svg",
+      "category": "01_relacoes",
+      "title": "Rixa de Sangue",
+      "viewBox": "0 0 64 64",
+      "bytes": 877
+    },
+    {
+      "file": "01_relacoes/rel_intriga_espionagem.svg",
+      "category": "01_relacoes",
+      "title": "Intriga e Espionagem",
+      "viewBox": "0 0 64 64",
+      "bytes": 915
+    },
+    {
+      "file": "01_relacoes/rel_vinculo_rompido.svg",
+      "category": "01_relacoes",
+      "title": "Vínculo Rompido",
+      "viewBox": "0 0 64 64",
+      "bytes": 843
+    },
+    {
+      "file": "02_pactos_favores/pacto_defesa_mutua.svg",
+      "category": "02_pactos_favores",
+      "title": "Pacto de Defesa Mútua",
+      "viewBox": "0 0 64 64",
+      "bytes": 893
+    },
+    {
+      "file": "02_pactos_favores/pacto_nao_agressao.svg",
+      "category": "02_pactos_favores",
+      "title": "Pacto de Não-Agressão",
+      "viewBox": "0 0 64 64",
+      "bytes": 930
+    },
+    {
+      "file": "02_pactos_favores/pacto_tratado_comercial.svg",
+      "category": "02_pactos_favores",
+      "title": "Tratado Comercial",
+      "viewBox": "0 0 64 64",
+      "bytes": 943
+    },
+    {
+      "file": "02_pactos_favores/pacto_juramento_coroa.svg",
+      "category": "02_pactos_favores",
+      "title": "Juramento à Coroa",
+      "viewBox": "0 0 64 64",
+      "bytes": 799
+    },
+    {
+      "file": "02_pactos_favores/favor_menor.svg",
+      "category": "02_pactos_favores",
+      "title": "Favor Menor (Boon)",
+      "viewBox": "0 0 64 64",
+      "bytes": 459
+    },
+    {
+      "file": "02_pactos_favores/favor_maior.svg",
+      "category": "02_pactos_favores",
+      "title": "Favor Maior (Boon)",
+      "viewBox": "0 0 64 64",
+      "bytes": 550
+    },
+    {
+      "file": "02_pactos_favores/favor_divida_sangue.svg",
+      "category": "02_pactos_favores",
+      "title": "Dívida de Sangue / Juramento Solene",
+      "viewBox": "0 0 64 64",
+      "bytes": 670
+    },
+    {
+      "file": "02_pactos_favores/favor_quitado.svg",
+      "category": "02_pactos_favores",
+      "title": "Obrigação Cumprida",
+      "viewBox": "0 0 64 64",
+      "bytes": 450
+    },
+    {
+      "file": "03_entidades_nos/ente_casa_nobre.svg",
+      "category": "03_entidades_nos",
+      "title": "Medalhão Casa Nobre",
+      "viewBox": "0 0 80 80",
+      "bytes": 636
+    },
+    {
+      "file": "03_entidades_nos/ente_casa_mercantil.svg",
+      "category": "03_entidades_nos",
+      "title": "Medalhão Casa Mercantil",
+      "viewBox": "0 0 80 80",
+      "bytes": 597
+    },
+    {
+      "file": "03_entidades_nos/ente_npc_personalidade.svg",
+      "category": "03_entidades_nos",
+      "title": "Medalhão NPC / Personalidade",
+      "viewBox": "0 0 80 80",
+      "bytes": 515
+    },
+    {
+      "file": "03_entidades_nos/ente_faccao_ordem.svg",
+      "category": "03_entidades_nos",
+      "title": "Medalhão Facção ou Ordem",
+      "viewBox": "0 0 80 80",
+      "bytes": 468
+    },
+    {
+      "file": "03_entidades_nos/ente_instituicao_coroa.svg",
+      "category": "03_entidades_nos",
+      "title": "Medalhão Instituição da Coroa",
+      "viewBox": "0 0 80 80",
+      "bytes": 552
+    },
+    {
+      "file": "03_entidades_nos/ente_no_central_halo.svg",
+      "category": "03_entidades_nos",
+      "title": "Halo de Nó em Foco",
+      "viewBox": "0 0 120 120",
+      "bytes": 727
+    },
+    {
+      "file": "04_visoes_perfis/perfil_jogador.svg",
+      "category": "04_visoes_perfis",
+      "title": "Visão do Jogador",
+      "viewBox": "0 0 64 64",
+      "bytes": 794
+    },
+    {
+      "file": "04_visoes_perfis/perfil_narrador.svg",
+      "category": "04_visoes_perfis",
+      "title": "Visão do Narrador",
+      "viewBox": "0 0 64 64",
+      "bytes": 881
+    },
+    {
+      "file": "04_visoes_perfis/perfil_editor_chefe.svg",
+      "category": "04_visoes_perfis",
+      "title": "Visão do Editor-Chefe (A Folha Sem Selo)",
+      "viewBox": "0 0 64 64",
+      "bytes": 979
+    },
+    {
+      "file": "04_visoes_perfis/camada_verdade_secreta.svg",
+      "category": "04_visoes_perfis",
+      "title": "Camada Verdade Secreta",
+      "viewBox": "0 0 64 64",
+      "bytes": 795
+    },
+    {
+      "file": "04_visoes_perfis/camada_fato_publico.svg",
+      "category": "04_visoes_perfis",
+      "title": "Fato Público na Corte",
+      "viewBox": "0 0 64 64",
+      "bytes": 840
+    },
+    {
+      "file": "04_visoes_perfis/integracao_missiva_harptos.svg",
+      "category": "04_visoes_perfis",
+      "title": "Integração Missiva e Harptos",
+      "viewBox": "0 0 64 64",
+      "bytes": 942
+    },
+    {
+      "file": "05_decoracao_chancelaria/orn_cantoneira_pergaminho.svg",
+      "category": "05_decoracao_chancelaria",
+      "title": "Cantoneira Ornamental de Pergaminho",
+      "viewBox": "0 0 120 120",
+      "bytes": 673
+    },
+    {
+      "file": "05_decoracao_chancelaria/orn_divisor_heraldico.svg",
+      "category": "05_decoracao_chancelaria",
+      "title": "Divisor Heráldico Editorial",
+      "viewBox": "0 0 400 28",
+      "bytes": 766
+    },
+    {
+      "file": "05_decoracao_chancelaria/orn_selo_cera_cormyr.svg",
+      "category": "05_decoracao_chancelaria",
+      "title": "Selo de Cera Monograma C de Cormyr",
+      "viewBox": "0 0 96 96",
+      "bytes": 1005
+    },
+    {
+      "file": "05_decoracao_chancelaria/orn_rosa_ventos_diplomatica.svg",
+      "category": "05_decoracao_chancelaria",
+      "title": "Rosa dos Ventos Diplomática (Marca d'Água)",
+      "viewBox": "0 0 160 160",
+      "bytes": 1075
+    },
+    {
+      "file": "05_decoracao_chancelaria/orn_faixa_titulo_chancelaria.svg",
+      "category": "05_decoracao_chancelaria",
+      "title": "Faixa de Título de Chancelaria",
+      "viewBox": "0 0 480 48",
+      "bytes": 593
+    },
+    {
+      "file": "05_decoracao_chancelaria/orn_textura_grade_cartografica.svg",
+      "category": "05_decoracao_chancelaria",
+      "title": "Textura Grade Cartográfica de Chancelaria",
+      "viewBox": "0 0 200 200",
+      "bytes": 576
+    },
+    {
+      "file": "06_controles_grafo/ctrl_layout_radial.svg",
+      "category": "06_controles_grafo",
+      "title": "Layout Radial",
+      "viewBox": "0 0 32 32",
+      "bytes": 577
+    },
+    {
+      "file": "06_controles_grafo/ctrl_layout_polarizado.svg",
+      "category": "06_controles_grafo",
+      "title": "Layout Polarizado",
+      "viewBox": "0 0 32 32",
+      "bytes": 531
+    },
+    {
+      "file": "06_controles_grafo/ctrl_modo_foco.svg",
+      "category": "06_controles_grafo",
+      "title": "Modo Foco 1-Salto / 2-Saltos",
+      "viewBox": "0 0 32 32",
+      "bytes": 496
+    },
+    {
+      "file": "06_controles_grafo/ctrl_enquadrar_tela.svg",
+      "category": "06_controles_grafo",
+      "title": "Enquadrar Grafo na Tela",
+      "viewBox": "0 0 32 32",
+      "bytes": 412
+    }
+  ]
+}

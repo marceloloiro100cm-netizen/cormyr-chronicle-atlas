@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Vínculo Rompido">
+  <title>Vínculo Rompido</title>
+  <defs>
+    <radialGradient id="bgGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#ebe4d4"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#bgGrad)" stroke="#665b4c" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#d9ceb7" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+  <path d="M29 18a14 14 0 0 0 0 28l-2-7 4-6-3-7 1-8z" fill="#665b4c" opacity="0.85"/>
+  <path d="M35 18a14 14 0 0 1 0 28l-1-8 3-7-4-6 2-7z" fill="#665b4c" opacity="0.55"/>
+  <path d="M31 15l2 8-4 7 4 6-2 13" stroke="#fffdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
