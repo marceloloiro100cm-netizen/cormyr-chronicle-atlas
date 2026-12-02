@@ -122,3 +122,38 @@ test('171 das 171 Casas existentes conectadas; suseranias confirmadas',()=>{
   assert.ok(merged.find(h=>h.id==='obarskyr').archived);
   assert.equal(merged.find(h=>h.id==='aunkspear').formerParentHouseId,'marliir');
 });
+
+test('fonte única: o catálogo da Teia é exatamente o gerado a partir de data.js',async()=>{
+  const {deriveCatalog,readArchive,renderCatalog,sameText}=await import('./generate-relations-catalog.mjs');
+  const current=readFileSync('scripts/firebase/cloud-relations-catalog.mjs','utf8');
+  assert.ok(sameText(renderCatalog(current,deriveCatalog(readArchive())),current),
+    'Rode node scripts/firebase/generate-relations-catalog.mjs após alterar vassalagens em data.js');
+});
+test('gerador recusa suserano inexistente e ciclos de vassalagem',async()=>{
+  const {deriveCatalog}=await import('./generate-relations-catalog.mjs');
+  const house=(name,parent)=>({name,nobleId:name.toLowerCase(),hierarchy:parent?{parent,kind:'documented'}:{kind:'crown'}});
+  assert.throws(()=>deriveCatalog({regions:[{name:'R',houses:[house('A','Fantasma')]}]}),/Suserano desconhecido/);
+  assert.throws(()=>deriveCatalog({regions:[{name:'R',houses:[house('A','B'),house('B','A')]}]}),/Ciclo/);
+  const ok=deriveCatalog({regions:[{name:'R',houses:[house('A',null),house('B','A')]}]});
+  assert.equal(ok.houses[1].parentId,'a');
+});
+test('fonte única: o CSV de validação é exatamente o gerado a partir de data.js',async()=>{
+  const {deriveCatalog,readArchive,renderValidationCsv,sameText}=await import('./generate-relations-catalog.mjs');
+  assert.ok(sameText(readFileSync('docs/teia-relacoes/VALIDACAO-VASSALAGEM-173.csv','utf8'),
+    renderValidationCsv(deriveCatalog(readArchive()))),
+    'Rode node scripts/firebase/generate-relations-catalog.mjs após alterar vassalagens em data.js');
+});
+test('relatório histórias × acervo está atualizado e não reescreve histórias',async()=>{
+  const {auditHistories,readArchive,renderHistoryReport,sameText}=await import('./generate-relations-catalog.mjs');
+  const audit=auditHistories(readArchive());
+  assert.ok(sameText(readFileSync('docs/teia-relacoes/VALIDACAO-HISTORIAS-VASSALAGEM.md','utf8'),
+    renderHistoryReport(audit)),'Rode node scripts/firebase/generate-relations-catalog.mjs');
+  const fake=auditHistories({regions:[{name:'R',houses:[
+    {name:'A',nobleId:'a',hierarchy:{kind:'crown'}},
+    {name:'B',nobleId:'b',hierarchy:{kind:'crown'}},
+    {name:'C',nobleId:'c',historyPath:'c',hierarchy:{parent:'A',formerParent:'B',kind:'documented'}},
+    {name:'D',nobleId:'d',historyPath:'d',hierarchy:{parent:'A',kind:'documented'}},
+  ]}]},p=>p==='c'?'Suserano: Casa B':'Suserano anterior: B\nSuserano (1522 CV): Casa A');
+  assert.deepEqual(audit.rows.length>0,true);
+  assert.deepEqual(fake.rows.map(r=>[r.id,r.status]),[['c','cita_anterior'],['d','confere']]);
+});

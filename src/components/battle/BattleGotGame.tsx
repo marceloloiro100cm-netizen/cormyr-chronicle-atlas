@@ -57,6 +57,7 @@ import {attackableWarTargets,quickWarOrders,reachableWarCells,warCommandOdds,
 import {autoResolveWarBattle,chooseWarAiOrder} from '@/lib/battle/got/ai-commander';
 import {bannerUnitNames,contrastWarBanners,houseWarBanner,parsePublicWarHouseScript,readUnitBanners,readWarBanners,
  type PublicWarHouse} from '@/lib/battle/got/house-banner';
+import {loadArchiveScript} from '@/lib/public-archive';
 import {WarBannerTitle,WarFlag,bannerStyle} from './BattleGotBanner';
 import {buildAlliedWarForce,WAR_FORCE_TIERS,type WarAlliedForce} from '@/lib/battle/got/force-builder';
 import {WAR_FIELD_SIZES,WAR_MAP_PRESETS,WAR_TERRAIN_COLORS,autoDeployWarUnits,mapRuleSummary,
@@ -243,9 +244,9 @@ export function BattleGotGame({onBack,resumeFromLibrary=false,playerSandbox=fals
  const [armies,setArmies]=useState<Readonly<Record<WarSide,readonly ArmySlot[]>>>({
   attacker:[EMPTY_SLOT],defender:[EMPTY_SLOT]});
  useEffect(()=>{
-  if(typeof fetch!=='function')return undefined;
   let alive=true;
-  fetch('/cormyr/data.js').then(r=>r.ok?r.text():'').then(text=>{
+  // Mesmo download do acervo usado pelo Atlas e pela Nobreza.
+  loadArchiveScript().then(text=>{
    if(alive&&text)setHouses(parsePublicWarHouseScript(text));
   }).catch(()=>{/* sem cadastro: seguem os exércitos-modelo */});
   return()=>{alive=false;};

@@ -11,6 +11,7 @@ import { campaignMonth } from "@/lib/house/regions";
 import type { HouseState } from "@/lib/house/types";
 import {vassalCrestUrl,type VassalHouse} from "@/lib/house/vassal-links";
 import {resolveVassalHouse,usePublicArchiveHouses} from "@/lib/house/public-archive-houses";
+import {archiveVassalsOf} from "@/lib/relations/archive-vassalage";
 
 /** Presentation only: retain the stored note, but hide internal archive-link metadata. */
 export function vassalDisplayNote(value:string){
@@ -95,9 +96,11 @@ export function Vassals({
     [openCreate, setOpenCreate] = useState(false);
   const archive = usePublicArchiveHouses((state.vassals ?? []).length > 0).data ?? [];
   const approved = (state.vassals ?? []).filter(v=>v.status==="approved").length;
+  // Fonte única: só as Casas que o acervo (data.js) aponta como vassalas desta.
+  const archiveVassals = new Set(archiveVassalsOf(state.houseId));
   const available = houses.filter(
     (h) =>
-      h.id !== state.houseId &&
+      archiveVassals.has(h.id) &&
       !(state.vassals ?? []).some((v) => v.houseId === h.id && v.status !== "ended"),
   );
   const selected = available.find((h) => h.id === selectedHouse);
@@ -274,6 +277,12 @@ export function Vassals({
                   <strong>{selected.name}</strong>
                 </div>
               )}
+              <p className="house-caption">
+                {available.length
+                  ? "Só aparecem as Casas que o acervo registra como vassalas desta."
+                  : "O acervo não registra outra vassala desta Casa fora da ficha."}{" "}
+                Para mudar uma vassalagem, o Narrador altera o acervo (public/cormyr/data.js).
+              </p>
               <NpcChoices npcs={npcs} />
               <label>
                 Fundamentação narrativa

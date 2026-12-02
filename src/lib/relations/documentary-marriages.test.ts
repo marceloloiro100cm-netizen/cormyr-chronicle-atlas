@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {documentaryMarriages,documentaryMarriageTies,marriagePair,marriagesForHouse} from './documentary-marriages';
+import {documentaryMarriages,documentaryMarriageTies,legacyMarriageTiesOutsideCatalog,marriagePair,marriagesForHouse} from './documentary-marriages';
 import {buildRelationFocusGraph} from './map-model';
 const ids=new Set(documentaryMarriages.flatMap(m=>[m.a,m.b]));
 const house=(id:string)=>({kind:'house' as const,id});
@@ -48,5 +48,12 @@ describe('documentary marriages',()=>{
   const ties=documentaryMarriageTies('ashkar',[],ids);
   const graph=buildRelationFocusGraph({focus:'house:ashkar',entities:[{...house('ashkar'),name:'Ashkar'},{...house('qazir'),name:'Qazir'}],attitudes:[],ties,obligations:[],includeVassalage:false});
   expect(graph.neighborKeys).toEqual(['house:qazir']);expect(graph.ties).toHaveLength(1);expect(graph.attitudes).toEqual([]);expect(graph.vassalages).toEqual([]);
+ });
+ it('fonte única: pactos de casamento fora do catálogo são divergências, os do catálogo não',()=>{
+  const tie=(a:string,b:string,status='active')=>({id:a+b,source:house(a),target:house(b),tieType:'political_marriage',status});
+  expect(legacyMarriageTiesOutsideCatalog([tie('qazir','ashkar')])).toEqual([]);
+  expect(legacyMarriageTiesOutsideCatalog([tie('ashkar','phelles')]).map(t=>t.id)).toEqual(['ashkarphelles']);
+  expect(legacyMarriageTiesOutsideCatalog([tie('ashkar','phelles','ended')])).toEqual([]);
+  expect(legacyMarriageTiesOutsideCatalog([{...tie('ashkar','phelles'),tieType:'alliance'}])).toEqual([]);
  });
 });

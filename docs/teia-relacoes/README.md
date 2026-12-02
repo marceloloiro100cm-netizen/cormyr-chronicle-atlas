@@ -1,4 +1,8 @@
 # Teia de Relações — Plano de implementação (Narrador V1)
+> **Vassalagem:** desde 2/12/2026 tem fonte única no acervo (`public/cormyr/data.js`).
+> As seções V1.6–V1.8 abaixo descrevem a leitura das fichas, que agora é apenas
+> conferência. Ver [VASSALAGEM-FONTE-UNICA](./VASSALAGEM-FONTE-UNICA.md). Todas as fontes únicas: [FONTES-UNICAS](../FONTES-UNICAS.md).
+
 **Status atualizado em 30/11/2026:** o núcleo da Teia privada e sua camada
 compartilhada já têm implementação na `main`, mas a homologação com
 sessões Firebase reais continua necessária. Esta página conserva o histórico

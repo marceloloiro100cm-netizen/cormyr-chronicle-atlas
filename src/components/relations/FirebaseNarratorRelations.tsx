@@ -11,10 +11,11 @@ import {diplomaticHouseTokenUrl} from '@/lib/relations/house-token-artwork';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {FirebaseRelationsHierarchy} from './FirebaseRelationsHierarchy';
+import {FirebaseVassalageDesk} from './FirebaseVassalageDesk';
 import {ExpandableHierarchyMap} from './ExpandableHierarchyMap';
 import {useMapActivation} from './useMapActivation';
 import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
-import {documentaryMarriageTies,marriagesForHouse} from '@/lib/relations/documentary-marriages';
+import {documentaryMarriageTies,legacyMarriageTiesOutsideCatalog,marriagesForHouse} from '@/lib/relations/documentary-marriages';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {BASE_DIPLOMATIC_VIEW,zoomDiplomaticView,panDiplomaticView,
   fitDiplomaticView,viewportScale} from '@/lib/relations/viewport';
@@ -82,8 +83,8 @@ const tabs:readonly {key:Tab;label:string}[]=[
   {key:'mapa',label:'Mapa'}, {key:'relacoes',label:'Relações'},
   {key:'pactos',label:'Pactos e Favores'},
   {key:'prazos',label:'Prazos'},
-  {key:'sinais',label:'Fontes oficiais'},
-  {key:'vassalagens',label:'Vassalagens'},
+  {key:'sinais',label:'Espionagem'},
+  {key:'vassalagens',label:'Vassalagem'},
   {key:'consequencias',label:'Consequências'},
   {key:'entidades',label:'Entidades'}, {key:'historico',label:'Histórico'},
   {key:'divulgacoes',label:'Visão compartilhada'},
@@ -223,7 +224,10 @@ export function RelationshipMap({
   const ignoreNodeClick=useRef(false);
   useEffect(()=>{setPage(0);setViewport({...BASE_DIPLOMATIC_VIEW});
     setOffsets({});setSelectedLink(null);},[focus,polar,includeFormal,includeVassalage]);
-  const graph=buildRelationFocusGraph({focus,entities,attitudes,ties,obligations,
+  // The archive hierarchy is the only vassalage edge; legacy Teia vassalage
+  // ties are audited in the Vassalagem tab instead of drawn twice.
+  const graph=buildRelationFocusGraph({focus,entities,attitudes,
+    ties:ties.filter(t=>t.tieType!=='vassalage'),obligations,
     includeFormal,includeVassalage,limit:12,offset:page*12});
   const edges=graph.attitudes;
   const neighbors=graph.neighborKeys;
@@ -697,7 +701,7 @@ export function FirebaseNarratorRelations(){
   useEffect(()=>{
     const ref=refFromKey(focus);
     setSignals(null);setSignalsError('');
-    if(tab!=='sinais'||!data||!ref||ref.kind!=='house'||
+    if((tab!=='sinais'&&tab!=='vassalagens')||!data||!ref||ref.kind!=='house'||
       data.houses.some(h=>h.id===ref.id&&h.catalogOnly)){
       setSignalsBusy(false);return;
     }
@@ -753,6 +757,14 @@ export function FirebaseNarratorRelations(){
     }
   }
   const entities=useMemo(()=>[...(data?.houses??[]),...(data?.entities??[])], [data]);
+  // Legacy vassalage ties from the general pages and the full focal query,
+  // deduplicated by ID, only to be audited against the archive.
+  const vassalageTies=useMemo(()=>{
+    const all=new Map<string,Tie>();
+    for(const t of [...(data?.ties??[]),...(focal?.ties??[])])
+      if(t.tieType==='vassalage')all.set(t.id,t);
+    return [...all.values()];
+  },[data?.ties,focal?.ties]);
   const active=entities.filter(e=>!e.archived);
   const regions=[...new Set(active.map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -788,11 +800,14 @@ export function FirebaseNarratorRelations(){
     matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
   const filteredList=(data?.attitudes??[]).filter(a=>matchesPolarity(a)&&
     matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
-  const filteredTies=activeTies.filter(t=>matchesRelation(
+  // Casamento entre Casas tem fonte única no catálogo documental: pactos
+  // antigos de casamento não viram aresta; aparecem como divergência no painel.
+  const filteredTies=activeTies.filter(t=>t.tieType!=='political_marriage'&&matchesRelation(
     titleOf(t.source,entities),titleOf(t.target,entities),t.title));
   const marriageRecords=selected?.kind==='house'?marriagesForHouse(selected.id):[];
+  const legacyMarriages=focused?legacyMarriageTiesOutsideCatalog(focused.ties):[];
   const documentaryTies=selected?.kind==='house'&&focused?
-    documentaryMarriageTies(selected.id,focused.ties,new Set(active.filter(e=>e.kind==='house').map(e=>e.id)))
+    documentaryMarriageTies(selected.id,[],new Set(active.filter(e=>e.kind==='house').map(e=>e.id)))
       .filter(t=>matchesRelation(titleOf(t.source,entities),titleOf(t.target,entities),t.title)): [];
   const mapTies=[...filteredTies,...documentaryTies];
   const filteredObligations=openObligations.filter(o=>matchesRelation(
@@ -1040,7 +1055,7 @@ export function FirebaseNarratorRelations(){
               <label className="text-sm">{form==='tie'?'Natureza do pacto':'Tipo de obrigação'}
                 <select className={formClass} value={form==='tie'?tieType:obligationType}
                   onChange={e=>form==='tie'?setTieType(e.target.value):setObligationType(e.target.value)}>
-                  {(form==='tie'?tieTypes:obligationTypes).map(([id,label])=>
+                  {(form==='tie'?tieTypes.filter(([id])=>id!=='vassalage'&&id!=='political_marriage'):obligationTypes).map(([id,label])=>
                     <option key={id} value={id}>{label}</option>)}
                 </select></label>
               {form==='tie'&&<label className="text-sm">Situação inicial
@@ -1071,9 +1086,24 @@ export function FirebaseNarratorRelations(){
           <button className={actionClass} type="button" onClick={()=>setForm(null)}>Cancelar</button>
         </div>
       </form>}
-      {tab==='vassalagens'&&<FirebaseRelationsHierarchy
-        houses={data.houses} focus={selected?.kind==='house'?selected.id:''}
-        onFocus={id=>{selectFocus('house:'+id);setTab('mapa');}}/>}
+      {tab==='vassalagens'&&<div className="space-y-6">
+        <FirebaseVassalageDesk houses={data.houses}
+          focusId={selected?.kind==='house'?selected.id:''}
+          ties={vassalageTies}
+          sheetVassals={signals&&keyOf(signals.focus)===focus?signals.vassals:null}
+          sheetCoverage={selected?.kind!=='house'?null:selected.catalogOnly?'catalog_only':
+            signals&&keyOf(signals.focus)===focus?signals.vassalCoverage:null}
+          sheetBusy={signalsBusy} sheetError={signalsError}
+          suzerains={suzerains&&keyOf(suzerains.focus)===focus?suzerains.links:null}
+          suzerainBusy={suzerainBusy} suzerainError={suzerainError}
+          onReadSuzerains={()=>void readSuzerains()}
+          onFocus={id=>selectFocus('house:'+id)}
+          onOpenPacts={()=>setTab('pactos')}
+          onOpenMap={id=>{selectFocus('house:'+id);setMapMode('hierarchy');setTab('mapa');}}/>
+        <FirebaseRelationsHierarchy
+          houses={data.houses} focus={selected?.kind==='house'?selected.id:''}
+          onFocus={id=>selectFocus('house:'+id)}/>
+      </div>}
       {tab==='mapa'&&<div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-serif text-lg font-bold">{mapMode==='hierarchy'&&selected?.kind==='house'?'Mapa de vassalagens':'Mapa de relações políticas'}</h3>
@@ -1152,6 +1182,12 @@ export function FirebaseNarratorRelations(){
                  {target&&!target.archived&&<button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>selectFocus('house:'+other)}>Consultar Casa {target.name}</button>}
                </article>;
              })}</div>}
+           {legacyMarriages.length>0&&<div className="rounded border border-red-900/30 bg-red-50 p-2 text-sm" role="note">
+             <p className="font-semibold">Pactos de casamento antigos fora do catálogo — precisam de decisão</p>
+             <p className="text-xs text-stone-700">O catálogo documental é a única fonte de casamento entre Casas. Estes pactos da Teia não aparecem no mapa: para mantê-los, registre a união em src/lib/relations/documentary-marriages.ts; senão, encerre o pacto.</p>
+             <ul className="mt-1 list-disc pl-5">{legacyMarriages.map(t=><li key={t.id}>
+               {titleOf(t.source,entities)} × {titleOf(t.target,entities)} · {t.title} ({t.status})</li>)}</ul>
+           </div>}
          </section>}
          {focused&&!focalBusy&&!focalError&&<>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>
@@ -1299,7 +1335,7 @@ export function FirebaseNarratorRelations(){
            </div>}
        </section>}
        {tab==='sinais'&&<section className="space-y-4" aria-label="Fontes oficiais consultivas">
-         <h3 className="font-serif text-lg font-bold">Fontes oficiais — {selected?.name??'Casa não selecionada'}</h3>
+         <h3 className="font-serif text-lg font-bold">Espionagem — {selected?.name??'Casa não selecionada'}</h3>
          <p className="text-sm text-stone-700">
            Consulta privada do Narrador. Os registros não criam alianças,
            vassalagem diplomática, efeitos automáticos ou alterações na Espionagem.
@@ -1308,67 +1344,17 @@ export function FirebaseNarratorRelations(){
            Selecione uma Casa oficial para consultar os registros operacionais.
          </p>:selected.catalogOnly?<p className="rounded border border-amber-900/20 p-3 text-sm">
            Esta Casa está no acervo público, mas não possui ficha operacional
-           reconciliada na Teia. Consulte Vassalagens para a hierarquia documental;
+           reconciliada na Teia. Consulte Vassalagem para a hierarquia do acervo;
            nenhuma lealdade ou espionagem operacional foi presumida.
          </p>:signalsBusy?<p role="status">Verificando fontes operacionais…</p>:
          signalsError?<p role="alert" className="text-red-800">{signalsError}</p>:
          !signals||keyOf(signals.focus)!==focus?<p role="status">Consulta indisponível.</p>:
          <>
-           <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
-             <h4 className="font-semibold">Vassalagens da ficha operacional</h4>
-             {signals.vassalCoverage!=='operational'?
-               <p className="text-sm text-stone-700">Ficha não conciliada ou fonte indisponível.
-                 Nenhuma ausência de vassalos pode ser presumida.</p>:
-               signals.vassals.length===0?
-                 <p className="text-sm text-stone-700">Nenhum registro de vassalagem na ficha operacional desta Casa.</p>:
-                 <div className="grid gap-2 md:grid-cols-2">
-                   {signals.vassals.map(v=><article key={v.id} className="rounded border border-amber-900/20 p-3">
-                     <p className="font-semibold">{v.name}</p>
-                     <p className="text-sm">Estado: {v.status==='approved'?'Aprovada':
-                       v.status==='ended'?'Encerrada':'Proposta'}</p>
-                     {v.loyalty&&<p className="text-xs text-stone-600">Lealdade registrada: {v.loyalty}</p>}
-                     {v.linkedHouseId&&<p className="text-xs text-stone-600">
-                       Casa reconhecida no catálogo: {titleOf({kind:'house',id:v.linkedHouseId},entities)}
-                     </p>}
-                   </article>)}
-                 </div>}
-             <p className="text-xs text-stone-600">
-               Uma vassalagem aprovada na ficha não altera automaticamente os pactos políticos da Teia.
-             </p>
-             <div className="space-y-2 border-t border-amber-900/20 pt-3">
-               <h5 className="font-semibold">Suserania — consulta inversa</h5>
-               <p className="text-xs text-stone-600">
-                 Pesquisa sob demanda em fichas operacionais de outras Casas.
-                 A cobertura é parcial: Casas sem ficha operacional conciliada
-                 não permitem concluir que não exista suserania.
-               </p>
-               <button type="button" className={actionClass}
-                 onClick={()=>void readSuzerains()} disabled={suzerainBusy}>
-                 {suzerainBusy?'Consultando fichas…':'Pesquisar suseranos registrados'}
-               </button>
-               {suzerainError&&<p role="alert" className="text-sm text-red-800">{suzerainError}</p>}
-               {suzerains&&keyOf(suzerains.focus)===focus&&(
-                 suzerains.links.length===0?
-                   <p className="text-sm">Nenhum vínculo confirmado nas fichas operacionais verificadas.
-                     A cobertura parcial não descarta outras suseranias.</p>:
-                   <div className="space-y-2">
-                     <p className="text-xs text-stone-600">
-                       {suzerains.links.length} vínculo(s) em fichas operacionais verificadas.
-                     </p>
-                     {suzerains.links.map(link=><article
-                       key={link.ownerHouseId+':'+link.vassalRecordId}
-                       className="rounded border border-amber-900/20 p-3">
-                       <p className="font-semibold">{link.ownerName}</p>
-                       <p className="text-sm">
-                         {link.status==='approved'?'Vínculo aprovado':
-                           link.status==='ended'?'Vínculo encerrado':'Vínculo proposto'}
-                       </p>
-                       {link.loyalty&&<p className="text-xs text-stone-600">
-                         Lealdade registrada: {link.loyalty}</p>}
-                     </article>)}
-                   </div>)}
-             </div>
-           </section>
+           <p className="rounded border border-amber-900/20 bg-[#fffdf8] p-3 text-sm">
+             Vassalos e suseranos das fichas agora são conferidos contra o acervo em{' '}
+             <button type="button" className="font-semibold underline" onClick={()=>setTab('vassalagens')}>
+               Mesa diplomática → Vassalagem</button>.
+           </p>
            <section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3">
              <h4 className="font-semibold">Espionagem — operações no Atlas</h4>
              {signals.spyCoverage==='disabled'?
@@ -1520,7 +1506,18 @@ export function FirebaseNarratorRelations(){
         </div>
         {filtered.length===250&&<p className="text-xs">Refine a busca para localizar outras entidades.</p>}
       </section>}
-      {tab==='divulgacoes'&&<FirebaseRelationsSharingDesk/>}
+      {tab==='divulgacoes'&&<FirebaseRelationsSharingDesk
+        onOpenVassalage={id=>{selectFocus('house:'+id);setTab('vassalagens');}}
+        onDraftTie={draft=>{
+          // Pre-fills the private form only. The Narrator still reviews,
+          // justifies and saves; status starts as "Proposto".
+          startForm('tie');
+          setFrom('house:'+draft.sourceHouseId);setTo('house:'+draft.targetHouseId);
+          setTieType(draft.tieType);setTieStatus('proposed');
+          setTitle(draft.title.slice(0,140));setDetails(draft.terms.slice(0,3000));setWhy(draft.reason);
+          setTab('pactos');
+          window.scrollTo?.({top:0,behavior:'smooth'});
+        }}/>}
       {tab==='historico'&&<section className="space-y-2">
         <h3 className="font-serif text-lg font-bold"><History className="mr-2 inline size-5"/>Últimos acontecimentos</h3>
         {data.events.length===0?<p className="text-sm">Nenhum acontecimento registrado.</p>:

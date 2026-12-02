@@ -6,13 +6,9 @@ export const NARRATION_GROUPS=[
  {id:'1',label:'Grupo 1 · Costa do Dragão',houseIds:['ashkar','fewmerry','goldfin','grantass','susfridun']},
  {id:'2',label:'Grupo 2 · Horselands',houseIds:['erdenor','everlost','harcourt','silversky']},
 ] as const;
-export function narrationGroupIdForRegion(region:string|null|undefined):'1'|'2'|null{
- if(!region)return null;
- const r=region.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- if(r==='dragon coast'||r==='costa do dragao')return '1';
- if(r==='horselands')return '2';
- return null;
-}
+// Regra \u00fanica regi\u00e3o \u2192 grupo, compartilhada com o CLI de cria\u00e7\u00e3o de Casas.
+import {narrationGroupIdForRegion} from '../../scripts/firebase/narration-groups.mjs';
+export {narrationGroupIdForRegion};
 export function narrationHouseIds(group:string,available:string[],regionsByHouse?:ReadonlyMap<string,string|null|undefined>):string[]{
  const ids=NARRATION_GROUPS.find(g=>g.id===group)?.houseIds??[];
  return available.filter(id=>{
