@@ -1094,8 +1094,8 @@ export function FirebaseNarratorRelations(){
              <h3 className="font-semibold">Casamentos e vínculos familiares</h3>
              <button type="button" className={actionClass} onClick={()=>{setMapMode('political');setIncludeFormal(true);setPolarityFilter('all');setRelationSearch('');}}>Ver no mapa de relações</button>
            </div>
-           <p className="text-xs text-stone-600">Acervo documental em conferência · 1522 CV. Casamentos não implicam aliança, pontuação ou obrigação política. Histórico e divergências não formam arestas vigentes.</p>
-           {!marriageRecords.length?<p className="text-sm">Nenhum casamento verificado nesta etapa. Isso não significa ausência de casamento.</p>:
+           <p className="text-xs text-stone-600">Auditoria documental das 173 Casas · 1522 CV. Casamentos não implicam aliança, pontuação ou obrigação política. Histórico, divergências e Casas extintas não formam arestas vigentes.</p>
+           {!marriageRecords.length?<p className="text-sm">Nenhum vínculo matrimonial entre Casas do catálogo registrado. Isso não significa ausência de casamento.</p>:
              <div className="grid gap-2 md:grid-cols-2">{marriageRecords.map(m=>{
                const other=m.a===selected.id?m.b:m.a;
                const target=entities.find(e=>e.kind==='house'&&e.id===other);
