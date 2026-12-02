@@ -135,13 +135,16 @@ function refFromKey(value:string):Ref|null{
 // The existing diplomatic model stores guilds and organizations as merchant/faction.
 const FOCUS_GUILDS='guilds';
 const FOCUS_OTHER='other';
-const FOCUS_UNASSIGNED='unassigned';
+function isSpyFocusEntry(entity:Entity){
+  const normalize=(value:string|undefined)=>value?.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  return [entity.name,entity.region,entity.id].some(value=>['espiao','espia','espioes'].includes(normalize(value)??''));
+}
 function focusGroup(entity:Entity){
-  if(entity.kind==='house')return entity.region?.trim()?'region:'+entity.region.trim():FOCUS_UNASSIGNED;
+  if(entity.kind==='house')return entity.region?.trim()?'region:'+entity.region.trim():'';
   return entity.kind==='merchant'||entity.kind==='faction'?FOCUS_GUILDS:FOCUS_OTHER;
 }
 function focusChoices(entities:Entity[],group:string){
-  return entities.filter(e=>!e.archived&&(!group||focusGroup(e)===group))
+  return entities.filter(e=>!e.archived&&!isSpyFocusEntry(e)&&(!group||focusGroup(e)===group))
     .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
 function titleOf(ref:Ref,entities:Entity[]){
@@ -771,7 +774,7 @@ export function FirebaseNarratorRelations(){
   const filtered=active.filter(e=>(!regionFilter||e.region?.trim()===regionFilter)&&
     (entityTypeFilter==='all'||e.kind===entityTypeFilter)&&
     e.name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).slice(0,250);
-  const focusRegions=[...new Set(active.filter(e=>e.kind==='house')
+  const focusRegions=[...new Set(active.filter(e=>e.kind==='house'&&!isSpyFocusEntry(e))
     .map(e=>e.region?.trim()).filter((r):r is string=>Boolean(r)))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const focusOptions=focusChoices(active,focusRegion);
@@ -785,7 +788,7 @@ export function FirebaseNarratorRelations(){
   function selectFocus(value:string){
     const entity=active.find(e=>keyOf(e)===value);
     // Map navigation may cross regional boundaries; keep the selectors in sync.
-    if(focusRegion&&entity&&focusGroup(entity)!==focusRegion)setFocusRegion(focusGroup(entity));
+    if(focusRegion&&entity&&focusGroup(entity)!==focusRegion)setFocusRegion(isSpyFocusEntry(entity)?'':focusGroup(entity));
     setFocus(value);
   }
   const targetRef=refFromKey(focus);
@@ -1000,7 +1003,6 @@ export function FirebaseNarratorRelations(){
             value={focusRegion} onChange={e=>changeFocusRegion(e.target.value)}>
             <option value="">Todas as regiões</option>
             {focusRegions.map(r=><option key={r} value={'region:'+r}>{r}</option>)}
-            {active.some(e=>focusGroup(e)===FOCUS_UNASSIGNED)&&<option value={FOCUS_UNASSIGNED}>Sem região</option>}
             <option value={FOCUS_GUILDS}>Guildas</option>
             {active.some(e=>focusGroup(e)===FOCUS_OTHER)&&<option value={FOCUS_OTHER}>Outras entidades</option>}
           </select>
