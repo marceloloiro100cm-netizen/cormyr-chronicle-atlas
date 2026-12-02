@@ -61,7 +61,7 @@ export function RetroactiveGeneralMail({houses,rpc,onDone,onError,onClose}:Props
     <label style={{display:'flex',alignItems:'center',gap:8,flex:1}}>
      <input type="checkbox" checked={selected.has(r.id)} disabled={busy||r.already||r.conflict}
       onChange={e=>setSelected(prev=>{const next=new Set(prev);if(e.target.checked)next.add(r.id);else next.delete(r.id);return next;})}/>
-     <span><b>{r.subject}</b> · Semana {r.week}{r.already?' · Já recebida':r.conflict?' · Datas divergentes':!r.regional?' · Destino regional não confirmado':''}</span>
+     <span><b>{r.subject}</b> · Semana {r.week}{r.already?' · Já recebida':r.conflict?' · Originais divergentes':!r.regional?' · Destino regional não confirmado':''}</span>
     </label>
     {r.date?<span>{formatDate(r.date)}</span>:!r.already&&!r.conflict?<label className="chn-inline">Data de Cormyr
      <input type="text" placeholder="AAAA-MM-DD" value={dates[r.id]??''} disabled={busy||!selected.has(r.id)}
