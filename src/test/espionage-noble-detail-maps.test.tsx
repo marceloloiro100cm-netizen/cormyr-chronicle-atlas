@@ -155,7 +155,7 @@ describe('Cartografia detalhada no planejador de espionagem',()=>{
   }
  });
  it('Dragon Coast usa a mesma imagem oficial nas regiões do Atlas e na espionagem, com Susfridun',()=>{
-  const map=SPY_NOBLE_DETAIL_MAPS.dragoncoast!;
+  const map=SPY_NOBLE_DETAIL_MAPS['dragoncoast']!;
   const catalog=JSON.parse(readFileSync('public/cormyr/data.js','utf8').replace(/^window\.CORMYR_DATA\s*=\s*/,'').replace(/;\s*$/,''));
   const region=catalog.regions.find((r:{name:string})=>r.name==='Dragon Coast');
   expect(region.map.src).toBe(map.src);
