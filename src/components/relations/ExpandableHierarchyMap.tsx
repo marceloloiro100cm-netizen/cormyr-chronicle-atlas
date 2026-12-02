@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {buildHierarchyMap,hierarchyBranchPoints,type HierarchyHouse,type HierarchyPoint} from '@/lib/relations/hierarchy-map';
-import {BASE_HIERARCHY_RATIO,fitHierarchyCamera,resizeHierarchyCamera,zoomHierarchyCamera,type HierarchyCamera} from '@/lib/relations/hierarchy-camera';
+import {fitHierarchyCamera,resizeHierarchyCamera,zoomHierarchyCamera,type HierarchyCamera} from '@/lib/relations/hierarchy-camera';
 import {useMapActivation} from './useMapActivation';
 const button='rounded border border-amber-900/25 bg-white px-3 py-2 text-xs font-semibold text-amber-950 disabled:opacity-40';
 const base:HierarchyCamera={x:-450,y:-262.5,width:900,height:525};
@@ -29,7 +29,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
  const [autoFocus,setAutoFocus]=useState(true);
  const [size,setSize]=useState({width:900,height:525});
  const ratio=size.width/size.height;
- const cameraRequest=useRef<{kind:'overview'|'branch'|'single';id?:string}>({kind:'overview'});
+ const cameraRequest=useRef<{kind:'overview'|'branch'|'single'|'keep';id?:string;previous?:{x:number;y:number}}>({kind:'overview'});
  const fullscreenButton=useRef<HTMLButtonElement>(null);
  const restoreFocus=useRef(false);
  const outer=useRef<HTMLElement>(null),svg=useRef<SVGSVGElement>(null);
@@ -39,9 +39,9 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
  const graph=useMemo(()=>buildHierarchyMap(entities,rootId,expanded),[entities,rootId,expanded]);
  const layoutKey=graph.points.map(p=>p.id+':'+p.x+':'+p.y).join('|');
  const lastLayout=useRef('');
- const fitAll=()=>setCamera(fitHierarchyCamera(graph.points,ratio));
- const zoomBranch=(id:string)=>setCamera(fitHierarchyCamera(focusPoints(graph.points,id),ratio));
- const zoomSingle=(id:string)=>setCamera(fitHierarchyCamera(graph.points.filter(p=>p.id===id),ratio));
+ const fitAll=()=>{cameraRequest.current={kind:'overview'};setCamera(fitHierarchyCamera(graph.points,ratio));};
+ const zoomBranch=(id:string)=>{cameraRequest.current={kind:'branch',id};setCamera(fitHierarchyCamera(focusPoints(graph.points,id),ratio));};
+ const zoomSingle=(id:string)=>{cameraRequest.current={kind:'single',id};setCamera(fitHierarchyCamera(graph.points.filter(p=>p.id===id),ratio));};
  useEffect(()=>{
   const el=svg.current;if(!el)return;
   const measure=()=>{const rect=el.getBoundingClientRect();if(rect.width>0&&rect.height>0)setSize(old=>
@@ -56,6 +56,11 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
   if(lastLayout.current===layoutKey)return;
   lastLayout.current=layoutKey;
   const request=cameraRequest.current;
+  if(request.kind==='keep'){
+   const moved=graph.points.find(p=>p.id===request.id);
+   if(moved&&request.previous){const dx=moved.x-request.previous.x,dy=moved.y-request.previous.y;setCamera(v=>({...v,x:v.x+dx,y:v.y+dy}));cameraRequest.current={kind:'keep',id:moved.id,previous:{x:moved.x,y:moved.y}};}
+   return;
+  }
   const points=request.kind==='branch'&&request.id?focusPoints(graph.points,request.id):
    request.kind==='single'?graph.points.filter(p=>p.id===request.id):graph.points;
   if(points.length)setCamera(fitHierarchyCamera(points,ratio));
@@ -89,7 +94,8 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
   el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);
  },[active,fullscreen]);
  const toggle=(id:string)=>{setSelected(id);if(!graph.children.get(id)?.length)return;
-  cameraRequest.current=autoFocus&&id!==rootId?{kind:'branch',id}:{kind:'overview'};
+  const point=graph.points.find(p=>p.id===id);
+  cameraRequest.current=!autoFocus&&point?{kind:'keep',id,previous:{x:point.x,y:point.y}}:id!==rootId?{kind:'branch',id}:{kind:'overview'};
   setExpanded(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next;});};
  const locate=(id:string)=>{
   if(!graph.reachable.has(id))return;
@@ -130,7 +136,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
  if(!root)return null;
  const overview=fitHierarchyCamera(graph.points,ratio);
  const scale=Math.min(size.width/camera.width,size.height/camera.height);
- const namesReadable=13*scale>=8;
+ const namesReadable=13*scale>=9;
  const sectorById=new Map(graph.sectors.map(s=>[s.id,s]));
  const outerRadius=Math.max(...graph.rings.map(r=>r.radius+r.envelope),100)+12;
  const innerRadius=Math.max(85,(graph.rings[0]?.radius??100)-(graph.rings[0]?.envelope??0)-6);
@@ -141,8 +147,8 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
    <button type="button" className={button} aria-label="Reduzir zoom da árvore" onClick={()=>setCamera(v=>zoomHierarchyCamera(v,1/1.2,.5,.5,overview.width*3))}>−</button>
    <button type="button" className={button} aria-label="Ampliar zoom da árvore" onClick={()=>setCamera(v=>zoomHierarchyCamera(v,1.2))}>+</button>
    <button type="button" className={button} onClick={fitAll}>Enquadrar</button>
-   <button type="button" className={button} onClick={()=>{cameraRequest.current={kind:'overview'};setExpanded(new Set(graph.reachable));fitAll();}}>Abrir todos</button>
-   <button type="button" className={button} onClick={()=>{cameraRequest.current={kind:'overview'};setExpanded(new Set([rootId]));setSelected(rootId);fitAll();}}>Recolher ramos</button>
+   <button type="button" className={button} onClick={()=>{cameraRequest.current={kind:'overview'};setExpanded(new Set(graph.reachable));if(graph.points.length===graph.reachable.size)fitAll();}}>Abrir todos</button>
+   <button type="button" className={button} onClick={()=>{cameraRequest.current={kind:'overview'};setExpanded(new Set([rootId]));setSelected(rootId);if(graph.points.length===1+(graph.children.get(rootId)?.length??0))fitAll();}}>Recolher ramos</button>
    <button ref={fullscreenButton} type="button" className={button} onClick={()=>setFullscreen(v=>!v)} aria-pressed={fullscreen}>{fullscreen?'Sair da tela cheia':'Tela cheia'}</button>
    <button type="button" className={button} aria-pressed={autoFocus} onClick={()=>setAutoFocus(v=>!v)}>Zoom inteligente: {autoFocus?'ligado':'desligado'}</button>
    <label className="flex items-center gap-2 text-xs font-semibold">Localizar Casa
