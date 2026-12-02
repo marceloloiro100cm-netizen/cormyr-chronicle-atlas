@@ -17,11 +17,12 @@ export function retroactiveGeneralCandidates(ds:MailDataset,houseId:string){
  const byKey=new Map<string,MailLetter[]>();
  for(const row of matches){const id=key(row);byKey.set(id,[...(byKey.get(id)??[]),row]);}
  return [...byKey.values()].map(rows=>{
+  const texts=new Set(rows.map(l=>l.content.replace(/\s+/g,' ').trim()));
   const dates=[...new Set(rows.map(l=>l['campaign_date']).filter((v):v is string=>typeof v==='string'&&Boolean(parseDate(v))))];
   const dated=rows.find(l=>typeof l['campaign_date']==='string'&&dates.includes(l['campaign_date'] as string));
   const row=dated??rows[0]!;
   return {row,week:Number(week(row)),date:dates.length===1?dates[0]!:null,
-   conflict:dates.length>1,already:rows.some(l=>l.recipient_house_id===houseId),
+   conflict:dates.length>1||texts.size>1,already:rows.some(l=>l.recipient_house_id===houseId),
    regional:rows.some(l=>l.recipient_house_id!==null&&l.recipient_house_id!==houseId)};
  }).sort((a,b)=>a.week-b.week||(a.date??'').localeCompare(b.date??'')||a.row.subject.localeCompare(b.row.subject));
 }
