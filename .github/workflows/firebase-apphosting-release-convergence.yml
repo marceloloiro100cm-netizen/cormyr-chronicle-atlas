@@ -25,6 +25,9 @@ on:
       - 'src/components/newspaper/**'
       # Shared diplomatic release must be confirmed by the exact served main SHA.
       - 'src/components/relations/**'
+      - 'src/lib/relations/**'
+      - 'src/routes/api/firebase-relations-token.ts'
+      - 'scripts/firebase/relations-svg-live-smoke.mjs'
       - 'src/components/firebase/FirebaseCampaignWorkspace.tsx'
       - 'src/routes/api/firebase-cloud-relations.ts'
       - 'scripts/firebase/cloud-relations*.mjs'
@@ -80,7 +83,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: offline-contract
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
@@ -100,6 +103,21 @@ jobs:
           project_id: cormyr
       - name: Verify 100% of atlas.cormyr.com.br traffic serves this main SHA
         run: node scripts/firebase/apphosting-release-convergence.mjs
+      - name: Install isolated Chromium smoke-test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cormyr-svg-smoke" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/cormyr-svg-smoke/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify real Grandragon SVG crests in Chromium
+        env:
+          CORMYR_PLAYWRIGHT: ${{ runner.temp }}/cormyr-svg-smoke/node_modules/playwright/index.mjs
+        run: node scripts/firebase/relations-svg-live-smoke.mjs
+      - name: Upload rendered SVG evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relations-svg-live-smoke
+          path: /tmp/cormyr-relations-svg-smoke/
+          if-no-files-found: ignore
       - name: Preserve NO_GO for player release regardless of deployment status
         if: always()
         run: |

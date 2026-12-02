@@ -1,0 +1,67 @@
+// Read-only live smoke: actual browser serializer + real public token endpoint.
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {stripTypeScriptTypes} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {diplomaticHouseTokenUrl} from '../../src/lib/relations/house-token-artwork.ts';
+const names=['Grandragon','Ashkar','Blacksilver','Burnig','Fewmerry','Goldfin','Grantass','Hinniven','Indimber','Morler','Susfridun','Qazir','Greenhorns','Hardcastle'];
+const origin='https://atlas.cormyr.com.br';
+const assets=names.map(name=>({name,url:diplomaticHouseTokenUrl(name)}));
+if(assets.some(a=>!a.url))throw Error('Missing public token mapping');
+const {chromium}=await import(pathToFileURL(process.env.CORMYR_PLAYWRIGHT).href);
+const browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1200,height:500}});
+ // Local test document at the real site origin; all image endpoint requests
+ // remain real production requests. No credentials or private data are used.
+ await page.route(origin+'/__svg-smoke-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><body style="margin:0;background:#faf5e8"></body>'}));
+ await page.goto(origin+'/__svg-smoke-fixture');
+ const source=stripTypeScriptTypes(await readFile(new URL('../../src/lib/relations/export-map.ts',import.meta.url),'utf8'),{mode:'strip'}).replaceAll('export async function','async function');
+ await page.addScriptTag({content:source+'\nwindow.capture=serializeDiplomaticSnapshot; window.letter=serializeDiplomaticMap;'});
+ const result=await page.evaluate(async assets=>{
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 980 280');
+  svg.setAttribute('width','980');svg.setAttribute('height','280');
+  for(let i=0;i<assets.length;i++){
+   const a=assets[i],x=(i%7)*140,y=Math.floor(i/7)*140;
+   const img=document.createElementNS(ns,'image');
+   for(const [k,v] of Object.entries({href:a.url,x:x+10,y:y+10,width:120,height:120}))img.setAttribute(k,String(v));
+   svg.append(img);
+  }
+  document.body.append(svg);
+  const capture=await window.capture(svg,'Grandragon','14 brasões públicos');
+  const letter=await window.letter(svg,'Grandragon','14 brasões públicos');
+  for(const exported of [capture,letter]){
+   if(exported.missingImages!==0)throw Error('Missing '+exported.missingImages+' crests');
+   const parsed=new DOMParser().parseFromString(exported.content,'image/svg+xml');
+   const images=Array.from(parsed.querySelectorAll('image'));
+   if(images.length!==14)throw Error('Expected 14 images, found '+images.length);
+   for(const img of images){
+    const href=img.getAttribute('href');
+    if(!href?.startsWith('data:image/'))throw Error('External image reference');
+    const probe=new Image();probe.src=href;await probe.decode();
+    if(!probe.naturalWidth||!probe.naturalHeight)throw Error('Invalid embedded image');
+   }
+  }
+  // Rasterize the final SVG and verify each of its 14 cells actually renders.
+  const blobUrl=URL.createObjectURL(new Blob([capture.content],{type:'image/svg+xml'}));
+  const picture=new Image();picture.src=blobUrl;await picture.decode();
+  const canvas=document.createElement('canvas');canvas.width=980;canvas.height=280;
+  const ctx=canvas.getContext('2d');ctx.drawImage(picture,0,0,980,280);
+  for(let i=0;i<14;i++){
+   const x=(i%7)*140+10,y=Math.floor(i/7)*140+10;
+   const pixels=ctx.getImageData(x,y,120,120).data;
+   let colored=0;for(let j=0;j<pixels.length;j+=4){
+    if(Math.abs(pixels[j]-250)+Math.abs(pixels[j+1]-245)+Math.abs(pixels[j+2]-232)>45)colored++;
+   }
+   if(colored<200)throw Error('Crest did not render: '+assets[i].name);
+  }
+  URL.revokeObjectURL(blobUrl);
+  return {svg:capture.content,letter:letter.content,png:canvas.toDataURL('image/png').split(',')[1]};
+ },assets);
+ const dir='/tmp/cormyr-relations-svg-smoke';await mkdir(dir,{recursive:true});
+ await writeFile(dir+'/grandragon-capture.svg',result.svg);
+ await writeFile(dir+'/grandragon-letter.svg',result.letter);
+ await writeFile(dir+'/grandragon-render.png',Buffer.from(result.png,'base64'));
+ console.log('PASS: 14 actual embedded crests in each SVG, all 14 rendered in Chromium.');
+}finally{await browser.close();}
