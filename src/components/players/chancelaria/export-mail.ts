@@ -35,12 +35,14 @@ const label=(v:unknown)=>String(v??'Não informado').replace(/[\r\n]+/g,' ').tri
 const state=(v:unknown)=>v==='draft'?'Rascunho (não enviado)':v==='scheduled'?'Programada (não entregue)':v==='delivered'||!v?'Entregue':label(v);
 function body(text:string){
  // Keep verbatim text, even if it contains Markdown or a code fence itself.
- const fence='`'.repeat(Math.max(3,...Array.from(text.matchAll(/`+/g),m=>m[0].length+1)));
+ let length=3;
+ for(const m of text.matchAll(/`+/g))length=Math.max(length,m[0].length+1);
+ const fence='`'.repeat(length);
  return [fence+'text',text,fence].join('\n');
 }
 
 export function formatMailArchive({mail,houses,players,narratorId,extractedAt,campaignDate}:{
- mail:ExportMailPage;houses:ExportHouse[];players:ExportPlayer[];narratorId:string;extractedAt:string;campaignDate?:string;
+ mail:ExportMailPage;houses:ExportHouse[];players:ExportPlayer[];narratorId:string;extractedAt:string;campaignDate?:string|undefined;
 }):{markdown:string;conversations:number;messages:number}{
  const houseName=(id:string|null|undefined)=>id?houses.find(h=>h.id===id)?.name??id:null;
  const player=(id:string|null|undefined)=>players.find(p=>id&&p.id===id);
@@ -83,15 +85,15 @@ export function formatMailArchive({mail,houses,players,narratorId,extractedAt,ca
    '- **Semana:** '+label(root.delivery_week??root.letter_number),'- **Mensagens:** '+(1+c.items.length),'');
   const append=(index:number,id:string,author:string,to:string,record:Record<string,unknown>,text:string,replyTo?:unknown)=>{
    lines.push('### Mensagem '+index+(index===1?' — Missiva original':' — Resposta'),'','- **ID:** '+id,
-    '- **Origem:** '+label(record.source??(index>1?'Resposta histórica / origem não registrada':'Não registrada')),
-    '- **De:** '+label(author),'- **Para:** '+label(to),'- **Status:** '+state(record.publication_state),
-    '- **Data de Cormyr:** '+label(record.campaign_date),'- **Registro (UTC):** '+label(record.created_at),
-    '- **Entrega (UTC):** '+label(record.delivered_at),'- **Semana de criação:** '+label(record.creation_week),
-    '- **Semana de entrega:** '+label(record.delivery_week));
+    '- **Origem:** '+label(record['source']??(index>1?'Resposta histórica / origem não registrada':'Não registrada')),
+    '- **De:** '+label(author),'- **Para:** '+label(to),'- **Status:** '+state(record['publication_state']),
+    '- **Data de Cormyr:** '+label(record['campaign_date']),'- **Registro (UTC):** '+label(record['created_at']),
+    '- **Entrega (UTC):** '+label(record['delivered_at']),'- **Semana de criação:** '+label(record['creation_week']),
+    '- **Semana de entrega:** '+label(record['delivery_week']));
    if(replyTo)lines.push('- **Em resposta a:** '+label(replyTo));
-   if(record.court_assignment)lines.push('- **Vínculo de corte:** '+label(record.court_assignment));
-   if(record.court_member_id)lines.push('- **ID de membro da corte:** '+label(record.court_member_id));
-   if(record.military_unit_id)lines.push('- **ID de unidade militar:** '+label(record.military_unit_id));
+   if(record['court_assignment'])lines.push('- **Vínculo de corte:** '+label(record['court_assignment']));
+   if(record['court_member_id'])lines.push('- **ID de membro da corte:** '+label(record['court_member_id']));
+   if(record['military_unit_id'])lines.push('- **ID de unidade militar:** '+label(record['military_unit_id']));
    lines.push('',body(text),'');
   };
   append(1,root.id,named(root.sender_name,root.origin_house_id??player(root.sender_player_id)?.roster_house_id),recipient(root),root,root.content);
@@ -99,7 +101,7 @@ export function formatMailArchive({mail,houses,players,narratorId,extractedAt,ca
    if(item.letter){const l=item.letter;append(i+2,l.id,named(l.sender_name,l.origin_house_id??player(l.sender_player_id)?.roster_house_id),recipient(l),l,l.content,l['reply_to_id']??root.id);}
    else if(item.reply){const r=item.reply,record=r as unknown as Record<string,unknown>;
     const p=user(r.author_user_id),target=user(r.recipient_user_id);
-    append(i+2,r.id,named(r.author_name??p?.name??'Resposta',value(record.house_id)??p?.roster_house_id),
+    append(i+2,r.id,named(r.author_name??p?.name??'Resposta',value(record['house_id'])??p?.roster_house_id),
      r.recipient_user_id===narratorId?'Narrador':target?named(target.name,target.roster_house_id):'Destinatário não registrado',
      record,r.content??'',r.reply_to_id??r.letter_id);
    }
