@@ -1,4 +1,6 @@
 import {describe,it,expect} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {documentaryMarriages,documentaryMarriageTies,marriagePair,marriagesForHouse} from './documentary-marriages';
 import {buildRelationFocusGraph} from './map-model';
 const ids=new Set(documentaryMarriages.flatMap(m=>[m.a,m.b]));
@@ -7,6 +9,24 @@ describe('documentary marriages',()=>{
  it('contains unique non-self records with evidence and valid classifications',()=>{
   expect(new Set(documentaryMarriages.map(m=>marriagePair(m.a,m.b)+':'+m.personA)).size).toBe(documentaryMarriages.length);
   expect(documentaryMarriages.every(m=>m.a!==m.b&&m.note.length>10)).toBe(true);
+ });
+ it('validates every documentary endpoint against the canonical 173-House catalog',()=>{
+  const raw=readFileSync(resolve(process.cwd(),'public/cormyr/data.js'),'utf8');
+  const data=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)) as {regions:{houses:{nobleId:string}[]}[]};
+  const canonical=new Set(data.regions.flatMap(r=>r.houses.map(h=>h.nobleId)));
+  expect(canonical.size).toBe(173);
+  expect(documentaryMarriages.every(m=>canonical.has(m.a)&&canonical.has(m.b))).toBe(true);
+  expect(new Set(documentaryMarriages.map(m=>[m.personA,m.personB].sort().join('|'))).size).toBe(documentaryMarriages.length);
+ });
+ it('consolidates multiple marriages into one bilateral edge and suppresses extinct endpoints',()=>{
+  const active=new Set([...ids].filter(id=>id!=='marliir'&&id!=='obarskyr'));
+  const a=documentaryMarriageTies('ravenhill',[],active).filter(t=>t.id==='documentary-marriage:calantar:ravenhill');
+  const b=documentaryMarriageTies('calantar',[],active).filter(t=>t.id==='documentary-marriage:calantar:ravenhill');
+  expect(a).toHaveLength(1);expect(b).toEqual(a);
+  expect(a[0]?.title).toContain('Meryn Ravenhill');
+  expect(a[0]?.title).toContain('Lyanna Ravenhill');
+  expect(a[0]?.title).toContain('Bram Ravenhill');
+  expect(documentaryMarriageTies('spurbright',[],active).some(t=>t.source.id==='marliir'||t.target.id==='marliir')).toBe(false);
  });
  it('projects confirmed marriages symmetrically without duplicate edges',()=>{
   const a=documentaryMarriageTies('ashkar',[],ids),b=documentaryMarriageTies('qazir',[],ids);
