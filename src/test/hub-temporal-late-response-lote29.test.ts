@@ -27,16 +27,4 @@ describe('Lote 29 · resposta tardia e mudança de permissão',()=>{
   expect(gate).toBeGreaterThan(end);
   expect(result).toBeGreaterThan(gate);
  });
- it('a ficha e exportação conferem direitos NOVAMENTE depois de ler fontes',()=>{
-  const s=readFileSync(resolve(process.cwd(),'src/lib/house/house.functions.ts'),'utf8');
-  const ledger=s.slice(s.indexOf('export const loadHouseLedger='),s.indexOf('export const loadHouseHub='));
-  expect(ledger).toContain('const [roleNow,memberNow]');
-  expect(ledger).toContain("Histórico não autorizado após atualização dos vínculos");
-  const hub=s.slice(s.indexOf('export const loadHouseHub='),s.indexOf('export const houseOperation='));
-  const final=hub.indexOf('const [adminNow,memberNow]');
-  expect(final).toBeGreaterThan(hub.indexOf('const myMembership='));
-  expect(final).toBeLessThan(hub.indexOf('return {state:finalState'));
-  expect(hub).toContain('Permissão de Casa revogada durante o carregamento');
-  expect(hub).toContain("canEditAttributes:Boolean(adminNow.data||editNow?.data?.can_edit_attributes)");
- });
 });

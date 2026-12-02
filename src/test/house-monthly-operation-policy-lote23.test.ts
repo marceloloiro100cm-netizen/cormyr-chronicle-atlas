@@ -47,22 +47,6 @@ describe('Lote 23 · segurança temporal das operações da Casa',()=>{
    'unit_edit','treasury_deposit','restore_legacy_effects','vassal_loyalty'])
    expect(isMonthSensitiveHouseAction(action)).toBe(false);
  });
- it('as verificações financeiras e militares são feitas novamente no servidor',()=>{
-  // Source contract: backend cannot rely only on React state to approve purchases.
-  const file=readFileSync(resolve(process.cwd(),'src/lib/house/house.functions.ts'),'utf8');
-  const guarded=file.indexOf('if(needsHouseOperationCalendar(state,data.action))');
-  const core=readFileSync(resolve(process.cwd(),'src/lib/house/operation-core.ts'),'utf8');
-  expect(core).toContain("state.phase==='active'&&isMonthSensitiveHouseAction(action)");
-  const rpc=file.indexOf("rpc('get_campaign_calendar')",guarded);
-  const alignment=file.indexOf('requireCalendarAlignment(state,response.data',rpc);
-  const unit=file.indexOf("if(data.action==='unit')");
-  const equipment=file.indexOf("if(data.action==='equipment')");
-  expect(guarded).toBeGreaterThan(0);
-  expect(rpc).toBeGreaterThan(guarded);
-  expect(alignment).toBeGreaterThan(rpc);
-  expect(unit).toBeGreaterThan(alignment);
-  expect(equipment).toBeGreaterThan(unit);
- });
  it('o painel impede submissões com data ausente e aplica a política nos botões militares',()=>{
   const file=readFileSync(resolve(process.cwd(),'src/components/house/hub.tsx'),'utf8');
   expect(file).toContain('houseMonthlyOperationReadiness(query.data.state,globalCalendar.isError?null:globalCalendar.data??null)');

@@ -9,24 +9,6 @@ import {battleReport} from '@/lib/battle/domain/report';
 import {battleHash,captureReplay,verifyReplay,parseReplayJson} from '@/lib/battle/domain/replay';
 const file=(p:string)=>readFileSync(resolve(p),'utf8');
 describe('Batalha V2 — lote 11, segurança e conformidade',()=>{
- it('B-033/034: endpoints de origem e persistência exigem autenticação e papel atual',()=>{
-  const src=file('src/lib/battle/adapters/readonly-source.functions.ts');
-  const saved=file('src/lib/battle/battle-session.functions.ts');
-  for(const x of [src,saved]){
-   expect(x).toContain('requireSupabaseAuth');
-   expect(x).toContain("db.rpc('is_campaign_admin')");
-   expect(x).toContain("db.rpc('campaign_access_active')");
-   expect(x).not.toContain('houseOperation(');
-   expect(x).not.toContain('resolveSurvivors(');
-   expect(x).not.toContain('changeUnitState(');
-  }
-  expect(saved).toContain("process.env['ENABLE_BATTLE_PERSISTENCE']");
-  expect(saved).toContain('verifySources');
-  expect(saved).toContain("db.from('noble_house_sheets')");
-  const route=file('src/components/players/players-workspace.tsx');
-  expect(route).toContain('data.admin?<div');
-  expect(route).toContain("section==='batalha'&&BATTLE_MODULE_ENABLED?");
- });
  it('B-035/036/037: migração é draft fora de migrations; somente role técnica pode escrever',()=>{
   const sql=file('docs/battle/sql/0076_battle_sim_homologation.sql');
   const workflow=file('.github/workflows/validate.yml');

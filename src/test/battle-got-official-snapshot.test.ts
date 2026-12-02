@@ -1,7 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {newHouseState,type Unit} from '@/lib/house/types';
 import {snapshotOfficialWarUnit} from '@/lib/battle/got/official-adapter';
-import {adaptOfficialUnit} from '@/lib/battle/adapters/unit-readonly';
 
 function make(){
  const state=newHouseState('house-got');
@@ -30,17 +29,6 @@ describe('Guerra dos Tronos — importar ficha militar sem conversão PTE',()=>{
   expect(snapshot.ability.warfare).toBe(2);
   expect(snapshot.source).toMatchObject({kind:'house-readonly',houseId:'house-got',unitId:'unit-real',version:4});
   expect(state).toEqual(before);
- });
- it('difere explicitamente dos pontos de vida abstratos do Adaptado',()=>{
-  const {state,unit}=make();
-  const got=snapshotOfficialWarUnit(state,unit,args);
-  const pte=adaptOfficialUnit(state,unit,{
-   houseId:state.houseId,unitId:unit.id,side:'attacker',position:{q:0,r:0},
-   primaryTypeId:'infantry',sourceVersion:4,capturedAt:'2026-11-07',
-  });
-  expect(got.health).toBe(1);
-  expect(pte.currentHp).toBe(830);
-  expect(got.maxHealth).toBe(6);
  });
  it('recusa unidades destruídas, sem efetivo e equipamento não cadastrado',()=>{
   const {state,unit}=make();

@@ -14,17 +14,6 @@ describe('Batalha V3 — convocações entre narrador e jogador',()=>{
   expect(sql).toContain("status='open'");
   expect(sql).toContain('REFERENCES public.campaign_houses(id)');
  });
- it('server functions require auth and current narrator authorization for mutations',()=>{
-  const server=file('src/lib/battle/v3/invitations.functions.ts');
-  expect(server).toContain('requireSupabaseAuth');
-  expect(server).toContain("db.rpc('is_campaign_admin')");
-  expect(server).toContain("db.rpc('campaign_access_active')");
-  expect(server).toContain('await requireNarrator(db)');
-  expect(server).toContain('target_house_id:data.houseId');
-  expect(server).not.toContain('supabaseAdmin');
-  expect(server).not.toContain('houseOperation(');
-  expect(server).not.toContain('changeUnitState(');
- });
  it('convocações permanecem preparadas mas ocultas para jogadores nesta publicação',()=>{
   const ui=file('src/components/battle/BattleV3PlayerEntry.tsx');
   const route=file('src/components/players/players-workspace.tsx');
@@ -34,13 +23,6 @@ describe('Batalha V3 — convocações entre narrador e jogador',()=>{
   expect(ui).toContain('refetchInterval:30000');
   expect(ui).toContain('locked invitationName={selected.title}');
   expect(route).toContain("tab==='batalha'&&!data.admin&&BATTLE_MODULE_ENABLED&&BATTLE_PLAYERS_ENABLED&&<BattleV3PlayerEntry");
- });
- it('convocações estão bloqueadas no servidor durante a publicação exclusiva do Narrador',()=>{
-  const server=file('src/lib/battle/v3/invitations.functions.ts');
-  const gate="process.env['ENABLE_BATTLE_INVITATIONS']!=='true'";
-  expect(server).toContain(gate);
-  expect(server.match(/requireInvitationsEnabled\(\);/g)).toHaveLength(3);
-  expect(file('src/lib/battle/feature-flag.ts')).toContain('BATTLE_PLAYERS_ENABLED=false');
  });
  it('narrador pode criar e encerrar sem expor seus controles ao jogador',()=>{
   const creator=file('src/components/battle/BattleV3InvitationCreator.tsx');

@@ -22,7 +22,7 @@ export const EXECUTION_ITEMS=Object.freeze([
   ]),
   item(9,'Permissoes dos tres perfis','security',[
     'scripts/firebase/lot5-role-security.integration.mjs',
-    'src/lib/auth/role-self-audit.test.ts',
+    'src/lib/auth/firebase-role-self-acceptance.test.ts',
   ]),
   item(11,'Casas nobres e livro-caixa','houses',[
     'scripts/firebase/noble-house-service.integration.mjs',

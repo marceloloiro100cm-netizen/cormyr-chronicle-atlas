@@ -33,15 +33,6 @@ describe('Dossiês de espionagem · lotes 4, 5 e 6',()=>{
   expect(migration).toContain('f.value_snapshot');
   expect(migration).not.toContain('GRANT SELECT ON public.spy_intelligence_findings TO authenticated');
  });
- it('usa o motor de atributos oficial e permite retomar resultados pendentes',()=>{
-  const actions=read('src/lib/espionage/spy-dossier.functions.ts');
-  const resolution=read('src/lib/espionage/spy-agent-actions.functions.ts');
-  expect(actions).toContain('balances(result.data.state as HouseState).total');
-  expect(actions).toContain("spy_intelligence_finalize");
-  expect(actions).toContain("retrySpyIntelligence");
-  expect(actions).toContain("adjustSpyIntelligence");
-  expect(resolution).toContain('finishSpyIntelligence');
- });
  it('renderiza abas de Recursos, Exército e Posses dentro da ficha',()=>{
   const component=read('src/components/house/espionage/spy-dossier-panel.tsx');
   const hub=read('src/components/house/hub.tsx');

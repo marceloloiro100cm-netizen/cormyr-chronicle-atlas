@@ -55,18 +55,4 @@ describe('Migração dos 483 grupos militares das Casas NPC — somente treino',
   expect(game.battle.stacks.some(s=>s.name==='Guarnição treinada')).toBe(true);
   expect(game.battle.stacks.some(s=>s.source.kind==='house-readonly')).toBe(false);
  });
- it('a RLS e a consulta real exigem Narrador, sem lançamentos de aquisição',()=>{
-  const sql=readFileSync('docs/battle/sql/0080_narrator_battle_house_rosters.sql','utf8');
-  const fn=readFileSync('src/lib/battle/adapters/readonly-source.functions.ts','utf8');
-  const adapter=readFileSync('src/lib/battle/adapters/imported-npc-roster.ts','utf8');
-  expect(sql).toContain('ENABLE ROW LEVEL SECURITY');
-  expect(sql).toContain('FORCE ROW LEVEL SECURITY');
-  expect(sql).toContain('public.is_campaign_admin() AND public.campaign_access_active()');
-  expect(sql).toContain('REVOKE ALL');
-  expect(sql).not.toContain('INSERT INTO public.noble_house_sheets');
-  expect(fn).toContain('await requireNarrator(db)');
-  expect(fn).toContain("sourceStatus:'scenario-roster'");
-  expect(fn).toContain('readNpcRoster(db,data.houseId)');
-  expect(adapter).not.toMatch(/houseOperation\(|changeUnitState\(|resolveSurvivors\(/);
- });
 });

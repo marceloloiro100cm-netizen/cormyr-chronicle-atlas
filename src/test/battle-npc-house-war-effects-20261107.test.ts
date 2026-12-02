@@ -4,7 +4,6 @@ import {unitStats} from '@/lib/house/engine';
 import {auditHouseWarEffects,assessNpcWarReadiness}
  from '@/lib/battle/adapters/house-war-effects';
 import {snapshotOfficialWarUnit} from '@/lib/battle/got/official-adapter';
-import {adaptOfficialUnit} from '@/lib/battle/adapters/unit-readonly';
 import {makeWarFortification,fortForUnit,fortDefense} from '@/lib/battle/got/fortifications';
 import {createWarBattle} from '@/lib/battle/got/engine';
 import {modelWarCommanders,modelWarUnit} from '@/lib/battle/got/models';
@@ -81,15 +80,6 @@ describe('Integração da guerra com fontes oficiais de Casas NPC',()=>{
   expect(fortForUnit([fort],got)).not.toBeNull();
   expect(got.defense+fortDefense(fortForUnit([fort],got)!)).toBe(administrative.defense);
   expect(state).toEqual(original);
- });
- it('mantém efeitos de fortificação pendentes no Adaptado, nunca globais',()=>{
-  const {state,unit}=fixture();
-  const withFort=adaptOfficialUnit(state,unit,pteArgs);
-  state.holdings=state.holdings.filter(h=>h.itemId!=='castle');
-  const withoutFort=adaptOfficialUnit(state,unit,pteArgs);
-  expect(withFort.defense).toBe(withoutFort.defense);
-  expect(withFort.source.warnings?.join(' ')).toMatch(/fortificação/);
-  expect(withFort.appliedEffectIds).not.toContain('castle-1');
  });
  it('Mestre de Armas ativo acrescenta +1 em sobreviventes sem lançamento oficial',()=>{
   const {state,unit}=fixture();

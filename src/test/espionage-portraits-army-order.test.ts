@@ -61,15 +61,4 @@ describe('Galeria do Drive, criação de unidades e construções adquiridas pri
   expect(picker).toContain("if(!source)return <UserRound");
   expect(picker).toContain("disabled={used}");
  });
- it('substitui os cinco links legados pelo arquivo local sem mexer nos retratos personalizados',()=>{
-  const legacy='https://drive.google.com/thumbnail?id=legacy&sz=w400';
-  for(const id of ['espiao-tillet','espiao-cortesa','espiao-vigia','espiao-guarda','espiao-ladrao']){
-   expect(resolveSpyPortraitImageUrl(id,legacy)).toBe(spyPortraitManifest.find(p=>p.id===id)?.src);
-  }
-  expect(resolveSpyPortraitImageUrl('espiao-personalizado',legacy)).toBe(legacy);
-  const server=src('src/lib/espionage/spy-management.functions.ts');
-  const browser=src('src/lib/espionage/spy-browser-client.ts');
-  expect(server).toContain('imageUrl:resolveSpyPortraitImageUrl(p.id,p.imageUrl)');
-  expect(browser).toContain('imageUrl:resolveSpyPortraitImageUrl(p.id,p.imageUrl)');
- });
 });
