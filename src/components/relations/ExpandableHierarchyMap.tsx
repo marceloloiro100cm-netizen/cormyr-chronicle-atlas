@@ -21,7 +21,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
  const [expanded,setExpanded]=useState<Set<string>>(()=>new Set([rootId]));
  const [selected,setSelected]=useState(rootId);
  const [camera,setCamera]=useState<Camera>(base);
- const outer=useRef<HTMLDivElement>(null),svg=useRef<SVGSVGElement>(null);
+ const outer=useRef<HTMLElement>(null),svg=useRef<SVGSVGElement>(null);
  const {active,activate,deactivate}=useMapActivation(outer);
  const drag=useRef<{id:number;x:number;y:number;moved:boolean}|null>(null);
  const contacts=useRef(new Map<number,{x:number;y:number}>());
@@ -34,7 +34,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus}:{rootId:s
   const wheel=(ev:WheelEvent)=>{
    if(!active||ev.deltaY===0)return;
    ev.preventDefault();
-   const matrix=el.getScreenCTM();
+   const matrix=el.getScreenCTM?.();
    setCamera(v=>{let x=.5,y=.5;if(matrix){const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix.inverse());x=(p.x-v.x)/v.width;y=(p.y-v.y)/v.height;}
     return zoom(v,ev.deltaY<0?1.13:1/1.13,x,y);});
   };
