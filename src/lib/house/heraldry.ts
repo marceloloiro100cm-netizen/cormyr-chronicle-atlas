@@ -1,6 +1,6 @@
 /** Public visual identities only. Never use this list to decide permissions or ownership. */
 export const HERALDIC_HOUSES = [
-  'goldfin','ashkar','fewmerry','grantass','harcourt','everlost','silversky','erdenor',
+  'goldfin','ashkar','fewmerry','grantass','harcourt','everlost','silversky','erdenor','susfridun',
 ] as const;
 export type HeraldicHouse = typeof HERALDIC_HOUSES[number];
 

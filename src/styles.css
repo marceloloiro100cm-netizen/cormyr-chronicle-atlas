@@ -999,6 +999,7 @@ button.military-pip:disabled{opacity:.35;cursor:not-allowed}
 .campaign-theme[data-house-theme="everlost"]{--house-page-main:#4b4a48;--house-page-metal:#bb6c73;--house-page-lustre:#f0d7d7;--house-page-banner:url('/house-flags/player-everlost.webp')}
 .campaign-theme[data-house-theme="silversky"]{--house-page-main:#102951;--house-page-metal:#d1d8de;--house-page-lustre:#f0f5fa;--house-page-banner:url('/house-flags/player-silversky.webp')}
 .campaign-theme[data-house-theme="erdenor"]{--house-page-main:#570f1f;--house-page-metal:#d5b37e;--house-page-lustre:#f3dcae;--house-page-banner:url('/house-flags/player-erdenor.webp')}
+.campaign-theme[data-house-theme="susfridun"]{--house-page-main:#3b0707;--house-page-metal:#e8b63f;--house-page-lustre:#ffe59e;--house-page-banner:url('/house-flags/player-susfridun.webp')}
 .campaign-theme[data-house-theme]::before{
  content:'';
  position:absolute;

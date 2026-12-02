@@ -15,7 +15,7 @@ vi.mock('@/components/campaign-content',()=>({
 afterEach(cleanup);
 
 describe('personalização heráldica sem alteração de campos',()=>{
- it('reconhece somente as oito Casas e confirma os arquivos estáticos',()=>{
+ it('reconhece as Casas heráldicas oficiais e confirma os arquivos estáticos',()=>{
   for(const house of HERALDIC_HOUSES){
    expect(heraldicHouseKey('Casa '+house.toUpperCase())).toBe(house);
    const url=heraldicCrestUrl(house)!;
