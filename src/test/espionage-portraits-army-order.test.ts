@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {existsSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {acquiredFirst} from '@/lib/house/acquired-first';
-import {spyPortraitManifest,resolveSpyPortraitImageUrl} from '@/lib/espionage/spy-portrait-manifest';
+import {spyPortraitManifest} from '@/lib/espionage/spy-portrait-manifest';
 const src=(name:string)=>readFileSync(resolve(name),'utf8');
 describe('Galeria do Drive, criação de unidades e construções adquiridas primeiro',()=>{
  it('mantém ordem original entre adquiridas e não adquiridas',()=>{

@@ -1,8 +1,8 @@
 import {describe,it,expect} from 'vitest';
 import {newHouseState,type HouseState,type CatalogItem} from '@/lib/house/types';
 import {CORE_CATALOG} from '@/lib/house/catalog';
-import {activeHoldings,balances,houseSeason,quote,purchase,settlementCapacity,requirements} from '@/lib/house/engine';
-import {rollPreview,confirmFortune} from '@/lib/house/fortune';
+import {activeHoldings,houseSeason,quote,settlementCapacity,requirements} from '@/lib/house/engine';
+import {confirmFortune} from '@/lib/house/fortune';
 const item=(id:string):CatalogItem=>{const x=CORE_CATALOG.find(i=>i.id===id);if(!x)throw new Error(id);return x;};
 const house=(terrain='plains',community='hamlet')=>{
  const s=newHouseState('batch5');s.base={defense:100,influence:100,lands:100,law:30,population:20,power:100,wealth:100};

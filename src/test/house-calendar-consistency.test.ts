@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {newHouseState} from '@/lib/house/types';
-import {calendarMonthIndex,calendarDrift,requireCalendarAlignment,reconcileHouseCalendar} from '@/lib/house/calendar-consistency';
+import {calendarMonthIndex,calendarDrift,reconcileHouseCalendar} from '@/lib/house/calendar-consistency';
 import {balances} from '@/lib/house/engine';
 
 describe('Lote complementar: Harptos global e reconciliação da Casa',()=>{
@@ -25,14 +25,6 @@ describe('Lote complementar: Harptos global e reconciliação da Casa',()=>{
   expect(calendarDrift(s.month,{year:1522,month:2})).toMatchObject({status:'behind',delta:2});
   expect(calendarDrift(s.month,{year:1522,month:0})).toMatchObject({status:'synced',delta:0});
   expect(calendarDrift(s.month,{year:1521,month:11})).toMatchObject({status:'ahead',delta:-1});
- });
- it('impede Sorte e ações mensais se a Casa ativa está fora do período',()=>{
-  const s=make();
-  expect(()=>requireCalendarAlignment(s,{year:1522,month:1})).toThrow('atrasada');
-  expect(()=>requireCalendarAlignment(s,{year:1521,month:11})).toThrow('adiantada');
-  expect(()=>requireCalendarAlignment(s,{year:1522,month:0})).not.toThrow();
-  const draft={...s,phase:'draft' as const};
-  expect(()=>requireCalendarAlignment(draft,{year:1522,month:10})).not.toThrow();
  });
  it('concilia atraso com justificativa, conclui obra e preserva estado anterior',()=>{
   const s=make();const next=reconcileHouseCalendar(s,{year:1522,month:2},'Conciliação oficial aprovada pelo Narrador.');

@@ -406,57 +406,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   </section>;
 }
 
-function ComposeHelp({openRound}:{openRound:number|null}){
-  return <><div className="chn-box"><h5>Regras de entrega</h5>
-    <p>Cartas do Narrador saem na semana escolhida; a sugestão é a próxima abertura{openRound!==null?` (Semana ${openRound+1})`:''}.</p>
-    <p>Cada Casa recebe sua própria cópia; um grupo não lê o outro.</p>
-    <p>Enquanto a semana do envio estiver aberta, dá para editar ou cancelar.</p></div>
-    <div className="chn-box"><h5>Atalhos</h5><p><kbd>Tab</kbd> recuo no texto · <kbd>Esc</kbd> fecha a escrita</p></div></>;
-}
-
 type HouseRow=Panel['houses'][number];
-function ConversationContext({c,data,uid,houses,related,isUnread,trashMode,onSelect,onManage,onDone,onError}:{
-  c:Conversation;data:Panel;uid:string;houses:HouseRow[];related:(houseId:string)=>Conversation[];isUnread:(c:Conversation)=>boolean;
-  trashMode:boolean;onSelect:(id:string)=>void;onManage?:((house:string)=>void)|undefined;onDone:()=>void;onError:(m:string)=>void;
-}){
-  const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
-    const r=await supabase.from('campaign_letter_consequences').select('id,letter_id,house_id,changes,active,created_at').eq('letter_id',c.root.id);
-    if(r.error)throw r.error;return (r.data??[]) as LetterConsequenceRow[];
-  }});
-  const lastUid=lastAuthor(c);
-  const lastName=lastUid===uid?'você':lastUid===c.root.sender_user_id?c.root.sender_name:c.items.filter(i=>i.authorUid===lastUid).at(-1)?.author;
-  const weeks=[...new Set([c.root.delivery_week,...c.letters.map(l=>l.delivery_week)].filter((n):n is number=>typeof n==='number'))].sort((a,b)=>a-b);
-  return <>
-    {c.kind==='geral'&&<div className="chn-box"><h5>Carta geral</h5><p>Enviada a várias Casas. Cada uma recebe a sua cópia e as respostas não se misturam.</p></div>}
-    {houses.map(h=>{
-      const group=narrationGroupOf(h.id);
-      const players=data.players.filter(p=>p.active&&p.roster_house_id===h.id).map(p=>p.name).join(', ');
-      const others=related(h.id);
-      return <div key={h.id} className="chn-hcard">
-        <div className="chn-hcard-head"><HouseMark house={h} size="lg"/>
-          <div><h3>Casa {h.name}</h3><p>{group?group.label:h.region??'Casa da temporada'}</p></div></div>
-        <dl className="chn-facts">
-          {h.lord_name&&<><dt>Lorde</dt><dd>{h.lord_name}</dd></>}
-          {h.castle&&<><dt>Sede</dt><dd>{h.castle}</dd></>}
-          {h.region&&<><dt>Região</dt><dd>{h.region}</dd></>}
-          {players&&<><dt>Jogador</dt><dd>{players}</dd></>}
-        </dl>
-        {onManage&&<button type="button" className="chn-btn chn-btn--sm" onClick={()=>onManage(h.id)}><Icon name="file" size={15}/>Abrir ficha da Casa</button>}
-        {others.length>0&&<div className="chn-box"><h5>Outras conversas com a Casa</h5>
-          {others.map(o=><button key={o.root.id} type="button" className="chn-mini" onClick={()=>onSelect(o.root.id)}>
-            {isUnread(o)?<span className="chn-udot"/>:<Icon name="missivas" size={14}/>}{o.root.subject}</button>)}</div>}
-      </div>;})}
-    <div className="chn-box"><h5>Nesta conversa</h5>
-      <p>{c.items.length+1} mensage{c.items.length===0?'m':'ns'}{weeks.length?` · semana${weeks.length>1?'s':''} ${weeks.join(', ')}`:''}</p>
-      {lastName&&<p>Última palavra: <b>{lastName}</b></p>}</div>
-    {!trashMode&&<div className="chn-box chn-tools">
-      <NarratorMailNotes letterId={c.root.id} userId={uid}/>
-      <LetterConsequences letterId={c.root.id} admin houses={data.houses.filter(h=>h.active).map(h=>({id:h.id,name:h.name}))}
-        suggestedHouse={c.root.origin_house_id??c.root.recipient_house_id??''} items={consequences.data??[]}
-        onSaved={onDone} onError={onError}/>
-    </div>}
-  </>;
-}
 
 function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,houseOf,trashMode,ctx,onBack,onRead,onUnread,onNoAction,onReopenAction,onContext,onDone,onError}:{
   c:Conversation;data:Panel;uid:string;admin:boolean;today:string;openRound:number|null;editHouses:Set<string>;

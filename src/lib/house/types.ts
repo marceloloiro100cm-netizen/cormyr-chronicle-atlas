@@ -66,8 +66,6 @@ export type HouseState = {
   creationBonusesApplied?: boolean | undefined;
   influenceBenefits?: InfluenceBenefit[] | undefined;
 };
-export type Ledger = { id: string; action: string; explanation: string; campaignMonth: number; before: Resources; after: Resources; rule: string; key: string; createdAt?: string | undefined; actor?: string | undefined };
-export type HouseDocument = { state: HouseState; version: number; ledger: Ledger[]; syncState: string };
 /** Mês 0 é sentinela de rascunho não sincronizado, nunca o presente.
  * O servidor deve exigir o calendário oficial antes de disponibilizar uma ficha nova.
  */

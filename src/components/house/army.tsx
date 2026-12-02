@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Swords, Plus } from 'lucide-react';
+import {Plus} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import { TRAINING, UNIT_TYPES, unitStats } from '@/lib/house/engine';

@@ -1,25 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { bearerHeaders, selectAuthBackend } from './token-provider';
 import { createFirebaseRestAuth, FirebaseAuthError, memoryStorage } from './firebase-rest-auth';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 const signIn = { localId: 'u1', idToken: 'id1', refreshToken: 'r1', expiresIn: '3600' };
-
-describe('selectAuthBackend', () => {
-  it('defaults to supabase and only the exact value picks firebase', () => {
-    expect(selectAuthBackend(undefined)).toBe('supabase');
-    expect(selectAuthBackend('')).toBe('supabase');
-    expect(selectAuthBackend('FIREBASE')).toBe('supabase');
-    expect(selectAuthBackend('firebase')).toBe('firebase');
-  });
-});
-describe('bearerHeaders', () => {
-  it('attaches the token, or nothing when absent or failing', async () => {
-    expect(await bearerHeaders({ getToken: async () => 't' })).toEqual({ Authorization: 'Bearer t' });
-    expect(await bearerHeaders({ getToken: async () => null })).toEqual({});
-    expect(await bearerHeaders({ getToken: async () => { throw new Error('x'); } })).toEqual({});
-  });
-});
 describe('firebase rest auth', () => {
   it('signs in against the emulator and returns the cached token', async () => {
     const f = vi.fn(async () => json(200, signIn));

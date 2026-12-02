@@ -1,9 +1,8 @@
 import {describe,it,expect} from 'vitest';
 import {balances} from '@/lib/house/engine';
-import {legacyCostIssues,reconcileLegacyCosts,previewLegacyCostReconciliation} from '@/lib/house/legacy-cost-reconciliation';
 import {newHouseState} from '@/lib/house/types';
 import {depositGold,donateGold,donateGlory,spendInfluence,redeemIntrigueBonus,pendingIntrigueBonuses,purchasedFortuneDice} from '@/lib/house/resource-transactions';
-import {rollPreview,fortuneLawModifier,fortunePopulationModifier,fortuneModifier} from '@/lib/house/fortune';
+import {rollPreview} from '@/lib/house/fortune';
 
 describe('item 17 — moeda, Glória e benefícios por Influência',()=>{
  it('ouro só entra por depósito conferido e doação só consome moedas disponíveis',()=>{
@@ -45,12 +44,5 @@ describe('item 17 — moeda, Glória e benefícios por Influência',()=>{
   expect(pendingIntrigueBonuses(used)).toBe(0);
   expect(used.permanent.influence).toBe(-2);
   expect(()=>redeemIntrigueBonus(used,'benefit-1')).toThrow('indisponível');
- });
-});
-describe('item 18 — modificadores mecânicos de Lei e População',()=>{
- it('exibe componentes da tabela sem contar o modificador duas vezes',()=>{
-  expect(fortuneLawModifier(30)).toBe(-2);
-  expect(fortunePopulationModifier(35)).toBe(3);
-  expect(fortuneModifier(30,35)).toBe(1);
  });
 });

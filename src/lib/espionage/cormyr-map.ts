@@ -10,8 +10,6 @@
  * A criação de missões continua bloqueada e exige as RPCs de aprovação.
  */
 import type {SpyRegionalConnection} from './region-turns';
-export const CORMYR_MAP_SOURCE='Mapa Politico de Cormyr.png · enviado pelo Narrador em 03/11/2026';
-export const CORMYR_MAP_VIEWBOX='0 0 1628 888';
 export type CormyrMappedRegion={
  name:string;fill:string;path:string;labelX:number;labelY:number;centerX:number;centerY:number;
  labelRotation?:number;
@@ -72,24 +70,6 @@ export const CORMYR_CARTOGRAPHIC_LAND_LINKS:readonly SpyRegionalConnection[]=
   id:`${String(i+1).padStart(8,'0')}-0000-4000-8000-${String(i+1).padStart(12,'0')}`,
   fromRegion,toRegion,passage:'land_neighbor' as const,bidirectional:true,version:1,
  }));
-
-/** Regra confirmada pelo Narrador em 03/11/2026:
- * TODAS as regiões com COSTA CONTÍNUA no Dragonmere compartilham uma
- * passagem marítima direta de UMA désdia, em ambos os sentidos.
- *
- * Inspeção da imagem política original: Crownlands (norte/oeste),
- * Shieldmark (nordeste) e Dragon Coast (sul) fazem margem ao lago.
- * Horselands e Swordmarch chegam perto da ponta oeste, mas não possuem
- * uma frente costeira contínua no mapa; não são incluídas por um
- * encontro de limites num único ponto. Sembia é externa ao jogo.
- *
- * Cada par é incluído UMA vez, totalizando três conexões possíveis.
- * Os links abaixo são homologação CARTOGRÁFICA de prévia; para executar
- * missões reais, a RPC protegida precisa registrar/validar a rota.
- */
-export const CORMYR_DRAGONMERE_COASTAL_REGIONS=[
- 'crownlands','shieldmark','dragoncoast',
-] as const;
 
 export const CORMYR_NARRATOR_APPROVED_SEA_LINKS:readonly SpyRegionalConnection[]=[
  {id:'99d28001-318a-477b-813e-4b6b7e263c31',fromRegion:'dragoncoast',

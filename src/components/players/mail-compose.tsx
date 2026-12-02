@@ -24,28 +24,6 @@ export type MailOptions={players:{id:string;name:string;houses:string[]}[];house
 export function useMailOptions(){
  return useQuery({queryKey:['mail-options'],queryFn:async()=>{const r=await supabase.rpc('mail_compose_options');if(r.error)throw r.error;return r.data as unknown as MailOptions;},staleTime:30000});
 }
-/** Resolve nomes legíveis de membro da corte e unidade militar a partir de mail_compose_options. */
-export function resolveMailLinkLabels(
- options:MailOptions|undefined,
- courtId:string|null|undefined,
- unitId:string|null|undefined,
-):{courtLabel:string|null;unitLabel:string|null}{
- if(!options?.houses?.length)return {courtLabel:null,unitLabel:null};
- let courtLabel:string|null=null;
- let unitLabel:string|null=null;
- for(const h of options.houses){
-  if(courtId&&!courtLabel){
-   const member=h.court?.find(c=>c.id===courtId);
-   if(member)courtLabel=member.role?`${member.name} · ${member.role}`:member.name;
-  }
-  if(unitId&&!unitLabel){
-   const unit=h.units?.find(u=>u.id===unitId);
-   if(unit)unitLabel=unit.name;
-  }
-  if((!courtId||courtLabel)&&(!unitId||unitLabel))break;
- }
- return {courtLabel,unitLabel};
-}
 export function mailSubmissionStatus(result:{duplicate:boolean;state:string;week:number|null;ids:string[]}):string{
  if(result.duplicate)return 'Envio já registrado; nenhuma cópia duplicada.';
  if(result.state==='draft')return `Rascunho salvo para ${result.ids.length} destinatário(s).`;

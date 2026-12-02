@@ -30,7 +30,3 @@ export function describeCharacterTrait(id:string){
   isAppliedByPreview:false as const,
  };
 }
-export const CHARACTER_TRAIT_DESCRIPTION_AUDIT={
- total:150,
- source:'Guerra dos Tronos RPG, capítulo 5, tabelas 5-1 e 5-2',
-} as const;

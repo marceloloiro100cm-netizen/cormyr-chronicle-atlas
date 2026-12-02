@@ -24,7 +24,6 @@ export const spyCounterintelligenceSchema=z.object({
   result:z.enum(['escaped','captured','dead']),
  }).strict()).max(12),
 }).strict();
-export type SpyCounterintelligence=z.infer<typeof spyCounterintelligenceSchema>;
 
 type RpcResponse={data:unknown;error:{message:string}|null};
 type Rpc=(name:string,args:Record<string,unknown>)=>Promise<RpcResponse>;

@@ -1,5 +1,5 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {useState} from 'react';
 import {NarratorCalendar} from '@/components/calendar/narrator-calendar';
@@ -299,7 +299,6 @@ describe('Lote 24 · publicação administrativa revalida todos os módulos',()=
   expect(mock.current.version).toBe(2);
  });
 });
-
 
 describe('Lote 32 · revalidação do cargo do Narrador antes de publicar',()=>{
  it('cargo revogado impede publicação apesar de prévia válida em cache',async()=>{

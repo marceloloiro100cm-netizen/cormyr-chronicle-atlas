@@ -8,7 +8,6 @@ import {assignSpyPortrait} from '@/lib/espionage/spy-agent-actions.functions';
 import {readSpyRecruitmentOptionsBrowser} from '@/lib/espionage/spy-browser-client';
 import type {SpyManagement} from '@/lib/espionage/spy-management.functions';
 import {SpyAvatar,SpyPortraitPicker} from './spy-portrait-picker';
-import {CustomImageUpload} from '../custom-image-upload';
 type Agent=SpyManagement['agents'][number];
 export function SpyAgentPortraitControl({houseId,agent,portraits,canEdit,customUrl=null,onCustomImage}:{
  houseId:string;agent:Agent;portraits:SpyManagement['portraits'];canEdit:boolean;

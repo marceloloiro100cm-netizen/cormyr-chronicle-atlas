@@ -24,17 +24,6 @@ describe('Espionagem P0 · integridade e segurança',()=>{
   expect(sql).toContain('BEGIN;');
   expect(sql).toContain('COMMIT;');
  });
- it('não confunde ausência de item pendente com uma missão bem-sucedida já premiada',()=>{
-  const sql=migration();
-  expect(sql).toContain('public.spy_intelligence_operation_status(p_operation uuid)');
-  expect(sql).toContain("THEN RETURN jsonb_build_object('status','missing_award')");
-  expect(sql).toContain("public.is_campaign_admin()");
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.spy_intelligence_operation_status(uuid)');
-  const server=read('src/lib/espionage/spy-dossier.functions.ts');
-  expect(server).toContain("db.rpc('spy_intelligence_operation_status'");
-  expect(server).toContain("if(status==='missing_award')");
-  expect(server).toContain('if(!pending)throw new Error');
- });
  it('mostra corretamente a divergência entre resolução e atualização do dossiê',()=>{
   const ui=read('src/components/house/espionage/spy-narrator-resolution.tsx');
   expect(ui).toContain('response.intelligenceStatus');

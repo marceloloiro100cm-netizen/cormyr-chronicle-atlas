@@ -10,7 +10,6 @@ import {acquiredFirst} from '@/lib/house/acquired-first';
 import {RESOURCE_NAMES,type CatalogItem,type HouseState,type Holding,type Requirement} from '@/lib/house/types';
 
 type Section='domains'|'fortifications'|'economy'|'spy';
-type Run=(action:'condition'|'domain_edit'|'domain_delete',args:Record<string,unknown>,reason:string)=>Promise<boolean>;
 const LABELS:Record<CatalogItem['category'],string>={
  terrain:'Terrenos',feature:'Características',community:'Comunidades',
  fortification:'Fortificações',estate:'Explorações',lifestyle:'Estilo de vida',

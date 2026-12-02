@@ -1,5 +1,5 @@
-import {handleTextareaTab,indentTextSelection,PARAGRAPH_INDENT} from '@/lib/text/textarea-indent';
-import {FESTIVALS,parseDate} from '@/lib/calendar/harptos';
+import {handleTextareaTab,PARAGRAPH_INDENT} from '@/lib/text/textarea-indent';
+import {parseDate} from '@/lib/calendar/harptos';
 import {
  safeNewspaperBlocks,type NewspaperBlock,type NewspaperEdition,type NewspaperImageFocus,
 } from './model';
@@ -153,11 +153,9 @@ export function validateSchedule(publishOn:string,hubDate:string):string|null{
  if(hubDate&&isScheduleDue(publishOn,hubDate))return 'A data precisa ser depois de hoje no Reino. Para publicar agora, use Publicar Edição.';
  return null;
 }
-export const KNOWN_FESTIVAL_IDS:readonly string[]=FESTIVALS.map(f=>f.id);
 
 // ---- Recuo de parágrafos na redação (compartilhado com missivas e documentos) ----
 export const NEWSPAPER_PARAGRAPH_INDENT=PARAGRAPH_INDENT;
-export const indentNewspaperText=indentTextSelection;
 export const handleNewspaperTextareaTab=handleTextareaTab;
 
 // ---- Texto digitado e colado nos campos da folha ----

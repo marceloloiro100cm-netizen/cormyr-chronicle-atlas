@@ -1,5 +1,4 @@
-import {dateKey,parseDate} from './harptos';
-import type {CampaignTimePreview} from './temporal-publication';
+import {parseDate} from './harptos';
 
 export type TemporalConsumerMode='projection'|'manual_review';
 export type TemporalConsumerStatus='informational'|'pending'|'reviewed'|'skipped';
@@ -66,40 +65,6 @@ export function validateTemporalConsumerDashboard(value:unknown):TemporalConsume
  }
  return value as unknown as TemporalConsumerDashboard;
 }
-
-export type TemporalBoundaryPreview={
- months:number;years:number;seasonChanges:boolean;
- backdated:boolean;manualEffectsApplied:false;
-};
-export function temporalBoundaryPreview(preview:CampaignTimePreview):TemporalBoundaryPreview{
- const from=parseDate(preview.from),to=parseDate(preview.to);
- if(!from||!to)throw new Error('Datas do Hub Temporal inválidas.');
- const season=(month:number)=>month<=1||month===11?'winter':
-  month<=4?'spring':month<=7?'summer':'autumn';
- return {
-  months:Math.abs((to.year*12+to.month)-(from.year*12+from.month)),
-  years:Math.abs(to.year-from.year),
-  seasonChanges:season(from.month)!==season(to.month),
-  backdated:preview.backdated,
-  manualEffectsApplied:false,
- };
-}
-
-/** Consumidores devem olhar exclusivamente a versão e a data do relógio
- * oficial. Não é permitido derivar tempo da rodada, navegador ou Casa.
- */
-export function temporalConsumerIdentity(consumerCode:string,calendarVersion:number){
- if(!/^[a-z][a-z0-9_-]{1,48}$/.test(consumerCode)||
-  !Number.isSafeInteger(calendarVersion)||calendarVersion<1)
-  throw new Error('Identificador de consumidor temporal inválido.');
- return consumerCode+':v'+calendarVersion;
-}
-export function validatedTemporalDate(key:string){
- const d=parseDate(key);
- if(!d)throw new Error('Data do consumidor temporal inválida.');
- return dateKey(d);
-}
-
 
 export type TemporalReleasePreflight={
  calendar_version:number;official_date:string;official_month:number;

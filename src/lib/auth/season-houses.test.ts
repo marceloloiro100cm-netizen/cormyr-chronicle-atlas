@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {readFileSync} from 'node:fs';
-import { loadSeasonHouses, loadFirebasePublicSeasonHouses, loginErrorMessage, shouldLeaveAuthPage } from './season-houses';
+import {loadSeasonHouses,loadFirebasePublicSeasonHouses} from './season-houses';
 const ok = (data: unknown) => () => Promise.resolve({ data, error: null });
 const fail = (message: string) => () => Promise.resolve({ data: null, error: { message } });
 const eight = Array.from({ length: 8 }, (_, i) => ({ id: `h${i}`, name: `Casa ${i}` }));
@@ -43,18 +43,6 @@ describe('loadSeasonHouses', () => {
     const rpc = vi.fn().mockResolvedValueOnce({ data: null, error: { message: 'Failed to fetch' } }).mockResolvedValue({ data: players, error: null });
     expect((await loadSeasonHouses({ catalog: ok(eight), playerHouses: rpc })).errors).toHaveLength(1);
     expect((await loadSeasonHouses({ catalog: ok(eight), playerHouses: rpc })).houses).toHaveLength(8);
-  });
-});
-describe('login helpers', () => {
-  it('maps sign-in errors', () => {
-    expect(loginErrorMessage({ message: 'Invalid login credentials' })).toBe('E-mail ou senha incorretos.');
-    expect(loginErrorMessage(new TypeError('Failed to fetch'))).toMatch(/indisponível/);
-  });
-  it('leaves /auth only with a signed-in user (narrator or player)', () => {
-    expect(shouldLeaveAuthPage('SIGNED_IN', true)).toBe(true);
-    expect(shouldLeaveAuthPage('SIGNED_IN', false)).toBe(false);
-    expect(shouldLeaveAuthPage('TOKEN_REFRESHED', true)).toBe(false);
-    expect(shouldLeaveAuthPage('INITIAL_SESSION', false)).toBe(false);
   });
 });
 

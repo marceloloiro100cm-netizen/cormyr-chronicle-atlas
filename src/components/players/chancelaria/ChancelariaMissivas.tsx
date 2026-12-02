@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useMemo,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {supabase} from '@/integrations/supabase/client';
 import {CampaignContent,ImagePicker,uploadImages,type PendingImage} from '@/components/campaign-content';
@@ -61,16 +61,6 @@ const QUEUE_TEXT:Record<QueueId,[string,string,string]>={
 const plain=(text:string)=>text.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[#*_>`]/g,'').replace(/\s+/g,' ').trim();
 const str=(value:unknown)=>typeof value==='string'&&value?value:null;
 type Compose={subject:string;content:string}|null|false;
-
-function readLocalReplyDraft(key:string):string{
-  try{return localStorage.getItem(key)??sessionStorage.getItem(key)??'';}catch{return '';}
-}
-function writeLocalReplyDraft(key:string,value:string){
-  try{
-    if(value)localStorage.setItem(key,value);
-    else{localStorage.removeItem(key);sessionStorage.removeItem(key);}
-  }catch{/* armazenamento indisponível */}
-}
 
 export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   data:Panel;me:Panel['players'][number]|undefined;onSave:()=>void;onError:(m:string)=>void;

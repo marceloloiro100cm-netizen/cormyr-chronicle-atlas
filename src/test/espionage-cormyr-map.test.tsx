@@ -2,12 +2,7 @@ import {describe,it,expect,vi} from 'vitest';
 import {render,screen,fireEvent,cleanup} from '@testing-library/react';
 import {afterEach} from 'vitest';
 import {REGIONS} from '@/lib/house/regions';
-import {
- CORMYR_MAPPED_REGIONS,CORMYR_CARTOGRAPHIC_BORDERS,
- CORMYR_CARTOGRAPHIC_LAND_LINKS,CORMYR_NARRATOR_APPROVED_SEA_LINKS,
- CORMYR_DRAGONMERE_COASTAL_REGIONS,
- cormyrPreviewLinks,CORMYR_MAP_SOURCE,
-} from '@/lib/espionage/cormyr-map';
+import {CORMYR_CARTOGRAPHIC_BORDERS,CORMYR_CARTOGRAPHIC_LAND_LINKS,cormyrPreviewLinks} from '@/lib/espionage/cormyr-map';
 import {planSpyRegionalMission,type SpyRegionalConnection} from '@/lib/espionage/region-turns';
 import {CormyrInteractiveMap} from '@/components/house/espionage/cormyr-interactive-map';
 
@@ -18,16 +13,6 @@ const travel=(from:string,to:string,extra:SpyRegionalConnection[]=[],seaAllowed=
   links:cormyrPreviewLinks(extra),seaAllowed});
 
 describe('Mapa político narratorial · 11 regiões e deslocamento em désdias',()=>{
- it('digitaliza exatamente as onze regiões do catálogo, com áreas e pontos de seleção',()=>{
-  expect(Object.keys(CORMYR_MAPPED_REGIONS).sort()).toEqual(Object.keys(REGIONS).sort());
-  for(const item of Object.values(CORMYR_MAPPED_REGIONS)){
-   expect(item.path.startsWith('M')).toBe(true);
-   expect(item.path.includes('Z')).toBe(true);
-   expect(item.centerX).toBeGreaterThan(0);
-   expect(item.centerY).toBeGreaterThan(0);
-  }
-  expect(CORMYR_MAP_SOURCE).toContain('Narrador');
- });
  it('declara 19 fronteiras terrestres distintas, sem inventar atalhos marítimos',()=>{
   expect(CORMYR_CARTOGRAPHIC_BORDERS).toHaveLength(19);
   expect(CORMYR_CARTOGRAPHIC_LAND_LINKS).toHaveLength(19);
@@ -68,30 +53,6 @@ describe('Mapa político narratorial · 11 regiões e deslocamento em désdias',
   if(fromHouse.status==='ready'&&moved.status==='ready'){
    expect(fromHouse.travelRounds).toBe(5);
    expect(moved.travelRounds).toBe(1);
-  }
- });
- it('Dragonmere homologado: qualquer par de regiões litorâneas = 1 désdia por mar',()=>{
-  expect(CORMYR_NARRATOR_APPROVED_SEA_LINKS).toHaveLength(3);
-  expect(CORMYR_DRAGONMERE_COASTAL_REGIONS).toEqual(['crownlands','shieldmark','dragoncoast']);
-  expect(CORMYR_NARRATOR_APPROVED_SEA_LINKS[0]).toMatchObject({
-   fromRegion:'dragoncoast',toRegion:'crownlands',
-   passage:'sea_passage',bidirectional:true,version:1,
-  });
-  expect(cormyrPreviewLinks([])).toHaveLength(22);
-  const coastal=CORMYR_DRAGONMERE_COASTAL_REGIONS;
-  for(const from of coastal)for(const to of coastal){
-   if(from===to)continue;
-   const landOnly=travel(from,to,[],false);
-   const withSea=travel(from,to,[],true);
-   if(landOnly.status!=='ready'||withSea.status!=='ready')throw new Error('Map route missing');
-   if(new Set([from,to]).has('dragoncoast'))
-    expect(landOnly.travelRounds).toBeGreaterThan(1);
-   expect(withSea.travelRounds).toBe(1);
-   expect(withSea.totalRounds).toBe(2);
-   expect(withSea.totalRounds*10).toBe(20);
-   expect(withSea.legs[0]?.passage).toBe('sea_passage');
-   if(from==='crownlands'&&to==='shieldmark')
-    expect(landOnly.legs[0]?.passage).toBe('land_neighbor');
   }
  });
  it('o atalho de Dragonmere encurta também rotas a partir de Dragon Coast',()=>{

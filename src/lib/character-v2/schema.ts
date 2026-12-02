@@ -73,5 +73,3 @@ export type CharacterV2=z.infer<typeof CharacterV2Schema>;
 export function emptyCharacterSkillRanks():Record<CharacterSkillId,number>{
   return Object.fromEntries(CHARACTER_SKILL_IDS.map(id=>[id,2])) as Record<CharacterSkillId,number>;
 }
-/** Desligado deliberadamente até migração/aceite do lote 12. */
-export const CHARACTER_V2_PLAYER_UI_ENABLED=false as const;

@@ -8,7 +8,7 @@
  * mas não consomem esses dez dias nem formam uma quarta désdia.
  * Nenhuma operação usa o calendário gregoriano ou Date.
  */
-import {FESTIVALS, MONTHS, dateKey, parseDate, type CampaignDate} from './harptos';
+import {FESTIVALS,dateKey,parseDate,type CampaignDate} from './harptos';
 
 export type HarptosDateInput = CampaignDate | string;
 export type HarptosSeason = 'winter' | 'spring' | 'summer' | 'autumn';
@@ -28,12 +28,6 @@ export type HarptosInterval = {
   crossedYears: number[];
   crossedSeasons: CrossedHarptosSeason[];
   crossedFestivals: CrossedHarptosFestival[];
-};
-export type HarptosDesdiaPreview = HarptosInterval & {
-  desdiasAdvanced: number;
-  nextDate: CampaignDate;
-  nextDateKey: string;
-  nextDesdia: 1 | 2 | 3 | null;
 };
 
 const DAYS_PER_MONTH = 30;
@@ -61,14 +55,6 @@ function festivalsAfterMonth(year: number, month: number) {
 
 function firstDayOfYear(year: number): number {
   return (year - 1) * 365 + Math.floor((year - 1) / 4);
-}
-
-/** Número de dias de calendário do ano: 365 ou 366, com Shieldmeet a cada quatro anos. */
-export function daysInHarptosYear(year: number): 365 | 366 {
-  if (!Number.isInteger(year) || year < 1 || year > MAX_YEAR) {
-    throw new RangeError('Ano de Harptos inválido.');
-  }
-  return year % 4 === 0 ? 366 : 365;
 }
 
 /** Estação referente à data, inclusive ao festival do mês precedente. */
@@ -100,36 +86,6 @@ export function getHarptosOrdinal(input: HarptosDateInput): number {
     inYear += date.day - 1;
   }
   return firstDayOfYear(date.year) + inYear;
-}
-
-/** Inverso exato de getHarptosOrdinal; não depende do fuso horário. */
-export function fromHarptosOrdinal(ordinal: number): CampaignDate {
-  if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= firstDayOfYear(MAX_YEAR + 1)) {
-    throw new RangeError('Ordinal de Harptos fora do intervalo permitido.');
-  }
-
-  // Busca binária de ano para evitar percorrer todos os anos em saltos longos.
-  let low = 1;
-  let high = MAX_YEAR + 1;
-  while (low + 1 < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (firstDayOfYear(middle) <= ordinal) low = middle;
-    else high = middle;
-  }
-
-  let withinYear = ordinal - firstDayOfYear(low);
-  for (let month = 0; month < MONTHS.length; month++) {
-    if (withinYear < DAYS_PER_MONTH) {
-      return {year: low, month, day: withinYear + 1, festival: null};
-    }
-    withinYear -= DAYS_PER_MONTH;
-    const festivals = festivalsAfterMonth(low, month);
-    if (withinYear < festivals.length) {
-      return {year: low, month, day: 30, festival: festivals[withinYear]!.id};
-    }
-    withinYear -= festivals.length;
-  }
-  throw new RangeError('Ordinal incompatível com o calendário de Harptos.');
 }
 
 /** Índice dos dias ORDINÁRIOS, sem os festivais.
@@ -223,18 +179,5 @@ export function listCrossedHarptosPeriods(fromInput: HarptosDateInput, toInput: 
     ordinaryDaysElapsed: ordinaryDayIndex(end) - ordinaryDayIndex(start),
     calendarDaysElapsed: endOrdinal - startOrdinal,
     crossedMonths, crossedYears, crossedSeasons, crossedFestivals,
-  };
-}
-
-/** Prévia para o futuro Hub: leitura pura, sem publicar um turno ou executar efeitos. */
-export function previewHarptosDesdia(start: HarptosDateInput, count = 1): HarptosDesdiaPreview {
-  const nextDate = advanceHarptosDesdia(start, count);
-  const crossed = listCrossedHarptosPeriods(start, nextDate);
-  return {
-    ...crossed,
-    desdiasAdvanced: count,
-    nextDate,
-    nextDateKey: dateKey(nextDate),
-    nextDesdia: getHarptosDesdia(nextDate),
   };
 }

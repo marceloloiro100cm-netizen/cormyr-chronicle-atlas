@@ -1,7 +1,5 @@
 import {legacyServerFn,type LegacyInput} from '@/lib/legacy-server-fn';
 import {z} from 'zod';
-import {balances} from '@/lib/house/engine';
-import type {HouseState} from '@/lib/house/types';
 import {supabase} from '@/integrations/supabase/client';
 
 export const spyDossierObjectiveSchema=z.enum(['house_resources','army','possessions']);
@@ -75,74 +73,6 @@ export async function readSpyIntelligenceOptionsBrowser(dossierId:string){
  return spyAdminOptionsSchema.parse(await browserRead('spy_intelligence_admin_options',{
   p_dossier:dossierId,
  }));
-}
-
-type ServerSupabase={
- rpc:Rpc;
- from:(table:string)=>{select:(cols:string)=>{
-  eq:(key:string,value:string)=>{maybeSingle:()=>Promise<{
-   data:{state:unknown}|null;error:{message:string}|null
-  }>};
- }};
-};
-/** Admin-only: same resource formula the House sheet uses, not raw base points.
- * NEVER return the target sheet to the browser.
- */
-async function officialResourceSnapshot(db:ServerSupabase,targetHouseId:string){
- const result=await db.from('noble_house_sheets').select('state')
-  .eq('house_id',targetHouseId).maybeSingle();
- if(result.error)throw new Error('Não foi possível consultar a ficha oficial do alvo.');
- if(!result.data?.state)return null;
- const total=balances(result.data.state as HouseState).total;
- if(Object.values(total).some(n=>!Number.isSafeInteger(n)))
-  throw new Error('Atributos da Casa requerem revisão antes de revelar segredos.');
- return total;
-}
-async function requireNarrator(db:ServerSupabase){
- const result=await db.rpc('is_campaign_admin',{});
- if(result.error||result.data!==true)
-  throw new Error('Somente o Narrador pode executar esta ação.');
-}
-async function pendingByOperation(db:ServerSupabase,operationId:string){
- const result=await db.rpc('spy_intelligence_admin_pending',{});
- if(result.error)throw new Error('Não foi possível consultar missões pendentes.');
- return spyPendingSchema.parse(result.data).find(p=>p.operationId===operationId)??null;
-}
-
-/** Safe to retry after mission adjudication; unique award and row locks avoid
- * multiple revelations if the browser retries a request or narrator refreshes.
- */
-export async function finishSpyIntelligence(
- db:ServerSupabase,operationId:string,
-):Promise<'complete'|'waiting_catalog'|'no_success_award'>{
- await requireNarrator(db);
- // A ausência na fila NÃO significa que o prêmio foi aplicado.
- // Conferir a decisão real impede sucesso sem descobertas persistidas.
- const stateResult=await db.rpc('spy_intelligence_operation_status',{
-  p_operation:operationId,
- });
- if(stateResult.error)throw new Error('Não foi possível verificar o prêmio da missão.');
- const {status}=z.object({status:z.enum([
-  'complete','waiting_catalog','no_success_award','missing_award',
-  'pending_resolution',
- ])}).parse(stateResult.data);
- if(status==='complete'||status==='no_success_award')return status;
- if(status==='missing_award')
-  throw new Error('Missão concluída com sucesso sem prêmio de inteligência: requer reparo do Narrador.');
- if(status==='pending_resolution')
-  throw new Error('A missão ainda não foi homologada pelo Narrador.');
- const pending=await pendingByOperation(db,operationId);
- if(!pending)throw new Error('Missão aguardando dados sem entrada na fila de reprocessamento.');
- const resources=pending.objective==='house_resources'
-  ?await officialResourceSnapshot(db,pending.targetHouseId):null;
- const result=await db.rpc('spy_intelligence_finalize',{
-  p_operation:operationId,p_resources:resources,
- });
- if(result.error)throw new Error('Resultado homologado, mas o dossiê ainda precisa de reprocessamento. Atualize a fila do Narrador.');
- const finalStatus=z.object({status:z.enum([
-  'complete','waiting_catalog','no_success_award',
- ])}).passthrough().parse(result.data).status;
- return finalStatus;
 }
 export const retrySpyIntelligence=legacyServerFn<LegacyInput<z.ZodObject<{
     operationId: z.ZodString;

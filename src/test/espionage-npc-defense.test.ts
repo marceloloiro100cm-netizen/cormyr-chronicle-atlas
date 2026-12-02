@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {newHouseState,type Holding} from '@/lib/house/types';
 import {REGIONS,regionBonus} from '@/lib/house/regions';
 import {spyRegionalBaseline} from '@/lib/espionage/public-strategy';
-import {spyLawDifficulty,spyLawDifficultyTable} from '@/lib/espionage/spy-law-difficulty';
+import {spyLawDifficulty} from '@/lib/espionage/spy-law-difficulty';
 import {resolveSpyHouseDefense,UNFICHED_NOBLE_HOUSE_LAW_BONUS} from '@/lib/espionage/spy-house-target-defense';
 
 function withSheet(region='dragoncoast',phase:'draft'|'review'|'active'='active'){
@@ -16,20 +16,6 @@ function holding(id:string,domainId='d1',parentId?:string):Holding{
  ...(parentId?{parentId}:{})};
 }
 describe('Balanceamento de Casas NPC sem ficha',()=>{
- it('estende a tabela de Lei acima de 59 sem teto de dificuldade',()=>{
-  expect(spyLawDifficulty(30)).toBe(6);
-  expect(spyLawDifficulty(34)).toBe(6);
-  expect(spyLawDifficulty(35)).toBe(9);
-  for(const [law,dc] of [[55,21],[59,21],[60,24],[64,24],
-    [65,27],[70,30],[80,36],[90,42],[100,48],[104,48],
-    [105,51],[110,54],[150,78],[500,288]] as const)
-   expect(spyLawDifficulty(law)).toBe(dc);
-  const table=spyLawDifficultyTable();
-  expect(table[0]).toMatchObject({lawMin:0,lawMax:34,difficulty:6,source:'livro'});
-  expect(table.at(-1)).toMatchObject({lawMin:100,lawMax:104,difficulty:48,source:'cormyr'});
-  expect(table.find(v=>v.lawMin===60)).toMatchObject({difficulty:24,source:'cormyr'});
-  expect(table.find(v=>v.lawMin===55)?.source).toBe('livro');
- });
  it('usa exatamente Lei regional +10 para todas as onze regiões',()=>{
   expect(UNFICHED_NOBLE_HOUSE_LAW_BONUS).toBe(10);
   for(const region of Object.keys(REGIONS)){

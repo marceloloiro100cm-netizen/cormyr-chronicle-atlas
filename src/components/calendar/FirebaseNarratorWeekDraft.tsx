@@ -3,8 +3,6 @@ import {HubTemporal} from './hub-temporal/HubTemporal';
 import {FESTIVALS,MONTHS,formatCampaignPeriod} from '@/lib/calendar/harptos';
 import {buildThirdTendayRequest} from '@/lib/calendar/firebase-third-tenday';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
-import {activateImportedHouses,HouseActivationClientError,houseActivationMessage}
-  from '@/lib/house/firebase-house-activation-client';
 
 type DateView={year:number;month:number;day:number;festival:string|null;};
 type WeekDraft={
@@ -20,8 +18,6 @@ type WeekView={
   openRound?:number|null;
   pendingHouseEffectMonths?:number;
 };
-type HistoryItem={id:string;action:string;at:string;from:DateView|null;to:DateView|null;
-  fromRound:number|null;toRound:number|null;monthsCrossed:number;reason:string|null};
 
 type HubAction='get'|'save'|'publish'|'advance'|'changeDate'|'history'|'publishEvents'|'processHouseMonths'|
   'hubData'|'undo'|'startSeason'|'saveFestival'|'deleteFestival'|'saveSettings';
@@ -71,52 +67,6 @@ async function conflictMessage(r:Response){
 function advanceWeek(fields:Record<string,unknown>){
   return requestWeek<{openRound:number;publishedEvents?:number;calendar?:{year:number;month:number;day:number;festival:string|null};
     houses?:{results?:{status:string;completedProjects?:number}[];error?:string}|null}>('advance',fields);
-}
-
-/** Ferramenta preservada do Hub anterior: ativa as Casas importadas. */
-function HouseActivationTool({onDone}:{onDone:()=>void}){
-  const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState('');
-  const [confirming,setConfirming]=useState(false);
-  async function activate(){
-      setBusy(true);setConfirming(false);setMessage('Conferindo o catálogo de Casas…');
-      try{
-        const auth=firebasePilotAuth(),uid=auth?.current()?.uid;
-        const token=await auth?.getToken();
-        if(!uid||!token||uid!==auth?.current()?.uid)
-          throw Error('Sua sessão expirou. Entre novamente como Narrador.');
-        const result=await activateImportedHouses({token,onProgress:p=>{
-          setMessage('Casas verificadas: '+p.processed+'/'+p.total+
-            ' · ativadas: '+p.activated+' · já existentes: '+p.alreadyInitialized+
-            ' · pendentes: '+p.needsReview+'.');
-        }});
-        if(uid!==auth?.current()?.uid)
-          throw Error('A sessão de Narrador mudou durante a operação. Recarregue antes de continuar.');
-        const pending=result.results.filter(x=>x.status!=='activated'&&x.status!=='already_initialized');
-        setMessage(result.total===0?'Nenhuma Casa ativa foi encontrada no catálogo. Nenhum registro foi criado.':
-          'Ativação concluída: '+result.activated+' Casa(s) inicializada(s), '+
-          result.alreadyInitialized+' já ativa(s), '+pending.length+' para revisão.'+
-          (pending.length?' Pendências: '+pending.map(x=>x.houseId+
-            ' ('+houseActivationMessage(x.status)+')').join('; ')+'.':''));
-        onDone();
-      }catch(e){
-        if(e instanceof HouseActivationClientError&&e.progress)
-          setMessage('Ativação interrompida depois de '+e.progress.processed+
-            ' de '+e.progress.total+' Casas: '+e.message+
-            ' Até aqui, '+e.progress.activated+' ativadas e '+
-            e.progress.alreadyInitialized+' já existentes. É seguro conferir e repetir: Casas existentes não são sobrescritas.');
-        else setMessage(e instanceof Error?e.message:'A ativação não foi confirmada pelo servidor.');
-      }finally{setBusy(false);}
-  }
-  return <div className="space-y-2">
-    <p className="text-sm">Confere e ativa individualmente as Casas da temporada, preservando fichas e tesouros importados. Não abre outra semana.</p>
-    {confirming?<div className="flex flex-wrap gap-2">
-      <button type="button" disabled={busy} className="rounded border px-3 py-1 text-sm" onClick={()=>void activate()}>Confirmar ativação</button>
-      <button type="button" className="rounded border px-3 py-1 text-sm" onClick={()=>setConfirming(false)}>Cancelar</button></div>
-    :<button type="button" disabled={busy} className="rounded border px-3 py-1 text-sm" onClick={()=>setConfirming(true)}>
-      Ativar todas as Casas com as fichas importadas</button>}
-    {message&&<p role="status" className="text-sm">{message}</p>}
-  </div>;
 }
 
 /**

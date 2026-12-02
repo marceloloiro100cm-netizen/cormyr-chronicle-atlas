@@ -27,7 +27,6 @@ export const RUNTIME_APPROVALS=[
  ['mailWriteApproved','Missivas: envio e respostas'],
  ['privateGmContentApproved','Eventos e Aventuras do Narrador'],
 ] as const;
-export type RuntimeApprovalKey=typeof RUNTIME_APPROVALS[number][0];
 const KEYS=new Set<string>(RUNTIME_APPROVALS.map(([k])=>k));
 
 export class RuntimeApprovalError extends Error{

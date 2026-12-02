@@ -111,10 +111,3 @@ export function readCharacterV2(record:AuthorizedCharacterSource):ReadResult{
   return makePreview(record,'legacy-text',name,'Personagem legado',ranks,warnings,unparsed,
     importTraitSelections(imported));
 }
-/** Round-trip reversível por identidade e conteúdo: nenhuma mutação histórica ocorre. */
-export function restoreOriginalCharacterSource(preview:CharacterV2):{
-  id:string;version:number;content:string;sourceFingerprint:string
-}{
-  return {id:preview.source.recordId,version:preview.source.recordVersion,
-    content:preview.source.originalContent,sourceFingerprint:preview.source.sourceFingerprint};
-}

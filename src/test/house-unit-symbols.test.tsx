@@ -1,19 +1,12 @@
 import {describe,it,expect} from 'vitest';
-import {render,screen,fireEvent,within} from '@testing-library/react';
-import {MilitaryUnitSymbol,MILITARY_SYMBOL_TYPES,missingMilitarySymbols,unitSymbolType,militaryUnitSymbolSrc} from '@/components/house/military-unit-symbol';
+import {render,screen,fireEvent} from '@testing-library/react';
+import {MilitaryUnitSymbol,unitSymbolType,militaryUnitSymbolSrc} from '@/components/house/military-unit-symbol';
 import {UnitSheet} from '@/components/house/unit-sheet';
 import {UNIT_TYPES} from '@/lib/house/engine';
 import {newHouseState,UNIT_SKILLS,UNIT_SKILL_NAMES,SKILLS,type Unit} from '@/lib/house/types';
 import {unitXpSummary} from '@/lib/house/unit-progression';
 
 describe('17 military heraldic emblems',()=>{
- it('provides an emblem for each canonical type, with no orphaned or duplicate symbol',()=>{
-  expect(UNIT_TYPES).toHaveLength(17);
-  expect(MILITARY_SYMBOL_TYPES).toHaveLength(17);
-  expect(new Set(MILITARY_SYMBOL_TYPES).size).toBe(17);
-  expect(missingMilitarySymbols()).toEqual([]);
-  expect(new Set(UNIT_TYPES.map(x=>x.id))).toEqual(new Set(MILITARY_SYMBOL_TYPES));
- });
  it('renders the exact symbol of each type and respects equipment choice for mixed troops',()=>{
   for(const type of UNIT_TYPES){
    const {container,unmount}=render(<MilitaryUnitSymbol typeId={type.id}/>);

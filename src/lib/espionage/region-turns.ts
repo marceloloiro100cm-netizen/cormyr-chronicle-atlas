@@ -36,7 +36,6 @@ export const spyRegionalStrategySchema=z.object({
  agents:z.array(spyRegionalAgentSchema).max(2000),
  links:z.array(spyRegionalConnectionSchema).max(5000),
 }).strict();
-export type SpyRegionalStrategy=z.infer<typeof spyRegionalStrategySchema>;
 
 type Leg={fromRegion:string;toRegion:string;passage:SpyRegionalConnection['passage'];rounds:1;connectionId:string;version:number};
 export type SpyRegionalPlan=

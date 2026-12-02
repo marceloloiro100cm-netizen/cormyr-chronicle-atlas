@@ -1,11 +1,10 @@
 import {describe,it,expect} from 'vitest';
 import {newHouseState,SKILLS,type Unit} from '@/lib/house/types';
-import {balances,createUnit,UNIT_TYPES,unitStats} from '@/lib/house/engine';
-import {improveEquipment,houseWeaponBonuses} from '@/lib/house/equipment';
+import {balances,createUnit,UNIT_TYPES} from '@/lib/house/engine';
+import {improveEquipment} from '@/lib/house/equipment';
 import {resolveSurvivors,changeUnitState,trainUnit,survivorResult} from '@/lib/house/military';
 import {SIEGE,buySiege,changeSiegeAssignment} from '@/lib/house/siege';
 import {CORE_CATALOG} from '@/lib/house/catalog';
-import {purchase} from '@/lib/house/engine';
 const make=()=>{
  const s=newHouseState('military');s.phase='active';s.base.power=90;s.base.wealth=60;s.base.population=50;s.base.lands=50;
  s.domains=[{id:'d',name:'Domínio A',terrain:'hills',features:['river'],notes:''},{id:'e',name:'Domínio B',terrain:'plains',features:[],notes:''}];return s;
@@ -33,18 +32,6 @@ describe('Lote 7: descontos militares e treinamento',()=>{
   prison.holdings[0]!.effects=CORE_CATALOG.find(i=>i.id==='pros-gaol')!.effects;
   const criminal=createUnit(prison,unit('criminals'),UNIT_TYPES);
   expect(criminal.units[0]?.costs.find(c=>c.resource==='power')?.amount).toBe(4);
- });
- it('Armeiro e Flecheiro precisam de escolha; bônus de dano só existe com posse ativa',()=>{
-  const original=CORE_CATALOG.find(i=>i.id==='pros-bowyer-fletcher-or-weaponsmith')!;
-  const item={...original,requirements:[],duration:{months:0}};
-  const s=make();
-  expect(()=>purchase(s,item,{id:'specialist',domainId:'d',name:'Oficina',dice:[]})).toThrow('Escolha Armeiro');
-  const u=purchase(s,item,{id:'specialist',domainId:'d',name:'Oficina',dice:[],weaponSpecialty:'fighting'});
-  expect(houseWeaponBonuses(u)).toMatchObject({fighting:1,marksmanship:0,unconfigured:false});
-  const b=structuredClone(u);b.holdings[0]!.status='destroyed';
-  expect(houseWeaponBonuses(b).fighting).toBe(0);
-  const legacy=holding(make(),'pros-bowyer-fletcher-or-weaponsmith');
-  expect(houseWeaponBonuses(legacy).unconfigured).toBe(true);
  });
  it('Mestre de Armas torna a primeira melhoria grátis, seguintes custam Riqueza',()=>{
   const s=holding(make(),'pros-master-of-arms');const trained=createUnit(s,unit(),UNIT_TYPES);

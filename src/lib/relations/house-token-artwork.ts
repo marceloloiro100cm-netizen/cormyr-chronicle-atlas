@@ -197,5 +197,3 @@ export function diplomaticHouseTokenUrl(name:string):string|null {
   const id=PUBLIC_DRIVE_TOKEN_IDS[TOKEN_ALIASES[key]??key];
   return id?`https://drive.google.com/thumbnail?id=${id}&sz=w320`:null;
 }
-
-export const DIPLOMATIC_HOUSE_TOKEN_COUNT=Object.keys(PUBLIC_DRIVE_TOKEN_IDS).length;

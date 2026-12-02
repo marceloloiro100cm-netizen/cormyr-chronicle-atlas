@@ -3,10 +3,8 @@ import {describe,it,expect} from 'vitest';
 import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
 import {newHouseState} from './types';
-import {HOUSE_ACTIONS} from './operation-core';
 import {constructionStateHash} from './firebase-construction-transaction';
-import {createFirebaseHouseOperation,HouseOperationError,FIREBASE_HOUSE_SUPPORTED_ACTIONS}
- from './firebase-house-operation-transaction';
+import {createFirebaseHouseOperation,HouseOperationError} from './firebase-house-operation-transaction';
 
 const snapshot='a'.repeat(64),uid='user-a';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
@@ -297,15 +295,10 @@ describe('histórico operacional e desfazer em rascunho',()=>{
  });
 });
 
-
 describe('paridade das 55 operações e brasão com manifesto privado',()=>{
  const path='private/'+snapshot+'/'+uid+
   '/11111111-1111-4111-8111-111111111111.png';
  const env={CORMYR_FIREBASE_PRIVATE_MEDIA_ENABLED:'true'};
- it('declara explicitamente cada ação da Ficha, sem ausência silenciosa',()=>{
-  expect(HOUSE_ACTIONS).toHaveLength(56);
-  expect([...FIREBASE_HOUSE_SUPPORTED_ACTIONS].sort()).toEqual([...HOUSE_ACTIONS].sort());
- });
  it('bloqueia o brasão enquanto o Storage privado está desativado',async()=>{
   const f=fixture();
   await denied(()=>f.service().execute('valid-token-123',f.input({

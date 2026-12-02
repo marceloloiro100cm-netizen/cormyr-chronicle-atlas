@@ -1,4 +1,4 @@
-import { TRAINING, UNIT_TYPES, unitStats, balances, activeHoldings } from './engine';
+import {TRAINING,unitStats,balances,activeHoldings} from './engine';
 import { UNIT_EQUIPMENT } from './equipment';
 import { type HouseState, type Unit } from './types';
 import { syncUnitXp, changeUnitTrainingXp } from './unit-progression';

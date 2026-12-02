@@ -1,13 +1,5 @@
 import {CHARACTER_TRAITS,findCharacterTrait,type CharacterTrait,CHARACTER_CATALOG_VERSION} from './catalog';
 import {type CharacterSkillId} from './schema';
-
-/**
- * Lotes 07–09. Regras ativas são uma allowlist explicitamente revisada
- * contra as tabelas 5-1/5-2 do livro básico PT, não uma promessa de que
- * todas as 150 entradas possam alterar a ficha.
- * Fonte: Guerra dos Tronos RPG, cap. 5, tabelas 5-1 e 5-2.
- */
-export const CHARACTER_TRAIT_RULESET_VERSION='got-pt-traits-cormyr-2026-11-01-v1' as const;
 export type TraitEffectCode=
  |'monthly_wealth'|'fast_movement'|'hardy_health'|'stubborn_composure'
  |'agile_reroll'|'attractive_reroll'|'charismatic_result'|'deceptive_result'
@@ -93,15 +85,4 @@ export const CHARACTER_TRAIT_RULES:readonly TraitRule[]=Object.freeze(CHARACTER_
 export function getCharacterTraitRule(nameOrId:string):TraitRule|undefined{
  const found=findCharacterTrait(nameOrId);
  return found?CHARACTER_TRAIT_RULES.find(rule=>rule.trait.id===found.id):undefined;
-}
-export function auditCharacterTraitRules(){
- return {
-  version:CHARACTER_TRAIT_RULESET_VERSION,total:CHARACTER_TRAIT_RULES.length,
-  verified:CHARACTER_TRAIT_RULES.filter(r=>r.status==='verified').length,
-  manual:CHARACTER_TRAIT_RULES.filter(r=>r.status==='narrative_manual').length,
-  pending:CHARACTER_TRAIT_RULES.filter(r=>r.status==='pending_source_review').length,
-  unreferenced:CHARACTER_TRAIT_RULES.filter(r=>!r.reference),
-  duplicateIds:CHARACTER_TRAIT_RULES.filter((r,i,a)=>a.findIndex(x=>x.trait.id===r.trait.id)!==i)
-   .map(r=>r.trait.id),
- };
 }

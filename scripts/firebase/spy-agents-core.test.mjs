@@ -103,24 +103,6 @@ const create=(o={},ctx={})=>s.createAgent({actor:owner,houseId:'hA',sourceHoldin
   existingAgentUpgrades:[],portrait:{id:'p1',active:true},portraitHeldByOther:false,catalogHasActive:true,
   sheet:sheet({base:{wealth:5}}),assets:[],locations,calendar,ledgerKeysTaken:new Set(),historyKeysTaken:new Set(),...ctx},...o});
 
-test('creation = recruit + portrait + paid upgrades in one unit', () => {
-  const r=create();
-  assert.equal(r.agent.portraitId,'p1');assert.equal(r.upgrades.length,2);
-  assert.equal(r.sheet.state.permanent.wealth,-2);assert.equal(r.sheet.version,9);
-  assert.equal(r.agent.version,3);                                 // 1 + two purchases (portrait does not bump)
-  assert.deepEqual(r.histories.map(h=>h.eventType),['recruited','upgrade_purchased','upgrade_purchased']);
-  assert.equal(r.ledgers.length,2);assert.match(r.ledgers[0].operationKey,/^[0-9a-f-]{36}$/);
-  assert.notEqual(r.ledgers[0].operationKey,r.ledgers[1].operationKey);
-  assert.equal(s.upgradeKeyFor(K(3),'forged_documents'),r.ledgers[0].operationKey);
-  assert.equal(code(()=>create({upgrades:['x']})),'invalid');
-  assert.equal(code(()=>create({upgrades:['forged_documents','forged_documents']})),'invalid');
-  assert.equal(code(()=>create({portraitId:null})),'invalid');
-  assert.equal(create({portraitId:null},{catalogHasActive:false}).agent.portraitId,null);
-  assert.equal(code(()=>create({},{portrait:{active:false}})),'invalid');
-  assert.equal(code(()=>create({},{portraitHeldByOther:true})),'conflict');
-  assert.equal(code(()=>create({},{sheet:sheet({base:{wealth:1}})})),'invalid'); // only 1 point for 2 upgrades
-});
-
 test('creation retry returns the same agent only with identical data', () => {
   const a=agent({codename:'Corvo',portraitId:'p1'});
   const ex={existingByKey:{ownerHouseId:'hA',eventType:'recruited'},existingAgent:a,

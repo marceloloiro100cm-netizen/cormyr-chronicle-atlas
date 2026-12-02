@@ -1,5 +1,5 @@
 import { CORE_CATALOG } from './catalog';
-import { RESOURCE_KEYS, zeroResources, type Holding, type HouseState, type Resource, type Resources, type Effect } from './types';
+import {RESOURCE_KEYS,zeroResources,type Holding,type HouseState,type Resources,type Effect} from './types';
 
 /** The recorded allocation is authoritative; never re-price a historic holding. */
 export function holdingAllocation(holding: Holding): Resources {

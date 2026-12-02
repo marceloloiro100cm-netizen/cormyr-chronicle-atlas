@@ -30,16 +30,3 @@ export function classifyCharacterV2Source(record:CharacterSourceCandidate):Chara
  return result('legacy',true,'Ficha legada identificada; habilidades ausentes e efeitos são pendências.',
   legacy.habilidades.length);
 }
-export function summarizeCharacterV2Sources(records:readonly CharacterSourceCandidate[]){
- const classified=records.map(classifyCharacterV2Source);
- const inspected=classified.filter(x=>x.inspectable);
- return{
-  total:records.filter(x=>x.kind==='character').length,
-  inspectable:inspected.length,
-  structured:inspected.filter(x=>x.kind==='structured').length,
-  legacy:inspected.filter(x=>x.kind==='legacy').length,
-  excluded:classified.filter(x=>x.kind!=='structured'&&x.kind!=='legacy').length,
-  incomplete:classified.filter(x=>x.kind==='incomplete').length,
-  classified,
- };
-}

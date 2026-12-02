@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {startRepresentation,stopRepresentation,requireSession,readAs,requireNarrator,auditFor,SESSION_MS,PrivateGmError} from './private-gm-core.mjs';
+import {startRepresentation,stopRepresentation,requireNarrator,SESSION_MS,PrivateGmError} from './private-gm-core.mjs';
 
 const player={id:'p1',userId:'u1',active:true,requirePasswordChange:false};
 const pa={userId:'u1',active:true,profile:'jogador',admin:false,requirePasswordChange:false,playerId:'p1',
@@ -26,26 +26,4 @@ test('start: 30 minute session, audited; refuses inactive players and admin acco
 test('stop audits only when a session exists',()=>{
   assert.equal(stopRepresentation({actorUid:'n',session:null}).audit,null);
   assert.equal(stopRepresentation({actorUid:'n',session:{playerId:'p1'}}).audit.action,'representation_stop');
-});
-test('session validity: expiry, inactive player and stale access',()=>{
-  const s=startRepresentation({actorUid:'n',player,playerAccess:pa,now:t0}).session;
-  const ok=requireSession({session:s,player,playerAccess:pa,now:new Date(t0.getTime()+1000)});
-  assert.equal(ok.playerId,'p1');
-  assert.equal(code(()=>requireSession({session:s,player,playerAccess:pa,now:new Date(t0.getTime()+SESSION_MS)})),'denied');
-  assert.equal(code(()=>requireSession({session:null,player,playerAccess:pa})),'denied');
-  assert.equal(code(()=>requireSession({session:s,player:{...player,active:false},playerAccess:pa,now:t0})),'denied');
-  assert.equal(code(()=>requireSession({session:s,player,playerAccess:{...pa,active:false},now:t0})),'denied');
-});
-test('read as player sees only the player scope',()=>{
-  const scope=requireSession({session:startRepresentation({actorUid:'n',player,playerAccess:pa,now:t0}).session,player,playerAccess:pa,now:t0});
-  const houses=[{sourceId:'h1'},{sourceId:'h2'}];
-  const records=[{id:'a',visibility:'player',playerId:'p1',houseId:null},{id:'b',visibility:'player',playerId:'p2',houseId:null},
-    {id:'c',visibility:'narrator',playerId:null,houseId:null}];
-  const out=readAs({scope,player,houses,records});
-  assert.deepEqual(out.houses.map(h=>h.sourceId),['h1']);
-  assert.deepEqual(out.records.map(r=>r.id),['a']);
-});
-test('audit entry names the represented entity',()=>{
-  assert.equal(auditFor({actorUid:'n',player,action:'save_record',args:{id:'r1'}}).details.entity,'r1');
-  assert.equal(auditFor({actorUid:'n',player,action:'send',args:{},resultId:'x'}).action,'representation_send');
 });

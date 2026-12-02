@@ -7,7 +7,6 @@ const LAW:[number,number][]=[[0,-20],[10,-10],[20,-5],[30,-2],[40,-1],[50,0],[60
 const POP:[number,number][]=[[0,-10],[10,-5],[20,0],[30,1],[40,3],[50,1],[60,0],[70,-5],[Infinity,-10]];
 export function fortuneLawModifier(law:number) {return LAW.find(([max])=>law<=max)?.[1]??0;}
 export function fortunePopulationModifier(population:number) {return POP.find(([max])=>population<=max)?.[1]??0;}
-export function fortuneModifier(law:number,population:number) {return fortuneLawModifier(law)+fortunePopulationModifier(population);}
 export function fortuneOutcome(total:number){return FORTUNE_TABLE.find(([min,max])=>total>=min&&total<=max)?.[2]??'Resultado pendente';}
 export function rollPreview(state:HouseState,args:{status:number;testDice:number[];bonusDice:number[];modifier:number;fortuneStackDice?:number[]|undefined}) {
   if(!Number.isInteger(args.status)||args.status<1||args.status>10)throw new Error('Status inválido.');

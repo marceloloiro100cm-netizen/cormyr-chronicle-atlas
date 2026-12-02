@@ -77,9 +77,3 @@ export function campaignTimeView(snapshot:CampaignTimeSnapshot){
   version:snapshot.version,
  } as const;
 }
-
-/** Uma projeção da mesma consulta, não um segundo relógio. */
-export function useCampaignYear(){
- const clock=useCampaignTime();
- return {...clock, year:clock.data?.year??null};
-}

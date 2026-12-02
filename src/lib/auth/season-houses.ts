@@ -73,14 +73,3 @@ export async function loadFirebasePublicSeasonHouses(
     return unavailable;
   }
 }
-
-export function loginErrorMessage(raw: unknown): string {
-  const msg = raw instanceof Error ? raw.message : String((raw as { message?: unknown })?.message ?? raw ?? '');
-  if (/invalid login credentials/i.test(msg)) return 'E-mail ou senha incorretos.';
-  if (/email not confirmed/i.test(msg)) return 'E-mail ainda não confirmado.';
-  if (/rate limit|too many/i.test(msg)) return 'Muitas tentativas. Aguarde alguns minutos.';
-  if (/fetch|network|load failed|paused|503|502|timeout|not accessible/i.test(msg)) return 'Servidor da campanha indisponível no momento. Tente novamente em instantes.';
-  return 'Não foi possível entrar.';
-}
-
-export const shouldLeaveAuthPage = (event: string, hasUser: boolean) => hasUser && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION');

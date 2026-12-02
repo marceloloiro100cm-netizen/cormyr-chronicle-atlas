@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import {useState} from 'react';
 import {describe,it,expect,afterEach} from 'vitest';
 import {render,screen,within,fireEvent,cleanup} from '@testing-library/react';
 import {MailRecipientPicker,recipientHouseRegion} from '@/components/players/mail-recipients';

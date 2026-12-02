@@ -1,7 +1,7 @@
 import { describe,it,expect } from 'vitest';
 import { newHouseState } from '@/lib/house/types';
 import { proposeVassal,approveVassal } from '@/lib/house/military';
-import { linkVassalNpcs,validateVassalNpcs,mergeOfficialHouse,vassalCrestUrl } from '@/lib/house/vassal-links';
+import {linkVassalNpcs,validateVassalNpcs,vassalCrestUrl} from '@/lib/house/vassal-links';
 const record={id:'npc-existing',house_id:'source',kind:'character',title:'NPC existente',content:'Descrição original'};
 describe('endereço público do brasão de Qazir',()=>{
  it('resolve o caminho real do acervo para o asset da Casa Qazir',()=>{
@@ -12,19 +12,6 @@ describe('endereço público do brasão de Qazir',()=>{
   expect(vassalCrestUrl('/uploads/heraldry.png')).toBe('/uploads/heraldry.png');
   expect(vassalCrestUrl('https://example.org/heraldry.png')).toBe('https://example.org/heraldry.png');
   expect(vassalCrestUrl(null)).toBeNull();
- });
-});
-describe('precedência de imagem do brasão vassalo',()=>{
- it('recupera arte do arquivo histórico quando a casa oficial está sem imagem',()=>{
-  const archive={id:'vassal',name:'Casa Vassala',crest:'/cormyr/heraldry/vassal.png',region:'Cormyr',castle:'Torre do Vale'};
-  const result=mergeOfficialHouse(archive,{id:'vassal',name:'Casa Vassala',crest:null,region:null,castle:null});
-  expect(result.crest).toBe(archive.crest);
-  expect(result.region).toBe('Cormyr');
-  expect(result.castle).toBe('Torre do Vale');
- });
- it('usa o brasão oficial quando o registro possui imagem válida',()=>{
-  const result=mergeOfficialHouse({id:'child',name:'Casa Filha',crest:'/old.png'},{id:'child',name:'Casa Filha',crest:'/new.png'});
-  expect(result.crest).toBe('/new.png');
  });
 });
 describe('NPCs de brasões vassalos',()=>{

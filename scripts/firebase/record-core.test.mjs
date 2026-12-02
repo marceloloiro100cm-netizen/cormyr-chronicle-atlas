@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recordScopeOf,canReadRecord,canEditRecord,applyRecordCreate,applyRecordSave,
-  applyImportedSource,RecordError} from './record-core.mjs';
+import {recordScopeOf,canReadRecord,canEditRecord,applyRecordSave,RecordError} from './record-core.mjs';
 
 const mk=(uid,o)=>recordScopeOf(uid,{userId:uid,active:true,requirePasswordChange:false,...o});
 const narrator=mk('n',{profile:'narrador',admin:true});
@@ -40,19 +39,4 @@ test('save: version guard, bump, pending sync, version row',()=>{
   assert.equal(ok.record.version,2);assert.equal(ok.record.syncState,'pending');
   assert.equal(ok.version.version,2);assert.equal(ok.version.houseId,'h1');
   assert.equal(code(()=>applyRecordSave({actor:alice,record:r,version:1,title:'',content:''})),'invalid');
-});
-test('create: validates links and permissions',()=>{
-  const base={actor:alice,newId:'n1',houseExists:h=>['h1','h2'].includes(h),playerExists:p=>p==='pA'};
-  const input={visibility:'house',kind:'document',houseId:'h1',title:'T',content:''};
-  assert.equal(applyRecordCreate({...base,input}).record.version,1);
-  assert.equal(code(()=>applyRecordCreate({...base,input:{...input,houseId:'h2'}})),'denied');
-  assert.equal(code(()=>applyRecordCreate({...base,input:{...input,houseId:null}})),'invalid');
-  assert.equal(code(()=>applyRecordCreate({...base,input:{...input,houseId:'zz'}})),'invalid');
-  assert.equal(code(()=>applyRecordCreate({...base,input:{...input,visibility:'gm'}})),'denied');
-  assert.equal(applyRecordCreate({...base,actor:narrator,input:{...input,visibility:'gm',houseId:null}}).record.visibility,'gm');
-});
-test('imported source only when untouched',()=>{
-  assert.equal(applyImportedSource({record:rec({sourceFileId:'f',version:1}),content:'n',modifiedAt:'x'}).record.version,2);
-  assert.equal(code(()=>applyImportedSource({record:rec({sourceFileId:'f',version:2}),content:'n'})),'conflict');
-  assert.equal(code(()=>applyImportedSource({record:rec(),content:'n'})),'conflict');
 });

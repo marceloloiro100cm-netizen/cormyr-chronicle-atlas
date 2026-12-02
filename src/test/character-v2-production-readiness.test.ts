@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {classifyCharacterV2Source,summarizeCharacterV2Sources} from '@/lib/character-v2/readiness';
+import {classifyCharacterV2Source} from '@/lib/character-v2/readiness';
 import {readCharacterV2} from '@/lib/character-v2/read-adapter';
 import {blankChronicleSheet,serializeChronicleSheet} from '@/lib/house/character-sheet';
 
@@ -14,10 +14,6 @@ const legacy=[
  '3 · Percepção ·',
  '4 · Status ·',
 ].join('\n');
-const rows=(texts:string[])=>texts.map((content,i)=>({
- id:i.toString(),title:i<6?'Ficha - Lorde':'Aldaeric / retrato',
- kind:'character',content,
-}));
 describe('Publicação segura da Ficha V2 — inventário e portas de migração',()=>{
  it('inclui somente fichas reconhecidas, não fotos ou integrantes da corte',()=>{
   const recognized=classifyCharacterV2Source({
@@ -34,14 +30,6 @@ describe('Publicação segura da Ficha V2 — inventário e portas de migração
   });
   expect(classifyCharacterV2Source({id,title:'Imagem',kind:'document',
    content:legacy}).inspectable).toBe(false);
- });
- it('relata de forma honesta registros classificados, sem tratá-los como fichas completas',()=>{
-  const all=rows([...Array.from({length:6},()=>legacy),
-   ...Array.from({length:13},()=> '[cormyr-image:private]')]);
-  const report=summarizeCharacterV2Sources(all);
-  expect(report).toMatchObject({total:19,inspectable:6,structured:0,
-   legacy:6,excluded:13,incomplete:0});
-  expect(report.classified.filter(x=>x.inspectable)).toHaveLength(6);
  });
  it('detecta habilidades ausentes ou duplicadas sem convertê-las em aquisições',()=>{
   const record={id,houseId:'erdenor',title:'Ficha - Lorde',version:1,

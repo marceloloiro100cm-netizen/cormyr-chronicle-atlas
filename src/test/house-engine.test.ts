@@ -1,7 +1,7 @@
 import { describe,it,expect } from 'vitest';
 import { newHouseState,SKILLS,type Unit,type CatalogItem } from '@/lib/house/types';
 import { CORE_CATALOG } from '@/lib/house/catalog';
-import { balances,purchase,createUnit,UNIT_TYPES,advance,alternativeFortune,gainFromFortune,unitStats } from '@/lib/house/engine';
+import {balances,purchase,createUnit,UNIT_TYPES,advance,alternativeFortune,unitStats} from '@/lib/house/engine';
 import { regionBonus } from '@/lib/house/regions';
 import { previewWorkbook } from '@/lib/house/import';
 const start=()=>{const s=newHouseState('isolated');s.base={defense:50,influence:50,lands:100,law:30,population:10,power:100,wealth:100};s.domains=[{id:'domain',name:'Domínio isolado',terrain:'hills',features:[],notes:''}];return s;};
@@ -33,7 +33,6 @@ describe('unidades e calendário',()=>{
  it('projeto somente ativa concluído',()=>{const s=start();s.phase='active';const n=purchase(s,item('castle'),{id:'castle-project',domainId:'domain',name:'Castelo',dice:Array(10).fill(1)});expect(n.holdings[0]?.status).toBe('building');expect(advance(n,n.month+105).holdings[0]?.status).toBe('building');expect(advance(n,n.month+106).holdings[0]?.status).toBe('active');});
  it('avanço idempotente',()=>{const s=start();expect(advance(advance(s,s.month+1),s.month+1)).toEqual(advance(s,s.month+1));});
  it('obra destruída não volta a ficar ativa ao avançar calendário',()=>{const s=start();s.phase='active';const n=purchase(s,item('tower'),{id:'lost-project',domainId:'domain',name:'Torre',dice:Array(10).fill(1)});const h=n.holdings[0];if(h)h.status='destroyed';const after=advance(n,n.month+46);expect(after.holdings[0]?.status).toBe('destroyed');expect(after.projects[0]?.status).toBe('cancelled');expect(balances(after).available.defense).toBe(40);});
- it('ganho Riqueza não é renda mensal',()=>{const s=start();s.holdings.push({id:'gain',itemId:'x',name:'x',domainId:'domain',costs:[],effects:[{kind:'gain',amount:2,resource:'wealth',description:'Ganho'}],ruleVersion:'1',source:'fonte',status:'active'});expect(advance(s,s.month+1).permanent.wealth).toBe(0);expect(gainFromFortune(s,'wealth',1,true)).toBe(3);expect(gainFromFortune(s,'wealth',1,false)).toBe(1);});
  it('+1 sem rolagem não recebe bônus de ganho',()=>{const s=start();s.phase='active';expect(alternativeFortune(s,'wealth').permanent.wealth).toBe(1);expect(()=>alternativeFortune(alternativeFortune(s,'wealth'),'wealth')).toThrow('já');});
 });
 describe('conciliação dos anexos',()=>{

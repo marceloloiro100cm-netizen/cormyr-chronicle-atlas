@@ -15,13 +15,3 @@ export function calendarPublicationError(error:unknown):string {
  const codeLabel=code? ` [${code}]`:'';
  return `Falha ao publicar calendário${codeLabel}: ${message}`;
 }
-
-/** Pure comparison: never claim that a calendar was saved from a void RPC response. */
-export function samePublishedCalendar(
- saved:{year:number;month:number;day:number;festival:string|null;published_week?:number;auto_advance:boolean}|null|undefined,
- requestedDate:string,requestedWeek:number,automatic:boolean
-):boolean {
- if(!saved)return false;
- const key=`${String(saved.year).padStart(4,'0')}-${saved.festival?'F-'+saved.festival:String(saved.month+1).padStart(2,'0')+'-'+String(saved.day).padStart(2,'0')}`;
- return key===requestedDate&&saved.published_week===requestedWeek&&saved.auto_advance===automatic;
-}

@@ -26,15 +26,6 @@ test('authorization: narrator or Leonardo of the spy house edit; players read', 
   assert.equal(n.newspaperScope({uid:'u',access:acc({playerId:null})}).canRead,false);
 });
 
-test('dates and ordinals follow newspaper_date_ordinal', () => {
-  assert.equal(n.dateOrdinal('1522-01-05'),1522*100000+10);
-  assert.equal(n.dateOrdinal('1522-F-midsummer'),1522*100000+6000+61);
-  assert.equal(n.dateOrdinal('1522-F-shieldmeet'),1522*100000+6000+62);
-  assert.equal(n.dateOrdinal('x'),null);
-  assert.equal(n.todayOf({year:1522,month:0,day:5,festival:null}),'1522-01-05');
-  assert.equal(n.todayOf({year:1522,month:6,day:30,festival:'midsummer'}),'1522-F-midsummer');
-});
-
 test('create forces draft, v1, revision 0 and validates fields', () => {
   const e=draft();
   assert.equal(e.state,'draft');assert.equal(e.version,1);assert.equal(e.publicationRevision,0);
@@ -44,64 +35,6 @@ test('create forces draft, v1, revision 0 and validates fields', () => {
   assert.equal(code(()=>n.createEdition({input:{campaignDate:'1522-01-05',pdfPath:'other/x.pdf'},actorUid:'u',id:ID,editionNo:1})),'invalid');
   assert.equal(code(()=>n.createEdition({input:{campaignDate:'1522-01-05',blocks:new Array(81).fill({})},actorUid:'u',id:ID,editionNo:1})),'invalid');
   assert.equal(code(()=>n.createEdition({input:{campaignDate:'1522-01-05',fontStyle:'comic'},actorUid:'u',id:ID,editionNo:1})),'invalid');
-});
-
-test('update: version, publication_revision, timestamps, audit snapshot', () => {
-  const e=draft();
-  const pub=n.applyEditionUpdate({current:e,patch:{state:'published'},actorUid:'v',now:'2026-02-01T00:00:00.000Z'});
-  assert.equal(pub.next.version,2);assert.equal(pub.next.publicationRevision,1);
-  assert.equal(pub.next.publishedAt,'2026-02-01T00:00:00.000Z');
-  assert.equal(pub.revision.previousVersion,1);assert.equal(pub.revision.snapshot.state,'draft');
-  // content change while published advances the revision
-  const edit=n.applyEditionUpdate({current:pub.next,patch:{title:'Novo'},actorUid:'v'});
-  assert.equal(edit.next.publicationRevision,2);
-  // unchanged content does not
-  const same=n.applyEditionUpdate({current:edit.next,patch:{publishOn:null},actorUid:'v'});
-  assert.equal(same.next.publicationRevision,2);
-  // published -> archived keeps revision, stamps archivedAt
-  const arch=n.applyEditionUpdate({current:same.next,patch:{state:'archived'},actorUid:'v',now:'2026-03-01T00:00:00.000Z'});
-  assert.equal(arch.next.publicationRevision,2);assert.equal(arch.next.archivedAt,'2026-03-01T00:00:00.000Z');
-  // archived -> published bumps revision
-  const back=n.applyEditionUpdate({current:arch.next,patch:{state:'published'},actorUid:'v'});
-  assert.equal(back.next.publicationRevision,3);
-  // draft cannot jump to archived; identity is immutable; stale version conflicts
-  assert.equal(code(()=>n.applyEditionUpdate({current:e,patch:{state:'archived'},actorUid:'v'})),'invalid');
-  assert.equal(code(()=>n.applyEditionUpdate({current:e,patch:{editionNo:9},actorUid:'v'})),'invalid');
-  assert.equal(code(()=>n.applyEditionUpdate({current:e,patch:{version:7},actorUid:'v'})),'conflict');
-  const cancelled=n.applyEditionUpdate({current:e,patch:{state:'cancelled'},actorUid:'v',now:'2026-04-01T00:00:00.000Z'});
-  assert.equal(cancelled.next.cancelledAt,'2026-04-01T00:00:00.000Z');
-});
-
-test('visibility and read receipts', () => {
-  const e=draft();
-  assert.equal(n.canSeeEdition(plain,e),false);
-  assert.equal(n.canSeeEdition(narrator,e),true);
-  const p={...e,state:'published',publicationRevision:2};
-  assert.equal(n.canSeeEdition(plain,p),true);
-  assert.equal(n.markRead({scope:plain,edition:p}).readVersion,2);
-  assert.equal(code(()=>n.markRead({scope:plain,edition:e})),'invalid');
-  assert.equal(code(()=>n.markRead({scope:n.newspaperScope({uid:'u',access:acc({playerId:null})}),edition:p})),'denied');
-});
-
-test('lowest free edition number is reused', () => {
-  assert.equal(n.nextEditionNo([]),1);
-  assert.equal(n.nextEditionNo([{editionNo:1},{editionNo:3}]),2);
-});
-
-test('scheduled publication needs the date and content', () => {
-  const e=(o)=>({...draft(),blocks:[{kind:'text'}],publishOn:'1522-01-05',...o});
-  const list=[e({id:'a'}),e({id:'b',publishOn:'1522-01-06'}),e({id:'c',blocks:[]}),e({id:'d',state:'published'}),
-    e({id:'f',blocks:[],pdfPath:ID+'/x.pdf'}),e({id:'g',publishOn:null})];
-  assert.deepEqual(n.dueEditions({editions:list,today:'1522-01-05'}).map(x=>x.id),['a','f']);
-  assert.deepEqual(n.dueEditions({editions:list,today:null}),[]);
-});
-
-test('publishing settles only pending commissions named in the blocks', () => {
-  const e={...draft(),state:'published',blocks:[{commissionId:'c1'},{commissionId:'c2'},{kind:'text'}]};
-  const cs=[{id:'c1',state:'pending'},{id:'c2',state:'rejected'},{id:'c3',state:'pending'}];
-  const r=n.settleCommissions({edition:e,commissions:cs,now:'t'});
-  assert.deepEqual(r.map(c=>c.id),['c1']);assert.equal(r[0].newspaperId,ID);assert.equal(r[0].state,'published');
-  assert.deepEqual(n.settleCommissions({edition:{...e,state:'draft'},commissions:cs}),[]);
 });
 
 const sheet=(state,version=3)=>({houseId:'hA',version,state:{phase:'active',month:4,base:{wealth:5},
@@ -164,29 +97,4 @@ test('seen marks answered commissions of the house only', () => {
     {id:'3',houseId:'hB',state:'published',seenAt:null},{id:'4',houseId:'hA',state:'published',seenAt:'x'}];
   assert.deepEqual(n.markCommissionsSeen({scope:plain,houseId:'hA',commissions:cs,now:'t'}).map(c=>c.id),['1']);
   assert.equal(code(()=>n.markCommissionsSeen({scope:plain,houseId:'hB',commissions:cs})),'denied');
-});
-
-test('staff, models, engravings and settings validation', () => {
-  assert.equal(code(()=>n.cleanStaff({name:' '})),'invalid');
-  assert.equal(n.cleanStaff({name:'Ana'}).specialty,'');
-  assert.equal(code(()=>n.cleanModel({name:'m',blocks:[]})),'invalid');
-  assert.equal(n.cleanModel({name:'m',blocks:[{}]}).description,'');
-  assert.equal(code(()=>n.cleanEngraving({name:'g'})),'invalid');
-  assert.equal(code(()=>n.cleanEngraving({name:'g',imagePath:'a',publicSrc:'/newspaper/gravuras/a.jpg'})),'invalid');
-  assert.equal(code(()=>n.cleanEngraving({name:'g',publicSrc:'/outro/a.jpg'})),'invalid');
-  assert.equal(n.cleanEngraving({name:'g',publicSrc:'/newspaper/gravuras/a.jpg'}).inCollection,true);
-  assert.equal(code(()=>n.cleanSettings({title:'t',template:'x',fontStyle:'classico'})),'invalid');
-  assert.equal(n.cleanSettings({title:'t',template:'gazeta',fontStyle:'romana'}).fontStyle,'romana');
-});
-
-test('editor calendar lists only published events of the month', () => {
-  const ev=[{id:'1',publishedDate:'1522-01-10',publishedTitle:'A'},
-    {id:'2',publishedDate:'1522-F-midwinter',publishedTitle:'B',publishedDescription:'d'},
-    {id:'3',publishedDate:'1522-02-01',publishedTitle:'C'},{id:'4',publishedDate:null,publishedTitle:null},
-    {id:'5',publishedDate:'1523-01-10',publishedTitle:'D'}];
-  const r=n.calendarEvents({scope:narrator,events:ev,year:1522,month:0});
-  assert.deepEqual(r.map(x=>x.id),['schedule:1','schedule:2']);
-  assert.equal(r[1].description,'d');
-  assert.equal(code(()=>n.calendarEvents({scope:plain,events:ev,year:1522,month:0})),'denied');
-  assert.equal(code(()=>n.calendarEvents({scope:narrator,events:ev,year:1522,month:12})),'invalid');
 });

@@ -23,10 +23,7 @@ import {matchesDiplomaticPolarity,matchesDiplomaticText} from '@/lib/relations/f
 import {focusReportSlug,formatDiplomaticFocusReport} from '@/lib/relations/focus-report';
 import {buildDiplomaticDeadlineAgenda} from '@/lib/relations/deadline-model';
 import {compareSpySignalSources} from '@/lib/relations/spy-source-comparison';
-import {
-  ArrowRight,BookOpen,Building2,Clock3,FileText,
-  Handshake,History,Network,Plus,RefreshCw,Shield,ShieldAlert,
-} from 'lucide-react';
+import {ArrowRight,Clock3,FileText,Handshake,History,Plus,RefreshCw} from 'lucide-react';
 
 /** All reads and writes are server-authorized. This component has no demo data. */
 type Ref={kind:'house'|'merchant'|'npc'|'faction'|'crown_institution';id:string};

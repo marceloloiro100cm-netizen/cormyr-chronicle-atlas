@@ -20,10 +20,6 @@ export class StorageAccessError extends Error {
 }
 const IMAGE_NAME=/^[0-9a-f-]{36}\.(png|jpg|webp)$/;
 const COMMISSION_NAME=/^[A-Za-z0-9_-]+\/[0-9a-f-]{36}\.(png|jpg|webp)$/;
-export const BUCKETS=Object.freeze({
-  images:'campaign-images',newspapers:'campaign-newspapers',commissions:'campaign-newspaper-commissions',
-  staff:'campaign-newspaper-staff',engravings:'campaign-newspaper-engravings',
-});
 const isNarrator=a=>!!a&&a.role==='narrador';
 const folder0=name=>name.includes('/')?name.split('/')[0]:null;
 const member=(a,h)=>!!a&&a.role==='jogador'&&a.memberHouseIds.has(h);
@@ -32,48 +28,4 @@ const editor=(a,h)=>!!a&&a.role==='jogador'&&a.editHouseIds.has(h);
 function validName(name){
   return typeof name==='string'&&name.length>0&&name.length<=1024&&!name.startsWith('/')&&!name.includes('..')&&
     !name.includes('\\')&&!name.includes('\u0000')&&!name.split('/').some(p=>p==='');
-}
-
-/** @returns {boolean} whether the operation is allowed. Never throws for a plain denial. */
-export function canAccess({actor,op,bucket,name,facts={}}){
-  if(!['read','upload','delete'].includes(op)||!validName(name))return false;
-  if(actor&&!['narrador','jogador'].includes(actor.role))return false;
-  switch(bucket){
-    case BUCKETS.images:{
-      if(op==='upload')
-        return !!actor&&folder0(name)===actor.uid&&(isNarrator(actor)||actor.playerId!=null);
-      if(op!=='read')return false;
-      // public_gallery_image_read applies to anonymous and authenticated callers.
-      if(facts.publicGalleryImage===true)return true;
-      if(!actor)return false;
-      if(isNarrator(actor))return true;
-      if(folder0(name)===actor.uid||facts.referencedByReadableContent===true)return true;
-      // campaign_house_crests_read
-      return name.startsWith('house-crests/')&&typeof facts.crestHouseId==='string'&&
-        name.startsWith('house-crests/'+facts.crestHouseId+'/')&&member(actor,facts.crestHouseId);
-    }
-    case BUCKETS.newspapers:
-      if(!actor)return false;
-      if(op==='read')return facts.newspaperAssetReadable===true;
-      if(op==='upload')return facts.canEditNewspaper===true&&facts.newspaperAssetUploadAllowed===true;
-      return false;
-    case BUCKETS.commissions:{
-      if(!actor)return false;
-      const house=name.split('/')[0];
-      if(op==='read')return facts.canEditNewspaper===true||member(actor,house);
-      if(op==='upload')return COMMISSION_NAME.test(name)&&(isNarrator(actor)||editor(actor,house));
-      return false;
-    }
-    case BUCKETS.staff:
-    case BUCKETS.engravings:
-      if(!actor||facts.canEditNewspaper!==true)return false;
-      if(op==='upload')return IMAGE_NAME.test(name);
-      return op==='read'||op==='delete';
-    default:
-      return false;
-  }
-}
-
-export function requireAccess(args){
-  if(!canAccess(args))throw new StorageAccessError('denied','Acesso negado');
 }

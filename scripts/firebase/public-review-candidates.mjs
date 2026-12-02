@@ -120,26 +120,3 @@ export async function inspectPublicReviewCandidates({db,snapshotId}={}){
     snapshotId,archive,sourceHouses:items.docs.map(doc=>doc.data()),
   }).summary;
 }
-
-export function safeReviewCandidateSummary(report){
-  const n=v=>Number.isSafeInteger(v)&&v>=0&&v<=250?v:'indisponível';
-  return [
-    '## Preparação editorial de Casas — somente leitura',
-    '| Verificação | Resultado |','| --- | --- |',
-    '| Casas ativas no snapshot | '+n(report?.activeHouses)+' |',
-    '| Correspondências candidatas únicas | '+n(report?.matched)+' |',
-    '| Casas sem candidato | '+n(report?.unmatched)+' |',
-    '| Candidatos ambíguos | '+n(report?.ambiguous)+' |',
-    '| Campos públicos sem qualidade suficiente | '+
-      n(report?.invalidArchiveFields)+' |',
-    '| Candidatos com referência de brasão | '+n(report?.crestReferences)+' |',
-    '| Candidatos com referência de história | '+n(report?.historyReferences)+' |',
-    '| Plano editorial preparado | '+
-      (report?.candidatePlanComplete===true?'Sim, privado':'Não')+' |',
-    '| Revisão individual e traduções | **PENDENTES** |',
-    '| Aprovação de publicação no Firebase | **NÃO** |',
-    '',
-    'Correspondência por nome não confirma identidade ou conteúdo.',
-    'Nenhum nome de Casa, UID, ID privado, texto ou caminho é registrado.',
-  ].join('\n');
-}

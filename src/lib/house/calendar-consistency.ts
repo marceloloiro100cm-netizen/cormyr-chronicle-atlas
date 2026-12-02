@@ -15,15 +15,6 @@ export function calendarDrift(houseMonth:number,calendar:CalendarReference){
  const current=calendarMonthIndex(calendar),delta=current-houseMonth;
  return {current,delta,status:delta===0?'synced':delta>0?'behind':'ahead'} as const;
 }
-/** Fails closed for month-sensitive operations rather than recording them in a stale turn. */
-export function requireCalendarAlignment(state:Pick<HouseState,'phase'|'month'>,calendar:CalendarReference):void {
- if(state.phase!=='active')return;
- const {delta}=calendarDrift(state.month,calendar);
- if(delta!==0)throw new Error(
-  delta>0?'Ficha da Casa atrasada em relação ao calendário global. Solicite conciliação ao Narrador.':
-   'Ficha da Casa adiantada em relação ao calendário global. Revisão manual obrigatória pelo Narrador.'
- );
-}
 /** Audited catch-up is forward-only; reverse movement could undo completed projects. */
 export function reconcileHouseCalendar(state:HouseState,calendar:CalendarReference,explanation:string):HouseState {
  if(state.phase!=='active')throw new Error('Conciliação do mês disponível apenas para Casa ativa.');

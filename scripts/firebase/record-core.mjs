@@ -44,26 +44,6 @@ function text(v,name,max,{allowEmpty=false}={}){
   return v;
 }
 
-/** Records created by clients (records_insert policy): version 1, pending. */
-export function applyRecordCreate({actor,input,newId,now,houseExists,playerExists}){
-  if(!input||typeof input!=='object')fail('invalid','Registro inválido');
-  const {visibility,kind}=input;
-  const houseId=input.houseId??null,playerId=input.playerId??null;
-  if(!VIS.includes(visibility)||!KIND.includes(kind))fail('invalid','Tipo ou visibilidade inválidos');
-  if((visibility==='player'&&playerId===null)||(visibility==='house'&&houseId===null))
-    fail('invalid','Visibilidade exige vínculo');
-  if(houseId!==null&&!houseExists(houseId))fail('invalid','Casa inexistente');
-  if(playerId!==null&&!playerExists(playerId))fail('invalid','Jogador inexistente');
-  const draft={visibility,kind,houseId,playerId};
-  if(!canEditRecord(actor,draft))fail('denied','Acesso não autorizado');
-  const at=now||new Date().toISOString();
-  const record={id:newId,houseId,playerId,visibility,kind,
-    title:text(input.title,'title',MAX_TITLE),content:text(input.content??'','content',MAX_CONTENT,{allowEmpty:true}),
-    version:1,createdBy:actor.uid,updatedBy:actor.uid,createdAt:at,updatedAt:at,
-    syncState:'pending',lastSyncedAt:null,sourceFileId:null,sourceModifiedAt:null};
-  return {record,version:versionOf(record)};
-}
-
 export function applyRecordSave({actor,record,version,title,content,now}){
   if(!record||!canEditRecord(actor,record))fail('denied','Acesso não autorizado');
   if(!Number.isInteger(version)||record.version!==version)
@@ -75,16 +55,6 @@ export function applyRecordSave({actor,record,version,title,content,now}){
   return {record:saved,version:versionOf(saved)};
 }
 
-/** Server-side Drive path (service_role in SQL): only untouched imports. */
-export function applyImportedSource({record,content,modifiedAt,now}){
-  if(!record||record.sourceFileId==null||record.version!==1)
-    fail('conflict','Fonte editada no site; preserve ambas as versões para revisão');
-  const saved={...record,content:text(content,'content',MAX_CONTENT,{allowEmpty:true}),
-    sourceModifiedAt:typeof modifiedAt==='string'?modifiedAt:null,
-    version:2,updatedAt:now||new Date().toISOString(),syncState:'pending'};
-  return {record:saved,version:versionOf(saved)};
-}
-
 /** record_versions row (snapshot of the record, author = updatedBy). */
 export function versionOf(record){
   return {recordId:record.id,version:record.version,snapshot:record,author:record.updatedBy,
@@ -92,4 +62,3 @@ export function versionOf(record){
     // Denormalised access fields so Firestore rules need no second read.
     visibility:record.visibility,houseId:record.houseId,playerId:record.playerId};
 }
-export const SYNC_STATES=SYNC;

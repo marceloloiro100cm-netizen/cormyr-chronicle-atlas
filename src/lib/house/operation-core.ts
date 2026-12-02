@@ -35,7 +35,6 @@ import {trainUnit,endVassal,approveVassal} from './military';
 import {buySiege} from './siege';
 
 export type HouseAction=z.infer<typeof operationSchema>['action'];
-export const HOUSE_ACTIONS=operationSchema.shape.action.options;
 const narratorOnly=new Set<HouseAction>([
  'admin_edit','restore_legacy_effects','reconcile_legacy_costs',
  'treasury_deposit','donate_glory','approve','advance','import','correct',

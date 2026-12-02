@@ -1,5 +1,4 @@
 import {Shield} from 'lucide-react';
-import {UNIT_TYPES} from '@/lib/house/engine';
 
 /**
  * Official military unit banners, provided by the Cormyr narrator in Google Drive.
@@ -27,7 +26,6 @@ const SYMBOLS:Record<string,{file:string;field:string;name:string}>={
 };
 
 const ASSET_ROOT='/assets/military-units/';
-export const MILITARY_SYMBOL_TYPES=Object.freeze(Object.keys(SYMBOLS));
 
 /** The equipment choice determines the emblem of a mixed unit. */
 export function unitSymbolType(types:string[],equipmentTypeId?:string){
@@ -53,9 +51,4 @@ export function MilitaryUnitSymbol({typeId,size='large',customSrc=null}:{typeId?
       loading={size==='small'?'lazy':'eager'} decoding="async"/>
    : <Shield className="military-unit-pictogram" aria-hidden="true"/>}
  </div>;
-}
-
-/** Fails CI when a catalog type lacks its own official image. */
-export function missingMilitarySymbols(){
- return UNIT_TYPES.filter(type=>!SYMBOLS[type.id]).map(type=>type.id);
 }

@@ -45,12 +45,6 @@ export type LetterGroup = {
 export type ReplyRef = {id?:string;letter_id:string;created_at?:string;delivered_at?:string|null;publication_state?:string;author_user_id?:string;recipient_user_id?:string;delivery_week?:number|null;creation_week?:number|null;deleted_at?:string|null};
 export const deliveredReply = (r:ReplyRef) => !r.deleted_at && (!r.publication_state || r.publication_state==='delivered');
 export const hasDeliveredAnswer = (l:LetterRow,replies:ReplyRef[]) => replies.some(r=>r.letter_id===l.id&&deliveredReply(r)&&r.author_user_id!==l.sender_user_id);
-export function matchesLetterBox(l:LetterRow,replies:ReplyRef[],box:string){
- if(box==='excluidas')return Boolean(l.deleted_at);
- if(l.deleted_at)return false;
- const state=box==='rascunhos'?'draft':box==='programadas'?'scheduled':box==='historico'?'delivered':null;
- return !state||l.publication_state===state||replies.some(r=>r.letter_id===l.id&&r.publication_state===state);
-}
 /** Cartas de um mesmo envio em lote são entregas independentes. O batch_key
  * agrupa o envio administrativo, nunca as respostas privadas dos destinatários. */
 export function relatedConversationLetters(letter:LetterRow,letters:LetterRow[]):LetterRow[]{
@@ -93,37 +87,6 @@ export function isLetterRead(letterId:string, receipt:ReceiptRef|undefined, repl
   if(!receipt)return false;
   const lastReply=lastReplyActivity(letterId,replies,receipt.user_id);
   return !lastReply||!receipt.read_at||receipt.read_at>=lastReply;
-}
-
-export function filterLetters(letters:LetterRow[], replies:ReplyRef[], filters:{number:string;kind:string;answered:string;house?:string;read?:string}, context?:{players:{id:string;user_id:string|null;roster_house_id:string|null}[];members?:{player_id:string;house_id:string}[];receipts:ReceiptRef[];userId:string;admin:boolean}) {
-  return letters.filter(l=>{
-    const relevantPlayers=context?.players.filter(p=>
-      p.id===l.sender_player_id||p.id===l.recipient_player_id||
-      p.user_id===l.sender_user_id)??[];
-    const matchedHouses=new Set([l.recipient_house_id,l.origin_house_id].filter((h):h is string=>Boolean(h)));
-    for(const player of relevantPlayers){
-      if(player.roster_house_id)matchedHouses.add(player.roster_house_id);
-      for(const membership of context?.members??[])if(membership.player_id===player.id)matchedHouses.add(membership.house_id);
-    }
-    const receipt=context?.receipts.find(r=>r.letter_id===l.id&&r.user_id===context.userId);
-    const read=isLetterRead(l.id,receipt,replies);
-    const weekMatches=!filters.number||String(l.delivery_week??l.letter_number)===filters.number||
-      replies.some(r=>r.letter_id===l.id&&String(r.delivery_week??r.creation_week)===filters.number);
-    const narratorStage=context?.admin?narratorThreadStage(l,replies,context.userId):null;
-    const hasDeliveredReply=replies.some(r=>r.letter_id===l.id&&deliveredReply(r));
-    const pendingOutgoing=(l.sender_user_id===context?.userId&&['draft','scheduled'].includes(l.publication_state??''))||
-      replies.some(r=>r.letter_id===l.id&&(r.publication_state==='scheduled'||
-        (r.publication_state==='draft'&&r.author_user_id===context?.userId)));
-    const answeredMatches=!filters.answered||(
-      filters.answered==='yes'?hasDeliveredAnswer(l,replies):
-      filters.answered==='no'?!hasDeliveredAnswer(l,replies):
-      Boolean(context?.admin)&&(
-        filters.answered==='no-delivered'?!hasDeliveredReply:
-        filters.answered==='awaiting-house'?narratorStage==='awaiting-house':
-        filters.answered==='awaiting-narrator'?narratorStage==='awaiting-narrator':
-        filters.answered==='pending-outgoing'?pendingOutgoing:false));
-    return weekMatches&&(!filters.kind||l.letter_kind===filters.kind)&&answeredMatches&&(!filters.house||matchedHouses.has(filters.house))&&(!filters.read||(read?'yes':'no')===filters.read);
-  });
 }
 
 /** Missivas recebidas do narrador, agrupadas por número (mais recente primeiro). */
@@ -175,99 +138,4 @@ export function unreadReceivedCount(letters: LetterRow[], replies: ReplyRef[], r
     const receipt = receipts.find((r) => r.letter_id === l.id && r.user_id === userId);
     return !isLetterRead(l.id, receipt, replies);
   }).length;
-}
-
-type RoundReply = ReplyRef & { author_user_id: string; author_player_id: string | null; house_id: string | null; publication_state: string; delivery_week: number | null };
-type RoundPlayer = { id: string; user_id: string | null; active: boolean };
-
-/** Pendências da rodada: mantém todas as cobranças já entregues, inclusive semanas
- * anteriores. Uma resposta entregue depois da última fala do Narrador encerra a
- * pendência; rascunhos e entregas futuras jamais contam como resposta. */
-export function pendingRoundHouses(week: number | null, houses: {id:string;name:string;active:boolean;season:number}[], players: RoundPlayer[], members: {house_id:string;player_id:string}[], letters: LetterRow[], replies: RoundReply[]) {
-  if (week === null) return [];
-  const activePlayers = players.filter(p => p.active && p.user_id);
-
-  const playerById = new Map<string, RoundPlayer>();
-  const playerByUserId = new Map<string, RoundPlayer>();
-  for (const p of activePlayers) {
-    if (p.id) playerById.set(p.id, p);
-    if (p.user_id) playerByUserId.set(p.user_id, p);
-  }
-  const playerFor = (id:string|null|undefined,userId?:string) => {
-    if (id) {
-      const p = playerById.get(id);
-      if (p) return p;
-    }
-    if (userId) {
-      const p = playerByUserId.get(userId);
-      if (p) return p;
-    }
-    return undefined;
-  };
-
-  const housesByPlayerId = new Map<string, string[]>();
-  for (const m of members) {
-    let arr = housesByPlayerId.get(m.player_id);
-    if (!arr) {
-      arr = [];
-      housesByPlayerId.set(m.player_id, arr);
-    }
-    arr.push(m.house_id);
-  }
-  const housesFor = (player:RoundPlayer|undefined) => player ? (housesByPlayerId.get(player.id) || []) : [];
-
-  const repliesByLetter = new Map<string, RoundReply[]>();
-  for (const r of replies) {
-    if (r.publication_state === 'delivered') {
-      let arr = repliesByLetter.get(r.letter_id);
-      if (!arr) {
-        arr = [];
-        repliesByLetter.set(r.letter_id, arr);
-      }
-      arr.push(r);
-    }
-  }
-
-  const pending = new Map<string,Set<string>>();
-  for (const letter of letters) {
-    if (letter.deleted_at || letter.publication_state !== 'delivered') continue;
-    const answers = repliesByLetter.get(letter.id) || [];
-    const latest = new Map<string,string>();
-    const add = (ids:string[],time:string) => {
-      for (const id of ids) {
-        const prev = latest.get(id) ?? '';
-        latest.set(id, time > prev ? time : prev);
-      }
-    };
-    if (!letter.sender_player_id && !playerFor(null,letter.sender_user_id) && (letter.delivery_week ?? letter.letter_number ?? 0) <= week) {
-      add(letter.recipient_house_id ? [letter.recipient_house_id] : housesFor(playerFor(letter.recipient_player_id)),letter.delivered_at ?? letter.created_at);
-    }
-    for (const reply of answers) {
-      if (reply.author_player_id || playerFor(null,reply.author_user_id) || (reply.delivery_week ?? 0) > week) continue;
-      const targets = reply.house_id ? [reply.house_id] : letter.recipient_house_id ? [letter.recipient_house_id] : housesFor(playerFor(letter.recipient_player_id ?? letter.sender_player_id,letter.sender_user_id));
-      add(targets,reply.delivered_at ?? reply.created_at ?? '');
-    }
-    for (const [houseId,lastNarrative] of latest) {
-      const eligible = activePlayers.filter(p => housesFor(p).includes(houseId));
-      if (!eligible.length) continue;
-      let answered = false;
-      for (const r of answers) {
-        if ((r.delivery_week ?? 0) <= week && (r.delivered_at ?? r.created_at ?? '') > lastNarrative) {
-          if (eligible.some(p => p.id === r.author_player_id || p.user_id === r.author_user_id)) {
-            answered = true;
-            break;
-          }
-        }
-      }
-      if (!answered) {
-        let ids = pending.get(houseId);
-        if (!ids) {
-          ids = new Set<string>();
-          pending.set(houseId,ids);
-        }
-        ids.add(letter.id);
-      }
-    }
-  }
-  return houses.filter(h => h.active && h.season === 2 && pending.has(h.id)).map(h => ({id:h.id,name:h.name,letterIds:[...(pending.get(h.id) ?? [])]})).sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
 }

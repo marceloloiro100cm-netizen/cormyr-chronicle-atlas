@@ -3,8 +3,7 @@ import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
-import {readApprovedFirebasePrivateGmContent,PrivateGmCloudError}
-  from './firebase-private-gm-cloud.server';
+import {readApprovedFirebasePrivateGmContent} from './firebase-private-gm-cloud.server';
 
 const SNAP='b'.repeat(64);
 const UID='narrator-1';

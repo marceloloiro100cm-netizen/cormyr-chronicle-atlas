@@ -93,7 +93,6 @@ export type MailPageResult = {
 };
 
 const text = (value: unknown) => typeof value === 'string' ? value : '';
-const lower = (value: unknown) => text(value).toLowerCase();
 const time = (value: string | null | undefined) => {
   const t = value ? Date.parse(value) : NaN;
   return Number.isFinite(t) ? t : 0;

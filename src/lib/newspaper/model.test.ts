@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {createNewspaperLayout,makeNewspaperBlock,newspaperIsUnread,newspaperResize,safeNewspaperBlocks,validateNewspaperEdition,reorderNewspaperBlocks,duplicateNewspaperBlock,insertNewspaperBlockBefore,type NewspaperEdition,commissionInEdition,moveNewspaperBlock,newspaperIsDirty,NEWSPAPER_WIDTH_PRESETS,commissionToBlocks,pendingCommissions,validateCommissionDraft,type NewspaperCommission,NEWSPAPER_ENGRAVINGS,unseenCommissionAnswers,houseCanCommission,COMMISSION_PENDING_LIMIT,staffByline,validateStaffMember,orderStaff,moveStaffMember,dateStoryDraft,sampleNewspaperBlocks,BUILTIN_STORY_MODELS,instantiateStoryModel,validateStoryModel,duplicatedStoryModelName,safeNewspaperSettings,validateNewspaperSettings,newEditionDate,DEFAULT_NEWSPAPER_SETTINGS,storyModelPreviewEdition} from './model';
+import {createNewspaperLayout,makeNewspaperBlock,newspaperIsUnread,newspaperResize,safeNewspaperBlocks,validateNewspaperEdition,type NewspaperEdition,commissionInEdition,NEWSPAPER_WIDTH_PRESETS,commissionToBlocks,pendingCommissions,validateCommissionDraft,type NewspaperCommission,NEWSPAPER_ENGRAVINGS,unseenCommissionAnswers,houseCanCommission,COMMISSION_PENDING_LIMIT,staffByline,validateStaffMember,orderStaff,moveStaffMember,dateStoryDraft,sampleNewspaperBlocks,BUILTIN_STORY_MODELS,instantiateStoryModel,validateStoryModel,duplicatedStoryModelName,safeNewspaperSettings,validateNewspaperSettings,newEditionDate,DEFAULT_NEWSPAPER_SETTINGS,storyModelPreviewEdition} from './model';
 
 const published={
  id:'00000000-0000-4000-8000-000000000001',edition_no:1,
@@ -44,19 +44,6 @@ describe('Jornal de Cormyr',()=>{
   expect(values[0]?.height).toBe(90);
   expect(values[0]?.text).toContain('<script>');
   expect(values[1]?.type).toBe('article');
- });
- it('permite arrastar, inserir e duplicar elementos sem modificar o objeto original',()=>{
-  const a=makeNewspaperBlock('headline'),b=makeNewspaperBlock('article'),c=makeNewspaperBlock('notice');
-  const blocks=[a,b,c];
-  const reordered=reorderNewspaperBlocks(blocks,c.id,a.id);
-  expect(reordered.map(x=>x.id)).toEqual([c.id,a.id,b.id]);
-  expect(blocks.map(x=>x.id)).toEqual([a.id,b.id,c.id]);
-  expect(reorderNewspaperBlocks(blocks,'missing',a.id)).toEqual(blocks);
-  const inserted=insertNewspaperBlockBefore(blocks,'notice',b.id);
-  expect(inserted.map(x=>x.type)).toEqual(['headline','notice','article','notice']);
-  const clone=duplicateNewspaperBlock(c);
-  expect(clone).toEqual({...c,id:clone.id});
-  expect(clone.id).not.toBe(c.id);
  });
  it('reaproveita filtros de gravura, selos e assinatura sem executar HTML',()=>{
   const block=makeNewspaperBlock('notice');
@@ -138,14 +125,6 @@ describe('Facilidades herdadas do modelo da Gazeta',()=>{
  });
  it('oferece larguras prontas dentro das 12 colunas',()=>{
   expect(NEWSPAPER_WIDTH_PRESETS.map(p=>p.span)).toEqual([3,4,6,8,12]);
- });
- it('detecta alterações não salvas e move blocos',()=>{
-  const saved={...published,state:'draft',blocks:[makeNewspaperBlock('headline')]} as NewspaperEdition;
-  expect(newspaperIsDirty(saved,saved)).toBe(false);
-  expect(newspaperIsDirty({...saved,title:'Outro'},saved)).toBe(true);
-  const [a,b]=[makeNewspaperBlock('article'),makeNewspaperBlock('quote')];
-  expect(moveNewspaperBlock([a,b],a.id,1).map(x=>x.id)).toEqual([b.id,a.id]);
-  expect(moveNewspaperBlock([a,b],a.id,-1).map(x=>x.id)).toEqual([a.id,b.id]);
  });
 });
 

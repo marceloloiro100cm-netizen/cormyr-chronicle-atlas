@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {CHARACTER_TRAITS,type CharacterTrait} from '@/lib/character-v2/catalog';
+import {CHARACTER_TRAITS} from '@/lib/character-v2/catalog';
 import {describeCharacterTrait} from '@/lib/character-v2/trait-descriptions';
 import {CHARACTER_SKILL_LABELS,CHARACTER_SKILL_IDS} from '@/lib/character-v2/schema';
 

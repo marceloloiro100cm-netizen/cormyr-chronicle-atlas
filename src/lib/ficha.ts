@@ -157,32 +157,6 @@ export function parseFichaCasa(text: string): FichaCasa {
   };
 }
 
-export function serializeFichaPersonagem(ficha: FichaPersonagem): string {
-  const result: string[] = [];
-  result.push(`Nome do Personagem · ${ficha.nome ?? ''}`);
-  result.push(`Casa · ${ficha.casa ?? ''}`);
-  result.push(`Idade · ${ficha.idade ?? ''}`);
-  result.push(`Jogador · ${ficha.jogador ?? ''}`);
-  result.push(`Virtude · ${ficha.virtude ?? ''}`);
-  result.push(`Vicio · ${ficha.vicio ?? ''}`);
-  result.push(`Defesa de Intriga · ${ficha.defesaIntriga ?? ''}`);
-  result.push(`Compostura · ${ficha.compostura ?? ''}`);
-  if (ficha.movimento) {
-    result.push(ficha.movimento);
-  }
-  result.push(`Corrida · ${ficha.corrida ?? ''}`);
-
-  if (ficha.habilidades && ficha.habilidades.length > 0) {
-    result.push('');
-    result.push('Graduação · Habilidade · Especialização');
-    for (const hab of ficha.habilidades) {
-      result.push(`${hab.graduacao} · ${hab.nome} · ${hab.especializacao ?? ''}`);
-    }
-  }
-
-  return result.filter(line => line !== null).join('\n');
-}
-
 export function serializeFichaCasa(ficha: FichaCasa): string {
   const result: string[] = [];
   result.push(`Nome · ${ficha.nome ?? ''}`);

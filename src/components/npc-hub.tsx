@@ -6,7 +6,6 @@ import { ChevronDown, UserRound, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { CampaignContent, ImagePicker, PrivateImage, uploadImages, type PendingImage } from '@/components/campaign-content';
-import { isFichaPersonagem } from '@/lib/ficha';
 import { parseNpc } from '@/lib/npc';
 import type { Database } from '@/integrations/supabase/types';
 

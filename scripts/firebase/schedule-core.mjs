@@ -30,71 +30,7 @@ export const requireNarrator=raw=>{
     fail('denied','Apenas o Narrador altera eventos');
 };
 
-export function applyScheduleSave({payload,existing,newId,actorUid,now}){
-  if(!payload||typeof payload!=='object')fail('invalid','Evento inválido');
-  const date=payload.date,title=typeof payload.title==='string'?payload.title.trim():'',
-    description=payload.description==null?'':payload.description,
-    deleted=payload.deleted===true;
-  if(!isCampaignDate(date)||title.length<1||title.length>180||typeof description!=='string'||
-     description.length>4000)
-    fail('invalid','Preencha data, título (1–180) e descrição (até 4000 caracteres)');
-  const at=now||new Date().toISOString();
-  if(!payload.id){
-    if(deleted)fail('invalid','Não é possível excluir evento não cadastrado');
-    const event={id:newId,draftDate:date,draftTitle:title,draftDescription:description,
-      draftDeleted:false,publishedDate:null,publishedTitle:null,publishedDescription:null,
-      version:1,updatedAt:at,updatedBy:actorUid};
-    return {event,audit:{eventId:event.id,before:null,after:event,reason:'Edição do rascunho do calendário'}};
-  }
-  if(!UUID.test(payload.id)||!existing)fail('invalid','Evento não encontrado');
-  if(payload.version!==existing.version)fail('conflict','Evento alterado por outra sessão. Recarregue.');
-  const event={...existing,draftDate:date,draftTitle:title,draftDescription:description,
-    draftDeleted:deleted,version:existing.version+1,updatedAt:at,updatedBy:actorUid};
-  return {event,audit:{eventId:event.id,before:existing,after:event,reason:'Edição do rascunho do calendário'}};
-}
-
 const changed=e=>e.draftDeleted
   ?e.publishedDate!=null
   :(e.publishedDate!==e.draftDate||e.publishedTitle!==e.draftTitle||
     e.publishedDescription!==e.draftDescription);
-
-/** Event half of publication: promote drafts to published snapshots. */
-export function publishScheduleSnapshots({events,actorUid,reason,now}){
-  const at=now||new Date().toISOString();
-  const updated=[],audits=[];
-  for(const e of events){
-    if(!changed(e))continue;
-    const next={...e,
-      publishedDate:e.draftDeleted?null:e.draftDate,
-      publishedTitle:e.draftDeleted?null:e.draftTitle,
-      publishedDescription:e.draftDeleted?null:e.draftDescription,
-      version:e.version+1};
-    updated.push(next);
-    audits.push({eventId:e.id,actor:actorUid,reason,
-      before:e,after:{date:next.publishedDate,title:next.publishedTitle}});
-  }
-  return {updated,audits};
-}
-
-export function draftsView(events){
-  return events.map(e=>({id:e.id,date:e.draftDate,title:e.draftTitle,description:e.draftDescription,
-    deleted:e.draftDeleted,version:e.version,published:e.publishedDate!=null}))
-    .sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
-}
-
-/** Published snapshots for one Harptos month (0-11); festivals fold into their month. */
-export function publishedForMonth(events,year,month){
-  if(!Number.isInteger(year)||year<1||year>9999||!Number.isInteger(month)||month<0||month>11)
-    fail('invalid','Mês inválido');
-  const y=String(year).padStart(4,'0'),m=String(month+1).padStart(2,'0');
-  const festivalFits=d=>
-    (month===0&&d.endsWith('midwinter'))||(month===3&&d.endsWith('greengrass'))||
-    (month===6&&(d.endsWith('midsummer')||d.endsWith('shieldmeet')))||
-    (month===8&&d.endsWith('highharvestide'))||(month===10&&d.endsWith('feast-moon'));
-  return events
-    .filter(e=>e.publishedDate!=null&&e.publishedTitle!=null&&e.publishedDate.slice(0,4)===y&&
-      (e.publishedDate.slice(5,7)===m||(e.publishedDate.slice(5,7)==='F-'&&festivalFits(e.publishedDate))))
-    .sort((a,b)=>a.publishedDate.localeCompare(b.publishedDate)||a.id.localeCompare(b.id))
-    .map(e=>({id:'schedule:'+e.id,date:e.publishedDate,title:e.publishedTitle,
-      description:e.publishedDescription??'',kind:'kingdom'}));
-}

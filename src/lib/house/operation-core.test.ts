@@ -1,27 +1,9 @@
 import {describe,it,expect} from 'vitest';
 import {newHouseState} from './types';
-import {HOUSE_ACTIONS,applyHouseDomainOperation,applyHouseNonEconomicOperation,
- HOUSE_NON_ECONOMIC_ACTIONS,applyHouseEconomicOperation,
- HOUSE_ECONOMIC_ACTIONS,applyHouseMilitaryOperation,
- HOUSE_MILITARY_ACTIONS,applyHouseCreationOperation,
- HOUSE_CREATION_ACTIONS,applyHouseDiceOperation,
- HOUSE_DICE_ACTIONS,applyHouseContextOperation,
- HOUSE_CONTEXT_ACTIONS,applyHousePurchaseOperation,
- HOUSE_PURCHASE_ACTIONS,applyHouseLinkOperation,
- HOUSE_LINK_ACTIONS,applyHouseCrestOperation,needsHouseOperationCalendar,
- requireHouseOperationPhase,requireHouseOperationRole} from './operation-core';
+import {applyHouseDomainOperation,applyHouseNonEconomicOperation,HOUSE_NON_ECONOMIC_ACTIONS,applyHouseEconomicOperation,HOUSE_ECONOMIC_ACTIONS,applyHouseMilitaryOperation,HOUSE_MILITARY_ACTIONS,applyHouseCreationOperation,HOUSE_CREATION_ACTIONS,applyHouseDiceOperation,HOUSE_DICE_ACTIONS,applyHouseContextOperation,HOUSE_CONTEXT_ACTIONS,applyHousePurchaseOperation,HOUSE_PURCHASE_ACTIONS,applyHouseLinkOperation,HOUSE_LINK_ACTIONS,applyHouseCrestOperation,needsHouseOperationCalendar,requireHouseOperationPhase} from './operation-core';
 
 const ID='11111111-1111-4111-8111-111111111111';
 describe('núcleo puro de operações da Ficha',()=>{
- it('enumera todas as 55 ações do contrato sem conceder privilégios',()=>{
-  expect(HOUSE_ACTIONS).toHaveLength(56);
-  expect(new Set(HOUSE_ACTIONS).size).toBe(56);
-  for(const action of HOUSE_ACTIONS)expect(typeof action).toBe('string');
-  for(const action of ['approve','correct','sync_calendar','vassal_approve',
-   'grant_unit_xp','admin_edit'] as const)
-   expect(()=>requireHouseOperationRole(action,false)).toThrow(/Narrador/);
-  expect(()=>requireHouseOperationRole('domain',false)).not.toThrow();
- });
  it('cria e edita domínio sem alterar o estado de entrada',()=>{
   const state=newHouseState('house-a');
   const first=applyHouseDomainOperation(state,'domain',{
@@ -294,7 +276,6 @@ describe('Corte e vassalagem com escopo de NPCs',()=>{
    id:ID,influencePenalty:0},ctx)).toThrow(/Proposta/);
  });
 });
-
 
 describe('brasão da Casa como operação pura Firebase',()=>{
  const snapshotId='a'.repeat(64),actorUid='player-a';

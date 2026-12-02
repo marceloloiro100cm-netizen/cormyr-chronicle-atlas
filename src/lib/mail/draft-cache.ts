@@ -22,10 +22,6 @@ export const writeMailComposerDraft=(scope:string,draft:MailComposerDraft)=>{
 export const discardMailComposerDraft=(scope:string)=>{
   drafts.delete(scope);
 };
-/** Must run when Supabase session changes, before private routes remount. */
-export function clearMailComposerDrafts():void{
-  drafts.clear();
-}
 export function hasUnsavedMailComposerDraft(scope:string):boolean{
   const draft=drafts.get(scope);
   return Boolean(draft&&(draft.content||draft.subject||draft.images.length));

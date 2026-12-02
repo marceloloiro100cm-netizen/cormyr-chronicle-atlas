@@ -82,18 +82,8 @@ export const CHARACTER_TRAITS:readonly CharacterTrait[] = Object.freeze([
   ...entries(ABILITY,'ability'), ...entries(MARTIAL,'martial'),
   ...entries(SOCIAL,'social'), ...entries(FLAWS,'flaw'),
 ]);
-export const CHARACTER_BENEFITS=CHARACTER_TRAITS.filter(t=>t.kind==='benefit');
-export const CHARACTER_FLAWS=CHARACTER_TRAITS.filter(t=>t.kind==='flaw');
 export function findCharacterTrait(nameOrId:string):CharacterTrait|undefined{
   const key=normalizeTraitName(nameOrId);
   return CHARACTER_TRAITS.find(t=>normalizeTraitName(t.id)===key||
     normalizeTraitName(t.label)===key||t.aliases.some(a=>normalizeTraitName(a)===key));
-}
-export function auditCharacterCatalog(){
-  const ids=new Set<string>(),duplicates:string[]=[];
-  for(const t of CHARACTER_TRAITS){if(ids.has(t.id))duplicates.push(t.id);ids.add(t.id);}
-  const byCategory={fortune:FORTUNE.length,heritage:HERITAGE.length,ability:ABILITY.length,martial:MARTIAL.length,social:SOCIAL.length,flaw:FLAWS.length};
-  return {version:CHARACTER_CATALOG_VERSION,byCategory,benefits:CHARACTER_BENEFITS.length,
-    flaws:CHARACTER_FLAWS.length,duplicates,untraceable:CHARACTER_TRAITS.filter(t=>!t.source),
-    pendingVisualReview:CHARACTER_TRAITS.filter(t=>t.sourceQuality==='visual_review_required').map(t=>t.id)};
 }

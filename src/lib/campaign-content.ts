@@ -19,15 +19,6 @@ export function contentParts(content:string) {
   return result;
 }
 
-export function namedCharacters(contents:string[]) {
-  const names=new Set<string>();
-  for(const content of contents)for(const match of content.matchAll(/(?:^|\n)Nome(?: do Personagem)?\s*[:·]\s*["“]?([^\n·]+)/gi)) {
-    const name=(match[1]??'').replace(/["”]/g,'').trim().replace(/\.$/,'');
-    if(name&&name.length<120&&name.split(/\s+/).length>=2&&!['Nome do Personagem','Posição'].includes(name))names.add(name);
-  }
-  return [...names];
-}
-
 export function narrativeText(content:string) {
   return contentParts(content).flatMap(part=>'text' in part?[part.text]:[]).join('\n').trim();
 }

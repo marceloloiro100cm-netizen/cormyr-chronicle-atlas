@@ -1,6 +1,5 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {publicCampaignTimeProjection} from '@/lib/calendar/public-time';
 const source=(path:string)=>readFileSync(path,'utf8');
 describe('CORMYR produção: calendário de login e configurações públicas',()=>{
  it('somente a visualização pré-login usa a projeção pública e omite cookies',()=>{

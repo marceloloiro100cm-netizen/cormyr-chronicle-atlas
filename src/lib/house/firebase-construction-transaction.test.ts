@@ -11,7 +11,6 @@ const snapshot='a'.repeat(64);
 const uid='user-a';
 const day={year:1522,month:1,day:1,festival:null,version:5};
 const month=day.year*12+day.month;
-const sha=(s:string)=>s;
 // Test ids are obtained using the exact digest derivation used by the service.
 import {createHash} from 'node:crypto';
 const id=(s:string)=>createHash('sha256').update(s).digest('hex');

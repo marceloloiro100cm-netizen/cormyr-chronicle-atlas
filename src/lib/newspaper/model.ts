@@ -101,9 +101,6 @@ export const NEWSPAPER_ENGRAVINGS:{src:string;label:string}[]=[
  {src:'/newspaper/gravuras/conselho_real.jpg',label:'Conselho Real'},
  {src:'/newspaper/gravuras/mercado_suzail.jpg',label:'Mercado de Suzail'},
 ];
-export function engravingLabel(src:string|undefined):string|null{
- return NEWSPAPER_ENGRAVINGS.find(e=>e.src===src)?.label??null;
-}
 /** Pedidos resolvidos (publicados ou recusados) que a Casa ainda não viu. */
 export function unseenCommissionAnswers(commissions:readonly NewspaperCommission[],houseId:string):NewspaperCommission[]{
  return commissions.filter(c=>c.house_id===houseId&&c.state!=='pending'&&!c.seen_at);
@@ -187,22 +184,6 @@ export function safeNewspaperBlocks(value:unknown):NewspaperBlock[]{
   height:clampNewspaperHeight(Number(x['height'])),
  }));
 }
-/** Deterministic drag-and-drop ordering: existing article IDs and layout stay intact. */
-export function reorderNewspaperBlocks(blocks:readonly NewspaperBlock[],sourceId:string,targetId:string):NewspaperBlock[]{
- const from=blocks.findIndex(b=>b.id===sourceId);
- const to=blocks.findIndex(b=>b.id===targetId);
- if(from<0||to<0||from===to)return [...blocks];
- const result=[...blocks],moved=result.splice(from,1)[0]!;
- result.splice(to,0,moved);
- return result;
-}
-export function insertNewspaperBlockBefore(blocks:readonly NewspaperBlock[],type:NewspaperBlockType,targetId?:string|null){
- const result=[...blocks];
- if(result.length>=80)return result;
- const newBlock=makeNewspaperBlock(type),index=result.findIndex(b=>b.id===targetId);
- result.splice(index<0?result.length:index,0,newBlock);
- return result;
-}
 export function duplicateNewspaperBlock(block:NewspaperBlock):NewspaperBlock{
  // A cópia nasce solta: só o bloco original fica fixo.
  const {pinned:_pinned,...rest}=block;
@@ -274,12 +255,6 @@ export function newspaperIsDirty(draft:NewspaperEdition|null|undefined,saved:New
  const pick=(e:NewspaperEdition)=>JSON.stringify([
   e.campaign_date,e.title,e.subtitle,e.template,e.font_style,e.blocks,e.pdf_path,e.state,e.publish_on??null]);
  return pick(draft)!==pick(saved);
-}
-export function moveNewspaperBlock(blocks:readonly NewspaperBlock[],id:string,direction:-1|1):NewspaperBlock[]{
- const list=[...blocks],index=list.findIndex(b=>b.id===id),next=index+direction;
- if(index<0||next<0||next>=list.length)return list;
- [list[index],list[next]]=[list[next]!,list[index]!];
- return list;
 }
 
 // ---- Redação: corpo de funcionários ----

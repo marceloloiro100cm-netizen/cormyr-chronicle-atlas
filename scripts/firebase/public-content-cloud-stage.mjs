@@ -50,9 +50,6 @@ function preflight(source,mode){
     .digest('hex');
   return {summary:reviewed.summary,approvalDigest};
 }
-export const preflightReviewedPublicStage=source=>preflight(source,'full');
-export const preflightReviewedPublicCatalogStage=source=>
-  preflight(source,'catalog-only');
 
 async function publishStage({
   db,source,expectedSnapshotId,approvalDigest,explicitApproval=false,
@@ -144,9 +141,3 @@ async function publishStage({
     releaseDecision:'NO_GO',
   };
 }
-
-/** Dedicated Portuguese catalog path; translations require a future project. */
-export const publishReviewedPublicCatalogStage=options=>
-  publishStage(options,'catalog-only');
-export const publishReviewedPublicStage=options=>
-  publishStage(options,'full');

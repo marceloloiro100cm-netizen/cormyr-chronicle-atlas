@@ -14,11 +14,6 @@ export function hierarchyFootprint(name:string,depth:number,hasChildren:boolean)
  const top=hasChildren?radius+14:radius+2,bottom=radius+24;
  return {labelWidth,halfWidth,top,bottom,envelope:Math.hypot(halfWidth,Math.max(top,bottom))};
 }
-export function hierarchyPointClearance(a:HierarchyPoint,b:HierarchyPoint){
- const dx=Math.abs(a.x-b.x)-a.halfWidth-b.halfWidth;
- const dy=Math.abs(a.y-b.y)-(a.y<b.y?a.bottom+b.top:a.top+b.bottom);
- return Math.max(dx,dy);
-}
 export function buildHierarchyMap(entities:HierarchyHouse[],rootId:string,expanded:ReadonlySet<string>){
  const active=new Map(entities.filter(e=>e.kind==='house'&&!e.archived&&!e.extinct).map(e=>[e.id,e]));
  const children=new Map<string,HierarchyHouse[]>();

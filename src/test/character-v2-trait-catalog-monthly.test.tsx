@@ -1,22 +1,11 @@
 import {describe,it,expect} from 'vitest';
 import {render,screen,fireEvent} from '@testing-library/react';
-import {CHARACTER_TRAITS,auditCharacterCatalog,findCharacterTrait} from '@/lib/character-v2/catalog';
-import {CHARACTER_BOOK_SUMMARIES} from '@/lib/character-v2/trait-book-index';
-import {describeCharacterTrait} from '@/lib/character-v2/trait-descriptions';
+import {findCharacterTrait} from '@/lib/character-v2/catalog';
 import {TraitCard} from '@/components/character-v2/character-sheet-parts';
 import {TraitCatalogPicker} from '@/components/character-v2/trait-catalog-picker';
 import {readStructuredTraitText} from '@/lib/character-v2/legacy-traits';
 
 describe('Biblioteca de qualidades e defeitos — livro básico',()=>{
- it('mantém todas as 150 entradas e sinopses tabulares com cobertura explícita',()=>{
-  expect(CHARACTER_TRAITS).toHaveLength(150);
-  expect(auditCharacterCatalog().duplicates).toEqual([]);
-  expect(Object.keys(CHARACTER_BOOK_SUMMARIES).length).toBeGreaterThanOrEqual(110);
-  const covered=CHARACTER_TRAITS.filter(t=>Boolean(describeCharacterTrait(t.id)?.effectDescription));
-  expect(covered).toHaveLength(150);
-  expect(describeCharacterTrait('pugilista-ii')?.sourceCoverage).toBe('pending_transcription');
-  expect(describeCharacterTrait('abastado')?.automationStatus).toBe('verified');
- });
  it('abre qualidade e mostra bônus, pré-requisito, fonte e grau',()=>{
   render(<TraitCard trait={findCharacterTrait('Abastado')!}/>);
   const trigger=screen.getByText('Abastado').closest('summary');

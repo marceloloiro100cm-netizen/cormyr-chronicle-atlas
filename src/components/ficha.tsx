@@ -1,11 +1,6 @@
-import { parseFichaCasa, parseFichaPersonagem, type FichaCasa, type FichaPersonagem } from '@/lib/ficha';
+import {parseFichaCasa,type FichaCasa} from '@/lib/ficha';
 import { contentParts } from '@/lib/campaign-content';
-import { PrivateImage } from '@/components/campaign-content';
 import { ImageViewer } from '@/components/image-viewer';
-
-function Pips({ valor, max = 7 }: { valor: number; max?: number }) {
-  return <span className="ficha-pips" aria-label={`Graduação ${valor} de ${max}`}>{Array.from({ length: max }, (_, i) => <span key={i} className={i < valor ? 'ficha-pip cheio' : 'ficha-pip'} />)}</span>;
-}
 
 function Barra({ rotulo, valor }: { rotulo: string; valor: number }) {
   const largura = Math.max(0, Math.min(100, valor));
@@ -48,38 +43,6 @@ export function FichaCasaCard({ content, crest, houseName }: { content: string; 
         <section>
           <h4>Eventos históricos</h4>
           <ul className="ficha-eventos">{ficha.eventos.map((e) => <li key={e}>{e}</li>)}</ul>
-        </section>
-      )}
-    </article>
-  );
-}
-
-export function FichaPersonagemCard({ content, portrait, titulo }: { content: string; portrait: string | null; titulo: string }) {
-  const ficha: FichaPersonagem = parseFichaPersonagem(content);
-  return (
-    <article className="ficha-card">
-      <header className="ficha-cabecalho">
-        {portrait && <PrivateImage path={portrait} caption="" />}
-        <div>
-          <p className="campaign-eyebrow">FICHA DE PERSONAGEM</p>
-          <h3>{ficha.nome ?? titulo}</h3>
-          <p className="text-muted-foreground">{[ficha.casa && `Casa ${ficha.casa}`, ficha.idade && `${ficha.idade} anos`, ficha.jogador && `Jogador: ${ficha.jogador}`].filter(Boolean).join(' · ')}</p>
-        </div>
-      </header>
-      {(ficha.virtude || ficha.vicio) && <InfoGrid itens={[["Virtude", ficha.virtude], ["Vício", ficha.vicio]]} />}
-      <div className="ficha-badges">
-        {ficha.defesaIntriga && <span className="ficha-badge">Defesa de Intriga <strong>{ficha.defesaIntriga}</strong></span>}
-        {ficha.compostura && <span className="ficha-badge">Compostura <strong>{ficha.compostura}</strong></span>}
-        {ficha.movimento && <span className="ficha-badge">Movimento <strong>{ficha.movimento}</strong></span>}
-        {ficha.corrida && <span className="ficha-badge">Corrida <strong>{ficha.corrida}</strong></span>}
-      </div>
-      {ficha.habilidades.length > 0 && (
-        <section>
-          <h4>Habilidades</h4>
-          <table className="ficha-habilidades">
-            <thead><tr><th>Habilidade</th><th>Graduação</th><th>Especialização</th></tr></thead>
-            <tbody>{ficha.habilidades.map((h) => <tr key={h.nome}><td>{h.nome}</td><td><Pips valor={h.graduacao} /></td><td>{h.especializacao ?? '—'}</td></tr>)}</tbody>
-          </table>
         </section>
       )}
     </article>

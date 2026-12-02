@@ -49,14 +49,6 @@ export function getFirebaseAdminServices(): Promise<AdminServices> {
   return servicesPromise;
 }
 
-export async function getFirebaseAdminAuth(): Promise<Auth> {
-  return (await getFirebaseAdminServices()).auth;
-}
-
 export async function getFirebaseAdminFirestore(): Promise<Firestore> {
   return (await getFirebaseAdminServices()).db;
-}
-
-export async function getFirebaseAdminStorage(): Promise<Storage> {
-  return (await getFirebaseAdminServices()).storage;
 }
