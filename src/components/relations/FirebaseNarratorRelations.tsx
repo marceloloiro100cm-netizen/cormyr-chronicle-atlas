@@ -14,6 +14,7 @@ import {FirebaseRelationsHierarchy} from './FirebaseRelationsHierarchy';
 import {ExpandableHierarchyMap} from './ExpandableHierarchyMap';
 import {useMapActivation} from './useMapActivation';
 import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
+import {documentaryMarriageTies,marriagesForHouse} from '@/lib/relations/documentary-marriages';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {BASE_DIPLOMATIC_VIEW,zoomDiplomaticView,panDiplomaticView,
   fitDiplomaticView,viewportScale} from '@/lib/relations/viewport';
@@ -37,6 +38,7 @@ type Attitude={id:string;source:Ref;target:Ref;disposition:number;version:number
   reason:string;updatedAt:string};
 type Tie={id:string;source:Ref;target:Ref;tieType:string;title:string;terms:string;
   status:string;version:number;reason:string;endDate?:string|null};
+const isDocumentaryMarriage=(id:string)=>id.startsWith('documentary-marriage:');
 type Obligation={id:string;debtor:Ref;creditor:Ref;title:string;obligationType:string;
   status:string;version:number;dueDate?:string|null;details:string};
 type Consequence={id:string;source:Ref;target:Ref;delta:number;reason:string;
@@ -249,7 +251,7 @@ export function RelationshipMap({
       titleOf(selectedVassalage.suzerain,entities):
     selectedAttitude?
     titleOf(selectedAttitude.source,entities)+' → '+titleOf(selectedAttitude.target,entities):
-    selectedTie?titleOf(selectedTie.source,entities)+' → '+titleOf(selectedTie.target,entities):
+    selectedTie?titleOf(selectedTie.source,entities)+(isDocumentaryMarriage(selectedTie.id)?' ↔ ':' → ')+titleOf(selectedTie.target,entities):
     selectedObligation?titleOf(selectedObligation.debtor,entities)+' → '+
       titleOf(selectedObligation.creditor,entities):'';
   const anchor=(clientX:number,clientY:number)=>{
@@ -461,7 +463,7 @@ export function RelationshipMap({
         })}
       {includeFormal&&[
         ...graph.ties.map(t=>({id:t.id,from:t.source,to:t.target,
-          title:t.title,category:'Tratado ativo',color:'#2d5a3d',dash:'9 5',symbol:'01_relacoes/'+(tieSymbol[ties.find(row=>row.id===t.id)?.tieType??'']??'rel_negociacao')+'.svg'})),
+          title:t.title,category:isDocumentaryMarriage(t.id)?'Casamento documental':'Tratado ativo',color:isDocumentaryMarriage(t.id)?'#a43f75':'#2d5a3d',dash:isDocumentaryMarriage(t.id)?'3 3':'9 5',symbol:'01_relacoes/'+(tieSymbol[ties.find(row=>row.id===t.id)?.tieType??'']??'rel_negociacao')+'.svg'})),
         ...graph.obligations.map(o=>({id:o.id,from:o.debtor,to:o.creditor,
           title:o.title,category:'Obrigação em aberto',color:'#905e27',dash:'2 6',symbol:obligations.find(row=>row.id===o.id)?.obligationType==='major_favor'?'02_pactos_favores/favor_maior.svg':obligations.find(row=>row.id===o.id)?.obligationType==='minor_favor'?'02_pactos_favores/favor_menor.svg':'01_relacoes/rel_negociacao.svg'})),
       ].map((edge,index)=>{
@@ -480,7 +482,7 @@ export function RelationshipMap({
           (start.y+end.y)/2+dx*curve,
           end.x-dx*39,end.y-dy*39,
         ].join(' ');
-        const kind=edge.category==='Tratado ativo'?'tie' as const:'obligation' as const;
+        const kind=edge.category==='Obrigação em aberto'?'obligation' as const:'tie' as const;
         return <g key={edge.category+edge.id} data-relation-edge={edge.id}
           role="button" tabIndex={0} className="cursor-pointer"
           aria-label={'Consultar '+edge.category+': '+edge.title}
@@ -545,7 +547,7 @@ export function RelationshipMap({
         <p className="text-xs text-stone-600">Última atualização: {selectedAttitude.updatedAt}</p>
       </>}
       {selectedTie&&<>
-        <p>Tratado ativo: {selectedTie.title}</p>
+        <p>{isDocumentaryMarriage(selectedTie.id)?'Casamento documental':'Tratado ativo'}: {selectedTie.title}</p>
         <p className="text-sm whitespace-pre-wrap">{selectedTie.terms}</p>
         {selectedTie.endDate&&<p className="text-xs">Vigência até {selectedTie.endDate} (Harptos)</p>}
       </>}
@@ -574,7 +576,7 @@ export function RelationshipMap({
           {' · '}{relationLabels[a.disposition]}
         </button>)}
         {graph.ties.map(t=><button key={'tie-'+t.id} type="button" className={actionClass}
-          onClick={()=>setSelectedLink({kind:'tie',id:t.id})}>Tratado: {t.title}</button>)}
+          onClick={()=>setSelectedLink({kind:'tie',id:t.id})}>{isDocumentaryMarriage(t.id)?'Casamento':'Tratado'}: {t.title}</button>)}
         {graph.obligations.map(o=><button key={'ob-'+o.id} type="button" className={actionClass}
           onClick={()=>setSelectedLink({kind:'obligation',id:o.id})}>Favor: {o.title}</button>)}
       </nav>}
@@ -582,7 +584,7 @@ export function RelationshipMap({
       Linhas roxas com seta: vassalo → suserano (contorno documental; pontilhadas
       quando históricas, tracejadas quando regionais).
       Linhas verdes: disposições favoráveis; vermelhas: hostis; amarelas: neutras.
-      {includeFormal?' Tracejado azul: pacto ativo; pontilhado ocre: obrigação aberta.':''}
+      {includeFormal?' Tracejado verde: pacto ativo; rosa: casamento documental; pontilhado ocre: obrigação aberta.':''}
       {graph.totalNeighbors>0?' Exibindo '+graph.shownFrom+'–'+graph.shownTo+
         ' de '+graph.totalNeighbors+' entidades vinculadas.':''}
     </p>
@@ -788,6 +790,11 @@ export function FirebaseNarratorRelations(){
     matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
   const filteredTies=activeTies.filter(t=>matchesRelation(
     titleOf(t.source,entities),titleOf(t.target,entities),t.title));
+  const marriageRecords=selected?.kind==='house'?marriagesForHouse(selected.id):[];
+  const documentaryTies=selected?.kind==='house'&&focused?
+    documentaryMarriageTies(selected.id,focused.ties,new Set(active.filter(e=>e.kind==='house').map(e=>e.id)))
+      .filter(t=>matchesRelation(titleOf(t.source,entities),titleOf(t.target,entities),t.title)): [];
+  const mapTies=[...filteredTies,...documentaryTies];
   const filteredObligations=openObligations.filter(o=>matchesRelation(
     titleOf(o.debtor,entities),titleOf(o.creditor,entities),o.title));
   const filteredMapFormal=polarityFilter==='formal'||polarityFilter==='all'&&includeFormal;
@@ -1078,7 +1085,7 @@ export function FirebaseNarratorRelations(){
               {polar?'Visualização distribuída':'Visualização polarizada'}</button>
             <button className={compactActionClass} type="button" aria-pressed={includeFormal}
               onClick={()=>setIncludeFormal(s=>!s)}>
-              {includeFormal?'Ocultar pactos e favores':'Mostrar pactos e favores'}</button></>}
+              {includeFormal?'Ocultar pactos, casamentos e favores':'Mostrar pactos, casamentos e favores'}</button></>}
             {selected?.kind==='house'&&<button type="button" className={compactActionClass}
               aria-expanded={showSharedPreview}
               onClick={()=>setShowSharedPreview(value=>!value)}>
@@ -1125,10 +1132,28 @@ export function FirebaseNarratorRelations(){
           onFocus={selectFocus}/>:focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
           focused?<RelationshipMap focus={focus} entities={active}
-            attitudes={filteredRelated} ties={filteredTies} obligations={filteredObligations}
+            attitudes={filteredRelated} ties={mapTies} obligations={filteredObligations}
             onSelect={selectFocus} polar={polar} includeFormal={filteredMapFormal} campaignDate={data.campaignDate}/>:
             <p className="text-sm">Selecione uma entidade para consultar seus vínculos.</p>}
-        {focused&&!focalBusy&&!focalError&&<>
+        {selected?.kind==='house'&&<section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" aria-label="Vínculos matrimoniais documentais">
+           <div className="flex flex-wrap items-center justify-between gap-2">
+             <h3 className="font-semibold">Casamentos e vínculos familiares</h3>
+             <button type="button" className={actionClass} onClick={()=>{setMapMode('political');setIncludeFormal(true);setPolarityFilter('all');setRelationSearch('');}}>Ver no mapa de relações</button>
+           </div>
+           <p className="text-xs text-stone-600">Auditoria documental das 173 Casas · 1522 CV. Casamentos não implicam aliança, pontuação ou obrigação política. Histórico, divergências e Casas extintas não formam arestas vigentes.</p>
+           {!marriageRecords.length?<p className="text-sm">Nenhum vínculo matrimonial entre Casas do catálogo registrado. Isso não significa ausência de casamento.</p>:
+             <div className="grid gap-2 md:grid-cols-2">{marriageRecords.map(m=>{
+               const other=m.a===selected.id?m.b:m.a;
+               const target=entities.find(e=>e.kind==='house'&&e.id===other);
+               return <article className="rounded-lg border border-amber-900/20 p-3 text-sm" key={m.a+':'+m.b+':'+m.personA}>
+                 <p className="font-semibold">{m.personA} × {m.personB}</p>
+                 <p className="text-xs">{m.status==='current'?'Vigente · documental':m.status==='historical'?'Histórico · sem vínculo vigente':'Divergência · a confirmar'}</p>
+                 <p className="mt-1 text-xs text-stone-600">{m.note}</p>
+                 {target&&!target.archived&&<button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>selectFocus('house:'+other)}>Consultar Casa {target.name}</button>}
+               </article>;
+             })}</div>}
+         </section>}
+         {focused&&!focalBusy&&!focalError&&<>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>
         {filteredRelated.length===0?<p className="text-sm text-stone-600">
           {related.length===0?'Nenhuma disposição política registrada para esta entidade.':
