@@ -643,7 +643,7 @@ export function FirebaseNarratorRelations(){
   const [polarityFilter,setPolarityFilter]=useState<'all'|'positive'|'neutral'|'negative'|'formal'>('all');
   const [relationSearch,setRelationSearch]=useState('');
   const [polar,setPolar]=useState(false);
-  const [mapMode,setMapMode]=useState<'hierarchy'|'political'>('hierarchy');
+  const [mapMode,setMapMode]=useState<'hierarchy'|'political'|'marriages'>('hierarchy');
   const [includeFormal,setIncludeFormal]=useState(true);
   const [showSharedPreview,setShowSharedPreview]=useState(false);
   const [form,setForm]=useState<'relation'|'entity'|'tie'|'obligation'|null>(null);
@@ -809,9 +809,15 @@ export function FirebaseNarratorRelations(){
     titleOf(t.source,entities),titleOf(t.target,entities),t.title));
   const marriageRecords=selected?.kind==='house'?marriagesForHouse(selected.id):[];
   const legacyMarriages=focused?legacyMarriageTiesOutsideCatalog(focused.ties):[];
-  const documentaryTies=selected?.kind==='house'&&focused?
-    documentaryMarriageTies(selected.id,[],new Set(active.filter(e=>e.kind==='house').map(e=>e.id)))
-      .filter(t=>matchesRelation(titleOf(t.source,entities),titleOf(t.target,entities),t.title)): [];
+  const currentMarriageIds=useMemo(()=>new Set((data?.houses??[]).filter(h=>!h.archived&&!h.extinct).map(h=>h.id)),[data?.houses]);
+  const marriagePairCount=useMemo(()=>{
+    const pairs=new Set<string>();
+    for(const id of currentMarriageIds)for(const tie of documentaryMarriageTies(id,[],currentMarriageIds))pairs.add(tie.id);
+    return pairs.size;
+  },[currentMarriageIds]);
+  const houseMarriageTies=selected?.kind==='house'?documentaryMarriageTies(selected.id,[],currentMarriageIds):[];
+  const documentaryTies=houseMarriageTies.filter(t=>matchesRelation(titleOf(t.source,entities),titleOf(t.target,entities),t.title));
+  const marriageMode=mapMode==='marriages'&&selected?.kind==='house';
   const mapTies=[...filteredTies,...documentaryTies];
   const filteredObligations=openObligations.filter(o=>matchesRelation(
     titleOf(o.debtor,entities),titleOf(o.creditor,entities),o.title));
@@ -971,10 +977,11 @@ export function FirebaseNarratorRelations(){
         <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
       </button>
     </header>
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-6" aria-label="Indicadores diplomáticos">
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-7" aria-label="Indicadores diplomáticos">
       {[
         ['Vassalagens documentais',data?data.houses.filter(h=>
           h.parentHouseId&&data.houses.some(p=>p.id===h.parentHouseId)).length:'—'],
+        ['Casamentos · vínculos vigentes',data?marriagePairCount:'—'],
         ['Relações carregadas',data?String(data.attitudes.length)+(data.pagination.attitudes.hasMore?'+':''):'—'],
         ['Pactos ativos carregados',data?String(data.ties.filter(t=>t.status==='active').length)+(data.pagination.ties.hasMore?'+':''):'—'],
         ['Obrigações abertas carregadas',data?String(data.obligations.filter(o=>o.status==='open').length)+(data.pagination.obligations.hasMore?'+':''):'—'],
@@ -1117,10 +1124,11 @@ export function FirebaseNarratorRelations(){
       </div>}
       {tab==='mapa'&&<div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-serif text-lg font-bold">{mapMode==='hierarchy'&&selected?.kind==='house'?'Mapa de vassalagens':'Mapa de relações políticas'}</h3>
+          <h3 className="font-serif text-lg font-bold">{mapMode==='hierarchy'&&selected?.kind==='house'?'Mapa de vassalagens':marriageMode?'Mapa de casamentos':'Mapa de relações políticas'}</h3>
           <div className="flex flex-wrap items-center gap-2">
             {selected?.kind==='house'&&<><button className={mapMode==='hierarchy'?compactPrimaryClass:compactActionClass} type="button" aria-pressed={mapMode==='hierarchy'} onClick={()=>setMapMode('hierarchy')}>Hierarquia do reino</button>
-            <button className={mapMode==='political'?compactPrimaryClass:compactActionClass} type="button" aria-pressed={mapMode==='political'} onClick={()=>setMapMode('political')}>Relações políticas</button>
+            <button className={mapMode==='political'?compactPrimaryClass:compactActionClass} type="button" aria-pressed={mapMode==='political'} onClick={()=>{setMapMode('political');setIncludeFormal(true);setPolarityFilter('all');setRelationSearch('');}}>Relações políticas</button>
+            <button className={marriageMode?compactPrimaryClass:compactActionClass} type="button" aria-pressed={marriageMode} onClick={()=>{setMapMode('marriages');setRelationSearch('');}}>Casamentos ({houseMarriageTies.length})</button>
             <button className={compactActionClass} type="button" onClick={()=>{selectFocus('house:phelles');setMapMode('hierarchy');}} disabled={!data.houses.some(h=>h.id==='phelles')}>Centralizar Phelles</button></>}
             {(mapMode==='political'||selected?.kind!=='house')&&<><button className={compactActionClass} type="button" onClick={()=>setPolar(s=>!s)}>
               {polar?'Visualização distribuída':'Visualização polarizada'}</button>
@@ -1168,7 +1176,15 @@ export function FirebaseNarratorRelations(){
             playerName={selected.name}
             houses={[{id:selected.id,name:selected.name}]}
             onReturn={()=>setShowSharedPreview(false)}/>}
-        {mapMode==='hierarchy'&&selected?.kind==='house'?<ExpandableHierarchyMap key={selected.id} rootId={selected.id} entities={data.houses} campaignDate={data.campaignDate}
+        {marriageMode&&<p className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-2 text-sm">
+          <strong>{selected?.name} · {houseMarriageTies.length} vínculo(s) matrimonial(is) vigente(s).</strong>{' '}
+          Linhas rosas representam casamentos documentados, não alianças políticas. Clique em outra Casa para consultar seus vínculos.
+          {!houseMarriageTies.length&&' Nenhuma conexão vigente entre Casas foi documentada para esta Casa.'}
+        </p>}
+        {marriageMode?<RelationshipMap key="marriages" focus={focus} entities={active}
+          attitudes={[]} ties={houseMarriageTies} obligations={[]} onSelect={selectFocus}
+          polar={false} includeFormal={true} includeVassalage={false} campaignDate={data.campaignDate}/>:
+          mapMode==='hierarchy'&&selected?.kind==='house'?<ExpandableHierarchyMap key={selected.id} rootId={selected.id} entities={data.houses} campaignDate={data.campaignDate}
           crest={(id,x,y,diameter)=><RelationCrest entity={data.houses.find(h=>h.id===id)} x={x} y={y} diameter={diameter}/>}
           onFocus={selectFocus}/>:focalBusy?<p role="status" className="text-sm">Consultando vínculos diplomáticos desta Casa…</p>:
           focalError?<p role="alert" className="text-sm text-red-800">{focalError}</p>:
@@ -1179,7 +1195,7 @@ export function FirebaseNarratorRelations(){
         {selected?.kind==='house'&&<section className="space-y-2 rounded-lg border border-amber-900/20 bg-[#fffdf8] p-3" aria-label="Vínculos matrimoniais documentais">
            <div className="flex flex-wrap items-center justify-between gap-2">
              <h3 className="font-semibold">Casamentos e vínculos familiares</h3>
-             <button type="button" className={actionClass} onClick={()=>{setMapMode('political');setIncludeFormal(true);setPolarityFilter('all');setRelationSearch('');}}>Ver no mapa de relações</button>
+             <button type="button" className={actionClass} onClick={()=>{setMapMode('marriages');setRelationSearch('');}}>Ver no mapa de casamentos</button>
            </div>
            <p className="text-xs text-stone-600">Auditoria documental das 173 Casas · 1522 CV. Casamentos não implicam aliança, pontuação ou obrigação política. Histórico, divergências e Casas extintas não formam arestas vigentes.</p>
            {!marriageRecords.length?<p className="text-sm">Nenhum vínculo matrimonial entre Casas do catálogo registrado. Isso não significa ausência de casamento.</p>:
@@ -1200,7 +1216,7 @@ export function FirebaseNarratorRelations(){
                {titleOf(t.source,entities)} × {titleOf(t.target,entities)} · {t.title} ({t.status})</li>)}</ul>
            </div>}
          </section>}
-         {focused&&!focalBusy&&!focalError&&<>
+         {!marriageMode&&focused&&!focalBusy&&!focalError&&<>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>
         {filteredRelated.length===0?<p className="text-sm text-stone-600">
           {related.length===0?'Nenhuma disposição política registrada para esta entidade.':
