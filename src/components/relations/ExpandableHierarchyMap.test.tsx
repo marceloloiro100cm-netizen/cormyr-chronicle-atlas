@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen} from '@testing-library/react';
-import {buildHierarchyMap,type HierarchyHouse} from '@/lib/relations/hierarchy-map';
+import {buildHierarchyMap,hierarchyPointClearance,hierarchyBranchPoints,type HierarchyHouse} from '@/lib/relations/hierarchy-map';
+import {fitHierarchyCamera,resizeHierarchyCamera,zoomHierarchyCamera} from '@/lib/relations/hierarchy-camera';
 import {ExpandableHierarchyMap} from './ExpandableHierarchyMap';
 import {readFileSync} from 'node:fs';
 const house=(id:string,parentHouseId:string|null,hierarchyKind='documented',extinct=false):HierarchyHouse=>
@@ -13,7 +14,7 @@ describe('Teia de vassalagem expansível',()=>{
  it('valida o cadastro de 173 Casas e os 18 vínculos diretos da Coroa',()=>{
   const csv=readFileSync('docs/teia-relacoes/VALIDACAO-VASSALAGEM-173.csv','utf8');
   const rows=csv.trim().split(/\r?\n/).slice(1).map(l=>l.split(';'));
-  const houses=rows.map(h=>house(h[0]!,h[4]||null,h[7],h[3]!=='existente'));
+  const houses=rows.map(h=>({...house(h[0]!,h[4]||null,h[7],h[3]!=='existente'),name:h[1]!}));
   const initial=buildHierarchyMap(houses,'phelles',new Set(['phelles']));
   expect(initial.points).toHaveLength(19);
   expect(initial.points.filter(p=>p.regional)).toHaveLength(10);
@@ -22,6 +23,66 @@ describe('Teia de vassalagem expansível',()=>{
   expect(full.points).toHaveLength(171);
   expect(new Set(full.points.map(p=>p.id)).size).toBe(171);
   expect(full.points.find(p=>p.id==='susfridun')?.parentId).toBe('grandragon');
+ });
+ it('mantém todas as áreas reservadas sem colisão em 2.000 aberturas parciais e no reino completo',()=>{
+  const rows=readFileSync('docs/teia-relacoes/VALIDACAO-VASSALAGEM-173.csv','utf8').trim().split(/\r?\n/).slice(1).map(l=>l.split(';'));
+  const houses=rows.map(h=>({...house(h[0]!,h[4]||null,h[7],h[3]!=='existente'),name:h[1]!}));
+  const init=buildHierarchyMap(houses,'phelles',new Set(['phelles']));
+  const expandable=houses.filter(h=>init.children.has(h.id)&&h.id!=='phelles').map(h=>h.id);
+  function check(open:ReadonlySet<string>){
+   const graph=buildHierarchyMap(houses,'phelles',open),points=graph.points;
+   for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+    if(hierarchyPointClearance(points[i]!,points[j]!)<-.00001)throw Error('Colisão '+points[i]!.id+' / '+points[j]!.id);
+   }
+   for(const ring of graph.rings){
+    for(const point of points.filter(p=>p.depth===ring.depth)){
+     if(Math.abs(Math.hypot(point.x,point.y)-ring.radius)>.00001)throw Error('Nível incorreto');
+     const sector=graph.sectors.find(s=>s.id===point.sectorId)!;
+     if(point.angle<sector.start||point.angle>sector.end)throw Error('Casa fora do setor');
+    }
+   }
+   return graph;
+  }
+  const all=check(init.reachable);
+  expect(all.points).toHaveLength(171);
+  expect(all.rings[0]!.radius).toBeLessThan(2000);
+  for(let i=0;i<2000;i++){
+   const expanded=new Set(['phelles']);
+   for(let j=0;j<expandable.length;j++)if(((i*1103515245+(j+1)*2654435761)>>>0)%100<((i%9)+1)*10)expanded.add(expandable[j]!);
+   check(expanded);
+  }
+  for(const ratio of [360/400,900/525,1600/900]){
+   const view=fitHierarchyCamera(all.points,ratio);
+   expect(all.points.every(p=>p.x-p.halfWidth>=view.x&&p.x+p.halfWidth<=view.x+view.width&&
+    p.y-p.top>=view.y&&p.y+p.bottom<=view.y+view.height)).toBe(true);
+   const branch=hierarchyBranchPoints(all.points,'grandragon');
+   expect(branch.some(p=>p.id==='susfridun')).toBe(true);
+   expect(branch.some(p=>p.id==='evenhand')).toBe(false);
+   expect(fitHierarchyCamera(branch,ratio).width).toBeLessThan(view.width);
+  }
+ },30000);
+ it('mantém câmera e enquadramento corretos em diferentes proporções',()=>{
+  const graph=buildHierarchyMap(entities,'phelles',new Set(['phelles','grandragon','susfridun']));
+  const camera=fitHierarchyCamera(graph.points,.9);
+  const resized=resizeHierarchyCamera(camera,2);
+  expect(resized.width).toBeGreaterThanOrEqual(camera.width);
+  expect(resized.height).toBeGreaterThanOrEqual(camera.height-1e-7);
+  const zoomed=zoomHierarchyCamera(resized,2,.5,.5);
+  expect(zoomed.width).toBeLessThan(resized.width);
+  expect(zoomed.width/zoomed.height).toBeCloseTo(2);
+ });
+ it('localiza uma Casa de ramo fechado e conserva expansão na tela cheia',()=>{
+  const focus=vi.fn();
+  render(<ExpandableHierarchyMap rootId="phelles" entities={entities} crest={()=>null} onFocus={focus}/>);
+  fireEvent.change(screen.getByRole('combobox',{name:'Localizar Casa'}),{target:{value:'vassala'}});
+  expect(screen.getByRole('button',{name:/vassala — Sem vassalos/})).toBeInTheDocument();
+  expect(focus).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Tela cheia'}));
+  expect(screen.getByRole('dialog',{name:'Árvore de vassalagens'})).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:/vassala — Sem vassalos/})).toBeInTheDocument();
+  fireEvent.keyDown(document,{key:'Escape'});
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('button',{name:/vassala — Sem vassalos/})).toBeInTheDocument();
  });
  it('expande e recolhe ramos sem mudar a Casa central, excluindo vínculos históricos e indefinidos',()=>{
   const focus=vi.fn();
