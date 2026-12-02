@@ -639,8 +639,8 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
     "b": "rowanmantle",
     "personA": "Alaric Dauntinghorn",
     "personB": "Elyra Rowanmantle",
-    "status": "disputed",
-    "note": "Lords registra união, história atual de Dauntinghorn não cita Elyra; falta confirmação individual."
+    "status": "current",
+    "note": "Rowanmantle, 310–312 e 425–428: genealogia e tabela matrimonial registram união em 1495 CV; Lords confirma."
   },
   {
     "a": "battlestar",
@@ -648,7 +648,7 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
     "personA": "Vaelor Battlestar",
     "personB": "Astrid Helmstone",
     "status": "historical",
-    "note": "Lords registra viuvez e cônjuge falecida; história individual Battlestar não consta no catálogo. Histórico somente, não aresta vigente."
+    "note": "Fonte exclusiva: Lords, índice 23. Vaelor viúvo de Astrid Helmstone, falecida. História individual Battlestar indisponível; histórico de planilha, não confirmado em narrativa."
   },
   {
     "a": "belorgan",
@@ -751,16 +751,16 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
     "b": "torchmore",
     "personA": "Dimas Aunkspear",
     "personB": "Anne Tochmore",
-    "status": "current",
-    "note": "Aunkspear, 85–86: esposa; grafia Tochmore, Casa Torchmore (confirmar grafia)."
+    "status": "disputed",
+    "note": "Aunkspear, 85–86: esposa Anne Tochmore; Torchmore não a identifica. Confirmar se Tochmore corresponde à Casa Torchmore."
   },
   {
     "a": "aunkspear",
     "b": "wyrvar",
     "personA": "Deccos Aunkspear",
     "personB": "Mariza Wyvar",
-    "status": "current",
-    "note": "Aunkspear, 92: esposa; grafia Wyvar, Casa Wyrvar (confirmar grafia)."
+    "status": "disputed",
+    "note": "Aunkspear, 92: esposa Mariza Wyvar; Wyrvar não a identifica. Confirmar se Wyvar corresponde à Casa Wyrvar."
   },
   {
     "a": "aunkspear",
@@ -813,10 +813,10 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
   {
     "a": "thunderfall",
     "b": "talcontin",
-    "personA": "Filha de Orgrund (nome a confirmar)",
+    "personA": "Freya Thunderfall",
     "personB": "Kaelar Talcontin",
-    "status": "disputed",
-    "note": "Thunderfall, 84: casamento explícito; nome da filha precisa ser confirmado."
+    "status": "current",
+    "note": "Thunderfall, 32, 84–85: Freya casada com Kaelar Talcontin."
   },
   {
     "a": "wintersun",
@@ -845,10 +845,114 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
   {
     "a": "ravenhill",
     "b": "calantar",
-    "personA": "Herdeira Ravenhill (nome a confirmar)",
+    "personA": "Meryn Ravenhill",
     "personB": "Silas Calantar",
-    "status": "disputed",
-    "note": "Ravenhill, 86: esposa de Silas; nome da pessoa precisa ser confirmado."
+    "status": "current",
+    "note": "Ravenhill, 85–86: Lady Meryn casada com Silas Calantar."
+  },
+  {
+    "a": "ravenhill",
+    "b": "calantar",
+    "personA": "Lyanna Ravenhill",
+    "personB": "Marcos Calantar",
+    "status": "current",
+    "note": "Ravenhill, 72–74: esposa e marido explicitamente identificados."
+  },
+  {
+    "a": "ravenhill",
+    "b": "calantar",
+    "personA": "Bram Ravenhill",
+    "personB": "Elena Calantar",
+    "status": "current",
+    "note": "Ravenhill, 78–80: casado com Elena."
+  },
+  {
+    "a": "harefollow",
+    "b": "warblade",
+    "personA": "Astrid Harefollow",
+    "personB": "Grimjaw Warblade",
+    "status": "current",
+    "note": "Harefollow, 76: filha casada com Grimjaw Warblade."
+  },
+  {
+    "a": "torchwinter",
+    "b": "silversword",
+    "personA": "Mariane Torchwinter",
+    "personB": "Eduardo Silversword",
+    "status": "current",
+    "note": "Torchwinter, 103: esposo de Mariane e pai de Lariane."
+  },
+  {
+    "a": "evenhand",
+    "b": "phelles",
+    "personA": "Virgílio Evenhand",
+    "personB": "Leonor Phelles",
+    "status": "historical",
+    "note": "Evenhand, 53, 160 e 216: casal registrado, Virgílio assassinado em 1519 e esposa falecida."
+  },
+  {
+    "a": "haldoneir",
+    "b": "aunkspear",
+    "personA": "Maelis Haldoneir",
+    "personB": "Cassien Aunkspear",
+    "status": "current",
+    "note": "Haldoneir, 102: marido consorte originário de Aunkspear."
+  },
+  {
+    "a": "thalthallow",
+    "b": "alsevir",
+    "personA": "Roderic Thalthallow",
+    "personB": "Ravella Alsevir",
+    "status": "current",
+    "note": "Thalthallow, 94: irmão do governante casado com Lady Ravella."
+  },
+  {
+    "a": "battlebar",
+    "b": "hlombur",
+    "personA": "Darrik Battlebar",
+    "personB": "Brígida Hlombur",
+    "status": "current",
+    "note": "Battlebar, 82: Darrik casado com filha de Thargrim Hlombur."
+  },
+  {
+    "a": "ammaeth",
+    "b": "crownsilver",
+    "personA": "Aldric Ammaeth",
+    "personB": "Ysolde Crownsilver",
+    "status": "historical",
+    "note": "Ammaeth, 114: Ysolde nascida Crownsilver, viúva de Aldric."
+  },
+  {
+    "a": "torchmore",
+    "b": "aunkspear",
+    "personA": "Albert Torchmore",
+    "personB": "Véronique Aukenspear",
+    "status": "historical",
+    "note": "Torchmore, 115–119, 157: Véronique viúva de Albert; Aukenspear é variante de Aunkspear."
+  },
+  {
+    "a": "torchmore",
+    "b": "dracohorn",
+    "personA": "Antoinette Torchmore",
+    "personB": "Alban Dracohorn",
+    "status": "historical",
+    "note": "Torchmore, 140: esposa de Alban, falecida em 1520."
+  },
+  {
+    "a": "torchmore",
+    "b": "brassfinger",
+    "personA": "Marilze Torchmore",
+    "personB": "Derivaldo Brassfinger",
+    "status": "historical",
+    "note": "Torchmore, 142: esposa de Derivaldo, falecida em 1518."
+  },
+  {
+    "a": "marliir",
+    "b": "calantar",
+    "personA": "Tressa Marliir",
+    "personB": "Amaury Calantar",
+    "status": "historical",
+    "note": "Marliir, 138–140: casamento registrado no acervo; Casa Marliir extinta em 1522, vínculo institucional histórico, situação individual não confirmada."
   }
 ];
 export const marriagePair=(a:string,b:string)=>[a,b].sort().join(':');
