@@ -28,7 +28,7 @@ describe('Espionagem V3 · cartografia exclusivamente consultiva do Narrador',()
  it('reutiliza as dimensões reais e os marcadores das Casas no mesmo mapa',()=>{
   const {container}=render(<SpyNarratorOperationalMap operation={op()}/>);
   expect(screen.getByAltText('Mapa oficial ilustrado de Costa do Dragão'))
-   .toHaveAttribute('src','/maps/espionage/dragoncoast.webp');
+   .toHaveAttribute('src','/maps/espionage/dragoncoast-1522.jpg');
   expect(container.querySelector('svg[viewBox="0 0 1709 920"]')).not.toBeNull();
   expect(container.querySelectorAll('.spy-narrator-map-origin circle')).toHaveLength(1);
   expect(container.querySelectorAll('.spy-narrator-map-target circle')).toHaveLength(1);

@@ -4,7 +4,7 @@
  * Volkumburgh deliberately have no invented house identity.
  *
  * Corresponding static assets:
- * public/maps/espionage/dragoncoast.webp (1709 x 920)
+ * public/maps/espionage/dragoncoast-1522.jpg (1398 x 752)
  * public/maps/espionage/horselands.webp (1024 x 1536)
  * public/maps/espionage/volkumburgh.webp (1536 x 1024)
  * public/maps/espionage/crownlands.webp (1536 x 1024)
@@ -173,14 +173,22 @@ const veilstone:Record<string,NobleMapPoint>={
 };
 
 const dragonCoast:Record<string,NobleMapPoint>={
- morler:{x:115,y:240},hardcastle:{x:354,y:278},
- indimber:{x:562,y:291},goldfin:{x:769,y:253},
- hinniven:{x:947,y:331},burnig:{x:1312,y:287},
- greenhorns:{x:1457,y:310},grandragon:{x:511,y:420},
- fewmerry:{x:1162,y:411},blacksilver:{x:1316,y:435},
- grantass:{x:845,y:495},ashkar:{x:749,y:597},
- qazir:{x:1156,y:604},nathlekh:{x:1590,y:620},
- mareforte:{x:1227,y:179},
+ morler:{x:79,y:180},
+ hardcastle:{x:298,y:226},
+ indimber:{x:480,y:237},
+ goldfin:{x:649,y:194},
+ hinniven:{x:797,y:254},
+ burnig:{x:1110,y:220},
+ greenhorns:{x:1198,y:241},
+ grandragon:{x:422,y:336},
+ fewmerry:{x:970,y:323},
+ blacksilver:{x:1100,y:342},
+ grantass:{x:714,y:391},
+ ashkar:{x:623,y:477},
+ qazir:{x:969,y:493},
+ susfridun:{x:975,y:592},
+ nathlekh:{x:1300,y:532},
+ mareforte:{x:994,y:125},
 };
 const horselands:Record<string,NobleMapPoint>={
  vaeren:{x:395,y:187},bryarn:{x:303,y:276},
@@ -235,8 +243,8 @@ export const SPY_NOBLE_DETAIL_MAPS:Readonly<Record<string,NobleDetailMap>>={
   width:1536,height:1024,houses:shieldmark,
  },
  dragoncoast:{
-  name:'Costa do Dragão',src:'/maps/espionage/dragoncoast.webp',
-  width:1709,height:920,houses:dragonCoast,
+  name:'Costa do Dragão',src:'/maps/espionage/dragoncoast-1522.jpg',
+  width:1398,height:752,houses:dragonCoast,
  },
  horselands:{
   name:'Horselands',src:'/maps/espionage/horselands.webp',

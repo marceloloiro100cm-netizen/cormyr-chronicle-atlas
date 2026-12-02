@@ -80,7 +80,7 @@ function houseRecords(house: PreviewHouse, index: number, actor: string): Row[] 
     last_synced_at: iso(10), source_file_id: null, source_modified_at: null, sync_state: 'synced',
     visibility: 'house',
   };
-  const map = house.regionId === 'dragoncoast' ? 'maps/espionage/dragoncoast.webp' : 'maps/espionage/horselands.webp';
+  const map = house.regionId === 'dragoncoast' ? 'maps/espionage/dragoncoast-1522.jpg' : 'maps/espionage/horselands.webp';
   const crest = 'cormyr/' + house.crest;
   return [
     {...base, id: previewUuid(10, index * 10 + 1), kind: 'history', title: `Crônica da Casa ${house.name}`, version: 3,

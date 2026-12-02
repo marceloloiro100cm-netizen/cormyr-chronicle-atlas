@@ -9,13 +9,15 @@
   {value:'royal',label:'Casa Real'},
   {value:'major',label:'Casa Maior'},
   {value:'vassal',label:'Casa vassala'},
-  {value:'historical',label:'Casa histórica'},
+  {value:'historical',label:'Casa extinta'},
   {value:'unconfirmed',label:'Vínculo a confirmar'},
  ]);
  function kindOf(house){
   if(!house)return 'unconfirmed';
   const kind=house.hierarchy?.kind;
-  if(house.extinct===true||kind==='historical')return 'historical';
+  // O valor histórico da URL é mantido por compatibilidade; só Casas extintas entram neste filtro.
+  if(house.extinct===true)return 'historical';
+  if(kind==='historical')return 'unconfirmed';
   if(kind==='crown'||house.catalogClassification==='royal')return 'royal';
   if(kind==='regional'||house.catalogClassification==='major')return 'major';
   if(kind==='documented'&&house.hierarchy?.parent)return 'vassal';

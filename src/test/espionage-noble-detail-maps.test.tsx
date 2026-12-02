@@ -16,7 +16,7 @@ describe('Cartografia detalhada no planejador de espionagem',()=>{
     width:1536,height:1024,src:'/maps/espionage/'+region+'.webp'});
   }
   expect(SPY_NOBLE_DETAIL_MAPS['dragoncoast']).toMatchObject({
-   width:1709,height:920,src:'/maps/espionage/dragoncoast.webp'});
+   width:1398,height:752,src:'/maps/espionage/dragoncoast-1522.jpg'});
   expect(SPY_NOBLE_DETAIL_MAPS['horselands']).toMatchObject({
    width:1024,height:1536,src:'/maps/espionage/horselands.webp'});
   expect(SPY_NOBLE_DETAIL_MAPS['ferlin']).toMatchObject({
@@ -28,8 +28,9 @@ describe('Cartografia detalhada no planejador de espionagem',()=>{
  });
  it('resolve Casas nomeadas e grafias equivalentes, sem inventar posições',()=>{
   expect(nobleMapKey('Grândragon')).toBe('grandragon');
-  expect(spyHouseMapPoint('dragoncoast','Ashkar')).toEqual({x:749,y:597});
-  expect(spyHouseMapPoint('dragoncoast','Qazir')).toEqual({x:1156,y:604});
+  expect(spyHouseMapPoint('dragoncoast','Ashkar')).toEqual({x:623,y:477});
+  expect(spyHouseMapPoint('dragoncoast','Qazir')).toEqual({x:969,y:493});
+  expect(spyHouseMapPoint('dragoncoast','Susfridun')).toEqual({x:975,y:592});
   expect(spyHouseMapPoint('horselands','Harcourt')).toEqual({x:243,y:578});
   expect(spyHouseMapPoint('horselands','Hardcourt')).toEqual({x:243,y:578});
   expect(spyHouseMapPoint('volkumburgh','Casa sem nome na bandeira')).toBeNull();
@@ -47,7 +48,7 @@ describe('Cartografia detalhada no planejador de espionagem',()=>{
    destinationHouseId="qazir" destinationHouseName="Qazir"
    plan={null} onSelectRegion={vi.fn()}/>);
   const img=screen.getByRole('img',{name:/Mapa detalhado de Costa do Dragão/});
-  expect(img).toHaveAttribute('src','/maps/espionage/dragoncoast.webp');
+  expect(img).toHaveAttribute('src','/maps/espionage/dragoncoast-1522.jpg');
   expect(container.querySelector('.spy-noble-local-route')).toBeTruthy();
   expect(container.querySelectorAll('.spy-noble-local-pin')).toHaveLength(2);
   expect(container.querySelector('.spy-noble-map-stage')).toBeTruthy();
@@ -152,6 +153,17 @@ describe('Cartografia detalhada no planejador de espionagem',()=>{
    expect(bytes.length).toBeGreaterThan(200_000);
    expect([...bytes.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
   }
+ });
+ it('Dragon Coast usa a mesma imagem oficial nas regiões do Atlas e na espionagem, com Susfridun',()=>{
+  const map=SPY_NOBLE_DETAIL_MAPS.dragoncoast!;
+  const catalog=JSON.parse(readFileSync('public/cormyr/data.js','utf8').replace(/^window\.CORMYR_DATA\s*=\s*/,'').replace(/;\s*$/,''));
+  const region=catalog.regions.find((r:{name:string})=>r.name==='Dragon Coast');
+  expect(region.map.src).toBe(map.src);
+  expect(region.map.width).toBe(map.width);expect(region.map.height).toBe(map.height);
+  expect(region.houses).toHaveLength(14);
+  for(const house of region.houses){const point=spyHouseMapPoint('dragoncoast',house.name)!;expect(point).not.toBeNull();expect(point.x).toBeGreaterThan(0);expect(point.x).toBeLessThan(map.width);expect(point.y).toBeGreaterThan(0);expect(point.y).toBeLessThan(map.height);}
+  expect([...readFileSync('public'+map.src).subarray(0,3)]).toEqual([255,216,255]);
+  expect(new Set(Object.values(map.houses).map(p=>p.x+','+p.y)).size).toBe(Object.keys(map.houses).length);
  });
  it('Elfhold exibe as 12 Casas e compartilha a imagem entre Reino e Espionagem',()=>{
   const map=SPY_NOBLE_DETAIL_MAPS['elfhold']!;

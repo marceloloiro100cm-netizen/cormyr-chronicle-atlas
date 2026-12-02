@@ -392,7 +392,7 @@ function renderHouse(h){
  const back=state.houseHistory.length?nobleHouses.find(x=>x.nobleId===state.houseHistory.at(-1)):null;
  const backButton=$('house-history-back');
  if(backButton){backButton.hidden=!back;backButton.textContent=back?'← Voltar à Casa '+back.name:'← Voltar à casa anterior';}
- const kind=q.kind==='crown'||h.catalogClassification==='royal'?'Casa Real':q.kind==='regional'||h.catalogClassification==='major'?'Casa Maior':q.kind==='historical'?'Casa Histórica':'Casa Nobre';
+ const kind=h.extinct===true?'Casa extinta':q.kind==='crown'||h.catalogClassification==='royal'?'Casa Real':q.kind==='regional'||h.catalogClassification==='major'?'Casa Maior':'Casa Nobre';
  const fact=(label,value,options={})=>{
   if(value===undefined||value===null||String(value).trim()==='')return '';
   return `<div class="noble-fact${options.wide?' noble-fact--wide':''}"><dt>${esc(label)}</dt><dd>${options.html?value:esc(value)}</dd></div>`;
