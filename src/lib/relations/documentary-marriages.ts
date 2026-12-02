@@ -957,6 +957,16 @@ export const documentaryMarriages:readonly DocumentaryMarriage[] = [
 ];
 export const marriagePair=(a:string,b:string)=>[a,b].sort().join(':');
 export function marriagesForHouse(id:string){return documentaryMarriages.filter(r=>r.a===id||r.b===id);}
+/**
+ * Fonte única de casamento entre Casas: este catálogo. Pactos antigos da Teia
+ * (political_marriage) que não constam aqui como união atual são divergências
+ * para o Narrador decidir; nunca viram aresta nem são corrigidos sozinhos.
+ */
+export function legacyMarriageTiesOutsideCatalog<T extends ExistingTie>(ties:readonly T[]):T[]{
+ const current=new Set(documentaryMarriages.filter(r=>r.status==='current').map(r=>marriagePair(r.a,r.b)));
+ return ties.filter(t=>t.tieType==='political_marriage'&&['proposed','active','suspended'].includes(t.status)&&
+  !(t.source.kind==='house'&&t.target.kind==='house'&&current.has(marriagePair(t.source.id,t.target.id))));
+}
 type ExistingTie={source:{kind:string;id:string};target:{kind:string;id:string};tieType:string;status:string};
 /** Read-only map projection. No write IDs are used. Existing formal marriages take precedence. */
 export function documentaryMarriageTies(id:string,existing:readonly ExistingTie[],activeIds:ReadonlySet<string>){

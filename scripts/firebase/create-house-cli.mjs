@@ -26,6 +26,9 @@ import {getApps,initializeApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
 import {getFirestore} from 'firebase-admin/firestore';
 import {houseDocKey,operationalHousesCollection,validCrestUrl} from './operational-houses.mjs';
+import {CORMYR_REGIONS} from './cloud-relations-catalog.mjs';
+import {narrationGroupIdForRegion} from './narration-groups.mjs';
+import {houseSlug} from './house-name-key.mjs';
 import {operationalAccessCollection} from './operational-account-access.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 
@@ -46,8 +49,7 @@ if(!/^[a-f0-9]{64}$/.test(snapshotId)){
 }
 
 const raw=JSON.parse(readFileSync(resolve(filePath),'utf8'));
-const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLowerCase().replace(/^casa\s+/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const slug=houseSlug;
 const houseId=raw.houseId?slug(raw.houseId):slug(raw.name??'');
 if(!/^[a-z0-9][a-z0-9-]{1,62}$/.test(houseId)){console.error('Erro: nome/id da Casa inválido.');process.exit(1);}
 
@@ -65,7 +67,11 @@ if(!validCrestUrl(crest)){
 
 const attrs={defense:0,influence:0,lands:0,law:0,population:0,power:0,wealth:0,...(raw.attributes??{})};
 const region=String(raw.region??'Dragon Coast').trim();
-const narrationGroup=/dragon coast|costa do drag/i.test(region)?'1':/horselands/i.test(region)?'2':null;
+if(!CORMYR_REGIONS.includes(region)){
+  console.error('Erro: região fora do acervo. Use uma de: '+CORMYR_REGIONS.join(', '));
+  process.exit(1);
+}
+const narrationGroup=narrationGroupIdForRegion(region);
 const treasury=Number.isSafeInteger(raw.treasury)?raw.treasury:0;
 
 const summary={

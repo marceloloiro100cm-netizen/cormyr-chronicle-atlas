@@ -80,6 +80,9 @@ export function parseTie(input){
   // Older Teia vassalage ties stay readable/transitionable, but no new
   // parallel record may be created here.
   if(input.tieType==='vassalage')throw Error('vassalage_uses_catalog');
+  // Casamento entre Casas também tem UMA fonte: o catálogo documental
+  // (src/lib/relations/documentary-marriages.ts). Pactos antigos seguem legíveis.
+  if(input.tieType==='political_marriage')throw Error('marriage_uses_catalog');
   if(!TIE_TYPES.includes(input.tieType)||!validText(input.title,3,140)||
     !validText(input.terms??'',0,3000)||!validText(input.reason,10,2000)||
     !['proposed','active'].includes(input.status)||

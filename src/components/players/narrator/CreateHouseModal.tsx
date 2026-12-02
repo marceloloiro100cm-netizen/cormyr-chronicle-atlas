@@ -1,24 +1,14 @@
 import {useEffect,useState,type ChangeEvent,type FormEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
-const CORMYR_REGIONS=[
-  'Dragon Coast','Horselands','Crownlands','Ferlin','Helmlands',
-  'Elfhold','Shieldmark','Stonelands','Swordmark','Veilstone','Volkumburgh',
-] as const;
+import {CORMYR_REGIONS} from '../../../../scripts/firebase/cloud-relations-catalog.mjs';
+import {narrationGroupIdForRegion} from '@/lib/mail-groups';
 
-const REGION_LABELS:Record<string,string>={
-  'Dragon Coast':'Costa do Dragão (Grupo 1)',
-  Horselands:'Horselands (Grupo 2)',
-  Crownlands:'Terras da Coroa (Crownlands)',
-  Ferlin:'Ferlin',
-  Helmlands:'Helmlands',
-  Elfhold:'Elfhold',
-  Shieldmark:'Shieldmark',
-  Stonelands:'Stonelands',
-  Swordmark:'Swordmark',
-  Veilstone:'Veilstone',
-  Volkumburgh:'Volkumburgh',
-};
+// Regiões vêm do acervo; aqui só a tradução do nome. O grupo vem da regra única.
+const REGION_NAMES:Record<string,string>={'Dragon Coast':'Costa do Dragão',
+  Crownlands:'Terras da Coroa (Crownlands)'};
+const regionLabel=(r:string)=>{const g=narrationGroupIdForRegion(r);
+  return (REGION_NAMES[r]??r)+(g?` (Grupo ${g})`:'');};
 
 const ERROR_MESSAGES:Record<string,string>={
   house_already_exists:'Já existe uma Casa cadastrada com este nome/ID.',
@@ -345,7 +335,7 @@ export function CreateHouseModal({
             Região *
             <select value={region} onChange={e=>setRegion(e.target.value)}
               style={{padding:'8px 10px',borderRadius:'6px',border:'1px solid #c7bca8',background:'#fff'}}>
-              {CORMYR_REGIONS.map(r=><option key={r} value={r}>{REGION_LABELS[r]??r}</option>)}
+              {CORMYR_REGIONS.map(r=><option key={r} value={r}>{regionLabel(r)}</option>)}
             </select>
           </label>
           <label style={{display:'grid',gap:'4px',fontSize:'0.86rem',fontWeight:600}}>

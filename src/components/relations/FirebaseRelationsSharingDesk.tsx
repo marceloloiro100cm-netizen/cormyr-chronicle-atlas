@@ -24,7 +24,7 @@ const requestLabels:Record<string,string>={contact:'Contato',alliance:'Aliança'
   truce:'Trégua',marriage:'Casamento',vassalage:'Vassalagem',correction:'Correção de registro',other:'Outra'};
 /** Pact type the Narrator would register for an accepted proposal (never automatic). */
 const draftTieType:Record<string,string|undefined>={alliance:'alliance',trade:'trade_contract',
-  truce:'truce',marriage:'political_marriage'};
+  truce:'truce'};
 const field='w-full rounded border border-amber-900/25 bg-white px-3 py-2 text-sm';
 const btn='rounded border border-amber-900/40 bg-amber-100 px-3 py-2 text-sm font-semibold hover:bg-amber-200 disabled:opacity-50';
 
@@ -305,6 +305,9 @@ export function FirebaseRelationsSharingDesk({onDraftTie,onOpenVassalage}:{
               {req.type==='vassalage'&&<p className="text-xs text-stone-600">
                 Vassalagem tem fonte única no acervo das Casas: para aceitar, altere a hierarquia em
                 public/cormyr/data.js e regenere o catálogo da Teia.</p>}
+              {req.type==='marriage'&&<p className="text-xs text-stone-600">
+                Casamento entre Casas tem fonte única no catálogo documental: para aceitar, registre a
+                união em src/lib/relations/documentary-marriages.ts.</p>}
             </>:req.reply&&<p className="text-sm text-stone-600">
               Resposta registrada: {req.reply}</p>}
           </article>)}

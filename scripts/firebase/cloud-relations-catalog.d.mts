@@ -6,6 +6,7 @@ export type CatalogHouse={
 };
 export type CatalogEntity={id:string;kind:string;name:string;region:string;role?:string;description?:string};
 export const CORMYR_HOUSES:readonly CatalogHouse[];
+export const CORMYR_REGIONS:readonly string[];
 export const CORMYR_ENTITIES:readonly CatalogEntity[];
 export const CORMYR_HIERARCHY_AUDIT:Readonly<Record<string,unknown>>;
 export function canonicalHouse(id:string):CatalogHouse|null;

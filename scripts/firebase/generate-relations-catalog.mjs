@@ -13,13 +13,13 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
+import {houseNameKey} from './house-name-key.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..','..');
 const DATA=resolve(root,'public/cormyr/data.js');
 const CATALOG=resolve(root,'scripts/firebase/cloud-relations-catalog.mjs');
 
-const key=name=>name.normalize('NFD').replace(/[̀-ͯ]/g,'')
-  .toLowerCase().replace(/^casa\s+/,'').replace(/[^a-z0-9]/g,'');
+const key=houseNameKey;
 
 export function readArchive(raw=readFileSync(DATA,'utf8')){
   return JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
@@ -80,11 +80,18 @@ export function deriveCatalog(archive){
     transferredFromMarliir:houses.filter(h=>h.formerParentId==='marliir')
       .map(h=>h.id).sort(),
     counts};
-  return {houses,audit};
+  const regions=archive.regions.map(r=>r.name);
+  if(new Set(regions).size!==regions.length)throw Error('Região duplicada em data.js');
+  return {houses,audit,regions};
 }
 
-export function renderCatalog(current,{houses,audit}){
+export function renderCatalog(current,{houses,audit,regions}){
   const lines=current.split('\n');
+  // Regiões entram logo após as Casas na primeira geração.
+  if(regions&&!lines.some(l=>l.startsWith('export const CORMYR_REGIONS=Object.freeze('))){
+    const i=lines.findIndex(l=>l.startsWith('export const CORMYR_HOUSES=Object.freeze('));
+    lines.splice(i+1,0,'export const CORMYR_REGIONS=Object.freeze([]);'+(lines[i].endsWith('\r')?'\r':''));
+  }
   const replace=(prefix,value)=>{
     const i=lines.findIndex(l=>l.startsWith(prefix));
     if(i<0)throw Error('Linha não encontrada: '+prefix);
@@ -93,6 +100,7 @@ export function renderCatalog(current,{houses,audit}){
   };
   replace('export const CORMYR_HOUSES=Object.freeze(',houses);
   replace('export const CORMYR_HIERARCHY_AUDIT=Object.freeze(',audit);
+  if(regions)replace('export const CORMYR_REGIONS=Object.freeze(',regions);
   return lines.join('\n');
 }
 

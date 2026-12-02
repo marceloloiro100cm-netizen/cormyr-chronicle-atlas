@@ -1,5 +1,6 @@
 import type {WarBanner,WarBattle,WarSide} from './types';
 import type {WarForceTierId} from './force-builder';
+import {archiveHouseRows,readArchiveScript,safeArchiveCrest} from '../../public-archive';
 
 /** Identidade visual das Casas no campo de batalha: bandeira, cores e brasão.
  * Usa apenas o cadastro PÚBLICO do arquivo de Cormyr (nome, região, cores,
@@ -84,45 +85,25 @@ export type PublicWarHouse=Readonly<{
 const rec=(value:unknown):value is Record<string,unknown>=>
  Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
 const text=(value:unknown,max=120):string=>typeof value==='string'?value.trim().slice(0,max):'';
-const slug=(name:string):string=>plain(name).replace(/\s+/g,'-');
-/** Só brasões do acervo público do site entram no mapa. */
-export function safeCrestPath(value:unknown):string|null{
- const raw=text(value,200);
- const path=raw.startsWith('assets/')?'/cormyr/'+raw:raw;
- return /^\/cormyr\/assets\/[a-z0-9._-]+\.(?:webp|png|jpe?g)$/i.test(path)?path:null;
-}
+/** Só brasões do acervo público do site entram no mapa (validação única do acervo). */
+export const safeCrestPath=safeArchiveCrest;
 /** Lê o cadastro público (`window.CORMYR_DATA`) já convertido em objeto. */
 export function parsePublicWarHouses(data:unknown):readonly PublicWarHouse[]{
- if(!rec(data)||!Array.isArray(data['regions']))return [];
- const houses:PublicWarHouse[]=[],seen=new Set<string>();
- for(const region of data['regions']){
-  if(!rec(region)||!Array.isArray(region['houses']))continue;
-  const regionName=text(region['name'],60),major=plain(text(region['major'],80));
-  for(const row of region['houses']){
-   if(!rec(row))continue;
-   const name=text(row['name'],80);
-   const id=text(row['nobleId'],80)||slug(name);
-   if(!name||!id||seen.has(id))continue;
-   seen.add(id);
-   const hierarchy=rec(row['hierarchy'])?row['hierarchy']:{};
-   const kind=text(hierarchy['kind'],30),parent=plain(text(hierarchy['parent'],80));
-   // Porte sugerido pela hierarquia pública: Coroa, Casa regente, vassala direta e terceiro nível.
-   const tier:WarForceTierId=kind==='crown'?'major':
-    kind==='regional'||plain(name)===major?'strong':
-    kind==='documented'&&parent&&parent!==major?'minor':'vassal';
-   houses.push({id,name,region:regionName,crest:safeCrestPath(row['crest']),
-    colorsText:text(row['colors'],80),symbol:text(row['symbol'],80),tier});
-  }
- }
+ const houses=archiveHouseRows(data).map(h=>{
+  const major=plain(h.regionMajor),parent=plain(h.hierarchyParent),kind=h.hierarchyKind;
+  // Porte sugerido pela hierarquia pública: Coroa, Casa regente, vassala direta e terceiro nível.
+  const tier:WarForceTierId=kind==='crown'?'major':
+   kind==='regional'||plain(h.name)===major?'strong':
+   kind==='documented'&&parent&&parent!==major?'minor':'vassal';
+  return {id:h.id,name:h.name,region:h.region,crest:h.crest,
+   colorsText:h.colors,symbol:h.symbol,tier};
+ });
  return houses.sort((a,b)=>a.region.localeCompare(b.region,'pt-BR')||
   a.name.localeCompare(b.name,'pt-BR'));
 }
 /** Extrai o objeto do arquivo `data.js` do site (atribuição a window.CORMYR_DATA). */
 export function parsePublicWarHouseScript(source:string):readonly PublicWarHouse[]{
- const start=source.indexOf('{'),end=source.lastIndexOf('}');
- if(start<0||end<=start)return [];
- try{return parsePublicWarHouses(JSON.parse(source.slice(start,end+1)) as unknown);}
- catch{return [];}
+ return parsePublicWarHouses(readArchiveScript(source));
 }
 /** Casas sem cores no cadastro recebem um par fixo, escolhido pelo próprio nome. */
 const SPARE_COLORS:readonly (readonly [string,string])[]=[

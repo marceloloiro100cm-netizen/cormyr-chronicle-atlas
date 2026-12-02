@@ -15,7 +15,7 @@ import {FirebaseVassalageDesk} from './FirebaseVassalageDesk';
 import {ExpandableHierarchyMap} from './ExpandableHierarchyMap';
 import {useMapActivation} from './useMapActivation';
 import {FirebaseRelationsNarratorPreview} from './FirebaseRelationsNarratorPreview';
-import {documentaryMarriageTies,marriagesForHouse} from '@/lib/relations/documentary-marriages';
+import {documentaryMarriageTies,legacyMarriageTiesOutsideCatalog,marriagesForHouse} from '@/lib/relations/documentary-marriages';
 import {buildRelationFocusGraph} from '@/lib/relations/map-model';
 import {BASE_DIPLOMATIC_VIEW,zoomDiplomaticView,panDiplomaticView,
   fitDiplomaticView,viewportScale} from '@/lib/relations/viewport';
@@ -800,11 +800,14 @@ export function FirebaseNarratorRelations(){
     matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
   const filteredList=(data?.attitudes??[]).filter(a=>matchesPolarity(a)&&
     matchesRelation(titleOf(a.source,entities),titleOf(a.target,entities),a.reason));
-  const filteredTies=activeTies.filter(t=>matchesRelation(
+  // Casamento entre Casas tem fonte única no catálogo documental: pactos
+  // antigos de casamento não viram aresta; aparecem como divergência no painel.
+  const filteredTies=activeTies.filter(t=>t.tieType!=='political_marriage'&&matchesRelation(
     titleOf(t.source,entities),titleOf(t.target,entities),t.title));
   const marriageRecords=selected?.kind==='house'?marriagesForHouse(selected.id):[];
+  const legacyMarriages=focused?legacyMarriageTiesOutsideCatalog(focused.ties):[];
   const documentaryTies=selected?.kind==='house'&&focused?
-    documentaryMarriageTies(selected.id,focused.ties,new Set(active.filter(e=>e.kind==='house').map(e=>e.id)))
+    documentaryMarriageTies(selected.id,[],new Set(active.filter(e=>e.kind==='house').map(e=>e.id)))
       .filter(t=>matchesRelation(titleOf(t.source,entities),titleOf(t.target,entities),t.title)): [];
   const mapTies=[...filteredTies,...documentaryTies];
   const filteredObligations=openObligations.filter(o=>matchesRelation(
@@ -1052,7 +1055,7 @@ export function FirebaseNarratorRelations(){
               <label className="text-sm">{form==='tie'?'Natureza do pacto':'Tipo de obrigação'}
                 <select className={formClass} value={form==='tie'?tieType:obligationType}
                   onChange={e=>form==='tie'?setTieType(e.target.value):setObligationType(e.target.value)}>
-                  {(form==='tie'?tieTypes.filter(([id])=>id!=='vassalage'):obligationTypes).map(([id,label])=>
+                  {(form==='tie'?tieTypes.filter(([id])=>id!=='vassalage'&&id!=='political_marriage'):obligationTypes).map(([id,label])=>
                     <option key={id} value={id}>{label}</option>)}
                 </select></label>
               {form==='tie'&&<label className="text-sm">Situação inicial
@@ -1179,6 +1182,12 @@ export function FirebaseNarratorRelations(){
                  {target&&!target.archived&&<button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>selectFocus('house:'+other)}>Consultar Casa {target.name}</button>}
                </article>;
              })}</div>}
+           {legacyMarriages.length>0&&<div className="rounded border border-red-900/30 bg-red-50 p-2 text-sm" role="note">
+             <p className="font-semibold">Pactos de casamento antigos fora do catálogo — precisam de decisão</p>
+             <p className="text-xs text-stone-700">O catálogo documental é a única fonte de casamento entre Casas. Estes pactos da Teia não aparecem no mapa: para mantê-los, registre a união em src/lib/relations/documentary-marriages.ts; senão, encerre o pacto.</p>
+             <ul className="mt-1 list-disc pl-5">{legacyMarriages.map(t=><li key={t.id}>
+               {titleOf(t.source,entities)} × {titleOf(t.target,entities)} · {t.title} ({t.status})</li>)}</ul>
+           </div>}
          </section>}
          {focused&&!focalBusy&&!focalError&&<>
         <h3 className="font-semibold">Relações da entidade selecionada</h3>

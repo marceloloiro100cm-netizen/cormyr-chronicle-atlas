@@ -16,6 +16,8 @@ import {houseDocKey,operationalHousesCollection,validCrestUrl}
   from '../../../scripts/firebase/operational-houses.mjs';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 import {narrationGroupIdForRegion} from '@/lib/mail-groups';
+import {CORMYR_REGIONS} from '../../../scripts/firebase/cloud-relations-catalog.mjs';
+import {houseSlug} from '../../../scripts/firebase/house-name-key.mjs';
 import {constructionStateHash} from './firebase-construction-transaction';
 import {newHouseState,RESOURCE_KEYS,type HouseState,type Resources} from './types';
 
@@ -25,10 +27,8 @@ const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const EMAIL=/^[^\s@]{1,100}@[^\s@]{1,150}\.[^\s@]{2,24}$/;
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 
-export const CORMYR_REGIONS=[
-  'Dragon Coast','Horselands','Crownlands','Ferlin','Helmlands',
-  'Elfhold','Shieldmark','Stonelands','Swordmark','Veilstone','Volkumburgh',
-] as const;
+/** Regiões vêm só do acervo (public/cormyr/data.js → catálogo gerado). */
+export {CORMYR_REGIONS};
 
 export class HouseCreateError extends Error{
   constructor(readonly code:string,readonly status=400){super(code);this.name='HouseCreateError';}
@@ -36,9 +36,7 @@ export class HouseCreateError extends Error{
 const fail=(code:string,status=400):never=>{throw new HouseCreateError(code,status);};
 
 export function slugifyHouseId(name:string):string{
-  return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .toLowerCase().replace(/^casa\s+/,'')
-    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+  return houseSlug(name);
 }
 
 export type CreateHouseInput={

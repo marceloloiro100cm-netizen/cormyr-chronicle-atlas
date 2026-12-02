@@ -164,6 +164,10 @@ describe('Teia de Relações — domínio e autorização',()=>{
     assert.throws(()=>parseTie({source:a,target:b,tieType:'vassalage',title:'Juramento',
       status:'active',reason:'Decisão registrada',requestKey:key(3),
       expectedVersion:0}),/vassalage_uses_catalog/);
+    // Fonte única: casamento entre Casas só vem do catálogo documental.
+    assert.throws(()=>parseTie({source:a,target:b,tieType:'political_marriage',title:'Casamento',
+      status:'active',reason:'Decisão registrada',requestKey:key(3),
+      expectedVersion:0}),/marriage_uses_catalog/);
     assert.ok(parseObligation({debtor:a,creditor:b,obligationType:'debt',
       title:'Deve um navio',reason:'Compromisso registrado',
       requestKey:key(4),expectedVersion:0}));

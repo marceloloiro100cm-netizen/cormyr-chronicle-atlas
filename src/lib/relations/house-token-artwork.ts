@@ -1,3 +1,4 @@
+import {houseNameKey} from '../../../scripts/firebase/house-name-key.mjs';
 /** Visual-only public image index, from the user-provided public Google Drive folder.
  * https://drive.google.com/drive/folders/1B6ToR_DOCCVNsTicSscnKfw84NP8ncAn
  * Not an authorization source or a record of existing/active noble houses.
@@ -187,8 +188,7 @@ const TOKEN_ALIASES: Readonly<Record<string,string>> = {
 };
 
 export function diplomaticHouseTokenKey(name:string):string {
-  return name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .toLowerCase().replace(/^casa\s+/,'').replace(/[^a-z0-9]/g,'');
+  return houseNameKey(name);
 }
 
 /** Each map node requests only its thumbnail, not the full 1–2 MB token. */

@@ -7,43 +7,19 @@ import type {VassalHouse} from './vassal-links';
  * da sessão não traz a Casa (no Firebase o jogador só recebe a própria Casa).
  * Nunca lê fichas, recursos ou dados privados.
  */
-const rec=(v:unknown):v is Record<string,unknown>=>Boolean(v)&&typeof v==='object'&&!Array.isArray(v);
-const text=(v:unknown,max=160)=>typeof v==='string'?v.trim().slice(0,max):'';
-export const archiveHouseKey=(name:string)=>name.normalize('NFD').replace(/[̀-ͯ]/g,'')
- .toLowerCase().replace(/^casa\s+/,'').replace(/[^a-z0-9]+/g,'');
+// Leitura e validação vêm do leitor único do acervo.
+import {archiveHouseKey,archiveHouseRows,loadArchiveScript,readArchiveScript} from '../public-archive';
+export {archiveHouseKey};
 
 export function parseArchiveHouses(source:string):VassalHouse[]{
- const start=source.indexOf('{'),end=source.lastIndexOf('}');
- if(start<0||end<=start)return [];
- let data:unknown;
- try{data=JSON.parse(source.slice(start,end+1));}catch{return [];}
- if(!rec(data)||!Array.isArray(data['regions']))return [];
- const out:VassalHouse[]=[],seen=new Set<string>();
- for(const region of data['regions']){
-  if(!rec(region)||!Array.isArray(region['houses']))continue;
-  for(const row of region['houses']){
-   if(!rec(row))continue;
-   const name=text(row['name'],80);
-   const id=text(row['nobleId'],80)||archiveHouseKey(name);
-   if(!name||!id||seen.has(id))continue;
-   seen.add(id);
-   const crest=text(row['crest'],200);
-   out.push({id,name,region:text(row['region'],80)||text(region['name'],80)||null,
-    crest:/^assets\/[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g)$/i.test(crest)?'/cormyr/'+crest:null,
-    castle:text(row['castle'])||null,lord_name:text(row['leader'])||null});
-  }
- }
- return out;
+ return archiveHouseRows(readArchiveScript(source)).map(h=>({id:h.id,name:h.name,
+  region:h.region||null,crest:h.crest,castle:h.castle||null,lord_name:h.leader||null}));
 }
 
 export function usePublicArchiveHouses(enabled=true){
  return useQuery({
   queryKey:['public-archive-houses'],enabled,staleTime:60*60*1000,retry:1,
-  queryFn:async()=>{
-   const response=await fetch('/cormyr/data.js',{credentials:'omit'});
-   if(!response.ok)return [] as VassalHouse[];
-   return parseArchiveHouses(await response.text());
-  },
+  queryFn:async()=>parseArchiveHouses(await loadArchiveScript()),
  });
 }
 
