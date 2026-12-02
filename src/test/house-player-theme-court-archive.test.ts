@@ -14,7 +14,7 @@ describe('heráldica de ponta a ponta na área segura do jogador',()=>{
  });
  it('estende a identidade visual aos cartões privados e preserva legibilidade',()=>{
   const css=source('src/styles.css');
-  for(const house of ['goldfin','ashkar','fewmerry','grantass','harcourt','everlost','silversky','erdenor']){
+  for(const house of ['goldfin','ashkar','fewmerry','grantass','harcourt','everlost','silversky','erdenor','susfridun']){
    expect(css).toContain('data-house-theme="'+house+'"');
   }
   expect(css).toContain(':is(.campaign-record,.campaign-letter,.ficha-card');

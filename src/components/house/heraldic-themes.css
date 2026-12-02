@@ -74,6 +74,20 @@
   --house-main: #570f1f; --house-metal: #d5b37e; --house-lustre: #f3dcae;
   --house-banner: url('/house-flags/player-erdenor.webp');
 }
+.house-hub[data-heraldry*="susfridun"] {
+  --house-main: #3b0707; --house-metal: #e8b63f; --house-lustre: #ffe59e;
+  --house-banner: url('/house-flags/player-susfridun.webp');
+  background:
+    radial-gradient(ellipse 72% 48% at 92% 5%, color-mix(in srgb, #3b0707 78%, transparent), transparent 78%),
+    radial-gradient(ellipse 58% 36% at 14% 96%, color-mix(in srgb, #0d2f5a 34%, transparent), transparent 74%),
+    repeating-linear-gradient(135deg, transparent 0 5px, #ffffff03 5px 6px),
+    linear-gradient(150deg, #210303 0%, #140f12 56%, #181416 100%);
+}
+.house-hub[data-heraldry*="susfridun"] .house-header {
+  background:
+    radial-gradient(ellipse 46% 65% at 88% 92%, color-mix(in srgb, #0d2f5a 44%, transparent), transparent 76%),
+    linear-gradient(95deg, #160405f5 0%, #210303ed 44%, color-mix(in srgb, #3b0707 76%, #141216) 100%);
+}
 .house-hub[data-heraldry] .house-header {
   position: relative;
   isolation: isolate;
