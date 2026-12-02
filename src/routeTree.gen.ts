@@ -12,16 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FirebaseAccessRouteImport } from './routes/firebase-access'
-import { Route as FirebaseAcervoRouteImport } from './routes/firebase-acervo'
-import { Route as FirebaseHomologRouteImport } from './routes/firebase-homolog'
-import { Route as FirebaseHubRouteImport } from './routes/firebase-hub'
-import { Route as FirebaseMissivasRouteImport } from './routes/firebase-missivas'
-import { Route as FirebaseRedacaoRouteImport } from './routes/firebase-redacao'
-import { Route as FirebaseTreasuryHistoryRouteImport } from './routes/firebase-treasury-history'
 import { Route as JornalRouteImport } from './routes/jornal'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiFirebaseAccountsRouteImport } from './routes/api/firebase-accounts'
-import { Route as ApiFirebaseAuthVerifyRouteImport } from './routes/api/firebase-auth-verify'
 import { Route as ApiFirebaseCloudConstructionRouteImport } from './routes/api/firebase-cloud-construction'
 import { Route as ApiFirebaseCloudHouseQuoteRouteImport } from './routes/api/firebase-cloud-house-quote'
 import { Route as ApiFirebaseCloudMailRouteImport } from './routes/api/firebase-cloud-mail'
@@ -29,7 +22,6 @@ import { Route as ApiFirebaseCloudNewspaperRouteImport } from './routes/api/fire
 import { Route as ApiFirebaseCloudReadRouteImport } from './routes/api/firebase-cloud-read'
 import { Route as ApiFirebaseCloudRelationsRouteImport } from './routes/api/firebase-cloud-relations'
 import { Route as ApiFirebaseCloudTreasuryRouteImport } from './routes/api/firebase-cloud-treasury'
-import { Route as ApiFirebaseDomainRouteImport } from './routes/api/firebase-domain'
 import { Route as ApiFirebaseHouseActivationRouteImport } from './routes/api/firebase-house-activation'
 import { Route as ApiFirebaseHouseCreateRouteImport } from './routes/api/firebase-house-create'
 import { Route as ApiFirebaseHouseOperationRouteImport } from './routes/api/firebase-house-operation'
@@ -50,7 +42,6 @@ import { Route as ApiPublicGalleryImageRouteImport } from './routes/api/public/g
 import { Route as ApiPublicGmContentRouteImport } from './routes/api/public/gm-content'
 import { Route as ApiPublicHouseGalleryRouteImport } from './routes/api/public/house-gallery'
 import { Route as ApiPublicNewspaperRouteImport } from './routes/api/public/newspaper'
-import { Route as ApiPublicNewspaperFileRouteImport } from './routes/api/public/newspaper-file'
 import { Route as ApiPublicNewspaperImageRouteImport } from './routes/api/public/newspaper-image'
 import { Route as ApiPublicNewspaperStaffPhotoRouteImport } from './routes/api/public/newspaper-staff-photo'
 import { Route as ApiPublicTimeRouteImport } from './routes/api/public/time'
@@ -72,36 +63,6 @@ const FirebaseAccessRoute = FirebaseAccessRouteImport.update({
   path: '/firebase-access',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FirebaseAcervoRoute = FirebaseAcervoRouteImport.update({
-  id: '/firebase-acervo',
-  path: '/firebase-acervo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FirebaseHomologRoute = FirebaseHomologRouteImport.update({
-  id: '/firebase-homolog',
-  path: '/firebase-homolog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FirebaseHubRoute = FirebaseHubRouteImport.update({
-  id: '/firebase-hub',
-  path: '/firebase-hub',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FirebaseMissivasRoute = FirebaseMissivasRouteImport.update({
-  id: '/firebase-missivas',
-  path: '/firebase-missivas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FirebaseRedacaoRoute = FirebaseRedacaoRouteImport.update({
-  id: '/firebase-redacao',
-  path: '/firebase-redacao',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FirebaseTreasuryHistoryRoute = FirebaseTreasuryHistoryRouteImport.update({
-  id: '/firebase-treasury-history',
-  path: '/firebase-treasury-history',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const JornalRoute = JornalRouteImport.update({
   id: '/jornal',
   path: '/jornal',
@@ -115,11 +76,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ApiFirebaseAccountsRoute = ApiFirebaseAccountsRouteImport.update({
   id: '/api/firebase-accounts',
   path: '/api/firebase-accounts',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiFirebaseAuthVerifyRoute = ApiFirebaseAuthVerifyRouteImport.update({
-  id: '/api/firebase-auth-verify',
-  path: '/api/firebase-auth-verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFirebaseCloudConstructionRoute =
@@ -162,11 +118,6 @@ const ApiFirebaseCloudTreasuryRoute =
     path: '/api/firebase-cloud-treasury',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiFirebaseDomainRoute = ApiFirebaseDomainRouteImport.update({
-  id: '/api/firebase-domain',
-  path: '/api/firebase-domain',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiFirebaseHouseActivationRoute =
   ApiFirebaseHouseActivationRouteImport.update({
     id: '/api/firebase-house-activation',
@@ -275,11 +226,6 @@ const ApiPublicNewspaperRoute = ApiPublicNewspaperRouteImport.update({
   path: '/api/public/newspaper',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicNewspaperFileRoute = ApiPublicNewspaperFileRouteImport.update({
-  id: '/api/public/newspaper-file',
-  path: '/api/public/newspaper-file',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicNewspaperImageRoute = ApiPublicNewspaperImageRouteImport.update({
   id: '/api/public/newspaper-image',
   path: '/api/public/newspaper-image',
@@ -311,16 +257,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
-  '/firebase-acervo': typeof FirebaseAcervoRoute
-  '/firebase-homolog': typeof FirebaseHomologRoute
-  '/firebase-hub': typeof FirebaseHubRoute
-  '/firebase-missivas': typeof FirebaseMissivasRoute
-  '/firebase-redacao': typeof FirebaseRedacaoRoute
-  '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
-  '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
   '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
   '/api/firebase-cloud-house-quote': typeof ApiFirebaseCloudHouseQuoteRoute
   '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
@@ -328,7 +267,6 @@ export interface FileRoutesByFullPath {
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
   '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
-  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
   '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
   '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
@@ -349,7 +287,6 @@ export interface FileRoutesByFullPath {
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
-  '/api/public/newspaper-file': typeof ApiPublicNewspaperFileRoute
   '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
   '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
@@ -360,16 +297,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
-  '/firebase-acervo': typeof FirebaseAcervoRoute
-  '/firebase-homolog': typeof FirebaseHomologRoute
-  '/firebase-hub': typeof FirebaseHubRoute
-  '/firebase-missivas': typeof FirebaseMissivasRoute
-  '/firebase-redacao': typeof FirebaseRedacaoRoute
-  '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
-  '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
   '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
   '/api/firebase-cloud-house-quote': typeof ApiFirebaseCloudHouseQuoteRoute
   '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
@@ -377,7 +307,6 @@ export interface FileRoutesByTo {
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
   '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
-  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
   '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
   '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
@@ -398,7 +327,6 @@ export interface FileRoutesByTo {
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
-  '/api/public/newspaper-file': typeof ApiPublicNewspaperFileRoute
   '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
   '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
@@ -410,16 +338,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
-  '/firebase-acervo': typeof FirebaseAcervoRoute
-  '/firebase-homolog': typeof FirebaseHomologRoute
-  '/firebase-hub': typeof FirebaseHubRoute
-  '/firebase-missivas': typeof FirebaseMissivasRoute
-  '/firebase-redacao': typeof FirebaseRedacaoRoute
-  '/firebase-treasury-history': typeof FirebaseTreasuryHistoryRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
-  '/api/firebase-auth-verify': typeof ApiFirebaseAuthVerifyRoute
   '/api/firebase-cloud-construction': typeof ApiFirebaseCloudConstructionRoute
   '/api/firebase-cloud-house-quote': typeof ApiFirebaseCloudHouseQuoteRoute
   '/api/firebase-cloud-mail': typeof ApiFirebaseCloudMailRoute
@@ -427,7 +348,6 @@ export interface FileRoutesById {
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
   '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
-  '/api/firebase-domain': typeof ApiFirebaseDomainRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
   '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
   '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
@@ -448,7 +368,6 @@ export interface FileRoutesById {
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
-  '/api/public/newspaper-file': typeof ApiPublicNewspaperFileRoute
   '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
   '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
@@ -461,16 +380,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/firebase-access'
-    | '/firebase-acervo'
-    | '/firebase-homolog'
-    | '/firebase-hub'
-    | '/firebase-missivas'
-    | '/firebase-redacao'
-    | '/firebase-treasury-history'
     | '/jornal'
     | '/reset-password'
     | '/api/firebase-accounts'
-    | '/api/firebase-auth-verify'
     | '/api/firebase-cloud-construction'
     | '/api/firebase-cloud-house-quote'
     | '/api/firebase-cloud-mail'
@@ -478,7 +390,6 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-read'
     | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
-    | '/api/firebase-domain'
     | '/api/firebase-house-activation'
     | '/api/firebase-house-create'
     | '/api/firebase-house-operation'
@@ -499,7 +410,6 @@ export interface FileRouteTypes {
     | '/api/public/gm-content'
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
-    | '/api/public/newspaper-file'
     | '/api/public/newspaper-image'
     | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
@@ -510,16 +420,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/firebase-access'
-    | '/firebase-acervo'
-    | '/firebase-homolog'
-    | '/firebase-hub'
-    | '/firebase-missivas'
-    | '/firebase-redacao'
-    | '/firebase-treasury-history'
     | '/jornal'
     | '/reset-password'
     | '/api/firebase-accounts'
-    | '/api/firebase-auth-verify'
     | '/api/firebase-cloud-construction'
     | '/api/firebase-cloud-house-quote'
     | '/api/firebase-cloud-mail'
@@ -527,7 +430,6 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-read'
     | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
-    | '/api/firebase-domain'
     | '/api/firebase-house-activation'
     | '/api/firebase-house-create'
     | '/api/firebase-house-operation'
@@ -548,7 +450,6 @@ export interface FileRouteTypes {
     | '/api/public/gm-content'
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
-    | '/api/public/newspaper-file'
     | '/api/public/newspaper-image'
     | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
@@ -559,16 +460,9 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/firebase-access'
-    | '/firebase-acervo'
-    | '/firebase-homolog'
-    | '/firebase-hub'
-    | '/firebase-missivas'
-    | '/firebase-redacao'
-    | '/firebase-treasury-history'
     | '/jornal'
     | '/reset-password'
     | '/api/firebase-accounts'
-    | '/api/firebase-auth-verify'
     | '/api/firebase-cloud-construction'
     | '/api/firebase-cloud-house-quote'
     | '/api/firebase-cloud-mail'
@@ -576,7 +470,6 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-read'
     | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
-    | '/api/firebase-domain'
     | '/api/firebase-house-activation'
     | '/api/firebase-house-create'
     | '/api/firebase-house-operation'
@@ -597,7 +490,6 @@ export interface FileRouteTypes {
     | '/api/public/gm-content'
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
-    | '/api/public/newspaper-file'
     | '/api/public/newspaper-image'
     | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
@@ -609,16 +501,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   FirebaseAccessRoute: typeof FirebaseAccessRoute
-  FirebaseAcervoRoute: typeof FirebaseAcervoRoute
-  FirebaseHomologRoute: typeof FirebaseHomologRoute
-  FirebaseHubRoute: typeof FirebaseHubRoute
-  FirebaseMissivasRoute: typeof FirebaseMissivasRoute
-  FirebaseRedacaoRoute: typeof FirebaseRedacaoRoute
-  FirebaseTreasuryHistoryRoute: typeof FirebaseTreasuryHistoryRoute
   JornalRoute: typeof JornalRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiFirebaseAccountsRoute: typeof ApiFirebaseAccountsRoute
-  ApiFirebaseAuthVerifyRoute: typeof ApiFirebaseAuthVerifyRoute
   ApiFirebaseCloudConstructionRoute: typeof ApiFirebaseCloudConstructionRoute
   ApiFirebaseCloudHouseQuoteRoute: typeof ApiFirebaseCloudHouseQuoteRoute
   ApiFirebaseCloudMailRoute: typeof ApiFirebaseCloudMailRoute
@@ -626,7 +511,6 @@ export interface RootRouteChildren {
   ApiFirebaseCloudReadRoute: typeof ApiFirebaseCloudReadRoute
   ApiFirebaseCloudRelationsRoute: typeof ApiFirebaseCloudRelationsRoute
   ApiFirebaseCloudTreasuryRoute: typeof ApiFirebaseCloudTreasuryRoute
-  ApiFirebaseDomainRoute: typeof ApiFirebaseDomainRoute
   ApiFirebaseHouseActivationRoute: typeof ApiFirebaseHouseActivationRoute
   ApiFirebaseHouseCreateRoute: typeof ApiFirebaseHouseCreateRoute
   ApiFirebaseHouseOperationRoute: typeof ApiFirebaseHouseOperationRoute
@@ -647,7 +531,6 @@ export interface RootRouteChildren {
   ApiPublicGmContentRoute: typeof ApiPublicGmContentRoute
   ApiPublicHouseGalleryRoute: typeof ApiPublicHouseGalleryRoute
   ApiPublicNewspaperRoute: typeof ApiPublicNewspaperRoute
-  ApiPublicNewspaperFileRoute: typeof ApiPublicNewspaperFileRoute
   ApiPublicNewspaperImageRoute: typeof ApiPublicNewspaperImageRoute
   ApiPublicNewspaperStaffPhotoRoute: typeof ApiPublicNewspaperStaffPhotoRoute
   ApiPublicTimeRoute: typeof ApiPublicTimeRoute
@@ -678,48 +561,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FirebaseAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/firebase-acervo': {
-      id: '/firebase-acervo'
-      path: '/firebase-acervo'
-      fullPath: '/firebase-acervo'
-      preLoaderRoute: typeof FirebaseAcervoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/firebase-homolog': {
-      id: '/firebase-homolog'
-      path: '/firebase-homolog'
-      fullPath: '/firebase-homolog'
-      preLoaderRoute: typeof FirebaseHomologRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/firebase-hub': {
-      id: '/firebase-hub'
-      path: '/firebase-hub'
-      fullPath: '/firebase-hub'
-      preLoaderRoute: typeof FirebaseHubRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/firebase-missivas': {
-      id: '/firebase-missivas'
-      path: '/firebase-missivas'
-      fullPath: '/firebase-missivas'
-      preLoaderRoute: typeof FirebaseMissivasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/firebase-redacao': {
-      id: '/firebase-redacao'
-      path: '/firebase-redacao'
-      fullPath: '/firebase-redacao'
-      preLoaderRoute: typeof FirebaseRedacaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/firebase-treasury-history': {
-      id: '/firebase-treasury-history'
-      path: '/firebase-treasury-history'
-      fullPath: '/firebase-treasury-history'
-      preLoaderRoute: typeof FirebaseTreasuryHistoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/jornal': {
       id: '/jornal'
       path: '/jornal'
@@ -739,13 +580,6 @@ declare module '@tanstack/react-router' {
       path: '/api/firebase-accounts'
       fullPath: '/api/firebase-accounts'
       preLoaderRoute: typeof ApiFirebaseAccountsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/firebase-auth-verify': {
-      id: '/api/firebase-auth-verify'
-      path: '/api/firebase-auth-verify'
-      fullPath: '/api/firebase-auth-verify'
-      preLoaderRoute: typeof ApiFirebaseAuthVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/firebase-cloud-construction': {
@@ -795,13 +629,6 @@ declare module '@tanstack/react-router' {
       path: '/api/firebase-cloud-treasury'
       fullPath: '/api/firebase-cloud-treasury'
       preLoaderRoute: typeof ApiFirebaseCloudTreasuryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/firebase-domain': {
-      id: '/api/firebase-domain'
-      path: '/api/firebase-domain'
-      fullPath: '/api/firebase-domain'
-      preLoaderRoute: typeof ApiFirebaseDomainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/firebase-house-activation': {
@@ -944,13 +771,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNewspaperRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/newspaper-file': {
-      id: '/api/public/newspaper-file'
-      path: '/api/public/newspaper-file'
-      fullPath: '/api/public/newspaper-file'
-      preLoaderRoute: typeof ApiPublicNewspaperFileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/newspaper-image': {
       id: '/api/public/newspaper-image'
       path: '/api/public/newspaper-image'
@@ -993,16 +813,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   FirebaseAccessRoute: FirebaseAccessRoute,
-  FirebaseAcervoRoute: FirebaseAcervoRoute,
-  FirebaseHomologRoute: FirebaseHomologRoute,
-  FirebaseHubRoute: FirebaseHubRoute,
-  FirebaseMissivasRoute: FirebaseMissivasRoute,
-  FirebaseRedacaoRoute: FirebaseRedacaoRoute,
-  FirebaseTreasuryHistoryRoute: FirebaseTreasuryHistoryRoute,
   JornalRoute: JornalRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiFirebaseAccountsRoute: ApiFirebaseAccountsRoute,
-  ApiFirebaseAuthVerifyRoute: ApiFirebaseAuthVerifyRoute,
   ApiFirebaseCloudConstructionRoute: ApiFirebaseCloudConstructionRoute,
   ApiFirebaseCloudHouseQuoteRoute: ApiFirebaseCloudHouseQuoteRoute,
   ApiFirebaseCloudMailRoute: ApiFirebaseCloudMailRoute,
@@ -1010,7 +823,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFirebaseCloudReadRoute: ApiFirebaseCloudReadRoute,
   ApiFirebaseCloudRelationsRoute: ApiFirebaseCloudRelationsRoute,
   ApiFirebaseCloudTreasuryRoute: ApiFirebaseCloudTreasuryRoute,
-  ApiFirebaseDomainRoute: ApiFirebaseDomainRoute,
   ApiFirebaseHouseActivationRoute: ApiFirebaseHouseActivationRoute,
   ApiFirebaseHouseCreateRoute: ApiFirebaseHouseCreateRoute,
   ApiFirebaseHouseOperationRoute: ApiFirebaseHouseOperationRoute,
@@ -1032,7 +844,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicGmContentRoute: ApiPublicGmContentRoute,
   ApiPublicHouseGalleryRoute: ApiPublicHouseGalleryRoute,
   ApiPublicNewspaperRoute: ApiPublicNewspaperRoute,
-  ApiPublicNewspaperFileRoute: ApiPublicNewspaperFileRoute,
   ApiPublicNewspaperImageRoute: ApiPublicNewspaperImageRoute,
   ApiPublicNewspaperStaffPhotoRoute: ApiPublicNewspaperStaffPhotoRoute,
   ApiPublicTimeRoute: ApiPublicTimeRoute,
