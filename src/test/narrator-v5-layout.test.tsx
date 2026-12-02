@@ -3,7 +3,9 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import type {Panel} from '@/components/players/panel-data';
 
-const mock=vi.hoisted(()=>({rpc:vi.fn()}));
+const mock=vi.hoisted(()=>({rpc:vi.fn(),scope:vi.fn(),download:vi.fn()}));
+vi.mock('@/lib/auth/campaign-access-scope',()=>({loadCampaignAccessScope:mock.scope,assertUnchangedAccessScope:(a:{fingerprint:string},b:{fingerprint:string})=>{if(a.fingerprint!==b.fingerprint)throw Error('Vínculos alterados');}}));
+vi.mock('@/components/players/chancelaria/export-mail',async importOriginal=>({...await importOriginal<typeof import('@/components/players/chancelaria/export-mail')>(),downloadMailArchive:mock.download}));
 vi.mock('@/integrations/supabase/client',()=>{
  const chain:Record<string,unknown>={};
  Object.assign(chain,{select:()=>chain,eq:()=>chain,maybeSingle:()=>chain,
@@ -21,7 +23,7 @@ import {I18nProvider} from '@/lib/i18n/context';
 import {NarratorWorkspace,RepresentationOptions} from '@/components/players/narrator/NarratorWorkspace';
 import {ChancelariaNarrador} from '@/components/players/chancelaria/ChancelariaNarrador';
 
-afterEach(()=>{cleanup();mock.rpc.mockReset();});
+afterEach(()=>{cleanup();mock.rpc.mockReset();mock.scope.mockReset();mock.download.mockReset();});
 
 describe('Visão do Narrador v5: casca', () => {
  it('o rail, a semana e o selo de missivas levam aos módulos', () => {
@@ -57,18 +59,18 @@ const LETTER={id:'a'.repeat(64),source:'firebase-cloud',sender_user_id:'u-harcou
  origin_house_id:'harcourt',recipient_house_id:null,recipient_player_id:null,subject:'A ponte de Emberfall Crossing',
  content:'As cheias levaram dois pilares da ponte.',created_at:'2026-11-10T00:00:00Z',publication_state:'delivered',
  delivery_week:3,creation_week:3,conversation_id:'a'.repeat(64),letter_kind:'reservada',sync_state:'synced',last_synced_at:null,letter_number:1};
-const panel={admin:true,user:{id:'narrador'},players:[],members:[],receipts:[],rounds:[{number:2,status:'closed'},{number:3,status:'open'}],
+const panel={admin:true,user:{id:'narrador'},catalog:[],players:[],members:[],receipts:[],rounds:[{number:2,status:'closed'},{number:3,status:'open'}],
  houses:[{id:'harcourt',name:'Harcourt',active:true,season:2,crest:null,lord_name:'Genevieve Harcourt',castle:'Honorwatch Keep',region:'Horselands'}],
 } as unknown as Panel;
 
-function mountChancelaria(){
+function mountChancelaria(admin=true){
  mock.rpc.mockImplementation(async(name:string)=>name==='mail_page'
   ?{data:{total:1,letters:[LETTER],replies:[]},error:null}:{data:null,error:null});
- const onOpenHub=vi.fn();
+ const onOpenHub=vi.fn();const onError=vi.fn();
  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
- render(<QueryClientProvider client={client}><ChancelariaNarrador data={panel} me={undefined} onSave={vi.fn()} onError={vi.fn()}
+ render(<QueryClientProvider client={client}><ChancelariaNarrador data={{...panel,admin}} me={undefined} onSave={vi.fn()} onError={onError}
   onOpenHub={onOpenHub}/></QueryClientProvider>);
- return {onOpenHub};
+ return {onOpenHub,onError};
 }
 
 describe('Visão do Narrador v5: Chancelaria', () => {
@@ -98,4 +100,29 @@ describe('Visão do Narrador v5: Chancelaria', () => {
   fireEvent.click(screen.getAllByRole('button',{name:'Fechar'})[0]!);
   expect(screen.queryByText('Formulário de nova missiva')).toBeNull();
  });
+ it('baixa o acervo completo sem filtros e valida o Narrador antes e depois',async()=>{
+  mountChancelaria();
+  mock.scope.mockResolvedValue({admin:true,profile:'narrador',userId:'narrador',fingerprint:'gm'});
+  const button=await screen.findByRole('button',{name:'Baixar todas (MD)'});
+  fireEvent.change(screen.getByRole('searchbox',{name:'Buscar'}),{target:{value:'não corresponde'}});
+  fireEvent.click(button);
+  await waitFor(()=>expect(mock.download).toHaveBeenCalledTimes(1));
+  expect(mock.scope).toHaveBeenCalledTimes(2);
+  expect(mock.rpc).toHaveBeenLastCalledWith('mail_page',{p_filters:{},p_page:0,p_size:50});
+  expect(mock.download).toHaveBeenCalledWith(expect.stringContaining('As cheias levaram dois pilares da ponte.'),expect.stringMatching(/\.md$/));
+ });
+ it('não oferece o botão a quem não é Narrador',async()=>{
+  mountChancelaria(false);
+  await screen.findByRole('heading',{name:'Chancelaria de Missivas'});
+  expect(screen.queryByRole('button',{name:'Baixar todas (MD)'})).toBeNull();
+ });
+ it('bloqueia o download se as permissões mudarem durante a consulta',async()=>{
+  const {onError}=mountChancelaria();
+  mock.scope.mockResolvedValueOnce({admin:true,profile:'narrador',userId:'narrador',fingerprint:'gm'})
+   .mockResolvedValueOnce({admin:false,profile:'jogador',userId:'narrador',fingerprint:'player'});
+  fireEvent.click(await screen.findByRole('button',{name:'Baixar todas (MD)'}));
+  await waitFor(()=>expect(onError).toHaveBeenCalledWith('Vínculos alterados'));
+  expect(mock.download).not.toHaveBeenCalled();
+ });
+
 });
