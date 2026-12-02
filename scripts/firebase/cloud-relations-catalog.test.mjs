@@ -124,9 +124,9 @@ test('171 das 171 Casas existentes conectadas; suseranias confirmadas',()=>{
 });
 
 test('fonte única: o catálogo da Teia é exatamente o gerado a partir de data.js',async()=>{
-  const {deriveCatalog,readArchive,renderCatalog}=await import('./generate-relations-catalog.mjs');
+  const {deriveCatalog,readArchive,renderCatalog,sameText}=await import('./generate-relations-catalog.mjs');
   const current=readFileSync('scripts/firebase/cloud-relations-catalog.mjs','utf8');
-  assert.equal(renderCatalog(current,deriveCatalog(readArchive())),current,
+  assert.ok(sameText(renderCatalog(current,deriveCatalog(readArchive())),current),
     'Rode node scripts/firebase/generate-relations-catalog.mjs após alterar vassalagens em data.js');
 });
 test('gerador recusa suserano inexistente e ciclos de vassalagem',async()=>{
@@ -138,16 +138,16 @@ test('gerador recusa suserano inexistente e ciclos de vassalagem',async()=>{
   assert.equal(ok.houses[1].parentId,'a');
 });
 test('fonte única: o CSV de validação é exatamente o gerado a partir de data.js',async()=>{
-  const {deriveCatalog,readArchive,renderValidationCsv}=await import('./generate-relations-catalog.mjs');
-  assert.equal(readFileSync('docs/teia-relacoes/VALIDACAO-VASSALAGEM-173.csv','utf8'),
-    renderValidationCsv(deriveCatalog(readArchive())),
+  const {deriveCatalog,readArchive,renderValidationCsv,sameText}=await import('./generate-relations-catalog.mjs');
+  assert.ok(sameText(readFileSync('docs/teia-relacoes/VALIDACAO-VASSALAGEM-173.csv','utf8'),
+    renderValidationCsv(deriveCatalog(readArchive()))),
     'Rode node scripts/firebase/generate-relations-catalog.mjs após alterar vassalagens em data.js');
 });
 test('relatório histórias × acervo está atualizado e não reescreve histórias',async()=>{
-  const {auditHistories,readArchive,renderHistoryReport}=await import('./generate-relations-catalog.mjs');
+  const {auditHistories,readArchive,renderHistoryReport,sameText}=await import('./generate-relations-catalog.mjs');
   const audit=auditHistories(readArchive());
-  assert.equal(readFileSync('docs/teia-relacoes/VALIDACAO-HISTORIAS-VASSALAGEM.md','utf8'),
-    renderHistoryReport(audit),'Rode node scripts/firebase/generate-relations-catalog.mjs');
+  assert.ok(sameText(readFileSync('docs/teia-relacoes/VALIDACAO-HISTORIAS-VASSALAGEM.md','utf8'),
+    renderHistoryReport(audit)),'Rode node scripts/firebase/generate-relations-catalog.mjs');
   const fake=auditHistories({regions:[{name:'R',houses:[
     {name:'A',nobleId:'a',hierarchy:{kind:'crown'}},
     {name:'B',nobleId:'b',hierarchy:{kind:'crown'}},

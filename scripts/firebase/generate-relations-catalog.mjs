@@ -106,8 +106,11 @@ export function renderValidationCsv({houses}){
   for(const h of houses)rows.push([h.id,h.name,h.region,h.extinct?'extinta':'existente',
     h.parentId??'',h.parentId?byId.get(h.parentId)?.name:'',
     h.formerParentId?byId.get(h.formerParentId)?.name:'',h.hierarchyKind,h.hierarchyNote??'']);
-  return rows.map(r=>r.map(csvCell).join(';')).join('\r\n')+'\r\n';
+  return rows.map(r=>r.map(csvCell).join(';')).join('\n')+'\n';
 }
+/** Git stores LF; Windows checkouts use CRLF. Compare content, not line endings. */
+export const sameText=(a,b)=>a.replace(/\r\n/g,'\n')===b.replace(/\r\n/g,'\n');
+const withEolOf=(current,next)=>current.includes('\r\n')?next.replace(/\r?\n/g,'\r\n'):next.replace(/\r\n/g,'\n');
 
 const HISTORY_REPORT=resolve(root,'docs/teia-relacoes/VALIDACAO-HISTORIAS-VASSALAGEM.md');
 /**
@@ -167,7 +170,7 @@ ${table(n('cita_anterior'))}
 
 ## Suserano não identificado no texto
 ${table(n('nao_identificado'))}
-`.replace(/\n/g,'\r\n');
+`;
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
@@ -178,7 +181,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     [CSV,renderValidationCsv(derived)],
     [HISTORY_REPORT,renderHistoryReport(auditHistories(archive))],
   ];
-  const stale=targets.filter(([file,next])=>readFileSync(file,'utf8')!==next);
+  const stale=targets.map(([file,next])=>{
+    const current=readFileSync(file,'utf8');
+    return [file,withEolOf(current,next),current];
+  }).filter(([,next,current])=>!sameText(current,next));
   if(process.argv.includes('--check')){
     if(stale.length){
       console.error('Desatualizado em relação a data.js: '+stale.map(([f])=>f).join(', ')+
