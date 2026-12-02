@@ -5,14 +5,18 @@ import {BookOpen,Handshake,Network,RefreshCw,X} from 'lucide-react';
 import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
   type DiplomaticProposal,type BulletinPage} from './relations-audience-client';
 import {FirebaseRelationsIncoming} from './FirebaseRelationsIncoming';
+import {FirebaseHouseVassalagePublic} from './FirebaseHouseVassalagePublic';
 
 const typeLabels:Record<string,string>={
   alliance:'Aliança',treaty:'Tratado',trade:'Comércio',truce:'Trégua',
+  marriage:'Casamento',vassalage:'Vassalagem',
   announcement:'Comunicado',other:'Outro vínculo',
 };
 const proposalKinds=[
   ['contact','Contato diplomático'],['alliance','Propor aliança'],
-  ['trade','Propor comércio'],['truce','Propor trégua'],['other','Outra proposta'],
+  ['trade','Propor comércio'],['truce','Propor trégua'],
+  ['marriage','Propor casamento'],['vassalage','Juramento de vassalagem'],
+  ['correction','Corrigir um registro'],['other','Outra proposta'],
 ] as const;
 const inputClass='w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-950';
 const buttonClass='rounded-lg border border-amber-900/30 bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-200 disabled:opacity-50';
@@ -227,7 +231,15 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
           minhas em análise nas páginas carregadas.</p>
         {(data.pagination.notices.hasMore||data.pagination.proposals.hasMore)&&
           <p className="text-xs text-stone-600">Há páginas adicionais; estes números não são totais da campanha.</p>}
+        <div className="mt-3"><FirebaseHouseVassalagePublic houseId={houseId} onChoose={setFocus}
+          onContest={draft=>{
+            setKind('correction');setTargetId(draft.targetHouseId);
+            setTitle(draft.title.slice(0,140));setMessage(draft.message);ticket.current=null;
+            document.getElementById('teia-proposta-jogador')?.scrollIntoView({behavior:'smooth'});
+          }}/></div>
       </section>}
+      {focus&&!(role==='jogador'&&focus===houseId)&&
+        <FirebaseHouseVassalagePublic houseId={focus} onChoose={setFocus}/>}
       <div role="group" aria-label="Visualização diplomática" className="flex gap-2">{(['map','list'] as const).map(mode=><button key={mode} type="button" className={buttonClass} aria-pressed={view===mode} onClick={()=>setView(mode)}>{mode==='map'?'Mapa':'Lista'}</button>)}</div>
       {focus&&view==='map'&&<BulletinMap data={data} focus={focus} onChoose={setFocus}/>}
       <section className="space-y-3" aria-label="Comunicados diplomáticos publicados">
@@ -270,7 +282,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         </button>
         {showIncoming&&<FirebaseRelationsIncoming key={houseId} houseId={houseId} houses={houses}/>}
       </div>}
-      {role==='jogador'&&<section className="space-y-3 rounded-xl border border-amber-900/30 bg-[#fff8ea] p-4">
+      {role==='jogador'&&<section id="teia-proposta-jogador" className="space-y-3 rounded-xl border border-amber-900/30 bg-[#fff8ea] p-4">
         <h3 className="font-serif text-xl font-bold">Enviar proposta diplomática</h3>
         <p className="text-sm">Sua Casa poderá sugerir um contato, tratado ou acordo.
           A proposta é privada, chega somente ao Narrador e não gera efeitos

@@ -30,7 +30,11 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
   const qc = useQueryClient();
   // Ativada durante a primeira renderização, antes de qualquer consulta dos filhos.
   useState(() => { activateFirebaseWorkspace(); return true; });
-  const [relationsOpen,setRelationsOpen]=useState(false);
+  // Kept in the address (?area=teia) so reload, links and Back keep the
+  // player on Relações Diplomáticas. Only a screen preference, never access.
+  const [playerArea,setPlayerArea]=useUrlParam('area','conselho');
+  const relationsOpen=playerArea==='teia';
+  const setRelationsOpen=(open:boolean)=>setPlayerArea(open?'teia':'conselho');
   const [narratorSection]=useUrlParam('secao','painel');
   const houseKey = memberHouseIds.join(',');
   useEffect(() => {

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {AlertTriangle,BookOpen,Check,Send,Trash2} from 'lucide-react';
+import {AlertTriangle,BookOpen,Check,Handshake,Send,Trash2} from 'lucide-react';
 import {relationsRequest,type AudienceOverview} from './relations-audience-client';
 import {FirebaseRelationsForwardedDesk} from './FirebaseRelationsForwardedDesk';
 
@@ -17,12 +17,24 @@ type RequestRecord={
 };
 const types=[
   ['alliance','Aliança'],['treaty','Tratado'],['trade','Comércio'],
-  ['truce','Trégua'],['announcement','Comunicado'],['other','Outro'],
+  ['truce','Trégua'],['marriage','Casamento'],['vassalage','Vassalagem'],
+  ['announcement','Comunicado'],['other','Outro'],
 ] as const;
+const requestLabels:Record<string,string>={contact:'Contato',alliance:'Aliança',trade:'Comércio',
+  truce:'Trégua',marriage:'Casamento',vassalage:'Vassalagem',correction:'Correção de registro',other:'Outra'};
+/** Pact type the Narrator would register for an accepted proposal (never automatic). */
+const draftTieType:Record<string,string|undefined>={alliance:'alliance',trade:'trade_contract',
+  truce:'truce',marriage:'political_marriage'};
 const field='w-full rounded border border-amber-900/25 bg-white px-3 py-2 text-sm';
 const btn='rounded border border-amber-900/40 bg-amber-100 px-3 py-2 text-sm font-semibold hover:bg-amber-200 disabled:opacity-50';
 
-export function FirebaseRelationsSharingDesk(){
+export type DiplomaticTieDraft={sourceHouseId:string;targetHouseId:string;
+  tieType:string;title:string;terms:string;reason:string};
+export function FirebaseRelationsSharingDesk({onDraftTie,onOpenVassalage}:{
+  /** Opens the Narrator's private pact form pre-filled; nothing is saved here. */
+  onDraftTie?:(draft:DiplomaticTieDraft)=>void;
+  onOpenVassalage?:(houseId:string)=>void;
+}={}){
   const [audience,setAudience]=useState<AudienceOverview|null>(null);
   const [bulletins,setBulletins]=useState<BulletinRecord[]>([]);
   const [requests,setRequests]=useState<RequestRecord[]>([]);
@@ -257,7 +269,8 @@ export function FirebaseRelationsSharingDesk(){
                   req.status==='acknowledged'?'Analisada':'Recusada'}
               </span>
             </p>
-            <p className="text-xs">{house(req.houseId)} → {house(req.targetHouseId)}</p>
+            <p className="text-xs"><span className="font-semibold">{requestLabels[req.type]??'Proposta'}</span>
+              {' · '}{house(req.houseId)} → {house(req.targetHouseId)}</p>
             {req.createdAt&&<p className="text-xs text-stone-500">Recebida em {req.createdAt}
               {req.reviewedCampaignDate?' · Resolvida em '+req.reviewedCampaignDate:
                 req.reviewedAt?' · Resolvida em '+req.reviewedAt:''}</p>}
@@ -279,7 +292,19 @@ export function FirebaseRelationsSharingDesk(){
                 <button type="button" className={btn} disabled={busy||
                   (replies[req.id]??'').trim().length<10}
                   onClick={()=>void review(req,'declined')}>Recusar</button>
+                {onDraftTie&&draftTieType[req.type]&&<button type="button" className={btn}
+                  onClick={()=>onDraftTie({sourceHouseId:req.houseId,targetHouseId:req.targetHouseId,
+                    tieType:draftTieType[req.type]!,title:req.title,terms:req.message,
+                    reason:'Proposta enviada pela Casa '+house(req.houseId)+' na Teia compartilhada.'})}>
+                  <Handshake className="mr-1 inline size-4"/> Registrar como pacto proposto
+                </button>}
+                {onOpenVassalage&&(req.type==='vassalage'||req.type==='correction')&&<button type="button"
+                  className={btn} onClick={()=>onOpenVassalage(req.houseId)}>
+                  Conferir vassalagem de {house(req.houseId)}</button>}
               </div>
+              {req.type==='vassalage'&&<p className="text-xs text-stone-600">
+                Vassalagem tem fonte única no acervo das Casas: para aceitar, altere a hierarquia em
+                public/cormyr/data.js e regenere o catálogo da Teia.</p>}
             </>:req.reply&&<p className="text-sm text-stone-600">
               Resposta registrada: {req.reply}</p>}
           </article>)}

@@ -5,8 +5,13 @@
  */
 import {validId,validKey,validVersion,validText} from './cloud-relations-core.mjs';
 
-export const PUBLICATION_TYPES=['alliance','treaty','trade','truce','announcement','other'];
-export const PLAYER_PROPOSAL_TYPES=['contact','alliance','trade','truce','other'];
+// Only additions: stored rows with the original types stay valid.
+export const PUBLICATION_TYPES=['alliance','treaty','trade','truce','marriage',
+  'vassalage','announcement','other'];
+// `vassalage` asks the Narrator to change the archive hierarchy (single source);
+// `correction` contests a registered link. Neither changes anything by itself.
+export const PLAYER_PROPOSAL_TYPES=['contact','alliance','trade','truce','marriage',
+  'vassalage','correction','other'];
 export const REVIEW_STATES=['acknowledged','declined'];
 
 export function parseBulletin(input){
