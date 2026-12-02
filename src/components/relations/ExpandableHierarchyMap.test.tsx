@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {buildHierarchyMap,hierarchyPointClearance,hierarchyBranchPoints,type HierarchyHouse} from '@/lib/relations/hierarchy-map';
+import {layoutOverviewLabels} from '@/lib/relations/hierarchy-labels';
 import {fitHierarchyCamera,resizeHierarchyCamera,zoomHierarchyCamera} from '@/lib/relations/hierarchy-camera';
 import {ExpandableHierarchyMap} from './ExpandableHierarchyMap';
 import {readFileSync} from 'node:fs';
@@ -55,6 +56,20 @@ describe('Teia de vassalagem expansível',()=>{
    const view=fitHierarchyCamera(all.points,ratio);
    expect(all.points.every(p=>p.x-p.halfWidth>=view.x&&p.x+p.halfWidth<=view.x+view.width&&
     p.y-p.top>=view.y&&p.y+p.bottom<=view.y+view.height)).toBe(true);
+   const scale=(ratio<1?360:900)/view.width;
+   const labels=layoutOverviewLabels(all.points,view,scale,'phelles');
+   expect(labels.some(l=>l.id==='phelles')).toBe(true);
+   const intersects=(a:{left:number;right:number;top:number;bottom:number},b:{left:number;right:number;top:number;bottom:number})=>
+    a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+   for(let i=0;i<labels.length;i++){
+    const label=labels[i]!;
+    expect(label.fontSize*scale).toBeCloseTo(11);
+    expect(labels.slice(i+1).some(other=>intersects(label,other))).toBe(false);
+    for(const point of all.points){
+     const radius=point.depth===0?43:30,extra=point.children?14:2;
+     expect(intersects(label,{left:point.x-radius-2,right:point.x+radius+extra,top:point.y-radius-extra,bottom:point.y+radius+2})).toBe(false);
+    }
+   }
    const branch=hierarchyBranchPoints(all.points,'grandragon');
    expect(branch.some(p=>p.id==='susfridun')).toBe(true);
    expect(branch.some(p=>p.id==='evenhand')).toBe(false);
