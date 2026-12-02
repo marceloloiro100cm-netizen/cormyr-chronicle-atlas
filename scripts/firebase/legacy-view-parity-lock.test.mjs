@@ -257,6 +257,10 @@
  * NewspaperCanvas.tsx só trocam "Firebase" por "Atlas"/"acervo de imagens"
  * em textos visíveis. Nenhum controle, filtro ou RPC foi removido; os cinco
  * hashes foram recapturados com git hash-object após revisão do diff.
+ * 2026-12-02: players-workspace.tsx perde só a sincronização de pasta do
+ * Supabase (syncPlayerFolder, sem versão Firebase); salvar continua
+ * mostrando "Salvo no site.". Nenhum controle ou filtro removido; hash
+ * recapturado com git ls-files -s após revisão do diff.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -267,7 +271,7 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'7d6fcaa36468ac31dcc09f1c5e8e04bb9ab797a6',
+  'src/components/players/players-workspace.tsx':'b9f12efe94874a992d9da60766a8dc1a08f621ce',
   'src/components/players/narrator-missives-hub.tsx':'0d0dd9d9d0a3c5e8df4da7285062551bcb845b9c',
   'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'9d1b5bf9f4780761c11bf4108a183ef0b33ed0ea',

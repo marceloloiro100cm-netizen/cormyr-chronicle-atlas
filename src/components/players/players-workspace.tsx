@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {useServerFn} from '@/lib/visual-preview/server-fn';
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { ChangePassword, ChangePasswordButton } from '@/components/change-password';
@@ -12,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { CampaignContent } from '@/components/campaign-content';
 import { narrativeText } from '@/lib/campaign-content';
 import { isFichaCasa, isFichaPersonagem } from '@/lib/ficha';
-import { syncPlayerFolder } from '@/lib/player-sync.functions';
 import { unreadReceivedCount, type LetterRow } from '@/lib/letters';
 import {clearRepresentationQueryCache} from '@/lib/auth/session-boundary';
 import {CAMPAIGN_ACCESS_SCOPE_KEY,CAMPAIGN_ACCESS_SCOPE_POLL_MS,loadCampaignAccessScope,clearRevokedAccessCache} from '@/lib/auth/campaign-access-scope';
@@ -235,7 +233,6 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   /** Link real de uma aba ou módulo (nova guia, Ctrl+clique); clique comum troca aqui mesmo. */
   const tabLink=(changes:Record<string,string|null>,go:()=>void)=>({href:hrefWithParams(changes,NESTED_URL_PARAMS),
     onClick:(e:MouseEvent<HTMLAnchorElement>)=>{if(!isPlainLeftClick(e))return;e.preventDefault();go();}});
-  const sync=useServerFn(syncPlayerFolder);
   const refresh=async()=>{
     await Promise.all([
       qc.invalidateQueries({queryKey:['campaign-panel']}),
@@ -284,7 +281,7 @@ function PlayersWorkspace({expectedUserId,onSignOut,hideBattle}:{expectedUserId:
   const unread=firebaseMode
     ?yourTurnCount(data.letters as MailRow[],data.replies as ReplyRow[],data.receipts,data.user.id,data.admin,openRound,editHouses,me?.id,me?.roster_house_id)
     :unreadReceivedCount(data.letters as LetterRow[],data.replies,data.receipts,data.user.id,data.admin);
-  const afterSave=async()=>{await refresh();if(!current)return;try{const result=await sync({data:{houseId:data.admin?'':current.id,importFiles:false}});setMessage(result.message);await refresh();}catch{setMessage('Salvo no site.');}};
+  const afterSave=async()=>{await refresh();if(!current)return;setMessage('Salvo no site.');};
   const conselho=!current&&!data.admin?<section><h2>Vínculo aguardando autorização</h2><p>Sua identidade foi autenticada, mas nenhuma casa foi autorizada para esta conta. O administrador precisa cadastrar seu jogador e aprovar o vínculo.</p><p>Identificador da conta: <code>{data.user.id}</code></p><p>Não há acesso a documentos, personagens ou missivas de outras casas.</p></section>:<>
     <div className="campaign-toolbar">
       {current&&<HouseIdentity house={current}/>}

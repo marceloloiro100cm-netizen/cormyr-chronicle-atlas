@@ -1,4 +1,3 @@
-import {legacyServerFn,type LegacyInput} from '@/lib/legacy-server-fn';
 import {z} from 'zod';
 export const spyRecruitmentOptionsSchema=z.object({
  houseId:z.string().min(1),
@@ -19,27 +18,3 @@ export const spyRecruitmentOptionsSchema=z.object({
  }).strict()).max(1000),
 }).strict();
 export type SpyRecruitmentOptions=z.infer<typeof spyRecruitmentOptionsSchema>;
-
-/** Query only the vacancy catalogue needed by the form. The SQL function
- * verifies ownership/permission independently; no full agent-roster read is
- * needed. If unavailable, show an error rather than 'no vacancies'.
- */
-export const loadSpyRecruitmentOptions=legacyServerFn<LegacyInput<z.ZodObject<{
-    houseId: z.ZodString;
-}, z.core.$strict>>,{
-    houseId: string;
-    recruitment: {
-        sourceHoldingId: string;
-        name: string;
-        capacity: number;
-        occupied: number;
-        vacancies: number;
-    }[];
-    portraits: {
-        id: string;
-        label: string;
-        imageUrl: string;
-        assignedAgentId: string | null;
-        occupied?: boolean | undefined;
-    }[];
-}>('loadSpyRecruitmentOptions');
