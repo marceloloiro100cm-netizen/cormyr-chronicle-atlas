@@ -6,7 +6,8 @@ const fail=(status:number)=>new Response(null,{status,headers:{'Cache-Control':'
 async function handle(request:Request):Promise<Response>{
  const params=new URL(request.url).searchParams;
  const id=params.get('id')??'';
- const size=params.get('size')==='320'?'320':'1024';
+ const requestedSize=params.get('size');
+ const size=requestedSize==='320'||requestedSize==='512'?requestedSize:'1024';
  if(!/^[\w-]{10,100}$/.test(id)||!isPublicDiplomaticTokenId(id))return fail(404);
  const signal=AbortSignal.timeout(10000);
  try{

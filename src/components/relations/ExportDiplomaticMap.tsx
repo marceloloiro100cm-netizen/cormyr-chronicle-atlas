@@ -7,9 +7,15 @@ export function ExportDiplomaticMap({svg,title,caption}:{svg:RefObject<SVGSVGEle
   try{
    const {content,missingImages}=await serializeDiplomaticSnapshot(svg.current,title,caption);
    if(missingImages){setMessage('Exportação interrompida: '+missingImages+' imagem(ns) indisponível(is). Nenhum token foi trocado por bandeira e nenhum SVG incompleto foi salvo. Tente novamente.');return;}
-   const url=URL.createObjectURL(new Blob([content],{type:'image/svg+xml;charset=utf-8'}));
-   const link=document.createElement('a');link.href=url;link.download='cormyr-visao-atual.svg';link.click();
-   setTimeout(()=>URL.revokeObjectURL(url),1000);
+   const blob=new Blob([content],{type:'image/svg+xml;charset=utf-8'});
+   const url=URL.createObjectURL(blob);
+   try{
+    // Do not save a document the browser itself cannot decode as an SVG image.
+    const probe=new Image();probe.src=url;await probe.decode();
+    if(!probe.naturalWidth||!probe.naturalHeight)throw Error('Invalid SVG image');
+    const link=document.createElement('a');link.href=url;link.download='cormyr-visao-atual.svg';
+    document.body.append(link);link.click();link.remove();
+   }finally{setTimeout(()=>URL.revokeObjectURL(url),60000);}
    setMessage('Visão atual exportada em SVG.');
   }catch{setMessage('Não foi possível exportar o mapa. Tente novamente.');}finally{setBusy(false);}
  }

@@ -2,7 +2,7 @@
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {stripTypeScriptTypes} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import {diplomaticHouseTokenUrl} from '../../src/lib/relations/house-token-artwork.ts';
+import {diplomaticHouseTokenUrl,publicDiplomaticTokenIds} from '../../src/lib/relations/house-token-artwork.ts';
 const names=['Phelles','Grandragon','Evenhand','Vaylan','Stonecastle','Brightaxe','Dauntinghorn','Huntinghorn','Iverson','Mantlepard','Rowanmantle','Thundersword','Calantar','Crownsilver'];
 const origin='https://atlas.cormyr.com.br';
 const assets=names.map(name=>({name,url:diplomaticHouseTokenUrl(name)}));
@@ -77,4 +77,38 @@ try{
  await writeFile(dir+'/grandragon-letter.svg',result.letter);
  await writeFile(dir+'/grandragon-render.png',Buffer.from(result.png,'base64'));
  console.log('PASS: 14 actual embedded crests in each SVG, all 14 rendered in Chromium.');
+ // Full catalog, real production assets, independent local SVG file navigation.
+ const ids=publicDiplomaticTokenIds();
+ if(ids.length<150)throw Error('Incomplete full-map fixture');
+ const full=await page.evaluate(async ids=>{
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 1120 1120');
+  svg.setAttribute('width','1120');svg.setAttribute('height','1120');
+  for(const [i,id] of ids.entries()){
+   const img=document.createElementNS(ns,'image');
+   for(const [k,v] of Object.entries({x:(i%14)*80,y:Math.floor(i/14)*80,width:72,height:72,'data-export-token-id':id}))img.setAttribute(k,String(v));
+   svg.append(img);
+  }
+  document.body.replaceChildren(svg);
+  const out=await window.capture(svg,'Cormyr','Todas as Casas');
+  if(out.missingImages)throw Error('Full map missing '+out.missingImages+' tokens');
+  const doc=new DOMParser().parseFromString(out.content,'image/svg+xml');
+  if(doc.documentElement.namespaceURI!==ns||doc.querySelector('parsererror'))throw Error('Invalid full-map SVG');
+  const images=Array.from(doc.querySelectorAll('image'));
+  if(images.length!==ids.length)throw Error('Wrong full-map token count');
+  for(const img of images){
+   const href=img.getAttribute('href');
+   if(!href?.startsWith('data:image/')||img.hasAttributeNS('http://www.w3.org/1999/xlink','href'))throw Error('Missing or duplicated full-map token');
+   const probe=new Image();probe.src=href;await probe.decode();
+   if(Math.abs(probe.naturalWidth/probe.naturalHeight-1)>.05)throw Error('Full-map token is not square');
+  }
+  const blob=new Blob([out.content],{type:'image/svg+xml'});
+  const url=URL.createObjectURL(blob);const picture=new Image();picture.src=url;await picture.decode();URL.revokeObjectURL(url);
+  return out.content;
+ },ids);
+ const fullPath=dir+'/cormyr-full-map.svg';await writeFile(fullPath,full);
+ const local=await browser.newPage();await local.goto(pathToFileURL(fullPath).href);
+ const verified=await local.evaluate(()=>({ns:document.documentElement.namespaceURI,count:document.querySelectorAll('image').length,error:!!document.querySelector('parsererror')}));
+ if(verified.ns!=='http://www.w3.org/2000/svg'||verified.error||verified.count!==ids.length)throw Error('Standalone full-map file did not open as SVG');
+ console.log('PASS: standalone full-map SVG opens from disk with '+ids.length+' tokens; '+Math.round(Buffer.byteLength(full)/1024)+' KiB.');
 }finally{await browser.close();}

@@ -33,7 +33,7 @@ it('fotografa o viewport atual com proporção real e sem reenquadrar ou expandi
  expect(out.missingImages).toBe(0);
 });
 
-it('incorpora brasões do Drive via endpoint local e escreve href e xlink:href',async()=>{
+it('incorpora tokens via endpoint local sem duplicar os dados em xlink:href',async()=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 900 525');
  svg.innerHTML='<image href="https://drive.google.com/thumbnail?id=knownPublicId&sz=w320"/>';
@@ -44,7 +44,7 @@ it('incorpora brasões do Drive via endpoint local e escreve href e xlink:href',
  expect(out.missingImages).toBe(0);
  const img=new DOMParser().parseFromString(out.content,'image/svg+xml').querySelector('image');
  expect(img?.getAttribute('href')).toMatch(/^data:image\/png;base64,/);
- expect(img?.getAttributeNS('http://www.w3.org/1999/xlink','href')).toBe(img?.getAttribute('href'));
+ expect(img?.getAttributeNS('http://www.w3.org/1999/xlink','href')).toBeNull();
 });
 it('não troca token por bandeira quando a incorporação falha',async()=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -84,4 +84,24 @@ it.each(['letter','snapshot'] as const)('usa identidade do token, nunca a bandei
  expect(out.missingImages).toBe(0);
  expect(out.content).toContain('data:image/png;base64,dG9rZW4=');
  expect(out.content).not.toContain('/house-flags/');
+});
+
+it('exporta a teia inteira com 172 tokens sem duplicar imagens ou alterar o viewport',async()=>{
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-500 -400 3000 1800');
+ svg.innerHTML=Array.from({length:172},(_,i)=>`<image data-export-token-id="token${i}" href="/house-flags/example.webp"/>`).join('');
+ vi.spyOn(svg,'getBoundingClientRect').mockReturnValue({width:1200,height:720,x:0,y:0,top:0,right:1200,bottom:720,left:0,toJSON:()=>({})});
+ const fetcher=vi.fn().mockResolvedValue({ok:true,blob:async()=>new Blob(['token'],{type:'image/png'})});
+ vi.stubGlobal('fetch',fetcher);
+ const out=await serializeDiplomaticSnapshot(svg,'Cormyr','Mapa completo');
+ const doc=new DOMParser().parseFromString(out.content,'image/svg+xml');
+ expect(doc.documentElement.namespaceURI).toBe(ns);
+ expect(doc.querySelector('parsererror')).toBeNull();
+ expect(doc.querySelector('svg svg')?.getAttribute('viewBox')).toBe('-500 -400 3000 1800');
+ expect(doc.querySelectorAll('image')).toHaveLength(172);
+ expect(fetcher).toHaveBeenCalledTimes(172);
+ expect(fetcher).toHaveBeenCalledWith('/api/firebase-relations-token?id=token171&size=320',expect.anything());
+ expect(out.content.match(/data:image\/png;base64,/g)).toHaveLength(172);
+ expect(out.content).not.toContain('xlink:href');
+ expect(out.missingImages).toBe(0);
 });

@@ -30,7 +30,7 @@ export async function serializeDiplomaticMap(svg:SVGSVGElement,title:string,capt
  clone.querySelectorAll('*').forEach(el=>{
   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
  });
- return {content:new XMLSerializer().serializeToString(clone),missingImages};
+ return {content:serializeStandaloneSvg(clone),missingImages};
 }
 
 /** Photograph the live SVG viewport without moving its camera or expanding any branch. */
@@ -73,7 +73,13 @@ export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string
  for(const el of [outer,...Array.from(outer.querySelectorAll('*'))]){
   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
  }
- return {content:new XMLSerializer().serializeToString(outer),missingImages};
+ return {content:serializeStandaloneSvg(outer),missingImages};
+}
+
+// A standalone SVG must be recognized as an image when opened from disk.
+function serializeStandaloneSvg(root:SVGSVGElement){
+ root.setAttributeNS('http://www.w3.org/2000/xmlns/','xmlns','http://www.w3.org/2000/svg');
+ return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(root);
 }
 
 const xlink='http://www.w3.org/1999/xlink';
@@ -96,19 +102,26 @@ async function embedMapImages(root:SVGSVGElement){
   return existing;
  };
  const images=Array.from(root.querySelectorAll('image'));
+ // A fully expanded kingdom can contain over 170 images. The graph and text
+ // stay vector; use smaller, still sharp raster tokens only for dense maps.
+ const tokenCount=images.filter(img=>img.hasAttribute('data-export-token-id')||img.getAttribute('href')?.startsWith('https://drive.google.com/thumbnail?')).length;
+ const size=tokenCount>100?320:tokenCount>40?512:1024;
  let cursor=0;
  const worker=async()=>{while(cursor<images.length){
   const img=images[cursor++]!;
   const href=img.getAttribute('href')??img.getAttributeNS(xlink,'href');
   const match=href?.match(/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=w320$/);
   const tokenId=img.getAttribute('data-export-token-id')??match?.[1];
-  const source=tokenId?'/api/firebase-relations-token?id='+encodeURIComponent(tokenId):href;
+  const source=tokenId?'/api/firebase-relations-token?id='+encodeURIComponent(tokenId)+(size===1024?'':'&size='+size):href;
   try{
    // Preserve the actual artwork in the live DOM; never substitute a flag.
    if(!source)throw Error('source');
    const data=await read(source);
    img.setAttribute('href',data);
-   img.setAttributeNS(xlink,'xlink:href',data);
+   // SVG2 href is supported by current browsers. Do not duplicate megabytes
+   // of base64 in a second xlink attribute, particularly for full-map export.
+   img.removeAttributeNS(xlink,'href');
+   img.removeAttribute('xlink:href');
   }catch{img.remove();missingImages++;}
  }};
  await Promise.all(Array.from({length:Math.min(images.length,8)},worker));

@@ -208,3 +208,6 @@ export const DIPLOMATIC_HOUSE_TOKEN_COUNT=Object.keys(PUBLIC_DRIVE_TOKEN_IDS).le
 export function isPublicDiplomaticTokenId(id:string):boolean {
  return Object.values(PUBLIC_DRIVE_TOKEN_IDS).includes(id);
 }
+
+/** Enumerates only the public curated assets for the full-map export smoke. */
+export function publicDiplomaticTokenIds():string[]{return [...new Set(Object.values(PUBLIC_DRIVE_TOKEN_IDS))];}
