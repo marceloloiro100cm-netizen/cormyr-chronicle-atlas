@@ -25,7 +25,7 @@ const LETTER_ID=/^[a-f0-9]{64}$/;
 const digest=(v:string)=>createHash('sha256').update(v).digest('hex');
 type Row=Record<string,any>;
 
-export const LETTER_QUOTAS=Object.freeze({perVisitorDay:3,perDay:80,pendingMax:300,listMax:1000,publicMax:150});
+export const LETTER_QUOTAS=Object.freeze({perVisitorDay:3,perDay:80,pendingMax:300,listMax:1000,publicMax:150,pageSize:50,pageMax:100});
 
 async function liveRoot(db:any,snapshotId:string){
   const root=db.collection('campaignCloudRuntime').doc(snapshotId);
@@ -91,17 +91,40 @@ export async function listApprovedLetters(db:any,snapshotId:string):Promise<Publ
     .slice(0,LETTER_QUOTAS.publicMax);
 }
 
-/** Todas as cartas (aguardando, publicadas e recusadas) para a Redação. */
-export async function listEditorLetters(db:any,snapshotId:string):Promise<EditorLetter[]>{
+/**
+ * Cartas (aguardando, publicadas e recusadas) para a Redação, em páginas das
+ * mais recentes para as mais antigas. `pending` é o total da fila guardado em
+ * newspaperLetterStats (mantido nas mesmas transações de envio e decisão), para
+ * o contador não depender das páginas já carregadas.
+ */
+export async function listEditorLetters(db:any,snapshotId:string,args:Row={}):Promise<EditorLetterPage>{
+  const cursor=args['p_cursor']??null;
+  const size=args['p_limit']??LETTER_QUOTAS.pageSize;
+  if(cursor!==null&&(typeof cursor!=='string'||!LETTER_ID.test(cursor)))fail('invalid_letter_cursor');
+  if(!Number.isSafeInteger(size)||size<1||size>LETTER_QUOTAS.pageMax)fail('invalid_letter_page');
   const root=await liveRoot(db,snapshotId);
-  const snap=await root.collection('newspaperLetters').orderBy('createdAt','desc')
-    .limit(LETTER_QUOTAS.listMax).get();
-  return snap.docs.map((d:any)=>d.data()).filter(stored).map((v:Row)=>({
+  const letters=root.collection('newspaperLetters');
+  let query=letters.orderBy('createdAt','desc');
+  if(cursor){
+    const anchor=await letters.doc(cursor).get();
+    if(!anchor.exists)fail('letter_cursor_unavailable',409);
+    query=query.startAfter(anchor);
+  }
+  const [snap,st]=await Promise.all([query.limit(size+1).get(),
+    root.collection('newspaperLetterStats').doc('summary').get()]);
+  const docs=snap.docs.slice(0,size);
+  const pending=st.exists&&Number.isSafeInteger(st.data()?.pending)?st.data().pending:0;
+  return {letters:docs.map((d:any)=>d.data()).filter(stored).map(editorView),
+    nextCursor:snap.docs.length>size?docs[docs.length-1]!.id:null,pending};
+}
+export type EditorLetterPage={letters:EditorLetter[];nextCursor:string|null;pending:number};
+function editorView(v:Row):EditorLetter{
+  return {
     id:v['id'],characterName:v['characterName'],region:v['region'],text:v['text'],state:v['state'],
     createdAt:v['createdAt'],reviewedAt:typeof v['reviewedAt']==='string'?v['reviewedAt']:null,
     reviewNote:typeof v['reviewNote']==='string'?v['reviewNote']:'',version:v['version'],
     senderTag:typeof v['visitorHash']==='string'?v['visitorHash'].slice(0,6):'',
-  }));
+  };
 }
 
 /**

@@ -21,9 +21,15 @@ const realDate=(iso:string|null)=>{
   return Number.isNaN(d.getTime())?'':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 };
 
-export function NewspaperLettersDesk({letters,loading,error,onRetry,onReview}:{
+export function NewspaperLettersDesk({letters,pendingTotal,loading,error,hasMore=false,loadingMore=false,
+  onLoadMore,onRetry,onReview}:{
   letters:readonly EditorLetter[];
+  /** Total aguardando no servidor (não só nas páginas carregadas). */
+  pendingTotal?:number;
   loading:boolean;
+  hasMore?:boolean;
+  loadingMore?:boolean;
+  onLoadMore?:()=>void;
   error:string|null;
   onRetry:()=>void;
   onReview:(letter:EditorLetter,state:LetterState,note:string)=>Promise<void>;
@@ -32,11 +38,15 @@ export function NewspaperLettersDesk({letters,loading,error,onRetry,onReview}:{
   const [busy,setBusy]=useState<string|null>(null);
   const [failure,setFailure]=useState<string|null>(null);
   const [notes,setNotes]=useState<Record<string,string>>({});
-  const counts=useMemo(()=>({
+  const loaded=useMemo(()=>({
     pending:letters.filter(l=>l.state==='pending').length,
     approved:letters.filter(l=>l.state==='approved').length,
     rejected:letters.filter(l=>l.state==='rejected').length,
   }),[letters]);
+  // Aguardando: total do servidor. As outras abas mostram o que já foi carregado (+ se há mais).
+  const pendingCount=Math.max(pendingTotal??loaded.pending,loaded.pending);
+  const countLabel=(f:Filter)=>f==='pending'?String(pendingCount):loaded[f]+(hasMore?'+':'');
+  const missing=filter==='pending'?pendingCount-loaded.pending:0;
   const visible=useMemo(()=>{
     const rows=letters.filter(l=>l.state===filter);
     // Fila em ordem de chegada; publicadas e recusadas das mais recentes.
@@ -58,14 +68,14 @@ export function NewspaperLettersDesk({letters,loading,error,onRetry,onReview}:{
     <div className="folha-letters-filters" role="tablist" aria-label="Filtrar cartas">
       {FILTERS.map(f=><button key={f.id} type="button" role="tab" aria-selected={filter===f.id}
         onClick={()=>setFilter(f.id)}>
-        {f.label}<span className="folha-archive-count">{counts[f.id]}</span>
+        {f.label}<span className="folha-archive-count">{countLabel(f.id)}</span>
       </button>)}
     </div>
     {error&&<p role="alert" className="folha-check">{error}{' '}
       <button type="button" className="folha-notice-action" onClick={onRetry}>Tentar de novo</button></p>}
     {failure&&<p role="alert" className="folha-check">{failure}</p>}
     {loading&&<p role="status" className="folha-empty-copy">Abrindo a correspondência…</p>}
-    {!loading&&!error&&visible.length===0&&<p className="folha-empty-copy">
+    {!loading&&!error&&visible.length===0&&!hasMore&&<p className="folha-empty-copy">
       {FILTERS.find(f=>f.id===filter)?.empty}</p>}
     <ol className="folha-letters-list">
       {visible.map(letter=><li key={letter.id} className="folha-letter" data-state={letter.state}>
@@ -101,5 +111,10 @@ export function NewspaperLettersDesk({letters,loading,error,onRetry,onReview}:{
         </article>
       </li>)}
     </ol>
+    {hasMore&&onLoadMore&&<div className="folha-letters-more">
+      {missing>0&&<small>Mostrando {loaded.pending} de {pendingCount} aguardando.</small>}
+      <button type="button" className="folha-notice-action" disabled={loadingMore} onClick={onLoadMore}>
+        {loadingMore?'Carregando…':'Carregar cartas mais antigas'}</button>
+    </div>}
   </div>;
 }

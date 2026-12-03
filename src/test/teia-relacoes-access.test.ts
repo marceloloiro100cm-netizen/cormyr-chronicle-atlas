@@ -39,10 +39,12 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(bridge).toContain('relationsOpen');
     expect(bridge).toContain('<PlayersArea onSignOut={onSignOut}/>');
     const shared=source('src/components/relations/FirebaseRelationsAudience.tsx');
-    expect(shared).toContain("role==='jogador'");
-    expect(shared).toContain("role==='editor'");
+    // Só a visão do Jogador: o Editor-Chefe usa a Teia do Narrador em só leitura (menu da Redação).
+    expect(shared).toContain("if(next.audience!=='jogador')throw");
+    expect(shared).not.toContain("role==='editor'");
+    expect(shared).not.toContain('FirebaseRelationsAudienceLauncher');
     expect(shared).toContain('export function FirebaseRelationsAudiencePanel()');
-    expect(shared).toContain('<SharedContent role="jogador"/>');
+    expect(shared).toContain('<SharedContent/>');
     expect(shared).toContain("action:'audienceOverview'");
     expect(shared).not.toContain("action:'focusSpyArchive'");
     expect(shared).not.toContain("action:'focusSignals'");

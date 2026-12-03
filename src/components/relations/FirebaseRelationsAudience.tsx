@@ -1,7 +1,7 @@
 import {DiplomaticSymbol} from './DiplomaticSymbol';
 import {ExportDiplomaticMap} from './ExportDiplomaticMap';
 import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
-import {BookOpen,Handshake,Network,RefreshCw,X} from 'lucide-react';
+import {Handshake,RefreshCw} from 'lucide-react';
 import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
   type DiplomaticProposal,type BulletinPage} from './relations-audience-client';
 import {FirebaseRelationsIncoming} from './FirebaseRelationsIncoming';
@@ -89,14 +89,13 @@ function BulletinMap({data,focus,onChoose}:{
   </section>;
 }
 
-function SharedContent({role}:{role:'jogador'|'editor'}){
+function SharedContent(){
   const [data,setData]=useState<AudienceOverview|null>(null);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [sending,setSending]=useState(false);
   const [focus,setFocus]=useState('');
   const [search,setSearch]=useState('');
-  const [noticeType,setNoticeType]=useState('all');
   const [houseId,setHouseId]=useState('');
   const [targetId,setTargetId]=useState('');
   const [kind,setKind]=useState('contact');
@@ -113,7 +112,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
     try{
       const next=await relationsRequest<AudienceOverview>({action:'audienceOverview'});
       if(request.current!==id)return;
-      if(next.audience!==role)throw Error('Perfil divergente. Reabra a Teia.');
+      if(next.audience!=='jogador')throw Error('Perfil divergente. Reabra a Teia.');
       setData(next);
       setFocus(old=>next.houses.some(h=>h.id===old)?old:
         next.editableHouseIds[0]??next.houses[0]?.id??'');
@@ -144,7 +143,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   }
   async function loadMoreProposals(){
     const cursor=data?.pagination.proposals.nextCursor;
-    if(!cursor||busy||!data?.pagination.proposals.hasMore||role!=='jogador')return;
+    if(!cursor||busy||!data?.pagination.proposals.hasMore)return;
     setBusy(true);setError('');
     try{
       const next=await relationsRequest<{
@@ -163,7 +162,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   }
   async function send(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
-    if(role!=='jogador'||sending||!houseId||!targetId||houseId===targetId)return;
+    if(sending||!houseId||!targetId||houseId===targetId)return;
     if(!data?.editableHouseIds.includes(houseId)||
       data.houses.some(h=>h.id===targetId&&h.extinct))return;
     const key=ticket.current??crypto.randomUUID();ticket.current=key;
@@ -185,7 +184,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
   const shownProposals=data?.proposals.filter(row=>
     proposalFilter==='all'||(proposalFilter==='pending'?row.status==='pending':row.status!=='pending'))??[];
   const filteredNotices=data?.notices.filter(row=>
-    (!focus||row.sourceHouseId===focus||row.targetHouseId===focus)&&(noticeType==='all'||row.type===noticeType))??[];
+    (!focus||row.sourceHouseId===focus||row.targetHouseId===focus))??[];
   const name=(id:string|null)=>id?houses.find(h=>h.id===id)?.name??'Casa não identificada':'Reino e região';
   return <div className="space-y-5">
     {error&&<p role="alert" className="rounded border border-red-400 bg-red-50 p-3 text-red-900">{error}</p>}
@@ -194,8 +193,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
     {data&&<div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-stone-600">
-          {role==='editor'?'Visão pública da Redação · somente leitura':
-            'Informações diplomáticas divulgadas às Casas'} · {data.campaignDate}
+          Informações diplomáticas divulgadas às Casas · {data.campaignDate}
         </p>
         <button type="button" className={buttonClass} disabled={busy}
           onClick={()=>void load()}><RefreshCw className="mr-1 inline size-4"/>Atualizar</button>
@@ -214,7 +212,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
           </select>
         </label>
       </div>
-      {role==='jogador'&&data.editableHouseIds.length>0&&<div className="flex flex-wrap gap-2">
+      {data.editableHouseIds.length>0&&<div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass}
           onClick={()=>{setSearch('');setFocus(houseId||data.editableHouseIds[0]||'');}}>
           Acompanhar minha Casa
@@ -222,7 +220,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         <button type="button" className={buttonClass}
           onClick={()=>{setSearch('');setFocus('');}}>Ver todas as Casas</button>
       </div>}
-      {role==='jogador'&&houseId&&focus===houseId&&<section
+      {houseId&&focus===houseId&&<section
         className="rounded border border-amber-900/20 bg-white p-3 text-sm"
         aria-label="Acompanhamento diplomático da minha Casa">
         <h3 className="font-serif text-lg font-bold">Acompanhamento de {name(houseId)}</h3>
@@ -238,7 +236,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             document.getElementById('teia-proposta-jogador')?.scrollIntoView({behavior:'smooth'});
           }}/></div>
       </section>}
-      {focus&&!(role==='jogador'&&focus===houseId)&&
+      {focus&&focus!==houseId&&
         <FirebaseHouseVassalagePublic houseId={focus} onChoose={setFocus}/>}
       <div role="group" aria-label="Visualização diplomática" className="flex gap-2">{(['map','list'] as const).map(mode=><button key={mode} type="button" className={buttonClass} aria-pressed={view===mode} onClick={()=>setView(mode)}>{mode==='map'?'Mapa':'Lista'}</button>)}</div>
       {focus&&view==='map'&&<BulletinMap data={data} focus={focus} onChoose={setFocus}/>}
@@ -246,12 +244,6 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
         <h3 className="font-serif text-xl font-bold"><DiplomaticSymbol file="04_visoes_perfis/camada_fato_publico.svg"/> Comunicados oficiais</h3>
         <p className="text-xs text-stone-600">Nenhuma opinião privada, espião, favor,
           obrigação ou rascunho do Narrador é exibido nesta visão.</p>
-        {role==='editor'&&<label className="block text-sm font-semibold">Filtrar pautas por vínculo
-          <select className={inputClass} value={noticeType} onChange={e=>setNoticeType(e.target.value)}>
-            <option value="all">Todos os comunicados</option>
-            {Object.entries(typeLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>}
         {filteredNotices.length===0?<p className="rounded border p-4 text-sm">
           {data.pagination.notices.hasMore?
             'Nenhum comunicado desta Casa na página carregada. Consulte mais publicações.':
@@ -265,24 +257,18 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
             <h4 className="font-serif text-lg font-bold">{item.title}</h4>
             <p className="whitespace-pre-wrap text-sm leading-relaxed">{item.summary}</p>
             <p className="text-xs text-stone-500">Publicado em {item.publishedAt}</p>
-            {role==='editor'&&<button type="button" className={buttonClass} onClick={async()=>{
-              try{await navigator.clipboard.writeText([item.title,item.summary,
-                'Fonte: comunicado diplomático '+item.id+' · publicado em '+item.publishedAt].join('\n\n'));
-                setNotice('Pauta copiada com a fonte. Cole no rascunho da Folha Sem Selo.');
-              }catch{setError('Não foi possível copiar. Selecione o título e o texto do comunicado.');}
-            }}>Copiar pauta para a Folha</button>}
           </article>)}
         {data.pagination.notices.hasMore&&<button type="button" className={buttonClass}
           onClick={()=>void loadMore()} disabled={busy}>Carregar mais comunicados</button>}
       </section>
-      {role==='jogador'&&houseId&&<div className="space-y-3">
+      {houseId&&<div className="space-y-3">
         <button type="button" className={buttonClass} aria-expanded={showIncoming}
           onClick={()=>setShowIncoming(old=>!old)}>
           {showIncoming?'Fechar mensagens mediadas':'Consultar mensagens mediadas para minha Casa'}
         </button>
         {showIncoming&&<FirebaseRelationsIncoming key={houseId} houseId={houseId} houses={houses}/>}
       </div>}
-      {role==='jogador'&&<section id="teia-proposta-jogador" className="space-y-3 rounded-xl border border-amber-900/30 bg-[#fff8ea] p-4">
+      <section id="teia-proposta-jogador" className="space-y-3 rounded-xl border border-amber-900/30 bg-[#fff8ea] p-4">
         <h3 className="font-serif text-xl font-bold">Enviar proposta diplomática</h3>
         <p className="text-sm">Sua Casa poderá sugerir um contato, tratado ou acordo.
           A proposta é privada, chega somente ao Narrador e não gera efeitos
@@ -350,7 +336,7 @@ function SharedContent({role}:{role:'jogador'|'editor'}){
           disabled={busy} onClick={()=>void loadMoreProposals()}>
           {busy?'Consultando…':'Carregar mais propostas'}
         </button>}
-      </section>}
+      </section>
     </div>}
   </div>;
 }
@@ -369,42 +355,6 @@ export function FirebaseRelationsAudiencePanel(){
         Outras relações e segredos da Chancelaria não são mostrados.
       </p>
     </header>
-    <SharedContent role="jogador"/>
+    <SharedContent/>
   </section>;
-}
-
-export function FirebaseRelationsAudienceLauncher({profile}:{
-  profile:'jogador'|'editor';
-}){
-  const [open,setOpen]=useState(false);
-  useEffect(()=>{
-    if(!open)return;
-    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);};
-    window.addEventListener('keydown',escape);
-    return()=>window.removeEventListener('keydown',escape);
-  },[open]);
-  return <>
-    <button type="button"
-      className="fixed bottom-24 right-4 z-[90] flex items-center gap-2 rounded-xl sm:bottom-6 sm:right-6 border-2 border-amber-400 bg-[#3f2554] px-4 py-3 text-sm font-bold text-white shadow-xl"
-      aria-label="Abrir Teia de Relações" onClick={()=>setOpen(true)}>
-      <Network className="size-5"/> Teia de Relações
-    </button>
-    {open&&<div className="fixed inset-0 z-[150] flex flex-col bg-[#f8f2e7] text-stone-900"
-      role="dialog" aria-modal="true" aria-label="Teia de Relações compartilhada">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-amber-600 bg-[#45275e] p-3 text-white sm:px-6">
-        <div className="flex items-center gap-2"><BookOpen className="size-5"/>
-          <h2 className="font-serif text-lg font-bold">Teia de Relações</h2>
-          <span className="hidden text-xs opacity-80 sm:inline">
-            {profile==='editor'?'Visão da Redação':'Diplomacia das Casas'}</span>
-        </div>
-        <button type="button" className="rounded-lg border border-white/40 px-3 py-2"
-          aria-label="Fechar Teia de Relações" onClick={()=>setOpen(false)}>
-          <X className="inline size-4"/> Fechar
-        </button>
-      </header>
-      <main className="min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-6">
-        <div className="mx-auto max-w-6xl"><SharedContent role={profile}/></div>
-      </main>
-    </div>}
-  </>;
 }

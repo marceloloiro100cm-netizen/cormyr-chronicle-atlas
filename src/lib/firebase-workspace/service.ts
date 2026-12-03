@@ -785,7 +785,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    if(name==='newspaper_letters'||name==='newspaper_letter_review'){
     if(!editor)denied();
     try{
-     if(name==='newspaper_letters')return await listEditorLetters(db,snapshotId);
+     if(name==='newspaper_letters')return await listEditorLetters(db,snapshotId,args);
      const result=await reviewLetter(db,snapshotId,scope.uid,args);
      clearPublicCache('public-newspaper-letters:');
      return result;

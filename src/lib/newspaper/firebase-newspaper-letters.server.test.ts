@@ -14,13 +14,17 @@ function fakeDb(runtime:Record<string,unknown>={status:'active',private:true,sou
   const docs=new Map<string,any>();
   docs.set('campaignCloudRuntime/'+snapshot,runtime);
   const children=(path:string)=>[...docs.entries()].filter(([p])=>p.startsWith(path+'/')&&!p.slice(path.length+1).includes('/'));
-  const query=(path:string,filters:{field?:string;value?:unknown;order?:string;max?:number})=>({
+  const query=(path:string,filters:{field?:string;value?:unknown;order?:string;max?:number;after?:string})=>({
     where:(field:string,_op:string,value:unknown)=>query(path,{...filters,field,value}),
     orderBy:(order:string)=>query(path,{...filters,order}),
     limit:(max:number)=>query(path,{...filters,max}),
+    startAfter:(anchor:{id:string})=>query(path,{...filters,after:anchor.id}),
     async get(){
       let rows=children(path).filter(([,v])=>!filters.field||v?.[filters.field]===filters.value);
-      if(filters.order)rows=rows.sort((a,b)=>String(b[1][filters.order!]).localeCompare(String(a[1][filters.order!])));
+      // Ordem do Firestore: campo pedido (desc) e, no empate, o id do documento.
+      if(filters.order)rows=rows.sort((a,b)=>String(b[1][filters.order!]).localeCompare(String(a[1][filters.order!]))||
+        b[0].localeCompare(a[0]));
+      if(filters.after)rows=rows.slice(rows.findIndex(([p])=>p.endsWith('/'+filters.after))+1);
       rows=rows.slice(0,filters.max??rows.length);
       return {docs:rows.map(([p,v])=>({id:p.split('/').pop(),data:()=>structuredClone(v)}))};
     },
@@ -28,7 +32,7 @@ function fakeDb(runtime:Record<string,unknown>={status:'active',private:true,sou
   const ref=(path:string):any=>({
     path,
     collection:(k:string)=>({...query(path+'/'+k,{}),doc:(id:string)=>ref(path+'/'+k+'/'+id)}),
-    async get(){return {exists:docs.has(path),data:()=>structuredClone(docs.get(path))};},
+    async get(){return {id:path.split('/').pop(),exists:docs.has(path),data:()=>structuredClone(docs.get(path))};},
   });
   const db={
     collection:(name:string)=>({doc:(id:string)=>ref(name+'/'+id)}),
@@ -109,7 +113,7 @@ describe('Cartas à Redação: decisão do Editor-Chefe',()=>{
   it('aprovar publica; recusar retira sem apagar; cada decisão é auditada',async()=>{
     const f=fakeDb();
     await submitPublicLetter(f.db,snapshot,{...base,visitor});
-    const [pending]=await listEditorLetters(f.db,snapshot);
+    const {letters:[pending]}=await listEditorLetters(f.db,snapshot);
     expect(pending).toMatchObject({state:'pending',version:1,senderTag:expect.stringMatching(/^[a-f0-9]{6}$/)});
     expect(pending).not.toHaveProperty('visitorHash');
     expect(await reviewLetter(f.db,snapshot,'editor',{p_letter:pending!.id,p_state:'approved',p_version:1}))
@@ -120,7 +124,7 @@ describe('Cartas à Redação: decisão do Editor-Chefe',()=>{
     expect(await reviewLetter(f.db,snapshot,'editor',{p_letter:pending!.id,p_state:'rejected',p_version:2,
       p_note:'Repetia outra carta.'})).toMatchObject({state:'rejected',version:3});
     expect(await listApprovedLetters(f.db,snapshot)).toEqual([]);
-    const [rejected]=await listEditorLetters(f.db,snapshot);
+    const {letters:[rejected]}=await listEditorLetters(f.db,snapshot);
     expect(rejected).toMatchObject({state:'rejected',reviewNote:'Repetia outra carta.',text:base.text});
     expect(f.letters()).toHaveLength(1);
     expect(f.audits().map(a=>[a.fromState,a.toState,a.actorUid])).toEqual(
@@ -129,7 +133,7 @@ describe('Cartas à Redação: decisão do Editor-Chefe',()=>{
   it('recusa versões antigas e entradas inválidas',async()=>{
     const f=fakeDb();
     await submitPublicLetter(f.db,snapshot,{...base,visitor});
-    const [letter]=await listEditorLetters(f.db,snapshot);
+    const {letters:[letter]}=await listEditorLetters(f.db,snapshot);
     await reviewLetter(f.db,snapshot,'editor',{p_letter:letter!.id,p_state:'approved',p_version:1});
     expect(await code(reviewLetter(f.db,snapshot,'editor',{p_letter:letter!.id,p_state:'rejected',p_version:1})))
       .toBe('409:letter_version_conflict');
@@ -140,12 +144,40 @@ describe('Cartas à Redação: decisão do Editor-Chefe',()=>{
     expect(await code(reviewLetter(f.db,snapshot,'editor',{p_letter:'e'.repeat(64),p_state:'approved',p_version:1})))
       .toBe('404:letter_not_found');
   });
+  it('lista em páginas (carregar mais), sem repetir nem perder carta, com o total da fila do servidor',async()=>{
+    const f=fakeDb();
+    const root=`campaignCloudRuntime/${snapshot}`;
+    // 120 cartas: algumas no mesmo instante, para o desempate pelo id valer.
+    for(let i=0;i<120;i++){
+      const id=i.toString(16).padStart(64,'0');
+      f.docs.set(`${root}/newspaperLetters/${id}`,{id,characterName:'Leitor '+i,region:'Crownlands',text:base.text,
+        state:i%3===0?'pending':'approved',createdAt:new Date(Date.UTC(2026,11,1,0,0,Math.floor(i/2))).toISOString(),
+        reviewedAt:null,reviewNote:'',version:1,visitorHash:'f'.repeat(64)});
+    }
+    f.docs.set(`${root}/newspaperLetterStats/summary`,{pending:40});
+    const seen:string[]=[];
+    let cursor:string|null=null,pages=0;
+    do{
+      const page:Awaited<ReturnType<typeof listEditorLetters>>=
+        await listEditorLetters(f.db,snapshot,cursor?{p_cursor:cursor}:{});
+      expect(page.pending).toBe(40);
+      expect(page.letters.length).toBeLessThanOrEqual(LETTER_QUOTAS.pageSize);
+      seen.push(...page.letters.map(l=>l.id));
+      cursor=page.nextCursor;pages++;
+    }while(cursor);
+    expect(pages).toBe(3);
+    expect(new Set(seen).size).toBe(120);
+    expect(seen[0]).toBe((119).toString(16).padStart(64,'0'));
+    expect(await code(listEditorLetters(f.db,snapshot,{p_cursor:'../x'}))).toBe('400:invalid_letter_cursor');
+    expect(await code(listEditorLetters(f.db,snapshot,{p_cursor:'e'.repeat(64)}))).toBe('409:letter_cursor_unavailable');
+    expect(await code(listEditorLetters(f.db,snapshot,{p_limit:LETTER_QUOTAS.pageMax+1}))).toBe('400:invalid_letter_page');
+  });
   it('a fila de pendentes acompanha as decisões e devolver à fila conta de novo',async()=>{
     const f=fakeDb();
     await submitPublicLetter(f.db,snapshot,{...base,visitor});
     const stats=()=>f.docs.get(`campaignCloudRuntime/${snapshot}/newspaperLetterStats/summary`)?.pending;
     expect(stats()).toBe(1);
-    const [letter]=await listEditorLetters(f.db,snapshot);
+    const {letters:[letter]}=await listEditorLetters(f.db,snapshot);
     await reviewLetter(f.db,snapshot,'editor',{p_letter:letter!.id,p_state:'rejected',p_version:1});
     expect(stats()).toBe(0);
     await reviewLetter(f.db,snapshot,'editor',{p_letter:letter!.id,p_state:'pending',p_version:2});

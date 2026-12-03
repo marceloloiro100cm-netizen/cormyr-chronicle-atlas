@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {useInfiniteQuery,useQuery,useQueryClient,type InfiniteData} from '@tanstack/react-query';
 import {Plus,FileText,ImagePlus,Newspaper,ArrowUp,ArrowDown,Trash2,Save,Send,Archive,Undo2,Check,Eye,LayoutTemplate,ChevronLeft,ChevronRight,EyeOff} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {isFirebaseNewspaperWorkspace,loadPublishedNewspaperArchive} from '@/lib/newspaper/firebase-editorial-bridge';
@@ -13,6 +13,7 @@ import {NewspaperEditorialDesk} from './NewspaperEditorialDesk';
 import {CommissionForm,CommissionInbox} from './NewspaperCommissions';
 import {NewspaperLettersDesk} from './NewspaperLettersDesk';
 import type {EditorLetter,LetterState} from '@/lib/newspaper/letters';
+import {LETTERS_KEY,applyLetterDecision,uniqueLetters,type LetterPage as NewspaperLetterPage} from '@/lib/newspaper/letter-pages';
 import {
  copyCommissionImageToEdition,createNewspaperEdition,deleteNewspaperDraft,getHouseNames,getNewspaperCommissions,rejectNewspaperCommission,
  getNewspaperEditions,getNewspaperReceipts,getNewspaperRevisions,getNewspaperStaff,saveNewspaperStaff,
@@ -94,12 +95,23 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
   enabled:editor&&editorial,staleTime:30_000,refetchInterval:60_000,retry:false});
  // Cartas à Redação: fila de cartas dos leitores, só para Editor-Chefe/Narrador no Firebase.
  const lettersEnabled=editor&&editorial&&isFirebaseNewspaperWorkspace();
- const lettersQuery=useQuery({queryKey:['campaign-newspaper-letters'],queryFn:getNewspaperLetters,
-  enabled:lettersEnabled,staleTime:30_000,refetchInterval:120_000,retry:false});
+ // Páginas das mais recentes; o total aguardando vem do servidor. Atualiza a
+ // cada 30 s com a aba visível, ao voltar à janela e logo após cada decisão.
+ const lettersQuery=useInfiniteQuery({queryKey:LETTERS_KEY,
+  queryFn:({pageParam})=>getNewspaperLetters(pageParam),initialPageParam:null as string|null,
+  getNextPageParam:last=>last.nextCursor,
+  enabled:lettersEnabled,staleTime:10_000,refetchInterval:30_000,refetchIntervalInBackground:false,
+  refetchOnWindowFocus:true,retry:false});
+ const letterPages=lettersQuery.data?.pages;
+ const letters=useMemo(()=>uniqueLetters(letterPages),[letterPages]);
+ const lettersPending=letterPages?.[0]?.pending??0;
  const reviewLetter=async(letter:EditorLetter,state:LetterState,note:string)=>{
-  // Conflito ou falha: a lista volta do servidor e o erro chega à tela.
   try{await reviewNewspaperLetter(letter.id,state,letter.version,note);}
-  finally{await lettersQuery.refetch();}
+  catch(e){await lettersQuery.refetch();throw e;}
+  // A decisão aparece na hora (fila e contador); a leitura do servidor confirma em seguida.
+  qc.setQueryData<InfiniteData<NewspaperLetterPage,string|null>>(LETTERS_KEY,old=>old&&
+   applyLetterDecision(old,letter,state,note,new Date().toISOString()));
+  void lettersQuery.refetch();
  };
  const {count,editions,receipts}=useUnreadNewspaperCount(userId);
  // Independent public list: two published editions must never wait for the
@@ -1238,9 +1250,11 @@ const useStoryModel=async(model:StoryModel)=>{
   userId={userId} current={current} history={history} reads={reads}
   publicReads={publicReadsQuery.data} {...(missivas!==undefined?{missivas}:{})}
   {...(teia!==undefined?{teia}:{})}
-  {...(lettersEnabled?{cartasPending:(lettersQuery.data??[]).filter(l=>l.state==='pending').length,
-   cartas:<NewspaperLettersDesk letters={lettersQuery.data??[]} loading={lettersQuery.isPending}
+  {...(lettersEnabled?{cartasPending:lettersPending,
+   cartas:<NewspaperLettersDesk letters={letters} pendingTotal={lettersPending} loading={lettersQuery.isPending}
     error={lettersQuery.isError?'Não foi possível abrir as cartas: '+safeError(lettersQuery.error):null}
+    hasMore={lettersQuery.hasNextPage} loadingMore={lettersQuery.isFetchingNextPage}
+    onLoadMore={()=>{void lettersQuery.fetchNextPage();}}
     onRetry={()=>{void lettersQuery.refetch();}} onReview={reviewLetter}/>}:{})}
   loading={editions.isPending&&issuedArchive.isPending} editing={editing} busy={busy}
   archiveNotice={issuedArchive.data?.length&&editions.isPending?

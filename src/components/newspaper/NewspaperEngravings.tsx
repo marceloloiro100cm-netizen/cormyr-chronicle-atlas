@@ -30,6 +30,30 @@ export function StoredEngravingImage({item,alt=''}:{item:Pick<NewspaperEngraving
   <span>{STATUS_TEXT[status as Exclude<EngravingStatus,'ready'>]}</span></div>;
 }
 
+/**
+ * Botão do seletor de gravuras (Ferramentas da Edição). Gravura sem imagem
+ * utilizável fica desabilitada e diz que precisa ser reenviada: nunca é
+ * escolhida sem aviso.
+ */
+export function EngravingPickerButton({item,onUse}:{item:NewspaperEngraving;onUse:(item:NewspaperEngraving)=>void}){
+ const {status}=useEngravingImage(item);
+ const unusable=status==='legacy'||status==='none'||status==='error';
+ const hint='Sem imagem utilizável: reenvie em Matérias › Gravuras do Reino';
+ return <button type="button" disabled={unusable} data-unusable={unusable||undefined}
+  aria-label={unusable?`${item.name}: ${hint}`:'Usar gravura: '+item.name} title={unusable?hint:item.name}
+  onClick={()=>{if(!unusable)onUse(item);}}>
+  <StoredEngravingImage item={item}/><span>{item.name}</span>
+  {unusable&&<em className="folha-engraving-needs">Reenviar</em>}</button>;
+}
+
+/** Uma linha só, quando há gravuras antigas/sem imagem no seletor. */
+export function EngravingPickerNote({items}:{items:readonly NewspaperEngraving[]}){
+ const n=items.filter(e=>{const o=engravingImageOrigin(e);return o==='legacy'||o==='none';}).length;
+ if(n===0)return null;
+ return <small className="folha-field-hint">{n===1?'1 gravura está':`${n} gravuras estão`} sem imagem utilizável
+  (marcadas “Reenviar”). Reenvie em Matérias › Gravuras do Reino.</small>;
+}
+
 /** Um quadro do acervo; gravuras sem imagem utilizável podem receber a imagem de novo. */
 function EngravingTile({item,busy,onToggle,onDelete,onReplace}:{
  item:NewspaperEngraving;busy:boolean;
