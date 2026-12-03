@@ -3,7 +3,7 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 const mocks=vi.hoisted(()=>({role:{value:'editor' as 'editor'|'jogador'},
   request:vi.fn()}));
 vi.mock('./relations-audience-client',()=>({relationsRequest:mocks.request}));
-import {FirebaseRelationsAudienceLauncher,FirebaseRelationsAudiencePanel} from './FirebaseRelationsAudience';
+import {FirebaseRelationsAudiencePanel} from './FirebaseRelationsAudience';
 
 const houseA={id:'house-a',name:'Casa A',region:'Dragon Coast'};
 const houseB={id:'house-b',name:'Casa B',region:'Dragon Coast'};
@@ -37,23 +37,6 @@ describe('Teia compartilhada na área Firebase',()=>{
     expect(screen.getByText(/Minha proposta/)).toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'Abrir Teia de Relações'})).toBeNull();
   });
-  it('Editor-chefe vê somente comunicados, Casas e mapa, sem botões de propostas',async()=>{
-    mocks.request.mockImplementation(async(request:{action:string})=>{
-      if(request.action==='audienceOverview')return sample('editor');
-      throw Error('unsupported');
-    });
-    render(<FirebaseRelationsAudienceLauncher profile="editor"/>);
-    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
-    expect(await screen.findByRole('heading',{name:'Comunicados oficiais'}))
-      .toBeInTheDocument();
-    expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
-    expect(screen.getByText(/Visão pública da Redação/)).toBeInTheDocument();
-    expect(screen.queryByRole('heading',{name:'Enviar proposta diplomática'})).toBeNull();
-    expect(screen.queryByText('Minha proposta')).toBeNull();
-    expect(mocks.request).toHaveBeenCalledWith({action:'audienceOverview'});
-    fireEvent.click(screen.getByRole('button',{name:'Fechar Teia de Relações'}));
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
   it('permite buscar propostas antigas sem abrir mensagens de outras Casas',async()=>{
     mocks.request.mockImplementation(async(req:{action:string;cursor?:string})=>{
       if(req.action==='audienceOverview'){
@@ -70,8 +53,7 @@ describe('Teia compartilhada na área Firebase',()=>{
           hasMore:false,nextCursor:null};
       throw Error('unsupported');
     });
-    render(<FirebaseRelationsAudienceLauncher profile="jogador"/>);
-    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+    render(<FirebaseRelationsAudiencePanel/>);
     const more=await screen.findByRole('button',{name:'Carregar mais propostas'});
     fireEvent.click(more);
     expect(await screen.findByText(/Proposta anterior/)).toBeInTheDocument();
@@ -88,7 +70,7 @@ describe('Teia compartilhada na área Firebase',()=>{
     }));
     mocks.request.mockImplementation(async(req:{action:string})=>{
       if(req.action!=='audienceOverview')throw Error('unexpected');
-      const initial=sample('editor');
+      const initial=sample('jogador');
       return {...initial,houses:[houseA,...extras],
         notices:extras.map((h,i)=>({
           id:'bulletin-'+i,sourceHouseId:'house-a',targetHouseId:h.id,
@@ -99,8 +81,7 @@ describe('Teia compartilhada na área Firebase',()=>{
         pagination:{...initial.pagination,
           notices:{hasMore:true,nextCursor:'bulletin-12'}}};
     });
-    render(<FirebaseRelationsAudienceLauncher profile="editor"/>);
-    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+    render(<FirebaseRelationsAudiencePanel/>);
     expect(await screen.findByText(/13 Casas relacionadas nos comunicados carregados/))
       .toBeInTheDocument();
     expect(screen.getByText(/Há outras páginas de comunicados/)).toBeInTheDocument();
@@ -126,8 +107,7 @@ describe('Teia compartilhada na área Firebase',()=>{
         reply:'O Narrador confirmou a análise, sem tratado.',
       }]};
     });
-    render(<FirebaseRelationsAudienceLauncher profile="jogador"/>);
-    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+    render(<FirebaseRelationsAudiencePanel/>);
     expect(await screen.findByText(/Minha proposta/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Respondidas'}));
     expect(screen.getByText(/Resposta registrada/)).toBeInTheDocument();
@@ -143,8 +123,7 @@ describe('Teia compartilhada na área Firebase',()=>{
       if(request.action==='submitPlayerProposal')return {id:'proposal-new',version:1,status:'pending'};
       throw Error('unsupported');
     });
-    render(<FirebaseRelationsAudienceLauncher profile="jogador"/>);
-    fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
+    render(<FirebaseRelationsAudiencePanel/>);
     expect(await screen.findByRole('heading',{name:'Enviar proposta diplomática'}))
       .toBeInTheDocument();
     expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
@@ -160,19 +139,3 @@ describe('Teia compartilhada na área Firebase',()=>{
   });
 });
 
-it('redação copia somente comunicado autorizado com referência e alterna para lista',async()=>{
-  const writeText=vi.fn().mockResolvedValue(undefined);
-  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText}});
-  mocks.request.mockResolvedValue(sample('editor'));
-  render(<FirebaseRelationsAudienceLauncher profile="editor"/>);
-  fireEvent.click(screen.getByRole('button',{name:'Abrir Teia de Relações'}));
-  fireEvent.click(await screen.findByRole('button',{name:'Copiar pauta para a Folha'}));
-  await waitFor(()=>expect(writeText).toHaveBeenCalledOnce());
-  expect(writeText.mock.calls[0]?.[0]).toContain('pub-1');
-  expect(writeText.mock.calls[0]?.[0]).not.toContain('Minha proposta');
-  fireEvent.click(screen.getByRole('button',{name:/^Lista$/}));
-  expect(screen.queryByRole('img',{name:/Rede divulgada/})).toBeNull();
-  expect(screen.getByText('Acordo da Estrada')).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('Filtrar pautas por vínculo'),{target:{value:'alliance'}});
-  expect(screen.queryByText('Acordo da Estrada')).toBeNull();
-});

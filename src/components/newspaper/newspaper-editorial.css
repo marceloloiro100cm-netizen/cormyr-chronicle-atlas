@@ -884,3 +884,25 @@
 /* Recuperação: uma única edição em andamento */
 .folha-recovery{margin-bottom:18px}
 .folha-recovery-preview{margin-top:10px;max-height:70vh;overflow:auto;border:1px solid rgba(80,50,30,.25);border-radius:6px}
+/* Seletor de gravuras: sem imagem utilizável = desabilitada, com aviso curto. */
+.folha-engraving-grid button{position:relative;min-width:0}
+.folha-engraving-grid button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folha-engraving-grid .folha-engraving-placeholder span{display:none}
+.folha-engraving-grid button[data-unusable]{cursor:not-allowed;opacity:.62;background:rgba(240,228,205,.6)}
+.folha-engraving-needs{position:absolute;top:6px;left:6px;right:6px;padding:1px 4px;border-radius:4px;
+ background:#7a2e24;color:#fff8e6;font:600 .62rem/1.4 system-ui,sans-serif;font-style:normal;text-align:center}
+/* Cartas: carregar mais, centralizado abaixo da lista. */
+.folha-letters-more{display:grid;justify-items:center;gap:6px;margin:14px 0 4px}
+.folha-letters-more small{opacity:.75}
+/* Cartas em largura total: linhas de leitura confortáveis. */
+.folha-letters-section .folha-letter-text,.folha-letters-section .folha-letter-note{max-width:75ch}
+/* Teia e Cartas (área larga): nenhuma faixa de tela recria a coluna das ferramentas. */
+.folha-workspace.folha-workspace-preview{grid-template-columns:minmax(0,1fr)}
+/* Cartas no celular: abas numa linha e decisões com a mesma largura. */
+@media(max-width:600px){
+ .folha-letters-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .folha-letters-filters button{justify-content:center;flex-wrap:wrap;gap:2px 4px;padding:7px 3px;font-size:.84rem;min-width:0}
+ .folha-letters-filters .folha-archive-count{padding:1px 5px;min-width:18px}
+ .folha-letter-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .folha-letter-actions button{justify-content:center;padding:9px 12px}
+}

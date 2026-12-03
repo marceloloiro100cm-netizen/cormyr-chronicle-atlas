@@ -503,14 +503,23 @@ const editorLetter=(v:unknown):v is EditorLetter=>{
   typeof r['text']==='string'&&(LETTER_STATES as readonly unknown[]).includes(r['state'])&&
   typeof r['createdAt']==='string'&&Number.isSafeInteger(r['version']);
 };
-/** Cartas à Redação (aguardando, publicadas e recusadas), para o Editor-Chefe. */
-export async function getNewspaperLetters():Promise<EditorLetter[]>{
- if(!isFirebaseNewspaperWorkspace())return [];
- const rows:unknown=await workspaceRequest({kind:'rpc',name:'newspaper_letters',args:{}});
- return Array.isArray(rows)?rows.filter(editorLetter).map(r=>({...r,
-  reviewedAt:typeof r.reviewedAt==='string'?r.reviewedAt:null,
-  reviewNote:typeof r.reviewNote==='string'?r.reviewNote:'',
-  senderTag:typeof r.senderTag==='string'?r.senderTag:''})):[];
+/** Uma página de Cartas à Redação, das mais recentes, e o total aguardando. */
+export type NewspaperLetterPage={letters:EditorLetter[];nextCursor:string|null;pending:number};
+/** Cartas à Redação (aguardando, publicadas e recusadas), para o Editor-Chefe, em páginas. */
+export async function getNewspaperLetters(cursor:string|null=null):Promise<NewspaperLetterPage>{
+ if(!isFirebaseNewspaperWorkspace())return {letters:[],nextCursor:null,pending:0};
+ const page:unknown=await workspaceRequest({kind:'rpc',name:'newspaper_letters',
+  args:cursor?{p_cursor:cursor}:{}});
+ const r=(page&&typeof page==='object'?page:{}) as Record<string,unknown>;
+ const rows:unknown[]=Array.isArray(r['letters'])?r['letters']:[];
+ return {
+  letters:rows.filter(editorLetter).map(l=>({...l,
+   reviewedAt:typeof l.reviewedAt==='string'?l.reviewedAt:null,
+   reviewNote:typeof l.reviewNote==='string'?l.reviewNote:'',
+   senderTag:typeof l.senderTag==='string'?l.senderTag:''})),
+  nextCursor:typeof r['nextCursor']==='string'?r['nextCursor']:null,
+  pending:Number.isSafeInteger(r['pending'])?r['pending'] as number:0,
+ };
 }
 /** Decide uma carta. Recusar não apaga; ela pode voltar à fila ou ser aprovada. */
 export async function reviewNewspaperLetter(id:string,state:LetterState,version:number,note=''):Promise<void>{

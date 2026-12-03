@@ -29,7 +29,7 @@ import {CommissionInbox} from './NewspaperCommissions';
 import {NewspaperCalendar} from './NewspaperCalendar';
 import {NewspaperStaff} from './NewspaperStaff';
 import {NewspaperStoryModels} from './NewspaperStoryModels';
-import {NewspaperEngravings,StoredEngravingImage} from './NewspaperEngravings';
+import {EngravingPickerButton,EngravingPickerNote,NewspaperEngravings} from './NewspaperEngravings';
 import './newspaper-editorial.css';
 
 const NAV=[
@@ -230,8 +230,8 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
  const totalPublic=history.reduce((total,edition)=>total+countPublic(edition),0);
  const navItems=NAV.filter(item=>!(OPTIONAL_SECTIONS as readonly string[]).includes(item.id)||
   props[item.id as typeof OPTIONAL_SECTIONS[number]]!==undefined);
- // A Teia precisa da largura toda: sem a coluna de ferramentas da edição.
- const wideSection=section==='teia'&&props.teia!==undefined;
+ // Teia e Cartas não editam a folha: ocupam a largura toda, sem as Ferramentas da Edição.
+ const wideSection=(section==='teia'&&props.teia!==undefined)||(section==='cartas'&&props.cartas!==undefined);
 
  const currentDate=current?.campaign_date??props.hubDate;
  const totalWords=current?editionWords(current.blocks):0;
@@ -617,10 +617,10 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
         <small>{selectedBlock?.type==='image'&&editing?'Aplica na imagem selecionada.':'Insere uma imagem nova na folha.'}</small>
         <div className="folha-engraving-grid">
          {collectionEngravings(props.engravings).map(e=>
-          <button type="button" key={e.id} aria-label={'Usar gravura: '+e.name} title={e.name}
-           onClick={()=>{setSection('capa');setFullPreview(false);props.onUseStoredEngraving(e);}}>
-           <StoredEngravingImage item={e}/><span>{e.name}</span></button>)}
+          <EngravingPickerButton key={e.id} item={e}
+           onUse={item=>{setSection('capa');setFullPreview(false);props.onUseStoredEngraving(item);}}/>)}
         </div>
+        <EngravingPickerNote items={collectionEngravings(props.engravings)}/>
         {props.engravingsLoading&&<small role="status">Carregando o acervo…</small>}
         {!props.engravingsLoading&&collectionEngravings(props.engravings).length===0&&
          <small className="folha-field-hint">Acervo vazio. Em Matérias › Gravuras do Reino você envia imagens ou restaura as originais.</small>}
