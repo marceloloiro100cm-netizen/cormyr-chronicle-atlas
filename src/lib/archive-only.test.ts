@@ -39,6 +39,7 @@ describe('Firebase archive-only cutover', () => {
     ['/api/firebase-cloud-newspaper', 'router'],
     ['/api/public/gm-content', 'router'],
     ['/api/public/newspaper', 'router'],
+    ['/api/public/newspaper-letters', 'router'],
     ['/api/public/newspaper-image', 'router'],
     ['/api/public/newspaper-staff-photo', 'router'],
     ['/api/public/time', 'router'],
@@ -149,6 +150,8 @@ describe('Firebase archive-only cutover', () => {
     for(const p of ['/jornal/extra','/jornais','/jogadores'])expect(isPublicReaderPage(p)).toBe(false);
     expect(shouldBlockLegacyRequest('/api/public/newspaper','serverFn')).toBe(true);
     expect(shouldBlockLegacyRequest('/api/public/newspaper/extra','router')).toBe(true);
+    expect(shouldBlockLegacyRequest('/api/public/newspaper-letters','serverFn')).toBe(true);
+    expect(shouldBlockLegacyRequest('/api/public/newspaper-letters/extra','router')).toBe(true);
   });
 
   it('routes legacy player bookmarks to the Firebase pilot, without bypassing login', () => {

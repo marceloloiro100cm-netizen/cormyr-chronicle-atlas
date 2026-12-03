@@ -78,6 +78,9 @@ export function shouldBlockLegacyRequest(pathname: string, handlerType?: string)
        // Public newspaper: published editions only, own feature flag and
        // anonymous per-device read counter; never drafts, mail or Houses.
        pathname === '/api/public/newspaper' ||
+       // Cartas à Redação: GET só cartas aprovadas; POST entra na fila de
+       // revisão, com cotas por visitante e por dia; mesma chave e aprovação.
+       pathname === '/api/public/newspaper-letters' ||
        // Exact, GET-only Firebase media routes. Their handlers verify a
        // published edition / public staff membership, snapshot and Storage
        // reference server-side; arbitrary object keys remain inaccessible.
