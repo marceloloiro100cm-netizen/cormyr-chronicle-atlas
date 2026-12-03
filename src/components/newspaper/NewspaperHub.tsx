@@ -18,7 +18,7 @@ import {
  getNewspaperEditions,getNewspaperReceipts,getNewspaperRevisions,getNewspaperStaff,saveNewspaperStaff,
  deleteNewspaperStaff,reorderNewspaperStaff,uploadStaffPhoto,saveNewspaperStaffWithPhoto,getStoryModels,saveStoryModel,deleteStoryModel,deleteNewspaperEdition,
  markNewspaperRead,markNewspaperUnread,updateNewspaperEdition,uploadNewspaperAsset,
- getNewspaperSettings,saveNewspaperSettings,getPublicHubDate,getPublicNewspaperReadCounts,getNewspaperLetters,reviewNewspaperLetter,
+ getNewspaperSettings,saveNewspaperSettings,getPublicHubDate,getPublicNewspaperReadCounts,getNewspaperLetters,reviewNewspaperLetter,reuploadEngravingImage,
  getEngravings,uploadEngraving,setEngravingInCollection,deleteEngraving,copyBucketImageToEdition,restoreOriginalEngravings,
  preflightNewspaperSourceImage,getNewspaperEditionById,copyEditionImageToEdition,unreadableNewspaperDrafts,
 } from '@/lib/newspaper/data';
@@ -1045,6 +1045,17 @@ const useStoryModel=async(model:StoryModel)=>{
   }catch(cause){setError(safeError(cause));return false;}
   finally{setBusy(false);}
  };
+ // Gravura antiga sem imagem no Firebase: a imagem nova entra na MESMA gravura.
+ const replaceEngravingImage=async(item:NewspaperEngraving,file:File):Promise<boolean>=>{
+  if(!editor||busy)return false;
+  setBusy(true);setError('');
+  try{
+   await reuploadEngravingImage(item,file);
+   await qc.invalidateQueries({queryKey:['campaign-newspaper-engravings']});
+   notice('Imagem de '+item.name+' guardada no acervo Firebase. O caminho antigo ficou registrado.');return true;
+  }catch(cause){setError(safeError(cause));return false;}
+  finally{setBusy(false);}
+ };
  const toggleEngraving=async(item:NewspaperEngraving,inCollection:boolean)=>{
   if(!editor||busy)return;
   setBusy(true);setError('');
@@ -1251,6 +1262,7 @@ const useStoryModel=async(model:StoryModel)=>{
   onSaveStoryModel={saveModel} onDeleteStoryModel={model=>{void removeModel(model);}}
   onDeleteEdition={edition=>{void removeEdition(edition);}}
   engravings={engravings} onUploadEngraving={uploadEngravingFile}
+  {...(isFirebaseNewspaperWorkspace()?{onReplaceEngravingImage:replaceEngravingImage}:{})}
   onToggleEngraving={(item,value)=>{void toggleEngraving(item,value);}}
   onDeleteEngraving={item=>{void removeEngraving(item);}}
   onUseStoredEngraving={item=>{void useStoredEngraving(item);}}

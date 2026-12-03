@@ -380,7 +380,9 @@ export function duplicatedStoryModelName(name:string):string{return `Cópia de $
 
 // ---- Gravuras do Reino enviadas pelo Editor-Chefe ----
 /** Gravura do acervo: enviada (image_path no bucket privado) ou original do site (public_src). */
-export type NewspaperEngraving={id:string;name:string;image_path:string|null;public_src:string|null;in_collection:boolean;created_at:string};
+export type NewspaperEngraving={id:string;name:string;image_path:string|null;public_src:string|null;in_collection:boolean;created_at:string;
+ /** Caminho do acervo anterior ao Firebase, guardado quando a imagem é reenviada. */
+ legacy_image_path?:string|null};
 export const ENGRAVINGS_BUCKET='campaign-newspaper-engravings';
 /** Gravuras marcadas para o acervo, na ordem de envio. */
 export function collectionEngravings(list:readonly NewspaperEngraving[]):NewspaperEngraving[]{

@@ -420,6 +420,33 @@ export async function signedEngravingImage(path:string):Promise<string>{
  if(error||!data?.signedUrl)throw error??new Error('Gravura temporariamente indisponível.');
  return data.signedUrl;
 }
+/**
+ * De onde vem a imagem de uma gravura: arquivo fixo do site, acervo Firebase,
+ * caminho antigo ainda não migrado, ou nenhuma imagem.
+ */
+export type EngravingImageOrigin='public'|'firebase'|'legacy'|'none';
+export function engravingImageOrigin(item:Pick<NewspaperEngraving,'image_path'|'public_src'>):EngravingImageOrigin{
+ if(item.public_src)return 'public';
+ if(!item.image_path)return 'none';
+ if(!isFirebaseNewspaperWorkspace())return 'firebase';
+ return isFirebaseNewspaperMediaPath(item.image_path)?'firebase':'legacy';
+}
+/**
+ * Reenvia a imagem de uma gravura existente para o acervo Firebase e a liga
+ * à MESMA gravura (mesmo id, nome e marcação no acervo). O caminho anterior
+ * fica em legacy_image_path; o acervo importado continua intacto.
+ */
+export async function reuploadEngravingImage(item:NewspaperEngraving,file:File):Promise<void>{
+ if(!isFirebaseNewspaperWorkspace())throw Error('O reenvio de gravuras só existe no acervo Firebase.');
+ if(item.public_src)throw Error('Gravuras originais do Reino são arquivos fixos do site.');
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Envie PNG, JPG ou WebP.');
+ if(file.size<1||file.size>5*1024*1024)throw Error('A gravura deve ter no máximo 5 MB.');
+ const path=await uploadFirebaseNewspaperMedia({kind:'engraving',file});
+ const legacy=item.legacy_image_path??item.image_path??null;
+ const {error}=await db.from('campaign_newspaper_engravings')
+  .update({image_path:path,...(legacy&&legacy!==path?{legacy_image_path:legacy}:{})}).eq('id',item.id);
+ if(error)throw error;
+}
 export async function setEngravingInCollection(id:string,inCollection:boolean):Promise<void>{
  const {error}=await db.from('campaign_newspaper_engravings').update({in_collection:inCollection}).eq('id',id);
  if(error)throw error;

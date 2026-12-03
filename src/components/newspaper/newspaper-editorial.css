@@ -533,6 +533,14 @@
 .folha-engraving-square img,.folha-engraving-placeholder{width:100%;height:100%;object-fit:cover;display:block}
 .folha-engraving-tile figcaption{font-size:.78rem;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .folha-engraving-controls{display:flex;justify-content:space-between;align-items:center}
+/* Gravura sem imagem utilizável: diz o motivo em vez de um quadro vazio. */
+.folha-engraving-placeholder{display:grid!important;place-items:center;padding:8px;box-sizing:border-box;
+ background:repeating-linear-gradient(45deg,#efe0bf 0 8px,#e8d6b0 8px 16px);color:#6a4a2e;text-align:center;
+ font:600 .72rem/1.3 system-ui,sans-serif;filter:none!important}
+.folha-engraving-placeholder[data-status=legacy],.folha-engraving-placeholder[data-status=error]{color:#7a2e24}
+.folha-engraving-placeholder[data-status=loading] span{opacity:.7}
+.folha-engraving-replace{justify-self:stretch!important;justify-content:center;padding:5px 8px!important;font-size:.76rem!important}
+.folha-engraving-error{color:#7a2e24;font-size:.72rem}
 .folha-engraving-controls>button:not(.folha-dot){padding:4px;border:1px solid rgba(80,50,20,.4);background:#fff8e6}
 .folha-dot{width:22px;height:22px;border-radius:50%;border:2px solid #7e2529;background:#fffdf5;padding:0}
 .folha-dot.on{background:radial-gradient(circle,#7e2529 0 45%,#fffdf5 50%)}

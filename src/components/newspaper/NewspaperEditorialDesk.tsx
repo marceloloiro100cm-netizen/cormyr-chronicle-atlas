@@ -105,6 +105,8 @@ export interface NewspaperEditorialProps{
  /** Gravuras do Reino enviadas pelo Editor-Chefe. */
  engravings:NewspaperEngraving[];
  onUploadEngraving:(file:File,name:string,requestKey?:string)=>Promise<boolean>;
+ /** Reenvia ao Firebase a imagem de uma gravura antiga, mantendo a mesma gravura. */
+ onReplaceEngravingImage?:(item:NewspaperEngraving,file:File)=>Promise<boolean>;
  onToggleEngraving:(item:NewspaperEngraving,inCollection:boolean)=>void;
  onDeleteEngraving:(item:NewspaperEngraving)=>void;
  onUseStoredEngraving:(item:NewspaperEngraving)=>void;
@@ -474,7 +476,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
          onClick={()=>setShowEngravings(v=>!v)}><ImagePlus size={16}/> Gravuras do Reino</button></div>
        {showEngravings&&<NewspaperEngravings items={props.engravings} busy={busy}
         onUpload={props.onUploadEngraving} onToggle={props.onToggleEngraving} onDelete={props.onDeleteEngraving}
-        onRestore={props.onRestoreEngravings}/>}
+        onRestore={props.onRestoreEngravings} onReplace={props.onReplaceEngravingImage}/>}
        <NewspaperStoryModels custom={props.storyModels} busy={busy}
         onUse={model=>{setSection('capa');setFullPreview(false);props.onUseStoryModel(model);}}
         onSave={props.onSaveStoryModel} onDelete={props.onDeleteStoryModel}/>

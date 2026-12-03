@@ -11,6 +11,8 @@ vi.mock('@/lib/newspaper/data',()=>({
  signedCommissionImage:vi.fn(async()=>'blob:imagem-da-casa'),
  signedNewspaperAsset:vi.fn(async()=>'blob:imagem'),
  signedEngravingImage:vi.fn(async()=>'blob:gravura'),
+ engravingImageOrigin:(item:{image_path:string|null;public_src:string|null})=>
+  item.public_src?'public':item.image_path?'firebase':'none',
 }));
 vi.mock('./NewspaperCalendar',()=>({
  NewspaperCalendar:({onWriteAbout}:{onWriteAbout:(date:string,title?:string)=>void})=>
