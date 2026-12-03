@@ -7,6 +7,7 @@ describe('música exclusiva de cada Casa',()=>{
   expect(findHouseTrack('Casa Goldfin')?.youtubeId).toBe('M5bnGEYw3SY');
   expect(findHouseTrack('Von der Harten')?.youtubeId).toBe('bR66gczzEdk');
   expect(findHouseTrack('Erdenor')?.youtubeId).toBe('n7GFlxcM3m8');
+  expect(findHouseTrack('Casa Susfridun')?.youtubeId).toBe('xUHysbE8x8Q');
   expect(findHouseTrack('Evenhand')).toBeNull();
  });
  it('não carrega o YouTube antes de clique, toca em segundo plano sem pop-up e para ao clicar novamente',()=>{

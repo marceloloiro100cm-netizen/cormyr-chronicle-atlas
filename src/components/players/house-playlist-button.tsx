@@ -15,6 +15,7 @@ const HOUSE_TRACKS:Record<string,{title:string;youtubeId:string}>={
  grantass:{title:'Casa Grantass',youtubeId:'XukublArJU4'},
  erdenor:{title:'Casa Erdenor',youtubeId:'n7GFlxcM3m8'},
  silversky:{title:'Casa Silversky',youtubeId:'d3Eh9irxUZQ'},
+ susfridun:{title:'Casa Susfridun',youtubeId:'xUHysbE8x8Q'},
 };
 
 export function findHouseTrack(houseName:string){
