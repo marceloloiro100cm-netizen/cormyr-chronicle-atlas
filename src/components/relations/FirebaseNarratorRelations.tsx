@@ -7,7 +7,8 @@ import {useCallback,useEffect,useId,useMemo,useRef,useState,type FormEvent,
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
-import {diplomaticHouseTokenId,diplomaticHouseTokenUrl} from '@/lib/relations/house-token-artwork';
+import {diplomaticHouseTokenId,diplomaticHouseTokenUrl,
+  diplomaticOrganizationTokenId,diplomaticOrganizationTokenUrl} from '@/lib/relations/house-token-artwork';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {FirebaseRelationsHierarchy} from './FirebaseRelationsHierarchy';
@@ -183,9 +184,12 @@ function abbreviate(s:string){return s.replace(/^Casa\s+/i,'').slice(0,19);}
 function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y:number;diameter:number}){
   const [broken,setBroken]=useState<ReadonlySet<string>>(()=>new Set());
   const clipId='relations-crest-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
-  if(entity&&entity.kind!=='house')return <EntitySymbol kind={entity.kind} x={x} y={y} size={diameter}/>;
-  const tokenId=entity?.kind==='house'?diplomaticHouseTokenId(entity.name):null;
-  const token=entity?.kind==='house'?diplomaticHouseTokenUrl(entity.name):null;
+  // Guilds and the trading company use their own round token; other entities keep the symbol.
+  const orgTokenId=entity&&entity.kind!=='house'?diplomaticOrganizationTokenId(entity):null;
+  if(entity&&entity.kind!=='house'&&!orgTokenId)return <EntitySymbol kind={entity.kind} x={x} y={y} size={diameter}/>;
+  const tokenId=entity?.kind==='house'?diplomaticHouseTokenId(entity.name):orgTokenId;
+  const token=entity?.kind==='house'?diplomaticHouseTokenUrl(entity.name):
+    entity?diplomaticOrganizationTokenUrl(entity):null;
   const preview=tokenId?'/api/firebase-relations-token?id='+encodeURIComponent(tokenId)+'&size=320':null;
   const local=entity?.kind==='house'?
     vassalCrestUrl(entity.crest)??heraldicCrestUrl(heraldicHouseKey(entity.name)):null;

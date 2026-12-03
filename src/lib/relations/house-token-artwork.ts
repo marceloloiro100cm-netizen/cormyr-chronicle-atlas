@@ -204,10 +204,67 @@ export function diplomaticHouseTokenUrl(name:string):string|null {
 
 export const DIPLOMATIC_HOUSE_TOKEN_COUNT=Object.keys(PUBLIC_DRIVE_TOKEN_IDS).length;
 
+/** Round VTT tokens (04_*_Token_Redondo_VTT.png) for the catalogued guilds and the
+ * trading company, keyed by their stable entity id in cloud-relations-catalog.mjs.
+ * Public "anyone with the link" files from the Narrator's Drive folders:
+ * https://drive.google.com/drive/folders/1TCGWW_7inicoHOhd7ClAAP-b3ZEj56ab (guildas)
+ * https://drive.google.com/drive/folders/1XSomwVsvlOKkPRfYk3R7BUgdTdeR2HVi (companhia)
+ * Visual-only, like the House tokens: never an authorization source.
+ */
+const PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS: Readonly<Record<string,string>> = {
+  'faction:catalog-faction-harpistas': '1J1fWvNhq-EvofPXWk7VukUigBYOAMcD8',
+  'faction:catalog-faction-zhentarim': '1YGWKOcyhZv-h7GEqfgN_UF5EgQmwRVlx',
+  'faction:catalog-faction-alianca-lordes': '15Ncj4rTDjTCEqjXNoFP_VDD7UeJshD22',
+  'faction:catalog-faction-ordem-manopla': '1G7mf-qN1XVp3Wst1gvrgsOO5-fo_ghHa',
+  'faction:catalog-faction-enclave-esmeralda': '1dBUbCiF6jFTF0XlqOhiW4wyURhrY5GWM',
+  'merchant:catalog-merchant-companhia-comercio': '1sYZ-6TtNGN-nIDtmjdpCKiWryMVMlT3d',
+};
+
+/** Narrator-created entities replace the catalog row (mergeDiplomaticEntities) and get
+ * their own Firestore id, so the same guild is also recognised by its normalized name. */
+const ORGANIZATION_TOKEN_NAMES: Readonly<Record<string,string>> = {
+  harpistas: 'faction:catalog-faction-harpistas',
+  'os harpistas': 'faction:catalog-faction-harpistas',
+  harpers: 'faction:catalog-faction-harpistas',
+  zhentarim: 'faction:catalog-faction-zhentarim',
+  zentharin: 'faction:catalog-faction-zhentarim',
+  'rede negra': 'faction:catalog-faction-zhentarim',
+  'alianca dos lordes': 'faction:catalog-faction-alianca-lordes',
+  "lords' alliance": 'faction:catalog-faction-alianca-lordes',
+  'ordem da manopla': 'faction:catalog-faction-ordem-manopla',
+  'order of the gauntlet': 'faction:catalog-faction-ordem-manopla',
+  'enclave esmeralda': 'faction:catalog-faction-enclave-esmeralda',
+  'emerald enclave': 'faction:catalog-faction-enclave-esmeralda',
+  'companhia de comercio': 'merchant:catalog-merchant-companhia-comercio',
+  'companhia de comercio de faerun': 'merchant:catalog-merchant-companhia-comercio',
+};
+function organizationNameKey(name:string):string {
+  return name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/\s*\([^)]*\)\s*/g,' ').replace(/[—–-]+/g,' ').replace(/\s+/g,' ').trim();
+}
+
+export function diplomaticOrganizationTokenId(entity:{kind:string;id:string;name?:string}):string|null {
+  const byId=PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS[entity.kind+':'+entity.id];
+  if(byId)return byId;
+  if(entity.kind!=='faction'&&entity.kind!=='merchant'||!entity.name)return null;
+  const ref=ORGANIZATION_TOKEN_NAMES[organizationNameKey(entity.name)];
+  return ref?PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS[ref]??null:null;
+}
+
+export function diplomaticOrganizationTokenUrl(entity:{kind:string;id:string;name?:string}):string|null {
+  const id=diplomaticOrganizationTokenId(entity);
+  return id?`https://drive.google.com/thumbnail?id=${id}&sz=w320`:null;
+}
+
+const ALL_PUBLIC_TOKEN_IDS=[
+  ...Object.values(PUBLIC_DRIVE_TOKEN_IDS),
+  ...Object.values(PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS),
+];
+
 /** Only the public, curated token collection may be fetched by the export endpoint. */
 export function isPublicDiplomaticTokenId(id:string):boolean {
- return Object.values(PUBLIC_DRIVE_TOKEN_IDS).includes(id);
+ return ALL_PUBLIC_TOKEN_IDS.includes(id);
 }
 
 /** Enumerates only the public curated assets for the full-map export smoke. */
-export function publicDiplomaticTokenIds():string[]{return [...new Set(Object.values(PUBLIC_DRIVE_TOKEN_IDS))];}
+export function publicDiplomaticTokenIds():string[]{return [...new Set(ALL_PUBLIC_TOKEN_IDS)];}
