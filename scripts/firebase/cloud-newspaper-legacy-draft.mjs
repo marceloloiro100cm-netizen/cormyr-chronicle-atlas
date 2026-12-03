@@ -8,7 +8,7 @@ import {validateEditorialContent} from './cloud-editorial-content.mjs';
 import {isNewspaperDate} from './newspaper-core.mjs';
 const FIELDS=new Set(['id','type','text','subtitle','byline','caption','imageSrc',
  'titleFont','bodyFont','span','height','icon','align','imageStyle',
- 'autoHeight','imageFocus','focusX','focusY','cropZoom','pinned','dropCap','commissionId']);
+ 'autoHeight','imageFocus','focusX','focusY','cropZoom','pinned','dropCap','commissionId','letterId']);
 const imagePlaceholder='/newspaper/gravuras/castelo_cormyr.jpg';
 const invalid=()=>{throw Error('invalid_historical_draft');};
 export const historicalDraftId=id=>typeof id==='string'&&UUID.test(id);

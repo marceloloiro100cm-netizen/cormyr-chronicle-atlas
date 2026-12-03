@@ -699,6 +699,16 @@
  border-radius:7px;background:#fff6dc;color:#3d1f35;font:600 .84rem system-ui,sans-serif}
 .folha-letter-actions button.folha-letter-approve{background:#3f5f30;border-color:#2f4a23;color:#f4f0dc}
 .folha-letter-actions button:disabled{opacity:.55;cursor:not-allowed}
+/* Carta levada para a folha: onde ela está e o formulário de edição antes de entrar. */
+.folha-letter-placement{margin-left:auto;display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:3px 9px;
+ border:1px solid #c7a76f;border-radius:999px;background:#f4e3bd;color:#562440;font:600 .75rem system-ui,sans-serif}
+.folha-letter-compose{display:grid;gap:10px;margin-top:10px;max-width:75ch}
+.folha-letter-compose label{display:grid;gap:4px;font:600 .8rem system-ui,sans-serif;color:#5d3f2a}
+.folha-letter-compose input,.folha-letter-compose textarea{padding:8px 10px;border:1px solid #b99867;border-radius:6px;
+ background:#fffdf6;color:#33231b;font:400 .92rem system-ui,sans-serif}
+.folha-letter-compose textarea{min-height:10em;resize:vertical;font:15px/1.6 Georgia,serif}
+.folha-letter-compose small,.folha-letter-compose-hint{margin:0;font:400 .78rem system-ui,sans-serif;color:#6b5240}
+.folha-letter-compose .folha-letter-actions{margin-top:0}
 .folha-teia-reader{margin-top:8px;border-radius:10px;overflow:hidden;background:#f8f2e7}
 .folha-teia-section .folha-teia-reader>section{padding-left:0;padding-right:0}
 .folha-slash-backdrop{position:fixed;inset:0;z-index:60;background:#1f0b1a99;display:grid;place-items:center;padding:16px}
@@ -905,4 +915,6 @@
  .folha-letters-filters .folha-archive-count{padding:1px 5px;min-width:18px}
  .folha-letter-actions{display:grid;grid-template-columns:minmax(0,1fr)}
  .folha-letter-actions button{justify-content:center;padding:9px 12px}
+ .folha-letter header{flex-wrap:wrap}
+ .folha-letter-placement{margin-left:28px}
 }

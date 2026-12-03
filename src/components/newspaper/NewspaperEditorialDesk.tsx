@@ -685,14 +685,16 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
          onChange={e=>props.onPatchBlock(selectedBlock.id,{dropCap:e.target.checked})}/>
          Letra capitular (primeira letra grande e gótica)</label>}
         <label>{selectedBlock.type==='image'?'Assinatura de quem desenhou':selectedBlock.type==='article'?'Assinatura do correspondente':'Assinatura do bloco'}
-         <select value={selectedBlock.byline??''}
-          onChange={e=>props.onPatchBlock(selectedBlock.id,{byline:e.target.value})}>
-          <option value="">Sem assinatura</option>
-          {selectedBlock.byline&&!props.staff.some(m=>staffByline(m)===selectedBlock.byline)&&
-           <option value={selectedBlock.byline}>{selectedBlock.byline}</option>}
-          {props.staff.map(m=><option key={m.id} value={staffByline(m)}>{staffByline(m)}</option>)}
-         </select>
-         {props.staff.length===0&&<small>Cadastre funcionários em Redação para assinar.</small>}</label>
+         {/* Texto livre: funcionários da Redação aparecem como sugestão, e
+             cartas de leitores chegam assinadas com o nome de quem escreveu. */}
+         <input value={selectedBlock.byline??''} maxLength={120} list="folha-byline-staff"
+          placeholder="Sem assinatura"
+          onChange={e=>props.onPatchBlock(selectedBlock.id,{byline:e.target.value})}/>
+         <datalist id="folha-byline-staff">
+          {props.staff.map(m=><option key={m.id} value={staffByline(m)}/>)}
+         </datalist>
+         <small>{props.staff.length?'Escolha um funcionário da lista ou escreva outro nome. Em branco, sai sem assinatura.':
+          'Escreva o nome. Cadastre funcionários em Redação para tê-los na lista.'}</small></label>
         {selectedBlock.type!=='image'&&<label>Transformar em
          <select value={selectedBlock.type} disabled={selectedBlock.pinned}
           onChange={e=>props.onConvertBlock(selectedBlock.id,e.target.value as NewspaperBlockType)}>
