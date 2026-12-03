@@ -6,6 +6,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
 import {createFirebaseCloudReadonly,CloudAccessError}
  from '../../../scripts/firebase/cloud-readonly-service.mjs';
+import {readMediaWithBackup,writeMediaBackup} from './newspaper-media-backup.server';
 
 const SNAP=/^[a-f0-9]{64}$/;
 const EDITION=/^cloud-[a-f0-9]{64}$/;
@@ -260,11 +261,14 @@ export function createNewspaperMediaService({db,auth,bucket,snapshotId,env=proce
      if(error instanceof NewspaperMediaError)throw error;
      fail('media_registry_unavailable',503);
     }
+    // Redundância: segunda cópia no Firebase, anotada no registro.
+    await writeMediaBackup(bucket,mediaRef,snapshotId,doc,v.bytes);
     return {path,engravingId:engravingIds.engravingId};
    }
    // All other media keep their existing private registry contract.
    try{await registry.doc(newspaperMediaDocId(path)).create(doc);}
    catch{fail('media_registry_unavailable',503);}
+   await writeMediaBackup(bucket,registry.doc(newspaperMediaDocId(path)),snapshotId,doc,v.bytes);
    return {path};
   },
   async clone(token:string,raw:unknown){
@@ -287,16 +291,17 @@ export function createNewspaperMediaService({db,auth,bucket,snapshotId,env=proce
        !['pending','published'].includes(entry.data()?.state))
      fail('commission_media_unlinked',403);
    }else if(v['commissionId']!==undefined)fail('invalid_media');
-   const [bytes]=await bucket.file(src.path).download();
-   if(!Buffer.isBuffer(bytes)||bytes.length!==src.bytes||
-      createHash('sha256').update(bytes).digest('hex')!==src.sha256)fail('media_integrity',503);
+   // Principal ou, se faltar/divergir, a cópia reserva verificada.
+   const bytes=await readMediaWithBackup(bucket,snapshotId,src);
+   if(!bytes)return fail('media_integrity',503);
    const path=newspaperMediaPath(snapshotId,'editionImage',extension(src.contentType));
    await bucket.file(path).save(bytes,{resumable:false,validation:'crc32c',
     preconditionOpts:{ifGenerationMatch:0},metadata:{contentType:src.contentType,cacheControl:'private, no-store'}});
-   await registry.doc(newspaperMediaDocId(path)).create({
-    ...src,path,kind:'editionImage',createdBy:s.uid,editionId:v['editionId'],
-    houseId:null,createdAt:new Date().toISOString(),state:'ready',
-   });
+   const {backupPath:_sourceBackup,backupAt:_sourceBackupAt,recoveredFrom:_recovered,...copy}=src as Entry&Record<string,unknown>;
+   const cloned={...copy,path,kind:'editionImage' as const,createdBy:s.uid,editionId:v['editionId'] as string,
+    houseId:null,createdAt:new Date().toISOString(),state:'ready'};
+   await registry.doc(newspaperMediaDocId(path)).create(cloned);
+   await writeMediaBackup(bucket,registry.doc(newspaperMediaDocId(path)),snapshotId,cloned,bytes);
    return {path};
   },
   async read(token:string,path:unknown):Promise<{bytes:Buffer;contentType:string}>{
@@ -305,10 +310,8 @@ export function createNewspaperMediaService({db,auth,bucket,snapshotId,env=proce
    if(entry.kind==='commission'){
     if(!canEdit(s)&&!s.memberHouseIds?.includes(entry.houseId??''))fail('media_denied',403);
    }else if(!canEdit(s))fail('media_denied',403);
-   const [bytes]=await bucket.file(entry.path).download();
-   if(!Buffer.isBuffer(bytes)||bytes.length!==entry.bytes||
-      createHash('sha256').update(bytes).digest('hex')!==entry.sha256)
-    fail('media_integrity',503);
+   const bytes=await readMediaWithBackup(bucket,snapshotId,entry);
+   if(!bytes)return fail('media_integrity',503);
    return {bytes,contentType:entry.contentType};
   },
  };

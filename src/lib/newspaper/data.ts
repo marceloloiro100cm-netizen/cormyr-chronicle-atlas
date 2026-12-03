@@ -422,10 +422,13 @@ export async function signedEngravingImage(path:string):Promise<string>{
 }
 /**
  * De onde vem a imagem de uma gravura: arquivo fixo do site, acervo Firebase,
- * caminho antigo ainda não migrado, ou nenhuma imagem.
+ * caminho antigo ainda não migrado, ou nenhuma imagem. No acervo Firebase a
+ * cópia registrada vem primeiro; o arquivo fixo do site fica como reserva.
  */
 export type EngravingImageOrigin='public'|'firebase'|'legacy'|'none';
 export function engravingImageOrigin(item:Pick<NewspaperEngraving,'image_path'|'public_src'>):EngravingImageOrigin{
+ if(item.public_src&&item.image_path&&isFirebaseNewspaperWorkspace()&&
+    isFirebaseNewspaperMediaPath(item.image_path))return 'firebase';
  if(item.public_src)return 'public';
  if(!item.image_path)return 'none';
  if(!isFirebaseNewspaperWorkspace())return 'firebase';
