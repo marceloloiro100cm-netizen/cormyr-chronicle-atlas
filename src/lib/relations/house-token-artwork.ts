@@ -220,11 +220,38 @@ const PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS: Readonly<Record<string,string>> = {
   'merchant:catalog-merchant-companhia-comercio': '1sYZ-6TtNGN-nIDtmjdpCKiWryMVMlT3d',
 };
 
-export function diplomaticOrganizationTokenId(entity:{kind:string;id:string}):string|null {
-  return PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS[entity.kind+':'+entity.id]??null;
+/** Narrator-created entities replace the catalog row (mergeDiplomaticEntities) and get
+ * their own Firestore id, so the same guild is also recognised by its normalized name. */
+const ORGANIZATION_TOKEN_NAMES: Readonly<Record<string,string>> = {
+  harpistas: 'faction:catalog-faction-harpistas',
+  'os harpistas': 'faction:catalog-faction-harpistas',
+  harpers: 'faction:catalog-faction-harpistas',
+  zhentarim: 'faction:catalog-faction-zhentarim',
+  zentharin: 'faction:catalog-faction-zhentarim',
+  'rede negra': 'faction:catalog-faction-zhentarim',
+  'alianca dos lordes': 'faction:catalog-faction-alianca-lordes',
+  "lords' alliance": 'faction:catalog-faction-alianca-lordes',
+  'ordem da manopla': 'faction:catalog-faction-ordem-manopla',
+  'order of the gauntlet': 'faction:catalog-faction-ordem-manopla',
+  'enclave esmeralda': 'faction:catalog-faction-enclave-esmeralda',
+  'emerald enclave': 'faction:catalog-faction-enclave-esmeralda',
+  'companhia de comercio': 'merchant:catalog-merchant-companhia-comercio',
+  'companhia de comercio de faerun': 'merchant:catalog-merchant-companhia-comercio',
+};
+function organizationNameKey(name:string):string {
+  return name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/\s*\([^)]*\)\s*/g,' ').replace(/[—–-]+/g,' ').replace(/\s+/g,' ').trim();
 }
 
-export function diplomaticOrganizationTokenUrl(entity:{kind:string;id:string}):string|null {
+export function diplomaticOrganizationTokenId(entity:{kind:string;id:string;name?:string}):string|null {
+  const byId=PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS[entity.kind+':'+entity.id];
+  if(byId)return byId;
+  if(entity.kind!=='faction'&&entity.kind!=='merchant'||!entity.name)return null;
+  const ref=ORGANIZATION_TOKEN_NAMES[organizationNameKey(entity.name)];
+  return ref?PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS[ref]??null:null;
+}
+
+export function diplomaticOrganizationTokenUrl(entity:{kind:string;id:string;name?:string}):string|null {
   const id=diplomaticOrganizationTokenId(entity);
   return id?`https://drive.google.com/thumbnail?id=${id}&sz=w320`:null;
 }
