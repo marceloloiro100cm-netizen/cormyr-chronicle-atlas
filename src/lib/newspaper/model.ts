@@ -47,6 +47,8 @@ export type NewspaperBlock={
   icon?:string;
   /** Pedido contratado por uma Casa que originou este bloco (liga a notícia às pendências). */
   commissionId?:string;
+  /** Carta à Redação que originou este bloco (só o vínculo; o texto é uma cópia editável). */
+  letterId?:string;
   align?:NewspaperTextAlign;
   imageStyle?:NewspaperImageStyle;
   autoHeight?:boolean;
@@ -171,6 +173,7 @@ export function safeNewspaperBlocks(value:unknown):NewspaperBlock[]{
   ...(typeof x['subtitle']==='string'?{subtitle:x['subtitle']}:{}),
   ...(typeof x['byline']==='string'?{byline:x['byline']}:{}),
   ...(typeof x['commissionId']==='string'&&/^[0-9a-f-]{36}$/i.test(x['commissionId'])?{commissionId:x['commissionId']}:{}),
+  ...(typeof x['letterId']==='string'&&LETTER_BLOCK_ID.test(x['letterId'])&&x['type']!=='image'?{letterId:x['letterId']}:{}),
   ...(typeof x['icon']==='string'&&NEWSPAPER_NOTICE_ICONS.some(icon=>icon===x['icon'])?{icon:x['icon']}:{}),
   ...(x['align']==='center'||x['align']==='left'?{align:x['align'] as NewspaperTextAlign}:{}),
   ...(x['imageStyle']==='vintage'||x['imageStyle']==='woodcut'||x['imageStyle']==='original'?{imageStyle:x['imageStyle'] as NewspaperImageStyle}:{}),
@@ -204,8 +207,8 @@ export function insertNewspaperBlockBefore(blocks:readonly NewspaperBlock[],type
  return result;
 }
 export function duplicateNewspaperBlock(block:NewspaperBlock):NewspaperBlock{
- // A cópia nasce solta: só o bloco original fica fixo.
- const {pinned:_pinned,...rest}=block;
+ // A cópia nasce solta: só o bloco original fica fixo e ligado à carta.
+ const {pinned:_pinned,letterId:_letter,...rest}=block;
  return {...rest,id:crypto.randomUUID()};
 }
 
@@ -259,6 +262,38 @@ export function commissionToBlocks(commission:Pick<NewspaperCommission,'id'|'tit
  const photo:NewspaperBlock={...makeNewspaperBlock('image'),imagePath,
   caption:commission.title.trim().slice(0,200),span:6,commissionId:commission.id};
  return[article,photo];
+}
+/** Identificador de uma Carta à Redação (o mesmo formato guardado no servidor). */
+export const LETTER_BLOCK_ID=/^[a-f0-9]{64}$/;
+export type LetterStory={title:string;text:string;byline:string};
+export const LETTER_STORY_LIMITS=Object.freeze({titleMax:180,textMax:8000,bylineMax:120});
+/**
+ * Carta à Redação levada para a folha: vira uma matéria comum (primeira linha
+ * = título), assinada com o nome de quem escreveu. Tudo continua editável na
+ * folha; o vínculo letterId só evita repetir a mesma carta na edição.
+ */
+export function letterToBlock(letterId:string,story:LetterStory):NewspaperBlock{
+ const L=LETTER_STORY_LIMITS;
+ const title=story.title.replace(/\s+/g,' ').trim().slice(0,L.titleMax);
+ const body=story.text.replace(/\r\n?/g,'\n').trim().slice(0,L.textMax);
+ const byline=story.byline.replace(/\s+/g,' ').trim().slice(0,L.bylineMax);
+ return {...makeNewspaperBlock('article'),text:title?`${title}\n\n${body}`:body,span:12,height:220,
+  ...(LETTER_BLOCK_ID.test(letterId)?{letterId}:{}),...(byline?{byline}:{})};
+}
+/**
+ * Onde cada carta já foi parar: na edição em andamento (rascunho) ou numa
+ * edição publicada. A edição em andamento vale mais que o histórico.
+ */
+export function lettersInEditions(working:Pick<NewspaperEdition,'blocks'>|null|undefined,
+ history:readonly Pick<NewspaperEdition,'blocks'|'state'|'edition_no'>[]):Map<string,string>{
+ const out=new Map<string,string>();
+ for(const e of history){
+  if(e.state!=='published')continue;
+  for(const b of e.blocks)if(b.letterId&&!out.has(b.letterId))
+   out.set(b.letterId,e.edition_no?`Saiu na edição nº ${e.edition_no}`:'Saiu numa edição publicada');
+ }
+ for(const b of working?.blocks??[])if(b.letterId)out.set(b.letterId,'Na edição em andamento');
+ return out;
 }
 /** Pendências: pedidos ainda não publicados (a publicação da edição os retira do rol). */
 export function pendingCommissions(list:readonly NewspaperCommission[]):NewspaperCommission[]{

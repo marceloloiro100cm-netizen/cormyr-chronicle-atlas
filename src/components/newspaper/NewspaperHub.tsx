@@ -29,7 +29,7 @@ import {setUrlParams} from '@/lib/navigation/url-state';
 import {
  commissionToBlocks,newspaperIsDirty,pendingCommissions,type NewspaperCommission,
  createNewspaperLayout,makeNewspaperBlock,newspaperIsUnread,newspaperStatus,
- duplicateNewspaperBlock,
+ duplicateNewspaperBlock,letterToBlock,lettersInEditions,type LetterStory,
  NEWSPAPER_FONTS,NEWSPAPER_TYPEFACES,NEWSPAPER_TEMPLATES,safeNewspaperBlocks,validateNewspaperEdition,
  type NewspaperBlock,type NewspaperBlockType,type NewspaperEdition,type NewspaperState,
  DEFAULT_NEWSPAPER_SETTINGS,validateNewspaperSettings,newEditionDate,type NewspaperSettings,
@@ -924,6 +924,47 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
   const block=current?.blocks.find(b=>b.commissionId===commission.id);
   if(block){setBlockId(block.id);setEditing(true);}
  };
+ /**
+  * Carta à Redação levada para a folha: entra no fim da edição em andamento
+  * (ou abre/cria o rascunho único) como matéria assinada, e a Redação vai
+  * para a capa com o bloco selecionado para continuar editando.
+  */
+ const insertLetter=async(letter:EditorLetter,story:LetterStory)=>{
+  if(!editor||busy)return;
+  const block=letterToBlock(letter.id,story);
+  if(current&&current.state==='draft'&&!current.archive_preview){
+   const already=current.blocks.find(b=>b.letterId===letter.id);
+   if(already){setBlockId(already.id);setEditing(true);setUrlParams({redacao:'capa'});
+    notice('Esta carta já está na edição em andamento.');return;}
+   if(current.blocks.length>=80){setError('A edição permite até 80 elementos.');return;}
+   modify({blocks:[...current.blocks,block]});
+   setBlockId(block.id);setEditing(true);setUrlParams({redacao:'capa'});
+   notice('Carta colocada no fim da edição. Edite direto na folha; a assinatura fica nas opções do bloco.');
+   return;
+  }
+  const working=workingDraftOf(history);
+  const placed=working?.blocks.find(b=>b.letterId===letter.id);
+  if(placed&&openWorkingDraft()){setBlockId(placed.id);return;}
+  if(openWorkingDraft([block])){setBlockId(block.id);return;}
+  setBusy(true);setError('');
+  try{
+   const edition=await createNewspaperEdition({...(await editionSeed()),blocks:[block]});
+   setSelectedId(edition.id);setDraft(cloneEditableEdition(edition));
+   setBlockId(edition.blocks[0]?.id??null);setEditing(true);setUrlParams({redacao:'capa'});
+   notice('Nova edição criada com a carta. Edite direto na folha antes de publicar.');
+   await refresh();
+  }catch(cause){setError(safeError(cause));}
+  finally{setBusy(false);}
+ };
+ const openLetterInEdition=(letter:EditorLetter)=>{
+  if(current&&current.state==='draft'&&!current.archive_preview){
+   const placed=current.blocks.find(b=>b.letterId===letter.id);
+   if(placed){setBlockId(placed.id);setEditing(true);setUrlParams({redacao:'capa'});}
+   return;
+  }
+  const placed=workingDraftOf(history)?.blocks.find(b=>b.letterId===letter.id);
+  if(placed&&openWorkingDraft())setBlockId(placed.id);
+ };
 const useStoryModel=async(model:StoryModel)=>{
   if(!editor||busy)return;
   const blocks=instantiateStoryModel(model);
@@ -1255,7 +1296,9 @@ const useStoryModel=async(model:StoryModel)=>{
     error={lettersQuery.isError?'Não foi possível abrir as cartas: '+safeError(lettersQuery.error):null}
     hasMore={lettersQuery.hasNextPage} loadingMore={lettersQuery.isFetchingNextPage}
     onLoadMore={()=>{void lettersQuery.fetchNextPage();}}
-    onRetry={()=>{void lettersQuery.refetch();}} onReview={reviewLetter}/>}:{})}
+    onRetry={()=>{void lettersQuery.refetch();}} onReview={reviewLetter}
+    placements={lettersInEditions(workingNow,history)}
+    onPublish={insertLetter} onOpenInEdition={openLetterInEdition}/>}:{})}
   loading={editions.isPending&&issuedArchive.isPending} editing={editing} busy={busy}
   archiveNotice={issuedArchive.data?.length&&editions.isPending?
    'Edições publicadas recuperadas; carregando os rascunhos do arquivo privado.':undefined}

@@ -282,6 +282,13 @@
  * newspaper-editorial.css ajusta seletor, Cartas no celular e a área larga em
  * qualquer largura. Nenhum controle, filtro ou RPC foi removido; os três hashes
  * foram recapturados com git hash-object após revisão do diff.
+ * 2026-12-03 (Cartas no jornal, pedido do usuário): NewspaperHub ganha
+ * "Publicar no jornal" para Cartas à Redação (a carta entra na edição em
+ * andamento como matéria editável, assinada por quem escreveu); a assinatura
+ * do bloco em NewspaperEditorialDesk passa de lista fechada a texto livre com
+ * os funcionários como sugestão; newspaper-editorial.css estiliza o formulário
+ * da carta. Nenhum controle, filtro ou RPC foi removido; os três hashes foram
+ * recapturados com git hash-object após revisão do diff.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -295,9 +302,9 @@ const originals={
   'src/components/players/players-workspace.tsx':'6f74495756d121d598b41ed162ff82ea0d0d9f97',
   'src/components/players/narrator-missives-hub.tsx':'2a648fbb4e5afa898e9222cb061188f620d3d1a6',
   'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
-  'src/components/newspaper/NewspaperEditorialDesk.tsx':'e2331686cca5bbe0cb615aeb88437b7873926607',
-  'src/components/newspaper/NewspaperHub.tsx':'bf06d7d79ef43b5425ff7a2a7c6a6752ef940ae9',
-  'src/components/newspaper/newspaper-editorial.css':'0ad4ba7cb6ed8255f252ee62f04ba14e25c749ba',
+  'src/components/newspaper/NewspaperEditorialDesk.tsx':'a478a8dd2c4d1279c9d99e8833d5c9b42f6fe391',
+  'src/components/newspaper/NewspaperHub.tsx':'6fa10d7a00ab7076ec784e84bc91ba1cecf94a44',
+  'src/components/newspaper/newspaper-editorial.css':'223969e2352b362f2278463dd0307c11304b0f2a',
   'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
   'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
   'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',

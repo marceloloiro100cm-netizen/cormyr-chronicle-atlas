@@ -38,7 +38,7 @@ export function validateEditorialContent(input,{allowEmptyImages=false,allowInco
        Object.keys(b).some(k=>!['id','type','text','subtitle','byline','caption',
          'imageSrc','imagePath','titleFont','bodyFont','span','height',
          'icon','align','imageStyle','autoHeight','imageFocus',
-         'focusX','focusY','cropZoom','pinned','dropCap','commissionId'].includes(k))||
+         'focusX','focusY','cropZoom','pinned','dropCap','commissionId','letterId'].includes(k))||
        typeof b.id!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(b.id)||
        ids.has(b.id)||!kinds.includes(b.type))invalid();
     ids.add(b.id);
@@ -48,6 +48,11 @@ export function validateEditorialContent(input,{allowEmptyImages=false,allowInco
          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(b.commissionId))
         invalid();
       out.commissionId=b.commissionId;
+    }
+    // Carta à Redação levada para a folha: só o vínculo, nunca dados de quem enviou.
+    if(b.letterId!==undefined){
+      if(b.type==='image'||typeof b.letterId!=='string'||!/^[a-f0-9]{64}$/.test(b.letterId))invalid();
+      out.letterId=b.letterId;
     }
     for(const [key,max] of [['subtitle',1000],['byline',200],['caption',600]])
       if(b[key]!==undefined)out[key]=text(b[key],max);

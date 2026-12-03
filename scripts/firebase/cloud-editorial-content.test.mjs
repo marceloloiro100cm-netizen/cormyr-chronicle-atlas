@@ -115,3 +115,14 @@ test('registered Firebase media, future schedule and an attached PDF stay bounde
  assert.throws(()=>validateEditorialContent({...v,pdfPath:'legacy/private.pdf'}),
   /invalid_editorial_content/);
 });
+test('Carta à Redação na folha: guarda só o vínculo letterId, em blocos de texto',()=>{
+ const letterId='c'.repeat(64);
+ const v=base();v.blocks[0]={...v.blocks[0],letterId,byline:'Mestra Ilvara'};
+ assert.deepEqual(validateEditorialContent(v),v);
+ const quote={...base(),blocks:[{id:'q',type:'quote',text:'Citação da carta',letterId,span:6,height:190}]};
+ assert.deepEqual(validateEditorialContent(quote),quote);
+ for(const bad of [{letterId:'curto'},{letterId:'C'.repeat(64)},{letterId:42},
+   {type:'image',text:'',imageSrc:'/newspaper/gravuras/castelo_cormyr.jpg',letterId}])
+  assert.throws(()=>validateEditorialContent({...base(),blocks:[{...base().blocks[0],...bad}]}),
+   /invalid_editorial_content/);
+});

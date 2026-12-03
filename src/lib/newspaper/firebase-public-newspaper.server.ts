@@ -53,7 +53,8 @@ export function publicBlocks(blocks:unknown,editionId?:string):Row[]{
  return blocks.slice(0,80).map((b:Row,i)=>({b,i}))
  .filter(({b})=>b&&typeof b==='object'&&!Array.isArray(b))
  .map(({b,i})=>{
-  const {imagePath:_private,...rest}=b;
+  // Sem caminho privado nem o vínculo interno com a Carta à Redação.
+  const {imagePath:_private,letterId:_letter,...rest}=b;
   const staticSrc=typeof rest['imageSrc']==='string'&&
    /^\/(?:newspaper|cormyr|assets|maps)\/[A-Za-z0-9._/%-]+$/.test(rest['imageSrc'])
     ?rest['imageSrc']:undefined;
