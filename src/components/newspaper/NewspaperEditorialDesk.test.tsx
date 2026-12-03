@@ -180,6 +180,12 @@ describe('Redação A Folha Sem Selo',()=>{
   expect(screen.getByText('Mapa da Teia')).toBeInTheDocument();
   expect(screen.getByRole('heading',{name:'Teia de Relações'})).toBeInTheDocument();
  });
+ it('Cartas à Redação vira item do menu com o número de cartas aguardando',()=>{
+  render(<NewspaperEditorialDesk {...fixture()} cartas={<p>Fila de cartas</p>} cartasPending={2}/>);
+  expect(screen.getByLabelText('2 carta(s) aguardando decisão')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link',{name:/Cartas à Redação/}));
+  expect(screen.getByText('Fila de cartas')).toBeInTheDocument();
+ });
  it('sem a Teia, o menu não mostra o item',()=>{
   render(<NewspaperEditorialDesk {...fixture()}/>);
   expect(screen.queryByRole('link',{name:'Teia de Relações'})).toBeNull();

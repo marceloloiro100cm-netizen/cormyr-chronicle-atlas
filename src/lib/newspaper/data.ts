@@ -7,6 +7,7 @@ import {
  loadFirebaseNewspaperReceipts,markFirebaseNewspaperRead,loadFirebaseNewspaperRevisions,
 } from './firebase-editorial-bridge';
 import {workspaceRequest} from '@/lib/firebase-workspace/client';
+import {LETTER_STATES,type EditorLetter,type LetterState} from './letters';
 import {uploadFirebaseNewspaperMedia,uploadFirebaseEngraving,readFirebaseNewspaperMedia,cloneFirebaseNewspaperMedia,isFirebaseNewspaperMediaPath} from './firebase-newspaper-media';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {mediaFileBase64} from '@/lib/firebase-workspace/private-media-client';
@@ -466,6 +467,28 @@ export async function getPublicHubDate():Promise<string>{
  const {data,error}=await db.rpc('get_public_campaign_time');
  if(error)throw error;
  return publicCampaignTimeProjection(data).date;
+}
+
+const editorLetter=(v:unknown):v is EditorLetter=>{
+ if(!v||typeof v!=='object')return false;
+ const r=v as Record<string,unknown>;
+ return typeof r['id']==='string'&&typeof r['characterName']==='string'&&typeof r['region']==='string'&&
+  typeof r['text']==='string'&&(LETTER_STATES as readonly unknown[]).includes(r['state'])&&
+  typeof r['createdAt']==='string'&&Number.isSafeInteger(r['version']);
+};
+/** Cartas à Redação (aguardando, publicadas e recusadas), para o Editor-Chefe. */
+export async function getNewspaperLetters():Promise<EditorLetter[]>{
+ if(!isFirebaseNewspaperWorkspace())return [];
+ const rows:unknown=await workspaceRequest({kind:'rpc',name:'newspaper_letters',args:{}});
+ return Array.isArray(rows)?rows.filter(editorLetter).map(r=>({...r,
+  reviewedAt:typeof r.reviewedAt==='string'?r.reviewedAt:null,
+  reviewNote:typeof r.reviewNote==='string'?r.reviewNote:'',
+  senderTag:typeof r.senderTag==='string'?r.senderTag:''})):[];
+}
+/** Decide uma carta. Recusar não apaga; ela pode voltar à fila ou ser aprovada. */
+export async function reviewNewspaperLetter(id:string,state:LetterState,version:number,note=''):Promise<void>{
+ await workspaceRequest({kind:'rpc',name:'newspaper_letter_review',
+  args:{p_letter:id,p_state:state,p_version:version,p_note:note}});
 }
 
 /** Leituras do site aberto (visitantes sem conta) por edição, para o Editor-Chefe. */

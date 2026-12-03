@@ -689,7 +689,11 @@
  width:auto;min-width:0;min-height:0;
  margin:0;padding:0;background:transparent;border:0;border-radius:0;
 }
-.public-folha-toolbar-balance{grid-column:3;min-width:0}
+.public-folha-letters-link{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:6px;
+ min-height:40px;padding:0 16px;border:1px solid #c99a52;border-radius:7px;background:#4a2a43;color:#f9e4ae;
+ font:600 14px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.public-folha-letters-link:hover{background:#654456;color:#fff7e5}
+.public-folha-letters-link[aria-current=page]{background:#ad7b3c;color:#170d1e;border-color:#efc986}
 .public-folha-edition-nav button{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;
  min-height:40px;padding:7px 14px;
@@ -735,7 +739,7 @@
  }
  .public-folha-toolbar .public-folha-tabs,
  .public-folha-toolbar .public-folha-edition-nav{flex:0 0 auto}
- .public-folha-toolbar-balance{display:none}
+ .public-folha-letters-link{margin-left:auto;flex:0 0 auto}
 }
 @media(max-width:520px){
  .public-folha-head{
@@ -810,3 +814,43 @@
 .public-folha-problem-actions button:disabled{opacity:.6;cursor:default}
 .public-folha-problem-actions a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;color:#3f1863;font:600 15px system-ui,sans-serif;text-underline-offset:3px}
 .public-folha-brand .cormyr-signature__subtitle{color:#5c367c}
+
+/* Cartas à Redação (site aberto): cartas aprovadas e formulário do leitor. */
+.public-folha-letters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:clamp(16px,2.4vw,28px);
+ align-items:start;margin:18px 0 28px}
+.public-folha-letters-list,.public-folha-letter-form{box-sizing:border-box;background:#f0e1bd;color:#2b2030;
+ border:2px solid #c09455;border-radius:12px;padding:clamp(16px,2.4vw,26px);box-shadow:0 14px 32px #0c061b33}
+.public-folha-letters h2{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#3f1863;
+ font:600 clamp(1.35rem,2.4vw,1.9rem)/1.2 Georgia,'Times New Roman',serif}
+.public-folha-letters-lede,.public-folha-letter-form>p{margin:0 0 14px;color:#4b3c46;font:15px/1.5 Georgia,serif}
+.public-folha-letters-list ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.public-folha-letter{position:relative;padding:16px 18px 14px;background:#fff8e6;border:1px solid #cdae78;
+ border-left:4px solid #a47d48;border-radius:8px}
+.public-folha-letter-text{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#2e2328;
+ font:16px/1.6 Georgia,'Times New Roman',serif}
+.public-folha-letter footer{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:4px 10px;
+ border-top:1px dashed #cdae78;padding-top:8px}
+.public-folha-letter footer strong{font:italic 600 1rem Georgia,serif;color:#3f1863}
+.public-folha-letter footer span{font:500 .8rem system-ui,sans-serif;color:#6b5450}
+.public-folha-letters-empty{margin:8px 0;color:#5d4a50;font-style:italic}
+.public-folha-letters-list button{margin-left:6px;padding:4px 10px;border:1px solid #3f1863;border-radius:6px;
+ background:#fff8e6;color:#3f1863;font:600 .85rem system-ui,sans-serif;cursor:pointer}
+.public-folha-letter-form{display:grid;gap:6px;position:sticky;top:12px}
+.public-folha-letter-form label{margin-top:8px;font:600 .88rem system-ui,sans-serif;color:#3a2a38}
+.public-folha-letter-form :is(input,select,textarea){box-sizing:border-box;width:100%;padding:10px 12px;
+ border:1px solid #b89566;border-radius:8px;background:#fffdf6;color:#241a22;font:15px/1.45 Georgia,serif}
+.public-folha-letter-form textarea{resize:vertical;min-height:180px}
+.public-folha-letter-form :is(input,select,textarea):focus-visible{outline:3px solid #ad7b3c;outline-offset:1px}
+.public-folha-letter-count{color:#6b5450;font:500 .78rem system-ui,sans-serif;text-align:right}
+.public-folha-letter-form button[type=submit]{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+ min-height:44px;padding:0 20px;border:1px solid #3f1863;border-radius:8px;background:#3f1863;color:#fbf2dd;
+ font:600 15px system-ui,sans-serif;cursor:pointer}
+.public-folha-letter-form button[type=submit]:disabled{opacity:.6;cursor:progress}
+.public-folha-letter-result{margin:8px 0 0;padding:10px 12px;border-radius:8px;border:1px solid #a96050;
+ background:#fae3c8;color:#74251c;font:500 .9rem/1.45 system-ui,sans-serif}
+.public-folha-letter-result.is-ok{border-color:#6e8a57;background:#eef3df;color:#31502e}
+.public-folha-letter-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:900px){
+ .public-folha-letters{grid-template-columns:minmax(0,1fr)}
+ .public-folha-letter-form{position:static;order:-1}
+}

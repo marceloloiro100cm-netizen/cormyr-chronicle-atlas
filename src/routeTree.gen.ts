@@ -44,6 +44,7 @@ import { Route as ApiPublicGmContentRouteImport } from './routes/api/public/gm-c
 import { Route as ApiPublicHouseGalleryRouteImport } from './routes/api/public/house-gallery'
 import { Route as ApiPublicNewspaperRouteImport } from './routes/api/public/newspaper'
 import { Route as ApiPublicNewspaperImageRouteImport } from './routes/api/public/newspaper-image'
+import { Route as ApiPublicNewspaperLettersRouteImport } from './routes/api/public/newspaper-letters'
 import { Route as ApiPublicNewspaperStaffPhotoRouteImport } from './routes/api/public/newspaper-staff-photo'
 import { Route as ApiPublicTimeRouteImport } from './routes/api/public/time'
 import { Route as ApiPublicTranslationsRouteImport } from './routes/api/public/translations'
@@ -238,6 +239,12 @@ const ApiPublicNewspaperImageRoute = ApiPublicNewspaperImageRouteImport.update({
   path: '/api/public/newspaper-image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNewspaperLettersRoute =
+  ApiPublicNewspaperLettersRouteImport.update({
+    id: '/api/public/newspaper-letters',
+    path: '/api/public/newspaper-letters',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicNewspaperStaffPhotoRoute =
   ApiPublicNewspaperStaffPhotoRouteImport.update({
     id: '/api/public/newspaper-staff-photo',
@@ -296,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
   '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
+  '/api/public/newspaper-letters': typeof ApiPublicNewspaperLettersRoute
   '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
   '/api/public/translations': typeof ApiPublicTranslationsRoute
@@ -337,6 +345,7 @@ export interface FileRoutesByTo {
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
   '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
+  '/api/public/newspaper-letters': typeof ApiPublicNewspaperLettersRoute
   '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
   '/api/public/translations': typeof ApiPublicTranslationsRoute
@@ -379,6 +388,7 @@ export interface FileRoutesById {
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
   '/api/public/newspaper-image': typeof ApiPublicNewspaperImageRoute
+  '/api/public/newspaper-letters': typeof ApiPublicNewspaperLettersRoute
   '/api/public/newspaper-staff-photo': typeof ApiPublicNewspaperStaffPhotoRoute
   '/api/public/time': typeof ApiPublicTimeRoute
   '/api/public/translations': typeof ApiPublicTranslationsRoute
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
     | '/api/public/newspaper-image'
+    | '/api/public/newspaper-letters'
     | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
     | '/api/public/translations'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
     | '/api/public/newspaper-image'
+    | '/api/public/newspaper-letters'
     | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
     | '/api/public/translations'
@@ -504,6 +516,7 @@ export interface FileRouteTypes {
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
     | '/api/public/newspaper-image'
+    | '/api/public/newspaper-letters'
     | '/api/public/newspaper-staff-photo'
     | '/api/public/time'
     | '/api/public/translations'
@@ -546,6 +559,7 @@ export interface RootRouteChildren {
   ApiPublicHouseGalleryRoute: typeof ApiPublicHouseGalleryRoute
   ApiPublicNewspaperRoute: typeof ApiPublicNewspaperRoute
   ApiPublicNewspaperImageRoute: typeof ApiPublicNewspaperImageRoute
+  ApiPublicNewspaperLettersRoute: typeof ApiPublicNewspaperLettersRoute
   ApiPublicNewspaperStaffPhotoRoute: typeof ApiPublicNewspaperStaffPhotoRoute
   ApiPublicTimeRoute: typeof ApiPublicTimeRoute
   ApiPublicTranslationsRoute: typeof ApiPublicTranslationsRoute
@@ -799,6 +813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNewspaperImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/newspaper-letters': {
+      id: '/api/public/newspaper-letters'
+      path: '/api/public/newspaper-letters'
+      fullPath: '/api/public/newspaper-letters'
+      preLoaderRoute: typeof ApiPublicNewspaperLettersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/newspaper-staff-photo': {
       id: '/api/public/newspaper-staff-photo'
       path: '/api/public/newspaper-staff-photo'
@@ -867,6 +888,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHouseGalleryRoute: ApiPublicHouseGalleryRoute,
   ApiPublicNewspaperRoute: ApiPublicNewspaperRoute,
   ApiPublicNewspaperImageRoute: ApiPublicNewspaperImageRoute,
+  ApiPublicNewspaperLettersRoute: ApiPublicNewspaperLettersRoute,
   ApiPublicNewspaperStaffPhotoRoute: ApiPublicNewspaperStaffPhotoRoute,
   ApiPublicTimeRoute: ApiPublicTimeRoute,
   ApiPublicTranslationsRoute: ApiPublicTranslationsRoute,

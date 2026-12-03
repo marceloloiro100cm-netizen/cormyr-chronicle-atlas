@@ -52,7 +52,14 @@ describe('On-demand editions archive and full-width page',()=>{
   expect(source).toContain("document.addEventListener('pointerdown',outside)");
   expect(source).toContain("document.addEventListener('keydown',escape)");
   expect(source).toContain('editionsTrigger.current?.focus()');
-  expect(source).toContain('if(view===\'redacao\')setEditionsOpen(false)');
+  expect(source).toContain('if(view!==\'edicoes\')setEditionsOpen(false)');
+ });
+ it('puts Cartas à Redação in the empty right side of the toolbar, on every tab',()=>{
+  expect(source).toContain('className="public-folha-letters-link"');
+  expect(source).toContain("urlLinkProps({ver:'cartas'})");
+  expect(source).not.toContain('public-folha-toolbar-balance');
+  expect(source).toContain('<PublicNewspaperLetters visitor={visitorId}/>');
+  expect(css).toMatch(/\.public-folha-letters-link\{[^}]*grid-column:3;[^}]*justify-self:end/s);
  });
  it('lets the published newspaper fill the entire lower rectangle',()=>{
   expect(source).toContain('<div className="public-folha-layout">');
