@@ -28,6 +28,7 @@ on:
       - 'src/lib/relations/**'
       - 'src/routes/api/firebase-relations-token.ts'
       - 'scripts/firebase/relations-svg-live-smoke.mjs'
+      - 'scripts/firebase/relations-svg-inline-source.mjs'
       - 'src/components/firebase/FirebaseCampaignWorkspace.tsx'
       - 'src/routes/api/firebase-cloud-relations.ts'
       - 'scripts/firebase/cloud-relations*.mjs'
