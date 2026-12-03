@@ -197,7 +197,6 @@ function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y
     <defs><clipPath id={clipId}><circle cx={x} cy={y} r={diameter/2}/></clipPath></defs>
     <image key={image} x={x-diameter/2} y={y-diameter/2}
       width={diameter} height={diameter} href={image} clipPath={`url(#${clipId})`}
-      data-export-fallback={localImage??undefined}
       preserveAspectRatio="xMidYMid meet"
       onError={()=>setBroken(old=>new Set(old).add(image))} aria-label={'Brasão da '+(entity?.name??'Casa')}/>
   </g>:

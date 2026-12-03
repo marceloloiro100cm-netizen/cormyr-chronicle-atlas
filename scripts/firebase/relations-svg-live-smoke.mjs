@@ -29,6 +29,14 @@ try{
    svg.append(img);
   }
   document.body.append(svg);
+  // Verify identity of the embedded artwork, not simply presence of images.
+  const expected=await Promise.all(assets.map(async a=>{
+   const id=new URL(a.url).searchParams.get('id');
+   const response=await fetch('/api/firebase-relations-token?id='+encodeURIComponent(id));
+   if(!response.ok)throw Error('Token endpoint '+response.status+': '+a.name);
+   const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('Not an image: '+a.name);
+   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);});
+  }));
   const capture=await window.capture(svg,'Grandragon','14 brasões públicos');
   const letter=await window.letter(svg,'Grandragon','14 brasões públicos');
   for(const exported of [capture,letter]){
@@ -36,8 +44,9 @@ try{
    const parsed=new DOMParser().parseFromString(exported.content,'image/svg+xml');
    const images=Array.from(parsed.querySelectorAll('image'));
    if(images.length!==14)throw Error('Expected 14 images, found '+images.length);
-   for(const img of images){
+   for(const [index,img] of images.entries()){
     const href=img.getAttribute('href');
+    if(href!==expected[index])throw Error('Wrong artwork: '+assets[index].name);
     if(!href?.startsWith('data:image/'))throw Error('External image reference');
     const probe=new Image();probe.src=href;await probe.decode();
     if(!probe.naturalWidth||!probe.naturalHeight)throw Error('Invalid embedded image');

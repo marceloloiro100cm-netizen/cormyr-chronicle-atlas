@@ -84,6 +84,13 @@ describe('Firebase archive-only cutover', () => {
       expect(shouldBlockLegacyRequest(endpoint+suffix,'router')).toBe(true);
   });
 
+  it('allows only the exact public token image endpoint, never serverFns or siblings',()=>{
+    const endpoint='/api/firebase-relations-token';
+    for(const kind of ['router','api'])expect(shouldBlockLegacyRequest(endpoint,kind)).toBe(false);
+    expect(shouldBlockLegacyRequest(endpoint,'serverFn')).toBe(true);
+    for(const suffix of ['/','-old','/private'])expect(shouldBlockLegacyRequest(endpoint+suffix,'router')).toBe(true);
+  });
+
   it.each([
     '/api/firebase-domain',
     '/api/firebase-auth-verify',

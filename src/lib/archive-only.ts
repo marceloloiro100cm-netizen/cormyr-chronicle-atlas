@@ -44,6 +44,8 @@ export function shouldBlockLegacyRequest(pathname: string, handlerType?: string)
        // Diplomatic Teia: Narrator-only Firebase Auth/Admin route, no GET,
        // no browser Firestore access and no Supabase fallback.
        pathname === '/api/firebase-cloud-relations' ||
+       // Public, allowlisted heraldic token images only; no campaign data.
+       pathname === '/api/firebase-relations-token' ||
        // Firebase narrator-only pending week proposal; never a calendar publish.
        pathname === '/api/firebase-narrator-week' ||
        // Activation is its own Firebase-only, narrator-authenticated route.

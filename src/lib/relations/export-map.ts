@@ -26,11 +26,11 @@ export async function serializeDiplomaticMap(svg:SVGSVGElement,title:string,capt
   label.setAttribute('text-anchor','middle');label.setAttribute('fill','#59351d');
   label.setAttribute('font-size',String(size));label.setAttribute('font-family','serif');clone.append(label);
  }
- const {missingImages,fallbackImages}=await embedMapImages(clone);
+ const {missingImages}=await embedMapImages(clone);
  clone.querySelectorAll('*').forEach(el=>{
   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
  });
- return {content:new XMLSerializer().serializeToString(clone),missingImages,fallbackImages};
+ return {content:new XMLSerializer().serializeToString(clone),missingImages};
 }
 
 /** Photograph the live SVG viewport without moving its camera or expanding any branch. */
@@ -69,17 +69,17 @@ export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string
   const value=computed.getPropertyValue(name);if(value)clone.setAttribute(name,value);
  }
  outer.append(clone);
- const {missingImages,fallbackImages}=await embedMapImages(clone);
+ const {missingImages}=await embedMapImages(clone);
  for(const el of [outer,...Array.from(outer.querySelectorAll('*'))]){
   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
  }
- return {content:new XMLSerializer().serializeToString(outer),missingImages,fallbackImages};
+ return {content:new XMLSerializer().serializeToString(outer),missingImages};
 }
 
 const xlink='http://www.w3.org/1999/xlink';
 async function embedMapImages(root:SVGSVGElement){
  const cache=new Map<string,Promise<string>>();
- let missingImages=0,fallbackImages=0;
+ let missingImages=0;
  const read=(href:string)=>{
   if(href.startsWith('data:image/'))return Promise.resolve(href);
   let existing=cache.get(href);
@@ -100,17 +100,16 @@ async function embedMapImages(root:SVGSVGElement){
  const worker=async()=>{while(cursor<images.length){
   const img=images[cursor++]!;
   const href=img.getAttribute('href')??img.getAttributeNS(xlink,'href');
-  const fallback=img.getAttribute('data-export-fallback');
   const match=href?.match(/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=w320$/);
   const source=match?'/api/firebase-relations-token?id='+encodeURIComponent(match[1]!):href;
   try{
-   let data:string;
-   try{if(!source)throw Error('source');data=await read(source);}
-   catch(error){if(!fallback||fallback===href)throw error;data=await read(fallback);fallbackImages++;}
+   // Preserve the actual artwork in the live DOM; never substitute a flag.
+   if(!source)throw Error('source');
+   const data=await read(source);
    img.setAttribute('href',data);
    img.setAttributeNS(xlink,'xlink:href',data);
   }catch{img.remove();missingImages++;}
  }};
  await Promise.all(Array.from({length:Math.min(images.length,8)},worker));
- return {missingImages,fallbackImages};
+ return {missingImages};
 }

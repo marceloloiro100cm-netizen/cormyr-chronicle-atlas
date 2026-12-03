@@ -46,14 +46,27 @@ it('incorpora brasões do Drive via endpoint local e escreve href e xlink:href',
  expect(img?.getAttribute('href')).toMatch(/^data:image\/png;base64,/);
  expect(img?.getAttributeNS('http://www.w3.org/1999/xlink','href')).toBe(img?.getAttribute('href'));
 });
-it('usa o brasão local se o token público não puder ser obtido',async()=>{
+it('não troca token por bandeira quando a incorporação falha',async()=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 900 525');
  svg.innerHTML='<image href="https://drive.google.com/thumbnail?id=knownPublicId&sz=w320" data-export-fallback="/cormyr/assets/crest.webp"/>';
  const fetcher=vi.fn().mockRejectedValueOnce(Error('offline')).mockResolvedValueOnce({ok:true,blob:async()=>new Blob(['crest'],{type:'image/webp'})});
  vi.stubGlobal('fetch',fetcher);
  const out=await serializeDiplomaticMap(svg,'Casa','Recorte');
- expect(out.missingImages).toBe(0);expect(out.fallbackImages).toBe(1);
- expect(out.content).toContain('data:image/webp;base64,');
+ expect(out.missingImages).toBe(1);
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ expect(out.content).not.toContain('data:image/webp;base64,');
  expect(out.content).not.toContain('data-export-fallback');
+});
+
+it('mantém a arte local somente quando ela já é a imagem exibida no mapa',async()=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 900 525');
+ svg.innerHTML='<image href="/house-flags/player-ashkar.webp"/>';
+ const fetcher=vi.fn().mockResolvedValue({ok:true,blob:async()=>new Blob(['local'],{type:'image/webp'})});
+ vi.stubGlobal('fetch',fetcher);
+ const out=await serializeDiplomaticMap(svg,'Casa','Recorte');
+ expect(fetcher).toHaveBeenCalledWith('/house-flags/player-ashkar.webp',expect.anything());
+ expect(out.missingImages).toBe(0);
+ expect(out.content).toContain('data:image/webp;base64,');
 });
