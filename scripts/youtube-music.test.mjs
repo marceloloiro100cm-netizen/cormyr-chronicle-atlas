@@ -44,7 +44,7 @@ test('regional and house links use the videos supplied by the Narrator',()=>{
   sources.push(...(r.music||[]));
   for(const h of r.houses)sources.push(...(h.music||[]));
  }
- assert.equal(sources.length,19);
+ assert.equal(sources.length,20);
  for(const song of sources){
   assert.match(song.url,/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/);
   assert.match(song.videoId,/^[A-Za-z0-9_-]{11}$/);
@@ -212,7 +212,7 @@ test('Músicas Populares reúne canções de bardo em um único filtro, sem dupl
  };
  runInNewContext(read('extras.js'),{window,document,URL,location:{hash:''},
   localStorage:{getItem:()=>null},setTimeout:()=>{}});
- assert.match(nodes['music-count'].textContent,/29 vídeos vinculados/);
+ assert.match(nodes['music-count'].textContent,/30 vídeos vinculados/);
  assert.equal(nodes['music-all'].notice,undefined,'No region is missing a theme');
  assert.match(nodes['music-kinds'].innerHTML,/Músicas Populares/);
  assert.doesNotMatch(nodes['music-kinds'].innerHTML,/Cancioneiro|Novidades da playlist/);
@@ -279,8 +279,8 @@ test('all supplied URLs are valid, and the shared Von der Harten track is not du
  const tracks=[...data.kingdomMusic,...data.regions.flatMap(r=>(r.music||[]).concat(
   r.houses.flatMap(h=>h.music||[]))),
   ...data.soundtrack.filter(s=>s.videoId)];
- assert.equal(tracks.length,29);
- assert.equal(new Set(tracks.map(s=>s.videoId)).size,28);
+ assert.equal(tracks.length,30);
+ assert.equal(new Set(tracks.map(s=>s.videoId)).size,29);
  assert.ok(tracks.every(s=>data.musicPlaylist&&/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(s.url)));
 });
 

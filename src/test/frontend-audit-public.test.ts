@@ -94,7 +94,7 @@ describe('YouTube catalogue and pending recordings',()=>{
    tracks.push(...(region.music||[]));
    for(const house of region.houses)tracks.push(...(house.music||[]));
   }
-  expect(tracks).toHaveLength(19);
+  expect(tracks).toHaveLength(20);
   expect(archive.regions).toHaveLength(11);
   expect(archive.regions.every((r:{music:unknown[]})=>r.music.length===1)).toBe(true);
   const byName=Object.fromEntries(archive.regions.map((r:{name:string;music:{videoId:string}[]})=>[r.name,r]));
