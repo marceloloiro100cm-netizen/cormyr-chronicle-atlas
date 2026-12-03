@@ -43,11 +43,15 @@ export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string
  const rect=svg.getBoundingClientRect();
  const width=rect.width,height=rect.height;
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Map is not visible');
+ // Crop to the drawn content: a wide screen must not become empty side margins.
+ const crop=contentCrop(svg,rect);
+ // On-screen size of each image, read now (same order as in the clone) to size its raster.
+ const displayed=Array.from(svg.querySelectorAll('image')).map(img=>{const r=img.getBoundingClientRect();return Math.max(r.width,r.height);});
  const outer=document.createElementNS(ns,'svg');
- const scale=Math.max(4,4096/Math.max(width,height));
- outer.setAttribute('width',String(Math.round(width*scale)));
- outer.setAttribute('height',String(Math.round(height*scale)));
- outer.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ const scale=Math.max(4,4096/Math.max(crop.width,crop.height));
+ outer.setAttribute('width',String(Math.round(crop.width*scale)));
+ outer.setAttribute('height',String(Math.round(crop.height*scale)));
+ outer.setAttribute('viewBox',`${crop.x} ${crop.y} ${crop.width} ${crop.height}`);
  const titleNode=document.createElementNS(ns,'title');titleNode.textContent=title;
  const desc=document.createElementNS(ns,'desc');desc.textContent=caption;
  outer.append(titleNode,desc);
@@ -57,7 +61,8 @@ export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string
   if(color&&color!=='transparent'&&color!=='rgba(0, 0, 0, 0)'){background=color;break;}
  }
  const bg=document.createElementNS(ns,'rect');
- bg.setAttribute('width',String(width));bg.setAttribute('height',String(height));bg.setAttribute('fill',background);outer.append(bg);
+ bg.setAttribute('x',String(crop.x));bg.setAttribute('y',String(crop.y));
+ bg.setAttribute('width',String(crop.width));bg.setAttribute('height',String(crop.height));bg.setAttribute('fill',background);outer.append(bg);
  // A nested SVG retains the live camera and its aspect-ratio/letterboxing, including
  // the exact positions of labels selected by the smart zoom.
  const computed=getComputedStyle(svg);
@@ -69,11 +74,40 @@ export async function serializeDiplomaticSnapshot(svg:SVGSVGElement,title:string
   const value=computed.getPropertyValue(name);if(value)clone.setAttribute(name,value);
  }
  outer.append(clone);
- const {missingImages}=await embedMapImages(clone);
- for(const el of [outer,...Array.from(outer.querySelectorAll('*'))]){
-  for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
+ const sources=new Map<string,Promise<Blob>>();
+ // Each image is rasterized at the pixels it actually occupies in the export.
+ // If the file still exceeds the budget (WhatsApp caps documents at 16 MB),
+ // retry from the untouched capture with smaller rasters.
+ for(const factor of [1,.6,.35,.2,.1]){
+  const attempt=outer.cloneNode(true) as SVGSVGElement;
+  const pixels=displayed.map(px=>Math.max(48,Math.min(1024,Math.ceil((px||64)*scale*factor))));
+  const {missingImages}=await embedMapImages(attempt.querySelector('svg')!,{pixels,sources});
+  for(const el of [attempt,...Array.from(attempt.querySelectorAll('*'))]){
+   for(const attr of Array.from(el.attributes))if(attr.name.startsWith('on')||attr.name==='tabindex'||attr.name==='class'||attr.name.startsWith('data-'))el.removeAttribute(attr.name);
+  }
+  const content=serializeStandaloneSvg(attempt);
+  if(missingImages||content.length<=MAX_EXPORT_BYTES||factor===.1)return {content,missingImages};
  }
- return {content:serializeStandaloneSvg(outer),missingImages};
+ throw Error('unreachable');
+}
+
+/** Stay under WhatsApp's 16 MB document limit with margin. */
+export const MAX_EXPORT_BYTES=15*1024*1024;
+
+/** Bounding box of what is actually drawn, in the live SVG's screen pixels, plus a small margin. */
+function contentCrop(svg:SVGSVGElement,rect:DOMRect){
+ let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+ for(const child of Array.from(svg.children)){
+  if(['defs','title','desc','style','clipPath'].includes(child.tagName))continue;
+  const r=child.getBoundingClientRect();
+  if(!(r.width>0||r.height>0))continue;
+  left=Math.min(left,r.left);top=Math.min(top,r.top);right=Math.max(right,r.right);bottom=Math.max(bottom,r.bottom);
+ }
+ const pad=16;
+ const x=Math.max(0,left-rect.left-pad),y=Math.max(0,top-rect.top-pad);
+ const x2=Math.min(rect.width,right-rect.left+pad),y2=Math.min(rect.height,bottom-rect.top+pad);
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!(x2>x)||!(y2>y))return {x:0,y:0,width:rect.width,height:rect.height};
+ return {x,y,width:x2-x,height:y2-y};
 }
 
 // A standalone SVG must be recognized as an image when opened from disk.
@@ -83,21 +117,55 @@ function serializeStandaloneSvg(root:SVGSVGElement){
 }
 
 const xlink='http://www.w3.org/1999/xlink';
-async function embedMapImages(root:SVGSVGElement){
- const cache=new Map<string,Promise<string>>();
+const toDataUrl=(blob:Blob)=>new Promise<string>((resolve,reject)=>{
+ const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
+});
+
+/** Downscale artwork to the pixels it occupies; keep the original when that is not smaller or not possible. */
+async function shrink(blob:Blob,pixels:number):Promise<Blob>{
+ if(typeof createImageBitmap!=='function'||typeof OffscreenCanvas!=='function'||blob.type==='image/svg+xml')return blob;
+ try{
+  const bitmap=await createImageBitmap(blob);
+  const ratio=Math.min(1,pixels/Math.max(bitmap.width,bitmap.height));
+  const w=Math.max(1,Math.round(bitmap.width*ratio)),h=Math.max(1,Math.round(bitmap.height*ratio));
+  const canvas=new OffscreenCanvas(w,h);const ctx=canvas.getContext('2d');
+  if(!ctx){bitmap.close();return blob;}
+  ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,w,h);bitmap.close();
+  // WebP keeps the transparency of round tokens at a fraction of PNG's size.
+  const out=await canvas.convertToBlob({type:'image/webp',quality:.9});
+  return out.size<blob.size?out:blob;
+ }catch{return blob;}
+}
+
+async function embedMapImages(root:SVGSVGElement,options:{pixels?:number[];sources?:Map<string,Promise<Blob>>}={}){
+ const sources=options.sources??new Map<string,Promise<Blob>>();
+ const encoded=new Map<string,Promise<string>>();
  let missingImages=0;
- const read=(href:string)=>{
-  if(href.startsWith('data:image/'))return Promise.resolve(href);
-  let existing=cache.get(href);
+ const load=(href:string)=>{
+  let existing=sources.get(href);
   if(!existing){
    existing=(async()=>{
     const response=await fetch(href,{credentials:'omit',signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw Error('image');
     const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('type');
-    return new Promise<string>((resolve,reject)=>{
-     const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob);
-    });
-   })();cache.set(href,existing);
+    return blob;
+   })();sources.set(href,existing);
+  }
+  return existing;
+ };
+ const read=(href:string,pixels:number|undefined)=>{
+  const key=href+'|'+(pixels??'');
+  let existing=encoded.get(key);
+  if(!existing){
+   existing=(async()=>{
+    if(href.startsWith('data:image/')){
+     if(!pixels||typeof createImageBitmap!=='function')return href;
+     const smaller=await shrink(await (await fetch(href)).blob(),pixels);
+     const data=await toDataUrl(smaller);return data.length<href.length?data:href;
+    }
+    const blob=await load(href);
+    return toDataUrl(pixels?await shrink(blob,pixels):blob);
+   })();encoded.set(key,existing);
   }
   return existing;
  };
@@ -108,7 +176,7 @@ async function embedMapImages(root:SVGSVGElement){
  const size=tokenCount>100?320:tokenCount>40?512:1024;
  let cursor=0;
  const worker=async()=>{while(cursor<images.length){
-  const img=images[cursor++]!;
+  const index=cursor++;const img=images[index]!;
   const href=img.getAttribute('href')??img.getAttributeNS(xlink,'href');
   const match=href?.match(/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=w320$/);
   const tokenId=img.getAttribute('data-export-token-id')??match?.[1];
@@ -116,7 +184,7 @@ async function embedMapImages(root:SVGSVGElement){
   try{
    // Preserve the actual artwork in the live DOM; never substitute a flag.
    if(!source)throw Error('source');
-   const data=await read(source);
+   const data=await read(source,options.pixels?.[index]);
    img.setAttribute('href',data);
    // SVG2 href is supported by current browsers. Do not duplicate megabytes
    // of base64 in a second xlink attribute, particularly for full-map export.

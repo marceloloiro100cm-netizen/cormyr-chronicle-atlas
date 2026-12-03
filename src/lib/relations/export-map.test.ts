@@ -33,6 +33,19 @@ it('fotografa o viewport atual com proporção real e sem reenquadrar ou expandi
  expect(out.missingImages).toBe(0);
 });
 
+it('recorta as margens vazias ao redor do conteúdo desenhado',async()=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 1768 619');
+ svg.innerHTML='<g><circle r="10"/></g>';
+ const rect=(left:number,top:number,width:number,height:number)=>({x:left,y:top,left,top,width,height,right:left+width,bottom:top+height,toJSON:()=>({})});
+ vi.spyOn(svg,'getBoundingClientRect').mockReturnValue(rect(0,0,1768,619));
+ vi.spyOn(svg.querySelector('g')!,'getBoundingClientRect').mockReturnValue(rect(745,90,540,540));
+ const out=await serializeDiplomaticSnapshot(svg,'Casa','Recorte');
+ const exported=new DOMParser().parseFromString(out.content,'image/svg+xml').documentElement;
+ expect(exported.getAttribute('viewBox')).toBe('729 74 572 545');
+ expect(exported.querySelector('rect')?.getAttribute('x')).toBe('729');
+});
+
 it('incorpora tokens via endpoint local sem duplicar os dados em xlink:href',async()=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 900 525');
