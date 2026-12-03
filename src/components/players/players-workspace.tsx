@@ -35,6 +35,9 @@ import {NESTED_URL_PARAMS,hrefWithParams,isPlainLeftClick,readUrlParam,setUrlPar
 
 // Módulos pesados carregados sob demanda por aba/seção para acelerar a abertura do Conselho.
 const FichaTab=lazy(()=>import('@/components/players/ficha-tab').then(m=>({default:m.FichaTab})));
+/** Teia do Narrador em modo de consulta, só para a Redação do Editor-Chefe. */
+const RedacaoTeia=lazy(()=>import('@/components/relations/FirebaseNarratorRelations')
+  .then(m=>({default:()=> <m.FirebaseNarratorRelations readOnly/>})));
 const GalleryTab=lazy(()=>import('@/components/players/gallery-tab').then(m=>({default:m.GalleryTab})));
 const AdminPanel=lazy(()=>import('@/components/players/admin-panel').then(m=>({default:m.AdminPanel})));
 const CampaignCalendar=lazy(()=>import('@/components/calendar/calendar').then(m=>({default:m.CampaignCalendar})));
@@ -191,8 +194,12 @@ function EditorialWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;on
   const signout=useAreaSignout(onSignOut);
   // Editor-Chefe lê as missivas entregues (somente leitura) para escrever o Jornal:
   // um item do menu da Redação, acima de Configurações.
+  // A Teia de Relações entra no mesmo menu, em modo de consulta: o servidor
+  // só libera as leituras ao Editor-Chefe e recusa qualquer escrita.
   return <NewspaperHub userId={expectedUserId} editor editorial onSignout={()=>{void signout();}}
-    missivas={<EditorMailReader userId={expectedUserId}/>}/>;
+    missivas={<EditorMailReader userId={expectedUserId}/>}
+    {...(firebaseWorkspaceClient()!==null?{teia:<Suspense fallback={<p role="status">Carregando Teia de Relações…</p>}>
+      <RedacaoTeia/></Suspense>}:{})}/>;
 }
 function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut']}){
   const qc=useQueryClient();

@@ -47,6 +47,8 @@ import {createFirebaseCommissions,readFirebaseCommissions,FirebaseCommissionErro
 import {readNewspaperStaffOverlay,parseStaffOperation,commitNewspaperStaff,NewspaperStaffError}
  from '../newspaper/firebase-newspaper-staff.server';
 import {readPublicNewspaperReadCounts,PublicNewspaperError} from '../newspaper/firebase-public-newspaper.server';
+import {listEditorLetters,reviewLetter,NewspaperLetterError} from '../newspaper/firebase-newspaper-letters.server';
+import {clearPublicCache} from '../server/public-cache.server';
 import {OVERLAY_TABLES,isOverlayTable,mergeOverlay,readOverlayRows,clearOverlayCache,planOverlayMutation,commitOverlayPlan,
  TableOverlayError} from './operational-table-overlay';
 import {deletedNewspaperIds,markNewspaperDeleted} from '../../../scripts/firebase/newspaper-deleted.mjs';
@@ -778,6 +780,16 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     if(!editor)denied();
     try{return await readPublicNewspaperReadCounts(db,snapshotId);}
     catch(e){if(e instanceof PublicNewspaperError)throw new CloudAccessError(e.code,e.status);throw e;}
+   }
+   // Cartas à Redação: fila completa e decisões só para Editor-Chefe e Narrador.
+   if(name==='newspaper_letters'||name==='newspaper_letter_review'){
+    if(!editor)denied();
+    try{
+     if(name==='newspaper_letters')return await listEditorLetters(db,snapshotId);
+     const result=await reviewLetter(db,snapshotId,scope.uid,args);
+     clearPublicCache('public-newspaper-letters:');
+     return result;
+    }catch(e){if(e instanceof NewspaperLetterError)throw new CloudAccessError(e.code,e.status);throw e;}
    }
    if(['start_campaign_representation','stop_campaign_representation',
        'campaign_representation_action'].includes(name)){

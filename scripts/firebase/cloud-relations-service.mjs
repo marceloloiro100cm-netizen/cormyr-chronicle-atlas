@@ -124,6 +124,33 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
   }
 
   /**
+   * Consultation of the Narrator's Teia: the Narrator, or the Editor-Chefe in
+   * read-only mode. Used ONLY by the read actions listed in READER_ACTIONS;
+   * every mutation, the evidence catalog and the espionage archive keep
+   * approved() (Narrator only). The editor identity must be active,
+   * non-admin and bound to no House.
+   */
+  async function approvedReader(tx,uid){
+    const [d,a,t,c,scope,scopeOverlay,live]=await Promise.all([
+      tx.get(domain),tx.get(authRoot),tx.get(temporal),tx.get(calendar),
+      tx.get(access.doc(uid)),tx.get(overlay.doc(uid)),tx.get(runtime),
+    ]);
+    if(![d,a,t].every(rootReady))deny('migration_stage_not_ready',503);
+    if(!validRuntime(docData(live),snapshotId))deny('cloud_relations_not_ready',503);
+    let v;
+    try{v=chooseCurrentAccountAccess(uid,docData(scope),
+      docData(scopeOverlay),docData(live));}catch{deny('access_denied',403);}
+    const date=dateOf(docData(c),docData(live),snapshotId);
+    if(narratorAllowed(uid,v))return {...date,viewer:{profile:'narrador'}};
+    const noHouses=value=>value===undefined||Array.isArray(value)&&value.length===0;
+    if(v?.userId!==uid||v?.active!==true||v?.requirePasswordChange!==false||
+      v?.profile!=='editor'||v.admin!==false||
+      !noHouses(v.memberHouseIds)||!noHouses(v.editHouseIds))
+      deny('access_denied',403);
+    return {...date,viewer:{profile:'editor'}};
+  }
+
+  /**
    * Distinct audience authorization; not a weakening of approved(Narrator).
    * A role from the browser never grants access: actual Firebase Auth and
    * current reconciled Firestore identity are required for every operation.
@@ -466,15 +493,18 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       deny('consequence_evidence_not_final',409);
   }
 
-  async function authorizedRead(uid,query,token){
+  async function authorizedRead(uid,query,token,{reader=false}={}){
     // First authorization before any private data is fetched, then revalidate
     // immediately before returning. Never return a partial result on revocation.
-    const before=await db.runTransaction(tx=>approved(tx,uid));
+    // reader=true also admits the Editor-Chefe (read-only); default: Narrator.
+    const check=reader?approvedReader:approved;
+    const before=await db.runTransaction(tx=>check(tx,uid));
     const result=await query(before);
-    const after=await db.runTransaction(tx=>approved(tx,uid));
+    const after=await db.runTransaction(tx=>check(tx,uid));
     if(before.calendarVersion!==after.calendarVersion||
       before.campaignDate!==after.campaignDate)
       deny('relations_calendar_changed',409);
+    if(before.viewer?.profile!==after.viewer?.profile)deny('access_denied',403);
     // An already-issued token can be revoked or the Auth account disabled
     // while a large query is running. Do not return a previously read result.
     if(await actorId(token)!==uid)deny('authentication_required',401);
@@ -529,7 +559,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
           pendingConsequences:consequencesPage.rows.filter(d=>d.status==='pending').length,
         },
       };
-    },token);
+    },token,{reader:true});
   }
 
   /** Stable, bounded Firestore cursor pages. Never read a whole 172-house graph. */
@@ -549,7 +579,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         query=query.startAfter(anchor);
       }
       return pageResult(await query.limit(PAGE_SIZE+1).get());
-    },token);
+    },token,{reader:true});
   }
 
   /**
@@ -563,7 +593,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       !validRef(input.focus)||input.focus.kind!=='house')
       deny('invalid_signal_focus',400);
     const houseId=input.focus.id;
-    return authorizedRead(uid,async()=>{
+    return authorizedRead(uid,async context=>{
       const [house,official,operational,source]=await Promise.all([
         houses.doc(digest('house:'+houseId)).get(),
         houses.limit(251).get(),
@@ -600,7 +630,9 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         vassalCoverage='operational';
       }
       let spyCoverage='disabled',spyMissions=[];
-      if(env.CORMYR_FIREBASE_SPY_ENABLED==='true'){
+      // The Editor-Chefe consults the Teia without any espionage material.
+      if(context.viewer?.profile==='editor')spyCoverage='restricted';
+      else if(env.CORMYR_FIREBASE_SPY_ENABLED==='true'){
         const root=await runtime.get();
         if(!validRuntime(docData(root),snapshotId))
           deny('cloud_relations_not_ready',503);
@@ -625,7 +657,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       }
       return {focus:input.focus,vassals,vassalCoverage,
         spyMissions,spyCoverage};
-    },token);
+    },token,{reader:true});
   }
 
   /**
@@ -735,7 +767,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
         a.vassalRecordId.localeCompare(b.vassalRecordId));
       return {focus:input.focus,coverage:'partial_operational',
         scannedOperationalHouses:scanned.size,links:approved};
-    },token);
+    },token,{reader:true});
   }
 
   /** Read one precise relation for consequence approval, even off a list page. */
@@ -749,7 +781,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
     return authorizedRead(uid,async()=>{
       const doc=await attitudes.doc(id).get();
       return doc.exists?view(doc):null;
-    },token);
+    },token,{reader:true});
   }
 
   /**
@@ -782,7 +814,7 @@ export function createFirebaseCloudRelations({db,auth,snapshotId,projectId,
       return {focus,attitudes:select(results[0],results[1],['source','target']),
         ties:select(results[2],results[3],['source','target']),
         obligations:select(results[4],results[5],['debtor','creditor'])};
-    },token);
+    },token,{reader:true});
   }
 
   /** Only minimal, final-source metadata is returned. Never return correspondence bodies. */

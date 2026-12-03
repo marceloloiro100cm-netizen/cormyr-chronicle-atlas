@@ -6,6 +6,7 @@ import {
  ImagePlus,Columns3,Quote,TriangleAlert,Plus,Printer,ChevronDown,
  ArrowUp,ArrowDown,Trash2,Save,CheckCircle2,Circle,Mail,Globe,
  Undo2,Redo2,Copy,Scissors,ClipboardPaste,CalendarClock,ChevronLeft,ChevronRight,Keyboard,List,
+ Download,Network,MailOpen,
 } from 'lucide-react';
 import {ChangePasswordButton} from '@/components/change-password';
 import {CampaignDatePicker} from '@/components/calendar/date-picker';
@@ -23,11 +24,9 @@ import type {OfflineEditionBackup} from '@/lib/newspaper/offline-draft';
 import {useNewspaperShortcuts} from './useNewspaperShortcuts';
 import {NewspaperShortcutHelp,NewspaperSlashMenu} from './NewspaperKeyboardUi';
 import {NewspaperCanvas} from './NewspaperCanvas';
-import {NewspaperRecovery} from './NewspaperRecovery';
-import type {RecoveryCandidate} from '@/lib/newspaper/working-draft';
+import {NewspaperArchive,issueLabel,type ArchiveRecovery} from './NewspaperArchive';
 import {CommissionInbox} from './NewspaperCommissions';
 import {NewspaperCalendar} from './NewspaperCalendar';
-import {NewspaperAudit} from './NewspaperAudit';
 import {NewspaperStaff} from './NewspaperStaff';
 import {NewspaperStoryModels} from './NewspaperStoryModels';
 import {NewspaperEngravings,StoredEngravingImage} from './NewspaperEngravings';
@@ -40,14 +39,22 @@ const NAV=[
  {id:'calendario',label:'Calendário',icon:CalendarDays},
  {id:'redacao',label:'Redação',icon:UsersRound},
  {id:'anuncios',label:'Anúncios',icon:Megaphone},
+ {id:'cartas',label:'Cartas à Redação',icon:MailOpen},
  {id:'arquivo',label:'Arquivo',icon:Archive},
  {id:'alcance',label:'Leitura e Alcance',icon:BarChart3},
  {id:'missivas',label:'Missivas',icon:Mail},
+ {id:'teia',label:'Teia de Relações',icon:Network},
  {id:'configuracoes',label:'Configurações',icon:Settings},
 ] as const;
+/** Itens que só aparecem quando a Redação recebe o conteúdo correspondente. */
+const OPTIONAL_SECTIONS=['missivas','teia','cartas'] as const;
 type Section=typeof NAV[number]['id'];
-/** Drafts may retain imported technical numbers; none are official issues. */
-const issueLabel=(edition:NewspaperEdition)=>edition.state==='draft'? 'Rascunho (sem número oficial)':`Nº ${edition.edition_no}`;
+/** Rótulo curto do seletor do Hub Temporal: cabe na coluna estreita da data. */
+// Rótulo curto para caber no seletor estreito; a data completa fica no title.
+const switchLabel=(edition:NewspaperEdition)=>({
+ draft:`Rascunho nº ${edition.edition_no}`,cancelled:`Cancelada nº ${edition.edition_no}`,
+ published:`Edição nº ${edition.edition_no}`,archived:`Nº ${edition.edition_no} (arquivada)`,
+}[edition.state]);
 
 export interface NewspaperEditorialProps{
  userId:string;
@@ -59,9 +66,7 @@ export interface NewspaperEditorialProps{
  onExportLocalBackup?:(backup:OfflineEditionBackup,format?:'txt'|'json')=>void;
  onRecoverLocalBackup?:(backup:OfflineEditionBackup)=>void;
  /** Uma única edição em andamento: todas as versões recuperáveis e a ação de consolidar. */
- recovery?:{candidates:RecoveryCandidate[];workingId:string|null;nextNumber:number|null;
-  draftCount:number;unreadable:number;onUse:(candidate:RecoveryCandidate)=>void;
-  onKeepOnlyWorking:()=>void}|undefined;
+ recovery?:ArchiveRecovery|undefined;
  /** Emergency export does not depend on localStorage, IndexedDB or Firebase. */
  onExportCurrent?:()=>void;
  reads:NewspaperRead[];
@@ -69,6 +74,12 @@ export interface NewspaperEditorialProps{
  publicReads?:ReadonlyMap<string,number>|undefined;
  /** Missivas entregues, somente leitura: vira um item do menu, acima de Configurações. */
  missivas?:ReactNode;
+ /** Teia de Relações em modo de consulta (o servidor recusa qualquer escrita do Editor-Chefe). */
+ teia?:ReactNode;
+ /** Cartas à Redação enviadas pelos leitores, para aprovar ou recusar. */
+ cartas?:ReactNode;
+ /** Cartas aguardando a decisão do Editor-Chefe (número no menu). */
+ cartasPending?:number;
  loading:boolean;
  editing:boolean;busy:boolean;
  selectedBlockId:string|null;
@@ -95,6 +106,8 @@ export interface NewspaperEditorialProps{
  /** Gravuras do Reino enviadas pelo Editor-Chefe. */
  engravings:NewspaperEngraving[];
  onUploadEngraving:(file:File,name:string,requestKey?:string)=>Promise<boolean>;
+ /** Reenvia ao Firebase a imagem de uma gravura antiga, mantendo a mesma gravura. */
+ onReplaceEngravingImage?:(item:NewspaperEngraving,file:File)=>Promise<boolean>;
  onToggleEngraving:(item:NewspaperEngraving,inCollection:boolean)=>void;
  onDeleteEngraving:(item:NewspaperEngraving)=>void;
  onUseStoredEngraving:(item:NewspaperEngraving)=>void;
@@ -215,7 +228,10 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
  const availableHistory=history.filter(e=>e.state!=='cancelled');
  const totalViews=history.reduce((total,edition)=>total+countReads(edition),0);
  const totalPublic=history.reduce((total,edition)=>total+countPublic(edition),0);
- const navItems=NAV.filter(item=>item.id!=='missivas'||props.missivas!==undefined);
+ const navItems=NAV.filter(item=>!(OPTIONAL_SECTIONS as readonly string[]).includes(item.id)||
+  props[item.id as typeof OPTIONAL_SECTIONS[number]]!==undefined);
+ // A Teia precisa da largura toda: sem a coluna de ferramentas da edição.
+ const wideSection=section==='teia'&&props.teia!==undefined;
 
  const currentDate=current?.campaign_date??props.hubDate;
  const totalWords=current?editionWords(current.blocks):0;
@@ -305,7 +321,10 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
        onClick={e=>{if(!isPlainLeftClick(e))return;e.preventDefault();chooseSection(item.id);}}><Icon size={21}/>{item.label}
        {item.id==='anuncios'&&props.pendingCommissions.length>0&&
         <span className="folha-nav-count" aria-label={`${props.pendingCommissions.length} notícia(s) contratada(s) pendente(s)`}>
-         {props.pendingCommissions.length}</span>}</a>;
+         {props.pendingCommissions.length}</span>}
+       {item.id==='cartas'&&(props.cartasPending??0)>0&&
+        <span className="folha-nav-count" aria-label={`${props.cartasPending} carta(s) aguardando decisão`}>
+         {props.cartasPending}</span>}</a>;
     })}</nav>
     <img className="folha-navigation-emblem" src="/newspaper/emblema_integrado.webp" alt="" aria-hidden="true"/>
    </aside>
@@ -328,8 +347,9 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
         <select aria-label="Trocar de edição" value={current?.id??''} disabled={busy||props.loading}
          onChange={e=>{const next=history.find(x=>x.id===e.target.value);if(next)browseEdition(next);}}>
          {!current&&<option value="">Sem edição aberta</option>}
-         {history.map(e=><option key={e.id} value={e.id}>
-          {issueLabel(e)} · {dateLabel(e.campaign_date)} · {newspaperStatus(e.state)}</option>)}
+         {history.map(e=><option key={e.id} value={e.id}
+          title={`${issueLabel(e)} · ${dateLabel(e.campaign_date)} · ${newspaperStatus(e.state)}`}>
+          {switchLabel(e)}</option>)}
         </select>
         <button type="button" disabled={busy} onClick={()=>{setSection('capa');props.onNew();}}>
          Próxima edição</button>
@@ -354,7 +374,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
      <button type="button" onClick={()=>{setSection('painel');setFullPreview(x=>!x);props.onPreview();}}>
       <Eye size={22}/> {fullPreview?'Voltar ao painel':'Pré-visualizar'}</button>
      <button type="button" disabled={!current||current.state!=='draft'}
-      onClick={props.onExportCurrent}>Baixar cópia de segurança</button>
+      onClick={props.onExportCurrent}><Download size={21}/> Baixar cópia de segurança</button>
      <button type="button" disabled={!current||current.archive_preview||busy||!materialReady} onClick={requestPublish}>
       <Newspaper size={21}/> Publicar Edição</button>
      <button type="button" disabled={!current||current.archive_preview||busy||current.state!=='published'} onClick={()=>props.onSave('archived')}>
@@ -406,7 +426,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
       <button type="button" className="folha-text-action" disabled={busy} onClick={()=>{setCheckOpen(false);props.onSave('published');}}>Publicar mesmo assim</button>
      </div></div>}
 
-    <div className={`folha-workspace${fullPreview?' folha-workspace-preview':''}`}>
+    <div className={`folha-workspace${fullPreview||wideSection?' folha-workspace-preview':''}`}>
      <div className="folha-workspace-main">
       {section==='painel'&&<div className="folha-paper-holder">
        {fullPreview&&current?<NewspaperCanvas edition={current} compactMasthead/>:
@@ -457,7 +477,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
          onClick={()=>setShowEngravings(v=>!v)}><ImagePlus size={16}/> Gravuras do Reino</button></div>
        {showEngravings&&<NewspaperEngravings items={props.engravings} busy={busy}
         onUpload={props.onUploadEngraving} onToggle={props.onToggleEngraving} onDelete={props.onDeleteEngraving}
-        onRestore={props.onRestoreEngravings}/>}
+        onRestore={props.onRestoreEngravings} onReplace={props.onReplaceEngravingImage}/>}
        <NewspaperStoryModels custom={props.storyModels} busy={busy}
         onUse={model=>{setSection('capa');setFullPreview(false);props.onUseStoryModel(model);}}
         onSave={props.onSaveStoryModel} onDelete={props.onDeleteStoryModel}/>
@@ -505,52 +525,15 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
        {!notices.length&&<p className="folha-empty-copy">Nenhum aviso nesta edição.</p>}
       </section>}
 
-      {section==='arquivo'&&<section className="folha-section-content">
-       <h3>Arquivo de edições</h3><p>Consulte e retome edições antigas, inclusive rascunhos e envios cancelados.</p>
-       {props.archiveNotice&&<p role="status" className="folha-field-hint">{props.archiveNotice}</p>}
-       {props.archiveError&&<div role="alert" className="newspaper-alert">
-        {props.archiveError}
-        {props.onRetryArchive&&<button type="button" className="folha-text-link"
-         onClick={props.onRetryArchive}>Atualizar arquivo</button>}
-       </div>}
-       {props.recovery&&<NewspaperRecovery {...props.recovery} busy={busy}/>}
-       {props.localBackups&&props.localBackups.length>0&&<section aria-label="Cópias locais neste dispositivo" className="folha-archive-local">
-        <h4>Cópias locais neste dispositivo</h4>
-        <p>Histórico de versões deste navegador, incluindo alterações ainda não sincronizadas.
-         Exporte o texto (.txt) ou a cópia integral (.json) quando quiser guardar um arquivo.
-         Recuperar grava a versão na edição em andamento, depois de confirmar; o Atlas guarda a anterior.</p>
-        {props.localBackups.slice(0,100).map((backup,index)=><div key={backup.editionId+':'+backup.updatedAt+':'+index} className="folha-archive-row">
-         <div><strong>{backup.snapshot.title}</strong>
-          <small>{backup.snapshot.subtitle} · {new Date(backup.updatedAt).toLocaleString('pt-BR')}</small></div>
-         <div className="folha-check-actions">
-          <button type="button" onClick={()=>props.onExportLocalBackup?.(backup,'txt')}>Baixar texto (.txt)</button>
-          <button type="button" onClick={()=>props.onExportLocalBackup?.(backup,'json')}>Cópia integral (.json)</button>
-          {props.onRecoverLocalBackup&&
-           <button type="button" disabled={busy} onClick={()=>props.onRecoverLocalBackup?.(backup)}>
-            Recuperar esta versão</button>}
-         </div>
-        </div>)}
-       </section>}
-       {props.loading?<p role="status">Carregando arquivo…</p>:
-        <div className="folha-archive-list">{history.map(e=><div className="folha-archive-row" key={e.id}>
-         <button type="button" onClick={()=>browseEdition(e)}><span>{issueLabel(e)} · {formatDate(e.campaign_date)}</span>
-         <strong>{e.title}</strong><small>{newspaperStatus(e.state)}</small></button>
-         {e.state==='draft'&&<button type="button" className="folha-archive-trash" disabled={busy}
-          aria-label={`Excluir rascunho nº ${e.edition_no}`} title="Descartar rascunho"
-          onClick={()=>props.onDeleteEdition(e)}><Trash2 size={18}/></button>}</div>)}</div>}
-       {!props.loading&&history.length===0&&<p className="folha-empty-copy">O arquivo ainda não possui edições.</p>}
-       <NewspaperAudit commissions={props.commissions} editions={history} houseNames={props.houseNames}/>
-       {current&&<div className="folha-revisions">
-        <h4 className="newspaper-commission-heading">Histórico de revisões · {issueLabel(current)}</h4>
-        <p>Cada salvamento guarda a versão anterior. Restaure uma delas na tela e depois salve ou descarte.</p>
-        {props.revisions.length===0?<p className="folha-empty-copy">Ainda não há versões anteriores desta edição.</p>:
-         <ul className="folha-revision-list">{props.revisions.map(r=><li key={r.id}>
-          <span>Versão {r.previous_version} · {new Date(r.changed_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span>
-          <small>{(r.snapshot.blocks?.length??0)} elemento(s)</small>
-          <button type="button" disabled={busy||current.state==='published'||current.state==='archived'}
-           onClick={()=>props.onRestoreRevision(r)}>Restaurar</button></li>)}</ul>}
-       </div>}
-      </section>}
+      {section==='arquivo'&&<NewspaperArchive current={current} history={history} loading={props.loading} busy={busy}
+       archiveNotice={props.archiveNotice} archiveError={props.archiveError} onRetryArchive={props.onRetryArchive}
+       recovery={props.recovery} localBackups={props.localBackups}
+       onExportLocalBackup={props.onExportLocalBackup} onRecoverLocalBackup={props.onRecoverLocalBackup}
+       onExportCurrent={props.onExportCurrent}
+       onBrowse={browseEdition} onDeleteEdition={props.onDeleteEdition}
+       revisions={props.revisions} onRestoreRevision={props.onRestoreRevision}
+       commissions={props.commissions} houseNames={props.houseNames}
+       readsOf={edition=>countReads(edition)+countPublic(edition)}/>}
 
       {section==='alcance'&&<section className="folha-section-content">
        <h3>Leitura e Alcance</h3><p>Leituras confirmadas pelas contas que receberam o jornal e leituras de visitantes do site aberto (cada aparelho conta uma vez por edição).</p>
@@ -570,6 +553,20 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
        <h3>Missivas</h3>
        <p>Missivas e respostas já entregues entre as Casas, somente para leitura: fonte para as fofocas e notícias da Folha.</p>
        <div className="campaign-theme folha-missivas-reader">{props.missivas}</div>
+      </section>}
+
+      {section==='cartas'&&props.cartas!==undefined&&<section className="folha-section-content folha-letters-section">
+       <h3>Cartas à Redação</h3>
+       <p>Fofocas, relatos e invenções enviados pelos leitores do site. Nada aparece no Jornal sem a sua aprovação;
+        as recusadas ficam guardadas aqui.</p>
+       {props.cartas}
+      </section>}
+
+      {section==='teia'&&props.teia!==undefined&&<section className="folha-section-content folha-teia-section">
+       <h3>Teia de Relações</h3>
+       <p>Consulta completa da Teia, como o Narrador a vê, para apurar as matérias. Somente leitura:
+        pactos, relações e entidades só podem ser alterados pelo Narrador.</p>
+       <div className="folha-teia-reader">{props.teia}</div>
       </section>}
 
       {section==='configuracoes'&&<section className="folha-section-content">
@@ -603,7 +600,7 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
       </section>}
      </div>
 
-     {!fullPreview&&<aside className="folha-tool-stack" aria-label="Ferramentas e situação da edição">
+     {!fullPreview&&!wideSection&&<aside className="folha-tool-stack" aria-label="Ferramentas e situação da edição">
       <div className="folha-side-card">
        <h3><Settings size={20}/> Ferramentas da Edição</h3>
        <p>Clique para inserir ou arraste um elemento para a folha. Escreva diretamente nos textos; puxe ↘ para redimensionar.</p>
@@ -754,7 +751,8 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
        <div>{materialReady?<CheckCircle2 size={18} className="folha-ok"/>:
          <Circle size={18} className="folha-pending"/>}
         <span>{materialReady?'Pronta para publicar':'Falta conteúdo para publicar'}</span></div>
-       {current&&<p>{newspaperStatus(current.state)} · {issueLabel(current)}</p>}
+       {current&&<p>{current.state==='draft'?'Rascunho · sem número oficial':
+        newspaperStatus(current.state)+' · '+issueLabel(current)}</p>}
        {current&&<p>{headlines.length} manchete(s) · {pdfReady?'PDF anexado':'Sem PDF'}</p>}
        {current&&<p className="folha-word-total">{wordsLabel(totalWords)}{minutes>0?` · cerca de ${minutes} min de leitura`:''}</p>}
        {current&&<div className="folha-schedule">

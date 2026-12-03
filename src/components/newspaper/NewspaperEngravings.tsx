@@ -1,23 +1,79 @@
 import {useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {ImagePlus,Trash2} from 'lucide-react';
-import {signedEngravingImage} from '@/lib/newspaper/data';
+import {ImagePlus,Trash2,Upload} from 'lucide-react';
+import {engravingImageOrigin,signedEngravingImage} from '@/lib/newspaper/data';
 import {NEWSPAPER_ENGRAVINGS,type NewspaperEngraving} from '@/lib/newspaper/model';
 
-/** Mostra a gravura do acervo: original do site (src direto) ou enviada (link assinado do armazenamento). */
-export function StoredEngravingImage({item,alt=''}:{item:Pick<NewspaperEngraving,'image_path'|'public_src'>;alt?:string}){
+type EngravingStatus='ready'|'loading'|'error'|'legacy'|'none';
+const STATUS_TEXT:Record<Exclude<EngravingStatus,'ready'>,string>={
+ loading:'Carregando imagem…',
+ error:'Imagem indisponível no acervo Firebase',
+ legacy:'Imagem antiga, ainda não migrada para o Firebase',
+ none:'Gravura sem imagem',
+};
+/** Origem e situação da imagem de uma gravura (uma consulta por caminho). */
+function useEngravingImage(item:Pick<NewspaperEngraving,'image_path'|'public_src'>){
+ const origin=engravingImageOrigin(item);
  const path=item.image_path;
  const url=useQuery({queryKey:['newspaper-engraving-url',path],queryFn:()=>signedEngravingImage(path!),
-  enabled:Boolean(path)&&!item.public_src,staleTime:45*60*1000,retry:false});
- if(item.public_src)return <img src={item.public_src} alt={alt} loading="lazy"/>;
- if(url.data)return <img src={url.data} alt={alt} loading="lazy"/>;
- return <div className="folha-engraving-placeholder" aria-hidden="true"/>;
+  enabled:origin==='firebase',staleTime:45*60*1000,retry:false});
+ const src=origin==='public'?item.public_src:url.data??null;
+ const status:EngravingStatus=src?'ready':origin==='firebase'?(url.isError?'error':'loading'):
+  origin==='public'?'ready':origin;
+ return {src,status};
+}
+/** Mostra a gravura do acervo: original do site (src direto) ou enviada (link assinado do armazenamento). */
+export function StoredEngravingImage({item,alt=''}:{item:Pick<NewspaperEngraving,'image_path'|'public_src'>;alt?:string}){
+ const {src,status}=useEngravingImage(item);
+ if(src)return <img src={src} alt={alt} loading="lazy"/>;
+ return <div className="folha-engraving-placeholder" data-status={status}>
+  <span>{STATUS_TEXT[status as Exclude<EngravingStatus,'ready'>]}</span></div>;
+}
+
+/** Um quadro do acervo; gravuras sem imagem utilizável podem receber a imagem de novo. */
+function EngravingTile({item,busy,onToggle,onDelete,onReplace}:{
+ item:NewspaperEngraving;busy:boolean;
+ onToggle:(item:NewspaperEngraving,inCollection:boolean)=>void;
+ onDelete:(item:NewspaperEngraving)=>void;
+ onReplace?:((item:NewspaperEngraving,file:File)=>Promise<boolean>)|undefined;
+}){
+ const {status}=useEngravingImage(item);
+ const [sending,setSending]=useState(false);
+ const [error,setError]=useState('');
+ const canReplace=onReplace!==undefined&&!item.public_src&&(status==='legacy'||status==='none'||status==='error');
+ const replace=async(file:File|undefined)=>{
+  if(!file||!onReplace)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setError('Use PNG, JPG ou WebP.');return;}
+  if(file.size<1||file.size>5*1024*1024){setError('Até 5 MB.');return;}
+  setError('');setSending(true);
+  try{if(!await onReplace(item,file))setError('A imagem não foi guardada; tente de novo.');}
+  finally{setSending(false);}
+ };
+ return <figure className="folha-engraving-tile" data-status={status}>
+  <div className="folha-engraving-square"><StoredEngravingImage item={item} alt={item.name}/></div>
+  <figcaption>{item.name}{item.public_src&&<small className="folha-engraving-origin"> · original do Reino</small>}</figcaption>
+  {canReplace&&<label className="folha-file-button folha-engraving-replace">
+   <Upload size={14} aria-hidden="true"/>{sending?'Enviando…':'Reenviar imagem'}
+   <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy||sending}
+    aria-label={`Reenviar imagem da gravura ${item.name}`}
+    onChange={e=>{const file=e.target.files?.[0];e.target.value='';void replace(file);}}/></label>}
+  {error&&<small role="alert" className="folha-engraving-error">{error}</small>}
+  <div className="folha-engraving-controls">
+   <button type="button" role="switch" className={`folha-dot${item.in_collection?' on':''}`}
+    aria-checked={item.in_collection} aria-label={`${item.name}: aparece no acervo`}
+    title={item.in_collection?'Aparece no acervo':'Fora do acervo'} disabled={busy}
+    onClick={()=>onToggle(item,!item.in_collection)}/>
+   <button type="button" aria-label={`Excluir gravura ${item.name}`} title="Excluir" disabled={busy}
+    onClick={()=>onDelete(item)}><Trash2 size={15}/></button>
+  </div></figure>;
 }
 
 /** Gravuras do Reino: o Editor-Chefe envia imagens quadradas e escolhe quais aparecem no acervo. */
-export function NewspaperEngravings({items,busy,onUpload,onToggle,onDelete,onRestore}:{
+export function NewspaperEngravings({items,busy,onUpload,onToggle,onDelete,onRestore,onReplace}:{
  items:NewspaperEngraving[];busy:boolean;
  onRestore:()=>void;
+ /** Reenvia a imagem de uma gravura antiga ao acervo Firebase, mantendo a mesma gravura. */
+ onReplace?:((item:NewspaperEngraving,file:File)=>Promise<boolean>)|undefined;
  onUpload:(file:File,name:string,requestKey?:string)=>Promise<boolean>;
  onToggle:(item:NewspaperEngraving,inCollection:boolean)=>void;
  onDelete:(item:NewspaperEngraving)=>void;
@@ -69,16 +125,7 @@ export function NewspaperEngravings({items,busy,onUpload,onToggle,onDelete,onRes
   </form>
   {error&&<p className="newspaper-alert" role="alert">{error}</p>}
   {items.length===0?<p className="folha-empty-copy">Nenhuma gravura enviada ainda.</p>:
-   <div className="folha-engraving-library">{items.map(item=><figure key={item.id} className="folha-engraving-tile">
-    <div className="folha-engraving-square"><StoredEngravingImage item={item} alt={item.name}/></div>
-    <figcaption>{item.name}{item.public_src&&<small className="folha-engraving-origin"> · original do Reino</small>}</figcaption>
-    <div className="folha-engraving-controls">
-     <button type="button" role="switch" className={`folha-dot${item.in_collection?' on':''}`}
-      aria-checked={item.in_collection} aria-label={`${item.name}: aparece no acervo`}
-      title={item.in_collection?'Aparece no acervo':'Fora do acervo'} disabled={busy}
-      onClick={()=>onToggle(item,!item.in_collection)}/>
-     <button type="button" aria-label={`Excluir gravura ${item.name}`} title="Excluir" disabled={busy}
-      onClick={()=>onDelete(item)}><Trash2 size={15}/></button>
-    </div></figure>)}</div>}
+   <div className="folha-engraving-library">{items.map(item=><EngravingTile key={item.id} item={item} busy={busy}
+    onToggle={onToggle} onDelete={onDelete} onReplace={onReplace}/>)}</div>}
  </section>;
 }

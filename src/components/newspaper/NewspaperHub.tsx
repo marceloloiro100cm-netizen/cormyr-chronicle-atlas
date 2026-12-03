@@ -11,12 +11,14 @@ import {NewspaperTeam} from './NewspaperTeam';
 import {NewspaperCanvas} from './NewspaperCanvas';
 import {NewspaperEditorialDesk} from './NewspaperEditorialDesk';
 import {CommissionForm,CommissionInbox} from './NewspaperCommissions';
+import {NewspaperLettersDesk} from './NewspaperLettersDesk';
+import type {EditorLetter,LetterState} from '@/lib/newspaper/letters';
 import {
  copyCommissionImageToEdition,createNewspaperEdition,deleteNewspaperDraft,getHouseNames,getNewspaperCommissions,rejectNewspaperCommission,
  getNewspaperEditions,getNewspaperReceipts,getNewspaperRevisions,getNewspaperStaff,saveNewspaperStaff,
  deleteNewspaperStaff,reorderNewspaperStaff,uploadStaffPhoto,saveNewspaperStaffWithPhoto,getStoryModels,saveStoryModel,deleteStoryModel,deleteNewspaperEdition,
  markNewspaperRead,markNewspaperUnread,updateNewspaperEdition,uploadNewspaperAsset,
- getNewspaperSettings,saveNewspaperSettings,getPublicHubDate,getPublicNewspaperReadCounts,
+ getNewspaperSettings,saveNewspaperSettings,getPublicHubDate,getPublicNewspaperReadCounts,getNewspaperLetters,reviewNewspaperLetter,reuploadEngravingImage,
  getEngravings,uploadEngraving,setEngravingInCollection,deleteEngraving,copyBucketImageToEdition,restoreOriginalEngravings,
  preflightNewspaperSourceImage,getNewspaperEditionById,copyEditionImageToEdition,unreadableNewspaperDrafts,
 } from '@/lib/newspaper/data';
@@ -67,10 +69,12 @@ function cloneEditableEdition(edition:NewspaperEdition){
 function safeError(cause:unknown){
  return cause instanceof Error?cause.message:'Não foi possível concluir a operação.';
 }
-export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,missivas}:{
+export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,missivas,teia}:{
  userId:string;editor:boolean;editorial?:boolean;
  /** Editor-Chefe: missivas entregues (somente leitura) como item do menu da Redação. */
  missivas?:ReactNode;
+ /** Editor-Chefe: Teia de Relações em modo de consulta, como item do menu da Redação. */
+ teia?:ReactNode;
  /** Casa do jogador: habilita "Contratar notícia" (1 de Riqueza). */
  houseId?:string;
  onSignout?:()=>void;
@@ -88,6 +92,15 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
  // Leituras de visitantes do site aberto (sem conta), contadas para o Editor-Chefe.
  const publicReadsQuery=useQuery({queryKey:['campaign-newspaper-public-reads'],queryFn:getPublicNewspaperReadCounts,
   enabled:editor&&editorial,staleTime:30_000,refetchInterval:60_000,retry:false});
+ // Cartas à Redação: fila de cartas dos leitores, só para Editor-Chefe/Narrador no Firebase.
+ const lettersEnabled=editor&&editorial&&isFirebaseNewspaperWorkspace();
+ const lettersQuery=useQuery({queryKey:['campaign-newspaper-letters'],queryFn:getNewspaperLetters,
+  enabled:lettersEnabled,staleTime:30_000,refetchInterval:120_000,retry:false});
+ const reviewLetter=async(letter:EditorLetter,state:LetterState,note:string)=>{
+  // Conflito ou falha: a lista volta do servidor e o erro chega à tela.
+  try{await reviewNewspaperLetter(letter.id,state,letter.version,note);}
+  finally{await lettersQuery.refetch();}
+ };
  const {count,editions,receipts}=useUnreadNewspaperCount(userId);
  // Independent public list: two published editions must never wait for the
  // slower private drafts/revisions projection. Only enabled in Editor-Chefe.
@@ -1032,6 +1045,17 @@ const useStoryModel=async(model:StoryModel)=>{
   }catch(cause){setError(safeError(cause));return false;}
   finally{setBusy(false);}
  };
+ // Gravura antiga sem imagem no Firebase: a imagem nova entra na MESMA gravura.
+ const replaceEngravingImage=async(item:NewspaperEngraving,file:File):Promise<boolean>=>{
+  if(!editor||busy)return false;
+  setBusy(true);setError('');
+  try{
+   await reuploadEngravingImage(item,file);
+   await qc.invalidateQueries({queryKey:['campaign-newspaper-engravings']});
+   notice('Imagem de '+item.name+' guardada no acervo Firebase. O caminho antigo ficou registrado.');return true;
+  }catch(cause){setError(safeError(cause));return false;}
+  finally{setBusy(false);}
+ };
  const toggleEngraving=async(item:NewspaperEngraving,inCollection:boolean)=>{
   if(!editor||busy)return;
   setBusy(true);setError('');
@@ -1213,6 +1237,11 @@ const useStoryModel=async(model:StoryModel)=>{
  if(editorial&&editor)return <NewspaperEditorialDesk
   userId={userId} current={current} history={history} reads={reads}
   publicReads={publicReadsQuery.data} {...(missivas!==undefined?{missivas}:{})}
+  {...(teia!==undefined?{teia}:{})}
+  {...(lettersEnabled?{cartasPending:(lettersQuery.data??[]).filter(l=>l.state==='pending').length,
+   cartas:<NewspaperLettersDesk letters={lettersQuery.data??[]} loading={lettersQuery.isPending}
+    error={lettersQuery.isError?'Não foi possível abrir as cartas: '+safeError(lettersQuery.error):null}
+    onRetry={()=>{void lettersQuery.refetch();}} onReview={reviewLetter}/>}:{})}
   loading={editions.isPending&&issuedArchive.isPending} editing={editing} busy={busy}
   archiveNotice={issuedArchive.data?.length&&editions.isPending?
    'Edições publicadas recuperadas; carregando os rascunhos do arquivo privado.':undefined}
@@ -1233,6 +1262,7 @@ const useStoryModel=async(model:StoryModel)=>{
   onSaveStoryModel={saveModel} onDeleteStoryModel={model=>{void removeModel(model);}}
   onDeleteEdition={edition=>{void removeEdition(edition);}}
   engravings={engravings} onUploadEngraving={uploadEngravingFile}
+  {...(isFirebaseNewspaperWorkspace()?{onReplaceEngravingImage:replaceEngravingImage}:{})}
   onToggleEngraving={(item,value)=>{void toggleEngraving(item,value);}}
   onDeleteEngraving={item=>{void removeEngraving(item);}}
   onUseStoredEngraving={item=>{void useStoredEngraving(item);}}

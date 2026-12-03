@@ -1,9 +1,10 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {Newspaper,UsersRound,ChevronLeft,ChevronRight,ChevronDown} from 'lucide-react';
+import {Newspaper,UsersRound,ChevronLeft,ChevronRight,ChevronDown,Mail} from 'lucide-react';
 import {NewspaperCanvas} from '@/components/newspaper/NewspaperCanvas';
 import {NewspaperTeam} from '@/components/newspaper/NewspaperTeam';
+import {PublicNewspaperLetters} from '@/components/newspaper/PublicNewspaperLetters';
 import {formatDate} from '@/lib/calendar/harptos';
 import {NEWSPAPER_FONTS,NEWSPAPER_TEMPLATES,safeNewspaperBlocks,type NewspaperEdition,
   type NewspaperFont,type NewspaperStaffMember,type NewspaperTemplate} from '@/lib/newspaper/model';
@@ -78,7 +79,7 @@ function PublicNewspaper(){
   const [selectedParam]=useUrlParam('edicao','');
   const selected=selectedParam||null;
   const [viewParam]=useUrlParam('ver','edicoes');
-  const view:'edicoes'|'redacao'=viewParam==='redacao'?'redacao':'edicoes';
+  const view:'edicoes'|'redacao'|'cartas'=viewParam==='redacao'||viewParam==='cartas'?viewParam:'edicoes';
   const [editionsOpen,setEditionsOpen]=useState(false);
   const editionsTrigger=useRef<HTMLButtonElement>(null);
   const editionsMenu=useRef<HTMLElement>(null);
@@ -99,7 +100,7 @@ function PublicNewspaper(){
     document.addEventListener('keydown',escape);
     return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
   },[editionsOpen]);
-  useEffect(()=>{if(view==='redacao')setEditionsOpen(false);},[view]);
+  useEffect(()=>{if(view!=='edicoes')setEditionsOpen(false);},[view]);
 
   const list=useQuery({queryKey:['public-newspaper-list'],queryFn:()=>getJson<ListReply>('/api/public/newspaper'),
     staleTime:60_000,retry:1});
@@ -165,7 +166,9 @@ function PublicNewspaper(){
             <span>Seguinte</span><ChevronRight size={18}/>
           </button>
         </nav>}
-        {view==='edicoes'&&items.length>0&&<span className="public-folha-toolbar-balance" aria-hidden="true"/>}
+        {/* Cartas à Redação: no espaço à direita da barra, em qualquer aba. */}
+        <a className="public-folha-letters-link" aria-current={view==='cartas'?'page':undefined}
+          {...urlLinkProps({ver:'cartas'})} href={newTabHref({ver:'cartas'})}><Mail size={16} aria-hidden="true"/> Cartas</a>
       </div>
       {editionsOpen&&view==='edicoes'&&<nav
         ref={editionsMenu} id="public-folha-editions-menu"
@@ -182,10 +185,11 @@ function PublicNewspaper(){
         </li>)}</ul>:<p>Nenhuma edição publicada.</p>)}
       </nav>}
     </div>
-    {list.isPending&&<p role="status" className="public-folha-status">Abrindo o arquivo do jornal…</p>}
-    {list.isError&&<FolhaProblem embed={embed} title="A prensa da Folha está parada"
+    {view!=='cartas'&&list.isPending&&<p role="status" className="public-folha-status">Abrindo o arquivo do jornal…</p>}
+    {view!=='cartas'&&list.isError&&<FolhaProblem embed={embed} title="A prensa da Folha está parada"
       detail={(list.error instanceof Error?list.error.message+' ':'')+'As edições publicadas continuam guardadas; tente de novo em instantes.'}
       onRetry={()=>void list.refetch()} retrying={list.isFetching}/>}
+    {view==='cartas'&&<div className="public-folha-layout"><PublicNewspaperLetters visitor={visitorId}/></div>}
     {list.data&&view==='redacao'&&(staff.length?<NewspaperTeam staff={staff}/>:
       <p className="public-folha-status">A Redação ainda não apresentou sua equipe.</p>)}
     {list.data&&view==='edicoes'&&(items.length===0?<p className="public-folha-status">Nenhuma edição publicada ainda.</p>:

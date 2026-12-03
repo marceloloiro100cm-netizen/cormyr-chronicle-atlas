@@ -11,6 +11,8 @@ vi.mock('@/lib/newspaper/data',()=>({
  signedCommissionImage:vi.fn(async()=>'blob:imagem-da-casa'),
  signedNewspaperAsset:vi.fn(async()=>'blob:imagem'),
  signedEngravingImage:vi.fn(async()=>'blob:gravura'),
+ engravingImageOrigin:(item:{image_path:string|null;public_src:string|null})=>
+  item.public_src?'public':item.image_path?'firebase':'none',
 }));
 vi.mock('./NewspaperCalendar',()=>({
  NewspaperCalendar:({onWriteAbout}:{onWriteAbout:(date:string,title?:string)=>void})=>
@@ -173,6 +175,23 @@ describe('Redação A Folha Sem Selo',()=>{
   expect(labels.indexOf('Missivas')).toBe(labels.indexOf('Configurações')-1);
   fireEvent.click(screen.getByRole('link',{name:'Missivas'}));
   expect(screen.getByText('Leitor de missivas')).toBeInTheDocument();
+ });
+ it('Teia de Relações vira item do menu lateral, em área larga e só de consulta',()=>{
+  render(<NewspaperEditorialDesk {...fixture()} teia={<p>Mapa da Teia</p>}/>);
+  fireEvent.click(screen.getByRole('link',{name:'Teia de Relações'}));
+  expect(screen.getByText('Mapa da Teia')).toBeInTheDocument();
+  expect(screen.getByRole('heading',{name:'Teia de Relações'})).toBeInTheDocument();
+ });
+ it('Cartas à Redação vira item do menu com o número de cartas aguardando',()=>{
+  render(<NewspaperEditorialDesk {...fixture()} cartas={<p>Fila de cartas</p>} cartasPending={2}/>);
+  expect(screen.getByLabelText('2 carta(s) aguardando decisão')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link',{name:/Cartas à Redação/}));
+  expect(screen.getByText('Fila de cartas')).toBeInTheDocument();
+ });
+ it('sem a Teia, o menu não mostra o item',()=>{
+  render(<NewspaperEditorialDesk {...fixture()}/>);
+  expect(screen.queryByRole('link',{name:'Teia de Relações'})).toBeNull();
+  expect(screen.queryByRole('link',{name:/Cartas/})).toBeNull();
  });
  it('sem o leitor de missivas, o menu não mostra o item',()=>{
   render(<NewspaperEditorialDesk {...fixture()}/>);

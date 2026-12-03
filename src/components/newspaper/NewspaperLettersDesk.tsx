@@ -1,0 +1,105 @@
+import {useMemo,useState} from 'react';
+import {Check,X,Undo2,MailOpen} from 'lucide-react';
+import type {EditorLetter,LetterState} from '@/lib/newspaper/letters';
+import {LETTER_LIMITS} from '@/lib/newspaper/letters';
+
+/**
+ * Cartas à Redação, visão do Editor-Chefe: fila de cartas enviadas pelos
+ * leitores do site. Aprovar publica a carta no botão "Cartas" do Jornal;
+ * recusar só a tira da fila (ela continua guardada e pode ser reaberta).
+ * Nada é apagado por aqui.
+ */
+type Filter=LetterState;
+const FILTERS:readonly {id:Filter;label:string;empty:string}[]=[
+  {id:'pending',label:'Aguardando',empty:'Nenhuma carta aguardando decisão.'},
+  {id:'approved',label:'Publicadas',empty:'Nenhuma carta publicada ainda.'},
+  {id:'rejected',label:'Recusadas',empty:'Nenhuma carta recusada.'},
+];
+const realDate=(iso:string|null)=>{
+  if(!iso)return '';
+  const d=new Date(iso);
+  return Number.isNaN(d.getTime())?'':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+};
+
+export function NewspaperLettersDesk({letters,loading,error,onRetry,onReview}:{
+  letters:readonly EditorLetter[];
+  loading:boolean;
+  error:string|null;
+  onRetry:()=>void;
+  onReview:(letter:EditorLetter,state:LetterState,note:string)=>Promise<void>;
+}){
+  const [filter,setFilter]=useState<Filter>('pending');
+  const [busy,setBusy]=useState<string|null>(null);
+  const [failure,setFailure]=useState<string|null>(null);
+  const [notes,setNotes]=useState<Record<string,string>>({});
+  const counts=useMemo(()=>({
+    pending:letters.filter(l=>l.state==='pending').length,
+    approved:letters.filter(l=>l.state==='approved').length,
+    rejected:letters.filter(l=>l.state==='rejected').length,
+  }),[letters]);
+  const visible=useMemo(()=>{
+    const rows=letters.filter(l=>l.state===filter);
+    // Fila em ordem de chegada; publicadas e recusadas das mais recentes.
+    return filter==='pending'?[...rows].sort((a,b)=>a.createdAt.localeCompare(b.createdAt))
+      :[...rows].sort((a,b)=>(b.reviewedAt??b.createdAt).localeCompare(a.reviewedAt??a.createdAt));
+  },[letters,filter]);
+  const decide=async(letter:EditorLetter,state:LetterState)=>{
+    setBusy(letter.id);setFailure(null);
+    try{await onReview(letter,state,notes[letter.id]??letter.reviewNote);}
+    catch(e){
+      const message=e instanceof Error?e.message:'';
+      setFailure(/conflict|409/.test(message)?
+        'Esta carta mudou em outra tela. A lista foi atualizada; confira e decida de novo.':
+        'Não foi possível registrar a decisão. Nada foi perdido; tente de novo.');
+    }finally{setBusy(null);}
+  };
+
+  return <div className="folha-letters">
+    <div className="folha-letters-filters" role="tablist" aria-label="Filtrar cartas">
+      {FILTERS.map(f=><button key={f.id} type="button" role="tab" aria-selected={filter===f.id}
+        onClick={()=>setFilter(f.id)}>
+        {f.label}<span className="folha-archive-count">{counts[f.id]}</span>
+      </button>)}
+    </div>
+    {error&&<p role="alert" className="folha-check">{error}{' '}
+      <button type="button" className="folha-notice-action" onClick={onRetry}>Tentar de novo</button></p>}
+    {failure&&<p role="alert" className="folha-check">{failure}</p>}
+    {loading&&<p role="status" className="folha-empty-copy">Abrindo a correspondência…</p>}
+    {!loading&&!error&&visible.length===0&&<p className="folha-empty-copy">
+      {FILTERS.find(f=>f.id===filter)?.empty}</p>}
+    <ol className="folha-letters-list">
+      {visible.map(letter=><li key={letter.id} className="folha-letter" data-state={letter.state}>
+        <article aria-label={`Carta de ${letter.characterName}`}>
+          <header>
+            <MailOpen size={18} aria-hidden="true"/>
+            <div className="folha-archive-meta">
+              <strong>{letter.characterName}</strong>
+              <small>{letter.region} · recebida em {realDate(letter.createdAt)}
+                {letter.senderTag&&<> · remetente #{letter.senderTag}</>}
+                {letter.reviewedAt&&letter.state!=='pending'&&<> · decidida em {realDate(letter.reviewedAt)}</>}
+              </small>
+            </div>
+          </header>
+          <p className="folha-letter-text">{letter.text}</p>
+          <label className="folha-letter-note">Nota da Redação (só a Redação vê)
+            <input maxLength={LETTER_LIMITS.noteMax} value={notes[letter.id]??letter.reviewNote}
+              onChange={e=>setNotes(n=>({...n,[letter.id]:e.target.value}))}
+              placeholder="Opcional: motivo da recusa, edição em que saiu…"/>
+          </label>
+          <div className="folha-letter-actions">
+            {letter.state!=='approved'&&<button type="button" className="folha-letter-approve"
+              disabled={busy!==null} onClick={()=>void decide(letter,'approved')}>
+              <Check size={16} aria-hidden="true"/>{letter.state==='pending'?'Aprovar e publicar':'Aprovar'}</button>}
+            {letter.state!=='rejected'&&<button type="button" disabled={busy!==null}
+              onClick={()=>void decide(letter,'rejected')}>
+              <X size={16} aria-hidden="true"/>{letter.state==='approved'?'Retirar do Jornal':'Recusar'}</button>}
+            {letter.state!=='pending'&&<button type="button" disabled={busy!==null}
+              onClick={()=>void decide(letter,'pending')}>
+              <Undo2 size={16} aria-hidden="true"/>Voltar à fila</button>}
+            {busy===letter.id&&<span role="status">Registrando…</span>}
+          </div>
+        </article>
+      </li>)}
+    </ol>
+  </div>;
+}

@@ -183,7 +183,8 @@
 .folha-date-flyout p{font-size:.84rem;margin:10px 0}
 .folha-date-flyout .harptos-picker{color:#392a1d;border-color:#b88d57}
 .folha-date-flyout button{color:#342819}
-.folha-toolbar{display:grid;grid-template-columns:1.05fr 1fr 1fr 1fr .8fr;
+/* Seis ações numa linha só: Escrever, Anexar, Pré-visualizar, Cópia, Publicar e Arquivar. */
+.folha-toolbar{display:grid;grid-template-columns:1.15fr 1fr 1fr 1.1fr 1fr .8fr;
  gap:11px;margin:15px 0}
 .folha-toolbar button{
  background:linear-gradient(#f8edda,#ebd3a8);
@@ -373,7 +374,6 @@
  .folha-date{grid-column:1/-1;border-left:0;border-top:1px solid #a88a61;padding:9px 0 0}
  .folha-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .folha-toolbar button{min-height:47px;padding:9px 5px}
- .folha-toolbar button:last-of-type{grid-column:1/-1}
  .folha-workspace{grid-template-columns:1fr}
  .folha-demo-paper{padding:12px}
  .folha-demo-main{grid-template-columns:1fr 70px}
@@ -469,8 +469,10 @@
 
 /* Selo do aviso: botões lado a lado */
 .folha-icon-picker{display:grid;gap:6px;margin:6px 0}
-.folha-icon-picker>div{display:flex;flex-wrap:wrap;gap:6px}
-.folha-icon-picker button{width:40px;height:40px;font-size:1.25rem;border:1px solid #b99867;border-radius:6px;background:#fbf3e4;cursor:pointer}
+/* Os seis selos sempre na mesma linha: dividem a largura do painel em partes iguais. */
+.folha-icon-picker>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.folha-icon-picker button{width:100%;min-width:0;height:auto;aspect-ratio:1;max-height:40px;padding:0;
+ font-size:clamp(.95rem,1.1vw,1.2rem);line-height:1;border:1px solid #b99867;border-radius:6px;background:#fbf3e4;cursor:pointer}
 .folha-icon-picker button[aria-pressed="true"]{background:#4a2052;box-shadow:0 0 0 2px #e6c275}
 
 /* Arquivo: lixeira ao lado de cada edição */
@@ -531,6 +533,14 @@
 .folha-engraving-square img,.folha-engraving-placeholder{width:100%;height:100%;object-fit:cover;display:block}
 .folha-engraving-tile figcaption{font-size:.78rem;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .folha-engraving-controls{display:flex;justify-content:space-between;align-items:center}
+/* Gravura sem imagem utilizável: diz o motivo em vez de um quadro vazio. */
+.folha-engraving-placeholder{display:grid!important;place-items:center;padding:8px;box-sizing:border-box;
+ background:repeating-linear-gradient(45deg,#efe0bf 0 8px,#e8d6b0 8px 16px);color:#6a4a2e;text-align:center;
+ font:600 .72rem/1.3 system-ui,sans-serif;filter:none!important}
+.folha-engraving-placeholder[data-status=legacy],.folha-engraving-placeholder[data-status=error]{color:#7a2e24}
+.folha-engraving-placeholder[data-status=loading] span{opacity:.7}
+.folha-engraving-replace{justify-self:stretch!important;justify-content:center;padding:5px 8px!important;font-size:.76rem!important}
+.folha-engraving-error{color:#7a2e24;font-size:.72rem}
 .folha-engraving-controls>button:not(.folha-dot){padding:4px;border:1px solid rgba(80,50,20,.4);background:#fff8e6}
 .folha-dot{width:22px;height:22px;border-radius:50%;border:2px solid #7e2529;background:#fffdf5;padding:0}
 .folha-dot.on{background:radial-gradient(circle,#7e2529 0 45%,#fffdf5 50%)}
@@ -640,6 +650,57 @@
 .folha-check{padding:12px 15px;border:1px solid #b78a3a;border-radius:8px;background:#fbf0d2;margin:0 0 12px;color:#4a3114}
 .folha-check ul{margin:8px 0;padding-left:20px;display:grid;gap:4px}
 .folha-check-actions{display:flex;flex-wrap:wrap;gap:8px}
+/* Arquivo: andamento em destaque, publicadas e histórico recolhido. */
+.folha-archive-meta{display:grid;gap:3px;min-width:0}
+.folha-archive-meta strong{display:block;font:700 .98rem Georgia,serif;color:#3a2418}
+.folha-archive-meta small{display:block;color:#75543a;font-size:.8rem;overflow-wrap:anywhere}
+.folha-archive-local .folha-archive-row{padding:8px 0;border-top:1px solid rgba(120,85,50,.22);align-items:center}
+.folha-archive-local .folha-check-actions button,.folha-recovery-consolidate button,.folha-archive-secondary{
+ padding:5px 10px;border:1px solid #b38b58;border-radius:6px;background:#fff6dc;color:#3d1f35;
+ font:600 .8rem system-ui,sans-serif;cursor:pointer}
+.folha-archive-local .folha-check-actions button:hover:not(:disabled),.folha-archive-secondary:hover{background:#f0d5a4}
+.folha-archive-local .folha-check-actions button:disabled{opacity:.5;cursor:not-allowed}
+.folha-archive-secondary{display:inline-flex;align-items:center;gap:6px;padding:9px 13px}
+.folha-archive-working{margin:14px 0 18px;padding:14px 16px;border:2px solid #a67b4b;border-radius:10px;
+ background:linear-gradient(#fff8e6,#f5e6c4);box-shadow:inset 0 1px #fff8}
+.folha-archive-kicker{margin:0 0 8px;font:700 .72rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7b3b4f}
+.folha-archive-working-main{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.folha-archive-working .folha-archive-meta strong{font-size:1.2rem}
+.folha-archive-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.folha-archive-actions .folha-archive-trash{width:44px}
+.folha-archive-published{margin-bottom:16px}
+.folha-archive-history{margin:12px 0;padding:0 14px;border:1px solid #c9a96d;border-radius:9px;background:#fbf1da}
+.folha-archive-history>summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;
+ font:700 1rem Georgia,serif;color:#3d1f35;list-style:none}
+.folha-archive-history>summary::-webkit-details-marker{display:none}
+.folha-archive-history>summary::after{content:"▸";margin-left:auto;color:#7b3b4f;transition:transform .15s}
+.folha-archive-history[open]>summary::after{transform:rotate(90deg)}
+.folha-archive-history[open]{padding-bottom:12px}
+.folha-archive-count{min-width:24px;padding:1px 8px;border-radius:999px;background:#e8d3a8;color:#4a2b1c;
+ font:700 .75rem system-ui,sans-serif;text-align:center}
+.folha-recovery-consolidate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;
+ border-top:1px dashed rgba(120,85,50,.4);font-size:.85rem;color:#5d3f2a}
+/* Cartas à Redação: fila do Editor-Chefe. */
+.folha-letters-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.folha-letters-filters button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #b38b58;
+ border-radius:999px;background:#fff6dc;color:#3d1f35;font:600 .88rem system-ui,sans-serif}
+.folha-letters-filters button[aria-selected=true]{background:#562440;color:#f7dfb4;border-color:#3b142d}
+.folha-letters-filters button[aria-selected=true] .folha-archive-count{background:#f2d5a1;color:#3b142d}
+.folha-letters-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.folha-letter article{padding:14px 16px;border:1px solid #b89b77;border-left:5px solid #b9965f;border-radius:9px;background:#fff6e1}
+.folha-letter[data-state=approved] article{border-left-color:#5d7f45}
+.folha-letter[data-state=rejected] article{border-left-color:#9a5a4e;background:#f8eadf}
+.folha-letter header{display:flex;align-items:flex-start;gap:10px;color:#562440}
+.folha-letter-text{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 Georgia,serif;color:#33231b}
+.folha-letter-note{display:grid;gap:4px;font:600 .8rem system-ui,sans-serif;color:#5d3f2a}
+.folha-letter-note input{padding:7px 9px;border:1px solid #b99867;border-radius:6px;background:#fffdf6;font:400 .88rem system-ui,sans-serif}
+.folha-letter-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.folha-letter-actions button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #b38b58;
+ border-radius:7px;background:#fff6dc;color:#3d1f35;font:600 .84rem system-ui,sans-serif}
+.folha-letter-actions button.folha-letter-approve{background:#3f5f30;border-color:#2f4a23;color:#f4f0dc}
+.folha-letter-actions button:disabled{opacity:.55;cursor:not-allowed}
+.folha-teia-reader{margin-top:8px;border-radius:10px;overflow:hidden;background:#f8f2e7}
+.folha-teia-section .folha-teia-reader>section{padding-left:0;padding-right:0}
 .folha-slash-backdrop{position:fixed;inset:0;z-index:60;background:#1f0b1a99;display:grid;place-items:center;padding:16px}
 .folha-slash-menu{width:min(380px,100%);max-height:90vh;overflow:auto;background:#f5e6c4;border:2px solid #a67b4b;border-radius:10px;
  padding:12px;display:grid;gap:6px;box-shadow:0 12px 32px #0007;color:#3a2418}

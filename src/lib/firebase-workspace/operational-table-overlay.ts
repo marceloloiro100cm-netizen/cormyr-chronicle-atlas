@@ -28,9 +28,24 @@ type TableConfig={
  fields:readonly string[];
  /** Valores padrão de uma linha nova (id, datas, situação). */
  create:(row:Row,now:string)=>Row;
+ /** Validação extra dos campos enviados (opcional). */
+ check?:(row:Row)=>void;
  maxRows:number;maxBytes:number;
 };
 const editorial=(p:Profile)=>p==='editor'||p==='narrador';
+/**
+ * Gravuras: a imagem gravada pela Redação só pode ser um arquivo registrado
+ * no acervo Firebase de gravuras. O caminho antigo (acervo anterior ao
+ * Firebase) é guardado em legacy_image_path ao reenviar, nunca descartado.
+ */
+const FIREBASE_ENGRAVING=/^newspaper-media\/[a-f0-9]{64}\/engraving\/[0-9a-f]{8}-[0-9a-f-]{27,36}\.(?:png|jpe?g|webp)$/;
+function checkEngravingRow(row:Row){
+ if('image_path' in row&&row['image_path']!==null&&
+    (typeof row['image_path']!=='string'||!FIREBASE_ENGRAVING.test(row['image_path'])))fail('invalid_engraving_image');
+ if('legacy_image_path' in row&&row['legacy_image_path']!==null&&
+    (typeof row['legacy_image_path']!=='string'||row['legacy_image_path'].length<1||
+     row['legacy_image_path'].length>300||row['legacy_image_path'].includes('..')))fail('invalid_engraving_image');
+}
 const narrator=(p:Profile)=>p==='narrador';
 export const OVERLAY_TABLES:Readonly<Record<string,TableConfig>>={
  campaign_newspaper_story_models:{key:'id',read:editorial,write:editorial,
@@ -38,7 +53,8 @@ export const OVERLAY_TABLES:Readonly<Record<string,TableConfig>>={
   create:(r,now)=>({id:r['id']??randomUUID(),description:'',blocks:[],created_at:now,updated_at:now,...r}),
   maxRows:100,maxBytes:300_000},
  campaign_newspaper_engravings:{key:'id',read:editorial,write:editorial,
-  ops:['insert','update','delete'],fields:['id','name','image_path','public_src','in_collection'],
+  ops:['insert','update','delete'],fields:['id','name','image_path','public_src','in_collection','legacy_image_path'],
+  check:checkEngravingRow,
   create:(r,now)=>({id:r['id']??randomUUID(),image_path:null,public_src:null,in_collection:true,created_at:now,...r}),
   maxRows:300,maxBytes:8_000},
  campaign_newspaper_settings:{key:'id',read:editorial,write:editorial,
@@ -130,6 +146,7 @@ function clean(config:TableConfig,raw:unknown):Row{
   if(!config.fields.includes(field)&&field!=='updated_at'&&field!=='created_at')fail('field_not_allowed');
  }
  if(Buffer.byteLength(JSON.stringify(row),'utf8')>config.maxBytes)fail('row_too_large',413);
+ config.check?.(row);
  return row;
 }
 
