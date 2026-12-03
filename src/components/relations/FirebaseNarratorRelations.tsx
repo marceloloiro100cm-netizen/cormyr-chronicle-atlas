@@ -7,7 +7,7 @@ import {useCallback,useEffect,useId,useMemo,useRef,useState,type FormEvent,
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {vassalCrestUrl} from '@/lib/house/vassal-links';
 import {heraldicCrestUrl,heraldicHouseKey} from '@/lib/house/heraldry';
-import {diplomaticHouseTokenUrl} from '@/lib/relations/house-token-artwork';
+import {diplomaticHouseTokenId,diplomaticHouseTokenUrl} from '@/lib/relations/house-token-artwork';
 import {FirebaseNarratorConsequences} from './FirebaseNarratorConsequences';
 import {FirebaseRelationsSharingDesk} from './FirebaseRelationsSharingDesk';
 import {FirebaseRelationsHierarchy} from './FirebaseRelationsHierarchy';
@@ -184,21 +184,25 @@ function RelationCrest({entity,x,y,diameter}:{entity:Entity|undefined;x:number;y
   const [broken,setBroken]=useState<ReadonlySet<string>>(()=>new Set());
   const clipId='relations-crest-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
   if(entity&&entity.kind!=='house')return <EntitySymbol kind={entity.kind} x={x} y={y} size={diameter}/>;
+  const tokenId=entity?.kind==='house'?diplomaticHouseTokenId(entity.name):null;
   const token=entity?.kind==='house'?diplomaticHouseTokenUrl(entity.name):null;
+  const preview=tokenId?'/api/firebase-relations-token?id='+encodeURIComponent(tokenId)+'&size=320':null;
   const local=entity?.kind==='house'?
     vassalCrestUrl(entity.crest)??heraldicCrestUrl(heraldicHouseKey(entity.name)):null;
   // Token thumbnails are visual-only and publicly shared by the Narrator.
   // Never replace canonical crests or the House's historical flag artwork.
   const localImage=local&&(local.startsWith('/cormyr/')||
     local.startsWith('/house-flags/'))&&!broken.has(local)?local:null;
-  const tokenImage=token&&!broken.has(token)?token:null;
-  const image=tokenImage??localImage;
+  // Catalogued tokens never become flags, even if both preview requests fail.
+  // Keep the SVG image node and canonical identity so export can retry at HD.
+  const image=preview?(broken.has(preview)?token:preview):localImage;
   return image?<g>
     <defs><clipPath id={clipId}><circle cx={x} cy={y} r={diameter/2}/></clipPath></defs>
     <image key={image} x={x-diameter/2} y={y-diameter/2}
       width={diameter} height={diameter} href={image} clipPath={`url(#${clipId})`}
+      data-export-token-id={tokenId??undefined}
       preserveAspectRatio="xMidYMid meet"
-      onError={()=>setBroken(old=>new Set(old).add(image))} aria-label={'Brasão da '+(entity?.name??'Casa')}/>
+      onError={()=>setBroken(old=>old.has(image)?old:new Set(old).add(image))} aria-label={'Brasão da '+(entity?.name??'Casa')}/>
   </g>:
     <text x={x} y={y+7} textAnchor="middle" fill="#754222" fontSize={diameter*.45}>◆</text>;
 }

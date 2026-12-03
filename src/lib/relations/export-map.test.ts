@@ -70,3 +70,18 @@ it('mantém a arte local somente quando ela já é a imagem exibida no mapa',asy
  expect(out.missingImages).toBe(0);
  expect(out.content).toContain('data:image/webp;base64,');
 });
+
+it.each(['letter','snapshot'] as const)('usa identidade do token, nunca a bandeira presente no DOM (%s)',async mode=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 900 525');
+ svg.innerHTML='<image href="/house-flags/player-ashkar.webp" data-export-token-id="knownPublicId"/>';
+ vi.spyOn(svg,'getBoundingClientRect').mockReturnValue({width:1200,height:500,x:0,y:0,top:0,right:1200,bottom:500,left:0,toJSON:()=>({})});
+ const fetcher=vi.fn().mockResolvedValue({ok:true,blob:async()=>new Blob(['token'],{type:'image/png'})});
+ vi.stubGlobal('fetch',fetcher);
+ const out=await (mode==='snapshot'?serializeDiplomaticSnapshot:serializeDiplomaticMap)(svg,'Casa','Recorte');
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ expect(fetcher).toHaveBeenCalledWith('/api/firebase-relations-token?id=knownPublicId',expect.anything());
+ expect(out.missingImages).toBe(0);
+ expect(out.content).toContain('data:image/png;base64,dG9rZW4=');
+ expect(out.content).not.toContain('/house-flags/');
+});

@@ -4,12 +4,14 @@ import {isPublicDiplomaticTokenId} from '@/lib/relations/house-token-artwork';
 // Fixed public asset catalog only. No arbitrary URL, credentials or private Drive access.
 const fail=(status:number)=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 async function handle(request:Request):Promise<Response>{
- const id=new URL(request.url).searchParams.get('id')??'';
+ const params=new URL(request.url).searchParams;
+ const id=params.get('id')??'';
+ const size=params.get('size')==='320'?'320':'1024';
  if(!/^[\w-]{10,100}$/.test(id)||!isPublicDiplomaticTokenId(id))return fail(404);
  const signal=AbortSignal.timeout(10000);
  try{
   let url=new URL('https://drive.google.com/thumbnail');
-  url.searchParams.set('id',id);url.searchParams.set('sz','w1024');
+  url.searchParams.set('id',id);url.searchParams.set('sz','w'+size);
   for(let hop=0;hop<5;hop++){
    const response=await fetch(url,{redirect:'manual',signal,credentials:'omit'});
    if(response.status>=300&&response.status<400){

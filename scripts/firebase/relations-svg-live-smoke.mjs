@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {stripTypeScriptTypes} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {diplomaticHouseTokenUrl} from '../../src/lib/relations/house-token-artwork.ts';
-const names=['Grandragon','Ashkar','Blacksilver','Burnig','Fewmerry','Goldfin','Grantass','Hinniven','Indimber','Morler','Susfridun','Qazir','Greenhorns','Hardcastle'];
+const names=['Phelles','Grandragon','Evenhand','Vaylan','Stonecastle','Brightaxe','Dauntinghorn','Huntinghorn','Iverson','Mantlepard','Rowanmantle','Thundersword','Calantar','Crownsilver'];
 const origin='https://atlas.cormyr.com.br';
 const assets=names.map(name=>({name,url:diplomaticHouseTokenUrl(name)}));
 if(assets.some(a=>!a.url))throw Error('Missing public token mapping');
@@ -26,6 +26,9 @@ try{
    const a=assets[i],x=(i%7)*140,y=Math.floor(i/7)*140;
    const img=document.createElementNS(ns,'image');
    for(const [k,v] of Object.entries({href:a.url,x:x+10,y:y+10,width:120,height:120}))img.setAttribute(k,String(v));
+   img.setAttribute('data-export-token-id',new URL(a.url).searchParams.get('id'));
+   // Reproduce the reported regression: the DOM can carry an old flag href.
+   if(i===0)img.setAttribute('href','/house-flags/player-ashkar.webp');
    svg.append(img);
   }
   document.body.append(svg);
@@ -50,6 +53,7 @@ try{
     if(!href?.startsWith('data:image/'))throw Error('External image reference');
     const probe=new Image();probe.src=href;await probe.decode();
     if(!probe.naturalWidth||!probe.naturalHeight)throw Error('Invalid embedded image');
+    if(Math.abs(probe.naturalWidth/probe.naturalHeight-1)>.05)throw Error('Not a square circular-token asset: '+assets[index].name+' '+probe.naturalWidth+'x'+probe.naturalHeight);
    }
   }
   // Rasterize the final SVG and verify each of its 14 cells actually renders.

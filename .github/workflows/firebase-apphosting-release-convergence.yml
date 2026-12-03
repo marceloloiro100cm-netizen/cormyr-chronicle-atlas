@@ -82,7 +82,8 @@ jobs:
   main-serving-convergence:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: offline-contract
-    runs-on: ubuntu-latest
+    # Playwright 1.51 supports Ubuntu 24.04, not the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read

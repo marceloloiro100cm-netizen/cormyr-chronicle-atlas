@@ -191,10 +191,14 @@ export function diplomaticHouseTokenKey(name:string):string {
   return houseNameKey(name);
 }
 
+export function diplomaticHouseTokenId(name:string):string|null {
+  const key=diplomaticHouseTokenKey(name);
+  return PUBLIC_DRIVE_TOKEN_IDS[TOKEN_ALIASES[key]??key]??null;
+}
+
 /** Each map node requests only its thumbnail, not the full 1–2 MB token. */
 export function diplomaticHouseTokenUrl(name:string):string|null {
-  const key=diplomaticHouseTokenKey(name);
-  const id=PUBLIC_DRIVE_TOKEN_IDS[TOKEN_ALIASES[key]??key];
+  const id=diplomaticHouseTokenId(name);
   return id?`https://drive.google.com/thumbnail?id=${id}&sz=w320`:null;
 }
 

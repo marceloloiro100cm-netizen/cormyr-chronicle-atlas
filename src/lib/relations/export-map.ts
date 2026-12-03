@@ -101,7 +101,8 @@ async function embedMapImages(root:SVGSVGElement){
   const img=images[cursor++]!;
   const href=img.getAttribute('href')??img.getAttributeNS(xlink,'href');
   const match=href?.match(/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)&sz=w320$/);
-  const source=match?'/api/firebase-relations-token?id='+encodeURIComponent(match[1]!):href;
+  const tokenId=img.getAttribute('data-export-token-id')??match?.[1];
+  const source=tokenId?'/api/firebase-relations-token?id='+encodeURIComponent(tokenId):href;
   try{
    // Preserve the actual artwork in the live DOM; never substitute a flag.
    if(!source)throw Error('source');
