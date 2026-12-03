@@ -1,5 +1,6 @@
 import {deletedNewspaperIds} from '../../../scripts/firebase/newspaper-deleted.mjs';
 import {createHash} from 'node:crypto';
+import {readLegacyEditionBackup,readMediaBackup} from './newspaper-media-backup.server';
 /** Only images named in a published, independently reviewed edition may be served. */
 const SNAP=/^[a-f0-9]{64}$/;
 const ID=/^[A-Za-z0-9_-]{1,128}$/;
@@ -53,6 +54,7 @@ export async function readPublishedNewspaperImage({
   bad(404,'newspaper_image_not_found');
  let file;
  let expectedHash:string|null=null;
+ let mediaEntry:any=null;
  if(cloud){
   if(typeof e.sourceHistoricId==='string'){
    // A historical copy may reference only the SAME unchanged image of
@@ -78,6 +80,7 @@ export async function readPublishedNewspaperImage({
       v.sourceSnapshotId!==snapshotId||typeof v.sha256!=='string')
     bad(404,'newspaper_image_not_found');
    expectedHash=v.sha256;
+   mediaEntry=v;
    file=bucket.file(block.imagePath);
   }
  }else{
@@ -86,16 +89,24 @@ export async function readPublishedNewspaperImage({
   const [found]=await file.exists();
   if(!found)file=bucket.file('campaign-newspapers/'+block.imagePath);
  }
+ let bytes:Buffer|null=null;
+ let failure:[404|503,string]=[404,'newspaper_image_not_found'];
  const [exists]=await file.exists();
- if(!exists)bad(404,'newspaper_image_not_found');
- const [meta]=await file.getMetadata();
- const size=Number(meta?.size);
- if(!Number.isSafeInteger(size)||size<1||size>MAX_IMAGE_BYTES)
-  bad(404,'newspaper_image_not_found');
- const [bytes]=await file.download();
- if(!Buffer.isBuffer(bytes)||bytes.length!==size||
-    expectedHash&&createHash('sha256').update(bytes).digest('hex')!==expectedHash)
-  bad(503,'newspaper_image_integrity_failed');
+ if(exists){
+  const [meta]=await file.getMetadata();
+  const size=Number(meta?.size);
+  if(Number.isSafeInteger(size)&&size>=1&&size<=MAX_IMAGE_BYTES){
+   const [downloaded]=await file.download();
+   if(!Buffer.isBuffer(downloaded)||downloaded.length!==size||
+      expectedHash&&createHash('sha256').update(downloaded).digest('hex')!==expectedHash)
+    failure=[503,'newspaper_image_integrity_failed'];
+   else bytes=downloaded;
+  }
+ }
+ // Principal ausente ou divergente: cópia reserva do Firebase, verificada pelo SHA-256.
+ bytes??=mediaEntry?await readMediaBackup(bucket,snapshotId,mediaEntry):
+  await readLegacyEditionBackup(db,bucket,snapshotId,block.imagePath);
+ if(!bytes)return bad(...failure);
  const type=imageType(bytes);
  if(!type)return bad(503,'newspaper_image_type_invalid');
  // A signed public edition already has an immutable, reviewed source. The

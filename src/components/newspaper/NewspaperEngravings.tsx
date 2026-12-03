@@ -17,7 +17,8 @@ function useEngravingImage(item:Pick<NewspaperEngraving,'image_path'|'public_src
  const path=item.image_path;
  const url=useQuery({queryKey:['newspaper-engraving-url',path],queryFn:()=>signedEngravingImage(path!),
   enabled:origin==='firebase',staleTime:45*60*1000,retry:false});
- const src=origin==='public'?item.public_src:url.data??null;
+ // Firebase indisponível: o arquivo fixo do site (quando há) serve de reserva.
+ const src=origin==='public'?item.public_src:url.data??(url.isError?item.public_src:null)??null;
  const status:EngravingStatus=src?'ready':origin==='firebase'?(url.isError?'error':'loading'):
   origin==='public'?'ready':origin;
  return {src,status};
