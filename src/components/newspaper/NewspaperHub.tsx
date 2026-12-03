@@ -67,10 +67,12 @@ function cloneEditableEdition(edition:NewspaperEdition){
 function safeError(cause:unknown){
  return cause instanceof Error?cause.message:'Não foi possível concluir a operação.';
 }
-export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,missivas}:{
+export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,missivas,teia}:{
  userId:string;editor:boolean;editorial?:boolean;
  /** Editor-Chefe: missivas entregues (somente leitura) como item do menu da Redação. */
  missivas?:ReactNode;
+ /** Editor-Chefe: Teia de Relações em modo de consulta, como item do menu da Redação. */
+ teia?:ReactNode;
  /** Casa do jogador: habilita "Contratar notícia" (1 de Riqueza). */
  houseId?:string;
  onSignout?:()=>void;
@@ -1213,6 +1215,7 @@ const useStoryModel=async(model:StoryModel)=>{
  if(editorial&&editor)return <NewspaperEditorialDesk
   userId={userId} current={current} history={history} reads={reads}
   publicReads={publicReadsQuery.data} {...(missivas!==undefined?{missivas}:{})}
+  {...(teia!==undefined?{teia}:{})}
   loading={editions.isPending&&issuedArchive.isPending} editing={editing} busy={busy}
   archiveNotice={issuedArchive.data?.length&&editions.isPending?
    'Edições publicadas recuperadas; carregando os rascunhos do arquivo privado.':undefined}

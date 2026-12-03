@@ -18,7 +18,10 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     const legacy=source('src/components/players/narrator-missives-hub.tsx');
     expect(legacy).not.toContain("['teia','Teia de Relações']");
     const workspace=source('src/components/players/players-workspace.tsx');
-    expect(workspace).not.toContain('FirebaseNarratorRelations');
+    // Editor-Chefe: a Teia do Narrador entra no menu da Redação somente em modo de consulta.
+    expect(workspace).toContain('<m.FirebaseNarratorRelations readOnly/>');
+    expect(workspace).not.toContain('<FirebaseNarratorRelations/>');
+    expect(workspace).toContain('teia:<Suspense');
     const shell=source('src/components/players/narrator/NarratorWorkspace.tsx');
     expect(shell).toContain("teiaAllowed=firebaseWorkspaceClient()!==null");
     expect(shell).toContain("teiaAllowed&&section==='teia'");
@@ -27,14 +30,14 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(source('src/components/players/narrator/narrator-ui.tsx')).toContain("teia:");
     expect(source('public/cormyr/app.js')).not.toContain('Teia de Relações');
     const bridge=source('src/components/firebase/FirebaseCampaignWorkspace.tsx');
-    expect(bridge).toContain("profile==='editor'&&");
+    // Sem botão flutuante: o Editor-Chefe abre a Teia pelo menu lateral da Redação.
+    expect(bridge).not.toContain('<FirebaseRelationsAudienceLauncher');
     expect(bridge).not.toContain("(profile==='jogador'||profile==='editor')");
     expect(workspace).not.toContain('FirebaseRelationsAudiencePanel');
     expect(bridge).toContain('Áreas do Conselho do Jogador');
     expect(bridge).toContain('<FirebaseRelationsAudiencePanel/>');
     expect(bridge).toContain('relationsOpen');
     expect(bridge).toContain('<PlayersArea onSignOut={onSignOut}/>');
-    expect(bridge).toContain('<FirebaseRelationsAudienceLauncher profile={profile}/>');
     const shared=source('src/components/relations/FirebaseRelationsAudience.tsx');
     expect(shared).toContain("role==='jogador'");
     expect(shared).toContain("role==='editor'");

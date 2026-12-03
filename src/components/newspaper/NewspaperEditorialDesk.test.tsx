@@ -174,6 +174,17 @@ describe('Redação A Folha Sem Selo',()=>{
   fireEvent.click(screen.getByRole('link',{name:'Missivas'}));
   expect(screen.getByText('Leitor de missivas')).toBeInTheDocument();
  });
+ it('Teia de Relações vira item do menu lateral, em área larga e só de consulta',()=>{
+  render(<NewspaperEditorialDesk {...fixture()} teia={<p>Mapa da Teia</p>}/>);
+  fireEvent.click(screen.getByRole('link',{name:'Teia de Relações'}));
+  expect(screen.getByText('Mapa da Teia')).toBeInTheDocument();
+  expect(screen.getByRole('heading',{name:'Teia de Relações'})).toBeInTheDocument();
+ });
+ it('sem a Teia, o menu não mostra o item',()=>{
+  render(<NewspaperEditorialDesk {...fixture()}/>);
+  expect(screen.queryByRole('link',{name:'Teia de Relações'})).toBeNull();
+  expect(screen.queryByRole('link',{name:/Cartas/})).toBeNull();
+ });
  it('sem o leitor de missivas, o menu não mostra o item',()=>{
   render(<NewspaperEditorialDesk {...fixture()}/>);
   expect(screen.queryByRole('link',{name:'Missivas'})).toBeNull();

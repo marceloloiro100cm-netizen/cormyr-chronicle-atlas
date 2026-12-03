@@ -164,7 +164,7 @@ async function action<T>(payload:Record<string,unknown>):Promise<T>{
   if(auth.current()?.uid!==uid)throw Error('Sessão alterada durante a operação.');
   if(!response.ok){
     if(response.status===403||response.status===401)
-      throw Error('Somente o Narrador autorizado pode consultar a Teia de Relações.');
+      throw Error('Esta conta não tem acesso a esta consulta da Teia de Relações.');
     if(response.status===503)
       throw Error('A Teia de Relações ainda não foi habilitada neste ambiente.');
     if(response.status===409)
@@ -618,7 +618,14 @@ const primaryClass='rounded-lg bg-[#7c2d12] px-3 py-2 text-sm font-semibold text
 const compactActionClass='inline-flex min-h-9 items-center justify-center rounded-md border border-amber-900/30 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50';
 const compactPrimaryClass='inline-flex min-h-9 items-center justify-center rounded-md bg-[#7c2d12] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#9a3412] disabled:opacity-50';
 
-export function FirebaseNarratorRelations(){
+/** Abas que dependem de ações exclusivas do Narrador (espionagem, consequências, divulgação). */
+const NARRATOR_ONLY_TABS:readonly Tab[]=['sinais','consequencias','divulgacoes'];
+/**
+ * readOnly: consulta da Redação (Editor-Chefe). Esconde toda escrita e as abas
+ * exclusivas do Narrador; o servidor recusa qualquer escrita desse perfil.
+ */
+export function FirebaseNarratorRelations({readOnly=false}:{readOnly?:boolean}={}){
+  const visibleTabs=readOnly?tabs.filter(t=>!NARRATOR_ONLY_TABS.includes(t.key)):tabs;
   const [data,setData]=useState<Overview|null>(null);
   const [error,setError]=useState('');
   const [success,setSuccess]=useState('');
@@ -973,9 +980,11 @@ export function FirebaseNarratorRelations(){
     className="mx-auto w-full max-w-[1920px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-900/20 bg-[#fffdf8] p-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-amber-900"><DiplomaticSymbol file="04_visoes_perfis/perfil_narrador.svg"/> Chancelaria · Narrador</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-amber-900"><DiplomaticSymbol file="04_visoes_perfis/perfil_narrador.svg"/> {readOnly?'Chancelaria · Consulta da Redação':'Chancelaria · Narrador'}</p>
         <h2 className="font-serif text-2xl font-bold text-stone-900">Teia de Relações</h2>
-        <p className="text-sm text-stone-600">Registros políticos e compromissos de Cormyr. Consulta reservada.</p>
+        <p className="text-sm text-stone-600">{readOnly?
+          'Registros políticos e compromissos de Cormyr, somente para consulta. Alterações ficam com o Narrador.':
+          'Registros políticos e compromissos de Cormyr. Consulta reservada.'}</p>
       </div>
       <button type="button" className={actionClass} disabled={busy} onClick={()=>void load()}>
         <RefreshCw className="mr-2 inline size-4" aria-hidden="true"/>Atualizar
@@ -1000,7 +1009,7 @@ export function FirebaseNarratorRelations(){
     {success&&<div role="status" className="rounded border border-green-700/30 bg-green-50 p-3 text-sm text-green-900">{success}</div>}
     {busy&&!data&&<p role="status">Conferindo acesso e carregando registros…</p>}
     {data&&<>
-      <DiplomaticNavigation tab={tab} tabs={tabs} onChange={next=>{
+      <DiplomaticNavigation tab={tab} tabs={visibleTabs} onChange={next=>{
         setTab(next);setForm(null);
         if(next==='relacoes'&&polarityFilter==='formal')setPolarityFilter('all');
       }}/>
@@ -1029,16 +1038,16 @@ export function FirebaseNarratorRelations(){
           </select>
           </div>
         </div>
-        <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,minWidth:0,maxWidth:"100%"}}>
+        {!readOnly&&<div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,minWidth:0,maxWidth:"100%"}}>
         <button type="button" className={compactPrimaryClass} onClick={()=>startForm('relation')}>
           <Plus className="mr-1 inline size-4" aria-hidden="true"/>Nova relação
         </button>
         <button type="button" className={compactActionClass} onClick={()=>startForm('tie')}>Novo pacto</button>
         <button type="button" className={compactActionClass} onClick={()=>startForm('obligation')}>Novo favor</button>
         <button type="button" className={compactActionClass} onClick={()=>startEntityForm()}>Nova entidade</button>
-        </div>
+        </div>}
       </div>
-      {form&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
+      {form&&!readOnly&&<form onSubmit={e=>void submit(e)} className="space-y-3 rounded-lg border-2 border-amber-900/30 bg-[#fffdf8] p-4">
         <h3 className="font-serif text-lg font-bold">
           {form==='relation'?'Registrar disposição política':
             form==='entity'?(editingEntity?'Editar entidade':'Cadastrar entidade'):
@@ -1139,7 +1148,7 @@ export function FirebaseNarratorRelations(){
             <button className={compactActionClass} type="button" aria-pressed={includeFormal}
               onClick={()=>setIncludeFormal(s=>!s)}>
               {includeFormal?'Ocultar pactos, casamentos e favores':'Mostrar pactos, casamentos e favores'}</button></>}
-            {selected?.kind==='house'&&<button type="button" className={compactActionClass}
+            {!readOnly&&selected?.kind==='house'&&<button type="button" className={compactActionClass}
               aria-expanded={showSharedPreview}
               onClick={()=>setShowSharedPreview(value=>!value)}>
               {showSharedPreview?'Fechar prévia pública':'Prévia publicada para esta Casa'}
@@ -1175,7 +1184,7 @@ export function FirebaseNarratorRelations(){
               placeholder="Nome, motivo ou compromisso…"/>
           </label>
         </div>}
-        {showSharedPreview&&selected?.kind==='house'&&
+        {!readOnly&&showSharedPreview&&selected?.kind==='house'&&
           <FirebaseRelationsNarratorPreview key={selected.id}
             playerName={selected.name}
             houses={[{id:selected.id,name:selected.name}]}
@@ -1233,8 +1242,8 @@ export function FirebaseNarratorRelations(){
               <p className="text-sm" style={{color:relationColor(a.disposition)}}>
                 {a.disposition>0?'+':''}{a.disposition} · {relationLabels[a.disposition]}</p>
               <p className="text-xs text-stone-600">{a.reason}</p>
-              <button className="mt-2 text-xs font-semibold underline" type="button"
-                onClick={()=>startForm('relation',a)}>Revisar disposição</button>
+              {!readOnly&&<button className="mt-2 text-xs font-semibold underline" type="button"
+                onClick={()=>startForm('relation',a)}>Revisar disposição</button>}
             </div>)}
           </div>}
         {filteredMapFormal&&(filteredTies.length>0||filteredObligations.length>0)&&
@@ -1278,7 +1287,7 @@ export function FirebaseNarratorRelations(){
             <div><p className="font-medium">{titleOf(a.source,entities)} <ArrowRight className="inline size-4"/> {titleOf(a.target,entities)}</p>
               <p className="text-sm">{relationLabels[a.disposition]} · {a.disposition>0?'+':''}{a.disposition} · v{a.version}</p>
               <p className="text-xs text-stone-600">{a.reason}</p></div>
-            <button className={actionClass} type="button" onClick={()=>startForm('relation',a)}>Editar</button>
+            {!readOnly&&<button className={actionClass} type="button" onClick={()=>startForm('relation',a)}>Editar</button>}
           </article>)}
         {data.pagination.attitudes.hasMore&&<p className="text-xs text-amber-900">Há relações em outras páginas ainda não carregadas; o filtro atual não equivale a uma busca global.</p>}
         {data.pagination.attitudes.hasMore&&<button type="button" className={actionClass}
@@ -1293,7 +1302,7 @@ export function FirebaseNarratorRelations(){
               <p className="text-sm">{titleOf(t.source,entities)} → {titleOf(t.target,entities)} · {tieTypes.find(v=>v[0]===t.tieType)?.[1]??t.tieType} · {tieStatusLabel[t.status]??t.status}</p>
               {t.terms&&<p className="text-sm text-stone-600">{t.terms}</p>}
               {t.endDate&&<p className="text-xs text-stone-600">Fim de vigência: {t.endDate} (Harptos)</p>}
-              {(tieChoices[t.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
+              {!readOnly&&(tieChoices[t.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
                 {(tieChoices[t.status]??[]).map(([status,label])=>
                   <button key={status} className={actionClass} disabled={busy||paging!==null}
                     type="button" onClick={()=>void transition('tie',t.id,t.version,status)}>
@@ -1311,7 +1320,7 @@ export function FirebaseNarratorRelations(){
               <p className="text-sm">{titleOf(o.debtor,entities)} deve a {titleOf(o.creditor,entities)}</p>
               <p className="text-xs text-stone-600">{o.details}</p>
               {o.dueDate&&<p className="text-xs text-stone-600">Prazo: {o.dueDate} (Harptos)</p>}
-              {(obligationChoices[o.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
+              {!readOnly&&(obligationChoices[o.status]??[]).length>0&&<div className="mt-2 flex flex-wrap gap-2">
                 {(obligationChoices[o.status]??[]).map(([status,label])=>
                   <button key={status} className={actionClass} disabled={busy||paging!==null}
                     type="button" onClick={()=>void transition('obligation',o.id,o.version,status)}>
@@ -1365,7 +1374,7 @@ export function FirebaseNarratorRelations(){
                Consultar Pactos e Favores</button>
            </div>}
        </section>}
-       {tab==='sinais'&&<section className="space-y-4" aria-label="Fontes oficiais consultivas">
+       {tab==='sinais'&&!readOnly&&<section className="space-y-4" aria-label="Fontes oficiais consultivas">
          <h3 className="font-serif text-lg font-bold">Espionagem — {selected?.name??'Casa não selecionada'}</h3>
          <p className="text-sm text-stone-700">
            Consulta privada do Narrador. Os registros não criam alianças,
@@ -1484,7 +1493,7 @@ export function FirebaseNarratorRelations(){
            </section>}
          </>}
        </section>}
-       {tab==='consequencias'&&<div className="space-y-3"><FirebaseNarratorConsequences
+       {tab==='consequencias'&&!readOnly&&<div className="space-y-3"><FirebaseNarratorConsequences
         entities={active} attitudes={data.attitudes} consequences={data.consequences}
         busy={busy} onMutation={payload=>action(payload)}
         onRefresh={load} />
@@ -1525,7 +1534,7 @@ export function FirebaseNarratorRelations(){
               <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span>
                 <span className="block truncate text-xs text-stone-600">{row.region||row.kind}</span></span>
             </button>
-            {row.kind!=='house'&&!row.catalogOnly&&<div className="flex flex-wrap gap-1">
+            {!readOnly&&row.kind!=='house'&&!row.catalogOnly&&<div className="flex flex-wrap gap-1">
               <button type="button" className={actionClass} disabled={busy}
                 aria-label={'Editar entidade '+row.name}
                 onClick={()=>startEntityForm(row)}>Editar</button>
@@ -1537,7 +1546,7 @@ export function FirebaseNarratorRelations(){
         </div>
         {filtered.length===250&&<p className="text-xs">Refine a busca para localizar outras entidades.</p>}
       </section>}
-      {tab==='divulgacoes'&&<FirebaseRelationsSharingDesk
+      {tab==='divulgacoes'&&!readOnly&&<FirebaseRelationsSharingDesk
         onOpenVassalage={id=>{selectFocus('house:'+id);setTab('vassalagens');}}
         onDraftTie={draft=>{
           // Pre-fills the private form only. The Narrator still reviews,

@@ -173,14 +173,15 @@ describe('Teia de Relações — domínio e autorização',()=>{
       requestKey:key(4),expectedVersion:0}));
     assert.equal(transitionAllowed('tie','broken','active'),false);
   });
-  it('does not reveal any records to player, editor, disabled account, or missing identity',async()=>{
+  it('does not reveal any records to player, disabled account, or missing identity',async()=>{
     const f=fixture();
     const check=async(token,action)=>assert.rejects(
       f.service.execute(token,{action}),
       e=>e.status===403||e.status===401);
     await check('valid-jogador','overview');
-    await check('valid-editor','overview');
     await check('unknown-any','overview');
+    // O Editor-Chefe consulta, mas nunca o catálogo de evidências (missivas).
+    await check('valid-editor','listEvidence');
     f.setDisabled(true);
     await check('valid-narrator','overview');
     f.setDisabled(false);
@@ -297,6 +298,52 @@ describe('Teia de Relações — consequências diplomáticas',()=>{
       e=>e.status===409);
   });
 
+  it('lets the Editor-Chefe consult the Narrator Teia but never write, read evidence or espionage',async()=>{
+    const f=fixture({spyEnabled:true});
+    f.put(f.runtime,{...f.store.get(f.runtime),spyReadApproved:true});
+    const op={id:'operation-1',ownerHouseId:a.id,targetType:'house',targetId:b.id,
+      status:'operating',missionKind:'house_recon',assetId:'secret-agent-id',
+      requestedFields:['treasury'],version:2};
+    f.put(f.runtime+'/spyOperations/'+digest('operation:'+op.id),
+      {key:op.id,sourceSnapshotId:snapshot,payload:op});
+    await f.service.execute('valid-narrator',{action:'setAttitude',source:a,target:b,
+      disposition:2,reason:'Aliança selada na corte',expectedVersion:0,requestKey:key(900)});
+    const view=await f.service.execute('valid-editor',{action:'overview'});
+    assert.equal(view.attitudes.length,1);
+    assert.equal(view.attitudes[0].disposition,2);
+    const signals=await f.service.execute('valid-editor',{action:'focusSignals',focus:a});
+    assert.equal(signals.spyCoverage,'restricted');
+    assert.deepEqual(signals.spyMissions,[]);
+    assert.equal(JSON.stringify(signals).includes('operation-1'),false);
+    const narrator=await f.service.execute('valid-narrator',{action:'focusSignals',focus:a});
+    assert.equal(narrator.spyMissions.length,1);
+    for(const action of [
+      {action:'createEntity',kind:'npc',name:'Escriba',region:'Suzail',role:'Cronista',
+        expectedVersion:0,requestKey:key(901)},
+      {action:'setAttitude',source:a,target:b,disposition:-1,reason:'Tentativa do editor',
+        expectedVersion:1,requestKey:key(902)},
+      {action:'createTie',source:a,target:b,tieType:'treaty',title:'Tratado',status:'proposed',
+        reason:'Tentativa do editor',expectedVersion:0,requestKey:key(903)},
+      {action:'createObligation',debtor:a,creditor:b,obligationType:'debt',title:'Dívida',
+        reason:'Tentativa do editor',expectedVersion:0,requestKey:key(904)},
+      {action:'focusSpyArchive',focus:a},
+      {action:'listEvidence'},
+      {action:'listNarratorBulletins'},
+    ])await assert.rejects(f.service.execute('valid-editor',action),
+      e=>e.status===403||e.status===400,action.action);
+    const after=await f.service.execute('valid-narrator',{action:'overview'});
+    assert.equal(after.attitudes[0].disposition,2);
+    assert.deepEqual(after.entities.filter(e=>e.name==='Escriba'),[]);
+  });
+  it('denies the read-only Teia to an editor bound to a House or still changing password',async()=>{
+    const f=fixture();
+    f.put(f.domain+'/access/uid-editor',{userId:'uid-editor',profile:'editor',active:true,admin:false,
+      requirePasswordChange:false,memberHouseIds:[a.id],editHouseIds:[]});
+    await assert.rejects(f.service.execute('valid-editor',{action:'overview'}),e=>e.status===403);
+    f.put(f.domain+'/access/uid-editor',{userId:'uid-editor',profile:'editor',active:true,admin:false,
+      requirePasswordChange:true,memberHouseIds:[],editHouseIds:[]});
+    await assert.rejects(f.service.execute('valid-editor',{action:'overview'}),e=>e.status===403);
+  });
   it('rejects manual effects without a baseline and permits a separate rejection',async()=>{
     const f=fixture(),token='valid-narrator';
     const base={action:'proposeConsequence',source:a,target:b,delta:1,
@@ -417,9 +464,9 @@ describe('Teia de Relações — sinais consultivos de Casas e Espionagem',()=>{
     assert.equal(result.spyMissions[0].role,'target');
   });
 
-  it('denies the focal advisory view to players, editors and inactive identities',async()=>{
+  it('denies the focal advisory view to players and inactive identities',async()=>{
     const f=fixture();
-    for(const token of ['valid-jogador','valid-editor','unknown-any']){
+    for(const token of ['valid-jogador','unknown-any']){
       await assert.rejects(f.service.execute(token,{
         action:'focusSignals',focus:a,
       }),e=>[401,403].includes(e.status));
@@ -531,9 +578,9 @@ describe('Teia de Relações — suserania inversa reconciliada',()=>{
     }),e=>e.status===503);
   });
 
-  it('rejects non-House targets and blocks player/editor access',async()=>{
+  it('rejects non-House targets and blocks player access',async()=>{
     const f=fixture();putEconomy(f);
-    for(const token of ['valid-jogador','valid-editor','unknown-any'])
+    for(const token of ['valid-jogador','unknown-any'])
       await assert.rejects(f.service.execute(token,{
         action:'focusSuzerains',focus:a,
       }),e=>e.status===401||e.status===403);
@@ -855,9 +902,11 @@ describe('Teia de Relações — paginação real no Firestore',()=>{
       {action:'focusRecords',focus:a},
       {action:'getAttitude',source:a,target:b},
     ]){
-      for(const token of ['valid-jogador','valid-editor','unknown-any'])
+      for(const token of ['valid-jogador','unknown-any'])
         await assert.rejects(f.service.execute(token,action),
           e=>e.status===403||e.status===401);
+      // Editor-Chefe: mesma leitura do Narrador, sem escrita.
+      await f.service.execute('valid-editor',action);
     }
     const invalid=[
       {action:'listPage',collection:'access',cursor:null},
@@ -933,9 +982,10 @@ describe('Teia de Relações — histórico paginado e imutável',()=>{
     assert.deepEqual(list.map(x=>x.id),expected.map(x=>x.id));
     assert.equal(new Set(list.map(x=>x.id)).size,235);
   });
-  it('restricts audit cursor access to the active narrator profile',async()=>{
+  it('restricts audit cursor access to the narrator and the read-only Editor-Chefe',async()=>{
     const f=fixture();
-    for(const token of ['valid-jogador','valid-editor','unknown-any']){
+    await f.service.execute('valid-editor',{action:'listPage',collection:'events',cursor:null});
+    for(const token of ['valid-jogador','unknown-any']){
       await assert.rejects(f.service.execute(token,{
         action:'listPage',collection:'events',cursor:null}),
         error=>error.status===403||error.status===401);
@@ -1062,7 +1112,7 @@ describe('Teia compartilhada — público/editor, jogador e moderação exclusiv
         'hidden-agent','secret-attitude','private-treaty'])
         assert.equal(serialized.includes(secret),false,secret);
     }
-    await assert.rejects(f.service.execute('valid-editor',{action:'overview'}),
+    await assert.rejects(f.service.execute('valid-jogador',{action:'overview'}),
       e=>e.status===403);
     await assert.rejects(f.service.execute('valid-jogador',{action:'focusSignals',focus:a}),
       e=>e.status===403);

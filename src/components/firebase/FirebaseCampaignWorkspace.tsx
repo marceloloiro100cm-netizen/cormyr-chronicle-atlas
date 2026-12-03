@@ -4,9 +4,6 @@ import {PlayersArea} from '@/components/players/players-workspace';
 import {activateFirebaseWorkspace, deactivateFirebaseWorkspaceSoon} from '@/lib/firebase-workspace/activate';
 import type {VisualPreviewProfile} from '@/lib/visual-preview/state';
 import {useUrlParam} from '@/lib/navigation/url-state';
-const FirebaseRelationsAudienceLauncher=lazy(()=>
-  import('@/components/relations/FirebaseRelationsAudience')
-    .then(m=>({default:m.FirebaseRelationsAudienceLauncher})));
 const FirebaseRelationsAudiencePanel=lazy(()=>
   import('@/components/relations/FirebaseRelationsAudience')
     .then(m=>({default:m.FirebaseRelationsAudiencePanel})));
@@ -76,9 +73,6 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
       <Suspense fallback={null}>
         <FirebaseRelationsMailShortcut/>
       </Suspense>}
-    {profile==='editor'&&
-      <Suspense fallback={null}>
-        <FirebaseRelationsAudienceLauncher profile={profile}/>
-      </Suspense>}
+    {/* Editor-Chefe: a Teia é um item do menu da Redação (consulta somente leitura). */}
   </>;
 }
