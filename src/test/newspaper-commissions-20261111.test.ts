@@ -62,7 +62,9 @@ describe('Modelos, lixeira e número da edição',()=>{
  it('a interface usa lixeira, selo em botões e a nova legenda de Matérias',()=>{
   const desk=read('src/components/newspaper/NewspaperEditorialDesk.tsx');
   expect(desk).toContain('Escolha o modelo que você quer utilizar.');
-  expect(desk).toContain('folha-archive-trash');
+  // A lixeira do Arquivo vive no componente do Arquivo, usado pela Redação.
+  expect(desk).toContain('<NewspaperArchive');
+  expect(read('src/components/newspaper/NewspaperArchive.tsx')).toContain('folha-archive-trash');
   expect(desk).toContain('folha-icon-picker');
   expect(desk).not.toContain('Selecione uma reportagem para editar no jornal');
  });
