@@ -1,7 +1,7 @@
 // Read-only live smoke: actual browser serializer + real public token endpoint.
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
-import {stripTypeScriptTypes} from 'node:module';
 import {pathToFileURL} from 'node:url';
+import {exportMapClassicScript} from './relations-svg-inline-source.mjs';
 import {diplomaticHouseTokenUrl,publicDiplomaticTokenIds} from '../../src/lib/relations/house-token-artwork.ts';
 const names=['Phelles','Grandragon','Evenhand','Vaylan','Stonecastle','Brightaxe','Dauntinghorn','Huntinghorn','Iverson','Mantlepard','Rowanmantle','Thundersword','Calantar','Crownsilver'];
 const origin='https://atlas.cormyr.com.br';
@@ -15,8 +15,8 @@ try{
  // remain real production requests. No credentials or private data are used.
  await page.route(origin+'/__svg-smoke-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><body style="margin:0;background:#faf5e8"></body>'}));
  await page.goto(origin+'/__svg-smoke-fixture');
- const source=stripTypeScriptTypes(await readFile(new URL('../../src/lib/relations/export-map.ts',import.meta.url),'utf8'),{mode:'strip'}).replaceAll('export async function','async function');
- await page.addScriptTag({content:source+'\nwindow.capture=serializeDiplomaticSnapshot; window.letter=serializeDiplomaticMap;'});
+ await page.addScriptTag({content:await exportMapClassicScript()});
+ if(!await page.evaluate(()=>typeof window.capture==='function'&&typeof window.letter==='function'))throw Error('export-map.ts did not load as a classic script');
  const result=await page.evaluate(async assets=>{
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg');
@@ -42,14 +42,22 @@ try{
   }));
   const capture=await window.capture(svg,'Grandragon','14 brasões públicos');
   const letter=await window.letter(svg,'Grandragon','14 brasões públicos');
-  for(const exported of [capture,letter]){
+  // The snapshot downsizes each crest to the pixels it occupies (#782, WhatsApp
+  // size budget), so its bytes differ from the original. Identity is then
+  // checked visually: both images at 32x32 must match closely, which still
+  // catches a substituted flag or another House's crest.
+  const thumb=async src=>{const im=new Image();im.src=src;await im.decode();const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(im,0,0,32,32);return x.getImageData(0,0,32,32).data;};
+  const sameArtwork=async(a,b)=>{if(a===b)return true;const [p,q]=await Promise.all([thumb(a),thumb(b)]);let d=0;for(let i=0;i<p.length;i++)d+=Math.abs(p[i]-q[i]);return d/p.length<=12;};
+  // Guard the threshold itself: two different Houses must never count as the same crest.
+  for(let i=1;i<expected.length;i++)if(await sameArtwork(expected[0],expected[i]))throw Error('Artwork comparison too loose: '+assets[0].name+' vs '+assets[i].name);
+  for(const [exported,exact] of [[capture,false],[letter,true]]){
    if(exported.missingImages!==0)throw Error('Missing '+exported.missingImages+' crests');
    const parsed=new DOMParser().parseFromString(exported.content,'image/svg+xml');
    const images=Array.from(parsed.querySelectorAll('image'));
    if(images.length!==14)throw Error('Expected 14 images, found '+images.length);
    for(const [index,img] of images.entries()){
     const href=img.getAttribute('href');
-    if(href!==expected[index])throw Error('Wrong artwork: '+assets[index].name);
+    if(exact?href!==expected[index]:!href||!await sameArtwork(href,expected[index]))throw Error('Wrong artwork: '+assets[index].name);
     if(!href?.startsWith('data:image/'))throw Error('External image reference');
     const probe=new Image();probe.src=href;await probe.decode();
     if(!probe.naturalWidth||!probe.naturalHeight)throw Error('Invalid embedded image');
