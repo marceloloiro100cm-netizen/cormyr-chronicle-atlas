@@ -204,10 +204,40 @@ export function diplomaticHouseTokenUrl(name:string):string|null {
 
 export const DIPLOMATIC_HOUSE_TOKEN_COUNT=Object.keys(PUBLIC_DRIVE_TOKEN_IDS).length;
 
+/** Round VTT tokens (04_*_Token_Redondo_VTT.png) for the catalogued guilds and the
+ * trading company, keyed by their stable entity id in cloud-relations-catalog.mjs.
+ * Public "anyone with the link" files from the Narrator's Drive folders:
+ * https://drive.google.com/drive/folders/1TCGWW_7inicoHOhd7ClAAP-b3ZEj56ab (guildas)
+ * https://drive.google.com/drive/folders/1XSomwVsvlOKkPRfYk3R7BUgdTdeR2HVi (companhia)
+ * Visual-only, like the House tokens: never an authorization source.
+ */
+const PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS: Readonly<Record<string,string>> = {
+  'faction:catalog-faction-harpistas': '1J1fWvNhq-EvofPXWk7VukUigBYOAMcD8',
+  'faction:catalog-faction-zhentarim': '1YGWKOcyhZv-h7GEqfgN_UF5EgQmwRVlx',
+  'faction:catalog-faction-alianca-lordes': '15Ncj4rTDjTCEqjXNoFP_VDD7UeJshD22',
+  'faction:catalog-faction-ordem-manopla': '1G7mf-qN1XVp3Wst1gvrgsOO5-fo_ghHa',
+  'faction:catalog-faction-enclave-esmeralda': '1dBUbCiF6jFTF0XlqOhiW4wyURhrY5GWM',
+  'merchant:catalog-merchant-companhia-comercio': '1sYZ-6TtNGN-nIDtmjdpCKiWryMVMlT3d',
+};
+
+export function diplomaticOrganizationTokenId(entity:{kind:string;id:string}):string|null {
+  return PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS[entity.kind+':'+entity.id]??null;
+}
+
+export function diplomaticOrganizationTokenUrl(entity:{kind:string;id:string}):string|null {
+  const id=diplomaticOrganizationTokenId(entity);
+  return id?`https://drive.google.com/thumbnail?id=${id}&sz=w320`:null;
+}
+
+const ALL_PUBLIC_TOKEN_IDS=[
+  ...Object.values(PUBLIC_DRIVE_TOKEN_IDS),
+  ...Object.values(PUBLIC_DRIVE_ORGANIZATION_TOKEN_IDS),
+];
+
 /** Only the public, curated token collection may be fetched by the export endpoint. */
 export function isPublicDiplomaticTokenId(id:string):boolean {
- return Object.values(PUBLIC_DRIVE_TOKEN_IDS).includes(id);
+ return ALL_PUBLIC_TOKEN_IDS.includes(id);
 }
 
 /** Enumerates only the public curated assets for the full-map export smoke. */
-export function publicDiplomaticTokenIds():string[]{return [...new Set(Object.values(PUBLIC_DRIVE_TOKEN_IDS))];}
+export function publicDiplomaticTokenIds():string[]{return [...new Set(ALL_PUBLIC_TOKEN_IDS)];}
