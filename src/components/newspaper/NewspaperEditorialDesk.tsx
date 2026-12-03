@@ -50,10 +50,11 @@ const NAV=[
 const OPTIONAL_SECTIONS=['missivas','teia','cartas'] as const;
 type Section=typeof NAV[number]['id'];
 /** Rótulo curto do seletor do Hub Temporal: cabe na coluna estreita da data. */
+// Rótulo curto para caber no seletor estreito; a data completa fica no title.
 const switchLabel=(edition:NewspaperEdition)=>({
- draft:'Rascunho',cancelled:'Cancelada',
- published:`Nº ${edition.edition_no}`,archived:`Nº ${edition.edition_no} (arquivada)`,
-}[edition.state])+' · '+formatDate(edition.campaign_date);
+ draft:`Rascunho nº ${edition.edition_no}`,cancelled:`Cancelada nº ${edition.edition_no}`,
+ published:`Edição nº ${edition.edition_no}`,archived:`Nº ${edition.edition_no} (arquivada)`,
+}[edition.state]);
 
 export interface NewspaperEditorialProps{
  userId:string;
@@ -750,7 +751,8 @@ export function NewspaperEditorialDesk(props:NewspaperEditorialProps){
        <div>{materialReady?<CheckCircle2 size={18} className="folha-ok"/>:
          <Circle size={18} className="folha-pending"/>}
         <span>{materialReady?'Pronta para publicar':'Falta conteúdo para publicar'}</span></div>
-       {current&&<p>{newspaperStatus(current.state)} · {issueLabel(current)}</p>}
+       {current&&<p>{current.state==='draft'?'Rascunho · sem número oficial':
+        newspaperStatus(current.state)+' · '+issueLabel(current)}</p>}
        {current&&<p>{headlines.length} manchete(s) · {pdfReady?'PDF anexado':'Sem PDF'}</p>}
        {current&&<p className="folha-word-total">{wordsLabel(totalWords)}{minutes>0?` · cerca de ${minutes} min de leitura`:''}</p>}
        {current&&<div className="folha-schedule">

@@ -266,6 +266,15 @@
  * Narrador e o controle hideBattle; narrator-missives-hub.tsx perde o item
  * "Módulo de batalha" do menu. Os demais itens e filtros ficam; os dois
  * hashes foram recapturados com git ls-files -s.
+ * 2026-12-03 (Redação: Cartas, Teia, Arquivo e Gravuras): NewspaperEditorialDesk
+ * ganha os itens opcionais "Cartas à Redação" e "Teia de Relações" (somente
+ * leitura) no menu, barra de seis botões numa linha, selos do Aviso numa linha
+ * e rótulos curtos no seletor de edição; o Arquivo passa a NewspaperArchive
+ * com os mesmos caminhos de recuperação recolhidos em "ver mais".
+ * NewspaperHub encaminha Teia, Cartas e o reenvio de gravuras; players-workspace
+ * entrega a Teia em modo consulta ao Editor-Chefe. newspaper-editorial.css
+ * recebe os estilos dessas áreas. Nenhum controle, filtro ou RPC foi removido;
+ * os quatro hashes foram recapturados com git hash-object após revisão do diff.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -276,12 +285,12 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'507379134d9502465f8010a0e0640a976d7f1940',
+  'src/components/players/players-workspace.tsx':'6f74495756d121d598b41ed162ff82ea0d0d9f97',
   'src/components/players/narrator-missives-hub.tsx':'2a648fbb4e5afa898e9222cb061188f620d3d1a6',
   'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
-  'src/components/newspaper/NewspaperEditorialDesk.tsx':'9d1b5bf9f4780761c11bf4108a183ef0b33ed0ea',
-  'src/components/newspaper/NewspaperHub.tsx':'9729caa18ced9b9220b4ac3790e870042e19b6ca',
-  'src/components/newspaper/newspaper-editorial.css':'c9492268317dd68815ff17197c476cc94c3dfad2',
+  'src/components/newspaper/NewspaperEditorialDesk.tsx':'dae66da5c568ab03625886c9053f3aa645d2c1a9',
+  'src/components/newspaper/NewspaperHub.tsx':'7788b03d6eae8d6a497f5c7e186c9966929967d4',
+  'src/components/newspaper/newspaper-editorial.css':'2bb16493f23e21701d307c5aeaa3188a4a2622f2',
   'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
   'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
   'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',
