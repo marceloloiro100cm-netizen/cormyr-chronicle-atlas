@@ -6,6 +6,8 @@ import {formatDate} from '@/lib/calendar/harptos';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {Icon} from '@/components/players/narrator/narrator-ui';
 import {clearUploadedReply,recoveredUploadedReply} from '@/lib/mail/reply-draft-recovery';
+import {ActionPriorityChoice} from './ActionPriorityChoice';
+import type {ActionPriority} from '../../../../scripts/firebase/mail-action-priority.mjs';
 
 export type ReplySubmitPayload={
  text:string;
@@ -14,6 +16,8 @@ export type ReplySubmitPayload={
  signedBy:string|null;
  deliveryWeek:number|null;
  draft:boolean;
+ /** Marcação da economia de ações; null quando a regra está desligada ou é rascunho. */
+ actionPriority:ActionPriority|null;
 };
 
 export function ChancelariaReplyComposer({
@@ -29,6 +33,7 @@ export function ChancelariaReplyComposer({
  recentSigs=[],
  onCopyThread,
  onSubmit,
+ actionEconomy=false,
 }:{
  textareaId:string;
  placeholder:string;
@@ -42,6 +47,7 @@ export function ChancelariaReplyComposer({
  recentSigs?:string[];
  onCopyThread?:()=>Promise<boolean>|boolean;
  onSubmit:(payload:ReplySubmitPayload)=>Promise<boolean>;
+ actionEconomy?:boolean;
 }){
  const readDraft=()=>{try{return localStorage.getItem(draftKey)??sessionStorage.getItem(draftKey)??'';}catch{return '';}};
  const optionsKey=draftKey+':options';
@@ -62,6 +68,8 @@ export function ChancelariaReplyComposer({
  const [images,setImages]=useState<PendingImage[]>([]);
  const [weekInput,setWeekInput]=useState(()=>readOptions().week);
  const [weekError,setWeekError]=useState('');
+ const [priority,setPriority]=useState<ActionPriority|null>(null);
+ const [priorityError,setPriorityError]=useState('');
  const [recoveredDiscarded,setRecoveredDiscarded]=useState(false);
  const [showDate,setShowDate]=useState(false);
  const [showImages,setShowImages]=useState(false);
@@ -137,7 +145,13 @@ export function ChancelariaReplyComposer({
    setWeekError('Informe uma semana de entrega válida.');
    return;
   }
+  // Economia de ações: o envio (não o rascunho) exige uma marcação.
+  if(actionEconomy&&!draft&&priority===null){
+   setPriorityError('Escolha Prioridade Alta, Prioridade Baixa ou Ignorado antes de enviar.');
+   return;
+  }
   setWeekError('');
+  setPriorityError('');
   submittingRef.current=true;
   let ok=false;
   try {
@@ -148,6 +162,7 @@ export function ChancelariaReplyComposer({
     signedBy:admin?(signed.trim()||null):null,
     deliveryWeek:admin?effectiveDeliveryWeek:null,
     draft,
+    actionPriority:actionEconomy&&!draft?priority:null,
    });
   }catch{
    setWeekError('Não foi possível confirmar o envio. Seu rascunho foi preservado.');
@@ -156,6 +171,7 @@ export function ChancelariaReplyComposer({
   if(!ok)return;
   setReply('');
   setImages([]);
+  setPriority(null);
   setSigned('');
   setWeekInput('');
   setReplyDate(today);
@@ -236,6 +252,12 @@ export function ChancelariaReplyComposer({
     <Icon name="send" size={15}/>{uploading?'Enviando imagens…':'Enviar'}
    </button>
   </div>
+
+  {actionEconomy&&<div className="chn-priority-row">
+   <ActionPriorityChoice name={'ch-priority-'+textareaId} value={priority} disabled={busy}
+    onChange={v=>{setPriority(v);setPriorityError('');}}/>
+   {priorityError&&<p role="alert" className="chn-note">{priorityError}</p>}
+  </div>}
 
   <div className="chn-reply-extra">
    {admin&&<div className="chn-sign-row">

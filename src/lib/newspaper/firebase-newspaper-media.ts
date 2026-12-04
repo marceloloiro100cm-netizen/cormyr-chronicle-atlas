@@ -11,7 +11,7 @@ export function newspaperMediaErrorMessage(status:number,code:unknown):string{
    case 'newspaper_media_disabled':
     return 'A rota de mídias do Jornal não está habilitada nesta revisão do Firebase App Hosting.';
    case 'media_not_approved':
-    return 'O Jornal não está autorizado a gravar no Atlas. O Narrador deve verificar em Contas as aprovações operacionais do Jornal.';
+    return 'O Jornal não está autorizado a gravar no Atlas. O Narrador deve verificar em Configurações as aprovações operacionais do Jornal.';
    case 'media_storage_permission_denied':
     return 'O Firebase App Hosting não tem permissão para gravar no bucket do Jornal. É necessário revisar o IAM da conta de serviço do backend, sem tornar o bucket público.';
    case 'media_storage_unavailable':

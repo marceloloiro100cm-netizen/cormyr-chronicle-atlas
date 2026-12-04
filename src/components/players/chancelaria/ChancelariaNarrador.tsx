@@ -471,6 +471,8 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
   const draftKey=`chancelaria:resposta:${uid}:${c.root.id}`;
   const [recentSigs,setRecentSigs]=useState<string[]>(()=>loadRecentSignatures());
   const linkCatalog=useMailLinkCatalog(Boolean(c.root.court_member_id||c.root.military_unit_id));
+  // Economia de ações: o interruptor vem do mesmo catálogo, sempre carregado para o Narrador.
+  const actionEconomy=useMailLinkCatalog(true).data?.actionEconomy===true;
   const {courtLabel,unitLabel}=resolveLinkNames(linkCatalog.data?.houses,c.root.court_member_id,c.root.military_unit_id);
   const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
     const r=await supabase.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
@@ -513,7 +515,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     const weekArg=admin&&payload.deliveryWeek!==null?{p_week:payload.deliveryWeek}:{};
     const r=await (payload.draft
       ?datedMail('save_weekly_reply_draft',{p_id:key,p_letter:target,p_reply:historicReplyId,p_content:richContent,p_signed_by:cleanSigned,...weekArg},chosenDate)
-      :datedMail('reply_weekly_message',{p_letter:target,p_reply:historicReplyId,p_content:richContent,p_key:key,p_draft:false,p_signed_by:cleanSigned,...weekArg},chosenDate));
+      :datedMail('reply_weekly_message',{p_letter:target,p_reply:historicReplyId,p_content:richContent,p_key:key,p_draft:false,p_signed_by:cleanSigned,p_action_priority:payload.actionPriority,...weekArg},chosenDate));
     setBusy(false);
     if(r.error){onError(r.error.message);return false;}
     if(cleanSigned){rememberSignature(cleanSigned);setRecentSigs(loadRecentSignatures());}
@@ -673,6 +675,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
         Dá para editar ou cancelar {effectiveWeek!==null&&openRound!==null&&effectiveWeek<=openRound?'enquanto a semana estiver aberta':'até a entrega'} · <kbd>Ctrl+Enter</kbd> envia.
       </>}
       onCopyThread={copyWholeThread}
+      actionEconomy={actionEconomy}
       onSubmit={sendReply}/>
     :<div className="chn-readonly"><Icon name="lock" size={15}/><span>{c.root['historical_source']||(openRound!==null&&(c.root.delivery_week??0)<openRound)
       ?'Semana encerrada: o fio fica para consulta.'

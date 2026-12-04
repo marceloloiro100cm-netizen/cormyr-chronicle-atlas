@@ -311,7 +311,7 @@ export function CreateHouseModal({
         <button type="button" className="nw-btn nw-btn--sm" onClick={onClose} disabled={busy}>Fechar</button>
       </div>
       {!isEdit&&<p style={{margin:'0 0 14px',fontSize:'0.9rem',color:'#5c4c5d'}}>
-        A Casa criada aparece automaticamente em <b>Nobreza</b>, na <b>Região</b>, no <b>Conselho</b>, em <b>Missivas</b>, na <b>Ficha</b> (para o jogador comprar suas posses) e em <b>Contas</b>.
+        A Casa criada aparece automaticamente em <b>Nobreza</b>, na <b>Região</b>, no <b>Conselho</b>, em <b>Missivas</b>, na <b>Ficha</b> (para o jogador comprar suas posses) e em <b>Configurações</b>.
       </p>}
 
       {!isEdit&&<details style={{marginBottom:'14px',border:'1px dashed rgba(154,116,44,.45)',borderRadius:'8px',padding:'8px 12px',background:'rgba(154,116,44,.06)'}}>

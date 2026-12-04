@@ -400,3 +400,12 @@ a.chn-q,a.chn-it-open{text-decoration:none}
  .chn--player{height:calc(100vh - 190px);min-height:480px}
  .chn-compose-wrap{padding:14px}
 }
+
+/* Economia de ações (4/12/2026): marcação obrigatória Alta, Baixa ou Ignorado. */
+.chn-priority-row{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.chn-priority{display:flex;flex-wrap:wrap;gap:6px}
+.chn-priority-opt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid currentColor;border-radius:999px;cursor:pointer;font-size:13px;opacity:.85}
+.chn-priority-opt input{margin:0}
+.chn-priority-opt--on{opacity:1;font-weight:600}
+.mail-action-priority{border:0;padding:0;margin:8px 0}
+.mail-action-priority legend{font-size:13px;margin-bottom:4px}

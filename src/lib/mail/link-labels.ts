@@ -15,7 +15,7 @@ export function useMailLinkCatalog(enabled=true){
   queryFn:async()=>{
    const r=await supabase.rpc('mail_compose_options');
    if(r.error)throw r.error;
-   return r.data as unknown as {houses?:MailLinkOptionHouse[]} | null;
+   return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean} | null;
   },
   staleTime:30000,
  });
