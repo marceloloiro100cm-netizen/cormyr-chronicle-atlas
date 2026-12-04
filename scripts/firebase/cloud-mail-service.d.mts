@@ -17,6 +17,7 @@ export interface CloudMailMessageRequest {
   courtMemberId?:string|null;
   courtAssignment?:'executor'|'order_recipient'|null;
   unitId?:string|null;
+  actionPriority?:'alta'|'baixa'|'ignorado'|null;
 }
 export interface CloudMailRuntime {
   sendRepresented(idToken:string,input:unknown):Promise<{

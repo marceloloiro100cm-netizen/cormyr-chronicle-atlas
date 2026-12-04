@@ -137,7 +137,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
     <header style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'}}>
       <div>
         <p className="nw-eyebrow">Administração · Acessos</p>
-        <h1 className="nw-title" style={{margin:'2px 0 4px'}}>Contas de acesso</h1>
+        <h1 className="nw-title" style={{margin:'2px 0 4px'}}>Configurações de acesso</h1>
         <p style={{margin:0,fontSize:'0.9rem',color:'#5c4c5d'}}>
           <b>{counts.active}</b> ativa{counts.active===1?'':'s'} ({counts.players} jogador{counts.players===1?'':'es'}
           {counts.editors>0?` · ${counts.editors} editor`:''})

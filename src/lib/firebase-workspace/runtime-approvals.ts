@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- limite do Firebase Admin. */
 import {createHash} from 'node:crypto';
 import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {ACTION_ECONOMY_FLAG,actionEconomyEnabled} from '../../../scripts/firebase/mail-action-priority.mjs';
 
 /**
  * Aprovações do runtime Firebase (campaignCloudRuntime/{snapshot}), ligadas
- * pelo Narrador em Contas (20/11/2026). As chaves do apphosting.yaml só
+ * pelo Narrador em Configurações (antes Contas; 20/11/2026, renomeado 4/12/2026). As chaves do apphosting.yaml só
  * abrem as rotas; cada serviço ainda exige a aprovação abaixo antes de gravar.
  * Só estes campos booleanos podem ser alterados, sempre com auditoria.
  */
@@ -26,6 +27,7 @@ export const RUNTIME_APPROVALS=[
  ['constructionWriteApproved','Obras: compras e andamento'],
  ['mailWriteApproved','Missivas: envio e respostas'],
  ['privateGmContentApproved','Eventos e Aventuras do Narrador'],
+ [ACTION_ECONOMY_FLAG,'Economia de ações nas Missivas: marcação obrigatória (Alta, Baixa ou Ignorado)'],
 ] as const;
 export type RuntimeApprovalKey=typeof RUNTIME_APPROVALS[number][0];
 const KEYS=new Set<string>(RUNTIME_APPROVALS.map(([k])=>k));
@@ -39,7 +41,9 @@ export async function readRuntimeApprovals(db:any,snapshotId:string){
  const v=doc.exists?doc.data():{};
  return {
   runtimeActive:v?.status==='active'&&v?.applicationEnabled===true,
-  items:RUNTIME_APPROVALS.map(([key,label])=>({key,label,approved:runtimeApprovalEnabled(v,key)})),
+  // A regra de ações é um interruptor puro: nunca herda o atalho de funções ligadas.
+  items:RUNTIME_APPROVALS.map(([key,label])=>({key,label,approved:
+   key===ACTION_ECONOMY_FLAG?actionEconomyEnabled(v):runtimeApprovalEnabled(v,key)})),
  };
 }
 

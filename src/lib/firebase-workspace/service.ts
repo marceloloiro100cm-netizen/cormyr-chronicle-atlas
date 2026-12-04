@@ -4,6 +4,7 @@ import {readWorkspaceTable} from '../../../scripts/firebase/workspace-import.mjs
 import {createFirebaseCloudMail,CloudMailError} from '../../../scripts/firebase/cloud-mail-service.mjs';
 import {cloudMailRuntimeApproved} from '../../../scripts/firebase/cloud-mail-runtime-approval.mjs';
 import {mailReceiptId} from '../../../scripts/firebase/cloud-mail-receipt-core.mjs';
+import {actionEconomyEnabled} from '../../../scripts/firebase/mail-action-priority.mjs';
 import {projectCloudLetters} from '../mail/firebase-operational-mail';
 import {originalMailSend,originalMailBatch,originalMailReply,originalReplyDraft,composerOptions,OriginalMailBridgeError} from '../mail/firebase-original-send';
 import {dateKey,parseDate,annualEvents} from '../calendar/harptos';
@@ -1409,7 +1410,10 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
           available:u.destroyed!==true&&u.destroyed!=='true'})),
        };
       }).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
-    return {players:playersOut,houses:housesOut};
+    // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
+    // que escrevem missivas, sem expor o restante das aprovações.
+    const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();
+    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(runtimeDoc.data())};
    }
    throw new CloudAccessError('workspace_operation_not_implemented',501);
   };

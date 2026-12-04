@@ -326,7 +326,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
       <div className="nw-page">{section==='jornal'?<NewspaperHub userId={data.user.id} editor/>:section==='calendario'?firebaseWorkspaceClient()!==null?<FirebaseNarratorWeekDraft/>:<NarratorCalendar/>:section==='dossies'?<SpyNarratorDossiers/>:section==='eventos'?<GmEventos/>:section==='aventuras'?<GmAventuras/>:
         <NarratorCouncil houses={authorized} players={data.players} onOpenMail={id=>setUrlParams({secao:'missivas',filtroCasa:id},{reset:NESTED_URL_PARAMS})} onOpenSheet={manage}>{conselho}</NarratorCouncil>}</div>}</Suspense></div>:null;
     return <NarratorWorkspace menu={NARRATOR_MENU}
-      extra={['acessos-firebase','Contas e administração'] as const}
+      extra={['acessos-firebase','Configurações e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
       represent={<RepresentAsPlayer players={data.players} houses={data.houses} selfUserId={data.user.id}
         onStart={async playerId=>{const r=await supabase.rpc('start_campaign_representation',{p_player:playerId});if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}/>}

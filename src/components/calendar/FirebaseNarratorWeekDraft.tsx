@@ -228,7 +228,7 @@ export function FirebaseNarratorWeekDraft(){
           <span className={'ht-pill '+(loaded.mailEnabled?'ht-pill--ok':'ht-pill--warn')}>{loaded.mailEnabled?'Missivas abertas':'Missivas bloqueadas'}</span></div>
         <p>{loaded.operationalCalendar?formatCampaignPeriod(loaded.operationalCalendar):'Data da campanha ainda não disponível'}
           {' '}· Rodada aberta: {loaded.openRound??'não confirmada'}.</p>
-        {!loaded.mailEnabled&&<p className="ht-hint">As Missivas continuam fechadas até a liberação das gravações em Contas.</p>}
+        {!loaded.mailEnabled&&<p className="ht-hint">As Missivas continuam fechadas até a liberação das gravações em Configurações.</p>}
       </section>}
       {canEdit&&<form onSubmit={event=>void save(event)} className="ht-card" aria-labelledby="ht-open-step1">
         <div className="ht-head"><h2 id="ht-open-step1">1. Data e rodada de abertura</h2>
