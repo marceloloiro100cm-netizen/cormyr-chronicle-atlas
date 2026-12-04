@@ -111,6 +111,16 @@ describe('Item 11, gateway privado do Storage',()=>{
    .toContain('signed');
  });
 
+ it('Editor-Chefe lê imagens das missivas que já pode ler, mas nunca envia',async()=>{
+  const f=fixture(),{path}=await f.api.upload('valid-token',body);
+  state.viewer={uid:'editor',profile:'editor',playerId:null,memberHouseIds:[],editHouseIds:[]};
+  await expect(f.api.download('valid-token',{action:'download',path}))
+   .rejects.toThrow('private_media_denied');
+  state.rows['letter_replies']=[{content:'[cormyr-image:'+path+'|Bárbaro]'}];
+  expect((await f.api.download('valid-token',{action:'download',path})).bytes).toEqual(image);
+  await expect(f.api.upload('valid-token',{...body,id:'22222222-2222-4222-8222-222222222222'}))
+   .rejects.toThrow('private_media_denied');
+ });
  it('brasão da Casa fica visível aos membros autorizados e ao Narrador',async()=>{
   const f=fixture(),{path}=await f.api.upload('valid-token',body);
   f.docs.set(root+'/privateMediaHouseLinks/'+

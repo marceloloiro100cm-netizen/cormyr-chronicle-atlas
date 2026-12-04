@@ -51,6 +51,18 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
    privateMediaFail('private_media_denied');
   return viewer;
  };
+ /**
+  * Leitura: o Editor-Chefe lê as missivas entregues (sem escrever nelas),
+  * então pode ver as imagens que constam nelas. Ele nunca envia imagens
+  * privadas por aqui; a autorização continua vindo só do conteúdo que o
+  * serviço do workspace já filtra para ele (cartas e respostas visíveis).
+  */
+ const readScope=async(token:string)=>{
+  const viewer=await cloud.workspaceScope(token);
+  if(!['narrador','jogador','editor'].includes(viewer.profile)||!safe(viewer.uid))
+   privateMediaFail('private_media_denied');
+  return viewer;
+ };
  const runtimeApproved=(doc:any,write=false)=>{
   const value=doc.data();
   return doc.exists&&value?.status==='active'&&value.private===true&&
@@ -88,7 +100,7 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
    const value=link.data(),houseId=value?.houseId;
    if(value?.path===path&&value?.sourceSnapshotId===snapshotId&&
       safe(houseId)){
-    const viewer=await scope(token);
+    const viewer=await readScope(token);
     if(viewer.profile==='narrador'||
        viewer.profile==='jogador'&&viewer.memberHouseIds.includes(houseId)){
      const economy=await root.collection('houseEconomies')
@@ -144,7 +156,7 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
   if(!LEGACY_PATH.test(path)||path.includes('..')||path.startsWith('private/'))
    privateMediaFail('private_media_path_invalid',400);
   await approvedLegacy();
-  const viewer=await scope(token);
+  const viewer=await readScope(token);
   if(!(await legacyPaths(token,viewer)).has(path))privateMediaFail('private_media_denied');
   const file=bucket.file(LEGACY_PREFIX+path);
   const checked=verifiedBucket.file('campaign-images/'+path);
@@ -162,7 +174,7 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
   if(bytes.length!==size)privateMediaFail('private_media_archive_integrity_failed',503);
   const type=['image/png','image/jpeg','image/webp','image/gif'].find(t=>privateMediaType(t)?.magic(bytes));
   if(!type)privateMediaFail('private_media_type_invalid',415);
-  if(JSON.stringify(await scope(token))!==JSON.stringify(viewer))
+  if(JSON.stringify(await readScope(token))!==JSON.stringify(viewer))
    privateMediaFail('private_media_denied');
   return {bytes,contentType:type as string};
  };
@@ -170,7 +182,7 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
   if(typeof path!=='string')privateMediaFail('private_media_path_invalid',400);
   validatePrivateMediaSource(path,snapshotId);
   await approved(false);
-  const viewer=await scope(token);
+  const viewer=await readScope(token);
   const reference=privateMediaRef(root,path);
   const doc=await reference.get(),meta=doc.data();
   if(!doc.exists||meta?.path!==path||meta?.sourceSnapshotId!==snapshotId||
@@ -181,7 +193,7 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
   if(viewer.uid!==meta.ownerUid&&
      !(await visibleReference(token,path)))
    privateMediaFail('private_media_denied');
-  const after=await scope(token);
+  const after=await readScope(token);
   if(JSON.stringify(after)!==JSON.stringify(viewer))
    privateMediaFail('private_media_denied');
   return {meta,file:bucket.file(path)};
