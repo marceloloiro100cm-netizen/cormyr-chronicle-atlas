@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {firebaseAccountRequest} from '@/lib/firebase-workspace/account-client';
 import './firebase-account-manager.css';
 
@@ -8,8 +8,13 @@ type Account={
   profile:'jogador'|'editor'|null;active:boolean;memberHouseIds:string[];
   editHouseIds:string[];attrHouseIds:string[];version:number;
   requirePasswordChange:boolean;
+  /** Acesso ativo, mas login desativado no Firebase Auth (por exemplo, após uma falha). */
+  loginBlocked?:boolean;
 };
-const key=()=>globalThis.crypto?.randomUUID?.()??'';
+/** Senha definida pelo Narrador: mínimo de 6 caracteres (mesma regra do servidor). */
+const PASSWORD_MIN=6;
+const key=()=>globalThis.crypto?.randomUUID?.()??
+  (Date.now().toString(36)+Math.random().toString(36).slice(2)).padEnd(16,'0');
 const sorted=(list:string[])=>[...list].sort();
 
 export function FirebaseAccountManager({houses}:{houses:House[]}){
@@ -42,8 +47,10 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
   const record=items.find(a=>a.uid===selected);
   const dirty=()=>{setRequestKey(key());setMessage('');setIsError(false);};
 
-  async function refresh(){
-    setBusy(true);setMessage('');setIsError(false);
+  /** Recarrega a lista. keepMessage mantém o aviso de uma gravação recém-concluída. */
+  async function refresh(keepMessage=false){
+    setBusy(true);
+    if(!keepMessage){setMessage('');setIsError(false);}
     try{
       const result=await firebaseAccountRequest<{items:Account[];readOnly:boolean}>('list');
       setItems(result.items);setReadOnly(result.readOnly!==false);setLoaded(true);
@@ -55,8 +62,14 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
 
   useEffect(()=>{void refresh();},[]);
 
+  // O formulário só é preenchido ao escolher outra conta (ou quando ela chega
+  // na lista): "Atualizar" não apaga o que o Narrador está editando.
+  const populatedFor=useRef<string|null>(null);
   useEffect(()=>{
     const a=items.find(x=>x.uid===selected);
+    const target=selected===''?'':(a?selected:null);
+    if(target===null||populatedFor.current===target)return;
+    populatedFor.current=target;
     setName(a?.name??'');
     setEmail(a?.email??'');
     setRole(a?.profile==='editor'?'editor':'jogador');
@@ -67,7 +80,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
     setRequireChange(a?.requirePasswordChange??true);
     setPassword('');
     setShowPass(false);
-    dirty();
+    setRequestKey(key());
   },[selected,items]);
 
   const toggleHouse=(id:string,checked:boolean)=>{
@@ -87,11 +100,11 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
     if(role==='jogador'&&members.length===0){
       setIsError(true);setMessage('Selecione ao menos uma Casa ativa.');return;
     }
-    if(!selected&&password.length<10){
-      setIsError(true);setMessage('Defina uma senha inicial de pelo menos 10 caracteres.');return;
+    if(!selected&&password.length<PASSWORD_MIN){
+      setIsError(true);setMessage(`Defina uma senha inicial de pelo menos ${PASSWORD_MIN} caracteres.`);return;
     }
-    if(selected&&password.length>0&&password.length<10){
-      setIsError(true);setMessage('A nova senha deve ter pelo menos 10 caracteres.');return;
+    if(selected&&password.length>0&&password.length<PASSWORD_MIN){
+      setIsError(true);setMessage(`A nova senha deve ter pelo menos ${PASSWORD_MIN} caracteres.`);return;
     }
     setBusy(true);setMessage('');setIsError(false);
     try{
@@ -104,10 +117,12 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
         editHouseIds:role==='editor'?[]:edits,
         attrHouseIds:role==='editor'?[]:attrs,
       });
-      setPassword('');setSelected(result.uid);setRequestKey(key());
+      setPassword('');setRequestKey(key());
+      // Conta nova: o formulário passa a mostrá-la quando chegar na lista.
+      if(result.uid!==selected)setSelected(result.uid);
+      await refresh(true);
       setIsError(false);
       setMessage(result.duplicate?'Conta já atualizada.':'Conta salva com sucesso.');
-      await refresh();
     }catch(e){
       setIsError(true);
       setMessage(e instanceof Error?e.message:'Não foi possível salvar a conta.');
@@ -149,7 +164,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
           Atualizar
         </button>
         {loaded&&!readOnly&&<button type="button" className="nw-btn nw-btn--primary nw-btn--sm" disabled={busy}
-          onClick={()=>setSelected('')}>
+          onClick={()=>{setMessage('');setIsError(false);setSelected('');}}>
           + Nova conta
         </button>}
       </div>
@@ -173,12 +188,13 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
         </div>
 
         <div role="list" style={{display:'grid',gap:'6px',maxHeight:'540px',overflowY:'auto',paddingRight:'2px'}}>
-          {!loaded&&<p style={{margin:'8px 0',fontSize:'0.88rem',color:'#6d5b6e'}}>Carregando contas…</p>}
+          {!loaded&&busy&&<p style={{margin:'8px 0',fontSize:'0.88rem',color:'#6d5b6e'}}>Carregando contas…</p>}
+          {!loaded&&!busy&&isError&&<p style={{margin:'8px 0',fontSize:'0.88rem',color:'#8a1c1c'}}>A lista de contas não carregou. Veja o aviso ao lado.</p>}
           {loaded&&filtered.length===0&&<p style={{margin:'8px 0',fontSize:'0.88rem',color:'#6d5b6e'}}>Nenhuma conta encontrada.</p>}
           {filtered.map(a=>{
             const isSel=a.uid===selected;
             const houseNames=a.memberHouseIds.map(id=>houseNameById.get(id)??id);
-            return <button key={a.uid} type="button" role="listitem" onClick={()=>setSelected(a.uid)}
+            return <button key={a.uid} type="button" role="listitem" onClick={()=>{setMessage('');setIsError(false);setSelected(a.uid);}}
               style={{textAlign:'left',padding:'10px 12px',borderRadius:'8px',cursor:'pointer',display:'grid',gap:'3px',
                 border:isSel?'1.5px solid #311641':'1px solid rgba(154,116,44,.22)',
                 background:isSel?'rgba(49,22,65,.07)':'#fff'}}>
@@ -199,6 +215,8 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
                   Casa {hn}
                 </span>)}
                 {a.requirePasswordChange&&<span style={{fontSize:'0.72rem',color:'#8a5200'}}>· troca de senha pendente</span>}
+                {a.loginBlocked&&<span style={{fontSize:'0.72rem',fontWeight:700,color:'#8c2323'}}>· login bloqueado: salve a conta de novo para liberar</span>}
+                {a.profile==='jogador'&&a.memberHouseIds.length===0&&<span style={{fontSize:'0.72rem',color:'#8a5200'}}>· sem Casa</span>}
               </div>
             </button>;
           })}
@@ -212,6 +230,12 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
         </h2>
         {loaded&&readOnly&&<p role="status" style={{fontSize:'0.88rem',color:'#6d5b6e'}}>
           Lista em modo somente leitura neste ambiente.
+        </p>}
+        {(!loaded||readOnly)&&message&&<p role="alert" style={{margin:'0 0 10px',padding:'8px 10px',borderRadius:'7px',fontSize:'0.86rem',fontWeight:600,
+          background:isError?'#fdecea':'rgba(27,94,54,.12)',color:isError?'#8a1c1c':'#1b5e36'}}>
+          {message}
+          {!loaded&&<button type="button" className="nw-btn nw-btn--sm" style={{marginLeft:'8px'}} disabled={busy}
+            onClick={()=>void refresh()}>Tentar novamente</button>}
         </p>}
         {loaded&&!readOnly&&<form onSubmit={e=>void save(e)} style={{display:'grid',gap:'12px'}}>
           <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:'10px'}}>
@@ -242,10 +266,10 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
           </label>
 
           <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
-            {selected?'Redefinir senha (opcional · mín. 10 caracteres)':'Senha inicial * (mín. 10 caracteres)'}
+            {selected?`Redefinir senha (opcional · mín. ${PASSWORD_MIN} caracteres)`:`Senha inicial * (mín. ${PASSWORD_MIN} caracteres)`}
             <div style={{display:'flex',gap:'6px'}}>
               <input type={showPass?'text':'password'} autoComplete="new-password"
-                minLength={selected?0:10} maxLength={128} required={!selected} value={password} disabled={busy}
+                minLength={selected?0:PASSWORD_MIN} maxLength={128} required={!selected} value={password} disabled={busy}
                 onChange={e=>{dirty();setPassword(e.target.value);}}
                 placeholder={selected?'Deixe em branco para manter a senha atual':'Digite uma senha forte'}
                 style={{flex:1,padding:'8px 10px',borderRadius:'7px',border:'1px solid #cfc4b0',background:'#fff'}}/>
@@ -308,7 +332,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
           </p>}
 
           <div style={{display:'flex',justifyContent:'flex-end',gap:'8px'}}>
-            {selected&&<button type="button" className="nw-btn nw-btn--sm" disabled={busy} onClick={()=>setSelected('')}>
+            {selected&&<button type="button" className="nw-btn nw-btn--sm" disabled={busy} onClick={()=>{setMessage('');setIsError(false);setSelected('');}}>
               Nova conta
             </button>}
             <button type="submit" className="nw-btn nw-btn--primary" disabled={busy||!requestKey}>

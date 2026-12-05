@@ -1,4 +1,4 @@
-import {useState,type ReactNode} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {HouseMark,Icon} from './narrator-ui';
@@ -23,6 +23,12 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
  const [editHouseId,setEditHouseId]=useState<string|null>(null);
  const [syncOpen,setSyncOpen]=useState(false);
  const [createdNotice,setCreatedNotice]=useState('');
+ // O aviso de Casa criada/atualizada/apagada some depois de alguns segundos.
+ useEffect(()=>{
+  if(!createdNotice)return;
+  const t=setTimeout(()=>setCreatedNotice(''),8000);
+  return()=>clearTimeout(t);
+ },[createdNotice]);
  const ids=houses.map(h=>h.id);
  const regionsByHouse=new Map(houses.map(h=>[h.id,h.region]));
  const grouped=new Set<string>();

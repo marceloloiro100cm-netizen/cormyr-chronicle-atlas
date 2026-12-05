@@ -289,6 +289,14 @@
  * os funcionários como sugestão; newspaper-editorial.css estiliza o formulário
  * da carta. Nenhum controle, filtro ou RPC foi removido; os três hashes foram
  * recapturados com git hash-object após revisão do diff.
+ * 2026-12-05 (revisão da gestão interna do Narrador): players-workspace.tsx
+ * só atualiza sozinha a visão do Narrador a cada minuto no Firebase (o aviso
+ * em tempo real é inerte lá) e remove um comentário órfão do módulo de batalha;
+ * inclui também a troca "Contas" por "Configurações" do PR #791. admin-panel.tsx
+ * troca, só no Firebase, o campo de importar traduções (que sempre falhava)
+ * por um aviso; fora do Firebase o campo continua igual e passa a aceitar o
+ * mesmo arquivo de novo. Nenhuma aba, filtro ou RPC foi removida. Os dois
+ * hashes foram recapturados com git hash-object após revisão do diff.
  */
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -299,14 +307,14 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'6f74495756d121d598b41ed162ff82ea0d0d9f97',
+  'src/components/players/players-workspace.tsx':'e28eb6e44811901561cbca9e3c379175fd745138',
   'src/components/players/narrator-missives-hub.tsx':'2a648fbb4e5afa898e9222cb061188f620d3d1a6',
   'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'a478a8dd2c4d1279c9d99e8833d5c9b42f6fe391',
   'src/components/newspaper/NewspaperHub.tsx':'6fa10d7a00ab7076ec784e84bc91ba1cecf94a44',
   'src/components/newspaper/newspaper-editorial.css':'223969e2352b362f2278463dd0307c11304b0f2a',
   'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
-  'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
+  'src/components/players/admin-panel.tsx':'0acf47db2809447fbb281ee65c5fc4f1aac0110e',
   'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',
   'src/components/calendar/narrator-calendar.tsx':'d4d8a268f8af0f002dcffee0a610b9d712466c7b',
 };

@@ -1,5 +1,17 @@
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
+/** Recusas com causa conhecida: a mensagem diz o que fazer. */
+const ACCOUNT_ERROR_MESSAGES:Record<string,string>={
+ email_already_registered:'Este e-mail já tem login no Atlas. Procure a conta na lista (inclusive as inativas) e edite-a.',
+ email_change_requires_separate_review:'O e-mail de uma conta existente não pode ser trocado por aqui.',
+ initial_password_required:'Defina uma senha inicial de pelo menos 6 caracteres.',
+ invalid_initial_password:'A senha deve ter pelo menos 6 caracteres.',
+ player_house_required:'Selecione ao menos uma Casa ativa.',
+ role_transfer_requires_review:'O perfil de uma conta existente não pode ser trocado por aqui.',
+ version_conflict:'Esta conta mudou desde que a lista foi carregada. Clique em Atualizar e confira antes de salvar.',
+ account_scope_changed:'Esta conta mudou desde que a lista foi carregada. Clique em Atualizar e confira antes de salvar.',
+ account_operation_incomplete:'A gravação não foi concluída e nada mudou no acesso. Tente de novo.',
+};
 type AccountAction='status'|'list'|'submit'|'completePassword'|'googleStatus'|'prepareGoogleLink'|'unlinkGoogle';
 export async function firebaseAccountRequest<T>(
  action:AccountAction,input:Record<string,unknown>={},
@@ -17,6 +29,11 @@ export async function firebaseAccountRequest<T>(
  });
  if(auth?.current()?.uid!==uid)throw Error('Sessão alterada durante a operação.');
  if(!response.ok){
+   let code='';
+   try{const body:unknown=await response.clone().json();
+     if(body&&typeof body==='object'&&'error' in body)code=String((body as {error:unknown}).error);}catch{/* sem corpo */}
+   const specific=ACCOUNT_ERROR_MESSAGES[code];
+   if(specific)throw Object.assign(Error(specific),{code});
    const message=response.status===401?'Sessão expirada. Entre novamente.':
     response.status===403?'Esta operação exige autorização válida do Narrador.':
     response.status===404?'A conta não está disponível para esta operação.':

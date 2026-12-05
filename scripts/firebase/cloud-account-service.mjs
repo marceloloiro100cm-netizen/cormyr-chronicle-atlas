@@ -18,6 +18,9 @@ const asObject=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const listIds=v=>Array.isArray(v)&&v.length<=10&&
  v.every(x=>typeof x==='string'&&ID.test(x))&&new Set(v).size===v.length;
 const asPassword=v=>typeof v==='string'&&v.length>=10&&v.length<=128;
+/** Senha definida pelo Narrador (inicial ou redefinida): mínimo de 6 caracteres. */
+export const NARRATOR_PASSWORD_MIN=6;
+const asNarratorPassword=v=>typeof v==='string'&&v.length>=NARRATOR_PASSWORD_MIN&&v.length<=128;
 const truth=v=>v===true||v===false;
 const runtimeReady=(root,snapshot)=>root?.status==='active'&&root.private===true&&
  root.applicationEnabled===true&&root.sourceSnapshotId===snapshot&&
@@ -102,8 +105,8 @@ export function createFirebaseAccountService({
   if(typeof input.email!=='string'||!EMAIL.test(input.email.trim().toLowerCase()))
    deny('invalid_account_email');
   const initial=!old;
-  if(initial&&!asPassword(input.password))deny('initial_password_required');
-  if(input.password!==undefined&&!asPassword(input.password))
+  if(initial&&!asNarratorPassword(input.password))deny('initial_password_required');
+  if(input.password!==undefined&&!asNarratorPassword(input.password))
    deny('invalid_initial_password');
   const members=[...input.memberHouseIds],edits=[...input.editHouseIds];
   const attrs=[...input.attrHouseIds];
@@ -250,9 +253,16 @@ export function createFirebaseAccountService({
    if(!created&&typeof auth.revokeRefreshTokens==='function')
      await auth.revokeRefreshTokens(uid);
    return {...publicResult(account),duplicate:false};
-  }catch{
+  }catch(e){
    // Uma conta criada que não concluiu a autorização segue desabilitada.
    if(created)try{await auth.updateUser(uid,{disabled:true});}catch{/* revisão */ }
+   // Conta existente: nada mudou no acesso, então o login volta ao estado de antes
+   // (um jogador ativo não pode ficar bloqueado por uma edição que falhou).
+   else if(person.disabled!==true)
+    try{await auth.updateUser(uid,{disabled:false});}catch{/* revisão: aparece como login bloqueado */ }
+   const code=typeof e?.code==='string'&&typeof e?.status==='number'&&/^[a-z_]{3,60}$/.test(e.code)?e.code:null;
+   // Só conflitos de versão são repassados: a tela pede para recarregar a conta.
+   if(code&&['version_conflict','account_scope_changed'].includes(code))deny(code,e.status);
    deny('account_operation_incomplete',503);
   }
  }
@@ -269,6 +279,8 @@ export function createFirebaseAccountService({
    .map(a=>{
      const user=byUid.get(a.userId);
      return {...publicResult(a),email:user.email??null,
+       // Acesso ativo com login desativado no Firebase Auth: o jogador não consegue entrar.
+       loginBlocked:a.active===true&&user.disabled===true,
        name:a.name??user.displayName??null};
    }),readOnly:true};
  }
