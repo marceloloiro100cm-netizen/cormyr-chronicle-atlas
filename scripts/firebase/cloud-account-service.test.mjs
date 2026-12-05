@@ -281,3 +281,14 @@ test('edição que falha na transação devolve o login ao estado anterior',asyn
  const list=await f.service.list('token-narrator');
  assert.equal(list.items.find(a=>a.uid==='new-account').loginBlocked,false);
 });
+test('troca de senha pelo próprio jogador aceita 6 caracteres e recusa 5',async()=>{
+ const f=fixture();
+ await f.service.submit('token-narrator',{...input});
+ const status=await f.service.status('token-new-account');
+ await assert.rejects(()=>f.service.completePassword('token-new-account',{
+   password:'12345',requestKey:'request-pass-005',expectedVersion:status.version}),
+  x=>x.code==='invalid_password_request');
+ const result=await f.service.completePassword('token-new-account',{
+   password:'cormyr',requestKey:'request-pass-006',expectedVersion:status.version});
+ assert.equal(result.changed,true);
+});

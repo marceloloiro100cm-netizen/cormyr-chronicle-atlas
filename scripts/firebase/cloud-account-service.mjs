@@ -17,10 +17,11 @@ const deny=(code,status)=>{throw error(code,status);};
 const asObject=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const listIds=v=>Array.isArray(v)&&v.length<=10&&
  v.every(x=>typeof x==='string'&&ID.test(x))&&new Set(v).size===v.length;
-const asPassword=v=>typeof v==='string'&&v.length>=10&&v.length<=128;
-/** Senha definida pelo Narrador (inicial ou redefinida): mínimo de 6 caracteres. */
-export const NARRATOR_PASSWORD_MIN=6;
-const asNarratorPassword=v=>typeof v==='string'&&v.length>=NARRATOR_PASSWORD_MIN&&v.length<=128;
+/** Mínimo de qualquer senha do Atlas: definida pelo Narrador ou trocada pelo próprio usuário. */
+export const PASSWORD_MIN=6;
+export const NARRATOR_PASSWORD_MIN=PASSWORD_MIN;
+const asPassword=v=>typeof v==='string'&&v.length>=PASSWORD_MIN&&v.length<=128;
+const asNarratorPassword=asPassword;
 const truth=v=>v===true||v===false;
 const runtimeReady=(root,snapshot)=>root?.status==='active'&&root.private===true&&
  root.applicationEnabled===true&&root.sourceSnapshotId===snapshot&&

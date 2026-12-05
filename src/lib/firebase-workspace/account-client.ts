@@ -6,6 +6,7 @@ const ACCOUNT_ERROR_MESSAGES:Record<string,string>={
  email_change_requires_separate_review:'O e-mail de uma conta existente não pode ser trocado por aqui.',
  initial_password_required:'Defina uma senha inicial de pelo menos 6 caracteres.',
  invalid_initial_password:'A senha deve ter pelo menos 6 caracteres.',
+ invalid_password_request:'A nova senha deve ter entre 6 e 128 caracteres.',
  player_house_required:'Selecione ao menos uma Casa ativa.',
  role_transfer_requires_review:'O perfil de uma conta existente não pode ser trocado por aqui.',
  version_conflict:'Esta conta mudou desde que a lista foi carregada. Clique em Atualizar e confira antes de salvar.',
