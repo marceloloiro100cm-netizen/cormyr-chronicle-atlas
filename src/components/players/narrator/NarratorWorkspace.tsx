@@ -1,7 +1,6 @@
 import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent as ReactMouseEvent,type ReactNode} from 'react';
 import {isPlainLeftClick,useUrlSearch} from '@/lib/navigation/url-state';
 import {LanguageSwitcher} from '@/components/language-switcher';
-import {useTranslation} from '@/lib/i18n/context';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {CormyrSignature} from '@/components/cormyr-signature';
 import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
@@ -35,7 +34,6 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
  unread:number;openRound:number|null;
  represent:ReactNode;account:ReactNode;message:string;onDismissMessage:()=>void;children:ReactNode;
 }){
- const {t}=useTranslation();
  const mobile=useMedia(NARRATOR_MOBILE);
  const [accountOpen,setAccountOpen]=useState(false);
  const [moreOpen,setMoreOpen]=useState(false);
@@ -100,7 +98,8 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
      <p className="nw-menu-title">Narrador</p>
      <div className="nw-menu-actions">{account}</div>
      <hr/>
-     <a href="/cormyr/index.html">{t('nav.kingdomAndRegions')}</a>
+     {/* O menu público foi dividido em "O Reino" e "Regiões": aqui é só a volta ao site. */}
+     <a href="/cormyr/index.html">Abrir o site público</a>
      <div className="nw-menu-lang"><LanguageSwitcher/></div>
     </div>
    </div>

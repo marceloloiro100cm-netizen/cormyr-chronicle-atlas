@@ -57,6 +57,7 @@ type DeliverResult={
 const ERROR_MESSAGES:Record<string,string>={
   authentication_required:'Sessão expirada. Entre novamente como Narrador.',
   access_denied:'Apenas o Narrador pode analisar e sincronizar missivas gerais.',
+  regional_mail_sync_unavailable:'O serviço de missivas gerais não respondeu. Tente de novo em instantes.',
   house_not_found:'Casa não encontrada na temporada ativa.',
   house_unavailable:'Casa inativa ou indisponível para receber missivas.',
   mail_runtime_not_approved:'O serviço de missivas operacionais não está pronto.',
@@ -67,8 +68,9 @@ const ERROR_MESSAGES:Record<string,string>={
 async function callSyncApi<T>(payload:Record<string,unknown>):Promise<T>{
   const token=await firebasePilotAuth()?.getToken();
   if(!token)throw new Error(ERROR_MESSAGES['authentication_required']);
+  // Como as demais chamadas privadas: sem cookies (a rota recusa qualquer cookie).
   const res=await fetch('/api/firebase-regional-mail-sync',{
-    method:'POST',
+    method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
     body:JSON.stringify(payload),
   });
@@ -101,8 +103,6 @@ export function RegionalMailSyncModal({
 }){
   const defaultHouseId=useMemo(()=>{
     if(initialHouseId&&houses.some(h=>h.id===initialHouseId))return initialHouseId;
-    const susfridun=houses.find(h=>h.id.toLowerCase()==='susfridun');
-    if(susfridun)return susfridun.id;
     const operational=houses.find(h=>h.operational);
     return operational?.id??houses[0]?.id??'';
   },[houses,initialHouseId]);
@@ -145,6 +145,14 @@ export function RegionalMailSyncModal({
       .finally(()=>{if(!cancelled)setLoading(false);});
     return ()=>{cancelled=true;};
   },[open,houseId]);
+
+  // Esc fecha (exceto durante a entrega).
+  useEffect(()=>{
+    if(!open)return;
+    const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!delivering)onClose();};
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  },[open,delivering,onClose]);
 
   if(!open)return null;
 

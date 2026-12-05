@@ -12,6 +12,7 @@ export function FirebaseFirstAccessPassword({onDone,onSignOut}:{
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(busy||!key)return;
+  if(password.length<6){setMessage('A nova senha deve ter pelo menos 6 caracteres.');return;}
   if(password!==confirmation){setMessage('As senhas não coincidem.');return;}
   setBusy(true);setMessage('');
   try{
@@ -38,8 +39,8 @@ export function FirebaseFirstAccessPassword({onDone,onSignOut}:{
      nenhum conteúdo privado da campanha fica acessível.
    </p>
    <form className="campaign-form" onSubmit={e=>void submit(e)}>
-    <label>Nova senha<input type="password" autoComplete="new-password"
-      minLength={10} maxLength={128} required disabled={busy}
+    <label>Nova senha (mínimo de 6 caracteres)<input type="password" autoComplete="new-password"
+      minLength={6} maxLength={128} required disabled={busy}
       value={password} onChange={e=>setPassword(e.target.value)}/></label>
     <label>Confirmar senha<input type="password" autoComplete="new-password"
       required disabled={busy} value={confirmation}

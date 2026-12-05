@@ -20,12 +20,15 @@ import {narrationGroupIdForRegion} from '@/lib/mail-groups';
 import {CORMYR_REGIONS} from '../../../scripts/firebase/cloud-relations-catalog.mjs';
 import {houseSlug} from '../../../scripts/firebase/house-name-key.mjs';
 import {constructionStateHash} from './firebase-construction-transaction';
+import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
 import {newHouseState,RESOURCE_KEYS,type HouseState,type Resources} from './types';
 
 const SLUG=/^[a-z0-9][a-z0-9-]{1,62}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const EMAIL=/^[^\s@]{1,100}@[^\s@]{1,150}\.[^\s@]{2,24}$/;
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
+const RESOURCE_LABELS:Record<keyof Resources,string>={defense:'Defesa',influence:'Influência',
+  lands:'Terras',law:'Lei',population:'População',power:'Poder',wealth:'Riqueza'};
 
 /** Regiões vêm só do acervo (public/cormyr/data.js → catálogo gerado). */
 export {CORMYR_REGIONS};
@@ -368,18 +371,24 @@ export function createFirebaseHouseCreator({
     const state=(econ?.['state'] as HouseState|undefined)??(sheet?.['state'] as HouseState|undefined)??null;
     const treas=treasDoc.exists?(treasDoc.data() as Record<string,unknown>):null;
     const region=String(op?.['region']??state?.identity?.region??imp?.['region']??'Dragon Coast');
+    const versionOf=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)?v:null;
     return {
       houseId,
       name:String(op?.['name']??imp?.['name']??houseId),
       region:(CORMYR_REGIONS as readonly string[]).includes(region)?region:'Dragon Coast',
-      lordName:(op?.['lordName'] as string|null)??(imp?.['lordName'] as string|null)??null,
+      lordName:(op?.['lordName'] as string|null)??(imp?.['lordName'] as string|null)??(imp?.['lord_name'] as string|null)??null,
       castle:(op?.['castle'] as string|null)??(imp?.['castle'] as string|null)??null,
       motto:(op?.['motto'] as string|null)??(state?.identity?.motto||null),
       narrativeText:(op?.['narrativeText'] as string|null)??null,
       crest:(op?.['crest'] as string|null)??null,
       attributes:state?.base??{defense:0,influence:0,lands:0,law:0,population:0,power:0,wealth:0},
       treasury:typeof treas?.['balance']==='number'?treas['balance']:(state?.treasury??0),
-      version:typeof op?.['version']==='number'?op['version']:1,
+      version:typeof op?.['version']==='number'?op['version']:0,
+      // Versões lidas agora: a edição só grava atributos e Tesouro se nada mudou desde então.
+      economyVersion:econ?versionOf(econ['version']):null,
+      treasuryVersion:treas?versionOf(treas['version']):null,
+      // Sem economia ativa, atributos e Tesouro não podem ser ajustados por esta tela.
+      economyActive:Boolean(econ),
       canDelete:!importedDoc.exists,
     };
   }
@@ -387,7 +396,8 @@ export function createFirebaseHouseCreator({
   async function update(token:string,raw:unknown):Promise<{houseId:string;name:string;region:string}>{
     const actorUid=await verifyNarrator(token);
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return fail('invalid_house_input',400);
-    const input=raw as CreateHouseInput&{houseId?:string};
+    const input=raw as CreateHouseInput&{houseId?:string;expectedVersion?:unknown;
+      expectedEconomyVersion?:unknown;expectedTreasuryVersion?:unknown;requestKey?:unknown};
     const houseId=typeof input.houseId==='string'?input.houseId.trim():'';
     if(!SLUG.test(houseId))return fail('invalid_house_id',400);
     const name=cleanText(input.name,120);
@@ -402,10 +412,29 @@ export function createFirebaseHouseCreator({
     const hasCrest='crest' in input;
     const crest=typeof input.crest==='string'&&input.crest.trim()?input.crest.trim():null;
     if(hasCrest&&!validCrestUrl(crest))return fail('invalid_crest_image',400);
-    const attributes=parseAttributes(input.attributes);
-    const treasuryRaw=input.treasury===undefined||input.treasury===null?null:Number(input.treasury);
+    const version=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:null;
+    // Atributos e Tesouro só chegam quando o Narrador muda algum deles, sempre
+    // com a versão lida na abertura: um gasto do jogador nesse meio-tempo
+    // recusa a gravação em vez de ser desfeito em silêncio.
+    const changesAttributes=input.attributes!==undefined&&input.attributes!==null;
+    const changesTreasury=input.treasury!==undefined&&input.treasury!==null;
+    const attributes=changesAttributes?parseAttributes(input.attributes):null;
+    if(attributes&&RESOURCE_KEYS.some(k=>{
+      const v=(input.attributes as Record<string,unknown>)[k];
+      return v===undefined||v===null||v==='';
+    }))return fail('invalid_attributes',400);
+    const treasuryRaw=changesTreasury?Number(input.treasury):null;
     if(treasuryRaw!==null&&(!Number.isSafeInteger(treasuryRaw)||treasuryRaw<0||treasuryRaw>1_000_000_000))
       return fail('invalid_treasury',400);
+    const expectedEconomy=version(input.expectedEconomyVersion);
+    const expectedTreasury=version(input.expectedTreasuryVersion);
+    if((changesAttributes||changesTreasury)&&expectedEconomy===null)
+      return fail('house_version_required',400);
+    const expectedOp=input.expectedVersion===undefined?null:version(input.expectedVersion);
+    if(input.expectedVersion!==undefined&&expectedOp===null)
+      return fail('house_version_required',400);
+    const requestKey=typeof input.requestKey==='string'&&/^[A-Za-z0-9_-]{8,128}$/.test(input.requestKey)
+      ?input.requestKey:null;
 
     const key=houseDocKey(houseId);
     const at=now();
@@ -414,12 +443,28 @@ export function createFirebaseHouseCreator({
       const opRef=runtime.collection('operationalHouses').doc(key);
       const econRef=runtime.collection('houseEconomies').doc(key);
       const treasRef=runtime.collection('houseTreasuries').doc(key);
-      const [impDoc,opDoc,econDoc,treasDoc]=await Promise.all([
+      const calendarRef=time.collection('calendar').doc('current');
+      const [impDoc,opDoc,econDoc,treasDoc,calendarDoc,liveDoc]=await Promise.all([
         tx.get(impRef),tx.get(opRef),tx.get(econRef),tx.get(treasRef),
+        tx.get(calendarRef),tx.get(runtime),
       ]);
       if(!opDoc.exists&&!impDoc.exists)return fail('house_not_found',404);
       const prevOp=opDoc.exists?(opDoc.data() as Record<string,unknown>):null;
-      const nextOpVersion=(typeof prevOp?.['version']==='number'?prevOp['version']:0)+1;
+      const currentOpVersion=typeof prevOp?.['version']==='number'?prevOp['version']:0;
+      if(expectedOp!==null&&expectedOp!==currentOpVersion)
+        return fail('house_changed_since_loaded',409);
+      const nextOpVersion=currentOpVersion+1;
+      const prevEcon=econDoc.exists?(econDoc.data() as Record<string,unknown>):null;
+      if((changesAttributes||changesTreasury)&&!prevEcon)
+        return fail('house_economy_not_active',409);
+      if(prevEcon&&(changesAttributes||changesTreasury)&&
+         (typeof prevEcon['version']==='number'?prevEcon['version']:1)!==expectedEconomy)
+        return fail('house_changed_since_loaded',409);
+      const prevTreas=treasDoc.exists?(treasDoc.data() as Record<string,unknown>):null;
+      const prevTreasVersion=typeof prevTreas?.['version']==='number'?prevTreas['version']:0;
+      const prevTreasBalance=typeof prevTreas?.['balance']==='number'?prevTreas['balance']:null;
+      if(changesTreasury&&prevTreas&&expectedTreasury!==prevTreasVersion)
+        return fail('house_changed_since_loaded',409);
       tx.set(opRef,{
         sourceId:houseId,
         classification:'Casa de Jogador',
@@ -443,10 +488,19 @@ export function createFirebaseHouseCreator({
         updatedBy:actorUid,
         version:nextOpVersion,
       });
-      if(econDoc.exists){
-        const prevEcon=econDoc.data() as Record<string,unknown>;
+      const changes:string[]=[];
+      let delta=0;
+      if(prevEcon){
         const prevState=prevEcon['state'] as HouseState;
-        const nextTreasury=treasuryRaw!==null?treasuryRaw:prevState.treasury;
+        // Tesouro exibido = saldo auditado (houseTreasuries) quando existe.
+        const shownTreasury=prevTreasBalance??prevState.treasury??0;
+        delta=treasuryRaw!==null?treasuryRaw-shownTreasury:0;
+        const nextBase=attributes??prevState.base;
+        if(attributes)for(const k of RESOURCE_KEYS){
+          if(prevState.base?.[k]!==attributes[k])
+            changes.push(`${RESOURCE_LABELS[k]} ${prevState.base?.[k]??0}→${attributes[k]}`);
+        }
+        if(delta!==0)changes.push(`Tesouro ${shownTreasury}→${treasuryRaw}`);
         const nextState:HouseState={
           ...prevState,
           identity:{
@@ -454,11 +508,13 @@ export function createFirebaseHouseCreator({
             region,
             motto:motto??'',
           },
-          base:attributes,
-          treasury:nextTreasury,
+          base:nextBase,
+          // O ajuste do Narrador soma ao saldo da ficha; nunca o substitui.
+          treasury:Math.max(0,(prevState.treasury??0)+delta),
         };
         const nextHash=constructionStateHash(nextState);
-        const nextEconVersion=(typeof prevEcon['version']==='number'?prevEcon['version']:1)+1;
+        const prevEconVersion=typeof prevEcon['version']==='number'?prevEcon['version']:1;
+        const nextEconVersion=prevEconVersion+1;
         tx.set(econRef,{
           ...prevEcon,
           state:nextState,
@@ -467,16 +523,49 @@ export function createFirebaseHouseCreator({
           updatedAt:at,
           updatedBy:actorUid,
         });
+        if(changes.length){
+          const calendar=effectiveCloudCalendar(calendarDoc?.data(),liveDoc?.data(),snapshotId);
+          const ledgerId=hash('narrator-house-edit:'+houseId+':'+nextEconVersion+':'+(requestKey??at));
+          tx.create(runtime.collection('houseOperationLedger').doc(ledgerId),{
+            id:ledgerId,houseId,action:'narrator_adjust',actorUid,
+            version:nextEconVersion,
+            explanation:'Ajuste do Narrador na edição da Casa: '+changes.join('; ')+'.',
+            rule:'Edição da Casa pelo Narrador',
+            ...(calendar?{campaignMonth:monthFromHarptosDate(calendar)}:{}),
+            created_at:at,
+            beforeTreasury:prevState.treasury??0,afterTreasury:nextState.treasury,
+            beforeStateHash:typeof prevEcon['stateHash']==='string'?prevEcon['stateHash']:null,
+            afterStateHash:nextHash,
+            sourceSnapshotId:snapshotId,
+          });
+        }
       }
-      if(treasDoc.exists&&treasuryRaw!==null){
-        const prevTreas=treasDoc.data() as Record<string,unknown>;
-        const nextTreasVersion=(typeof prevTreas['version']==='number'?prevTreas['version']:0)+1;
+      if(prevTreas&&delta!==0&&treasuryRaw!==null){
+        // Mesmo encadeamento do ajuste de Tesouro: cada versão tem seu registro.
+        if(Math.abs(delta)>10_000)return fail('treasury_adjust_too_large',409);
+        const calendar=effectiveCloudCalendar(calendarDoc?.data(),liveDoc?.data(),snapshotId);
+        if(!calendar||!validateHarptosDate(calendar.year,calendar.month,calendar.day,calendar.festival??null))
+          return fail('calendar_unavailable',503);
+        const before=prevTreasBalance??0;
+        const nextTreasVersion=prevTreasVersion+1;
+        const auditId=hash('treasury-adjust:'+actorUid+':house-edit:'+houseId+':'+nextTreasVersion+':'+(requestKey??at));
         tx.set(treasRef,{
           ...prevTreas,
           balance:treasuryRaw,
           version:nextTreasVersion,
           updatedAt:at,
           updatedBy:actorUid,
+        });
+        tx.create(runtime.collection('houseTreasuryAudits').doc(auditId),{
+          id:auditId,action:'adjust',sourceSnapshotId:snapshotId,
+          actorUid,houseId,
+          requestFingerprint:hash(JSON.stringify(['house-edit',houseId,before,treasuryRaw,nextTreasVersion])),
+          requestKey:requestKey??auditId.slice(0,32),
+          reason:'Ajuste do Narrador na edição da Casa',
+          delta,before,after:treasuryRaw,
+          expectedVersion:prevTreasVersion,version:nextTreasVersion,
+          campaignDate:harptosKey(calendar.year,calendar.month,calendar.day,calendar.festival??null),
+          createdAt:at,
         });
       }
       tx.create(runtime.collection('houseCreationAudits').doc(hash('update-house:'+houseId+':'+at+':'+nextOpVersion)),{
@@ -485,6 +574,7 @@ export function createFirebaseHouseCreator({
         houseId,
         name,
         region,
+        ...(changes.length?{economyChanges:changes}:{}),
         sourceSnapshotId:snapshotId,
         at,
       });
@@ -509,11 +599,11 @@ export function createFirebaseHouseCreator({
     if(importedDoc.exists)return fail('imported_house_cannot_be_deleted',409);
     if(!opDoc.exists)return fail('house_not_found',404);
 
-    // Localiza contas operacionais ligadas a esta Casa.
+    // Localiza contas operacionais ligadas a esta Casa; cada uma é relida na transação.
     const accSnap=await accounts.limit(251).get();
-    const linkedAccounts=(accSnap?.docs??[])
-      .map((d:any)=>({id:d.id,ref:d.ref,data:d.data()}))
-      .filter((a:any)=>Array.isArray(a.data?.memberHouseIds)&&a.data.memberHouseIds.includes(houseId));
+    const linkedIds:string[]=(accSnap?.docs??[])
+      .filter((d:any)=>{const v=d.data();return Array.isArray(v?.memberHouseIds)&&v.memberHouseIds.includes(houseId);})
+      .map((d:any)=>String(d.id));
 
     const at=now();
     const exclusiveUids:string[]=[];
@@ -521,47 +611,64 @@ export function createFirebaseHouseCreator({
       const opRef=runtime.collection('operationalHouses').doc(key);
       const econRef=runtime.collection('houseEconomies').doc(key);
       const treasRef=runtime.collection('houseTreasuries').doc(key);
-      const [opCheck,econCheck,treasCheck]=await Promise.all([
+      const [opCheck,econCheck,treasCheck,...accountDocs]=await Promise.all([
         tx.get(opRef),tx.get(econRef),tx.get(treasRef),
+        ...linkedIds.map(id=>tx.get(accounts.doc(id))),
       ]);
       if(!opCheck.exists)return fail('house_not_found',404);
       tx.delete(opRef);
       if(econCheck.exists)tx.delete(econRef);
       if(treasCheck.exists)tx.delete(treasRef);
-      for(const a of linkedAccounts){
-        const remainingMembers=(a.data.memberHouseIds as string[]).filter(id=>id!==houseId);
-        const remainingEdits=((a.data.editHouseIds??[]) as string[]).filter(id=>id!==houseId);
-        const remainingAttrs=((a.data.attrHouseIds??[]) as string[]).filter(id=>id!==houseId);
+      linkedIds.forEach((id,index)=>{
+        const doc=accountDocs[index];
+        const data=doc?.exists?(doc.data() as Record<string,any>):null;
+        if(!data||!Array.isArray(data['memberHouseIds'])||!data['memberHouseIds'].includes(houseId))return;
+        const remainingMembers=(data['memberHouseIds'] as string[]).filter(h=>h!==houseId);
+        const remainingEdits=((data['editHouseIds']??[]) as string[]).filter(h=>h!==houseId);
+        const remainingAttrs=((data['attrHouseIds']??[]) as string[]).filter(h=>h!==houseId);
+        const nextVersion=(typeof data['version']==='number'?data['version']:1)+1;
         if(remainingMembers.length===0){
-          tx.delete(accounts.doc(a.id));
-          exclusiveUids.push(a.id);
-        }else{
-          tx.set(accounts.doc(a.id),{
-            ...a.data,
-            memberHouseIds:remainingMembers,
-            editHouseIds:remainingEdits,
-            attrHouseIds:remainingAttrs,
-            rosterHouseId:a.data.rosterHouseId===houseId?remainingMembers[0]:a.data.rosterHouseId,
-            version:(typeof a.data.version==='number'?a.data.version:1)+1,
-            updatedAt:at,
-            updatedBy:actorUid,
+          exclusiveUids.push(id);
+          if(deletePlayerAccounts){tx.delete(accounts.doc(id));return;}
+          // Conta mantida: fica inativa e sem Casa, visível em Configurações
+          // para ser vinculada a outra Casa (o e-mail continua utilizável).
+          tx.set(accounts.doc(id),{
+            ...data,
+            memberHouseIds:[],editHouseIds:[],attrHouseIds:[],rosterHouseId:null,
+            active:false,version:nextVersion,updatedAt:at,updatedBy:actorUid,
           });
+          return;
         }
-      }
+        tx.set(accounts.doc(id),{
+          ...data,
+          memberHouseIds:remainingMembers,
+          editHouseIds:remainingEdits,
+          attrHouseIds:remainingAttrs,
+          rosterHouseId:data['rosterHouseId']===houseId?remainingMembers[0]:data['rosterHouseId'],
+          version:nextVersion,
+          updatedAt:at,
+          updatedBy:actorUid,
+        });
+      });
       tx.create(runtime.collection('houseCreationAudits').doc(hash('delete-house:'+houseId+':'+at)),{
         action:'delete_operational_house',
         actorUid,
         houseId,
-        deletedPlayerUids:exclusiveUids,
+        ...(deletePlayerAccounts?{deletedPlayerUids:exclusiveUids}:{deactivatedPlayerUids:exclusiveUids}),
         sourceSnapshotId:snapshotId,
         at,
       });
     });
 
     const deletedPlayerUids:string[]=[];
-    if(deletePlayerAccounts){
-      for(const uid of exclusiveUids){
+    for(const uid of exclusiveUids){
+      if(deletePlayerAccounts){
         await auth.deleteUser(uid).then(()=>deletedPlayerUids.push(uid)).catch(()=>{});
+      }else{
+        // Conta inativa não mantém sessão aberta.
+        await auth.updateUser(uid,{disabled:true}).catch(()=>{});
+        if(typeof auth.revokeRefreshTokens==='function')
+          await auth.revokeRefreshTokens(uid).catch(()=>{});
       }
     }
     return {houseId,deleted:true,deletedPlayerUids};
