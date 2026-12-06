@@ -2,6 +2,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import type {QueryStep,Row} from './query';
 import {readAllPaged} from './paged-read';
+import {CONTENT_TRANSLATION_TABLE,contentTranslationError} from '../i18n/content-translations';
 
 /**
  * Tabelas operacionais do workspace Firebase (20/11/2026).
@@ -47,6 +48,11 @@ function checkEngravingRow(row:Row){
      row['legacy_image_path'].length>300||row['legacy_image_path'].includes('..')))fail('invalid_engraving_image');
 }
 const narrator=(p:Profile)=>p==='narrador';
+/** Traduções públicas: sempre a linha inteira, para a aprovação valer só para o texto revisado. */
+function checkContentTranslationRow(row:Row){
+ const code=contentTranslationError(row);
+ if(code)fail(code);
+}
 export const OVERLAY_TABLES:Readonly<Record<string,TableConfig>>={
  campaign_newspaper_story_models:{key:'id',read:editorial,write:editorial,
   ops:['insert','update','delete'],fields:['id','name','description','blocks','updated_at'],
@@ -67,6 +73,10 @@ export const OVERLAY_TABLES:Readonly<Record<string,TableConfig>>={
   ops:['insert','update'],fields:['id','name','castle','source','region','crest','lord_name','active','season','details'],
   create:(r,now)=>({active:true,season:2,region:null,crest:null,lord_name:null,castle:null,details:'',created_at:now,...r}),
   maxRows:400,maxBytes:20_000},
+ [CONTENT_TRANSLATION_TABLE]:{key:'id',read:narrator,write:narrator,
+  ops:['upsert','delete'],fields:['id','entity_type','entity_id','field_name','locale','translated_text','review_state'],
+  check:checkContentTranslationRow,
+  create:(r,now)=>({created_at:now,updated_at:now,...r}),maxRows:300,maxBytes:40_000},
 };
 export const isOverlayTable=(name:string)=>Object.prototype.hasOwnProperty.call(OVERLAY_TABLES,name);
 

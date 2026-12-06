@@ -681,6 +681,11 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     if(!admin)denied();
     return rows(name);
    }
+   // Rascunhos e aprovações de traduções públicas: só o Narrador.
+   if(name==='campaign_public_translations'){
+    if(!admin)denied();
+    return rows(name);
+   }
    if(['campaign_newspaper_story_models','campaign_newspaper_engravings','campaign_newspaper_settings','campaign_newspaper_revisions'].includes(name)){
     if(!editor)return [];
     return rows(name);

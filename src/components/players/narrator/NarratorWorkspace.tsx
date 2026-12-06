@@ -12,6 +12,7 @@ import './narrator-workspace.css';
 const PrivateClockBody=lazy(()=>import('@/components/campaign-private-clock'));
 const FirebaseNarratorRelations=lazy(()=>import('@/components/relations/FirebaseNarratorRelations')
  .then(m=>({default:m.FirebaseNarratorRelations})));
+const NarratorTranslations=lazy(()=>import('./NarratorTranslations').then(m=>({default:m.NarratorTranslations})));
 
 export type NarratorMenuEntry=readonly [string,string];
 /** Rótulo curto do rail e da barra inferior (o nome completo fica no aria-label). */
@@ -43,8 +44,9 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
  // The active Firebase Council renders the Teia; the original protected
  // players-workspace.tsx and its historical navigation remain byte-identical.
  const teiaAllowed=firebaseWorkspaceClient()!==null;
- const menuEntries=teiaAllowed?menu.flatMap(entry=>entry[0]==='dossies'
-   ?[['teia','Teia de Relações'] as const,entry]:[entry]):menu;
+ // Traduções do site público: também só no Conselho Firebase, ao fim do menu.
+ const menuEntries:ReadonlyArray<NarratorMenuEntry>=teiaAllowed?[...menu.flatMap(entry=>entry[0]==='dossies'
+   ?[['teia','Teia de Relações'] as const,entry]:[entry]),['traducoes',t('contentTranslations.menuLong')]]:menu;
  const items=[...menuEntries,...(extra?[extra]:[])];
  useEffect(()=>{
   if(!accountOpen&&!moreOpen)return;
@@ -64,7 +66,7 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
   onClick:(e:ReactMouseEvent<HTMLAnchorElement>)=>{if(!isPlainLeftClick(e))return;e.preventDefault();go(id);}}:null;
  const label=(id:string,name:string)=>id==='missivas'&&unread>0?`${name}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:name;
  const navBody=(id:string,name:string)=><>
-  <Icon name={id} size={21}/><span>{SHORT[id]??name}</span>
+  <Icon name={id} size={21}/><span>{id==='traducoes'?t('contentTranslations.menu'):SHORT[id]??name}</span>
   {id==='missivas'&&unread>0&&<span className="nw-badge" aria-hidden="true">{unread}</span>}
  </>;
  const navButton=([id,name]:NarratorMenuEntry)=>{
@@ -115,6 +117,10 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
     {teiaAllowed&&section==='teia'
      ?<Suspense fallback={<p role="status" className="p-4">Carregando Teia de Relações…</p>}>
        <FirebaseNarratorRelations/>
+      </Suspense>
+     :teiaAllowed&&section==='traducoes'
+     ?<Suspense fallback={<p role="status" className="p-4">{t('contentTranslations.loading')}</p>}>
+       <NarratorTranslations/>
       </Suspense>
      :children}
    </main>

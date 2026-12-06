@@ -2,6 +2,7 @@
 import {createHash} from 'node:crypto';
 import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import {ACTION_ECONOMY_FLAG,actionEconomyEnabled} from '../../server/firebase/mail-action-priority.mjs';
+import {PUBLIC_TRANSLATION_EDITS_FLAG} from '../i18n/content-translations';
 
 /**
  * Aprovações do runtime Firebase (campaignCloudRuntime/{snapshot}), ligadas
@@ -28,6 +29,7 @@ export const RUNTIME_APPROVALS=[
  ['mailWriteApproved','Missivas: envio e respostas'],
  ['privateGmContentApproved','Eventos e Aventuras do Narrador'],
  [ACTION_ECONOMY_FLAG,'Economia de ações nas Missivas: marcação obrigatória (Alta, Baixa ou Ignorado)'],
+ [PUBLIC_TRANSLATION_EDITS_FLAG,'Traduções do Narrador no site público (somente as aprovadas)'],
 ] as const;
 export type RuntimeApprovalKey=typeof RUNTIME_APPROVALS[number][0];
 const KEYS=new Set<string>(RUNTIME_APPROVALS.map(([k])=>k));
@@ -41,9 +43,12 @@ export async function readRuntimeApprovals(db:any,snapshotId:string){
  const v=doc.exists?doc.data():{};
  return {
   runtimeActive:v?.status==='active'&&v?.applicationEnabled===true,
-  // A regra de ações é um interruptor puro: nunca herda o atalho de funções ligadas.
+  // A regra de ações e a publicação de traduções são interruptores puros:
+  // nunca herdam o atalho de funções ligadas.
   items:RUNTIME_APPROVALS.map(([key,label])=>({key,label,approved:
-   key===ACTION_ECONOMY_FLAG?actionEconomyEnabled(v):runtimeApprovalEnabled(v,key)})),
+   key===ACTION_ECONOMY_FLAG?actionEconomyEnabled(v)
+   :key===PUBLIC_TRANSLATION_EDITS_FLAG?v?.[key]===true
+   :runtimeApprovalEnabled(v,key)})),
  };
 }
 

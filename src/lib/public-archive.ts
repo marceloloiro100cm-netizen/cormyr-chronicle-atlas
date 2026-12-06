@@ -54,6 +54,18 @@ export function archiveHouseRows(data:unknown):ArchiveHouseRow[]{
  return out;
 }
 
+export type ArchiveRegionText=Readonly<{name:string;description:string}>;
+
+/** Nome e descrição em português de cada região do acervo, na ordem do acervo. */
+export function archiveRegionTexts(data:unknown):ArchiveRegionText[]{
+ if(!rec(data)||!Array.isArray(data['regions']))return [];
+ return data['regions'].flatMap(region=>{
+  if(!rec(region))return [];
+  const name=text(region['name'],80);
+  return name?[{name,description:text(region['description'],12_000)}]:[];
+ });
+}
+
 let pending:Promise<string>|null=null;
 /** Um único download de data.js por página, compartilhado por todos os módulos. */
 export function loadArchiveScript():Promise<string>{
