@@ -5,6 +5,7 @@
  * deliveryRound ("lazy delivery"): opening the week in the HUB is the only
  * trigger, so no job or browser can release a letter early.
  */
+import {isActionPriority} from './mail-action-priority.mjs';
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 export const MAX_SIGNATURE_BYTES=120;
 export const PLAYER_SCHEDULE_AHEAD=1;
@@ -48,6 +49,10 @@ export function deliveryOptions(v,deny){
   if(v.unitId!==undefined&&v.unitId!==null){
     if(!validId(v.unitId))deny();
     out.unitId=v.unitId;
+  }
+  if(v.actionPriority!==undefined&&v.actionPriority!==null){
+    if(!isActionPriority(v.actionPriority))deny();
+    out.actionPriority=v.actionPriority;
   }
   return out;
 }

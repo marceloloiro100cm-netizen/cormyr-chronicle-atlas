@@ -2,6 +2,7 @@ import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 /** Strict server-side adaptation of approved mutable Firebase mail to the original UI. */
 import type {Row} from '../firebase-workspace/query';
 import {effectiveCloudMail} from '../../../scripts/firebase/cloud-mail-delivery-core.mjs';
+import {isActionPriority} from '../../../scripts/firebase/mail-action-priority.mjs';
 
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const validId=(v:unknown):v is string=>typeof v==='string'&&ID.test(v);
@@ -47,7 +48,8 @@ export function projectCloudLetters(docs:readonly {id:string;data:()=>unknown}[]
      (m['signedBy']!==undefined&&(typeof m['signedBy']!=='string'||!m['signedBy'].trim()||m['signedBy'].length>120))||
      (m['courtMemberId']!==undefined&&m['courtMemberId']!==null&&(!validId(m['courtMemberId'])||
        !['executor','order_recipient'].includes(String(m['courtAssignment']))))||
-     (m['unitId']!==undefined&&m['unitId']!==null&&!validId(m['unitId']))||!Number.isSafeInteger(m['creationRound'])||
+     (m['unitId']!==undefined&&m['unitId']!==null&&!validId(m['unitId']))||
+     (m['actionPriority']!==undefined&&m['actionPriority']!==null&&!isActionPriority(m['actionPriority']))||!Number.isSafeInteger(m['creationRound'])||
      (m['creationRound'] as number)<1||
      !['house','narrator'].includes(String(m['recipientKind']))||
      (m['originHouseId']!==null&&!validId(m['originHouseId']))||
@@ -81,6 +83,8 @@ export function projectCloudLetters(docs:readonly {id:string;data:()=>unknown}[]
    version:m['version']??1,edited_at:m['editedAt']??null,
    removal_kind:m['deletedAt']===null?null:m['removalKind'],
    creation_week:m['creationRound'],delivery_week:m['deliveryRound'],
+   // Marcação da economia de ações; null quando a regra estava desligada.
+   action_priority:m['actionPriority']??null,
    // A Narrator batch to several Houses is a group-wide ("geral") letter.
    letter_number:null,letter_kind:m['originHouseId']===null&&m['batchKey']!==undefined?'geral':'reservada',
    court_member_id:m['courtMemberId']??null,court_assignment:m['courtAssignment']??null,

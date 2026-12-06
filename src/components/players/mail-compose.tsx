@@ -18,9 +18,11 @@ import {
 import type {Panel} from './panel-data';
 import {MailRecipientPicker} from './mail-recipients';
 import {MailPeriodNotice} from './mail-period-notice';
+import {ActionPriorityChoice} from './chancelaria/ActionPriorityChoice';
+import type {ActionPriority} from '../../../scripts/firebase/mail-action-priority.mjs';
 
 export type MailLinks={origin:string;court:string;unit:string;role:string};
-export type MailOptions={players:{id:string;name:string;houses:string[]}[];houses:{id:string;name:string;version:number|null;court:{id:string;name:string;role:string}[];units:{id:string;name:string;available:boolean}[]}[]};
+export type MailOptions={players:{id:string;name:string;houses:string[]}[];houses:{id:string;name:string;version:number|null;court:{id:string;name:string;role:string}[];units:{id:string;name:string;available:boolean}[]}[];actionEconomy?:boolean};
 export function useMailOptions(){
  return useQuery({queryKey:['mail-options'],queryFn:async()=>{const r=await supabase.rpc('mail_compose_options');if(r.error)throw r.error;return r.data as unknown as MailOptions;},staleTime:30000});
 }
@@ -124,6 +126,9 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  const scope=data.user.id+':mail-compose';
  const [draft,setDraft]=useState<MailComposerDraft>(()=>{const seed=initial?{subject:initial.subject,content:initial.content,targets:[],links:{...emptyLinks},week:'',campaignDate:officialDate,signedBy:'',images:[]}:readMailComposerDraft(scope)??{subject:'',content:'',targets:[],links:{...emptyLinks},week:'',campaignDate:officialDate,signedBy:'',images:[]};return {...seed,campaignDate:seed.campaignDate||officialDate,targets:seed.targets.filter(target=>target==='narrator'||target.startsWith('h:'))};});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ // Economia de ações (4/12/2026): marcação obrigatória só quando o Narrador liga a regra.
+ const actionEconomy=options?.actionEconomy===true;
+ const [priority,setPriority]=useState<ActionPriority|null>(null);
  const formRef=useRef<HTMLFormElement>(null);
  const key=useRef<string|null>(null);
  const change=(next:MailComposerDraft)=>{setDraft(next);writeMailComposerDraft(scope,next);};
@@ -156,11 +161,12 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  if(!draft.targets.length||draft.targets.some(t=>t!=='narrator'&&!t.startsWith('h:'))||draft.targets.includes('narrator')&&(data.admin||draft.targets.length!==1))throw new Error('Selecione o Narrador ou uma ou mais casas. Não é permitido enviar diretamente a jogadores.');
  const content=await uploadImages(draft.content,draft.images,key.current);
  const saving=(e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='draft';
- const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null},draft.campaignDate);
+ if(!saving&&actionEconomy&&priority===null)throw new Error('Escolha Prioridade Alta, Prioridade Baixa ou Ignorado antes de enviar a missiva.');
+ const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null,p_action_priority:!saving&&actionEconomy?priority:null},draft.campaignDate);
  if(r.error)throw r.error;
  const result=r.data as unknown as {ids:string[];state:string;week:number|null;duplicate:boolean};
  setMessage(mailSubmissionStatus(result));
- key.current=null;discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});onSave();
+ key.current=null;discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setPriority(null);onSave();
  }catch(err){setMessage(err instanceof Error?err.message:typeof err==='object'&&err&&'message'in err?String(err.message):'Não foi possível salvar. Seu texto foi preservado.');}finally{setBusy(false);}}}>
  <fieldset disabled={busy} className="mail-compose-body">
  <MailRecipientPicker data={data} me={me} targets={draft.targets} onChange={targets=>change({...draft,targets})}/>
@@ -206,6 +212,9 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  <MailLinkFields value={draft.links} onChange={links=>change({...draft,links})} options={options??{players:[],houses:[]}} onManage={onManage}/>
  <ImagePicker images={draft.images} onChange={images=>change({...draft,images})} disabled={busy}/>
  <p>{data.admin?`Entrega prevista: Semana ${draft.week||suggested}.`:current?`Entrega na Semana ${current}.`:'Sem semana aberta. Você pode salvar rascunhos.'}</p>
+ {actionEconomy&&<fieldset className="mail-action-priority"><legend>Marcação obrigatória da missiva</legend>
+  <ActionPriorityChoice name="mail-compose-priority" value={priority} onChange={setPriority}/>
+ </fieldset>}
  <div className="campaign-actions"><Button value="draft" variant="outline" disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&!draft.links.origin)}>Salvar rascunho</Button><Button disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&(!draft.links.origin||current===null))}>{busy?'Salvando…':data.admin?'Programar entrega':'Enviar missiva'}</Button></div>
  </fieldset></form><p role="status">{message}</p></section>;
 }

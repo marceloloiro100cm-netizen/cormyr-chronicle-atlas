@@ -1,6 +1,7 @@
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 import {verifyMediaReferences,MediaReferenceError} from './private-media-references.mjs';
 import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
+import {actionEconomyEnabled} from './mail-action-priority.mjs';
 /**
  * Cormyr Firebase Cloud — fail-closed transactional mail.
  *
@@ -44,6 +45,7 @@ const storedOptions=req=>({
   ...(req.signedBy!==undefined?{signedBy:req.signedBy}:{}),
   ...(req.courtMemberId!==undefined?{courtMemberId:req.courtMemberId,courtAssignment:req.courtAssignment}:{}),
   ...(req.unitId!==undefined?{unitId:req.unitId}:{}),
+  ...(req.actionPriority!==undefined?{actionPriority:req.actionPriority}:{}),
 });
 
 /** Edit, cancel and restore share one strict envelope: Cloud id + version. */
@@ -143,7 +145,7 @@ function accessOf(uid,v){
     memberHouses:v.memberHouseIds,editHouses:v.editHouseIds};
 }
 
-const OPTION_KEYS=['draft','deliveryRound','signedBy','courtMemberId','courtAssignment','unitId'];
+const OPTION_KEYS=['draft','deliveryRound','signedBy','courtMemberId','courtAssignment','unitId','actionPriority'];
 const REQUEST_KEYS=['requestKey','originHouseId','recipientKind','recipientHouseId',
   'subject','content','expectedCampaignDate',...OPTION_KEYS];
 function validateRequest(v){
@@ -293,7 +295,8 @@ export function createFirebaseCloudMail({
     await verifyMemberHouses(actor,tx);
     if(!cloudMailRuntimeApproved(live.data(),mailGate.data(),
       calendar.data(),snapshotId))deny('mail_runtime_not_approved',503);
-    return {actor,date:campaignDate,round:live.data().openRound};
+    return {actor,date:campaignDate,round:live.data().openRound,
+      actionEconomy:actionEconomyEnabled(live.data())};
   }
 
 
@@ -428,7 +431,7 @@ export function createFirebaseCloudMail({
 
   // All Cloud writes use the same atomic idempotency, House validation,
   // rate limit and immutable migration-source safeguards.
-  async function persist(tx,{uid,actor,date,round,req,replyToId=null,threadRootId=null,realActorUid=null,sessionNonce=null}){
+  async function persist(tx,{uid,actor,date,round,req,replyToId=null,threadRootId=null,realActorUid=null,sessionNonce=null,actionEconomy=false}){
     // Author date must be a valid Harptos date. Players stay inside the open
     // HUB désdia (preventing week rollover misdating while allowing day 21, 22, 24...);
     // Narrator may pick any valid Harptos date.
@@ -441,6 +444,8 @@ export function createFirebaseCloudMail({
       deny('origin_house_not_authorized');
     }
     checkRoleOptions(actor,req);
+    // Economia de ações: com o interruptor ligado, toda missiva enviada (não rascunho) traz uma marcação.
+    if(actionEconomy&&!req.draft&&req.actionPriority===undefined)deny('action_priority_required',400);
     const plan=deliveryPlan(actor.role,req,round);
     if(plan.error)deny(plan.error,400);
     const fingerprint=hash(JSON.stringify(replyToId?{...req,replyToId,threadRootId}:req));
@@ -541,7 +546,7 @@ export function createFirebaseCloudMail({
 
   function validateRepresentedReply(input){
     if(!input||typeof input!=='object'||Array.isArray(input)||
-      Object.keys(input).some(k=>!['requestKey','letterId','replyId','content','expectedCampaignDate','draft'].includes(k))||
+      Object.keys(input).some(k=>!['requestKey','letterId','replyId','content','expectedCampaignDate','draft','actionPriority'].includes(k))||
       (input.expectedCampaignDate!==undefined&&
        (typeof input.expectedCampaignDate!=='string'||
         !/^\d{4}-(?:\d{2}-\d{2}|F-[a-z-]+)$/.test(input.expectedCampaignDate)))||
@@ -604,7 +609,7 @@ export function createFirebaseCloudMail({
       const realUid=await uidFromToken(idToken);
       const input=validateRepresentedReply(raw);
       return db.runTransaction(async tx=>{
-        const {actor,uid,date,round,realActorUid,sessionNonce}=await represented(tx,realUid);
+        const {actor,uid,date,round,realActorUid,sessionNonce,actionEconomy}=await represented(tx,realUid);
         const effectiveDate=resolveCampaignDate(actor,input.expectedCampaignDate,date,'invalid_reply_request');
         const {parent,route,replyToId,threadRootId}=
           await resolveReply(tx,actor,input,round);
@@ -616,10 +621,11 @@ export function createFirebaseCloudMail({
           requestKey:input.requestKey,...route,
           subject:prefix+chars.join(''),content:input.content,
           ...(input.draft===true?{draft:true}:{}),
+          ...(input.actionPriority!==undefined?{actionPriority:input.actionPriority}:{}),
           expectedCampaignDate:effectiveDate,
         });
         return persist(tx,{uid,actor,date,round,req,replyToId,threadRootId,
-          realActorUid,sessionNonce});
+          realActorUid,sessionNonce,actionEconomy});
       });
     },
     async cancelRepresented(idToken,input){
@@ -1043,7 +1049,7 @@ export function createFirebaseCloudMail({
         keys.add(req.requestKey);targets.add(target);
       }
       return db.runTransaction(async tx=>{
-        const {actor,date,round}=await readyTransaction(tx,uid);
+        const {actor,date,round,actionEconomy}=await readyTransaction(tx,uid);
         const effectiveDate=resolveCampaignDate(actor,first.expectedCampaignDate,date);
         writerOnly(actor);
         if(actor.role==='narrador'){
@@ -1054,6 +1060,8 @@ export function createFirebaseCloudMail({
           deny('origin_house_not_authorized');
         }
         checkRoleOptions(actor,first);
+        if(actionEconomy&&requests.some(req=>!req.draft&&req.actionPriority===undefined))
+          deny('action_priority_required',400);
         const plan=deliveryPlan(actor.role,first,round);
         if(plan.error)deny(plan.error,400);
         const houseIds=[...new Set(requests.flatMap(req=>[
@@ -1192,15 +1200,15 @@ export function createFirebaseCloudMail({
       if(req.recipientKind==='narrator'&&req.originHouseId===null)
         deny('invalid_origin_house',400);
       return db.runTransaction(async tx=>{
-        const {actor,date,round}=await readyTransaction(tx,uid);
-        return persist(tx,{uid,actor,date,round,req});
+        const {actor,date,round,actionEconomy}=await readyTransaction(tx,uid);
+        return persist(tx,{uid,actor,date,round,req,actionEconomy});
       });
     },
 
     async reply(idToken,input){
       const uid=await uidFromToken(idToken);
       if(!input||typeof input!=='object'||Array.isArray(input)||
-         Object.keys(input).some(k=>!['requestKey','letterId','replyId','content','expectedCampaignDate','draft','signedBy','deliveryRound'].includes(k))||
+         Object.keys(input).some(k=>!['requestKey','letterId','replyId','content','expectedCampaignDate','draft','signedBy','deliveryRound','actionPriority'].includes(k))||
          (input.expectedCampaignDate!==undefined&&
           (typeof input.expectedCampaignDate!=='string'||
            !/^\d{4}-(?:\d{2}-\d{2}|F-[a-z-]+)$/.test(input.expectedCampaignDate)))||
@@ -1212,7 +1220,7 @@ export function createFirebaseCloudMail({
          !validText(input.content,MAX_CONTENT_BYTES))
         deny('invalid_reply_request',400);
       return db.runTransaction(async tx=>{
-        const {actor,date,round}=await readyTransaction(tx,uid);
+        const {actor,date,round,actionEconomy}=await readyTransaction(tx,uid);
         writerOnly(actor);
         const effectiveDate=resolveCampaignDate(actor,input.expectedCampaignDate,date,'invalid_reply_request');
         const {parent,route,replyToId,threadRootId}=
@@ -1229,9 +1237,10 @@ export function createFirebaseCloudMail({
           ...(input.draft!==undefined?{draft:input.draft}:{}),
           ...(input.signedBy!==undefined?{signedBy:input.signedBy}:{}),
           ...(input.deliveryRound!==undefined?{deliveryRound:input.deliveryRound}:{}),
+          ...(input.actionPriority!==undefined?{actionPriority:input.actionPriority}:{}),
           expectedCampaignDate:effectiveDate,
         });
-        return persist(tx,{uid,actor,date,round,req,replyToId,threadRootId});
+        return persist(tx,{uid,actor,date,round,req,replyToId,threadRootId,actionEconomy});
       });
     },
   };

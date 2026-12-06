@@ -22,7 +22,7 @@ function useGmContent() {
       if (res.status === 401) throw new Error('A sessão do Atlas expirou. Entre novamente.');
       if (res.status === 403) throw new Error('Este acervo é exclusivo do Narrador.');
       if (res.status === 503) throw new Error(
-        'O acervo de Eventos e Aventuras não está disponível no Atlas. Verifique a importação privada e a aprovação em Contas.');
+        'O acervo de Eventos e Aventuras não está disponível no Atlas. Verifique a importação privada e a aprovação em Configurações.');
       if (!res.ok) throw new Error('Não foi possível carregar o acervo do Narrador.');
       const content=await res.json() as GmContent;
       if(!Array.isArray(content.events)||!Array.isArray(content.adventures))

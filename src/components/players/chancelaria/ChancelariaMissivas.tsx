@@ -22,6 +22,7 @@ import {
   buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
+import {isActionPriority} from '../../../../scripts/firebase/mail-action-priority.mjs';
 import './chancelaria-narrador.css';
 
 /**
@@ -96,6 +97,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const [message,setMessage]=useState('');
   const {data:clock}=useCampaignTime();
   const {data:linkCatalog}=useMailLinkCatalog(true);
+  const actionEconomy=linkCatalog?.actionEconomy===true;
   const today=clock?dateKey(clock):'';
   const openRound=data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
   const mail=useQuery({queryKey:['chancelaria-mail',uid],queryFn:()=>allMail(false),refetchInterval:30000});
@@ -119,14 +121,18 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
   // Resumo da atividade do jogador na semana aberta.
   const weekStats=useMemo(()=>{
-    if(openRound===null)return {sent:0,drafts:0};
-    let sent=0,drafts=0;
+    if(openRound===null)return {sent:0,drafts:0,marked:0};
+    let sent=0,drafts=0,marked=0;
     for(const l of mail.data?.letters??[]){
       if(l.deleted_at||l.sender_user_id!==uid)continue;
       if(l.publication_state==='draft'&&l.creation_week===openRound)drafts++;
-      else if((l.creation_week===openRound||l.delivery_week===openRound)&&l.publication_state!=='draft')sent++;
+      else if((l.creation_week===openRound||l.delivery_week===openRound)&&l.publication_state!=='draft'){
+        sent++;
+        // Economia de ações: missivas desta semana já marcadas pelo jogador.
+        if(l.creation_week===openRound&&isActionPriority(l.action_priority))marked++;
+      }
     }
-    return {sent,drafts};
+    return {sent,drafts,marked};
   },[mail.data?.letters,openRound,uid]);
 
   const inScope=(c:Conversation)=>{
@@ -298,6 +304,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {clock?' · '+formatCampaignPeriod(clock):''}
             {openRound!==null?` · ${weekStats.sent} enviada${weekStats.sent===1?'':'s'} esta semana`:''}
             {weekStats.drafts>0?` · ${weekStats.drafts} rascunho${weekStats.drafts===1?'':'s'}`:''}
+            {actionEconomy&&openRound!==null?` · Ações marcadas: ${weekStats.marked} de ${weekStats.marked+members('yourturn').length}`:''}
           </p>
           <h2>Chancelaria de Missivas</h2>
         </div>
@@ -354,7 +361,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         </div></div></>
       :current?<PlayerReader key={current.root.id} c={current} data={data} uid={uid} admin={admin} today={today} openRound={openRound}
           editHouses={editHouses} houseName={houseName} houseOf={houseOf} trashMode={queue==='trash'} ctx={ctx}
-          mailOptions={linkCatalog?.houses}
+          mailOptions={linkCatalog?.houses} actionEconomy={actionEconomy}
           onBack={()=>setPane('list')}
           onRead={()=>void markRead(current)}
           onUnread={()=>void markUnread(current)}
@@ -378,10 +385,10 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
 type HouseRow=Panel['houses'][number];
 
-function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,houseOf,trashMode,ctx,mailOptions,onBack,onRead,onUnread,onNoAction,onReopenAction,onAutoRead,onForward,onDone,onError}:{
+function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,houseOf,trashMode,ctx,mailOptions,actionEconomy,onBack,onRead,onUnread,onNoAction,onReopenAction,onAutoRead,onForward,onDone,onError}:{
   c:Conversation;data:Panel;uid:string;admin:boolean;today:string;openRound:number|null;editHouses:Set<string>;
   houseName:(id:string|null|undefined)=>string;houseOf:(id:string|null|undefined)=>HouseRow|null;
-  trashMode:boolean;ctx:QueueContext;mailOptions:MailLinkOptionHouse[]|undefined;
+  trashMode:boolean;ctx:QueueContext;mailOptions:MailLinkOptionHouse[]|undefined;actionEconomy:boolean;
   onBack:()=>void;onRead:()=>void;onUnread:()=>void;onNoAction:()=>void;onReopenAction:()=>void;onAutoRead:()=>Promise<void>;onForward:()=>void;onDone:()=>void;onError:(m:string)=>void;
 }){
   const unread=conversationUnread(c,ctx);
@@ -438,7 +445,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     }else richContent=recoveredUploadedReply(draftKey,payload.text)??payload.text;
     const r=await (payload.draft
       ?datedMail('save_weekly_reply_draft',{p_id:key,p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_signed_by:null},chosenDate)
-      :datedMail('reply_weekly_message',{p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_key:key,p_draft:false,p_signed_by:null},chosenDate));
+      :datedMail('reply_weekly_message',{p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_key:key,p_draft:false,p_signed_by:null,p_action_priority:payload.actionPriority},chosenDate));
     if(r.error){setBusy(false);onError(r.error.message);return false;}
     if(!payload.draft){await onAutoRead();}
     setBusy(false);
@@ -580,6 +587,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       uploading={uploading}
       note={<>Rascunho salvo automaticamente neste navegador · <kbd>Ctrl+Enter</kbd> envia</>}
       onCopyThread={copyWholeThread}
+      actionEconomy={actionEconomy}
       onSubmit={sendReply}/>
     :<div className="chn-readonly"><Icon name="lock" size={15}/><span>{blockedReason}</span>
       <span className="chn-spacer"/>

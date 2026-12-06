@@ -17,7 +17,7 @@ export type NarratorMenuEntry=readonly [string,string];
 /** Rótulo curto do rail e da barra inferior (o nome completo fica no aria-label). */
 const SHORT:Record<string,string>={
  painel:'Conselho',missivas:'Missivas',jornal:'Jornal',calendario:'Hub',dossies:'Dossiês',teia:'Teia',
- batalha:'Batalha',eventos:'Eventos',aventuras:'Aventuras','acessos-firebase':'Contas',
+ batalha:'Batalha',eventos:'Eventos',aventuras:'Aventuras','acessos-firebase':'Configurações',
 };
 /** Itens fixos da barra inferior no celular; o resto vai para "Mais". */
 const MOBILE_PRIMARY=['painel','missivas','jornal','calendario'];

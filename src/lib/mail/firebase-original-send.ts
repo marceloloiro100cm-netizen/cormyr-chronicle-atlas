@@ -5,6 +5,7 @@
  * their own private Storage implementation, so they are never dropped silently.
  */
 import type {CloudMailMessageRequest} from '../../../scripts/firebase/cloud-mail-service.mjs';
+import {isActionPriority,type ActionPriority} from '../../../scripts/firebase/mail-action-priority.mjs';
 import {parseDate} from '@/lib/calendar/harptos';
 const KEY=/^[a-zA-Z0-9_-]{8,128}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
@@ -17,7 +18,7 @@ const unsupported=():never=>{throw new OriginalMailBridgeError('mail_feature_not
 const invalid=():never=>{throw new OriginalMailBridgeError('invalid_mail_request',400);};
 const nullable=(v:unknown)=>v===null||v===undefined||v==='';
 const fields=new Set(['p_key','p_origin','p_targets','p_subject','p_content',
- 'p_court','p_unit','p_role','p_draft','p_week','p_signed_by']);
+ 'p_court','p_unit','p_role','p_draft','p_week','p_signed_by','p_action_priority']);
 
 export type MailDatePolicy={allowAnyValidDate?:boolean};
 export function sameHarptosDesdia(chosenDate:string,canonicalDate:string):boolean{
@@ -75,7 +76,8 @@ export function originalMailSend(input:unknown,canonicalDate:string,policy?:Mail
 /** Optional composer fields, present only when actually chosen. */
 export function composerOptions(args:Record<string,unknown>){
  const out:{draft?:boolean;deliveryRound?:number;signedBy?:string;
-  courtMemberId?:string;courtAssignment?:'executor'|'order_recipient';unitId?:string}={};
+  courtMemberId?:string;courtAssignment?:'executor'|'order_recipient';unitId?:string;
+  actionPriority?:ActionPriority}={};
  const draft=args['p_draft'];
  if(!nullable(draft)&&typeof draft!=='boolean')return invalid();
  if(draft===true)out.draft=true;
@@ -98,6 +100,11 @@ export function composerOptions(args:Record<string,unknown>){
  if(!nullable(unit)){
   if(typeof unit!=='string'||!ID.test(unit))return invalid();
   out.unitId=unit;
+ }
+ const priority=args['p_action_priority'];
+ if(!nullable(priority)){
+  if(!isActionPriority(priority))return invalid();
+  out.actionPriority=priority;
  }
  return out;
 }
@@ -132,13 +139,13 @@ export function originalMailBatch(input:unknown,canonicalDate:string,policy?:Mai
  * Destination and sender House are intentionally not part of the envelope. */
 export function originalMailReply(input:unknown,canonicalDate:string,policy?:MailDatePolicy):{
   requestKey:string;letterId:string;content:string;expectedCampaignDate:string;
-  replyId?:string;draft?:boolean;signedBy?:string;deliveryRound?:number;
+  replyId?:string;draft?:boolean;signedBy?:string;deliveryRound?:number;actionPriority?:ActionPriority;
 }{
  const envelope=isObj(input)?input:invalid();
  const args=isObj(envelope['p_args'])?envelope['p_args']:invalid();
  if(envelope['p_action']!=='reply_weekly_message'||
     Object.keys(envelope).some(k=>!['p_action','p_args','p_date'].includes(k))||
-    Object.keys(args).some(k=>!['p_letter','p_reply','p_content','p_key','p_draft','p_signed_by','p_week'].includes(k)))
+    Object.keys(args).some(k=>!['p_letter','p_reply','p_content','p_key','p_draft','p_signed_by','p_week','p_action_priority'].includes(k)))
    return invalid();
  const chosenDate=checkMailDate(envelope['p_date'],canonicalDate,policy);
  const replyId=args['p_reply'];
@@ -158,11 +165,14 @@ export function originalMailReply(input:unknown,canonicalDate:string,policy?:Mai
   if(typeof week!=='number'||!Number.isSafeInteger(week)||week<1)return invalid();
   deliveryRound=week;
  }
+ const priority=args['p_action_priority'];
+ if(!nullable(priority)&&!isActionPriority(priority))return invalid();
  return {requestKey:key,letterId:id,content,expectedCampaignDate:chosenDate,
   ...(!nullable(replyId)?{replyId:replyId as string}:{}),
   ...(args['p_draft']?{draft:true}:{}),
   ...(typeof signed==='string'&&signed.trim()?{signedBy:signed.trim()}:{}),
-  ...(deliveryRound!==undefined?{deliveryRound}:{})};
+  ...(deliveryRound!==undefined?{deliveryRound}:{}),
+  ...(!nullable(priority)?{actionPriority:priority as ActionPriority}:{})};
 }
 
 /** "Salvar rascunho" of the original reply form: a private Cloud draft reply. */
