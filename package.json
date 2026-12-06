@@ -1,5 +1,5 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "cormyr-chronicle-atlas",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -15,7 +15,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",
