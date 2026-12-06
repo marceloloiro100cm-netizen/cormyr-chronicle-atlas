@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {MissivasTab} from './missivas-tab';
 import type {Panel} from './panel-data';
 
@@ -40,7 +40,7 @@ export function NarratorMissivasHub({
   queryKey:['mail-overview-grouped',key],
   enabled:data.admin,
   queryFn:async()=>{
-   const {data:result,error}=await supabase.rpc('mail_overview_grouped',{p_house_ids:houseIds});
+   const {data:result,error}=await workspaceDb.rpc('mail_overview_grouped',{p_house_ids:houseIds});
    if(error)throw error;
    return result as unknown as {total:number;scheduled:number;drafts:number;delivered:number};
   },

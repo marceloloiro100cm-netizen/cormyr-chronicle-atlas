@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {CampaignDatePicker} from './date-picker';
 import {CampaignCalendar,type CalendarState} from './calendar';
@@ -32,7 +32,7 @@ export function NarratorCalendar(){
  const calendar=useCampaignTime();
  const realtime=useCampaignCalendarRealtime();
  const drafts=useQuery({queryKey:['campaign-schedule-drafts'],queryFn:async()=>{
-  const {data,error}=await supabase.rpc('get_campaign_schedule_drafts');
+  const {data,error}=await workspaceDb.rpc('get_campaign_schedule_drafts');
   if(error)throw error;
   return data as unknown as DraftEvent[];
  },refetchInterval:30000});
@@ -60,7 +60,7 @@ export function NarratorCalendar(){
   enabled:expectedVersion!==null&&!needsVersionRefresh&&(mode!=='set'||Boolean(parseDate(date))),
   queryFn:async()=>{
    const version=expectedVersion!;
-   const {data,error}=await supabase.rpc('preview_campaign_time_change',{
+   const {data,error}=await workspaceDb.rpc('preview_campaign_time_change',{
     p_version:version,p_mode:mode,p_date:(mode==='set'?date:null) as unknown as string,
     p_count:mode==='advance'?count:0,p_allow_backdate:mode==='set'&&allowBackdate,
    });
@@ -76,7 +76,7 @@ export function NarratorCalendar(){
    const target=preview.data!.to;
    const day=parseDate(target);
    if(!day)throw new Error('Data de impacto das Casas inválida.');
-   const {data,error}=await supabase.rpc('preview_house_time_impacts',{
+   const {data,error}=await workspaceDb.rpc('preview_house_time_impacts',{
     p_version:expectedVersion!,p_target_date:target,
    });
    if(error)throw error;
@@ -89,7 +89,7 @@ export function NarratorCalendar(){
   enabled:Boolean(annualChange),
   queryFn:async()=>{
    const from=calendar.data!.year,to=projectedYear!;
-   const {data,error}=await supabase.rpc('get_character_age_dashboard',{
+   const {data,error}=await workspaceDb.rpc('get_character_age_dashboard',{
     p_year:from,p_target_year:to,p_limit:2000,
    });
    if(error)throw error;
@@ -98,7 +98,7 @@ export function NarratorCalendar(){
  });
  const annualChangeNeedsPreview=Boolean(annualChange)&&(!ageImpact.data||ageImpact.isFetching);
  const history=useQuery({queryKey:['campaign-time-history'],queryFn:async()=>{
-  const {data,error}=await supabase.rpc('get_campaign_time_history',{p_limit:15});
+  const {data,error}=await workspaceDb.rpc('get_campaign_time_history',{p_limit:15});
   if(error)throw error;
   return data as unknown as {id:string;from:string;to:string;mode:string;reason:string;created_at:string}[];
  },refetchInterval:30000});
@@ -122,7 +122,7 @@ export function NarratorCalendar(){
     ?{id:override.id,version:override.version,date:override.date,title:override.title,description:override.description,deleted}
     :{id:editId,version:editVersion,date:eventDate,title,description,deleted};
    await requireFreshNarratorAccess();
-   const {error}=await supabase.rpc('save_campaign_schedule_event',{p_payload:payload});
+   const {error}=await workspaceDb.rpc('save_campaign_schedule_event',{p_payload:payload});
    if(error)throw error;
    await qc.invalidateQueries({queryKey:['campaign-schedule-drafts']});
    setMessage(deleted?'Exclusão marcada. Publique o calendário para aplicá-la a todos os jogadores.':'Evento salvo como rascunho. Publique para torná-lo visível nas fichas.');
@@ -161,7 +161,7 @@ export function NarratorCalendar(){
   try{
    await requireFreshNarratorAccess();
    const args=campaignTimeRpcArguments(mode,date,count,expectedVersion,key,reason.trim(),allowBackdate);
-   const {data:snapshot,error}=await supabase.rpc('publish_campaign_time_change',args as typeof args & {p_date:string});
+   const {data:snapshot,error}=await workspaceDb.rpc('publish_campaign_time_change',args as typeof args & {p_date:string});
    if(error)throw error;
    const saved=snapshot as unknown as CalendarState|null;
    if(!matchesPublishedTime(saved,planned,expectedVersion))throw new Error('O banco não retornou a data e versão esperadas; confirme o estado no servidor antes de tentar novamente.');

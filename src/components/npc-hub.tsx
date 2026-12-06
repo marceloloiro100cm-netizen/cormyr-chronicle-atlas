@@ -3,12 +3,12 @@ import {loadHouseHub} from '@/lib/house/house.functions';
 import {useServerFn} from '@/lib/visual-preview/server-fn';
 import { useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, UserRound, Trash2 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { workspaceDb } from '@/lib/firebase-workspace/db';
 import { Button } from '@/components/ui/button';
 import { CampaignContent, ImagePicker, PrivateImage, uploadImages, type PendingImage } from '@/components/campaign-content';
 import { isFichaPersonagem } from '@/lib/ficha';
 import { parseNpc } from '@/lib/npc';
-import type { Database } from '@/integrations/supabase/types';
+import type { Database } from '@/lib/firebase-workspace/schema';
 
 type RecordRow = Database['public']['Tables']['campaign_records']['Row'];
 
@@ -36,7 +36,7 @@ export function NpcHub({ records, houseId, playerId, admin, canEdit, onSave, ren
         setArchiveMessage('Remova primeiro os vínculos deste personagem em Corte e Vassalos. Nenhum registro foi excluído.');
         return;
       }
-      const {error}=await supabase.rpc('save_campaign_record',{
+      const {error}=await workspaceDb.rpc('save_campaign_record',{
         p_id:row.id,p_version:row.version,p_title:row.title,
         p_content:COURT_NPC_ARCHIVED_MARKER,
       });
@@ -70,11 +70,11 @@ function NpcForm({ houseId, playerId, admin, onSave }: { houseId: string; player
   const [images, setImages] = useState<PendingImage[]>([]); const key = useRef<string | null>(null);
   return <details className="campaign-add"><summary>Adicionar integrante da Corte</summary><form className="campaign-form" onSubmit={async e => {
     e.preventDefault(); setBusy(true);
-    const { data: { user } } = await supabase.auth.getUser(); if (!user) { setMessage('Sessão expirada.'); setBusy(false); return; }
+    const { data: { user } } = await workspaceDb.auth.getUser(); if (!user) { setMessage('Sessão expirada.'); setBusy(false); return; }
     key.current ??= crypto.randomUUID();
     const base = (cargo.trim() ? `Cargo: ${cargo.trim()}\n\n` : '') + descricao.trim();
     let content; try { content = await uploadImages(base, images.map(i => ({ ...i, caption: i.caption || nome })), key.current); } catch (err) { setMessage(err instanceof Error ? err.message : 'Falha na imagem.'); setBusy(false); return; }
-    const { error } = await supabase.from('campaign_records').insert({ id: key.current, title: nome.trim(), content: content || nome.trim(), visibility, kind: 'character', house_id: houseId, player_id: visibility === 'player' ? (playerId ?? null) : null, created_by: user.id, updated_by: user.id });
+    const { error } = await workspaceDb.from('campaign_records').insert({ id: key.current, title: nome.trim(), content: content || nome.trim(), visibility, kind: 'character', house_id: houseId, player_id: visibility === 'player' ? (playerId ?? null) : null, created_by: user.id, updated_by: user.id });
     if (error && error.code !== '23505') setMessage(error.message); else { key.current = null; setNome(''); setCargo(''); setDescricao(''); setImages([]); setMessage('Personagem salvo.'); onSave(); }
     setBusy(false);
   }}><label>Nome<input required value={nome} onChange={e => setNome(e.target.value)} /></label><label>Cargo<input value={cargo} placeholder="Ex.: Mestre de armas" onChange={e => setCargo(e.target.value)} /></label><label>Descrição<textarea value={descricao} onChange={e => setDescricao(e.target.value)} /></label><label>Visibilidade<select value={visibility} onChange={e => setVisibility(e.target.value as 'house' | 'player' | 'gm')}><option value="house">Compartilhado da casa</option>{playerId && <option value="player">Privado do jogador</option>}{admin && <option value="gm">Segredo do mestre</option>}</select></label><ImagePicker images={images} onChange={setImages} disabled={busy} /><Button disabled={busy}>Salvar integrante da Corte</Button><p role="status">{message}</p></form></details>;

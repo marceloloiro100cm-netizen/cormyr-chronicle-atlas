@@ -2,8 +2,8 @@ import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 
 const source=(path:string)=>readFileSync(path,'utf8');
-const privacy=()=>source('docs/espionage/sql/0107_spy_intelligence_revoked_history_privacy.sql');
-const indexes=()=>source('docs/espionage/sql/0108_spy_intelligence_query_indexes.sql');
+const privacy=()=>source('docs/archive/postgres/espionage/0107_spy_intelligence_revoked_history_privacy.sql');
+const indexes=()=>source('docs/archive/postgres/espionage/0108_spy_intelligence_query_indexes.sql');
 
 describe('Dossiês · lotes 10–12 · privacidade e desempenho',()=>{
  it('revogação não expõe valores nem eventos de segredos desconhecidos ao jogador',()=>{

@@ -13,15 +13,14 @@ vi.mock('@tanstack/react-start',()=>({
   middleware:()=>chain,inputValidator:()=>chain,handler:(fn:unknown)=>fn,
  };return chain;},
 }));
-vi.mock('@/integrations/supabase/auth-middleware',()=>({requireSupabaseAuth:{}}));
-vi.mock('@/integrations/supabase/client',()=>{
+vi.mock('@/lib/firebase-workspace/db',()=>{
  const client={
   auth:{getSession:async()=>({
    data:{session:state.validSession?{access_token:'test-session'}:null},error:null,
   })},
   rest:{ready:true},
   rpc(this:{rest?:{ready:boolean}},name:string,args:Record<string,unknown>){
-   if(!this?.rest?.ready)throw new Error('SupabaseClient.rpc lost its receiver');
+   if(!this?.rest?.ready)throw new Error('LooseWorkspaceDb.rpc lost its receiver');
    state.calls.push({name,args});
    return Promise.resolve({
     data:state.unauthorized?null:state.rows,
@@ -29,7 +28,7 @@ vi.mock('@/integrations/supabase/client',()=>{
    });
   },
  };
- return {supabase:client};
+ return {workspaceDb:client};
 });
 
 import {readSpyDossiersBrowser,readSpyIntelligencePendingBrowser,
@@ -78,9 +77,9 @@ describe('Dossiês de Espionagem · RPC autenticada com receptor preservado',()=
    .rejects.toThrow('Resposta de inteligência incompatível com esta Casa');
   expect(state.calls).toEqual([{name:'spy_intelligence_read',args:{p_house:'goldfin'}}]);
  });
- it('evita regressão de método RPC desassociado do SupabaseClient',()=>{
+ it('evita regressão de método RPC desassociado do LooseWorkspaceDb',()=>{
   const src=readFileSync('src/lib/espionage/spy-dossier.functions.ts','utf8');
-  expect(src).toContain('supabase.rpc.bind(supabase)');
-  expect(src).not.toContain('const rpc=supabase.rpc as unknown as Rpc');
+  expect(src).toContain('supabase.rpc.bind(workspaceDb)');
+  expect(src).not.toContain('const rpc=workspaceDb.rpc as unknown as Rpc');
  });
 });

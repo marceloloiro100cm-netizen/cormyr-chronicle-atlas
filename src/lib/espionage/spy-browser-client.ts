@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {balances} from '@/lib/house/engine';
 import type {HouseState} from '@/lib/house/types';
 import {spyManagementSchema,type SpyManagement} from './spy-management.functions';
@@ -13,7 +13,7 @@ import type {SpyIntelligenceObjective} from './spy-intelligence-rules';
 
 type RpcResponse={data:unknown;error:{message:string;code?:string}|null};
 type BrowserRpc=(name:string,args:Record<string,unknown>)=>Promise<RpcResponse>;
-const db=supabase as unknown as {rpc:BrowserRpc};
+const db=workspaceDb as unknown as {rpc:BrowserRpc};
 
 /** The browser already owns the active Supabase session. Using the
  * authenticated Supabase client directly avoids depending on a secondary
@@ -23,7 +23,7 @@ const db=supabase as unknown as {rpc:BrowserRpc};
  * House ownership in PostgreSQL; this function NEVER bypasses those checks.
  */
 async function houseRpc(name:string,houseId:string,extra:Record<string,unknown>={}){
- const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ const {data:{session},error:sessionError}=await workspaceDb.auth.getSession();
  if(sessionError||!session?.access_token)throw new Error('Sessão expirada. Entre novamente no Cormyr.');
  const result=await db.rpc(name,{p_house:houseId,...extra});
  if(result.error){
@@ -55,7 +55,7 @@ export async function readSpyHouseManagementBrowser(houseId:string):Promise<SpyM
  // PostgreSQL checks actual Wealth atomically during purchase.
  let availableWealth:number|null=null;
  try{
-  const sheet=await supabase.from('noble_house_sheets')
+  const sheet=await workspaceDb.from('noble_house_sheets')
    .select('state').eq('house_id',houseId).maybeSingle();
   if(!sheet.error&&sheet.data?.state){
    const total=balances(sheet.data.state as unknown as HouseState).available.wealth;

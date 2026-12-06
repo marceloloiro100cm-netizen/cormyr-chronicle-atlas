@@ -1,5 +1,5 @@
 import {useQuery} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 
 export type MailLinkOptionHouse={
  id:string;
@@ -13,7 +13,7 @@ export function useMailLinkCatalog(enabled=true){
   queryKey:['mail-options'],
   enabled,
   queryFn:async()=>{
-   const r=await supabase.rpc('mail_compose_options');
+   const r=await workspaceDb.rpc('mail_compose_options');
    if(r.error)throw r.error;
    return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean} | null;
   },

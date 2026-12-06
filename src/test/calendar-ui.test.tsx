@@ -8,7 +8,7 @@ const mock=vi.hoisted(()=>({
  rpc:vi.fn(),channel:vi.fn(),on:vi.fn(),subscribe:vi.fn(),removeChannel:vi.fn(),
  current:{year:1522,month:0,day:11,festival:null as string|null,auto_advance:true,version:1,published_week:2}
 }));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:(...args:unknown[])=>mock.rpc(args[0]),channel:mock.channel,removeChannel:mock.removeChannel}}));
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{rpc:(...args:unknown[])=>mock.rpc(args[0]),channel:mock.channel,removeChannel:mock.removeChannel}}));
 beforeEach(()=>{
  mock.current={year:1522,month:0,day:11,festival:null,auto_advance:true,version:1,published_week:2};
  mock.rpc.mockReset();

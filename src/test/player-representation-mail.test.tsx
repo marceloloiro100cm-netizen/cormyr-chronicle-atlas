@@ -3,7 +3,7 @@ import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {PlayerRepresentation} from '@/components/player-representation';
 const mocks=vi.hoisted(()=>({rpc:vi.fn(),datedMail:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:mocks.rpc}}));
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{rpc:mocks.rpc}}));
 vi.mock('@/lib/calendar/mail',()=>({datedMail:mocks.datedMail}));
 vi.mock('@/components/campaign-content',()=>({CampaignContent:({content}:{content:string})=><span>{content}</span>}));
 const playerId='00000000-0000-0000-0000-000000000002';

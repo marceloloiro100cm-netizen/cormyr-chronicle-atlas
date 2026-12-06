@@ -6,7 +6,7 @@ import {datedMail} from '@/lib/calendar/mail';
 import {suggestNextLetterWeek} from '@/lib/weekly-delivery';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {ImagePicker,uploadImages} from '@/components/campaign-content';
 import {HouseMark} from '@/components/players/narrator/narrator-ui';
@@ -24,7 +24,7 @@ import type {ActionPriority} from '../../../scripts/firebase/mail-action-priorit
 export type MailLinks={origin:string;court:string;unit:string;role:string};
 export type MailOptions={players:{id:string;name:string;houses:string[]}[];houses:{id:string;name:string;version:number|null;court:{id:string;name:string;role:string}[];units:{id:string;name:string;available:boolean}[]}[];actionEconomy?:boolean};
 export function useMailOptions(){
- return useQuery({queryKey:['mail-options'],queryFn:async()=>{const r=await supabase.rpc('mail_compose_options');if(r.error)throw r.error;return r.data as unknown as MailOptions;},staleTime:30000});
+ return useQuery({queryKey:['mail-options'],queryFn:async()=>{const r=await workspaceDb.rpc('mail_compose_options');if(r.error)throw r.error;return r.data as unknown as MailOptions;},staleTime:30000});
 }
 /** Resolve nomes legíveis de membro da corte e unidade militar a partir de mail_compose_options. */
 export function resolveMailLinkLabels(

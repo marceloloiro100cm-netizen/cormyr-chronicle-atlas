@@ -7,8 +7,8 @@ import {TEMPORAL_QUERY_CONNECTIONS,temporalQueryKeysForInvalidation} from '@/lib
 const mock=vi.hoisted(()=>({
  channel:vi.fn(),on:vi.fn(),subscribe:vi.fn(),removeChannel:vi.fn(),
 }));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{
   channel:mock.channel,
   removeChannel:mock.removeChannel,
  }

@@ -53,7 +53,7 @@ describe('economia de ações: regra e marcação',()=>{
  });
 
  it('o servidor normaliza a marcação e recusa valor desconhecido',()=>{
-  const deny=(code:string)=>{throw new Error(code);};
+  const deny=():never=>{throw new Error('denied');};
   expect(deliveryOptions({actionPriority:'ignorado'},deny)).toEqual({actionPriority:'ignorado'});
   expect(deliveryOptions({},deny)).toEqual({});
   expect(()=>deliveryOptions({actionPriority:'x'},deny)).toThrow();

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ImagePlus, X, UserRound } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { workspaceDb } from "@/lib/firebase-workspace/db";
 import {firebaseWorkspaceClient} from "@/lib/firebase-workspace/state";
 import {downloadFirebasePrivateImage,uploadFirebasePrivateImage,
  mediaUploadId,mediaFileBase64} from "@/lib/firebase-workspace/private-media-client";
@@ -42,7 +42,7 @@ export function PrivateImage({ path, caption, thumbnail = false, zoomable = fals
       // No Firebase, imagens novas (private/...) e históricas do acervo
       // passam pela mesma ponte autenticada; o servidor confere a leitura.
       if(firebaseWorkspaceClient())return downloadFirebasePrivateImage(path);
-      const result = await supabase.storage.from("campaign-images").download(path);
+      const result = await workspaceDb.storage.from("campaign-images").download(path);
       if (result.error) throw result.error;
       return result.data;
     },
@@ -257,7 +257,7 @@ export async function uploadImages(content: string, images: PendingImage[], muta
   }
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await workspaceDb.auth.getUser();
   if (!user) throw new Error("Sessão expirada.");
   const tokens: string[] = [];
   for (const [i, image] of images.entries()) {
@@ -271,7 +271,7 @@ export async function uploadImages(content: string, images: PendingImage[], muta
       } as Record<string, string>
     )[image.file.type];
     const path = `${user.id}/${mutation}/${i}.${ext}`;
-    const { data, error } = await supabase.storage
+    const { data, error } = await workspaceDb.storage
       .from("campaign-images")
       .upload(path, image.file, { contentType: image.file.type, upsert: false });
     if (error && error.message !== "The resource already exists" && error.statusCode !== "409")

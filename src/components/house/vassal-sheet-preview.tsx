@@ -8,7 +8,7 @@ import {loadVassalWorkbook} from '@/lib/house/vassal-workbook.functions';
 import {exportHousePdf,exportVassalArchivePdf,exportVassalWorkbookPdf} from '@/lib/house/export';
 import {readVassalArchiveProfile} from '@/lib/house/vassal-archive';
 import {vassalWorkbookBalances} from '@/lib/house/vassal-workbook';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {ResourceSummary,ResourceSnapshotBar} from './resource-summary';
 import {RESOURCE_NAMES,type CatalogItem,type HouseState,type Vassal} from '@/lib/house/types';
 import {UNIT_TYPES,TRAINING} from '@/lib/house/engine';
@@ -55,7 +55,7 @@ export function VassalSheetPreview({parent,vassal,officialHouse,catalog}:{
  });
  async function fetchArchive(){
   if(!officialId)return null;
-  const result=await supabase.from('house_catalog')
+  const result=await workspaceDb.from('house_catalog')
    .select('id,name,region,public_reviewed,archive_data')
    .eq('id',officialId).eq('public_reviewed',true).maybeSingle();
   if(result.error)throw result.error;

@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
-import type {Json} from '@/integrations/supabase/types';
+import type {Json} from '@/lib/firebase-workspace/schema';
 
 type NoteForm={notes:string;cells:string;plots:string;pending:string};
 const join=(value:unknown)=>Array.isArray(value)?value.filter((v):v is string=>typeof v==='string').join('\n'):'';
@@ -11,7 +11,7 @@ const lines=(text:string)=>text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 export function GmHouseNotes({houseId}:{houseId:string}){
  const qc=useQueryClient(),[form,setForm]=useState<NoteForm|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const query=useQuery({queryKey:['gm-house-notes',houseId],queryFn:async()=>{
-  const result=await supabase.from('noble_house_gm_notes').select('house_id,notes,secret_state,updated_at').eq('house_id',houseId).maybeSingle();
+  const result=await workspaceDb.from('noble_house_gm_notes').select('house_id,notes,secret_state,updated_at').eq('house_id',houseId).maybeSingle();
   if(result.error)throw result.error;
   return result.data;
  }});
@@ -24,7 +24,7 @@ export function GmHouseNotes({houseId}:{houseId:string}){
   setBusy(true);setMessage('');
   try{
    const secret_state={...saved,spyCells:lines(value.cells),plots:lines(value.plots),pending:lines(value.pending)};
-   const result=await supabase.from('noble_house_gm_notes').upsert({house_id:houseId,notes:value.notes,secret_state},{onConflict:'house_id'});
+   const result=await workspaceDb.from('noble_house_gm_notes').upsert({house_id:houseId,notes:value.notes,secret_state},{onConflict:'house_id'});
    if(result.error)throw result.error;
    setForm(null);await qc.invalidateQueries({queryKey:['gm-house-notes',houseId]});setMessage('Anotações privadas do Narrador atualizadas.');
   }catch(e){setMessage(e instanceof Error?e.message:'Falha ao salvar anotações privadas.');}

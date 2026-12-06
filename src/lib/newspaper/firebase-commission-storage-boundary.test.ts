@@ -3,8 +3,8 @@ import {describe,it,expect,vi,beforeEach} from 'vitest';
 const state=vi.hoisted(()=>({
  storageFrom:vi.fn(),upload:vi.fn(),read:vi.fn(),clone:vi.fn(),
 }));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{storage:{from:state.storageFrom}},
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{storage:{from:state.storageFrom}},
 }));
 vi.mock('./firebase-editorial-bridge',()=>({
  isFirebaseNewspaperWorkspace:()=>true,

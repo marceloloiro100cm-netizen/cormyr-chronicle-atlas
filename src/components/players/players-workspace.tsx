@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { workspaceDb } from '@/lib/firebase-workspace/db';
 import { ChangePassword, ChangePasswordButton } from '@/components/change-password';
 import { NpcHub, CollapsibleText } from '@/components/npc-hub';
 import {useWeekFestivals,WeekFestivalBanner} from '@/components/calendar/hub-temporal/week-festivals';
@@ -67,7 +67,7 @@ function useAreaSignout(onSignOut:PlayersAreaProps['onSignOut']){
   return async()=>{
     await qc.cancelQueries();qc.clear();
     if(onSignOut){onSignOut();return;}
-    await supabase.auth.signOut();
+    await workspaceDb.auth.signOut();
     await navigate({to:'/auth',search:{next:'/'},replace:true});
   };
 }
@@ -245,7 +245,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
     // Sem Casa no endereço, retoma a última Casa escolhida nesta aba.
     if(!readUrlParam('casa')){const stored=sessionStorage.getItem('campaign-selected-house');if(stored)setUrlParams({casa:stored},{replace:true});}
     let debounce:ReturnType<typeof setTimeout>|null=null;
-    const channel=supabase.channel('campaign-'+crypto.randomUUID())
+    const channel=workspaceDb.channel('campaign-'+crypto.randomUUID())
       .on('postgres_changes',{event:'*',schema:'public'},()=>{
         if(debounce)clearTimeout(debounce);
         debounce=setTimeout(()=>{
@@ -255,7 +255,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
           debounce=null;
         },400);
       }).subscribe();
-    return()=>{if(debounce)clearTimeout(debounce);void supabase.removeChannel(channel);};
+    return()=>{if(debounce)clearTimeout(debounce);void workspaceDb.removeChannel(channel);};
   },[qc]);
   if(isPending)return <CouncilOpening/>;
   if(data&&data.user.id!==expectedUserId)return <p role="status">Revalidando a identidade do acervo…</p>;
@@ -329,7 +329,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
       extra={['acessos-firebase','Configurações e administração'] as const}
       section={section} onSection={goSection} sectionHref={id=>hrefWithParams({secao:id==='painel'?null:id},NESTED_URL_PARAMS)} unread={unread} openRound={openRound}
       represent={<RepresentAsPlayer players={data.players} houses={data.houses} selfUserId={data.user.id}
-        onStart={async playerId=>{const r=await supabase.rpc('start_campaign_representation',{p_player:playerId});if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}/>}
+        onStart={async playerId=>{const r=await workspaceDb.rpc('start_campaign_representation',{p_player:playerId});if(r.error)setMessage(r.error.message);else {clearRepresentationQueryCache(qc);setRepresenting(true);}}}/>}
       account={<><ChangePasswordButton/><Button variant="outline" onClick={signout}>Sair</Button></>}
       message={message} onDismissMessage={()=>setMessage('')}>{narratorSection}</NarratorWorkspace>;
   }

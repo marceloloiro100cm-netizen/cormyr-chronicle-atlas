@@ -6,9 +6,8 @@ const state=vi.hoisted(()=>({
 vi.mock('@tanstack/react-start',()=>({
  createServerFn:()=>{const f={middleware:()=>f,inputValidator:()=>f,handler:(h:unknown)=>h};return f;},
 }));
-vi.mock('@/integrations/supabase/auth-middleware',()=>({requireSupabaseAuth:{}}));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{
   rest:{current:true},
   auth:{getSession:async()=>({
    data:{session:state.logged?{access_token:'test-jwt'}:null},error:null,

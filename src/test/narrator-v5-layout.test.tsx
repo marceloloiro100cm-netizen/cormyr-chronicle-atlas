@@ -6,11 +6,11 @@ import type {Panel} from '@/components/players/panel-data';
 const mock=vi.hoisted(()=>({rpc:vi.fn(),scope:vi.fn(),download:vi.fn()}));
 vi.mock('@/lib/auth/campaign-access-scope',async importOriginal=>({...await importOriginal<typeof import('@/lib/auth/campaign-access-scope')>(),loadCampaignAccessScope:mock.scope}));
 vi.mock('@/components/players/chancelaria/export-mail',async importOriginal=>({...await importOriginal<typeof import('@/components/players/chancelaria/export-mail')>(),downloadMailArchive:mock.download}));
-vi.mock('@/integrations/supabase/client',()=>{
+vi.mock('@/lib/firebase-workspace/db',()=>{
  const chain:Record<string,unknown>={};
  Object.assign(chain,{select:()=>chain,eq:()=>chain,maybeSingle:()=>chain,
   then:(resolve:(v:unknown)=>unknown)=>resolve({data:[],error:null})});
- return {supabase:{rpc:mock.rpc,from:()=>chain}};
+ return {workspaceDb:{rpc:mock.rpc,from:()=>chain}};
 });
 vi.mock('@/lib/calendar/campaign-time',()=>({useCampaignTime:()=>({data:{year:1522,month:9,day:23,festival:null}})}));
 vi.mock('@/components/players/mail-compose',()=>({MailComposer:()=><p>Formulário de nova missiva</p>,replaceMailDraft:()=>true}));

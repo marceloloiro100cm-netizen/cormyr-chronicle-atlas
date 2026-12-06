@@ -1,4 +1,4 @@
-import type { Database } from '@/integrations/supabase/types';
+import type { Database } from '@/lib/firebase-workspace/schema';
 
 export type RecordRow = Database['public']['Tables']['campaign_records']['Row'];
 export const date=(value:string)=>new Date(value).toLocaleString('pt-BR');

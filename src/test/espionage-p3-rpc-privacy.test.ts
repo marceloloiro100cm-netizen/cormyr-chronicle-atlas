@@ -2,8 +2,8 @@ import {beforeEach,describe,expect,it,vi} from 'vitest';
 const state=vi.hoisted(()=>({
  session:true,denied:false,calls:[] as string[],result:null as unknown,
 }));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{
   auth:{getSession:async()=>({error:null,
    data:{session:state.session?{access_token:'session-test'}:null}})},
   rpc(this:{rest?:boolean},name:string){

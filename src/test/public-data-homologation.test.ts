@@ -46,14 +46,14 @@ describe('Homologação · catálogo e traduções públicos com privilégio mí
   expect(editor).not.toContain("requireSupabaseAuth");
  });
  it('mantém a leitura da ficha autenticada do vassalo, mas tira archive_data do papel anon',()=>{
-  const sql=read('docs/security/sql/2026_11_04_homolog_public_read_boundaries.sql');
+  const sql=read('docs/archive/postgres/security/2026_11_04_homolog_public_read_boundaries.sql');
   const vassal=read('src/components/house/vassal-sheet-preview.tsx');
   expect(sql).toContain('REVOKE SELECT (archive_data) ON TABLE public.house_catalog FROM anon;');
   expect(sql).not.toContain('FROM authenticated;');
   expect(vassal).toContain("select('id,name,region,public_reviewed,archive_data')");
  });
  it('bloqueia traduções de entidades privadas e não expõe casas não aprovadas',()=>{
-  const sql=read('docs/security/sql/2026_11_04_homolog_public_read_boundaries.sql');
+  const sql=read('docs/archive/postgres/security/2026_11_04_homolog_public_read_boundaries.sql');
   expect(sql).toContain('DROP POLICY IF EXISTS campaign_translations_read_all');
   expect(sql).toContain('FOR SELECT TO anon, authenticated');
   expect(sql).toContain("entity_type IN ('region','house','constitution')");

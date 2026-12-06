@@ -10,8 +10,8 @@ vi.mock('@tanstack/react-start',()=>({
 }));
 vi.mock('@/lib/house/house.functions',()=>({loadHouseHub:vi.fn(),loadHouseLedger:vi.fn()}));
 vi.mock('@/lib/house/vassal-workbook.functions',()=>({loadVassalWorkbook:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{from:(table:string)=>{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{from:(table:string)=>{
   if(table!=='house_catalog')throw new Error('Unexpected private table read');
   return {select:()=>({eq:()=>({eq:()=>({maybeSingle:async()=>({
    data:{id:'qazir',name:'Qazir',region:'Dragon Coast',public_reviewed:true,

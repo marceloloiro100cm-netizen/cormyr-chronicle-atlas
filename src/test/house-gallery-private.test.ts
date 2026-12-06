@@ -52,7 +52,7 @@ describe('Galeria da Casa · acervo privado separado por tópicos',()=>{
   expect(old).not.toContain('<h2>Retratos e imagens</h2>');
  });
  it('mostra a imagem Silversky programada só ao remetente, sem antecipar a entrega',()=>{
-  const sql=file('docs/gallery/sql/0105_house_gallery_own_scheduled_images.sql');
+  const sql=file('docs/archive/postgres/gallery/0105_house_gallery_own_scheduled_images.sql');
   const gallery=file('src/components/players/gallery-tab.tsx');
   // As imagens programadas do autor não aparecem na Casa destinatária.
   expect(sql).toContain("r.publication_state='scheduled'");
@@ -69,7 +69,7 @@ describe('Galeria da Casa · acervo privado separado por tópicos',()=>{
   expect(gallery).toContain("['sent','Enviadas'],['received','Recebidas']");
  });
  it('SQL valida vinculação da Casa e RLS da missiva e de cada resposta',()=>{
-  const sql=file('docs/gallery/sql/0104_house_gallery_mail_images.sql');
+  const sql=file('docs/archive/postgres/gallery/0104_house_gallery_mail_images.sql');
   expect(sql).toContain('public.in_campaign_house(p_house,false)');
   expect(sql).toContain('public.can_read_letter_as(l,auth.uid())');
   expect(sql).toContain('public.can_read_reply_as(r,auth.uid())');

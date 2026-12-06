@@ -18,4 +18,4 @@
 ## Fixtures SQL de Regressão (CI)
 
 - `docs/battle/sql/` — esquema e testes de contrato do módulo de batalha executados em PostgreSQL descartável no CI (`battle-database`).
-- `docs/security/sql/` — contratos de fronteira pública/privada verificados pela suíte de testes de homologação.
+- `docs/archive/postgres/security/` — contratos de fronteira pública/privada verificados pela suíte de testes de homologação.

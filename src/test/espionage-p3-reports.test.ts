@@ -77,7 +77,7 @@ describe('P3 — exportação privada e sem vazamento',()=>{
 });
 describe('P3 — histórico narrador isolado por banco',()=>{
  it('não publica o arquivo de incidentes para usuários anônimos',()=>{
-  const sql=readFileSync('docs/espionage/sql/0112_spy_p3_narrator_incident_history.sql','utf8');
+  const sql=readFileSync('docs/archive/postgres/espionage/0112_spy_p3_narrator_incident_history.sql','utf8');
   expect(sql).toContain('auth.uid() IS NULL');
   expect(sql).toContain('public.campaign_access_active()');
   expect(sql).toContain('public.is_campaign_admin()');

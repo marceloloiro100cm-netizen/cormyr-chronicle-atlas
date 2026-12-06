@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {blankChronicleSheet,chronicleStats,serializeChronicleSheet,CHARACTER_SKILLS,type ChronicleSheet} from '@/lib/house/character-sheet';
 import type {RecordRow} from '@/components/players/shared';
@@ -21,12 +21,12 @@ export function ChronicleCharacterEditor({row,initial,houseId,houseName,playerId
    if(sheet.skills['Status']>statusCap)throw new Error('Status excede a Influência autorizada da Casa (Tabela 6-5).');
    const content=serializeChronicleSheet(sheet);
    if(row){
-    const result=await supabase.rpc('save_campaign_record',{p_id:row.id,p_version:row.version,p_title:'Ficha do Personagem — '+sheet.name.trim(),p_content:content});
+    const result=await workspaceDb.rpc('save_campaign_record',{p_id:row.id,p_version:row.version,p_title:'Ficha do Personagem — '+sheet.name.trim(),p_content:content});
     if(result.error)throw result.error;
    }else{
-    const user=await supabase.auth.getUser();
+    const user=await workspaceDb.auth.getUser();
     if(!user.data.user)throw new Error('Sessão expirada.');
-    const inserted=await supabase.from('campaign_records').insert({
+    const inserted=await workspaceDb.from('campaign_records').insert({
       id:crypto.randomUUID(),house_id:houseId,kind:'character',
       title:'Ficha do Personagem — '+sheet.name.trim(),content,
       visibility:privateSheet&&playerId?'player':'house',player_id:privateSheet&&playerId?playerId:null,
