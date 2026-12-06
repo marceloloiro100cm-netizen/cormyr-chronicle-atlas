@@ -675,8 +675,11 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
     <div className="ht-fg"><label htmlFor="ht-f-fdesc">Descrição</label><textarea id="ht-f-fdesc" maxLength={600}
      value={f['description']??''} onChange={e=>set(f,'description',e.target.value)}/></div>
     {actions(<button type="button" className="ht-gold" disabled={busy} onClick={()=>void saveFestival(f)}>Salvar festival</button>,
-     f['id']?<button type="button" className="ht-btn ht-btn--danger" disabled={busy} onClick={()=>void run(async()=>{
-      await request('deleteFestival',{id:f['id'],version:Number(f['version'])});return 'Festival excluído.';})}><Ic n="trash"/>Excluir</button>:null)}</>;}
+     // Excluir pede um segundo clique: o primeiro só arma a confirmação.
+     f['id']?(f['confirmDelete']==='1'
+      ?<button type="button" className="ht-btn ht-btn--danger" disabled={busy} onClick={()=>void run(async()=>{
+       await request('deleteFestival',{id:f['id'],version:Number(f['version'])});return 'Festival excluído.';})}><Ic n="trash"/>Confirmar exclusão</button>
+      :<button type="button" className="ht-btn ht-btn--danger" disabled={busy} onClick={()=>set(f,'confirmDelete','1')}><Ic n="trash"/>Excluir…</button>):null)}</>;}
   const f=m.form;const number=Math.max(2,...(hub?.seasons??[]).map(s=>s.number))+1;
   return <><h2 id="ht-dlg-t">Iniciar Temporada {number}</h2>
    <div className="ht-fg"><label htmlFor="ht-f-sname">Nome (opcional)</label><input id="ht-f-sname" maxLength={80} autoComplete="off"

@@ -8,6 +8,7 @@ import {projectOperationalRecords} from './operational-records';
 import {CloudMailError} from '../../../scripts/firebase/cloud-mail-service.mjs';
 import {canReadLetterAs,canReadReply} from '../mail/mail-page-contract';
 import {parseDate} from '../calendar/harptos';
+import {isActionPriority,type ActionPriority} from '../../../scripts/firebase/mail-action-priority.mjs';
 
 export class RepresentationRpcError extends Error{
  constructor(readonly code:string,readonly status=400){super(code);}
@@ -22,6 +23,12 @@ type Input={
  operationalRecords:()=>Promise<any[]>;
  mail:()=>Promise<any>;
  cloudMail:()=>any;
+};
+/** Marcação da economia de ações enviada pela representação (opcional; o serviço exige quando ligada). */
+const representedPriority=(value:unknown):ActionPriority|null=>{
+ if(value===undefined||value===null||value==='')return null;
+ if(!isActionPriority(value))fail('invalid_representation_action');
+ return value as ActionPriority;
 };
 const visible=(scope:Scope,row:Record<string,any>)=>scope.profile==='jogador'&&(
  row['visibility']==='player'&&row['player_id']===scope.playerId||
@@ -106,19 +113,24 @@ export async function representationRpc(input:Input){
   if(typeof date!=='string'||!parseDate(date))
    fail('invalid_representation_date');
   if(action==='reply'||a['letter']!==undefined){
-   if(Object.keys(a).some(k=>!['letter','reply','content','key','draft','campaignDate'].includes(k)))
+   if(Object.keys(a).some(k=>!['letter','reply','content','key','draft','campaignDate','priority'].includes(k)))
     fail('invalid_representation_action');
-   if(a['reply']!==null&&a['reply']!==undefined&&a['reply']!=='')
-    fail('mail_feature_not_yet_available',501);
+   // Responder a uma resposta específica usa o mesmo fio do jogador.
+   const replyId=a['reply']===null||a['reply']===undefined||a['reply']===''?null:a['reply'];
    if(typeof a['letter']!=='string'||typeof a['content']!=='string'||
-      typeof a['key']!=='string')fail('invalid_representation_action');
+      typeof a['key']!=='string'||(replyId!==null&&typeof replyId!=='string'))
+    fail('invalid_representation_action');
+   const priority=representedPriority(a['priority']);
    return input.cloudMail().replyRepresented(token,{
     letterId:a['letter'],content:a['content'],requestKey:a['key'],
+    ...(replyId!==null?{replyId}:{}),
     draft:action==='draft'||a['draft']===true,expectedCampaignDate:date,
+    ...(priority?{actionPriority:priority}:{}),
    });
   }
-  if(Object.keys(a).some(k=>!['origin','house','subject','content','key','campaignDate'].includes(k)))
+  if(Object.keys(a).some(k=>!['origin','house','subject','content','key','campaignDate','priority'].includes(k)))
    fail('invalid_representation_action');
+  const priority=representedPriority(a['priority']);
   const origin=a['origin'];
   if(typeof origin!=='string'||!subject.editHouseIds.includes(origin)||
      typeof a['house']!=='string'||typeof a['subject']!=='string'||
@@ -130,6 +142,7 @@ export async function representationRpc(input:Input){
    recipientHouseId:a['house']||null,
    subject:a['subject'],content:a['content'],
    draft:action==='draft',expectedCampaignDate:date,
+   ...(priority?{actionPriority:priority}:{}),
   });
  }catch(error){
   if(error instanceof RepresentationError||error instanceof RecordWriteError||

@@ -150,7 +150,9 @@ describe('createFirebaseHouseCreator',()=>{
       houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',
       lordName:'Lorde Davi',motto:'Our Fist Is Your Instrument',
       attributes:{defense:35,influence:30,lands:42,law:40,population:30,power:42,wealth:31},
-      treasury:5,
+      treasury:5,expectedVersion:loaded.version,
+      expectedEconomyVersion:loaded.economyVersion,expectedTreasuryVersion:loaded.treasuryVersion,
+      requestKey:'edit-susfridun-1',
     });
     const after=await f.creator.get('gm-valid-token','susfridun');
     expect(after.attributes).toEqual({defense:35,influence:30,lands:42,law:40,population:30,power:42,wealth:31});
@@ -167,15 +169,94 @@ describe('createFirebaseHouseCreator',()=>{
     const impLoaded=await f.creator.get('gm-valid-token','ashkar');
     expect(impLoaded.canDelete).toBe(false);
     expect(impLoaded.name).toBe('Ashkar');
-    await f.creator.update('gm-valid-token',{
+    // Sem economia ativa, atributos e Tesouro são recusados (nunca ignorados em silêncio).
+    await expect(f.creator.update('gm-valid-token',{
       houseId:'ashkar',name:'Ashkar',region:'Dragon Coast',lordName:'Lorde Kael',
       attributes:{defense:30,influence:25,lands:35,law:28,population:32,power:30,wealth:29},
-      treasury:10,
+      treasury:10,expectedVersion:impLoaded.version,expectedEconomyVersion:0,
+    })).rejects.toThrow('house_economy_not_active');
+    await f.creator.update('gm-valid-token',{
+      houseId:'ashkar',name:'Ashkar',region:'Dragon Coast',lordName:'Lorde Kael',
+      expectedVersion:impLoaded.version,
     });
     const impAfter=await f.creator.get('gm-valid-token','ashkar');
     expect(impAfter.lordName).toBe('Lorde Kael');
     expect(impAfter.canDelete).toBe(false);
     await expect(f.creator.remove('gm-valid-token',{houseId:'ashkar'}))
       .rejects.toThrow('imported_house_cannot_be_deleted');
+  });
+  it('edição da Casa recusa versões antigas e audita Tesouro e atributos',async()=>{
+    const f=makeFixture();
+    await f.creator.create('gm-valid-token',{
+      name:'Susfridun',region:'Dragon Coast',
+      attributes:{defense:10,influence:10,lands:10,law:10,population:10,power:10,wealth:10},
+      treasury:3,
+    });
+    const loaded=await f.creator.get('gm-valid-token','susfridun');
+    expect(loaded).toMatchObject({economyActive:true,economyVersion:1,treasuryVersion:0,treasury:3});
+    // Atributos ou Tesouro sem a versão lida são recusados.
+    await expect(f.creator.update('gm-valid-token',{
+      houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',treasury:8,
+    })).rejects.toThrow('house_version_required');
+    // Um gasto do jogador depois da abertura do modal (versão mudou) bloqueia a gravação.
+    const econKey=`campaignCloudRuntime/${SNAP}/houseEconomies/${houseDocKey('susfridun')}`;
+    const econ=f.docs.get(econKey)!;
+    f.docs.set(econKey,{...econ,version:2});
+    await expect(f.creator.update('gm-valid-token',{
+      houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',treasury:8,
+      expectedVersion:loaded.version,expectedEconomyVersion:loaded.economyVersion,
+      expectedTreasuryVersion:loaded.treasuryVersion,
+    })).rejects.toThrow('house_changed_since_loaded');
+    f.docs.set(econKey,econ);
+    // Só o lema muda: Tesouro e atributos ficam como estão, sem lançamento.
+    await f.creator.update('gm-valid-token',{
+      houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',motto:'Sempre de pé',
+      expectedVersion:loaded.version,
+    });
+    const ledgerKeys=()=>[...f.docs.keys()].filter(k=>k.includes('/houseOperationLedger/'));
+    const auditKeys=()=>[...f.docs.keys()].filter(k=>k.includes('/houseTreasuryAudits/'));
+    expect(ledgerKeys().length).toBe(0);
+    const again=await f.creator.get('gm-valid-token','susfridun');
+    expect(again.treasury).toBe(3);
+    // Tesouro 3 -> 8 e Defesa 10 -> 12: um lançamento no livro-razão e um elo auditado do Tesouro.
+    await f.creator.update('gm-valid-token',{
+      houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',
+      attributes:{defense:12,influence:10,lands:10,law:10,population:10,power:10,wealth:10},
+      treasury:8,expectedVersion:again.version,expectedEconomyVersion:again.economyVersion,
+      expectedTreasuryVersion:again.treasuryVersion,requestKey:'edit-susfridun-2',
+    });
+    const after=await f.creator.get('gm-valid-token','susfridun');
+    expect(after).toMatchObject({treasury:8,treasuryVersion:1,economyVersion:3});
+    expect(after.attributes.defense).toBe(12);
+    expect(ledgerKeys().length).toBe(1);
+    const ledger=f.docs.get(ledgerKeys()[0]!)!;
+    expect(ledger).toMatchObject({action:'narrator_adjust',houseId:'susfridun',version:3,actorUid:'gm-uid'});
+    expect(String(ledger['explanation'])).toContain('Defesa 10→12');
+    expect(String(ledger['explanation'])).toContain('Tesouro 3→8');
+    expect(auditKeys().length).toBe(1);
+    expect(f.docs.get(auditKeys()[0]!)).toMatchObject({action:'adjust',before:3,after:8,delta:5,
+      expectedVersion:0,version:1,campaignDate:'1522-10-21'});
+    // Campo de atributo vazio é recusado (não vira 0).
+    await expect(f.creator.update('gm-valid-token',{
+      houseId:'susfridun',name:'Susfridun',region:'Dragon Coast',
+      attributes:{defense:'',influence:10,lands:10,law:10,population:10,power:10,wealth:10},
+      expectedVersion:after.version,expectedEconomyVersion:after.economyVersion,
+    })).rejects.toThrow('invalid_attributes');
+  });
+
+  it('apagar Casa sem remover a conta deixa o jogador inativo e visível',async()=>{
+    const f=makeFixture();
+    (f.auth as any).updateUser=vi.fn(async()=>undefined);
+    (f.auth as any).revokeRefreshTokens=vi.fn(async()=>undefined);
+    await f.creator.create('gm-valid-token',{
+      name:'Susfridun',region:'Dragon Coast',
+      player:{name:'Davi Vieira',email:'davi@example.com',password:'cormyr',requirePasswordChange:true},
+    });
+    const res=await f.creator.remove('gm-valid-token',{houseId:'susfridun',deletePlayerAccounts:false});
+    expect(res.deletedPlayerUids).toEqual([]);
+    expect(f.deletedUsers).toEqual([]);
+    const kept=f.docs.get(`campaignCloudRuntime/${SNAP}/accountAccess/new-player-uid`)!;
+    expect(kept).toMatchObject({active:false,memberHouseIds:[],editHouseIds:[],attrHouseIds:[],rosterHouseId:null,version:2});
+    expect((f.auth as any).updateUser.mock.calls).toEqual([['new-player-uid',{disabled:true}]]);
   });
 });

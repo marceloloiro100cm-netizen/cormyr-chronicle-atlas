@@ -59,7 +59,6 @@ const HOUSE_TABS=['casa','ficha','galeria','documentos'];
 export type PlayersAreaProps={
   /** Substitui a saída padrão (Supabase + /auth), por exemplo pelo logout Firebase. */
   onSignOut?:(()=>void)|undefined;
-  /** Oculta o módulo de batalha mesmo quando habilitado no build. */
 };
 /** Encerra a sessão limpando o cache privado antes de sair. */
 function useAreaSignout(onSignOut:PlayersAreaProps['onSignOut']){
@@ -206,13 +205,20 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
   const signout=useAreaSignout(onSignOut);
   // A área interna Firebase não exibe o módulo de batalha.
   const firebaseMode=firebaseWorkspaceClient()!==null;
-  const {data:baseData,error,isPending}=useQuery({queryKey:['campaign-panel'],queryFn:loadPanel});
+  // No Firebase não há aviso em tempo real (o canal abaixo é inerte): a visão do
+  // Narrador se atualiza sozinha a cada minuto enquanto a aba está visível.
+  const NARRATOR_REFRESH_MS=60_000;
+  const {data:baseData,error,isPending}=useQuery({queryKey:['campaign-panel'],queryFn:loadPanel,
+    refetchInterval:query=>firebaseMode&&query.state.data?.admin===true?NARRATOR_REFRESH_MS:false,
+    refetchIntervalInBackground:false});
   const mailbox=useQuery({
     queryKey:['campaign-panel-mail',expectedUserId],
     queryFn:loadFirebasePanelMail,
     enabled:firebaseMode&&Boolean(baseData),
     staleTime:30_000,
     retry:1,
+    refetchInterval:firebaseMode&&baseData?.admin===true?NARRATOR_REFRESH_MS:false,
+    refetchIntervalInBackground:false,
   });
   const data=baseData&&mailbox.data?{...baseData,...mailbox.data}:baseData;
   const {count:editionsUnread}=useUnreadNewspaperCount(expectedUserId);

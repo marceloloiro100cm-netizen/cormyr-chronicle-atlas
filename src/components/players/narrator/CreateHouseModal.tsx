@@ -21,6 +21,28 @@ const ERROR_MESSAGES:Record<string,string>={
   invalid_region:'Selecione uma região válida de Cormyr.',
   invalid_crest_image:'A imagem do brasão é inválida ou grande demais.',
   narrator_required:'Apenas o Narrador pode cadastrar ou editar Casas.',
+  house_changed_since_loaded:'A Casa mudou depois que você abriu esta tela (por exemplo, um gasto do jogador). Feche e abra de novo para ver os valores atuais.',
+  house_economy_not_active:'Esta Casa ainda não tem a ficha e o tesouro ativados no Firebase. Ative a ficha antes de ajustar atributos ou Tesouro.',
+  treasury_adjust_too_large:'O ajuste de Tesouro passa de 10.000 de uma vez. Faça em etapas menores.',
+  house_version_required:'Recarregue a Casa antes de ajustar atributos ou Tesouro.',
+  invalid_attributes:'Preencha todos os atributos com números de 0 a 200.',
+  invalid_treasury:'O Tesouro deve ser um número inteiro entre 0 e 1.000.000.000.',
+  calendar_unavailable:'O calendário da campanha não respondeu. Tente de novo em instantes.',
+};
+
+const ATTRIBUTE_KEYS=['defense','influence','lands','law','population','power','wealth'] as const;
+type AttributeKey=typeof ATTRIBUTE_KEYS[number];
+type Attributes=Record<AttributeKey,number>;
+/** Valores e versões lidos ao abrir a edição: base para enviar só o que mudou. */
+type LoadedHouse={version:number;economyVersion:number|null;treasuryVersion:number|null;
+  economyActive:boolean;attributes:Attributes;treasury:number};
+const requestKey=()=>globalThis.crypto?.randomUUID?.().replace(/-/g,'')??
+  (Date.now().toString(36)+Math.random().toString(36).slice(2)).padEnd(16,'0');
+/** Número inteiro do campo; vazio ou inválido vira null (nunca 0 em silêncio). */
+const wholeNumber=(v:string,max:number)=>{
+  if(!/^\d+$/.test(v.trim()))return null;
+  const n=Number(v);
+  return Number.isSafeInteger(n)&&n>=0&&n<=max?n:null;
 };
 
 async function compressCrestFile(file:File):Promise<string>{
@@ -85,7 +107,11 @@ export function CreateHouseModal({
   const [playerName,setPlayerName]=useState('');
   const [playerEmail,setPlayerEmail]=useState('');
   const [playerPassword,setPlayerPassword]=useState('');
-  const [requireChange,setRequireChange]=useState(false);
+  const [requireChange,setRequireChange]=useState(true);
+  const [showPassword,setShowPassword]=useState(false);
+  const [loadedHouse,setLoadedHouse]=useState<LoadedHouse|null>(null);
+  const [loadError,setLoadError]=useState('');
+  const [reloadToken,setReloadToken]=useState(0);
   const [jsonText,setJsonText]=useState('');
   const [confirmDelete,setConfirmDelete]=useState(false);
   const [deletePlayerAccounts,setDeletePlayerAccounts]=useState(true);
@@ -96,21 +122,20 @@ export function CreateHouseModal({
 
   useEffect(()=>{
     if(!open)return;
-    setError('');
+    // Sempre começa limpo: nada da Casa aberta antes pode ir para esta.
+    setError('');setLoadError('');setLoadedHouse(null);setCanDelete(false);
     setConfirmDelete(false);
     setDeletePlayerAccounts(true);
-    if(!editHouseId){
-      setName('');setRegion('Dragon Coast');setLordName('');setCastle('');
-      setMotto('');setNarrativeText('');setCrest(null);
-      setDefense('20');setInfluence('20');setLands('20');setLaw('20');
-      setPopulation('20');setPower('20');setWealth('20');setTreasury('0');
-      setWithPlayer(true);setPlayerName('');setPlayerEmail('');setPlayerPassword('');
-      setRequireChange(false);setJsonText('');
-      return;
-    }
+    setName('');setRegion('Dragon Coast');setLordName('');setCastle('');
+    setMotto('');setNarrativeText('');setCrest(null);
+    setDefense('20');setInfluence('20');setLands('20');setLaw('20');
+    setPopulation('20');setPower('20');setWealth('20');setTreasury('0');
+    setWithPlayer(true);setPlayerName('');setPlayerEmail('');setPlayerPassword('');
+    setRequireChange(true);setShowPassword(false);setJsonText('');
+    if(!editHouseId)return;
     let cancelled=false;
+    setLoading(true);
     (async()=>{
-      setLoading(true);
       try{
         const token=await firebasePilotAuth()?.getToken();
         if(!token)throw new Error('Sessão indisponível. Entre novamente.');
@@ -122,7 +147,7 @@ export function CreateHouseModal({
         const data=await res.json().catch(()=>({})) as {result?:Record<string,unknown>;error?:string};
         if(cancelled)return;
         if(!res.ok||!data.result){
-          setError(ERROR_MESSAGES[data.error??'']??`Não foi possível carregar a Casa (${data.error??res.status}).`);
+          setLoadError(ERROR_MESSAGES[data.error??'']??`Não foi possível carregar a Casa (${data.error??res.status}).`);
           return;
         }
         const r=data.result;
@@ -143,16 +168,34 @@ export function CreateHouseModal({
         setWealth(String(a['wealth']??0));
         setTreasury(String(r['treasury']??0));
         setCanDelete(r['canDelete']===true);
+        const int=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)?v:null;
+        setLoadedHouse({
+          version:int(r['version'])??0,
+          economyVersion:int(r['economyVersion']),
+          treasuryVersion:int(r['treasuryVersion']),
+          economyActive:r['economyActive']===true,
+          attributes:Object.fromEntries(ATTRIBUTE_KEYS.map(k=>[k,int(a[k])??0])) as Attributes,
+          treasury:int(r['treasury'])??0,
+        });
       }catch(err){
-        if(!cancelled)setError(err instanceof Error?err.message:'Erro ao carregar dados da Casa.');
+        if(!cancelled)setLoadError(err instanceof Error?err.message:'Erro ao carregar dados da Casa.');
       }finally{
         if(!cancelled)setLoading(false);
       }
     })();
     return()=>{cancelled=true;};
-  },[open,editHouseId]);
+  },[open,editHouseId,reloadToken]);
+
+  // Esc fecha o modal (exceto durante uma gravação).
+  useEffect(()=>{
+    if(!open)return;
+    const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!busy)onClose();};
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  },[open,busy,onClose]);
 
   if(!open)return null;
+  const economyLocked=isEdit&&loadedHouse!==null&&!loadedHouse.economyActive;
 
   const onFile=async(e:ChangeEvent<HTMLInputElement>)=>{
     const file=e.target.files?.[0];
@@ -210,6 +253,22 @@ export function CreateHouseModal({
       setError('Sessão indisponível. Entre novamente.');
       return;
     }
+    if(isEdit&&!loadedHouse){
+      setError('Os dados da Casa não foram carregados. Feche e abra de novo.');
+      return;
+    }
+    const values:Record<AttributeKey,string>={defense,influence,lands,law,population,power,wealth};
+    const attributes={} as Attributes;
+    for(const k of ATTRIBUTE_KEYS){
+      const n=wholeNumber(values[k],200);
+      if(n===null){setError(ERROR_MESSAGES['invalid_attributes']!);return;}
+      attributes[k]=n;
+    }
+    const treasuryValue=wholeNumber(treasury,1_000_000_000);
+    if(treasuryValue===null){setError(ERROR_MESSAGES['invalid_treasury']!);return;}
+    if(!isEdit&&withPlayer&&playerPassword.length<6){
+      setError(ERROR_MESSAGES['invalid_player_password']!);return;
+    }
     setBusy(true);
     try{
       const baseBody={
@@ -220,22 +279,27 @@ export function CreateHouseModal({
         motto:motto.trim()||null,
         narrativeText:narrativeText.trim()||null,
         crest,
-        attributes:{
-          defense:Number(defense)||0,
-          influence:Number(influence)||0,
-          lands:Number(lands)||0,
-          law:Number(law)||0,
-          population:Number(population)||0,
-          power:Number(power)||0,
-          wealth:Number(wealth)||0,
-        },
-        treasury:Number(treasury)||0,
       };
+      // Na edição, atributos e Tesouro só vão quando mudaram, com as versões lidas.
+      const attributesChanged=Boolean(loadedHouse)&&ATTRIBUTE_KEYS.some(k=>attributes[k]!==loadedHouse!.attributes[k]);
+      const treasuryChanged=Boolean(loadedHouse)&&treasuryValue!==loadedHouse!.treasury;
+      const editBody=loadedHouse?{
+        expectedVersion:loadedHouse.version,
+        requestKey:requestKey(),
+        ...(attributesChanged||treasuryChanged?{
+          expectedEconomyVersion:loadedHouse.economyVersion,
+          ...(loadedHouse.treasuryVersion!==null?{expectedTreasuryVersion:loadedHouse.treasuryVersion}:{}),
+        }:{}),
+        ...(attributesChanged?{attributes}:{}),
+        ...(treasuryChanged?{treasury:treasuryValue}:{}),
+      }:{};
       const body=isEdit
-        ?{action:'update',houseId:editHouseId,...baseBody}
+        ?{action:'update',houseId:editHouseId,...baseBody,...editBody}
         :{
           action:'create',
           ...baseBody,
+          attributes,
+          treasury:treasuryValue,
           player:withPlayer?{
             name:playerName.trim()||name.trim(),
             email:playerEmail.trim(),
@@ -324,7 +388,14 @@ export function CreateHouseModal({
         </button>
       </details>}
 
-      {loading?<p role="status" style={{padding:'16px 0'}}>Carregando dados da Casa…</p>:<form onSubmit={e=>void submit(e)} style={{display:'grid',gap:'12px'}}>
+      {loading?<p role="status" style={{padding:'16px 0'}}>Carregando dados da Casa…</p>:loadError?<div role="alert" style={{display:'grid',gap:'10px',padding:'8px 0'}}>
+        <p style={{margin:0,padding:'8px 10px',borderRadius:'6px',background:'#fdecea',color:'#8a1c1c',fontSize:'0.88rem'}}>{loadError}</p>
+        <p style={{margin:0,fontSize:'0.86rem',color:'#5c4c5d'}}>Nada foi alterado. O formulário só abre com os dados atuais da Casa.</p>
+        <div style={{display:'flex',gap:'8px',justifyContent:'flex-end'}}>
+          <button type="button" className="nw-btn" onClick={onClose}>Fechar</button>
+          <button type="button" className="nw-btn nw-btn--primary" onClick={()=>setReloadToken(v=>v+1)}>Tentar novamente</button>
+        </div>
+      </div>:<form onSubmit={e=>void submit(e)} style={{display:'grid',gap:'12px'}}>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
           <label style={{display:'grid',gap:'4px',fontSize:'0.86rem',fontWeight:600}}>
             Nome da Casa *
@@ -371,6 +442,11 @@ export function CreateHouseModal({
           <legend style={{fontSize:'0.86rem',fontWeight:700,padding:'0 6px'}}>
             {isEdit?'Atributos base e Tesouro':'Atributos iniciais (posses ficam livres para o jogador comprar)'}
           </legend>
+          {isEdit&&<p style={{margin:'0 0 8px',fontSize:'0.8rem',color:'#5c4c5d'}}>
+            {economyLocked
+              ?'Esta Casa ainda não tem a economia ativa: atributos e Tesouro ficam só para consulta.'
+              :'Só os valores que você mudar são gravados, com registro no livro-razão da Casa.'}
+          </p>}
           <div style={{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:'8px'}}>
             {[
               ['Defesa',defense,setDefense],
@@ -383,7 +459,8 @@ export function CreateHouseModal({
               ['Tesouro',treasury,setTreasury],
             ].map(([label,val,setter])=><label key={label as string} style={{display:'grid',gap:'3px',fontSize:'0.8rem',fontWeight:600}}>
               {label as string}
-              <input type="number" min={0} max={label==='Tesouro'?1000000000:200} value={val as string}
+              <input type="number" min={0} max={label==='Tesouro'?1000000000:200} step={1} required value={val as string}
+                disabled={busy||economyLocked}
                 onChange={e=>(setter as (v:string)=>void)(e.target.value)}
                 style={{padding:'6px 8px',borderRadius:'6px',border:'1px solid #c7bca8',background:'#fff'}}/>
             </label>)}
@@ -410,8 +487,12 @@ export function CreateHouseModal({
             </label>
             <label style={{display:'grid',gap:'4px',fontSize:'0.84rem',fontWeight:600}}>
               Senha inicial (mín. 6 caracteres) *
-              <input type="text" required minLength={6} maxLength={128} value={playerPassword} onChange={e=>setPlayerPassword(e.target.value)} placeholder="Ex.: cormyr"
-                style={{padding:'8px 10px',borderRadius:'6px',border:'1px solid #c7bca8',background:'#fff'}}/>
+              <span style={{display:'flex',gap:'6px'}}>
+                <input type={showPassword?'text':'password'} autoComplete="new-password" required minLength={6} maxLength={128}
+                  value={playerPassword} onChange={e=>setPlayerPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"
+                  style={{flex:1,minWidth:0,padding:'8px 10px',borderRadius:'6px',border:'1px solid #c7bca8',background:'#fff'}}/>
+                <button type="button" className="nw-btn nw-btn--sm" onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Ocultar':'Mostrar'}</button>
+              </span>
             </label>
             <label style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'0.84rem',alignSelf:'end',paddingBottom:'8px'}}>
               <input type="checkbox" checked={requireChange} onChange={e=>setRequireChange(e.target.checked)}/>
@@ -432,6 +513,9 @@ export function CreateHouseModal({
                   <input type="checkbox" checked={deletePlayerAccounts} onChange={e=>setDeletePlayerAccounts(e.target.checked)}/>
                   Também remover conta de jogador exclusiva desta Casa
                 </label>
+                {!deletePlayerAccounts&&<span style={{fontSize:'0.78rem',color:'#6b1111'}}>
+                  A conta fica inativa e sem Casa em Configurações, pronta para ser vinculada a outra Casa.
+                </span>}
                 <div style={{display:'flex',gap:'6px'}}>
                   <button type="button" className="nw-btn nw-btn--sm" style={{background:'#9b1c1c',color:'#fff',borderColor:'#9b1c1c'}}
                     onClick={()=>void handleDelete()} disabled={busy}>{busy?'Apagando…':'Sim, apagar Casa'}</button>
