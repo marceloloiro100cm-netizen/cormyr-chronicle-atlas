@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Public pages only. The Atlas home has an interface in four languages, chosen
+  with ?lang= (same contract as src/lib/i18n/locale.ts). The calendar and the
+  newspaper are Portuguese-only for now; add xhtml:link alternates to them only
+  once their interface is translated.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://atlas.cormyr.com.br/cormyr/index.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+  </url>
+  <url>
+    <loc>https://atlas.cormyr.com.br/cormyr/index.html?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+  </url>
+  <url>
+    <loc>https://atlas.cormyr.com.br/cormyr/index.html?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+  </url>
+  <url>
+    <loc>https://atlas.cormyr.com.br/cormyr/index.html?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://atlas.cormyr.com.br/cormyr/index.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://atlas.cormyr.com.br/cormyr/index.html"/>
+  </url>
+  <url>
+    <loc>https://atlas.cormyr.com.br/cormyr/calendar.html</loc>
+  </url>
+  <url>
+    <loc>https://atlas.cormyr.com.br/jornal</loc>
+  </url>
+</urlset>

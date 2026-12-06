@@ -43,7 +43,7 @@ describe('Ashkar · construções dão vagas, agentes só existem após criaçã
   const management=file('src/components/house/espionage/spy-house-management.tsx');
   const create=file('src/components/house/espionage/spy-create-agent-dialog.tsx');
   const planner=file('src/components/house/espionage/spy-regional-turns-panel.tsx');
-  expect(client).toContain('supabase.auth.getSession()');
+  expect(client).toContain('workspaceDb.auth.getSession()');
   expect(client).toContain("db.rpc(name,{p_house:houseId,...extra})");
   expect(client).toContain("houseRpc('spy_house_management',houseId)");
   expect(client).toContain("houseRpc('spy_recruitment_options',houseId)");

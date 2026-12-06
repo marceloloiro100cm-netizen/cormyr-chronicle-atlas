@@ -25,7 +25,7 @@ describe('CORMYR produção: calendário de login e configurações públicas',(
   const privateClock=source('src/components/campaign-private-clock.tsx');
   expect(privateClock).toContain('useCampaignTime()');
   expect(privateClock).toContain('useCampaignCalendarRealtime()');
-  expect(source('src/lib/calendar/campaign-time.ts')).toContain("supabase.rpc('get_campaign_calendar')");
+  expect(source('src/lib/calendar/campaign-time.ts')).toContain("workspaceDb.rpc('get_campaign_calendar')");
   expect(source('src/components/players/players-workspace.tsx')).toContain('<CampaignShell>');
  });
 });

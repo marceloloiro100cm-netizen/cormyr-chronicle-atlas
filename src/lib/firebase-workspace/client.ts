@@ -1,26 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- compatibility boundary for the original query API. */
 import {firebasePilotAuth} from '../auth/firebase-pilot-session';
 import type {QueryStep} from './query';
+import {errorMessage,type ErrorMessageKey} from '../i18n/errors';
 type Pending={input:Record<string,unknown>;resolve:(v:any)=>void;reject:(e:unknown)=>void};
 /** Fixed, reviewed wording only; never expose an untrusted provider body. */
+const DENIAL_MESSAGES:Partial<Record<string,ErrorMessageKey>>={
+ reply_not_authorized:'reply_not_authorized',
+ private_media_reference_denied:'private_media_reference_denied',
+ recipient_not_allowed:'recipient_not_allowed',
+ access_denied:'access_denied_house',
+};
+function workspaceErrorKey(status:number,input:Record<string,unknown>,serverCode?:string):ErrorMessageKey{
+ if(status===401)return 'session_expired';
+ if(status===403)return DENIAL_MESSAGES[serverCode??'']??'access_denied';
+ if(status===409)return 'stale_record';
+ if(status===429)return 'weekly_mail_limit';
+ if(status===413&&input['kind']==='houseLedgerExport')return 'ledger_export_too_large';
+ if(status===501)return input['name']==='dated_mail_action'?'mail_mode_unavailable':'feature_unavailable';
+ if(status===400)return 'invalid_request';
+ return 'workspace_unavailable';
+}
 function workspaceError(status:number,input:Record<string,unknown>,serverCode?:string):Error{
- const mailDenials:Record<string,string>={
-  reply_not_authorized:'Esta resposta não foi autorizada para o destinatário e o fio selecionados. Atualize a caixa e confira a última mensagem recebida.',
-  private_media_reference_denied:'A imagem anexada não pertence à sessão atual ou não foi confirmada no armazenamento privado. Remova e anexe novamente.',
-  recipient_not_allowed:'Esta conta não pode responder como o destinatário indicado pela conversa.',
-  access_denied:'Acesso não autorizado para esta operação. Confira a conta e a permissão da Casa.',
- };
- const message=status===401?'Sessão expirada.':
-  status===403?(mailDenials[serverCode??'']??'Acesso não autorizado.'):
-  status===409?'A data ou o registro mudou. Atualize a página e confira a semana do HUB antes de repetir.':
-  status===429?'Limite de missivas desta semana atingido.':
-  status===413&&input['kind']==='houseLedgerExport'?
-   'O histórico ultrapassa 1.000 lançamentos. A exportação integral exige paginação homologada; nenhum arquivo parcial foi gerado.':
-  status===501?(input['name']==='dated_mail_action'
-   ?'Esta modalidade de missiva ainda não está disponível no Atlas (por exemplo, múltiplos destinatários, rascunho, agendamento ou vínculos). Nada foi enviado.'
-   :'Esta função ainda não está disponível no Atlas. Nada foi alterado.'):
-  status===400?'Dados da operação inválidos. Confira os campos da missiva.':
-  'Não foi possível acessar os dados operacionais do Atlas. Tente novamente após a homologação.';
+ const message=errorMessage(workspaceErrorKey(status,input,serverCode));
  // Only a fixed lowercase server code (never provider text) is kept for diagnosis.
  const code=typeof serverCode==='string'&&/^[a-z_]{3,60}$/.test(serverCode)?serverCode:undefined;
  return Object.assign(Error(message),{code:'FIREBASE_'+status,...(code?{serverCode:code}:{})});
@@ -36,7 +37,7 @@ function withWorkspaceDeadline<T>(work:(signal:AbortSignal)=>Promise<T>):Promise
  let timer:ReturnType<typeof setTimeout>|undefined;
  const deadline=new Promise<never>((_,reject)=>{
   timer=setTimeout(()=>{
-   reject(Object.assign(new Error('A consulta ao Atlas demorou além do limite. Tente novamente.'),{
+   reject(Object.assign(new Error(errorMessage('request_timeout')),{
     code:'FIREBASE_TIMEOUT',serverCode:'request_timeout',
    }));
    controller.abort();

@@ -79,7 +79,7 @@ describe('Dossiês de Espionagem · RPC autenticada com receptor preservado',()=
  });
  it('evita regressão de método RPC desassociado do LooseWorkspaceDb',()=>{
   const src=readFileSync('src/lib/espionage/spy-dossier.functions.ts','utf8');
-  expect(src).toContain('supabase.rpc.bind(workspaceDb)');
+  expect(src).toContain('workspaceDb.rpc.bind(workspaceDb)');
   expect(src).not.toContain('const rpc=workspaceDb.rpc as unknown as Rpc');
  });
 });

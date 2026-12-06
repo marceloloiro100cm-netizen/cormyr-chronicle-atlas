@@ -39,7 +39,7 @@ describe('exclusão auditável de membros narrativos da Corte',()=>{
   expect(ui).toContain('window.confirm(');
   expect(ui).toContain('sheet.state.court.some');
   expect(ui).toContain('sheet.state.vassals?.some');
-  expect(ui).toContain("supabase.rpc('save_campaign_record'");
+  expect(ui).toContain("workspaceDb.rpc('save_campaign_record'");
   expect(ui).toContain('p_version:row.version');
   expect(ui).toContain('COURT_NPC_ARCHIVED_MARKER');
   expect(ui).toContain('Excluir da Corte');

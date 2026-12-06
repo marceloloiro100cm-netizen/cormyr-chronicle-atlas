@@ -11,7 +11,7 @@ describe('Espionagem · catálogo oficial de casas, prazo e chance',()=>{
   const client=file('src/lib/espionage/spy-target-browser.ts');
   const panel=file('src/components/house/espionage/spy-regional-turns-panel.tsx');
   expect(client).toContain("rpc('spy_public_noble_targets')");
-  expect(client).toContain('supabase.auth.getSession()');
+  expect(client).toContain('workspaceDb.auth.getSession()');
   expect(client).toContain('spyHouseTargetSchema');
   expect(client).not.toContain(".from('noble_house_sheets')");
   expect(panel).toContain('queryFn:readSpyNobleHouseTargetsBrowser');

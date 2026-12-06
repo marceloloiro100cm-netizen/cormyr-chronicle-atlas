@@ -37,7 +37,7 @@ const flags: Record<SupportedLocale, React.ReactNode> = {
 };
 
 const labels: Record<SupportedLocale, string> = {
-  pt: 'Português (PT)',
+  pt: 'Português (BR)',
   en: 'English (EN)',
   es: 'Español (ES)',
   de: 'Deutsch (DE)',

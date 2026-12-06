@@ -8,7 +8,7 @@ describe('Notícias contratadas: interface',()=>{
   const login=read('src/routes/auth.tsx');
   const pilot=read('src/routes/firebase-access.tsx');
   expect(login).toContain('Entrar no Conselho');
-  expect(login).not.toContain('supabase.auth.signInWithPassword');
+  expect(login).not.toContain('workspaceDb.auth.signInWithPassword');
   expect(pilot).toContain('A Folha Sem Selo</h2>');
   expect(pilot).toContain("view.profile==='editor'");
  });

@@ -1,7 +1,16 @@
 /* Public Atlas locale selector. Shares cormyr-locale with the React player area. */
 (function () {
   'use strict';
+  // Same contract as src/lib/i18n/locale.ts (checked by src/test/i18n-locale-contract.test.ts):
+  // ?lang= in the URL wins, then the cormyr-locale cookie (read by the server),
+  // then the older localStorage copy, then the browser languages, then Portuguese.
   const LANGUAGES = ['pt', 'en', 'es', 'de'];
+  const TAGS = {pt:'pt-BR',en:'en',es:'es',de:'de'};
+  const QUERY_PARAM = 'lang';
+  const STORAGE_KEY = 'cormyr-locale';
+  const COOKIE_NAME = 'cormyr-locale';
+  const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+  window.CORMYR_LOCALE_CONTRACT = {languages: LANGUAGES, tags: TAGS, queryParam: QUERY_PARAM, storageKey: STORAGE_KEY, cookieName: COOKIE_NAME};
   const LABELS = {pt:'Português (BR)',en:'English (EN)',es:'Español (ES)',de:'Deutsch (DE)'};
   const FLAGS = {
     pt:'<rect width="22" height="16" fill="#009b3a"/><polygon points="11,2 20,8 11,14 2,8" fill="#fedf00"/><circle cx="11" cy="8" r="3.5" fill="#002776"/>',
@@ -106,8 +115,55 @@
       '" aria-pressed="false"><svg width="22" height="16" viewBox="0 0 22 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       FLAGS[code] + '</svg></button>';
   }).join('');
-  let locale = 'pt';
-  try { const saved = localStorage.getItem('cormyr-locale'); if (LANGUAGES.includes(saved)) locale = saved; } catch (_) {}
+  function normalize(value) {
+    if (typeof value !== 'string') return null;
+    const base = value.trim().toLowerCase().split(/[-_]/)[0];
+    return LANGUAGES.includes(base) ? base : null;
+  }
+  function fromCookie() {
+    const pairs = (document.cookie || '').split(';');
+    for (let i = 0; i < pairs.length; i++) {
+      const pair = pairs[i].trim();
+      if (pair.indexOf(COOKIE_NAME + '=') === 0) return normalize(pair.slice(COOKIE_NAME.length + 1));
+    }
+    return null;
+  }
+  function fromStorage() {
+    try { return normalize(localStorage.getItem(STORAGE_KEY)); } catch (_) { return null; }
+  }
+  function fromBrowser() {
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
+    for (let i = 0; i < list.length; i++) { const code = normalize(list[i]); if (code) return code; }
+    return null;
+  }
+  const queryLocale = normalize(new URLSearchParams(window.location.search).get(QUERY_PARAM));
+  let locale = queryLocale || fromCookie() || fromStorage() || fromBrowser() || 'pt';
+  function persist(code, updateUrl) {
+    try { localStorage.setItem(STORAGE_KEY, code); } catch (_) {}
+    document.cookie = COOKIE_NAME + '=' + code + '; Path=/; Max-Age=' + COOKIE_MAX_AGE + '; SameSite=Lax';
+    if (!updateUrl || !window.history || !window.history.replaceState) return;
+    // Keep the chosen language in the address so shared links open in it.
+    const url = new URL(window.location.href);
+    if (code === 'pt') url.searchParams.delete(QUERY_PARAM); else url.searchParams.set(QUERY_PARAM, code);
+    window.history.replaceState(window.history.state, '', url.toString());
+  }
+  if (queryLocale) persist(queryLocale, false);
+  // Page title and description, same wording as SITE_META in src/lib/i18n/seo.ts.
+  const HEAD = {
+    pt: ['Atlas de Cormyr', 'Atlas de Cormyr: casas nobres, regiões, crônicas e o jornal do reino.'],
+    en: ['Atlas of Cormyr', 'Atlas of Cormyr: noble houses, regions, chronicles and the kingdom’s newspaper.'],
+    es: ['Atlas de Cormyr', 'Atlas de Cormyr: casas nobles, regiones, crónicas y el periódico del reino.'],
+    de: ['Atlas von Cormyr', 'Atlas von Cormyr: Adelshäuser, Regionen, Chroniken und die Zeitung des Reiches.']
+  };
+  const originalTitle = document.title;
+  const descriptionTag = document.querySelector('meta[name="description"]');
+  const originalDescription = descriptionTag ? descriptionTag.getAttribute('content') : null;
+  function translateHead() {
+    // Only the Atlas home page carries the site title; other pages keep their own.
+    if (originalTitle !== HEAD.pt[0]) return;
+    document.title = locale === 'pt' ? originalTitle : HEAD[locale][0];
+    if (descriptionTag) descriptionTag.setAttribute('content', locale === 'pt' ? originalDescription : HEAD[locale][1]);
+  }
   const textFor = function (original) {
     const translations = UI[original.trim()];
     if (!translations || locale === 'pt') return original;
@@ -193,7 +249,8 @@
     }
   }
   function applyLocale() {
-    document.documentElement.lang = locale === 'pt' ? 'pt-BR' : locale;
+    document.documentElement.lang = TAGS[locale];
+    translateHead();
     root.querySelectorAll('button').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.locale === locale));
     });
@@ -205,7 +262,7 @@
     const button = event.target.closest('button[data-locale]');
     if (!button) return;
     locale = button.dataset.locale;
-    try { localStorage.setItem('cormyr-locale', locale); } catch (_) {}
+    persist(locale, true);
     applyLocale();
   });
   const observer = new MutationObserver(function (mutations) {
