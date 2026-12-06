@@ -4,6 +4,7 @@ import {Button} from '@/components/ui/button';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {workspaceRequest} from '@/lib/firebase-workspace/client';
 import {useTranslation} from '@/lib/i18n/context';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 import {archiveRegionTexts,loadArchiveScript,readArchiveScript,type ArchiveRegionText} from '@/lib/public-archive';
 import {
  CONTENT_TRANSLATION_LOCALES,CONTENT_TRANSLATION_MAX_TEXT,CONTENT_TRANSLATION_TABLE,PUBLIC_TRANSLATION_EDITS_FLAG,
@@ -98,7 +99,7 @@ function RegionTranslation({id,region,locale,saved}:{
   </header>
   <div>
    <p className="text-xs uppercase tracking-wide">{t('contentTranslations.original')}</p>
-   <p lang="pt-BR" className="text-sm">{region.description||t('contentTranslations.noOriginal')}</p>
+   <p lang={CAMPAIGN_LOCALE_TAG} className="text-sm">{region.description||t('contentTranslations.noOriginal')}</p>
   </div>
   <label htmlFor={fieldId} className="sr-only">{t('contentTranslations.translationLabel',{region:region.name})}</label>
   <textarea id={fieldId} lang={locale} rows={5} maxLength={CONTENT_TRANSLATION_MAX_TEXT} className="w-full rounded border p-2"
