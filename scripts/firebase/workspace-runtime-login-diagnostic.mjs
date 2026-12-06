@@ -5,8 +5,8 @@
  */
 import {initializeApp,applicationDefault} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
-import {readWorkspaceTable} from './workspace-import.mjs';
-import {listCurrentAccountAccess} from './operational-account-access.mjs';
+import {readWorkspaceTable} from '../../src/server/firebase/workspace-import.mjs';
+import {listCurrentAccountAccess} from '../../src/server/firebase/operational-account-access.mjs';
 const safeCode=e=>{
   const m=String(e?.code??'').toUpperCase().replace(/[^A-Z_]/g,'');
   if(['PERMISSION_DENIED','UNAUTHENTICATED','UNAVAILABLE','DEADLINE_EXCEEDED',

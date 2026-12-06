@@ -4,8 +4,8 @@
  * explicitly; the server decides who may use each one. Images still require
  * their own private Storage implementation, so they are never dropped silently.
  */
-import type {CloudMailMessageRequest} from '../../../scripts/firebase/cloud-mail-service.mjs';
-import {isActionPriority,type ActionPriority} from '../../../scripts/firebase/mail-action-priority.mjs';
+import type {CloudMailMessageRequest} from '../../server/firebase/cloud-mail-service.mjs';
+import {isActionPriority,type ActionPriority} from '../../server/firebase/mail-action-priority.mjs';
 import {parseDate} from '@/lib/calendar/harptos';
 const KEY=/^[a-zA-Z0-9_-]{8,128}$/;
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;

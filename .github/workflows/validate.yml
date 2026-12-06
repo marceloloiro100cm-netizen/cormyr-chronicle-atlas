@@ -36,6 +36,8 @@ jobs:
         # Substitui os testes unitários dos workflows por domínio que passaram a ser
         # só manuais (docs/firebase/REVISAO-WORKFLOWS-2026-11-17.md).
         run: node --test scripts/firebase/*.test.mjs
+      - name: Firebase server module tests
+        run: node --test src/server/firebase/*.test.mjs
       # Run the faster build and TypeScript gate BEFORE the lengthy component
       # suite. TanStack Router generates src/routeTree.gen.ts during build,
       # so the build must still precede TypeScript verification.

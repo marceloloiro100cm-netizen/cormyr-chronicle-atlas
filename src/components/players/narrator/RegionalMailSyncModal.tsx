@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 import {formatDate} from '@/lib/calendar/harptos';
 import {CampaignContent} from '@/components/campaign-content';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type CouncilHouseOption={id:string;name:string;region:string|null;operational?:boolean};
 
@@ -83,7 +84,7 @@ async function callSyncApi<T>(payload:Record<string,unknown>):Promise<T>{
 const fmtIso=(iso:string)=>{
   const ms=Date.parse(iso);
   if(!Number.isFinite(ms))return iso;
-  return new Date(ms).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  return new Date(ms).toLocaleDateString(CAMPAIGN_LOCALE_TAG,{day:'2-digit',month:'2-digit',year:'numeric'});
 };
 
 export function RegionalMailSyncModal({

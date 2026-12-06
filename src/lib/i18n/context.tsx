@@ -1,15 +1,11 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { pt } from './locales/pt';
-import { en } from './locales/en';
-import { es } from './locales/es';
-import { de } from './locales/de';
 import type { SupportedLocale, TranslatableEntityType } from './types';
 import { projectFirebaseDynamicTranslations } from './firebase-dynamic-dictionary';
 import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, localeCookieValue, normalizeLocale } from './locale';
 import { formatDate, formatDateTime, formatNumber } from './format';
+import { translate } from './translate';
 
-const translations = { pt, en, es, de };
 type TranslationKey = string; // Using dot notation, e.g. "common.save"
 
 interface I18nContextValue {
@@ -81,35 +77,8 @@ export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
   });
 
   const value = useMemo(() => {
-    const t = (key: TranslationKey, params?: Record<string, string | number>): string => {
-      const keys = key.split('.');
-
-      const getVal = (loc: SupportedLocale) => {
-        let current: unknown = translations[loc];
-        for (const k of keys) {
-          if (current === null || typeof current !== 'object') return undefined;
-          current = (current as Record<string, unknown>)[k];
-        }
-        return typeof current === 'string' ? current : undefined;
-      };
-
-      let result = getVal(locale);
-      if (result === undefined) {
-        result = getVal('pt'); // fallback to pt
-      }
-
-      if (result === undefined) {
-        return key; // fallback to key itself
-      }
-
-      if (params) {
-        Object.entries(params).forEach(([k, v]) => {
-          result = result!.replace(new RegExp(`{{\\s*${k}\\s*}}`, 'g'), String(v));
-        });
-      }
-
-      return result;
-    };
+    const t = (key: TranslationKey, params?: Record<string, string | number>): string =>
+      translate(locale, key, params);
 
     const td = (entityType: TranslatableEntityType, entityId: string, fieldName: string, fallbackPtText: string): string => {
       if (locale === 'pt') return fallbackPtText;
@@ -124,12 +93,19 @@ export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
-export function useTranslation() {
-  const context = useContext(I18nContext);
-  if (!context) {
-    throw new Error('useTranslation must be used within an I18nProvider');
-  }
-  return context;
+/**
+ * Outside an I18nProvider (isolated tests, error boundaries above the provider)
+ * the interface stays in Portuguese and the language cannot be switched.
+ */
+const PORTUGUESE_ONLY: I18nContextValue = {
+  locale: DEFAULT_LOCALE,
+  setLocale: () => undefined,
+  t: (key, params) => translate(DEFAULT_LOCALE, key, params),
+  td: (_entityType, _entityId, _fieldName, fallbackPtText) => fallbackPtText,
+};
+
+export function useTranslation(): I18nContextValue {
+  return useContext(I18nContext) ?? PORTUGUESE_ONLY;
 }
 
 /** Date and number formatting in the reader's language (see ./format). */

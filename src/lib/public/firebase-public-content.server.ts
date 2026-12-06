@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Firebase-only public catalog and approved translations.
  *
@@ -9,7 +9,8 @@ import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
  */
 import type {Firestore} from 'firebase-admin/firestore';
 import {PUBLIC_TRANSLATION_ENTITY_TYPES} from '@/lib/i18n/public-translations';
-import {listOperationalHouses} from '../../../scripts/firebase/operational-houses.mjs';
+import {listOperationalHouses} from '../../server/firebase/operational-houses.mjs';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const KEY=/^[A-Za-z0-9_-]{1,128}$/;
 const LOCALES=['en','es','de'] as const;
@@ -164,7 +165,7 @@ export async function readApprovedFirebasePublicCatalog(args:Options):Promise<Pu
       playerHouses.push({house_id:op.sourceId});
     }
   }
-  houses.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||
+  houses.sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)||
     a.id.localeCompare(b.id));
   const result={houses,playerHouses};
   return withinBudget(result)?result:unavailable();

@@ -6,7 +6,7 @@ import {initializeApp,applicationDefault} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
 import {getStorage} from 'firebase-admin/storage';
 import {createHash} from 'node:crypto';
-import {readWorkspaceTable} from './workspace-import.mjs';
+import {readWorkspaceTable} from '../../src/server/firebase/workspace-import.mjs';
 import {extractImagePaths} from './storage-references-core.mjs';
 const app=initializeApp({projectId:'cormyr',credential:applicationDefault()},'cormyr-media-readonly-audit');
 const db=getFirestore(app);

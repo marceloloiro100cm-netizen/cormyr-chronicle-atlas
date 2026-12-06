@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Public gallery transport backed exclusively by independently reviewed Firebase
  * metadata and a private migrated GCS bucket. No Supabase, no implicit publish.

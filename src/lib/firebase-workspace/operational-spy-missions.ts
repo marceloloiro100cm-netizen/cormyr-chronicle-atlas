@@ -4,7 +4,7 @@ import {assertTransactionActor} from './transaction-actor';
 import {randomUUID} from 'node:crypto';
 import type {Scope} from './service';
 import {startMission,cancelMission,previewMission}
- from '../../../scripts/firebase/spy-missions-core.mjs';
+ from '../../server/firebase/spy-missions-core.mjs';
 import {spyMissionOdds} from '../espionage/spy-mission-probability';
 import {readSpyTx,spyActor,spyDigest,spySafe,spyUuid,spyFail,
  asSpyError,setSpyPayload,spyRequestRef} from './operational-spy-context';

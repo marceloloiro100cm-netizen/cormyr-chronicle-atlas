@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Owner-approved, one-off Firestore date-only correction.
  * Live read-only evidence on 2026-11-22: week 3, 20 Marpenoth 1522.
@@ -8,8 +8,8 @@ import {HEX64 as HASH} from './validators.mjs';
  * historical rounds remain untouched. Strict compare-and-set transaction.
  */
 import {fileURLToPath} from 'node:url';
-import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
-import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
+import {effectiveCloudCalendar} from '../../src/server/firebase/cloud-operational-calendar.mjs';
+import {cloudMailRuntimeApproved} from '../../src/server/firebase/cloud-mail-runtime-approval.mjs';
 
 const PROJECT='cormyr';
 const SOURCE=Object.freeze({year:1522,month:9,day:20,festival:null});

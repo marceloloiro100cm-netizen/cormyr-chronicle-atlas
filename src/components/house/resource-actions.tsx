@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {RESOURCE_KEYS,RESOURCE_NAMES,zeroResources,type HouseState,type Resource} from '@/lib/house/types';
 import {previewLegacyCostReconciliation} from '@/lib/house/legacy-cost-reconciliation';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Action='treasury_deposit'|'donate_gold'|'donate_glory'|'correct'|'reconcile_legacy_costs';
 type Run=(action:Action,args:Record<string,unknown>,explanation?:string)=>Promise<boolean>;
@@ -14,7 +15,7 @@ export function HouseEconomyActions({state,admin,canEdit,busy,run}:{
   [gloryResource,setGloryResource]=useState<Resource>('influence'),[gloryPoints,setGloryPoints]=useState(1),
   [character,setCharacter]=useState(''),[glorySource,setGlorySource]=useState(''),[gloryReason,setGloryReason]=useState('');
  return <section className="house-ledger"><h4>Cofre e doações da Casa</h4>
-  <p><strong>Cofre de moedas:</strong> {(state.treasury??0).toLocaleString('pt-BR')} Dragões de Ouro (DO).</p>
+  <p><strong>Cofre de moedas:</strong> {(state.treasury??0).toLocaleString(CAMPAIGN_LOCALE_TAG)} Dragões de Ouro (DO).</p>
   <p className="house-caption">Doar 200 DO do cofre concede +1 Riqueza permanente. As moedas precisam estar registradas antes da conversão.</p>
   {canEdit&&<form className="campaign-form" onSubmit={async e=>{e.preventDefault();await run('donate_gold',{points:goldPoints},`Doação de ${goldPoints*200} DO do cofre para +${goldPoints} Riqueza da Casa.`);}}>
    <label>Converter ouro do cofre em Riqueza (pontos)<input type="number" min={1} max={10000} step={1} value={goldPoints} onChange={e=>setGoldPoints(Number(e.target.value))}/></label>

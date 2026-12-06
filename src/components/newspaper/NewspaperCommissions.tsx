@@ -11,13 +11,14 @@ import {
  unseenCommissionAnswers,validateCommissionDraft,
  type NewspaperCommission,type NewspaperEdition,
 } from '@/lib/newspaper/model';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 function safeError(cause:unknown){
  if(cause&&typeof cause==='object'&&'message' in cause&&typeof (cause as {message:unknown}).message==='string')
   return (cause as {message:string}).message;
  return 'Não foi possível concluir a operação.';
 }
-function dayLabel(iso:string){return new Date(iso).toLocaleDateString('pt-BR');}
+function dayLabel(iso:string){return new Date(iso).toLocaleDateString(CAMPAIGN_LOCALE_TAG);}
 function CommissionThumb({path}:{path:string}){
  const image=useQuery({queryKey:['newspaper-commission-image',path],
   queryFn:()=>signedCommissionImage(path),staleTime:45*60*1000,retry:false});

@@ -3,6 +3,7 @@ import { balances, maxHouseStatus } from '@/lib/house/engine';
 import { RESOURCE_KEYS, RESOURCE_NAMES, type HouseState } from '@/lib/house/types';
 import { HOUSE_CHART_MAX, houseResourceChart } from '@/lib/house/resource-chart';
 import { fortuneLawModifier, fortunePopulationModifier } from '@/lib/house/fortune';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 const ICONS={defense:Shield,influence:Crown,lands:Mountain,law:Scale,population:Users,power:Swords,wealth:Coins};
 const DESCRIPTIONS={
  defense:'Fortificações, castelos e capacidade defensiva',
@@ -30,7 +31,7 @@ export function ResourceSummary({state,compact=false}:{state:HouseState;compact?
    allocated:(state.mailConsequences??[]).filter(event=>event.active).reduce((sum,event)=>sum+Math.max(0,-(event.changes[resource]??0)),0),
    bonus:(state.mailConsequences??[]).filter(event=>event.active).reduce((sum,event)=>sum+Math.max(0,event.changes[resource]??0),0),
  }])) as Record<typeof RESOURCE_KEYS[number],{allocated:number;bonus:number}>;
- return <div className={"house-resource-bar"+(compact?" house-resource-bar--vassal":"")} aria-label="Resumo dos recursos">{RESOURCE_KEYS.map(r=>{const Icon=ICONS[r];return <div key={r} className="house-resource"><div><Icon size={16}/><span>{RESOURCE_NAMES[r]}</span></div><strong>{b.total[r].toLocaleString('pt-BR')}<small>Total</small></strong>{r==='influence'&&<p className="house-caption">Status Máx. do Lorde: <strong>{maxHouseStatus(b.total.influence)}</strong></p>}<details><summary>{b.available[r]} disponível</summary><dl><dt>Alocado</dt><dd>{b.allocated[r]}</dd><dt>Em obras</dt><dd>{b.committed[r]}</dd><dt>Ganhos / perdas</dt><dd>{b.permanent[r]}</dd>
+ return <div className={"house-resource-bar"+(compact?" house-resource-bar--vassal":"")} aria-label="Resumo dos recursos">{RESOURCE_KEYS.map(r=>{const Icon=ICONS[r];return <div key={r} className="house-resource"><div><Icon size={16}/><span>{RESOURCE_NAMES[r]}</span></div><strong>{b.total[r].toLocaleString(CAMPAIGN_LOCALE_TAG)}<small>Total</small></strong>{r==='influence'&&<p className="house-caption">Status Máx. do Lorde: <strong>{maxHouseStatus(b.total.influence)}</strong></p>}<details><summary>{b.available[r]} disponível</summary><dl><dt>Alocado</dt><dd>{b.allocated[r]}</dd><dt>Em obras</dt><dd>{b.committed[r]}</dd><dt>Ganhos / perdas</dt><dd>{b.permanent[r]}</dd>
 {(effects[r].allocated>0||effects[r].bonus>0)&&<>
  <dt>Missivas · eventos</dt>
  <dd>{effects[r].allocated>0?`${effects[r].allocated} alocado`:''}{effects[r].allocated>0&&effects[r].bonus>0?' · ':''}{effects[r].bonus>0?`+${effects[r].bonus} bônus`:''}</dd>
@@ -52,7 +53,7 @@ export function ResourceSnapshotBar({total,available,allocated}:{
    const Icon=ICONS[r],score=total?.[r];
    return <div className="house-resource" key={r}>
     <div><Icon size={16}/><span>{RESOURCE_NAMES[r]}</span></div>
-    <strong>{score===undefined?'—':score.toLocaleString('pt-BR')}
+    <strong>{score===undefined?'—':score.toLocaleString(CAMPAIGN_LOCALE_TAG)}
      <small>{score===undefined?'Não cadastrado':'Total'}</small>
     </strong>
     {score!==undefined&&<details>
@@ -75,7 +76,7 @@ export function ResourceChart({state}:{state:HouseState}) {
    <div className="house-chart-grid">{chart.map(({resource,total,allocated,committed,available,deficit})=>{
     const Icon=ICONS[resource];
     return <div className="house-chart-item" key={resource}>
-      <div><span><Icon size={16}/>{RESOURCE_NAMES[resource]}</span><strong>{total.toLocaleString('pt-BR')}</strong></div>
+      <div><span><Icon size={16}/>{RESOURCE_NAMES[resource]}</span><strong>{total.toLocaleString(CAMPAIGN_LOCALE_TAG)}</strong></div>
       <div role="img" className="house-stacked-bar" aria-label={`${RESOURCE_NAMES[resource]}: ${allocated} alocado, ${committed} em obras, ${available} disponível, total ${total}`}>
         <span className="house-segment house-segment-allocated" style={{width:`${allocated/scale*100}%`}}/>
         <span className="house-segment house-segment-building" style={{width:`${committed/scale*100}%`}}/>

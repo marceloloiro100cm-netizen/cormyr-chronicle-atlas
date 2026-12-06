@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firestore transaction boundary. */
 import {createHash} from 'node:crypto';
-import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
-import {activeSeason2HouseScopeValid} from '../../../scripts/firebase/cloud-season2-house-scope.mjs';
+import {chooseCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
+import {activeSeason2HouseScopeValid} from '../../server/firebase/cloud-season2-house-scope.mjs';
 import type {Scope} from './service';
 
 const safe=(v:unknown):v is string=>typeof v==='string'&&

@@ -1,4 +1,5 @@
 import type {RelationMapEntity} from './map-model';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 export type HierarchyHouse=RelationMapEntity&{extinct?:boolean;region?:string};
 export type HierarchyFootprint={labelWidth:number;halfWidth:number;top:number;bottom:number;envelope:number};
 export type HierarchyPoint=HierarchyFootprint&{id:string;parentId:string|null;x:number;y:number;depth:number;
@@ -28,7 +29,7 @@ export function buildHierarchyMap(entities:HierarchyHouse[],rootId:string,expand
   const list=children.get(e.parentHouseId)??[];list.push(e);children.set(e.parentHouseId,list);
  }
  for(const list of children.values())list.sort((a,b)=>Number(b.hierarchyKind==='regional')-Number(a.hierarchyKind==='regional')||
-  a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id));
+  a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)||a.id.localeCompare(b.id));
  const reachable=new Set<string>();
  const walk=(id:string)=>{if(reachable.has(id)||!active.has(id))return;reachable.add(id);for(const h of children.get(id)??[])walk(h.id);};
  walk(rootId);

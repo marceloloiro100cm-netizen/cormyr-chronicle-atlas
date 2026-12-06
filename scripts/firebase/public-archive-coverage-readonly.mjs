@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Public archive vs. private snapshot: READ-ONLY coverage by exact House name.
  *

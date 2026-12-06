@@ -22,7 +22,8 @@ Official website of the **Cormyr (Forgotten Realms)** RPG campaign, bringing tog
 | `src/lib/` | Pure game-rule engines (Noble Houses, Prosperity, Missives, Temporal Hub, Espionage, Newspaper, Battle) |
 | `src/components/` | Council interface (Players, Narrator, and Editor-in-Chief), with per-tab code splitting |
 | `firebase/` | Production rules (`firestore.rules`, `storage.rules` — deny-all for the Client SDK), `firestore.indexes.json`, and emulator configuration |
-| `scripts/firebase/` | Server-side Firebase services and contract unit tests |
+| `src/server/firebase/` | Server-side Firebase services used by the app, with their contract unit tests |
+| `scripts/firebase/` | Operational CLIs, diagnostics and emulator tooling |
 | `docs/` | Living documentation for operations, deployment, and Google Sign-In (see [`docs/README.md`](docs/README.md)) |
 | `drizzle/` | Historical SQL migrations used by the CI contract regression suite |
 | `.github/workflows/` | Essential CI workflows (`validate.yml`, `build-check.yml`) and operational monitoring |
@@ -58,6 +59,7 @@ node scripts/verify-public-repo.mjs
 # Unit tests (scripts + Vitest)
 node --test scripts/*.test.mjs
 node --test scripts/firebase/*.test.mjs
+node --test src/server/firebase/*.test.mjs
 bun run test
 ~~~
 

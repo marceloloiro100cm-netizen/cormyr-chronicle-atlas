@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Pure, bounded validation for construction audit event hashes and versions.
  * Does NOT re-execute purchase/quote or certify economic side effects,

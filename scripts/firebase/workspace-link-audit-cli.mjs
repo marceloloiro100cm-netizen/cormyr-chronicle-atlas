@@ -4,8 +4,8 @@
  */
 import {initializeApp,applicationDefault,deleteApp} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
-import {inspectWorkspaceMetadata} from './workspace-audit.mjs';
-import {inspectWorkspaceLinks} from './workspace-link-audit.mjs';
+import {inspectWorkspaceMetadata} from '../../src/server/firebase/workspace-audit.mjs';
+import {inspectWorkspaceLinks} from '../../src/server/firebase/workspace-link-audit.mjs';
 
 try{
   if(process.env.GOOGLE_CLOUD_PROJECT!=='cormyr'||

@@ -8,11 +8,11 @@ ou são conferidos contra ele; nenhum guarda uma cópia editável à mão.
 | Quem é vassalo de quem (entre Casas) | `hierarchy` em `public/cormyr/data.js` | Teia, Nobreza, Atlas, jogadores | Catálogo gerado; servidor recusa pacto `vassalage` e vínculo na ficha fora do acervo. Ver [VASSALAGEM-FONTE-UNICA](./teia-relacoes/VASSALAGEM-FONTE-UNICA.md). |
 | Casamento entre Casas | `src/lib/relations/documentary-marriages.ts` | Teia (mapa e painel da Casa) | Servidor recusa pacto `political_marriage` (`marriage_uses_catalog`); pactos antigos fora do catálogo aparecem como "precisam de decisão". |
 | Lista de regiões | `regions[].name` em `data.js` → `CORMYR_REGIONS` (catálogo gerado) | Criação de Casa (app e CLI) | Teste falha se houver lista escrita à mão. |
-| Região → grupo de narração | `scripts/firebase/narration-groups.mjs` | Missivas, Conselho, criação de Casa, CLI | Teste confere cada Casa de `NARRATION_GROUPS` com a região do acervo. |
+| Região → grupo de narração | `src/server/firebase/narration-groups.mjs` | Missivas, Conselho, criação de Casa, CLI | Teste confere cada Casa de `NARRATION_GROUPS` com a região do acervo. |
 | Dados públicos da Casa (nome, região, brasão, cores, sede, titular) | `data.js`, lido por `src/lib/public-archive.ts` | Atlas/Nobreza | Um download, uma interpretação, uma validação de brasão (sem `..`). |
-| Chave e identificador de nome de Casa | `scripts/firebase/house-name-key.mjs` | Atlas, Teia, gerador, criação de Casa | Mesmo nome sempre gera a mesma chave/ID. |
-| Formato de ID de documento, SHA-256 e UUID | `scripts/firebase/validators.mjs` (`DOC_ID`, `HEX64`, `UUID`) | ~80 serviços Firebase e telas | Nenhum módulo redeclara a expressão. |
-| JSON canônico (hash da batalha e da ficha) | `scripts/firebase/canonical-json.mjs` | Replay da batalha (servidor do emulador), ficha/construção, Teia | Mesma serialização em todos; cada chamador mantém seu código de erro. |
+| Chave e identificador de nome de Casa | `src/server/firebase/house-name-key.mjs` | Atlas, Teia, gerador, criação de Casa | Mesmo nome sempre gera a mesma chave/ID. |
+| Formato de ID de documento, SHA-256 e UUID | `src/server/firebase/validators.mjs` (`DOC_ID`, `HEX64`, `UUID`) | ~80 serviços Firebase e telas | Nenhum módulo redeclara a expressão. |
+| JSON canônico (hash da batalha e da ficha) | `src/server/firebase/canonical-json.mjs` | Replay da batalha (servidor do emulador), ficha/construção, Teia | Mesma serialização em todos; cada chamador mantém seu código de erro. |
 
 ## Ficam separados de propósito
 - **Ficha da Nobreza:** guarda os *efeitos de regra* da vassalagem (Poder, Influência, lealdade, mini-ficha) e os vassalos menores criados nela, que não são Casas do acervo.

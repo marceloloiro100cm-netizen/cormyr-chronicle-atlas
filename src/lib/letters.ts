@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 export type LetterRow = {
   campaign_date?:string|null;
   historical_recipient_name?:string|null;historical_source?:string|null;
@@ -269,5 +270,5 @@ export function pendingRoundHouses(week: number | null, houses: {id:string;name:
       }
     }
   }
-  return houses.filter(h => h.active && h.season === 2 && pending.has(h.id)).map(h => ({id:h.id,name:h.name,letterIds:[...(pending.get(h.id) ?? [])]})).sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
+  return houses.filter(h => h.active && h.season === 2 && pending.has(h.id)).map(h => ({id:h.id,name:h.name,letterIds:[...(pending.get(h.id) ?? [])]})).sort((a,b) => a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
 }

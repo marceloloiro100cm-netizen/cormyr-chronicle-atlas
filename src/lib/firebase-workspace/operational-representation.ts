@@ -3,11 +3,11 @@
 import {randomUUID,createHash} from 'node:crypto';
 import type {Scope} from './service';
 import {chooseCurrentAccountAccess}
- from '../../../scripts/firebase/operational-account-access.mjs';
+ from '../../server/firebase/operational-account-access.mjs';
 import {runtimeApprovalEnabled}
- from '../../../scripts/firebase/runtime-approval-policy.mjs';
+ from '../../server/firebase/runtime-approval-policy.mjs';
 import {activeSeason2HouseScopeValid}
- from '../../../scripts/firebase/cloud-season2-house-scope.mjs';
+ from '../../server/firebase/cloud-season2-house-scope.mjs';
 
 const digest=(v:string)=>createHash('sha256').update(v).digest('hex');
 const safe=(s:unknown):s is string=>typeof s==='string'&&

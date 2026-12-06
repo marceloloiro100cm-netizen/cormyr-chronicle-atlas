@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readOverlayRows, clearOverlayCache} from './operational-table-overlay';
 import {cachedPublicRead, clearPublicCache} from '@/lib/server/public-cache.server';
-import {createFirebaseCloudReadonly} from '../../../scripts/firebase/cloud-readonly-service.mjs';
+import {createFirebaseCloudReadonly} from '../../server/firebase/cloud-readonly-service.mjs';
 
 const snapshot = 'a'.repeat(64);
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');

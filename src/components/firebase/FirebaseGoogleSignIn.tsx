@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Google Sign-In button for /auth.
@@ -57,7 +58,7 @@ export function FirebaseGoogleSignIn({onCredential,onPopupSignIn,disabled}:{
    });
    mount.current.replaceChildren();
    id.renderButton(mount.current,{
-    theme:'outline',size:'large',text:'signin_with',locale:'pt-BR',width:260,
+    theme:'outline',size:'large',text:'signin_with',locale:CAMPAIGN_LOCALE_TAG,width:260,
    });
   };
   const scriptId='cormyr-google-identity-client';

@@ -1,5 +1,6 @@
 import type {SpyDossier} from './spy-dossier.functions';
 import {spyDossierLastVerified,spyIntelligenceFreshness} from './spy-intelligence-freshness';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type SpyDossierSort='recent'|'target';
 export type SpyDossierProgress='all'|'incomplete'|'complete';
@@ -12,7 +13,7 @@ export type SpyDossierFilters={
 
 export const normalizeDossierSearch=(value:string)=>
  value.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLocaleLowerCase('pt-BR').trim();
+  .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).trim();
 
 export function filterSpyDossiers(
  dossiers:readonly SpyDossier[],
@@ -41,8 +42,8 @@ export function filterSpyDossiers(
    const latest=b.updatedAt.localeCompare(a.updatedAt);
    if(latest!==0)return latest;
   }
-  return a.targetHouseName.localeCompare(b.targetHouseName,'pt-BR')||
-   a.ownerHouseName.localeCompare(b.ownerHouseName,'pt-BR')||
+  return a.targetHouseName.localeCompare(b.targetHouseName,CAMPAIGN_LOCALE_TAG)||
+   a.ownerHouseName.localeCompare(b.ownerHouseName,CAMPAIGN_LOCALE_TAG)||
    a.id.localeCompare(b.id);
  });
 }

@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 export type DiplomaticPolarity='all'|'positive'|'neutral'|'negative'|'formal';
 
 /**
@@ -15,7 +16,7 @@ export function matchesDiplomaticPolarity(disposition:number,filter:DiplomaticPo
   }
 }
 export function matchesDiplomaticText(query:string,...parts:string[]){
-  const normalized=query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+  const normalized=query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
   return !normalized||parts.some(p=>p.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .toLocaleLowerCase('pt-BR').includes(normalized));
+    .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).includes(normalized));
 }

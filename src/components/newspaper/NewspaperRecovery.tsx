@@ -2,8 +2,9 @@ import {useState} from 'react';
 import {NewspaperCanvas} from './NewspaperCanvas';
 import type {NewspaperEdition} from '@/lib/newspaper/model';
 import type {RecoveryCandidate} from '@/lib/newspaper/working-draft';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
-const when=(at:number)=>at?new Date(at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'data não informada';
+const when=(at:number)=>at?new Date(at).toLocaleString(CAMPAIGN_LOCALE_TAG,{dateStyle:'short',timeStyle:'short'}):'data não informada';
 const previewOf=(c:RecoveryCandidate):NewspaperEdition=>({
  id:c.editionId,edition_no:0,state:'draft',version:1,publication_revision:0,created_by:'',
  updated_at:'',published_at:null,archived_at:null,cancelled_at:null,...c.snapshot,

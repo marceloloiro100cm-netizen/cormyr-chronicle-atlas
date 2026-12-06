@@ -1,11 +1,11 @@
-import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as HASH} from '../../server/firebase/validators.mjs';
 /**
  * Cloud-only, narrator-scoped reader for archived GM Events/Adventures.
  * A completed import is not a publication decision. The Admin SDK ignores
  * Firestore Rules, so identity and live review gates are mandatory.
  */
 import {createHash} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
 

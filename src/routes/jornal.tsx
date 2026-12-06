@@ -10,6 +10,7 @@ import {NEWSPAPER_FONTS,NEWSPAPER_TEMPLATES,safeNewspaperBlocks,type NewspaperEd
   type NewspaperFont,type NewspaperStaffMember,type NewspaperTemplate} from '@/lib/newspaper/model';
 import {hrefWithParams,isPlainLeftClick,setUrlParams,urlLinkProps,useUrlParam} from '@/lib/navigation/url-state';
 import {CormyrSignature} from '@/components/cormyr-signature';
+import {useTranslation} from '@/lib/i18n/context';
 import '@/components/newspaper/newspaper.css';
 import '@/components/newspaper/newspaper-editorial.css';
 
@@ -47,7 +48,7 @@ function visitorId():string|null{
 }
 async function getJson<T>(url:string):Promise<T>{
   const response=await fetch(url,{credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}});
-  if(!response.ok)throw Error(response.status===404?'Edição não encontrada.':'O jornal está indisponível no momento.');
+  if(!response.ok)throw Error(response.status===404?'editionNotFound':'unavailable');
   return await response.json() as T;
 }
 function toEdition(v:EditionReply):NewspaperEdition{
@@ -61,17 +62,23 @@ function toEdition(v:EditionReply):NewspaperEdition{
 
 /** Falha de leitura na voz da Folha, sempre com uma saída. */
 function FolhaProblem({title,detail,onRetry,retrying,embed}:{title:string;detail:string;onRetry:()=>void;retrying:boolean;embed:boolean}){
+  const {t}=useTranslation();
   return <section role="alert" className="public-folha-problem">
     <h2>{title}</h2>
     <p>{detail}</p>
     <div className="public-folha-problem-actions">
-      <button type="button" onClick={onRetry} disabled={retrying}>{retrying?'Tentando…':'Tentar novamente'}</button>
-      <a href="/cormyr/index.html" target={embed?'_top':undefined}>Voltar ao Atlas</a>
+      <button type="button" onClick={onRetry} disabled={retrying}>{t(retrying?'publicSite.newspaper.retrying':'publicSite.newspaper.retry')}</button>
+      <a href="/cormyr/index.html" target={embed?'_top':undefined}>{t('publicSite.newspaper.backToAtlas')}</a>
     </div>
   </section>;
 }
 
 function PublicNewspaper(){
+  const {t}=useTranslation();
+  const n=(key:string,params?:Record<string,string|number>)=>t('publicSite.newspaper.'+key,params);
+  // Fetch failures carry a dictionary key (see getJson); anything else gets the generic sentence.
+  const failure=(error:unknown)=>error instanceof Error&&(error.message==='editionNotFound'||error.message==='unavailable')?
+    n(error.message)+' ':'';
   const params=useMemo(()=>new URLSearchParams(typeof window==='undefined'?'':window.location.search),[]);
   const embed=params.get('embed')==='1';
   // Edição e aba no endereço (?edicao=...&ver=redacao): o link copiado abre a
@@ -128,8 +135,8 @@ function PublicNewspaper(){
 
   return <div className={'public-folha'+(embed?' public-folha--embed':'')}>
     {!embed&&<header className="public-folha-top">
-      <a href="/cormyr/index.html" className="public-folha-brand" aria-label="Atlas de Cormyr: voltar ao reino"><CormyrSignature compact tone="light" subtitle="Crônicas do Reino"/></a>
-      <a href="/cormyr/index.html">Voltar ao Atlas</a>
+      <a href="/cormyr/index.html" className="public-folha-brand" aria-label={n('brandLabel')}><CormyrSignature compact tone="light" subtitle={n('brandSubtitle')}/></a>
+      <a href="/cormyr/index.html">{n('backToAtlas')}</a>
     </header>}
     <div className="public-folha-masthead">
       <div className="public-folha-head">
@@ -138,66 +145,66 @@ function PublicNewspaper(){
         </div>
         <div className="public-folha-head-copy">
           <h1>A Folha Sem Selo</h1>
-          <p>As notícias que atravessam Cormyr, abertas a todos os leitores.</p>
+          <p>{n('tagline')}</p>
         </div>
         <div className="public-folha-head-balance" aria-hidden="true"/>
       </div>
       <div className="public-folha-toolbar">
-        <nav className="public-folha-tabs" aria-label="Jornal">
+        <nav className="public-folha-tabs" aria-label={n('navLabel')}>
           <button type="button" ref={editionsTrigger} aria-expanded={editionsOpen}
             aria-controls="public-folha-editions-menu" aria-haspopup="true"
             aria-pressed={view==='edicoes'}
             onClick={()=>{if(view!=='edicoes')setUrlParams({ver:null});setEditionsOpen(open=>!open);}}>
-            <Newspaper size={16}/> Edições <ChevronDown size={15} aria-hidden="true"/>
+            <Newspaper size={16}/> {n('editions')} <ChevronDown size={15} aria-hidden="true"/>
           </button>
-          <a aria-current={view==='redacao'?'page':undefined} {...urlLinkProps({ver:'redacao'})} href={newTabHref({ver:'redacao'})}><UsersRound size={16}/> A Redação</a>
+          <a aria-current={view==='redacao'?'page':undefined} {...urlLinkProps({ver:'redacao'})} href={newTabHref({ver:'redacao'})}><UsersRound size={16}/> {n('newsroom')}</a>
         </nav>
-        {view==='edicoes'&&items.length>0&&<nav className="public-folha-edition-nav" aria-label="Navegar entre edições">
-          <button type="button" aria-label="Edição anterior" disabled={index<0||index>=items.length-1}
+        {view==='edicoes'&&items.length>0&&<nav className="public-folha-edition-nav" aria-label={n('editionNavLabel')}>
+          <button type="button" aria-label={n('previousEdition')} disabled={index<0||index>=items.length-1}
             onClick={()=>{const previous=items[index+1];if(previous)go(previous.id);}}>
-            <ChevronLeft size={18}/><span>Anterior</span>
+            <ChevronLeft size={18}/><span>{n('previous')}</span>
           </button>
           <span className="public-folha-current-edition" aria-live="polite">
-            Edição nº {items[index]?.editionNo??'—'}
-            <small>{index>=0?`${index+1} de ${items.length} no arquivo`:''}</small>
+            {n('editionNumber',{number:items[index]?.editionNo??'—'})}
+            <small>{index>=0?n('archivePosition',{position:index+1,total:items.length}):''}</small>
           </span>
-          <button type="button" aria-label="Edição seguinte" disabled={index<=0}
+          <button type="button" aria-label={n('nextEdition')} disabled={index<=0}
             onClick={()=>{const next=items[index-1];if(next)go(next.id);}}>
-            <span>Seguinte</span><ChevronRight size={18}/>
+            <span>{n('next')}</span><ChevronRight size={18}/>
           </button>
         </nav>}
         {/* Cartas à Redação: no espaço à direita da barra, em qualquer aba. */}
         <a className="public-folha-letters-link" aria-current={view==='cartas'?'page':undefined}
-          {...urlLinkProps({ver:'cartas'})} href={newTabHref({ver:'cartas'})}><Mail size={16} aria-hidden="true"/> Cartas</a>
+          {...urlLinkProps({ver:'cartas'})} href={newTabHref({ver:'cartas'})}><Mail size={16} aria-hidden="true"/> {n('letters')}</a>
       </div>
       {editionsOpen&&view==='edicoes'&&<nav
         ref={editionsMenu} id="public-folha-editions-menu"
-        className="public-folha-editions-menu" aria-label="Selecionar edição publicada">
-        {list.isPending&&<p role="status">Carregando edições…</p>}
-        {list.isError&&<p role="alert">Não foi possível carregar o arquivo.</p>}
+        className="public-folha-editions-menu" aria-label={n('selectEdition')}>
+        {list.isPending&&<p role="status">{n('loadingEditions')}</p>}
+        {list.isError&&<p role="alert">{n('archiveFailed')}</p>}
         {list.data&&(items.length>0?<ul>{items.map(item=><li key={item.id}>
           <a aria-current={item.id===currentId?'page':undefined}
             href={newTabHref({edicao:item.id,ver:null})}
             onClick={event=>{if(!isPlainLeftClick(event))return;event.preventDefault();go(item.id);}}>
-            <span>Nº {item.editionNo}{item.campaignDate?' · '+formatDate(item.campaignDate):''}</span>
+            <span>{n('issueShort',{number:item.editionNo})}{item.campaignDate?' · '+formatDate(item.campaignDate):''}</span>
             <strong>{item.title}</strong>
           </a>
-        </li>)}</ul>:<p>Nenhuma edição publicada.</p>)}
+        </li>)}</ul>:<p>{n('noEditions')}</p>)}
       </nav>}
     </div>
-    {view!=='cartas'&&list.isPending&&<p role="status" className="public-folha-status">Abrindo o arquivo do jornal…</p>}
-    {view!=='cartas'&&list.isError&&<FolhaProblem embed={embed} title="A prensa da Folha está parada"
-      detail={(list.error instanceof Error?list.error.message+' ':'')+'As edições publicadas continuam guardadas; tente de novo em instantes.'}
+    {view!=='cartas'&&list.isPending&&<p role="status" className="public-folha-status">{n('openingArchive')}</p>}
+    {view!=='cartas'&&list.isError&&<FolhaProblem embed={embed} title={n('pressStoppedTitle')}
+      detail={failure(list.error)+n('pressStoppedDetail')}
       onRetry={()=>void list.refetch()} retrying={list.isFetching}/>}
     {view==='cartas'&&<div className="public-folha-layout"><PublicNewspaperLetters visitor={visitorId}/></div>}
     {list.data&&view==='redacao'&&(staff.length?<NewspaperTeam staff={staff}/>:
-      <p className="public-folha-status">A Redação ainda não apresentou sua equipe.</p>)}
-    {list.data&&view==='edicoes'&&(items.length===0?<p className="public-folha-status">Nenhuma edição publicada ainda.</p>:
+      <p className="public-folha-status">{n('noStaff')}</p>)}
+    {list.data&&view==='edicoes'&&(items.length===0?<p className="public-folha-status">{n('noEditionsYet')}</p>:
       <div className="public-folha-layout">
         <main className="public-folha-reader">
-          {edition.isPending&&<p role="status" className="public-folha-status">Abrindo a edição…</p>}
-          {edition.isError&&<FolhaProblem embed={embed} title="Esta edição não abriu"
-            detail={(edition.error instanceof Error?edition.error.message+' ':'')+'Escolha outra em Edições ou tente de novo.'}
+          {edition.isPending&&<p role="status" className="public-folha-status">{n('openingEdition')}</p>}
+          {edition.isError&&<FolhaProblem embed={embed} title={n('editionFailedTitle')}
+            detail={failure(edition.error)+n('editionFailedDetail')}
             onRetry={()=>void edition.refetch()} retrying={edition.isFetching}/>}
           {edition.data&&<NewspaperCanvas edition={toEdition(edition.data)}/>}
         </main>

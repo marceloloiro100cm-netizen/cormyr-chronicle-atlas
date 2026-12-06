@@ -25,12 +25,12 @@ import {createHash,randomUUID} from 'node:crypto';
 import {getApps,initializeApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
 import {getFirestore} from 'firebase-admin/firestore';
-import {houseDocKey,operationalHousesCollection,validCrestUrl} from './operational-houses.mjs';
-import {CORMYR_REGIONS} from './cloud-relations-catalog.mjs';
-import {narrationGroupIdForRegion} from './narration-groups.mjs';
-import {houseSlug} from './house-name-key.mjs';
-import {operationalAccessCollection} from './operational-account-access.mjs';
-import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
+import {houseDocKey,operationalHousesCollection,validCrestUrl} from '../../src/server/firebase/operational-houses.mjs';
+import {CORMYR_REGIONS} from '../../src/server/firebase/cloud-relations-catalog.mjs';
+import {narrationGroupIdForRegion} from '../../src/server/firebase/narration-groups.mjs';
+import {houseSlug} from '../../src/server/firebase/house-name-key.mjs';
+import {operationalAccessCollection} from '../../src/server/firebase/operational-account-access.mjs';
+import {effectiveCloudCalendar} from '../../src/server/firebase/cloud-operational-calendar.mjs';
 
 const args=process.argv.slice(2);
 const flag=name=>{const i=args.indexOf(name);return i>=0?args[i+1]:null;};

@@ -1,7 +1,7 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firebase Admin boundary. */
-import {createFirebaseCloudReadonly} from '../../../scripts/firebase/cloud-readonly-service.mjs';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {createFirebaseCloudReadonly} from '../../server/firebase/cloud-readonly-service.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import {createWorkspaceService} from './service';
 import {PRIVATE_MEDIA_LIMIT,PRIVATE_MEDIA_UUID,privateMediaType,
  privateMediaHash,privateMediaRef,privateMediaFail,privateMediaReferenced,

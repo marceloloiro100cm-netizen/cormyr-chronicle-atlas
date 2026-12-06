@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- limite do Firebase Admin. */
 import {createHash,randomUUID} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import {normalizeLetter,LETTER_LIMITS,LETTER_STATES,type EditorLetter,type LetterState,
   type PublicLetter} from './letters';
 

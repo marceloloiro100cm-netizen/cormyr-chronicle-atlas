@@ -1,9 +1,9 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
-import {houseStateJson} from '../../../scripts/firebase/canonical-json.mjs';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
-import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
-import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
+import {houseStateJson} from '../../server/firebase/canonical-json.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
+import {chooseCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
+import {txReadHouseDoc} from '../../server/firebase/operational-houses.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 /**
  * Firebase-only, strictly gated House construction purchases.
  * The historical migration stages are READ ONLY. An operator must
@@ -21,7 +21,7 @@ import {calculateFirebaseHouseEconomy,verifiedEconomicState}
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 // The canonical Harptos implementation is a JS-only module.
 // @ts-expect-error This .mjs has no TypeScript declarations.
-import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
+import {validateHarptosDate,harptosKey} from '../../server/firebase/stage-temporal-emulator.mjs';
 
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const KEY=/^[A-Za-z0-9_-]{8,128}$/;

@@ -4,6 +4,7 @@ import {readSpyMissionOddsBrowser} from '@/lib/espionage/spy-target-browser';
 import {REGIONS} from '@/lib/house/regions';
 import {spyMissionRiskAssessment} from '@/lib/espionage/spy-mission-probability';
 import './spy-mission-odds-card.css';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Props={
  houseId:string;agentId:string;targetHouseId:string;
@@ -34,7 +35,7 @@ export function SpyMissionOddsCard(props:Props){
  const percent=success===undefined?'Indisponível':
   success===0&&data&&data.testDifficulty<=data.testDice*6
    ?'Menos de 0,1%':
-   success.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+   success.toLocaleString(CAMPAIGN_LOCALE_TAG,{maximumFractionDigits:1})+'%';
  const chanceLabel=!enabled?'Agente indisponível':
   query.isPending?'Calculando…':
   query.isError?'Indisponível':percent;

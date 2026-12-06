@@ -15,7 +15,7 @@ de `public/cormyr/data.js` (o mesmo acervo público já validado em
 ## Como alterar uma vassalagem
 1. Edite `hierarchy.parent` (e, se for o caso, `formerParent` e `note`) da Casa em `public/cormyr/data.js`.
 2. Rode `node scripts/firebase/generate-relations-catalog.mjs`.
-3. Rode `node --test scripts/firebase/cloud-relations-catalog.test.mjs` (os totais esperados do teste mudam quando a contagem muda).
+3. Rode `node --test src/server/firebase/cloud-relations-catalog.test.mjs` (os totais esperados do teste mudam quando a contagem muda).
 4. Se a Casa tem ficha operacional, ajuste a vassalagem no módulo Nobreza. A aba Vassalagem mostra o que ainda não confere.
 
 O mesmo comando também regenera `VALIDACAO-VASSALAGEM-173.csv` e

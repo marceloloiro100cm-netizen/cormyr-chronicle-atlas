@@ -1,9 +1,11 @@
 import {LOCALE_TAGS, type SupportedLocale} from './locale';
 
 /**
- * Language of the campaign's own content (names, letters, records).
- * Use it for searching and sorting Portuguese text, not for interface
- * formatting: dates and numbers shown to a reader follow the reader's locale.
+ * Language of the campaign's own content (names, letters, records) and of the
+ * screens not yet translated. Use it to search, sort and case-fold Portuguese
+ * text, and to format dates on Portuguese-only screens so a sentence never
+ * mixes languages. Translated screens format with the reader's locale
+ * (useFormatters). A test forbids new 'pt-BR' literals outside src/lib/i18n.
  */
 export const CAMPAIGN_LOCALE_TAG = 'pt-BR';
 

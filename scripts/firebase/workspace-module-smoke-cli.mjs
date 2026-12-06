@@ -10,10 +10,10 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {inspectWorkspaceMetadata} from './workspace-audit.mjs';
+import {inspectWorkspaceMetadata} from '../../src/server/firebase/workspace-audit.mjs';
 import {MODULE_TABLES,inspectModuleSourceContracts}
   from './workspace-module-smoke.mjs';
-import {readWorkspaceTable} from './workspace-import.mjs';
+import {readWorkspaceTable} from '../../src/server/firebase/workspace-import.mjs';
 
 let app=null,temporary=null;
 try{

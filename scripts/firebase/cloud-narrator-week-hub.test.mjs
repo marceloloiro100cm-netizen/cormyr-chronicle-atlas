@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFirebaseNarratorWeekDraft,undoBlocker,planEventPublication,seasonsOf}
-  from './cloud-narrator-week-draft.mjs';
+  from '../../src/server/firebase/cloud-narrator-week-draft.mjs';
 
 /* Hub Temporal V2.1: volta no tempo, desfazer, temporadas, festivais e ajustes. */
 const HASH='d'.repeat(64);

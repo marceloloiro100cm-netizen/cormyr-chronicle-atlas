@@ -1,4 +1,5 @@
 import {formatDate,parseDate,MONTHS} from '@/lib/calendar/harptos';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type NewspaperTemplate='classico'|'guerra'|'gazeta';
 export type NewspaperFont='classico'|'editorial'|'condensado'|'gotica'|'romana';
@@ -332,7 +333,7 @@ export function staffByline(member:Pick<NewspaperStaffMember,'name'|'specialty'>
 }
 /** Equipe na ordem do Editor-Chefe; empates e dados antigos caem em ordem alfabética. */
 export function orderStaff<T extends Pick<NewspaperStaffMember,'name'|'sort_order'>>(staff:readonly T[]):T[]{
- return [...staff].sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||a.name.localeCompare(b.name,'pt-BR'));
+ return [...staff].sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
 }
 /** Leva o funcionário `id` para a posição de `targetId`, mantendo os demais na sequência. */
 export function moveStaffMember<T extends {id:string}>(staff:readonly T[],id:string,targetId:string):T[]{

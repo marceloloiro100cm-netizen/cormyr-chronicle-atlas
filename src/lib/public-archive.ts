@@ -4,7 +4,7 @@
  * das Casas por aqui: um download, uma interpretação, uma validação de brasão.
  * Nunca lê fichas nem dados privados.
  */
-import {houseNameKey} from '../../scripts/firebase/house-name-key.mjs';
+import {houseNameKey} from '../server/firebase/house-name-key.mjs';
 
 const rec=(v:unknown):v is Record<string,unknown>=>Boolean(v)&&typeof v==='object'&&!Array.isArray(v);
 const text=(v:unknown,max=160)=>typeof v==='string'?v.trim().slice(0,max):'';

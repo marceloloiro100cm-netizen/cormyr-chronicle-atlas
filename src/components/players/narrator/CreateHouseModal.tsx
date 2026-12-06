@@ -1,7 +1,7 @@
 import {useEffect,useState,type ChangeEvent,type FormEvent} from 'react';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
-import {CORMYR_REGIONS} from '../../../../scripts/firebase/cloud-relations-catalog.mjs';
+import {CORMYR_REGIONS} from '../../../server/firebase/cloud-relations-catalog.mjs';
 import {narrationGroupIdForRegion} from '@/lib/mail-groups';
 
 // Regiões vêm do acervo; aqui só a tradução do nome. O grupo vem da regra única.

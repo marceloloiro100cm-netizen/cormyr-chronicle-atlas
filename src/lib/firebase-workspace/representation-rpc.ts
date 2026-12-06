@@ -5,7 +5,7 @@ import {startRepresentation,stopRepresentation,loadRepresentation,
  RepresentationError} from './operational-representation';
 import {commitOperationalRecord,RecordWriteError} from './operational-record-write';
 import {projectOperationalRecords} from './operational-records';
-import {CloudMailError} from '../../../scripts/firebase/cloud-mail-service.mjs';
+import {CloudMailError} from '../../server/firebase/cloud-mail-service.mjs';
 import {canReadLetterAs,canReadReply} from '../mail/mail-page-contract';
 import {parseDate} from '../calendar/harptos';
 

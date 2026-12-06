@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Pure preflight for an operator-reviewed Firebase House economy seed.
  * NEVER writes or approves anything. Draft remains deliberately ineligible

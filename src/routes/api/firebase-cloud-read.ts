@@ -1,5 +1,5 @@
 import {createFileRoute} from '@tanstack/react-router';
-import {createFirebaseCloudReadonly,CloudAccessError} from '../../../scripts/firebase/cloud-readonly-service.mjs';
+import {createFirebaseCloudReadonly,CloudAccessError} from '../../server/firebase/cloud-readonly-service.mjs';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {loadWorkspaceMailPage,loadWorkspaceMailOptions,
   loadWorkspaceMailContext} from '@/lib/mail/firebase-workspace-mail';

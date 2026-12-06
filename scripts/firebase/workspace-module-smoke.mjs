@@ -3,11 +3,11 @@
  * Caller supplies already-verified imported rows and the original
  * mailPage projection. No source row/identifier ever appears in output.
  */
-import {filterWorkspaceRecords} from './workspace-records.mjs';
-import {projectWorkspaceNewspapers} from './workspace-newspaper.mjs';
-import {projectWorkspaceSpies} from './workspace-spies.mjs';
+import {filterWorkspaceRecords} from '../../src/server/firebase/workspace-records.mjs';
+import {projectWorkspaceNewspapers} from '../../src/server/firebase/workspace-newspaper.mjs';
+import {projectWorkspaceSpies} from '../../src/server/firebase/workspace-spies.mjs';
 import {listImportedHouseSheets,getImportedHouseSheet}
-  from './workspace-house-source.mjs';
+  from '../../src/server/firebase/workspace-house-source.mjs';
 
 export const MODULE_TABLES=[
   'campaign_records','record_versions','campaign_newspapers',

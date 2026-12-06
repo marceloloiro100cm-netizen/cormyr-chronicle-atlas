@@ -18,6 +18,7 @@ import type {OperationalEconomyView} from '@/components/houses/FirebaseOperation
 import type {PendingAccessReview,PendingDecisionProposal,PendingDecisionPreview}
   from '@/components/firebase/FirebasePendingAccessReview';
 import type {HouseReconciliationReport} from '@/lib/house/firebase-house-reconciliation-audit';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 // Componentes legados do piloto mantidos sob demanda para não inflar o bundle de login.
 const FirebaseHouseActivation=lazy(()=>import('@/components/houses/FirebaseHouseActivation').then(m=>({default:m.FirebaseHouseActivation})));
@@ -812,7 +813,7 @@ function FirebaseAccess(){
              treasurySummary.version!==null
               ?<>
                 <p>Saldo conciliado: <strong>
-                  {treasurySummary.balance.toLocaleString('pt-BR')}
+                  {treasurySummary.balance.toLocaleString(CAMPAIGN_LOCALE_TAG)}
                 </strong></p>
                 <p className="text-sm">Versão operacional: {treasurySummary.version}</p>
                 <p className="text-xs">
@@ -841,7 +842,7 @@ function FirebaseAccess(){
               :<>
                 <p className="text-sm">
                   Saldo operacional registrado: <strong>
-                    {treasuryStatus.balance?.toLocaleString('pt-BR')}
+                    {treasuryStatus.balance?.toLocaleString(CAMPAIGN_LOCALE_TAG)}
                   </strong> · Versão {treasuryStatus.version}
                 </p>
                 <form onSubmit={submitTreasury} className="space-y-2">
@@ -1027,7 +1028,7 @@ function FirebaseAccess(){
               Responder
             </button>}
           {m.canMarkRead&&<div className="mt-2">
-            {m.readAt?<p className="text-xs">Lida em {new Date(m.readAt).toLocaleString('pt-BR')}</p>:
+            {m.readAt?<p className="text-xs">Lida em {new Date(m.readAt).toLocaleString(CAMPAIGN_LOCALE_TAG)}</p>:
               <button type="button" className="rounded border px-3 py-1 text-sm"
                 disabled={busy} onClick={()=>void markMailRead(m)}>
                 Marcar como lida

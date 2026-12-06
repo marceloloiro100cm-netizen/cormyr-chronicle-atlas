@@ -4,6 +4,7 @@
  * It neither queries additional Houses nor exposes any mutation actions.
  */
 import {RESOURCE_KEYS,RESOURCE_NAMES,type Resource} from '@/lib/house/types';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type RecordValue=Record<string,unknown>;
 type Snapshot=RecordValue&{
@@ -37,7 +38,7 @@ const PHASES:Record<string,string>={
   draft:'Rascunho',review:'Revisão',active:'Ativa',
 };
 const display=(v:number|null):string=>v===null?'Não informado'
-  :v.toLocaleString('pt-BR',{maximumFractionDigits:12});
+  :v.toLocaleString(CAMPAIGN_LOCALE_TAG,{maximumFractionDigits:12});
 
 export function readFirebaseHouseResources(state:Snapshot):FirebaseResourceSnapshot{
   const base=object(state.base)?state.base:null;

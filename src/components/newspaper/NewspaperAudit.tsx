@@ -1,5 +1,6 @@
 import {auditCommission,type CommissionAudit} from '@/lib/newspaper/audit';
 import type {NewspaperCommission,NewspaperEdition} from '@/lib/newspaper/model';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Auditoria das notícias contratadas: o que a Casa pagou (que o banco não deixa alterar) ao lado
@@ -25,12 +26,12 @@ export function NewspaperAudit({commissions,editions,houseNames}:{
       <span className={`folha-audit-badge folha-audit-${audit.status}`}>{audit.label}</span>
       <strong>{audit.original.title}</strong>
       <small>{houseNames.get(commission.house_id)??'Casa'} · {commission.cost_wealth} de Riqueza
-       {audit.editionNo!==null?` · edição nº ${audit.editionNo}`:''} · {new Date(commission.created_at).toLocaleDateString('pt-BR')}</small>
+       {audit.editionNo!==null?` · edição nº ${audit.editionNo}`:''} · {new Date(commission.created_at).toLocaleDateString(CAMPAIGN_LOCALE_TAG)}</small>
      </summary>
      <div className="folha-audit-compare">
       <div><h5>Pedido pago</h5><p>{audit.original.title}</p><p>{audit.original.body}</p></div>
       <div><h5>{audit.status==='rejected'?'Recusa':'Publicado na folha'}</h5>
-       {audit.status==='rejected'?<p>{commission.rejection_note??'Sem nota.'}{commission.rejected_at?` (${new Date(commission.rejected_at).toLocaleDateString('pt-BR')})`:''}</p>:
+       {audit.status==='rejected'?<p>{commission.rejection_note??'Sem nota.'}{commission.rejected_at?` (${new Date(commission.rejected_at).toLocaleDateString(CAMPAIGN_LOCALE_TAG)})`:''}</p>:
         audit.published!==null?<p className="folha-audit-published">{audit.published}</p>:
         <p>{audit.label}.</p>}
       </div>

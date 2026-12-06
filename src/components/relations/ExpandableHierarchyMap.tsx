@@ -5,6 +5,7 @@ import {buildHierarchyMap,hierarchyBranchPoints,type HierarchyHouse,type Hierarc
 import {fitHierarchyCamera,resizeHierarchyCamera,zoomHierarchyCamera,type HierarchyCamera} from '@/lib/relations/hierarchy-camera';
 import {layoutOverviewLabels} from '@/lib/relations/hierarchy-labels';
 import {useMapActivation} from './useMapActivation';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 const button='rounded border border-amber-900/25 bg-white px-3 py-2 text-xs font-semibold text-amber-950 disabled:opacity-40';
 const base:HierarchyCamera={x:-450,y:-262.5,width:900,height:525};
 const palette=['#826a45','#6f587f','#52776a','#94645e','#476e8a','#8b7846'];
@@ -158,7 +159,7 @@ export function ExpandableHierarchyMap({rootId,entities,crest,onFocus,campaignDa
    <button type="button" className={button} aria-pressed={autoFocus} onClick={()=>setAutoFocus(v=>!v)}>Zoom inteligente: {autoFocus?'ligado':'desligado'}</button>
    <label className="flex items-center gap-2 text-xs font-semibold">Localizar Casa
     <select aria-label="Localizar Casa" className="max-w-[14rem] rounded border border-amber-900/25 bg-white px-2 py-1.5" value="" onChange={ev=>{if(ev.target.value)locate(ev.target.value);}}>
-     <option value="">Selecionar…</option>{[...graph.reachable].map(id=>graph.active.get(id)!).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+     <option value="">Selecionar…</option>{[...graph.reachable].map(id=>graph.active.get(id)!).sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)).map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
     </select></label>
   </div>
   <p className="px-3 text-xs text-stone-600">{active?'Mapa ativo: arraste ou use a roda/pinça. Clique fora ou pressione Esc para voltar à rolagem normal.':'Clique no mapa para ativar o zoom. Fora dele a página rola normalmente.'} Clique em uma Casa para abrir ou fechar seus vassalos.</p>

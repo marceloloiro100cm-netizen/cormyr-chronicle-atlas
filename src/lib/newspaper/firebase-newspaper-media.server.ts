@@ -3,9 +3,9 @@
  * immutable object has a Firestore registry row used by editorial publication.
  */
 import {createHash,randomUUID} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import {createFirebaseCloudReadonly,CloudAccessError}
- from '../../../scripts/firebase/cloud-readonly-service.mjs';
+ from '../../server/firebase/cloud-readonly-service.mjs';
 import {readMediaWithBackup,writeMediaBackup} from './newspaper-media-backup.server';
 
 const SNAP=/^[a-f0-9]{64}$/;

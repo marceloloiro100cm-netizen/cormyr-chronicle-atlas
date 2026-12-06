@@ -3,7 +3,7 @@
  * endpoints revalidate session, House and runtime inside Firestore.
  * Unknown/absent flags and documents fail closed.
  */
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 type Root={
  status?:unknown;private?:unknown;sourceSnapshotId?:unknown;
  sourceSnapshotReconciled?:unknown;applicationEnabled?:unknown;

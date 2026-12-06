@@ -1,4 +1,4 @@
-import {UUID} from './validators.mjs';
+import {UUID} from '../../src/server/firebase/validators.mjs';
 /**
  * Pure Hub Temporal engine (port of 0060 publish_campaign_time_change and
  * 0065 preview_house_time_impacts / apply_calendar_months). No I/O: the
@@ -6,8 +6,8 @@ import {UUID} from './validators.mjs';
  */
 import {createHash} from 'node:crypto';
 import {previewTimeChange,absoluteMonth,monthOfCalendar,calendarOrdinal,
-  TimeError} from './harptos-core.mjs';
-import {applyNobleHouseOperation} from './noble-house-core.mjs';
+  TimeError} from '../../src/server/firebase/harptos-core.mjs';
+import {applyNobleHouseOperation} from '../../src/server/firebase/noble-house-core.mjs';
 
 export {TimeError};
 const UINT=/^[0-9]{1,6}$/,SINT=/^-?[0-9]{1,6}$/;

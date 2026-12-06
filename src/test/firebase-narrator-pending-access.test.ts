@@ -6,7 +6,7 @@ const src=(path:string)=>readFileSync(path,'utf8');
 describe('Firebase narrator pending-account panel is private and read-only',()=>{
   const route=src('src/routes/firebase-access.tsx');
   const api=src('src/routes/api/firebase-cloud-read.ts');
-  const service=src('scripts/firebase/cloud-readonly-service.mjs');
+  const service=src('src/server/firebase/cloud-readonly-service.mjs');
   const component=src('src/components/firebase/FirebasePendingAccessReview.tsx');
 
   it('renders only for server-authorized narrator session',()=>{

@@ -4,7 +4,7 @@
  * A origem importada e o histórico permanecem imutáveis.
  */
 import {createHash} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import type {Scope} from './service';
 import {readAllPaged} from './paged-read';
 

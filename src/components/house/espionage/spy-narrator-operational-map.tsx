@@ -5,6 +5,7 @@ import {SPY_NOBLE_DETAIL_MAPS,spyHouseMapPoint} from '@/lib/espionage/spy-noble-
 import {formatDate,parseDate} from '@/lib/calendar/harptos';
 import {CormyrInteractiveMap} from './cormyr-interactive-map';
 import './spy-narrator-operational-map.css';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Props={operation:SpyNarratorOperation|null};
 
@@ -35,7 +36,7 @@ export function SpyNarratorOperationalMap({operation}:Props){
  const source=map?spyHouseMapPoint(selected,operation.ownerHouseName,operation.ownerHouseId):null;
  const target=map?spyHouseMapPoint(selected,operation.targetHouseName,operation.targetHouseId):null;
  const regionOptions=Object.entries(SPY_NOBLE_DETAIL_MAPS)
-  .sort((a,b)=>a[1].name.localeCompare(b[1].name,'pt-BR'));
+  .sort((a,b)=>a[1].name.localeCompare(b[1].name,CAMPAIGN_LOCALE_TAG));
  const select=(region:string)=>setChoice({operationId:operation.operationId,region});
  return <section className="spy-narrator-map-panel" aria-label="Cartografia estratégica do Narrador">
   <header className="spy-narrator-map-heading">

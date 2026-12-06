@@ -1,12 +1,12 @@
 import {describe,expect,it,vi} from 'vitest';
 const f=vi.hoisted(()=>({reads:0,fail:false}));
-vi.mock('../../../scripts/firebase/workspace-import.mjs',()=>({WORKSPACE_ROOT:'campaignWorkspaceImports',workspaceTables:new Set(),readWorkspaceTable:async(_d:unknown,_s:string,n:string)=>{
+vi.mock('../../server/firebase/workspace-import.mjs',()=>({WORKSPACE_ROOT:'campaignWorkspaceImports',workspaceTables:new Set(),readWorkspaceTable:async(_d:unknown,_s:string,n:string)=>{
   f.reads++;
   if(f.fail)throw Error('workspace_import_pending');
   return [{id:n+'-1',content:'acervo'}];
 }}));
-vi.mock('../../../scripts/firebase/cloud-readonly-service.mjs',()=>({CloudAccessError:class extends Error{},createFirebaseCloudReadonly:()=>({})}));
-vi.mock('../../../scripts/firebase/cloud-mail-service.mjs',()=>({CloudMailError:class extends Error{},createFirebaseCloudMail:()=>({})}));
+vi.mock('../../server/firebase/cloud-readonly-service.mjs',()=>({CloudAccessError:class extends Error{},createFirebaseCloudReadonly:()=>({})}));
+vi.mock('../../server/firebase/cloud-mail-service.mjs',()=>({CloudMailError:class extends Error{},createFirebaseCloudMail:()=>({})}));
 import {cachedWorkspaceTable} from './service';
 const snap='a'.repeat(64);
 

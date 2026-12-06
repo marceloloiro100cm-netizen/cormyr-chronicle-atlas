@@ -1,4 +1,5 @@
 import {RESOURCE_KEYS,RESOURCE_NAMES,type Resource} from '@/lib/house/types';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /** Public projection only. The server never returns the operational state. */
 export type OperationalEconomyView={
@@ -17,7 +18,7 @@ const STATUS:Record<string,string>={
   abandoned:'Abandonada',sold:'Vendida',cancelled:'Cancelada',
   completed:'Concluída',
 };
-const fmt=(v:number)=>v.toLocaleString('pt-BR',{maximumFractionDigits:9});
+const fmt=(v:number)=>v.toLocaleString(CAMPAIGN_LOCALE_TAG,{maximumFractionDigits:9});
 
 /** Historical snapshots remain visible elsewhere in the House view.
  * This component never mutates resources or enables purchase controls.

@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Import source-catalog festivals to the Firebase Hub, preserving already
  * visible player/editor observances and registered scheduleEvents.
@@ -13,8 +13,8 @@ import {HEX64 as HASH} from './validators.mjs';
 import {fileURLToPath} from 'node:url';
 import {CORMYR_DOCUMENT_FESTIVALS,SOURCE_DOCUMENT}
  from './cormyr-festivals-catalog-20261121.mjs';
-import {isFestivalId,harptosDateValid} from './hub-temporal-core.mjs';
-import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
+import {isFestivalId,harptosDateValid} from '../../src/server/firebase/hub-temporal-core.mjs';
+import {effectiveCloudCalendar} from '../../src/server/firebase/cloud-operational-calendar.mjs';
 
 const PROJECT='cormyr';
 const ACK='OWNER_IMPORT_CORMYR_DOCUMENT_FESTIVALS_20261121';

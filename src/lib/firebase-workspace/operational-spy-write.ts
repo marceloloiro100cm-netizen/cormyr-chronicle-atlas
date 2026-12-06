@@ -1,12 +1,12 @@
 import {assertTransactionActor} from './transaction-actor';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- limite do Firebase Admin e das regras puras de espionagem. */
 /** Item 7a: operações do jogador, transação única, acervo importado imutável. */
 import {createHash,randomUUID} from 'node:crypto';
 import type {Scope} from './service';
 import {constructionStateHash} from '../house/firebase-construction-transaction';
-import {projectSpyOverlay} from '../../../scripts/firebase/workspace-spy-overlay.mjs';
-import {recruitAgent,createAgent,buyUpgrade,assignPortrait,removeAgent} from '../../../scripts/firebase/spy-agents-core.mjs';
+import {projectSpyOverlay} from '../../server/firebase/workspace-spy-overlay.mjs';
+import {recruitAgent,createAgent,buyUpgrade,assignPortrait,removeAgent} from '../../server/firebase/spy-agents-core.mjs';
 
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex');
 const safe=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=160&&

@@ -2,9 +2,9 @@
 /** Contexto transacional compartilhado pelos itens 7b e 7c. */
 import {createHash} from 'node:crypto';
 import {projectSpyOverlay,SPY_OVERLAY_COLLECTIONS}
- from '../../../scripts/firebase/workspace-spy-overlay.mjs';
+ from '../../server/firebase/workspace-spy-overlay.mjs';
 import {runtimeApprovalEnabled}
- from '../../../scripts/firebase/runtime-approval-policy.mjs';
+ from '../../server/firebase/runtime-approval-policy.mjs';
 
 export const spyDigest=(value:string)=>createHash('sha256').update(value).digest('hex');
 export const spyUuid=(v:unknown):v is string=>typeof v==='string'&&

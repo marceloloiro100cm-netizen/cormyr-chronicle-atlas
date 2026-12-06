@@ -5,7 +5,7 @@
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadVerifiedPrivateTables } from './stage-firestore-emulator.mjs';
+import { loadVerifiedPrivateTables } from '../../src/server/firebase/stage-firestore-emulator.mjs';
 
 const REQUIRED = [
   'auth.users',

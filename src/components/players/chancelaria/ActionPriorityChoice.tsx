@@ -1,4 +1,4 @@
-import {ACTION_PRIORITIES,ACTION_PRIORITY_LABELS,isActionPriority,type ActionPriority} from '../../../../scripts/firebase/mail-action-priority.mjs';
+import {ACTION_PRIORITIES,ACTION_PRIORITY_LABELS,isActionPriority,type ActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
 
 /**
  * Caixa obrigatória da economia de ações (4/12/2026). Só aparece quando o

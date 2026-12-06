@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {originalMailSend,originalMailReply,OriginalMailBridgeError} from './firebase-original-send';
-import {actionEconomyEnabled,isActionPriority,ACTION_ECONOMY_FLAG,ACTION_PRIORITIES} from '../../../scripts/firebase/mail-action-priority.mjs';
-import {deliveryOptions} from '../../../scripts/firebase/cloud-mail-delivery-core.mjs';
+import {actionEconomyEnabled,isActionPriority,ACTION_ECONOMY_FLAG,ACTION_PRIORITIES} from '../../server/firebase/mail-action-priority.mjs';
+import {deliveryOptions} from '../../server/firebase/cloud-mail-delivery-core.mjs';
 import {RUNTIME_APPROVALS} from '../firebase-workspace/runtime-approvals';
 
 const dt='1522-01-01';

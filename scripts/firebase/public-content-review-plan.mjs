@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Offline-only reviewed public catalog and translation plan.
  * Pure function: no network, file reads, SDK, cloud writes or Supabase.

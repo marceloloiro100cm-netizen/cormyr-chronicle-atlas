@@ -1,5 +1,6 @@
 import {findCharacterTrait,normalizeTraitName,type CharacterTrait} from './catalog';
 import {CHARACTER_SKILL_IDS,CHARACTER_SKILL_LABELS,type CharacterSkillId} from './schema';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type ImportedTraitKind='quality'|'flaw';
 export type ImportedTrait=Readonly<{
@@ -9,7 +10,7 @@ export type ImportedTrait=Readonly<{
  status:'imported_unverified';
 }>;
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- .toLocaleLowerCase('pt-BR').trim();
+ .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).trim();
 const clean=(value:string)=>value.trim().replace(/^["“”'\s]+|["“”'\s]+$/g,'').trim();
 const skillByName=new Map(CHARACTER_SKILL_IDS.map(id=>[normalize(CHARACTER_SKILL_LABELS[id]),id]));
 const altNames:Record<string,string>={

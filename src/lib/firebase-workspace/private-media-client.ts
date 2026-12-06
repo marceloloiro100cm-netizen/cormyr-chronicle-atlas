@@ -1,4 +1,4 @@
-import {UUID} from '../../../scripts/firebase/validators.mjs';
+import {UUID} from '../../server/firebase/validators.mjs';
 /**
  * Ponte única de imagens privadas no workspace Firebase.
  * O navegador nunca obtém acesso direto ao bucket nem utiliza tokens Supabase.

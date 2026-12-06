@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Criação transacional de Casa Nobre operacional + Ficha/Economia/Tesouro + Conta de Jogador.
  *
@@ -10,15 +10,15 @@ import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
 import {chooseCurrentAccountAccess,operationalAccessCollection}
-  from '../../../scripts/firebase/operational-account-access.mjs';
+  from '../../server/firebase/operational-account-access.mjs';
 import {houseDocKey,operationalHousesCollection,validCrestUrl}
-  from '../../../scripts/firebase/operational-houses.mjs';
+  from '../../server/firebase/operational-houses.mjs';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 import {narrationGroupIdForRegion} from '@/lib/mail-groups';
-import {CORMYR_REGIONS} from '../../../scripts/firebase/cloud-relations-catalog.mjs';
-import {houseSlug} from '../../../scripts/firebase/house-name-key.mjs';
+import {CORMYR_REGIONS} from '../../server/firebase/cloud-relations-catalog.mjs';
+import {houseSlug} from '../../server/firebase/house-name-key.mjs';
 import {constructionStateHash} from './firebase-construction-transaction';
 import {newHouseState,RESOURCE_KEYS,type HouseState,type Resources} from './types';
 

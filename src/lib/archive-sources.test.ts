@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {CORMYR_REGIONS,canonicalHouse} from '../../scripts/firebase/cloud-relations-catalog.mjs';
+import {CORMYR_REGIONS,canonicalHouse} from '../server/firebase/cloud-relations-catalog.mjs';
 import {NARRATION_GROUPS,narrationGroupIdForRegion} from './mail-groups';
 import {CORMYR_REGIONS as CREATE_REGIONS} from './house/firebase-house-create';
 

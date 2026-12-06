@@ -1,6 +1,6 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 /**
  * Narrator-only diagnostic of operational House-state reconciliation.
  * READ ONLY: no seed, approval, Firestore Rules or cutover changes.
@@ -22,7 +22,7 @@ import {verifyConstructionLedger,CONSTRUCTION_LEDGER_LIMIT,
 import {calculateFirebaseHouseEconomy} from './firebase-economic-readonly';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 // @ts-expect-error Harptos source is a shared .mjs without TS declarations.
-import {validateHarptosDate} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
+import {validateHarptosDate} from '../../server/firebase/stage-temporal-emulator.mjs';
 
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const digest=(value:string)=>createHash('sha256').update(value).digest('hex');

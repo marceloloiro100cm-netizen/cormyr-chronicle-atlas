@@ -3,6 +3,7 @@
  * Nested vassal sheets are intentionally never inspected or displayed.
  */
 import {RESOURCE_KEYS,RESOURCE_NAMES} from '@/lib/house/types';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Source=Record<string,unknown>;
 type Delta={name:string;amount:number};
@@ -78,7 +79,7 @@ export function readFirebaseHouseChronicle(state:Source):HouseChronicle{
   return{fortunes,actions,vassals};
 }
 const numberText=(v:number|null)=>v===null?'Não informado'
-  :v.toLocaleString('pt-BR',{maximumFractionDigits:8});
+  :v.toLocaleString(CAMPAIGN_LOCALE_TAG,{maximumFractionDigits:8});
 function Coverage({invalid,partial}:{invalid:boolean;partial:boolean}){
   if(invalid)return <p role="status" className="text-sm">
     Há registros não interpretáveis. A ficha original foi preservada.

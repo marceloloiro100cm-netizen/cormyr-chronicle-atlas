@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import {firebaseAccountRequest} from '@/lib/firebase-workspace/account-client';
 import './firebase-account-manager.css';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type House={id:string;name:string;season?:number|null};
 type Account={
@@ -35,7 +36,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
   const [readOnly,setReadOnly]=useState(true);
 
   const allowedHouses=useMemo(
-    ()=>houses.filter(h=>h.season===2).slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')),
+    ()=>houses.filter(h=>h.season===2).slice().sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)),
     [houses],
   );
   const houseNameById=useMemo(()=>new Map(houses.map(h=>[h.id,h.name])),[houses]);
@@ -130,7 +131,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
         const houseNames=a.memberHouseIds.map(id=>houseNameById.get(id)??id).join(' ');
         return `${a.name??''} ${a.email??''} ${a.profile??''} ${houseNames}`.toLowerCase().includes(q);
       })
-      .sort((a,b)=>Number(b.active)-Number(a.active)||(a.name??a.email??'').localeCompare(b.name??b.email??'','pt-BR'));
+      .sort((a,b)=>Number(b.active)-Number(a.active)||(a.name??a.email??'').localeCompare(b.name??b.email??'',CAMPAIGN_LOCALE_TAG));
   },[items,search,statusFilter,houseNameById]);
 
   return <section className="firebase-account-manager" aria-label="Gerenciamento de contas" style={{display:'grid',gap:'16px'}}>

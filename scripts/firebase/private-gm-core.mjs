@@ -2,7 +2,7 @@
  * Pure rules for Narrator representation (port of 0025 start/stop/action) and
  * private GM content access. No I/O.
  */
-import {recordScopeOf,canReadRecord,applyRecordSave} from './record-core.mjs';
+import {recordScopeOf,canReadRecord,applyRecordSave} from '../../src/server/firebase/record-core.mjs';
 
 export class PrivateGmError extends Error {
   constructor(code,message){super(message);this.name='PrivateGmError';this.code=code;}

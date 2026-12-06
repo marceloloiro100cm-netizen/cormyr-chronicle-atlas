@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import {createFirebaseHouseCreator,slugifyHouseId} from './firebase-house-create';
-import {houseDocKey} from '../../../scripts/firebase/operational-houses.mjs';
+import {houseDocKey} from '../../server/firebase/operational-houses.mjs';
 
 const SNAP='a'.repeat(64);
 

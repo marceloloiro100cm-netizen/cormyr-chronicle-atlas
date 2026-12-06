@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 /** Firebase Cloud: presentation of holdings from one already-authorized House.
  * No additional Firestore request, cross-House join, purchase, or data mutation.
  */
@@ -77,7 +78,7 @@ export function FirebaseHoldingsRoster({houseName,state}:{
   houseName:string;state:V;
 }){
   const data=readFirebaseHoldings(state);
-  const n=(value:number|null)=>value===null?'Não informado':value.toLocaleString('pt-BR');
+  const n=(value:number|null)=>value===null?'Não informado':value.toLocaleString(CAMPAIGN_LOCALE_TAG);
   return <section aria-label={`Posses da Casa ${houseName}`}
     className="rounded-lg border border-current/25 p-4 space-y-4">
     <header className="space-y-1">

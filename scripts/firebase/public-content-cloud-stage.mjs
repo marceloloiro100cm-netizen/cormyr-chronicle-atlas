@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Atomic publication of an ALREADY REVIEWED public-content stage.
  * There is deliberately no CLI/automatic invocation: an independent protected

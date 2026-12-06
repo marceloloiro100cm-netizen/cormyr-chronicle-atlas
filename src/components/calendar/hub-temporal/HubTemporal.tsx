@@ -11,6 +11,7 @@ import {absoluteDay,fromAbsoluteDay,nextTendayStart,weekPeriod,parseDateKey,date
   type HarptosDate,type HubFestival,type FestivalOccurrence,type OfficialDate,type HubData,
   type HubEvent,type HubLetter,type HistoryItem,type HubRequest,type AnnualChronicle} from './hub-model';
 import './hub-temporal.css';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /* ---------- Ícones ---------- */
 const PATHS:Record<string,string>={
@@ -567,7 +568,7 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
     <b>{label(h)}{h.undone&&<span className="ht-pill">desfeita</span>}{h.flashback&&<span className="ht-pill ht-pill--warn">volta no tempo</span>}</b>
     <span>{h.to?fmtDate(h.to):''}{h.from&&h.to&&!sameDay(h.from,h.to)?` · antes: ${fmtDate(h.from)}`:''}{h.monthsCrossed?` · ${h.monthsCrossed} ${plural(h.monthsCrossed,'mês','meses')} das Casas`:''}</span>
     {h.reason&&<span className="ht-hint">“{h.reason}”</span>}
-    <span className="ht-hint">{new Date(h.at).toLocaleString('pt-BR')}</span></div></li>)}</ul></section>;
+    <span className="ht-hint">{new Date(h.at).toLocaleString(CAMPAIGN_LOCALE_TAG)}</span></div></li>)}</ul></section>;
  }
  function renderAjustes(){
   return <div className={tools?'ht-g2':'ht-stack'}><div className="ht-stack">

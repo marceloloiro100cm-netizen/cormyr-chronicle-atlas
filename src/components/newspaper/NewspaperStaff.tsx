@@ -6,6 +6,7 @@ import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
 import {HISTORICAL_STAFF_BY_NAME,HISTORICAL_STAFF_INDEX,HISTORICAL_STAFF_SPRITE} from './historical-staff-sprite';
 import {handleNewspaperTextareaTab} from '@/lib/newspaper/editing';
 import {staffByline,validateStaffMember,type NewspaperStaffMember} from '@/lib/newspaper/model';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export function StaffPhoto({path,name,id,src}:{path:string|null;name:string;id?:string;src?:string}){
  const firebasePhoto=Boolean(path&&id&&firebaseWorkspaceClient());
@@ -19,7 +20,7 @@ export function StaffPhoto({path,name,id,src}:{path:string|null;name:string;id?:
   alt={`Foto de ${name}`} onError={()=>setFailed(true)}/>;
  // A miniatura de backup pertence ao funcionário exato (ID do acervo de 15/11).
  // Só substitui a foto quando o Storage ainda não contém seu arquivo original.
- const index=(id?HISTORICAL_STAFF_INDEX[id]:undefined)??HISTORICAL_STAFF_BY_NAME[name.trim().toLocaleLowerCase('pt-BR')];
+ const index=(id?HISTORICAL_STAFF_INDEX[id]:undefined)??HISTORICAL_STAFF_BY_NAME[name.trim().toLocaleLowerCase(CAMPAIGN_LOCALE_TAG)];
  if(index!==undefined)return <div role="img" aria-label={`Foto histórica de ${name}`}
   className="folha-staff-photo folha-staff-photo-historical"
   style={{backgroundImage:`url("${HISTORICAL_STAFF_SPRITE}")`,

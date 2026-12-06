@@ -13,11 +13,11 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
-import {houseNameKey} from './house-name-key.mjs';
+import {houseNameKey} from '../../src/server/firebase/house-name-key.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..','..');
 const DATA=resolve(root,'public/cormyr/data.js');
-const CATALOG=resolve(root,'scripts/firebase/cloud-relations-catalog.mjs');
+const CATALOG=resolve(root,'src/server/firebase/cloud-relations-catalog.mjs');
 
 const key=houseNameKey;
 

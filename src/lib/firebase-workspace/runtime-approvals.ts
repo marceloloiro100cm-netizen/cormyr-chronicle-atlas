@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- limite do Firebase Admin. */
 import {createHash} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
-import {ACTION_ECONOMY_FLAG,actionEconomyEnabled} from '../../../scripts/firebase/mail-action-priority.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
+import {ACTION_ECONOMY_FLAG,actionEconomyEnabled} from '../../server/firebase/mail-action-priority.mjs';
 
 /**
  * Aprovações do runtime Firebase (campaignCloudRuntime/{snapshot}), ligadas

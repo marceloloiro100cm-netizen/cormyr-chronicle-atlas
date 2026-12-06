@@ -1,13 +1,14 @@
 import {useMemo} from 'react';
 import {RESOURCE_KEYS,RESOURCE_NAMES} from '@/lib/house/types';
 import {calculateFirebaseHouseEconomy} from '@/lib/house/firebase-economic-readonly';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /** Strictly read-only balance, no second construction quotation engine. */
 export function FirebaseHouseBalances({houseName,state}:{
   houseName:string;state:Record<string,unknown>;
 }){
   const economy=useMemo(()=>calculateFirebaseHouseEconomy(state),[state]);
-  const fmt=(value:number)=>value.toLocaleString('pt-BR',{
+  const fmt=(value:number)=>value.toLocaleString(CAMPAIGN_LOCALE_TAG,{
     maximumFractionDigits:9,
   });
   return <section aria-label={`Balanço consolidado da Casa ${houseName}`}

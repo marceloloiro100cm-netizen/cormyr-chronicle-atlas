@@ -3,6 +3,7 @@
  * Não consulta o Firestore, não escreve no servidor e nunca inventa relações.
  */
 import {DISPOSITION_LABELS, type RelationsEntityRef, type Disposition} from './domain';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Entity=RelationsEntityRef & {name:string;region?:string;archived?:boolean};
 type Attitude={source:RelationsEntityRef;target:RelationsEntityRef;
@@ -51,11 +52,11 @@ export function formatDiplomaticFocusReport(input:DiplomaticFocusReportInput):st
   const attitudes=input.attitudes.filter(v=>matches(v.source,input.focus)||
     matches(v.target,input.focus)).sort((a,b)=>
       (entityName(a.source)+' '+entityName(a.target)).localeCompare(
-        entityName(b.source)+' '+entityName(b.target),'pt-BR'));
+        entityName(b.source)+' '+entityName(b.target),CAMPAIGN_LOCALE_TAG));
   const ties=input.ties.filter(v=>matches(v.source,input.focus)||
-    matches(v.target,input.focus)).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
+    matches(v.target,input.focus)).sort((a,b)=>a.title.localeCompare(b.title,CAMPAIGN_LOCALE_TAG));
   const obligations=input.obligations.filter(v=>matches(v.debtor,input.focus)||
-    matches(v.creditor,input.focus)).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
+    matches(v.creditor,input.focus)).sort((a,b)=>a.title.localeCompare(b.title,CAMPAIGN_LOCALE_TAG));
   const lines=[
     'TEIA DE RELAÇÕES — RELATÓRIO DIPLOMÁTICO',
     'Uso exclusivo do Narrador · Cormyr Chronicle Atlas',

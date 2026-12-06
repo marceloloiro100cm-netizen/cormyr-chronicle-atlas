@@ -1,5 +1,5 @@
 import {createFileRoute} from '@tanstack/react-router';
-import {createFirebaseAccountService} from '../../../scripts/firebase/cloud-account-service.mjs';
+import {createFirebaseAccountService} from '../../server/firebase/cloud-account-service.mjs';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 import {firebaseAccountActionEnabled,type FirebaseAccountAction}

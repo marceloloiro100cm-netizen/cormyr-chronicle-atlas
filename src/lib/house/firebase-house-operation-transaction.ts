@@ -1,11 +1,11 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Itens 4a e 4b: gravação transacional das 55 ações da Ficha.
  * Recursos, versão, permissão e auditoria são validados em cada operação.
  * Nunca grava no snapshot importado ou modifica fichas de outra Casa.
  */
 import {createHash,randomInt} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
 import {operationSchema,catalogSchema} from './schemas';
@@ -30,11 +30,11 @@ import {applyHouseCrestOperation,applyHouseDomainOperation,applyHouseNonEconomic
 import {verifiedEconomicState,calculateFirebaseHouseEconomy}
  from './firebase-economic-readonly';
 import {constructionStateHash} from './firebase-construction-transaction';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
-import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
-import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
+import {chooseCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
+import {txReadHouseDoc} from '../../server/firebase/operational-houses.mjs';
 // @ts-expect-error: módulo temporal canônico sem declaração TypeScript
-import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
+import {validateHarptosDate,harptosKey} from '../../server/firebase/stage-temporal-emulator.mjs';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;

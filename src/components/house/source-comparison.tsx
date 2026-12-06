@@ -2,6 +2,7 @@ import { reconciliationPreview, type ReconciliationRecord } from '@/lib/house/re
 import { RESOURCE_KEYS, RESOURCE_NAMES } from '@/lib/house/types';
 import { useQuery } from '@tanstack/react-query';
 import { workspaceDb } from '@/lib/firebase-workspace/db';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export function SourceComparison({ records, houseName, houseId, admin=false }: { records: ReconciliationRecord[]; houseName: string; houseId: string; admin?:boolean }) {
   const {data:link}=useQuery({queryKey:['house-source-link',houseId],enabled:admin,queryFn:async()=>{const result=await workspaceDb.from('noble_house_source_links').select('record_id,confirmed_totals,created_at').eq('house_id',houseId).maybeSingle();if(result.error)throw result.error;return result.data;}});
@@ -20,7 +21,7 @@ export function SourceComparison({ records, houseName, houseId, admin=false }: {
           <div>{record.title} · v{record.version}</div>
           <div className="mt-2 font-normal">Bloco {candidate.section || 'não identificado'} · {candidate.origin}</div>
           <div className="mt-2 font-normal">Casa no bloco: {candidate.houseName ?? 'Não preenchida'}</div>
-          <div className="mt-2 font-normal text-muted-foreground">Data da fonte: {record.source_modified_at ? new Date(record.source_modified_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'Não registrada'}</div>
+          <div className="mt-2 font-normal text-muted-foreground">Data da fonte: {record.source_modified_at ? new Date(record.source_modified_at).toLocaleString(CAMPAIGN_LOCALE_TAG, { timeZone: 'America/Sao_Paulo' }) : 'Não registrada'}</div>
           {link?.record_id===record.id&&RESOURCE_KEYS.every(k=>link.confirmed_totals&&typeof link.confirmed_totals==='object'&&!Array.isArray(link.confirmed_totals)&&link.confirmed_totals[k]===candidate.values[k])&&<p className="mt-2 text-primary">Fonte aprovada</p>}
         </th>)}</tr></thead>
         <tbody>{RESOURCE_KEYS.map(key => <tr className={differing.includes(key) ? 'bg-muted' : ''} key={key}>

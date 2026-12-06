@@ -12,6 +12,7 @@ import {CustomImageUpload} from './custom-image-upload';
 import {customImageFor} from '@/lib/house/custom-images';
 import {UnitCommanderAssignment} from './unit-commander-assignment';
 import {exportUnitPdf} from '@/lib/house/unit-export';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Actions={unit:Unit;state:HouseState;houseName:string;canEdit:boolean;admin:boolean;busy:boolean;commanders:{id:string;title:string}[];
   onCommander:(args:Record<string,unknown>)=>Promise<boolean>;
@@ -51,7 +52,7 @@ export function UnitSheet({unit,state,houseName,commanders,canEdit,admin,busy,on
       onSave={image=>onImage({target:'unit',id:unit.id,image})}/>}
     </div>
     <div className="military-sheet-header-title">
-     <p className="campaign-eyebrow">CASA {houseName.toLocaleUpperCase('pt-BR')} · FICHA DE UNIDADE</p>
+     <p className="campaign-eyebrow">CASA {houseName.toLocaleUpperCase(CAMPAIGN_LOCALE_TAG)} · FICHA DE UNIDADE</p>
      <DialogTitle className="text-3xl font-serif">{unit.name}</DialogTitle>
      <div className="military-sheet-subline">
   <DialogDescription>{unit.types.map(id=>UNIT_TYPES.find(t=>t.id===id)?.name??id).join(' / ')} · {TRAINING[unit.training as keyof typeof TRAINING]?.name} · </DialogDescription>

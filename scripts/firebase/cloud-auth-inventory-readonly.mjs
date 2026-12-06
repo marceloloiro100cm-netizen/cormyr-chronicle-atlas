@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Independent protected, read-only inventory of Firebase Auth vs immutable
  * historical access. Does NOT authorize any deletion or gameplay release.

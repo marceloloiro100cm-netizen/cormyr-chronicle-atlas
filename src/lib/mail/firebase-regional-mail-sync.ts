@@ -1,14 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firestore Admin boundary. */
 import {createHash} from 'node:crypto';
-import {readWorkspaceTable} from '../../../scripts/firebase/workspace-import.mjs';
-import {cloudMailRuntimeApproved} from '../../../scripts/firebase/cloud-mail-runtime-approval.mjs';
-import {chooseCurrentAccountAccess,listCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
-import {listOperationalHouses,toCampaignHouseRow} from '../../../scripts/firebase/operational-houses.mjs';
+import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
+import {cloudMailRuntimeApproved} from '../../server/firebase/cloud-mail-runtime-approval.mjs';
+import {chooseCurrentAccountAccess,listCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
+import {listOperationalHouses,toCampaignHouseRow} from '../../server/firebase/operational-houses.mjs';
 import {NARRATION_GROUPS,narrationGroupIdForRegion} from '../mail-groups';
 import {projectCloudLetters} from './firebase-operational-mail';
 import {readAllPaged} from '../firebase-workspace/paged-read';
 import type {Row} from '../firebase-workspace/query';
 import {campaignMediaParts,contentParts} from '../campaign-content';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const SNAPSHOT=/^[a-f0-9]{64}$/;
 const SAFE_ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
@@ -19,7 +20,7 @@ const MAX_SUBJECT_CHARS=180;
 const MAX_CONTENT_CHARS=20_000;
 
 const sha256=(s:string)=>createHash('sha256').update(s).digest('hex');
-const normalizeSubject=(s:string)=>s.trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+const normalizeSubject=(s:string)=>s.trim().replace(/\s+/g,' ').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
 const normalizeContent=(s:string)=>s.replace(/\r\n/g,'\n').trim();
 const contentDigest=(s:string)=>sha256(normalizeContent(s));
 const validDate=(v:unknown):v is string=>typeof v==='string'&&v.length<=48&&Number.isFinite(Date.parse(v));
@@ -222,7 +223,7 @@ export function analyzeRegionalGeneralMail(input:AnalyzeInput):RegionalMailAnaly
   const peerHouseRows=(sameRegionHouses.some(h=>housesWithMail.has(String(h['id'])))
     ?sameRegionHouses.filter(h=>housesWithMail.has(String(h['id'])))
     :sameRegionHouses
-  ).sort((a,b)=>String(a['name']??'').localeCompare(String(b['name']??''),'pt-BR'));
+  ).sort((a,b)=>String(a['name']??'').localeCompare(String(b['name']??''),CAMPAIGN_LOCALE_TAG));
 
   const peerHouseIds=peerHouseRows.map(h=>String(h['id']));
   const peerSet=new Set(peerHouseIds);
@@ -383,7 +384,7 @@ export function analyzeRegionalGeneralMail(input:AnalyzeInput):RegionalMailAnaly
     const db=b.campaignDate??'';
     if(da!==db)return da.localeCompare(db);
     if(a.createdAt!==b.createdAt)return a.createdAt.localeCompare(b.createdAt);
-    return a.subject.localeCompare(b.subject,'pt-BR');
+    return a.subject.localeCompare(b.subject,CAMPAIGN_LOCALE_TAG);
   });
 
   const generalItems=items.filter(i=>i.kind!=='identical_all_peers_reserved');

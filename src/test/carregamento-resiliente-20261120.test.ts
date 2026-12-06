@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {describe,it,expect,vi,beforeEach} from 'vitest';
-import {readSpyOverlay,SPY_OVERLAY_COLLECTIONS} from '../../scripts/firebase/workspace-spy-overlay.mjs';
+import {readSpyOverlay,SPY_OVERLAY_COLLECTIONS} from '../server/firebase/workspace-spy-overlay.mjs';
 
 const snap='a'.repeat(64);
 const hash=(x:string)=>createHash('sha256').update(x).digest('hex');

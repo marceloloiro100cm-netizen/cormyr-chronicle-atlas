@@ -48,7 +48,7 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(shared).toContain("action:'audienceOverview'");
     expect(shared).not.toContain("action:'focusSpyArchive'");
     expect(shared).not.toContain("action:'focusSignals'");
-    const service=source('scripts/firebase/cloud-relations-service.mjs');
+    const service=source('src/server/firebase/cloud-relations-service.mjs');
     expect(service).toContain("return audienceRead(uid");
     expect(service).toContain("action==='publishBulletin'");
     expect(service).toContain("action==='submitPlayerProposal'");
@@ -71,7 +71,7 @@ describe('Teia de Relações — contrato de acesso e publicação',()=>{
     expect(boundary).toContain("return handlerType === 'serverFn'");
   });
   it('autoriza pelo token e perfil efetivo do servidor, não por um campo do cliente',()=>{
-    const service=source('scripts/firebase/cloud-relations-service.mjs');
+    const service=source('src/server/firebase/cloud-relations-service.mjs');
     expect(service).toContain('auth.verifyIdToken(token,true)');
     expect(service).toContain('auth.getUser(decoded.uid)');
     expect(service).toContain('chooseCurrentAccountAccess(');

@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 /**
  * Teia de Relações — projeção do mapa focal, sem acessar Firebase.
  * Um vínculo é visível somente se ambas as pontas estiverem ativas.
@@ -72,7 +73,7 @@ export function buildRelationFocusGraph({
   for(const v of vassalages)all.add(neighborOf(focus,v.vassal,v.suzerain)!);
   const sorted=[...all].sort((a,b)=>{
     const labelA=indexed.get(a)?.name??a,labelB=indexed.get(b)?.name??b;
-    return labelA.localeCompare(labelB,'pt-BR')||a.localeCompare(b);
+    return labelA.localeCompare(labelB,CAMPAIGN_LOCALE_TAG)||a.localeCompare(b);
   });
   const pageSize=Number.isSafeInteger(limit)?Math.max(1,Math.min(30,limit)):12;
   const lastOffset=Math.max(0,Math.ceil(sorted.length/pageSize)-1)*pageSize;

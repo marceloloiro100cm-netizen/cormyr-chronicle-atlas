@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Protected read-only Auth deletion audit. The approved UID arrives only via
  * GitHub protected environment secret, never CLI arguments or source control.

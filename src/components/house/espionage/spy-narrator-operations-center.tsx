@@ -13,6 +13,7 @@ import {SpyNarratorResolutionPanel} from './spy-narrator-resolution';
 import {SpyNarratorOperationalMap} from './spy-narrator-operational-map';
 import {retrySpyIntelligence} from '@/lib/espionage/spy-dossier.functions';
 import './spy-operations-center.css';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const statusLabels:Record<string,string>={
  draft:'Rascunho',planned:'Planejada',traveling:'Em viagem',
@@ -61,9 +62,9 @@ export function spyOperationCounters(operations:readonly SpyNarratorOperation[])
 export function filterSpyOperations(operations:readonly SpyNarratorOperation[],
  search:string,state:string){
  const q=search.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLocaleLowerCase('pt-BR');
+  .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
  const normalized=(value:string)=>value.normalize('NFD')
-  .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+  .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
  return operations.filter(o=>{
   const matches=!q||[o.ownerHouseName,o.targetHouseName,o.agentName]
    .some(value=>normalized(value).includes(q));

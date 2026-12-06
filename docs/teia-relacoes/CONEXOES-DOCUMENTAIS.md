@@ -1,6 +1,6 @@
 # Conexões feudais — Teia de Relações (1522 CV)
 
-Fonte: `public/cormyr/data.js`, espelhada no catálogo `scripts/firebase/cloud-relations-catalog.mjs`.
+Fonte: `public/cormyr/data.js`, espelhada no catálogo `src/server/firebase/cloud-relations-catalog.mjs`.
 
 ## Estado registrado pelo Narrador
 

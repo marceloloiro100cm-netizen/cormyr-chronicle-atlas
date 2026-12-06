@@ -3,6 +3,7 @@ import {Check,X,Undo2,MailOpen,Newspaper} from 'lucide-react';
 import type {EditorLetter,LetterState} from '@/lib/newspaper/letters';
 import {LETTER_LIMITS} from '@/lib/newspaper/letters';
 import {LETTER_STORY_LIMITS,type LetterStory} from '@/lib/newspaper/model';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Cartas à Redação, visão do Editor-Chefe: fila de cartas enviadas pelos
@@ -21,7 +22,7 @@ export const WORKING_PLACEMENT='Na edição em andamento';
 const realDate=(iso:string|null)=>{
   if(!iso)return '';
   const d=new Date(iso);
-  return Number.isNaN(d.getTime())?'':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+  return Number.isNaN(d.getTime())?'':d.toLocaleString(CAMPAIGN_LOCALE_TAG,{dateStyle:'short',timeStyle:'short'});
 };
 const storyOf=(letter:EditorLetter):LetterStory=>({title:'Carta à Redação',text:letter.text,byline:letter.characterName});
 
