@@ -6,7 +6,7 @@
  * Vassalos menores criados na ficha (sem Casa no acervo) não são Casas e não
  * passam por esta regra: pertencem só à ficha da suserana.
  */
-import {CORMYR_HOUSES} from '../../../scripts/firebase/cloud-relations-catalog.mjs';
+import {CORMYR_HOUSES} from '../../server/firebase/cloud-relations-catalog.mjs';
 import {canonicalSuzerain,type VassalageHouse} from './vassalage-sources';
 
 export const ARCHIVE_HOUSES:readonly VassalageHouse[]=CORMYR_HOUSES.map(h=>({id:h.id,name:h.name,

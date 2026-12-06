@@ -1,6 +1,7 @@
 import {getHarptosOrdinal} from '@/lib/calendar/temporal-engine';
 import {parseDate} from '@/lib/calendar/harptos';
 import type {SpyManagement} from './spy-management.functions';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type SpyChronicleEntry={
  id:string;agentId:string;dateKey:string;
@@ -47,9 +48,9 @@ export function buildSpyChronicle(data:SpyManagement):SpyChronicleEntry[]{
 export function filterSpyChronicle(entries:readonly SpyChronicleEntry[],
  agentId:string,kind:'all'|'history'|'travel'|'mission',search:string){
  const query=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLocaleLowerCase('pt-BR').trim();
+  .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).trim();
  const lower=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLocaleLowerCase('pt-BR');
+  .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
  return entries.filter(e=>(!agentId||e.agentId===agentId)&&
   (kind==='all'||e.kind===kind)&&
   (!query||lower(e.label+' '+e.detail).includes(query)));

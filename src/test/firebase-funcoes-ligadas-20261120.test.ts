@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import {planOverlayMutation,mergeOverlay,isOverlayTable} from '@/lib/firebase-workspace/operational-table-overlay';
 import {setRuntimeApprovals,RUNTIME_APPROVALS} from '@/lib/firebase-workspace/runtime-approvals';
 import {shouldBlockLegacyRequest} from '@/lib/archive-only';
-import {regionalStrategy} from '../../scripts/firebase/workspace-spy.mjs';
+import {regionalStrategy} from '../server/firebase/workspace-spy.mjs';
 import {spyRegionalStrategySchema} from '@/lib/espionage/region-turns';
 
 const NOW='2026-11-20T21:00:00.000Z';

@@ -10,6 +10,7 @@ import {Button} from '@/components/ui/button';
 import {CharacterCoinWallet} from './coin-wallet';
 import {useState} from 'react';
 import {describeCharacterTrait} from '@/lib/character-v2/trait-descriptions';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type CharacterRecord={
  id:string;title:string;kind:string;content:string;version:number;
@@ -20,7 +21,7 @@ export type CharacterPreviewStat=Readonly<{
  key:DerivedKey;label:string;value:number|null;reason:string;
 }>;
 const stripAccents=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- .toLocaleLowerCase('pt-BR').trim();
+ .toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).trim();
 const STAT_DEPS:Readonly<Partial<Record<DerivedKey,readonly CharacterSkillId[]>>>={
  combatDefense:['agility','athletics','awareness'],
  intrigueDefense:['cunning','awareness','status'],

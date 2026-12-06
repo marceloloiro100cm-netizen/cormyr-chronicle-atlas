@@ -25,7 +25,7 @@ import {readFile,readdir,stat} from 'node:fs/promises';
 import {basename,join,resolve,sep} from 'node:path';
 import {inflateRawSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
-import {readWorkspaceTable} from './workspace-import.mjs';
+import {readWorkspaceTable} from '../../src/server/firebase/workspace-import.mjs';
 
 export const ENGRAVING_TABLE='campaign_newspaper_engravings';
 export const RECOVERY_ACTOR='migration:recover-newspaper-images';

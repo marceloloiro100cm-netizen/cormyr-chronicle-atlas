@@ -22,8 +22,9 @@ import {
   buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
-import {isActionPriority} from '../../../../scripts/firebase/mail-action-priority.mjs';
+import {isActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
 import './chancelaria-narrador.css';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Chancelaria de Missivas do Jogador (layout v5): pastas à esquerda com
@@ -460,7 +461,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
 
   const statusBar=(m:MailRow)=>{
     if(trashMode)return m.deleted_at?<div className="chn-status chn-status--trash"><Icon name="trash" size={15}/>
-      <span>{m['removal_kind']==='cancelada'?'Envio cancelado':'Excluída'} em {new Date(m.deleted_at).toLocaleString('pt-BR')}.</span>
+      <span>{m['removal_kind']==='cancelada'?'Envio cancelado':'Excluída'} em {new Date(m.deleted_at).toLocaleString(CAMPAIGN_LOCALE_TAG)}.</span>
       {own(m)&&m['removal_kind']==='cancelada'&&<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
         onClick={()=>void act(()=>loose('restore_campaign_letter',{p_id:m.id}))}><Icon name="undo" size={14}/>Restaurar</button>}</div>:null;
     const parts:ReactNode[]=[];
@@ -517,7 +518,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   };
   const itemDate=(i:Conversation['items'][number])=>{
     const d=str(i.letter?.['campaign_date'])??str((i.reply as unknown as Record<string,unknown>|null)?.['campaign_date']);
-    return d?formatDate(d):i.at?new Date(i.at).toLocaleString('pt-BR'):'';
+    return d?formatDate(d):i.at?new Date(i.at).toLocaleString(CAMPAIGN_LOCALE_TAG):'';
   };
   const activeConsequences=(consequences.data??[]).filter(x=>x.active);
 

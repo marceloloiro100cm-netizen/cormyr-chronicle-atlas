@@ -3,11 +3,12 @@ import {CORE_CATALOG} from '@/lib/house/catalog';
 import {TRAINING,UNIT_TYPES} from '@/lib/house/engine';
 import {RESOURCE_KEYS,RESOURCE_NAMES} from '@/lib/house/types';
 import {FORTUNE_TABLE,CONVERSIONS} from '@/lib/house/fortune';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /** Player-safe rules reference: no internal audit notes, errors, or private findings. */
 export function HouseCodex(){
  const [query,setQuery]=useState('');
- const match=(value:string)=>value.toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR'));
+ const match=(value:string)=>value.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).includes(query.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG));
  const entries=CORE_CATALOG.filter(item=>match([item.name,item.original,item.description,item.section].join(' ')));
  return <section className="house-panel"><h3>Regras e Tabelas · Códice da Casa Nobre</h3>
  <p>Consulta às regras do Livro Básico, Prosperidade e adaptações autorizadas de Cormyr. As observações documentais não substituem os pré-requisitos de compra.</p>

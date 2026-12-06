@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {verifyWeekCorrection,verifyEventRestore} from './repair-temporal-week-marpenoth-20261121.mjs';
-import {publishEvent} from './cloud-schedule-events-core.mjs';
+import {publishEvent} from '../../src/server/firebase/cloud-schedule-events-core.mjs';
 
 const ID='a'.repeat(64);
 const date={year:1522,month:9,day:21,festival:null,version:6};

@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseCloudNewspaper,CloudNewspaperError}
-  from '../../../scripts/firebase/cloud-newspaper-service.mjs';
+  from '../../server/firebase/cloud-newspaper-service.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 import {clearPublicCache} from '@/lib/server/public-cache.server';
 

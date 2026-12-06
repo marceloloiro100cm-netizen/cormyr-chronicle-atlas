@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Cloud Shell operator audit for Auth -> private Firestore access linkage.
  * At most four bounded GETs, fixed project, no writes or public identities.

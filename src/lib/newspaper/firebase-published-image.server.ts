@@ -1,4 +1,4 @@
-import {deletedNewspaperIds} from '../../../scripts/firebase/newspaper-deleted.mjs';
+import {deletedNewspaperIds} from '../../server/firebase/newspaper-deleted.mjs';
 import {createHash} from 'node:crypto';
 import {readLegacyEditionBackup,readMediaBackup} from './newspaper-media-backup.server';
 /** Only images named in a published, independently reviewed edition may be served. */

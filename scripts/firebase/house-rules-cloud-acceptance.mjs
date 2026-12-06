@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from './validators.mjs';
+import {HEX64 as SHA} from '../../src/server/firebase/validators.mjs';
 /**
  * Item 5 — acceptance audit using only GET and temporary GitHub OIDC.
  * Never exposes names, House IDs, UIDs, source states, definition text or hashes.

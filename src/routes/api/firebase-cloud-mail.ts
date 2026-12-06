@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseCloudMail,CloudMailError}
-  from '../../../scripts/firebase/cloud-mail-service.mjs';
+  from '../../server/firebase/cloud-mail-service.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 
 /**

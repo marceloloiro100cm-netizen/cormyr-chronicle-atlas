@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- limite do Firebase Admin. */
 import {createHash} from 'node:crypto';
-import {deletedNewspaperIds} from '../../../scripts/firebase/newspaper-deleted.mjs';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {deletedNewspaperIds} from '../../server/firebase/newspaper-deleted.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import {publishedImageSrc} from './firebase-published-image.server';
 import {publicStaffPhotoSrc} from './firebase-public-staff-photo.server';
 import {releaseDueNewspapers} from './firebase-scheduled-publication.server';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Leitura PÚBLICA de A Folha Sem Selo (site aberto, sem conta).
@@ -122,7 +123,7 @@ export function publicStaff(rows:Row[]){
   .map(r=>({id:r['id'],name:String(r['name']).slice(0,120),specialty:String(r['specialty']??'').slice(0,120),
    bio:String(r['bio']??'').slice(0,3000),sort_order:Number.isSafeInteger(r['sort_order'])?r['sort_order']:0,
    photo_url:typeof r['photo_path']==='string'&&r['photo_path'].length>0?publicStaffPhotoSrc(r['id']):null}))
-  .sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name,'pt-BR')).slice(0,200);
+  .sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)).slice(0,200);
 }
 
 /** Conta a leitura de um visitante (uma vez por aparelho e edição). */

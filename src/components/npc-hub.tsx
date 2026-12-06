@@ -9,6 +9,7 @@ import { CampaignContent, ImagePicker, PrivateImage, uploadImages, type PendingI
 import { isFichaPersonagem } from '@/lib/ficha';
 import { parseNpc } from '@/lib/npc';
 import type { Database } from '@/lib/firebase-workspace/schema';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type RecordRow = Database['public']['Tables']['campaign_records']['Row'];
 
@@ -21,7 +22,7 @@ export function CollapsibleText({ title, children }: { title: ReactNode; childre
 }
 
 export function NpcHub({ records, houseId, playerId, admin, canEdit, onSave, renderEditor }: { records: RecordRow[]; houseId: string; playerId?: string | undefined; admin: boolean; canEdit: boolean; onSave: () => unknown; renderEditor: (row: RecordRow) => ReactNode }) {
-  const npcs = records.filter(isNarrativeNpc).map(r => ({ row: r, ...parseNpc(r.title, r.content) })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const npcs = records.filter(isNarrativeNpc).map(r => ({ row: r, ...parseNpc(r.title, r.content) })).sort((a, b) => a.nome.localeCompare(b.nome, CAMPAIGN_LOCALE_TAG));
   const [aberto, setAberto] = useState<string | null>(null);
   const [archiving,setArchiving]=useState<string|null>(null),[archiveMessage,setArchiveMessage]=useState('');
   const load=useServerFn(loadHouseHub);

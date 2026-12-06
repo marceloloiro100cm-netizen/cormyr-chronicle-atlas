@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {pt} from '@/lib/i18n/locales/pt';
 
 /** Public Jornal layout and navigation contracts. No operational data is touched. */
 const css=readFileSync('src/components/newspaper/newspaper.css','utf8');
@@ -31,14 +32,18 @@ describe('On-demand editions archive and full-width page',()=>{
   expect(source).toContain('ref={editionsTrigger} aria-expanded={editionsOpen}');
   expect(source).toContain('aria-controls="public-folha-editions-menu"');
   expect(source).toContain('setEditionsOpen(open=>!open)');
-  expect(source).toContain(' A Redação</a>');
+  expect(source).toContain(" {n('newsroom')}</a>");
+  expect(pt.publicSite.newspaper.newsroom).toBe('A Redação');
   expect(source).toContain('className="public-folha-edition-nav"');
-  expect(source).toContain('Edição anterior');
-  expect(source).toContain('Edição seguinte');
+  expect(source).toContain("aria-label={n('previousEdition')}");
+  expect(pt.publicSite.newspaper.previousEdition).toBe('Edição anterior');
+  expect(source).toContain("aria-label={n('nextEdition')}");
+  expect(pt.publicSite.newspaper.nextEdition).toBe('Edição seguinte');
  });
  it('renders edition links exclusively in the collapsible overlay, not a sidebar',()=>{
   expect(source).toContain('editionsOpen&&view===\'edicoes\'&&<nav');
-  expect(source).toContain('aria-label="Selecionar edição publicada"');
+  expect(source).toContain("aria-label={n('selectEdition')}");
+  expect(pt.publicSite.newspaper.selectEdition).toBe('Selecionar edição publicada');
   expect(source).toContain('id="public-folha-editions-menu"');
   expect(source).not.toContain('className="public-folha-list"');
   expect(source).toContain('isPlainLeftClick(event)');

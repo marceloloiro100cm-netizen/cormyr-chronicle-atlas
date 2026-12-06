@@ -1,6 +1,6 @@
 import {initializeApp,applicationDefault} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
-import {importWorkspace} from './workspace-import.mjs';
+import {importWorkspace} from '../../src/server/firebase/workspace-import.mjs';
 try{
  if(process.env.FIRESTORE_EMULATOR_HOST||process.env.FIREBASE_AUTH_EMULATOR_HOST||process.env.GOOGLE_CLOUD_PROJECT!=='cormyr')throw Error('invalid_environment');
  const app=initializeApp({projectId:'cormyr',credential:applicationDefault()});

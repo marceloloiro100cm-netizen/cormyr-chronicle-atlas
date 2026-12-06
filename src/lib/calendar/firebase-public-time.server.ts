@@ -1,5 +1,5 @@
-import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
+import {HEX64 as HASH} from '../../server/firebase/validators.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
 /**
  * Firebase-only public campaign clock.
  *

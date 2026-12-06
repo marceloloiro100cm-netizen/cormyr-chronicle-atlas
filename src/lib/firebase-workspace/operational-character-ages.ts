@@ -3,10 +3,11 @@
  * Nascimento e morte não são incrementados ou gravados a cada semana.
  * A idade é derivada do ano efetivo do Firebase e de fontes revisadas.
  */
-import {characterAgeState} from '../../../scripts/firebase/character-core.mjs';
-import {houseCharacterAges} from '../../../scripts/firebase/house-ages-core.mjs';
+import {characterAgeState} from '../../server/firebase/character-core.mjs';
+import {houseCharacterAges} from '../../server/firebase/house-ages-core.mjs';
 import type {Scope} from './service';
 import type {RecordRow} from './operational-records';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export class CharacterAgesError extends Error{
  constructor(readonly code:string,readonly status=503){super(code);}
@@ -44,7 +45,7 @@ export function projectAgeDashboard(registry:AgeRegistry,year:number,target:numb
  for(const link of registry.links)
   counts.set(link.characterId,(counts.get(link.characterId)??0)+1);
  const all=[...registry.characters].sort((a,b)=>
-  a.displayName.localeCompare(b.displayName,'pt-BR')||a.id.localeCompare(b.id));
+  a.displayName.localeCompare(b.displayName,CAMPAIGN_LOCALE_TAG)||a.id.localeCompare(b.id));
  const rows=all.map(c=>{
   const n=counts.get(c.id)??0,before=key(c,year,n),after=key(c,target,n);
   return {id:c.id,display_name:c.displayName,house_id:c.houseId,
@@ -103,8 +104,8 @@ export function projectHouseAges(scope:Scope,registry:AgeRegistry,
  * Nenhum dado é inventado nem gravado, e nenhuma coleção fica pública.
  */
 async function readVerifiedArchive(db:any,snapshot:string):Promise<AgeRegistry>{
- const {buildCharacterPlan}=await import('../../../scripts/firebase/stage-characters-emulator.mjs');
- const {archiveValues}=await import('../../../scripts/firebase/workspace-import.mjs');
+ const {buildCharacterPlan}=await import('../../server/firebase/stage-characters-emulator.mjs');
+ const {archiveValues}=await import('../../server/firebase/workspace-import.mjs');
  const source=db.collection('migrationPrivateSnapshots').doc(snapshot);
  const marker=await source.get();
  if(!marker.exists||marker.data()?.status!=='complete'||marker.data()?.private!==true||

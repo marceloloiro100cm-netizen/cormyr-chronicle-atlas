@@ -1,12 +1,12 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Read-only, privacy-safe prerequisite inspection for Cormyr Cloud runtimes.
  * The archived game/calendar does NOT itself authorize live operations.
  * This code never writes, sets flags, creates accounts or selects a round.
  */
-import {validateHarptosDate} from './stage-temporal-emulator.mjs';
-import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
-import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
+import {validateHarptosDate} from '../../src/server/firebase/stage-temporal-emulator.mjs';
+import {cloudMailRuntimeApproved} from '../../src/server/firebase/cloud-mail-runtime-approval.mjs';
+import {effectiveCloudCalendar} from '../../src/server/firebase/cloud-operational-calendar.mjs';
 
 const CORE=Object.freeze([
   'migrationDomainStage','migrationAuthStage','migrationTimeEngineStage',

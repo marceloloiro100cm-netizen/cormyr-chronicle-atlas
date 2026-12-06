@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Build a PRIVATE editorial draft for the ten active Season 2 Houses.
  *

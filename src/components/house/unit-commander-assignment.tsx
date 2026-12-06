@@ -1,6 +1,7 @@
 import {useId,useState,type FormEvent} from 'react';
 import {Button} from '@/components/ui/button';
 import type {HouseState,Unit} from '@/lib/house/types';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type CommanderRecord={id:string;title:string};
 type Props={
@@ -24,7 +25,7 @@ export function UnitCommanderAssignment({unit,court,commanders,canEdit,busy,empt
   const existing=member.npcId?commanders.find(n=>n.id===member.npcId):undefined;
   const name=existing?.title??(!member.npcId?member.name:'');
   return name?.trim()?[{id:member.id,name:name.trim(),role:member.role}]:[];
- }).filter((person,index,all)=>all.findIndex(other=>other.name.toLocaleLowerCase('pt-BR')===person.name.toLocaleLowerCase('pt-BR'))===index);
+ }).filter((person,index,all)=>all.findIndex(other=>other.name.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG)===person.name.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG))===index);
  const [open,setOpen]=useState(false);
  const [mode,setMode]=useState<'court'|'new'>('court');
  const [selected,setSelected]=useState('');

@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 /**
  * Agenda informativa da Teia, usando o calendário de Harptos.
  * Nenhuma operação de escrita ou transição de estado é realizada aqui.
@@ -67,5 +68,5 @@ export function buildDiplomaticDeadlineAgenda({
       daysRemaining===0?'today':daysRemaining<=10?'soon':'future';
     return {...item,daysRemaining,state};
   }).sort((a,b)=>a.daysRemaining-b.daysRemaining||
-    a.title.localeCompare(b.title,'pt-BR')||a.id.localeCompare(b.id));
+    a.title.localeCompare(b.title,CAMPAIGN_LOCALE_TAG)||a.id.localeCompare(b.id));
 }

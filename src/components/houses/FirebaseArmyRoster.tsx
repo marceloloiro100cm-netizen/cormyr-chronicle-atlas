@@ -5,6 +5,7 @@
  */
 import {TRAINING,UNIT_TYPES} from '@/lib/house/engine';
 import {militaryUnitSymbolSrc,unitSymbolType} from '@/components/house/military-unit-symbol';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 // Explicit optional fields keep imported records flexible while honoring
 // noPropertyAccessFromIndexSignature in the repository's strict TS config.
@@ -105,7 +106,7 @@ export function FirebaseArmyRoster({houseName,state}:{
         <div key={name} className="rounded border border-current/20 p-3">
           <dt className="text-xs opacity-75">{name}</dt>
           <dd className="mt-1 text-lg font-semibold tabular-nums">
-            {value===null?'Não informado':value.toLocaleString('pt-BR')}
+            {value===null?'Não informado':value.toLocaleString(CAMPAIGN_LOCALE_TAG)}
           </dd>
         </div>)}
     </dl>

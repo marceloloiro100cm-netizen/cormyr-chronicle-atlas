@@ -7,8 +7,8 @@ import {
   initializeTestEnvironment,assertFails,assertSucceeds,
 } from '@firebase/rules-unit-testing';
 import {doc,getDoc,getDocs,collection,setDoc} from 'firebase/firestore';
-import {assertEmulatorOnly} from './stage-firestore-emulator.mjs';
-import {planTemporalEmulator,stageTemporalEmulator} from './stage-temporal-emulator.mjs';
+import {assertEmulatorOnly} from '../../src/server/firebase/stage-firestore-emulator.mjs';
+import {planTemporalEmulator,stageTemporalEmulator} from '../../src/server/firebase/stage-temporal-emulator.mjs';
 
 const HASH=createHash('sha256').update('synthetic-temporal-emulator-e2e').digest('hex');
 const t=(table,cols,rows)=>({table,columns:cols,rows});

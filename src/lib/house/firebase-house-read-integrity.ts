@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Ficha 4c — leitura de economia operacional deve ser tão estrita quanto a
  * gravação transacional. Um overlay inconsistente NUNCA é substituído por

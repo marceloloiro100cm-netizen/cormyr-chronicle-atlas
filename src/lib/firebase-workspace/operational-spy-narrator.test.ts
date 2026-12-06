@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {describe,it,expect,beforeEach,afterEach} from 'vitest';
 import {commitSpyNarrator} from './operational-spy-narrator';
 import {spyDigest} from './operational-spy-context';
-import {readDossiers} from '../../../scripts/firebase/spy-intel-core.mjs';
+import {readDossiers} from '../../server/firebase/spy-intel-core.mjs';
 import type {Scope} from './service';
 const snapshot='a'.repeat(64),uid='narrator';
 const agentId='11111111-1111-4111-8111-111111111111';

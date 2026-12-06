@@ -19,7 +19,7 @@ import type {Panel} from './panel-data';
 import {MailRecipientPicker} from './mail-recipients';
 import {MailPeriodNotice} from './mail-period-notice';
 import {ActionPriorityChoice} from './chancelaria/ActionPriorityChoice';
-import type {ActionPriority} from '../../../scripts/firebase/mail-action-priority.mjs';
+import type {ActionPriority} from '../../server/firebase/mail-action-priority.mjs';
 
 export type MailLinks={origin:string;court:string;unit:string;role:string};
 export type MailOptions={players:{id:string;name:string;houses:string[]}[];houses:{id:string;name:string;version:number|null;court:{id:string;name:string;role:string}[];units:{id:string;name:string;available:boolean}[]}[];actionEconomy?:boolean};

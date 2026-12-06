@@ -2,7 +2,7 @@ import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {fireEvent,render,screen,within} from '@testing-library/react';
 import {normalizeLetter,LETTER_REGIONS,LETTER_OUTSIDE_REGION,type EditorLetter} from '@/lib/newspaper/letters';
-import {CORMYR_REGIONS} from '../../scripts/firebase/cloud-relations-catalog.mjs';
+import {CORMYR_REGIONS} from '../server/firebase/cloud-relations-catalog.mjs';
 import {NewspaperLettersDesk} from '@/components/newspaper/NewspaperLettersDesk';
 
 // A rota nunca chega ao Firestore nestes casos: as recusas acontecem antes.

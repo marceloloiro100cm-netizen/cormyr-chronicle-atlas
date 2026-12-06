@@ -6,9 +6,10 @@ import {COIN_BOOK_REFERENCE,COIN_DENOMINATIONS,COIN_LABELS,COIN_RATES,
  type CoinDenomination,type CoinOperation,coinEquivalent,
  walletRecordId,emptyCharacterWallet,parseCharacterWallet,serializeCharacterWallet,
  walletBalance,walletHalfVintems,appendWalletEntry} from '@/lib/character-v2/coins';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Source={id:string;title:string;visibility:'house'|'player'|'gm';player_id:string|null};
-const pt=(n:number,digits=3)=>n.toLocaleString('pt-BR',{maximumFractionDigits:digits});
+const pt=(n:number,digits=3)=>n.toLocaleString(CAMPAIGN_LOCALE_TAG,{maximumFractionDigits:digits});
 export function CharacterCoinWallet({source,houseId,canEdit=false}:{
  source:Source;houseId:string;canEdit?:boolean;
 }){
@@ -146,7 +147,7 @@ export function CharacterCoinWallet({source,houseId,canEdit=false}:{
      <ol className="list-decimal pl-5 text-sm space-y-1 mt-2">
       {[...wallet.entries].reverse().slice(0,15).map(entry=><li key={entry.id}>
        {entry.operation==='deposit'?'+':'−'}{pt(entry.quantity,0)} {COIN_LABELS[entry.denomination]}
-       {' · '}{entry.note}{' · '}{new Date(entry.createdAt).toLocaleDateString('pt-BR')}
+       {' · '}{entry.note}{' · '}{new Date(entry.createdAt).toLocaleDateString(CAMPAIGN_LOCALE_TAG)}
       </li>)}
      </ol>
     </details>}

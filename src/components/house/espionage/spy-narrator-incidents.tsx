@@ -4,6 +4,7 @@ import {ShieldAlert} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {formatDate,parseDate} from '@/lib/calendar/harptos';
 import {readSpyNarratorIncidentsBrowser} from '@/lib/espionage/spy-operations-browser';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const outcomes={
  escaped:'Fuga após descoberta',
@@ -23,9 +24,9 @@ export function SpyNarratorIncidentHistory(){
   retry:false,staleTime:30_000,
  });
  const search=queryText.trim().normalize('NFD')
-  .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+  .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
  const normalized=(s:string)=>s.normalize('NFD')
-  .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+  .replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
  const visible=(query.data??[]).filter(row=>
   (outcome==='all'||row.outcome===outcome)&&
   (!search||[row.ownerHouseName,row.targetHouseName,row.agentName,row.targetRegion??'']

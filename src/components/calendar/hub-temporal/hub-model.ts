@@ -1,12 +1,12 @@
 /**
  * Modelo de tela do Hub Temporal V2.1: tipos das respostas do servidor e
  * formatação em português. As regras de data vêm do núcleo compartilhado
- * com o servidor (scripts/firebase/hub-temporal-core.mjs).
+ * com o servidor (src/server/firebase/hub-temporal-core.mjs).
  */
 import {EVENT_DETAILS,MONTHS} from '@/lib/calendar/harptos';
 import {absoluteDay,fromAbsoluteDay,nextTendayStart,weekPeriod,parseDateKey,dateKeyOf,
   festivalsInRange,fixedFestivalEntries,FIXED_FESTIVALS,HUB_REGIONS,dayOfYear,
-  type HarptosDate,type HubFestival,type FestivalOccurrence} from '../../../../scripts/firebase/hub-temporal-core.mjs';
+  type HarptosDate,type HubFestival,type FestivalOccurrence} from '../../../server/firebase/hub-temporal-core.mjs';
 
 export {absoluteDay,fromAbsoluteDay,nextTendayStart,weekPeriod,parseDateKey,dateKeyOf,
   festivalsInRange,fixedFestivalEntries,FIXED_FESTIVALS,HUB_REGIONS,dayOfYear};

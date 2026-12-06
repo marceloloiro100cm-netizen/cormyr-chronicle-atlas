@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from './validators.mjs';
+import {HEX64 as SHA} from '../../src/server/firebase/validators.mjs';
 /**
  * Auditoria somente leitura dos itens 4b/4c. Nunca ativa chaves nem altera
  * Firestore, Auth ou IAM. Os dados privados são processados somente na memória

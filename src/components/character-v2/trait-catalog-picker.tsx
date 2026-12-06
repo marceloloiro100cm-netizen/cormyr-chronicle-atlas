@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {CHARACTER_TRAITS,type CharacterTrait} from '@/lib/character-v2/catalog';
 import {describeCharacterTrait} from '@/lib/character-v2/trait-descriptions';
 import {CHARACTER_SKILL_LABELS,CHARACTER_SKILL_IDS} from '@/lib/character-v2/schema';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type SelectorProps={kind:'benefit'|'flaw';value:string;onChange:(next:string)=>void};
 const categories=[
@@ -28,7 +29,7 @@ export function TraitCatalogPicker({kind,value,onChange}:SelectorProps){
   if(needsParameter&&!parameter){setMessage('Informe a habilidade do Defeito.');return;}
   const name=selected.parameterized?'Defeito ('+parameter+')':
    parameter?selected.label+': '+parameter:selected.label;
-  if(entries.some(s=>s.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))){
+  if(entries.some(s=>s.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG)===name.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG))){
    setMessage('Esta característica já está registrada.');return;
   }
   onChange([...entries,name].join(';\n'));

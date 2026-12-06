@@ -8,8 +8,8 @@ on:
       - src/lib/archive-only.ts
       - src/components/players/players-workspace.tsx
       - src/routes/api/firebase-cloud-relations.ts
-      - scripts/firebase/cloud-relations-service.mjs
-      - scripts/firebase/cloud-relations-sharing.mjs
+      - src/server/firebase/cloud-relations-service.mjs
+      - src/server/firebase/cloud-relations-sharing.mjs
       - src/components/relations/**
       - src/components/firebase/FirebaseCampaignWorkspace.tsx
       - scripts/firebase/teia-production-boundary.mjs

@@ -3,7 +3,7 @@ import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebasePrivateMedia}
  from '@/lib/firebase-workspace/private-media-service';
 import {PrivateMediaError} from '@/lib/firebase-workspace/private-media-core';
-import {CloudAccessError} from '../../../scripts/firebase/cloud-readonly-service.mjs';
+import {CloudAccessError} from '../../server/firebase/cloud-readonly-service.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 
 const headers={

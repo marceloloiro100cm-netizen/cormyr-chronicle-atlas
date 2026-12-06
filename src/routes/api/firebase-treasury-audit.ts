@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseTreasuryAudit,CloudTreasuryAuditError}
-  from '../../../scripts/firebase/cloud-treasury-audit-service.mjs';
+  from '../../server/firebase/cloud-treasury-audit-service.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 
 const headers={

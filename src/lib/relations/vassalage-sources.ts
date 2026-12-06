@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 /**
  * Vassalagem — fonte única e conferência das demais.
  *
@@ -129,7 +130,7 @@ export function reconcileFocusVassalage({focusId,houses,sheetVassals,sheetSuzera
     if(!old||SHEET_RANK[v.status]>SHEET_RANK[old.status])sheetByHouse.set(v.linkedHouseId,v);
   }
   const vassals=[...index.values()].filter(h=>parentOf(h.id)===focusId)
-    .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(h=>{
+    .sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)).map(h=>{
       const row=sheetByHouse.get(h.id);
       const sheet:SourceCheck=sheetVassals===null?'nao_consultada':
         !row?'ausente':row.status==='approved'?'confere':
@@ -150,7 +151,7 @@ export function reconcileFocusVassalage({focusId,houses,sheetVassals,sheetSuzera
   }
 
   const minorVassals=(sheetVassals??[]).filter(v=>!v.linkedHouseId)
-    .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+    .sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
   const rows=[...(suzerain?[suzerain]:[]),...vassals];
   const divergences=outside.length+rows.filter(r=>
     r.sheet==='ausente'||r.sheet==='proposta'||r.sheet==='encerrada').length;

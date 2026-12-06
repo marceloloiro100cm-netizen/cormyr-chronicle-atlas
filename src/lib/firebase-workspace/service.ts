@@ -1,17 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- server validates rows against original source contracts. */
-import {createFirebaseCloudReadonly,CloudAccessError} from '../../../scripts/firebase/cloud-readonly-service.mjs';
-import {readWorkspaceTable} from '../../../scripts/firebase/workspace-import.mjs';
-import {createFirebaseCloudMail,CloudMailError} from '../../../scripts/firebase/cloud-mail-service.mjs';
-import {cloudMailRuntimeApproved} from '../../../scripts/firebase/cloud-mail-runtime-approval.mjs';
-import {mailReceiptId} from '../../../scripts/firebase/cloud-mail-receipt-core.mjs';
-import {actionEconomyEnabled} from '../../../scripts/firebase/mail-action-priority.mjs';
+import {createFirebaseCloudReadonly,CloudAccessError} from '../../server/firebase/cloud-readonly-service.mjs';
+import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
+import {createFirebaseCloudMail,CloudMailError} from '../../server/firebase/cloud-mail-service.mjs';
+import {cloudMailRuntimeApproved} from '../../server/firebase/cloud-mail-runtime-approval.mjs';
+import {mailReceiptId} from '../../server/firebase/cloud-mail-receipt-core.mjs';
+import {actionEconomyEnabled} from '../../server/firebase/mail-action-priority.mjs';
 import {projectCloudLetters} from '../mail/firebase-operational-mail';
 import {originalMailSend,originalMailBatch,originalMailReply,originalReplyDraft,composerOptions,OriginalMailBridgeError} from '../mail/firebase-original-send';
 import {dateKey,parseDate,annualEvents} from '../calendar/harptos';
 import {canReadLetterAs,canReadReply,mailPage,mailTrashPage,mailInsights,mailInsightsGrouped,mailOverviewGrouped,type MailDataset} from '../mail/mail-page-contract';
-import {readWorkspaceSpy,loadImportedSpyData} from '../../../scripts/firebase/workspace-spy.mjs';
+import {readWorkspaceSpy,loadImportedSpyData} from '../../server/firebase/workspace-spy.mjs';
 import {commitSpyAction,SpyWriteError} from './operational-spy-write';
-import {readSpyOverlay,projectSpyOverlay} from '../../../scripts/firebase/workspace-spy-overlay.mjs';
+import {readSpyOverlay,projectSpyOverlay} from '../../server/firebase/workspace-spy-overlay.mjs';
 import {commitSpyMission,previewSpyMission,spyMissionMethod}
  from './operational-spy-missions';
 import {SpyOperationError,spyDigest} from './operational-spy-context';
@@ -23,19 +23,19 @@ import type {HouseState} from '../house/types';
 import {projectWorkspaceMailTables, type WorkspaceMailTables} from '../mail/firebase-workspace-mail';
 import {mergeHouseRuleCatalog} from '../house/firebase-house-rules-core';
 import {houseReleaseReadiness} from '../house/firebase-house-release-readiness';
-import {readOperationalHouseRules} from '../../../scripts/firebase/cloud-house-rules-service.mjs';
+import {readOperationalHouseRules} from '../../server/firebase/cloud-house-rules-service.mjs';
 import {constructionStateHash} from '../house/firebase-construction-transaction';
 import {operationalHouseEconomyIsReconciled} from '../house/firebase-house-read-integrity';
 import {createFirebaseLetterConsequences,LetterConsequenceError} from '../house/firebase-letter-consequences';
 import {queryRows,type Row,type QueryStep} from './query';
 import {createHash,randomUUID} from 'node:crypto';
-import {planEventSave,parseEventDate,isEventId} from '../../../scripts/firebase/cloud-schedule-events-core.mjs';
+import {planEventSave,parseEventDate,isEventId} from '../../server/firebase/cloud-schedule-events-core.mjs';
 import {absoluteDay,fromAbsoluteDay,weekPeriod,festivalsInRange,fixedFestivalEntries,
- visibleForRegions,dateKeyOf,type HubFestival} from '../../../scripts/firebase/hub-temporal-core.mjs';
+ visibleForRegions,dateKeyOf,type HubFestival} from '../../server/firebase/hub-temporal-core.mjs';
 import {NARRATION_GROUPS} from '../mail-groups';
 import {retroactiveGeneralCandidates} from '../mail/retroactive-general';
-import {listCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
-import {listOperationalHouses,toCampaignHouseRow,toHouseCatalogRow} from '../../../scripts/firebase/operational-houses.mjs';
+import {listCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
+import {listOperationalHouses,toCampaignHouseRow,toHouseCatalogRow} from '../../server/firebase/operational-houses.mjs';
 import {readOperationalHouseLedger,mergeHouseLedger} from './operational-house-ledger';
 import {readAllPaged} from './paged-read';
 import {readOperationalRecordDocs,projectOperationalRecords,
@@ -52,9 +52,10 @@ import {listEditorLetters,reviewLetter,NewspaperLetterError} from '../newspaper/
 import {clearPublicCache} from '../server/public-cache.server';
 import {OVERLAY_TABLES,isOverlayTable,mergeOverlay,readOverlayRows,clearOverlayCache,planOverlayMutation,commitOverlayPlan,
  TableOverlayError} from './operational-table-overlay';
-import {deletedNewspaperIds,markNewspaperDeleted} from '../../../scripts/firebase/newspaper-deleted.mjs';
+import {deletedNewspaperIds,markNewspaperDeleted} from '../../server/firebase/newspaper-deleted.mjs';
 import {readRuntimeApprovals,setRuntimeApprovals,RuntimeApprovalError} from './runtime-approvals';
 import {readAgeRegistry,projectAgeDashboard,projectHouseAges,listAgeTransitions,CharacterAgesError} from './operational-character-ages';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type Scope={uid:string;profile:'narrador'|'jogador'|'editor';playerId:string|null;memberHouseIds:string[];editHouseIds:string[]};
 const denied=()=>{throw new CloudAccessError('access_denied',403);};
@@ -677,6 +678,11 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     catch(e){if(e instanceof NewspaperStaffError)throw new CloudAccessError(e.code,e.status);throw e;}
    }
    if(name==='noble_house_gm_notes'){
+    if(!admin)denied();
+    return rows(name);
+   }
+   // Rascunhos e aprovações de traduções públicas: só o Narrador.
+   if(name==='campaign_public_translations'){
     if(!admin)denied();
     return rows(name);
    }
@@ -1384,7 +1390,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
      id:p['id'],name:typeof p['name']==='string'?p['name']:'Jogador',
      houses:links.filter((m:Row)=>m['player_id']===p['id']&&
        activeRecipientHouses.has(m['house_id'])).map((m:Row)=>m['house_id']),
-    })).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+    })).sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
     // Original SQL LEFT JOIN: a season-two House without a sheet is still
     // addressable and simply has no court, units or version yet.
     const housesOut=allHouses.filter(h=>h['season']===2&&houseAllowed(h['id']))
@@ -1409,7 +1415,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
          .map((u:any)=>({id:u.id,name:typeof u.name==='string'?u.name:'',
           available:u.destroyed!==true&&u.destroyed!=='true'})),
        };
-      }).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
+      }).sort((a,b)=>String(a.name).localeCompare(String(b.name),CAMPAIGN_LOCALE_TAG));
     // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
     // que escrevem missivas, sem expor o restante das aprovações.
     const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();

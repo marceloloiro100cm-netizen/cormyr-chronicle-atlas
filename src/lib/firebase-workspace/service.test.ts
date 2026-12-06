@@ -2,14 +2,14 @@ import {beforeEach,describe,it,expect,vi} from 'vitest';
 const f=vi.hoisted(()=>({scope:{uid:'a',profile:'jogador',playerId:'pa',memberHouseIds:['ashkar'],editHouseIds:['ashkar']} as any,tables:{} as Record<string,any[]>,after:null as any,calls:0,
  runtimeReady:false,liveRound:2,cloudReceipts:[] as any[],cloudLetters:[] as any[],cloudModeration:[] as any[],cloudVersions:[] as any[],cloudNotes:[] as any[],hubAudit:[] as any[],events:[] as any[],economies:[] as any[],writes:[] as any[],schedule:vi.fn(),deliverScheduled:vi.fn(),ack:vi.fn(),send:vi.fn(),batch:vi.fn(),reply:vi.fn(),
  unread:vi.fn(),noAction:vi.fn(),cancel:vi.fn(),restore:vi.fn(),edit:vi.fn()}));
-vi.mock('../../../scripts/firebase/workspace-import.mjs',()=>({workspaceTables:new Set(),readWorkspaceTable:async(_d:any,_s:any,n:string)=>{
+vi.mock('../../server/firebase/workspace-import.mjs',()=>({workspaceTables:new Set(),readWorkspaceTable:async(_d:any,_s:any,n:string)=>{
  if(!(n in f.tables))throw Error('workspace_source_table_missing');return f.tables[n];
 }}));
-vi.mock('../../../scripts/firebase/cloud-readonly-service.mjs',()=>({CloudAccessError:class extends Error{constructor(public code:string,public status=403){super(code);}},createFirebaseCloudReadonly:()=>({
+vi.mock('../../server/firebase/cloud-readonly-service.mjs',()=>({CloudAccessError:class extends Error{constructor(public code:string,public status=403){super(code);}},createFirebaseCloudReadonly:()=>({
  workspaceScope:async()=>{f.calls++;return f.after&&f.calls>1?f.after:f.scope;},workspaceCalendar:async()=>({year:1522,month:0,day:1,festival:null,version:1}),getCalendar:async()=>({year:1522,month:0,day:1,version:1}),
  getHouse:async(_t:string,h:string)=>({state:{houseId:h,units:[]},version:7}),
 })}));
-vi.mock('../../../scripts/firebase/cloud-mail-service.mjs',()=>({
+vi.mock('../../server/firebase/cloud-mail-service.mjs',()=>({
  CloudMailError:class extends Error{constructor(public code:string,public status=403){super(code);}},
  createFirebaseCloudMail:()=>({markRead:f.ack,send:f.send,sendBatch:f.batch,reply:f.reply,
   markUnread:f.unread,setNoAction:f.noAction,cancel:f.cancel,restore:f.restore,edit:f.edit,schedule:f.schedule,deliverScheduled:f.deliverScheduled}),
@@ -149,7 +149,7 @@ describe('real Firebase workspace boundary',()=>{
  });
  it('reconciles approved Cloud read receipts without changing imported letters',async()=>{
   // A real receipt is stored under its source-bound SHA-256 document ID.
-  const {mailReceiptId}=await import('../../../scripts/firebase/cloud-mail-receipt-core.mjs');
+  const {mailReceiptId}=await import('../../server/firebase/cloud-mail-receipt-core.mjs');
   f.runtimeReady=true;
   f.cloudReceipts=[
    {id:mailReceiptId('a','imported','mine'),data:{viewerUid:'a',source:'imported',letterId:'mine',readAt:'2026-11-19T11:00:00Z'}},
@@ -227,7 +227,7 @@ describe('real Firebase workspace boundary',()=>{
    .toEqual([{number:2,status:'open'}]);
  });
  it('does not trust receipts from an unapproved Cloud runtime',async()=>{
-  const {mailReceiptId}=await import('../../../scripts/firebase/cloud-mail-receipt-core.mjs');
+  const {mailReceiptId}=await import('../../server/firebase/cloud-mail-receipt-core.mjs');
   f.cloudReceipts=[{id:mailReceiptId('a','imported','mine'),data:{viewerUid:'a',source:'imported',letterId:'mine',readAt:'2026-11-19T11:00:00Z'}}];
   expect((await run({kind:'query',table:'letter_receipts',steps:[]})).data).toEqual([]);
  });

@@ -9,7 +9,8 @@ import {
   type MailDataset,type MailFilters,type MailLetter,type MailReply,
   type MailPlayer,type MailMembership,type MailHouse,type MailRound,
 } from './mail-page-contract';
-import {readWorkspaceTable} from '../../../scripts/firebase/workspace-import.mjs';
+import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type VerifiedWorkspaceMailScope={
   /** 'editor' = Editor-Chefe: leitura de missivas entregues, sem Casa. */
@@ -225,10 +226,10 @@ export function projectWorkspaceMailOptions(
     if(typeof n==='number'&&Number.isSafeInteger(n)&&n>=0)weeks.add(n);
   }
   const pairs=(items:Map<string,string>)=>[...items].sort((a,b)=>
-    a[1].localeCompare(b[1],'pt-BR')).map(([id,label])=>({id,label}));
+    a[1].localeCompare(b[1],CAMPAIGN_LOCALE_TAG)).map(([id,label])=>({id,label}));
   return {readOnly:true,verifiedViewerScope:true,
     houses:data.houses.filter(h=>idsSafe(h.id)&&h.name.length<=256)
-      .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))
+      .sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG))
       .map(h=>({id:h.id,label:h.name})),
     weeks:[...weeks].sort((a,b)=>b-a),
     courts:pairs(courts),units:pairs(units),

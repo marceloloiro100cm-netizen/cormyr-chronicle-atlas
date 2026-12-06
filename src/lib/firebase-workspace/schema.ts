@@ -935,6 +935,42 @@ export type Database = {
           },
         ]
       }
+      campaign_public_translations: {
+        Row: {
+          id: string
+          entity_type: string
+          entity_id: string
+          field_name: string
+          locale: string
+          translated_text: string
+          review_state: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          entity_type: string
+          entity_id: string
+          field_name: string
+          locale: string
+          translated_text: string
+          review_state: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          entity_type?: string
+          entity_id?: string
+          field_name?: string
+          locale?: string
+          translated_text?: string
+          review_state?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       campaign_translations: {
         Row: {
           entity_id: string

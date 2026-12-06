@@ -3,12 +3,12 @@
  * transaction with the SAME weekly and commission gates as manual publishing.
  */
 import {createHash} from 'node:crypto';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 // @ts-expect-error -- Legacy temporal runtime has no global declaration (same as House consumers).
-import {validateHarptosDate,harptosKey} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
-import {validateEditorialContent} from '../../../scripts/firebase/cloud-editorial-content.mjs';
-import {commissionIdsOf} from '../../../scripts/firebase/newspaper-core.mjs';
+import {validateHarptosDate,harptosKey} from '../../server/firebase/stage-temporal-emulator.mjs';
+import {validateEditorialContent} from '../../server/firebase/cloud-editorial-content.mjs';
+import {commissionIdsOf} from '../../server/firebase/newspaper-core.mjs';
 import {dateOrdinal} from './editing';
 
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex');

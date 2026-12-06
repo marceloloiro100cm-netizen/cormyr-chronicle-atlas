@@ -4,7 +4,7 @@
  * das Casas por aqui: um download, uma interpretação, uma validação de brasão.
  * Nunca lê fichas nem dados privados.
  */
-import {houseNameKey} from '../../scripts/firebase/house-name-key.mjs';
+import {houseNameKey} from '../server/firebase/house-name-key.mjs';
 
 const rec=(v:unknown):v is Record<string,unknown>=>Boolean(v)&&typeof v==='object'&&!Array.isArray(v);
 const text=(v:unknown,max=160)=>typeof v==='string'?v.trim().slice(0,max):'';
@@ -52,6 +52,18 @@ export function archiveHouseRows(data:unknown):ArchiveHouseRow[]{
   }
  }
  return out;
+}
+
+export type ArchiveRegionText=Readonly<{name:string;description:string}>;
+
+/** Nome e descrição em português de cada região do acervo, na ordem do acervo. */
+export function archiveRegionTexts(data:unknown):ArchiveRegionText[]{
+ if(!rec(data)||!Array.isArray(data['regions']))return [];
+ return data['regions'].flatMap(region=>{
+  if(!rec(region))return [];
+  const name=text(region['name'],80);
+  return name?[{name,description:text(region['description'],12_000)}]:[];
+ });
 }
 
 let pending:Promise<string>|null=null;

@@ -8,6 +8,7 @@ import {HouseAssetCard,HouseAssetGrid} from './asset-card';
 import {legacyCatalogEffects} from '@/lib/house/holding-accounting';
 import {acquiredFirst} from '@/lib/house/acquired-first';
 import {RESOURCE_NAMES,type CatalogItem,type HouseState,type Holding,type Requirement} from '@/lib/house/types';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Section='domains'|'fortifications'|'economy'|'spy';
 type Run=(action:'condition'|'domain_edit'|'domain_delete',args:Record<string,unknown>,reason:string)=>Promise<boolean>;
@@ -161,7 +162,7 @@ export function HouseAssetCatalog({section,state,catalog,canEdit,busy,onBuy,onCo
     (acquisition==='acquired'?acquired:!acquired))&&
    [item.name,item.description,item.original,section==='spy'?spyCatalogExplanation(item.id)?.summary??'':'',
     ...state.holdings.filter(h=>h.itemId===item.id).flatMap(h=>[h.name,...h.effects.map(e=>e.description)])]
-    .join(' ').toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'));
+    .join(' ').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).includes(search.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG));
  });
  // One stable order across Terras, Fortificações, Economia and Espionagem.
  const orderedVisible=acquiredFirst(visible,acquiredIds);

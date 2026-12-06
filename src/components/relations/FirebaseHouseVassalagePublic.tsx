@@ -1,6 +1,7 @@
 import {useMemo} from 'react';
 import {canonicalSuzerain} from '@/lib/relations/vassalage-sources';
 import {ARCHIVE_HOUSES as houses,ARCHIVE_INDEX as index} from '@/lib/relations/archive-vassalage';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Vassalagem da Casa para jogadores e Redação. Só usa a hierarquia do acervo
@@ -17,7 +18,7 @@ export function FirebaseHouseVassalagePublic({houseId,onContest,onChoose}:{
   const house=index.get(houseId);
   const suzerain=useMemo(()=>canonicalSuzerain(house,index),[house]);
   const vassals=useMemo(()=>houses.filter(h=>!h.extinct&&canonicalSuzerain(h,index)===houseId)
-    .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')),[houseId]);
+    .sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)),[houseId]);
   if(!house)return null;
   const link=(id:string)=><button type="button" className="font-semibold underline-offset-2 hover:underline"
     onClick={()=>onChoose?.(id)}>{index.get(id)?.name??id}</button>;

@@ -1,8 +1,8 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
-import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
-import {txReadHouseDoc} from '../../../scripts/firebase/operational-houses.mjs';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
+import {chooseCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
+import {txReadHouseDoc} from '../../server/firebase/operational-houses.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 /**
  * Safe, per-House operational economy read. No Firestore response bodies from
  * private documents are forwarded: only an allowlisted projection is returned.
@@ -16,7 +16,7 @@ import {calculateFirebaseHouseEconomy} from './firebase-economic-readonly';
 import {monthFromHarptosDate} from '@/lib/calendar/house-time-impact';
 // The shared Harptos validator is JavaScript-only.
 // @ts-expect-error The .mjs module has no TypeScript declaration.
-import {validateHarptosDate} from '../../../scripts/firebase/stage-temporal-emulator.mjs';
+import {validateHarptosDate} from '../../server/firebase/stage-temporal-emulator.mjs';
 
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');

@@ -4,7 +4,7 @@ const state=vi.hoisted(()=>({
   memberHouseIds:['h1'],editHouseIds:['h1']} as any,
  rows:{} as Record<string,any[]>,
 }));
-vi.mock('../../../scripts/firebase/cloud-readonly-service.mjs',()=>({
+vi.mock('../../server/firebase/cloud-readonly-service.mjs',()=>({
  createFirebaseCloudReadonly:()=>({workspaceScope:async()=>state.viewer}),
 }));
 vi.mock('./service',()=>({

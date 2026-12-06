@@ -7,6 +7,7 @@ import type {OfflineEditionBackup} from '@/lib/newspaper/offline-draft';
 import type {RecoveryCandidate} from '@/lib/newspaper/working-draft';
 import {NewspaperRecovery} from './NewspaperRecovery';
 import {NewspaperAudit} from './NewspaperAudit';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /** Drafts may retain imported technical numbers; none are official issues. */
 export const issueLabel=(edition:NewspaperEdition)=>edition.state==='draft'? 'Rascunho (sem número oficial)':`Nº ${edition.edition_no}`;
@@ -116,7 +117,7 @@ export function NewspaperArchive(props:{
     <p>Cada salvamento guarda a versão anterior. Restaure uma delas na tela e depois salve ou descarte.</p>
     {props.revisions.length===0?<p className="folha-empty-copy">Ainda não há versões anteriores desta edição.</p>:
      <ul className="folha-revision-list">{props.revisions.map(r=><li key={r.id}>
-      <span>Versão {r.previous_version} · {new Date(r.changed_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span>
+      <span>Versão {r.previous_version} · {new Date(r.changed_at).toLocaleString(CAMPAIGN_LOCALE_TAG,{dateStyle:'short',timeStyle:'short'})}</span>
       <small>{(r.snapshot.blocks?.length??0)} elemento(s)</small>
       <button type="button" disabled={busy||current.state==='published'||current.state==='archived'}
        onClick={()=>props.onRestoreRevision(r)}>Restaurar</button></li>)}</ul>}
@@ -127,7 +128,7 @@ export function NewspaperArchive(props:{
      integral para guardar um arquivo; Recuperar grava a versão na edição em andamento, depois de confirmar.</p>
     {backups.slice(0,100).map((backup,index)=><div key={backup.editionId+':'+backup.updatedAt+':'+index} className="folha-archive-row">
      <div className="folha-archive-meta"><strong>{backup.snapshot.title}</strong>
-      <small>{backup.snapshot.subtitle?backup.snapshot.subtitle+' · ':''}{new Date(backup.updatedAt).toLocaleString('pt-BR')}</small></div>
+      <small>{backup.snapshot.subtitle?backup.snapshot.subtitle+' · ':''}{new Date(backup.updatedAt).toLocaleString(CAMPAIGN_LOCALE_TAG)}</small></div>
      <div className="folha-check-actions">
       <button type="button" onClick={()=>props.onExportLocalBackup?.(backup,'txt')}>Baixar texto (.txt)</button>
       <button type="button" onClick={()=>props.onExportLocalBackup?.(backup,'json')}>Cópia integral (.json)</button>

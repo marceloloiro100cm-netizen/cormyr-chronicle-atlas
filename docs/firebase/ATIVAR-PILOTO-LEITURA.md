@@ -13,7 +13,7 @@ O código da leitura já está pronto e publicado:
   (`src/routes/firebase-access.tsx`, componentes `src/components/houses/Firebase*`);
 - a API `/api/firebase-cloud-read` já passa pela barreira do modo arquivo
   (`src/lib/archive-only.ts`) e só lê com token Firebase válido, acesso ativo
-  e escopo por Casa (`scripts/firebase/cloud-readonly-service.mjs`);
+  e escopo por Casa (`src/server/firebase/cloud-readonly-service.mjs`);
 - ela lê os estágios `migrationDomainStage`, `migrationAuthStage`,
   `migrationNobleHouseStage`, `migrationTimeEngineStage`,
   `migrationNewspaperRuntimeStage` e `migrationSpyStage`, exatamente os seis

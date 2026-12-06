@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as HASH} from '../../server/firebase/validators.mjs';
 /**
  * Narrator-only House activation client. One authorized Firestore transaction
  * per House, not a potentially timed-out multi-House HTTP request.

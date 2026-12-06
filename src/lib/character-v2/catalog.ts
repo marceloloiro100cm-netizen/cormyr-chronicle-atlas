@@ -1,3 +1,4 @@
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 /**
  * Lote 01 — inventário versionado, NÃO um motor de efeitos.
  *
@@ -40,7 +41,7 @@ export type CharacterTrait = Readonly<{
   aliases:readonly string[];
 }>;
 export function normalizeTraitName(value:string):string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(CAMPAIGN_LOCALE_TAG)
     .replace(/[^a-z0-9]+/g,' ').trim();
 }
 function slug(value:string){return normalizeTraitName(value).replace(/ /g,'-');}

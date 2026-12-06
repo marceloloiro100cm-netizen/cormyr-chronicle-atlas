@@ -1,4 +1,4 @@
-import {CORMYR_REGIONS} from '../../../scripts/firebase/cloud-relations-catalog.mjs';
+import {CORMYR_REGIONS} from '../../server/firebase/cloud-relations-catalog.mjs';
 
 /**
  * Cartas à Redação de A Folha Sem Selo: regras compartilhadas pelo formulário
@@ -51,17 +51,3 @@ export function normalizeLetter(input:unknown):LetterCheck{
   return {ok:true,value:{characterName,region,text}};
 }
 
-/** Mensagem para o visitante a partir do código de erro do servidor. */
-export function letterErrorMessage(code:string):string{
-  return ({
-    invalid_name:'O nome do personagem não foi aceito.',
-    invalid_region:'Escolha uma região da lista.',
-    text_too_short:`A carta precisa ter pelo menos ${LETTER_LIMITS.textMin} caracteres.`,
-    text_too_long:`A carta pode ter no máximo ${LETTER_LIMITS.textMax} caracteres.`,
-    links_not_allowed:'Cartas à Redação não levam endereços de sites.',
-    visitor_daily_limit:'Este aparelho já enviou as cartas permitidas hoje. Tente amanhã.',
-    daily_limit:'A Redação recebeu muitas cartas hoje. Tente amanhã.',
-    queue_full:'A pilha de cartas da Redação está cheia. Tente mais tarde.',
-    letters_unavailable:'O correio da Redação está fechado no momento.',
-  } as Record<string,string>)[code]??'Não foi possível enviar a carta agora.';
-}

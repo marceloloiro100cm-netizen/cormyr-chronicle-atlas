@@ -7,7 +7,7 @@
 import {initializeApp,applicationDefault} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
 import {getFirestore} from 'firebase-admin/firestore';
-import {listCurrentAccountAccess} from './operational-account-access.mjs';
+import {listCurrentAccountAccess} from '../../src/server/firebase/operational-account-access.mjs';
 import {createWorkspaceService} from '../../src/lib/firebase-workspace/service';
 
 const classify=(e:unknown):string=>{

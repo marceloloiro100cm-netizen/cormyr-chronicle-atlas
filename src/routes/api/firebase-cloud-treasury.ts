@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseCloudTreasury,CloudTreasuryError}
-  from '../../../scripts/firebase/cloud-house-treasury-service.mjs';
+  from '../../server/firebase/cloud-house-treasury-service.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 
 /** Firestore Admin only. This endpoint never changes imported migration

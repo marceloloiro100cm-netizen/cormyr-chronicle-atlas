@@ -46,7 +46,7 @@ export async function handleFirebaseNewspaperMedia(request:Request):Promise<Resp
  // Loading this heavy server-only module at route registration can prevent
  // Nitro from ever entering this handler. Keep invalid-auth rejection cheap.
  let mediaErrorClass:typeof import('@/lib/newspaper/firebase-newspaper-media.server').NewspaperMediaError|undefined;
- let accessErrorClass:typeof import('../../../scripts/firebase/cloud-readonly-service.mjs').CloudAccessError|undefined;
+ let accessErrorClass:typeof import('../../server/firebase/cloud-readonly-service.mjs').CloudAccessError|undefined;
  try{
   const reader=request.body?.getReader();
   if(!reader)return fail(400,'invalid_request');
@@ -91,7 +91,7 @@ export async function handleFirebaseNewspaperMedia(request:Request):Promise<Resp
   phase='service';
   const [mediaModule,accessModule]=await Promise.all([
    import('@/lib/newspaper/firebase-newspaper-media.server'),
-   import('../../../scripts/firebase/cloud-readonly-service.mjs'),
+   import('../../server/firebase/cloud-readonly-service.mjs'),
   ]);
   mediaErrorClass=mediaModule.NewspaperMediaError;
   accessErrorClass=accessModule.CloudAccessError;

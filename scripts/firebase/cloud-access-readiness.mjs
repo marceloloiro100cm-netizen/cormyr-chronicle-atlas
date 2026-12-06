@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Read-only, bounded readiness probe for Firebase Cloud.
  * Uses the already-configured GitHub OIDC service account. Does not mutate

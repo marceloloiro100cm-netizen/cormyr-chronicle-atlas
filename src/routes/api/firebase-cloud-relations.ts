@@ -3,7 +3,7 @@ import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 import {
   CloudRelationsError,createFirebaseCloudRelations,
-} from '../../../scripts/firebase/cloud-relations-service.mjs';
+} from '../../server/firebase/cloud-relations-service.mjs';
 
 /**
  * Private Teia de Relações API.

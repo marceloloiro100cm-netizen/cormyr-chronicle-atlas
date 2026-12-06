@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseHouseRulesService}
- from '../../../scripts/firebase/cloud-house-rules-service.mjs';
+ from '../../server/firebase/cloud-house-rules-service.mjs';
 import {catalogSchema} from '@/lib/house/schemas';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 

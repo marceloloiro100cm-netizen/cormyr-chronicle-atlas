@@ -1,4 +1,4 @@
-import {HEX64 as HASH} from './validators.mjs';
+import {HEX64 as HASH} from '../../src/server/firebase/validators.mjs';
 /**
  * Owner-approved one-off Firestore correction, 21 Marpenoth 1522:
  * undo the accidental operational week 3 -> 4 while retaining the intended
@@ -11,9 +11,9 @@ import {HEX64 as HASH} from './validators.mjs';
 import {fileURLToPath} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
-import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
-import {publishEvent} from './cloud-schedule-events-core.mjs';
+import {effectiveCloudCalendar} from '../../src/server/firebase/cloud-operational-calendar.mjs';
+import {cloudMailRuntimeApproved} from '../../src/server/firebase/cloud-mail-runtime-approval.mjs';
+import {publishEvent} from '../../src/server/firebase/cloud-schedule-events-core.mjs';
 
 const PROJECT='cormyr';
 const TARGET=Object.freeze({year:1522,month:9,day:21,festival:null});

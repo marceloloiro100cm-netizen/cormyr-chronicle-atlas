@@ -4,7 +4,7 @@ import {createFirebaseRestAuth, memoryStorage} from './firebase-rest-auth';
 import {googleAuthFeedback} from './firebase-google-popup';
 import {FirebaseGoogleSignIn} from '@/components/firebase/FirebaseGoogleSignIn';
 import {firebaseAccountActionEnabled} from '@/lib/firebase-workspace/account-feature-gates';
-import {createFirebaseAccountService} from '../../../scripts/firebase/cloud-account-service.mjs';
+import {createFirebaseAccountService} from '../../server/firebase/cloud-account-service.mjs';
 
 const snapshot = 'a'.repeat(64);
 

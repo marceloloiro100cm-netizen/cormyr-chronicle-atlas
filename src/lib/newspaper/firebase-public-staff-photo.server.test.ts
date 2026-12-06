@@ -1,7 +1,7 @@
 import {describe,expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 const overlay=vi.hoisted(()=>({rows:null as Record<string,unknown>[]|null}));
-vi.mock('../../../scripts/firebase/workspace-import.mjs',()=>({
+vi.mock('../../server/firebase/workspace-import.mjs',()=>({
  readWorkspaceTable:async()=>[{id:'staff-1',name:'Edwina',photo_path:'portrait.png'}],
 }));
 vi.mock('./firebase-newspaper-staff.server',()=>({readNewspaperStaffOverlay:async()=>overlay.rows}));

@@ -1,18 +1,18 @@
-import {UUID} from '../../../scripts/firebase/validators.mjs';
+import {UUID} from '../../server/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firestore Admin valida as fontes. */
 /**
  * Item 10: pedidos pagos de notícias na economia operacional Firebase.
  * Sem Supabase, sem reescrever a importação e sem autoconceder permissões.
  */
 import {randomUUID,createHash} from 'node:crypto';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 import {constructionStateHash} from '../house/firebase-construction-transaction';
 import {verifiedEconomicState,calculateFirebaseHouseEconomy}
  from '../house/firebase-economic-readonly';
 import {chooseCurrentAccountAccess}
- from '../../../scripts/firebase/operational-account-access.mjs';
+ from '../../server/firebase/operational-account-access.mjs';
 import {commissionStory,rejectCommission,commissionRow,markCommissionsSeen,
- NewspaperError} from '../../../scripts/firebase/newspaper-core.mjs';
+ NewspaperError} from '../../server/firebase/newspaper-core.mjs';
 import type {Scope} from '../firebase-workspace/service';
 import {readAllPaged} from '../firebase-workspace/paged-read';
 

@@ -1,8 +1,8 @@
-import {UUID} from '../../../scripts/firebase/validators.mjs';
+import {UUID} from '../../server/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firebase Admin boundary. */
 import {createHash} from 'node:crypto';
-import {createFirebaseCloudReadonly} from '../../../scripts/firebase/cloud-readonly-service.mjs';
-import {readWorkspaceTable} from '../../../scripts/firebase/workspace-import.mjs';
+import {createFirebaseCloudReadonly} from '../../server/firebase/cloud-readonly-service.mjs';
+import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
 import {commitNewspaperStaffPhoto,NewspaperStaffError}
  from './firebase-newspaper-staff.server';
 

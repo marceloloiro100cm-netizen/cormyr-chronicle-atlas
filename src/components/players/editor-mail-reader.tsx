@@ -8,6 +8,7 @@ import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {isLetterRead,type ReceiptRef} from '@/lib/letters';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /**
  * Editor-Chefe (decisão do proprietário, 19/11/2026): lê toda missiva e
@@ -40,7 +41,7 @@ function savePauta(uid:string,items:PautaItem[]){
 }
 const when=(v:string|null|undefined)=>{
   if(!v)return 'sem data';
-  const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleDateString('pt-BR');
+  const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleDateString(CAMPAIGN_LOCALE_TAG);
 };
 
 export function EditorMailReader({userId}:{userId:string}){

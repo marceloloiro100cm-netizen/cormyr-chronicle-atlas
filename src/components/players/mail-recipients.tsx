@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {Panel} from './panel-data';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 type Props={
   data:Panel;
@@ -40,7 +41,7 @@ export function MailRecipientPicker({data,me,targets,onChange}:Props){
     (data.admin||!data.members.some(m=>m.player_id===me?.id&&m.house_id===h.id)));
   const selectedCount=targets.filter(t=>t.startsWith('h:')).length;
   const toNarrator=selected.has('narrator');
-  const cleanQuery=query.trim().toLocaleLowerCase('pt-BR');
+  const cleanQuery=query.trim().toLocaleLowerCase(CAMPAIGN_LOCALE_TAG);
   function toggleHouse(id:string){
     const token='h:'+id;
     onChange(selected.has(token)?targets.filter(t=>t!==token):[...targets.filter(t=>t!=='narrator'),token]);
@@ -73,12 +74,12 @@ export function MailRecipientPicker({data,me,targets,onChange}:Props){
     <div className="mail-recipient-regions">
       {GROUPS.map(group=>{
         const houses=eligibleHouses.filter(h=>recipientHouseRegion(h)===group.id)
-          .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+          .sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
         if(group.id==='other'&&!houses.length)return null;
         const marked=houses.filter(h=>selected.has('h:'+h.id)).length;
         const allSelected=houses.length>0&&marked===houses.length;
         const partlySelected=marked>0&&!allSelected;
-        const visible=houses.filter(h=>!cleanQuery||h.name.toLocaleLowerCase('pt-BR').includes(cleanQuery));
+        const visible=houses.filter(h=>!cleanQuery||h.name.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).includes(cleanQuery));
         return <section key={group.id} className={'mail-recipient-region'+(group.id==='other'?' mail-recipient-other':'')}
           aria-label={'Destinatários de '+group.label}>
           <div className="mail-recipient-region-head">

@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 export type DiplomaticHouse={id:string;name:string;region?:string;parentHouseId?:string|null;
   formerParentHouseId?:string|null;hierarchyKind?:string;hierarchyNote?:string;
   catalogOnly?:boolean;extinct?:boolean};
@@ -24,11 +25,11 @@ export function FirebaseRelationsHierarchy({houses,focus,onFocus}:{
   const confirmedConnected=new Set(confirmed.flatMap(h=>[h.id,h.parentHouseId!]));
   const isolated=extant.filter(h=>!connected.has(h.id));
   const regions=[...new Set(houses.map(h=>h.region).filter((r):r is string=>Boolean(r)))]
-    .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    .sort((a,b)=>a.localeCompare(b,CAMPAIGN_LOCALE_TAG));
   const filtered=houses.filter(h=>(!kind||h.hierarchyKind===kind)&&(!region||h.region===region)&&
     (!query||normal([h.name,h.region??'',indexed.get(h.parentHouseId??'')?.name??'',
       indexed.get(h.formerParentHouseId??'')?.name??''].join(' ')).includes(normal(query))))
-    .sort((a,b)=>(a.region??'').localeCompare(b.region??'','pt-BR')||a.name.localeCompare(b.name,'pt-BR'));
+    .sort((a,b)=>(a.region??'').localeCompare(b.region??'',CAMPAIGN_LOCALE_TAG)||a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
   useEffect(()=>{setPage(0);},[query,kind,region]);
   const max=Math.max(1,Math.ceil(filtered.length/24));
   return <section className="space-y-4" aria-label="Vassalagem documental das Casas de Cormyr">

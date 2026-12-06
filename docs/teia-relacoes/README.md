@@ -28,8 +28,8 @@ em [V1.9](./V1.9.md), ainda sob revisão na PR #763, sem publicação.
 
 ## Backend
 - Endpoint privado proposto: `src/routes/api/firebase-cloud-relations.ts`.
-- Serviço de domínio proposto: `scripts/firebase/cloud-relations-service.mjs`.
-- Regras puras e testes em `scripts/firebase/cloud-relations-core.mjs`.
+- Serviço de domínio proposto: `src/server/firebase/cloud-relations-service.mjs`.
+- Regras puras e testes em `src/server/firebase/cloud-relations-core.mjs`.
 - Persistência em coleções novas, sob runtime Firebase de campanha autorizado; **não alterar migrações históricas**.
 - Autenticação Firebase revogada verificada, conta ativa, perfil `narrador`, autorização operacional atual e `admin === true` **em toda operação**.
 - Firestore direto pelo navegador continua negado; sem endpoints públicos.
@@ -70,9 +70,9 @@ em [V1.9](./V1.9.md), ainda sob revisão na PR #763, sem publicação.
   relações direcionais, pactos, obrigações, entidades e histórico.
 - `src/components/relations/FirebaseNarratorConsequences.tsx`: fila de propostas
   e aprovação/rejeição manual, com seleção das fontes definitivas Firebase.
-- `scripts/firebase/cloud-relations-service.mjs`: leitura e escrita autenticada,
+- `src/server/firebase/cloud-relations-service.mjs`: leitura e escrita autenticada,
   versionamento otimista, idempotência, evidência obrigatoriamente final, auditoria.
-- `scripts/firebase/cloud-relations-core.mjs`: validação do domínio e dos efeitos.
+- `src/server/firebase/cloud-relations-core.mjs`: validação do domínio e dos efeitos.
 - `src/routes/api/firebase-cloud-relations.ts`: somente POST autenticado,
   indisponível sem `CORMYR_FIREBASE_CLOUD_RELATIONS_ENABLED=true`.
 - Entrada exclusiva no menu do Narrador em `FirebaseOfficialFrame` e
@@ -119,7 +119,7 @@ Nenhuma inteligência artificial cria relações automaticamente.
 
 ### Testes direcionados
 ```sh
-node --test scripts/firebase/cloud-relations-service.test.mjs
+node --test src/server/firebase/cloud-relations-service.test.mjs
 bun run test -- src/lib/relations/domain.test.ts
 bun run build
 bunx tsc --noEmit

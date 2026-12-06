@@ -201,11 +201,16 @@
       else if (!node.closest('.public-language-switcher')) translateAttributes(node);
     }
   }
-  // Public narrative translations use the same curated Supabase translations
-  // as the player area; missing entries always fall back to original Portuguese.
+  // Public narrative translations come from /api/public/translations (reviewed
+  // stage plus approved Narrator edits); missing entries fall back to Portuguese.
   let dictionary = {};
   let generation = 0;
   const originalsForRegion = new WeakMap();
+  // Same rule as regionSlug in src/lib/i18n/content-translations.ts ("Dragon Coast" → "dragon-coast").
+  function regionSlug(name) {
+    return String(name).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
   function translateRegionNarrative() {
     const regionName = document.getElementById('region-select')?.value;
     if (!regionName) return;
@@ -218,8 +223,10 @@
       const element = document.querySelector('#region-content ' + entry[0]);
       if (!element) return;
       if (!originalsForRegion.has(element)) originalsForRegion.set(element, element.innerHTML);
-      const key = 'region:' + regionName + ':' + entry[1];
-      const text = dictionary[key];
+      // Narrator edits use the region slug; older stage rows may use the raw name.
+      const slugKey = 'region:' + regionSlug(regionName) + ':' + entry[1];
+      const text = Object.prototype.hasOwnProperty.call(dictionary, slugKey)
+        ? dictionary[slugKey] : dictionary['region:' + regionName + ':' + entry[1]];
       // Metadata contains emphasized house names, so only replace safe text-only fields.
       if (entry[1] !== 'description') return;
       const original = originalsForRegion.get(element);

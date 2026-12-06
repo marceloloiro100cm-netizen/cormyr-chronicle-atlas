@@ -1,4 +1,4 @@
-import {UUID} from '../../../scripts/firebase/validators.mjs';
+import {UUID} from '../../server/firebase/validators.mjs';
 /**
  * A reply keeps its request id across a reload or an ambiguous network error.
  * Replaying the same id is deduplicated by the Firebase transaction.

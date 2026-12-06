@@ -1,4 +1,4 @@
-import {UUID} from './validators.mjs';
+import {UUID} from '../../src/server/firebase/validators.mjs';
 /**
  * Pure Drive sync rules (port of src/lib/drive-sync.ts and SQL 0003/0004/0005).
  * Canonical form and digests are byte-compatible with the files already in the

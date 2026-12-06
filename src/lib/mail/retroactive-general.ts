@@ -1,8 +1,9 @@
 import type {MailDataset,MailLetter} from './mail-page-contract';
 import {NARRATION_GROUPS} from '../mail-groups';
 import {parseDate} from '../calendar/harptos';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
-export const generalTitle=(s:string)=>s.normalize('NFC').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+export const generalTitle=(s:string)=>s.normalize('NFC').trim().toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).replace(/\s+/g,' ');
 const week=(l:MailLetter)=>l.delivery_week??l.letter_number;
 const general=(l:MailLetter)=>l.letter_kind==='geral'&&l.origin_house_id===null&&l.recipient_player_id===null&&
  l.deleted_at===null&&l.publication_state==='delivered'&&!l['reply_to_id']&&

@@ -3,6 +3,7 @@ import {formatDate} from '@/lib/calendar/harptos';
 import {cleanGalleryTitle} from '@/lib/gallery';
 import {mailWeekTimeline} from '@/lib/weekly-delivery';
 import type {Conversation,MailRow} from './chancelaria-model';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const str=(value:unknown)=>typeof value==='string'&&value.trim()?value.trim():null;
 
@@ -44,7 +45,7 @@ function itemDateLabel(letter:MailRow|null,reply:Record<string,unknown>|null,fal
  if(raw)return formatDate(raw);
  if(fallbackAt){
   const dt=new Date(fallbackAt);
-  if(Number.isFinite(dt.getTime()))return dt.toLocaleString('pt-BR');
+  if(Number.isFinite(dt.getTime()))return dt.toLocaleString(CAMPAIGN_LOCALE_TAG);
  }
  return 'Sem data informada';
 }

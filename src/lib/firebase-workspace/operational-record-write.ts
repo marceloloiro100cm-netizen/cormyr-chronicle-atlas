@@ -1,13 +1,13 @@
 import {assertTransactionActor} from './transaction-actor';
-import {runtimeApprovalEnabled} from '../../../scripts/firebase/runtime-approval-policy.mjs';
+import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-policy.mjs';
 /**
  * Escrita transacional do item 6. O snapshot migrado nunca é alterado.
  * A identidade do autor e as Casas editáveis são recebidas do Firebase Admin.
  */
 import {createHash,randomUUID} from 'node:crypto';
-import {chooseCurrentAccountAccess} from '../../../scripts/firebase/operational-account-access.mjs';
+import {chooseCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
 import {authorizeMediaTokens,PrivateMediaError} from './private-media-core';
-import {activeSeason2HouseScopeValid} from '../../../scripts/firebase/cloud-season2-house-scope.mjs';
+import {activeSeason2HouseScopeValid} from '../../server/firebase/cloud-season2-house-scope.mjs';
 import type {Scope} from './service';
 import {projectOperationalRecords,type RecordRow,type OperationalRecord} from './operational-records';
 

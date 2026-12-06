@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
-vi.mock('../../../scripts/firebase/newspaper-deleted.mjs',()=>({deletedNewspaperIds:async()=>new Set()}));
+vi.mock('../../server/firebase/newspaper-deleted.mjs',()=>({deletedNewspaperIds:async()=>new Set()}));
 import {legacyEditionBackupDocId,mediaBackupPath,readMediaWithBackup,writeMediaBackup}
  from './newspaper-media-backup.server';
 import {readPublishedNewspaperImage} from './firebase-published-image.server';

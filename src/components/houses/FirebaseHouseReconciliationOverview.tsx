@@ -6,6 +6,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {HouseReconciliationReport,HouseReconciliationStatus}
   from '@/lib/house/firebase-house-reconciliation-audit';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export const HOUSE_RECONCILIATION_PAGE_SIZE=8;
 export const HOUSE_RECONCILIATION_CONCURRENCY=2;
@@ -68,7 +69,7 @@ export function FirebaseHouseReconciliationOverview({
     .filter(h=>typeof h.id==='string'&&h.id.length>0&&
       h.id.length<=128&&!/[/\u0000-\u001f\u007f]/.test(h.id))
     .map(h=>[h.id,h] as const)).values())
-    .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||
+    .sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG)||
       a.id.localeCompare(b.id)),[houses]);
   const totalPages=Math.max(1,Math.ceil(unique.length/HOUSE_RECONCILIATION_PAGE_SIZE));
   const safePage=Math.min(page,totalPages-1);

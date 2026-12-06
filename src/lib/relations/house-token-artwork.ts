@@ -1,4 +1,4 @@
-import {houseNameKey} from '../../../scripts/firebase/house-name-key.mjs';
+import {houseNameKey} from '../../server/firebase/house-name-key.mjs';
 /** Visual-only public image index, from the user-provided public Google Drive folder.
  * https://drive.google.com/drive/folders/1B6ToR_DOCCVNsTicSscnKfw84NP8ncAn
  * Not an authorization source or a record of existing/active noble houses.

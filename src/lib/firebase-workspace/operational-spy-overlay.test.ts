@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {projectSpyOverlay} from '../../../scripts/firebase/workspace-spy-overlay.mjs';
+import {projectSpyOverlay} from '../../server/firebase/workspace-spy-overlay.mjs';
 
 const agentId='11111111-1111-4111-8111-111111111111';
 const opId='22222222-2222-4222-8222-222222222222';

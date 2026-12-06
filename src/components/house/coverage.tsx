@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ClipboardList, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const SOURCES = [
   { name: 'Guerra dos Tronos RPG', status: 'Parcial', covered: 'Sete recursos e alocações; criação guiada; terrenos, comunidades e fortificações; 17 tipos de tropas e quatro treinamentos; equipamentos; montarias; sobreviventes da tabela 10-6; Sorte e conversões; custos de vínculos vassalos.', missing: 'História mecânica de criação, ajustes individuais de 1d6, capacidade e evolução das fortificações, treino em campanha, prêmios individuais acima de Elite, ciclo completo de vassalos e combate de cerco.', ambiguity: 'Texto de habilidades e Disciplina de tropas mistas truncado: exige decisão registrada do Narrador. Dano da catapulta média, escadas/cordas/arpéus e preço de água/óleo não conciliados; Fogo Selvagem depende da adaptação de Cormyr.' },
@@ -26,7 +27,7 @@ const GAPS = [
 export function HouseCoverage() {
   const [filter, setFilter] = useState('Todas');
   const [search, setSearch] = useState('');
-  const visible = GAPS.filter(gap => (filter === 'Todas' || gap.kind === filter) && `${gap.title} ${gap.source} ${gap.items}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
+  const visible = GAPS.filter(gap => (filter === 'Todas' || gap.kind === filter) && `${gap.title} ${gap.source} ${gap.items}`.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG).includes(search.toLocaleLowerCase(CAMPAIGN_LOCALE_TAG)));
   return <section className="house-panel" aria-labelledby="house-coverage-title">
     <div className="house-section-heading"><h3 id="house-coverage-title">Cobertura e pendências</h3><ClipboardList size={22} className="text-primary" /></div>
     <p className="house-caption">Revisão de 24/10/2026 · Hub ainda parcial · Sem publicação nem migração automática de casas reais.</p>

@@ -1,12 +1,12 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseCloudReadonly,CloudAccessError}
-  from '../../../scripts/firebase/cloud-readonly-service.mjs';
+  from '../../server/firebase/cloud-readonly-service.mjs';
 import {ConstructionPreviewError,previewHouseConstruction}
   from '../../lib/house/firebase-construction-quote';
 import {crossOriginRejected} from '@/lib/server/request-origin';
-import {readWorkspaceTable} from '../../../scripts/firebase/workspace-import.mjs';
-import {readOperationalHouseRules} from '../../../scripts/firebase/cloud-house-rules-service.mjs';
+import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
+import {readOperationalHouseRules} from '../../server/firebase/cloud-house-rules-service.mjs';
 import {mergeHouseRuleCatalog} from '@/lib/house/firebase-house-rules-core';
 import {catalogSchema} from '@/lib/house/schemas';
 

@@ -1,7 +1,7 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseNarratorWeekDraft,NarratorWeekDraftError}
-  from '../../../scripts/firebase/cloud-narrator-week-draft.mjs';
+  from '../../server/firebase/cloud-narrator-week-draft.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 import {clearPublicCache} from '@/lib/server/public-cache.server';
 

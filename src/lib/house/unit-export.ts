@@ -3,6 +3,7 @@ import {UNIT_EQUIPMENT} from './equipment';
 import {unitMilitaryBonuses} from './military-bonuses';
 import {unitXpSummary} from './unit-progression';
 import {UNIT_SKILLS,UNIT_SKILL_NAMES,type HouseState,type Unit} from './types';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 /** Downloads only the unit already visible to the current authenticated viewer. */
 export async function exportUnitPdf(unit:Unit,state:HouseState,houseName:string){
@@ -16,7 +17,7 @@ export async function exportUnitPdf(unit:Unit,state:HouseState,houseName:string)
  const line=(value:unknown,max=175)=>pdf.splitTextToSize(safe(value),max);
  pdf.setFillColor(...shieldColor);pdf.rect(0,0,docWidth,43,'F');
  pdf.setTextColor(248,238,212);pdf.setFont('times','bold');pdf.setFontSize(13);
- pdf.text('CASA '+houseName.toLocaleUpperCase('pt-BR')+' · FICHA DE UNIDADE',pad,14);
+ pdf.text('CASA '+houseName.toLocaleUpperCase(CAMPAIGN_LOCALE_TAG)+' · FICHA DE UNIDADE',pad,14);
  pdf.setFontSize(19);pdf.text(line(unit.name),pad,26);
  pdf.setFont('helvetica','normal');pdf.setFontSize(9);
  pdf.text(unit.types.map(id=>UNIT_TYPES.find(t=>t.id===id)?.name??id).join(' / ')+' · '+(TRAINING[unit.training as keyof typeof TRAINING]?.name??unit.training),pad,36);

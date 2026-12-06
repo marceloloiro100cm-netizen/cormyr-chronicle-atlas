@@ -1,9 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebaseCloudReadonly,CloudAccessError}
-  from '../../../scripts/firebase/cloud-readonly-service.mjs';
+  from '../../server/firebase/cloud-readonly-service.mjs';
 import {loadImportedHouseSheets,HouseSourceError}
-  from '../../../scripts/firebase/workspace-house-source.mjs';
+  from '../../server/firebase/workspace-house-source.mjs';
 import {crossOriginRejected} from '@/lib/server/request-origin';
 import {cloudReadFailureCategory} from '@/lib/server/cloud-read-error-category';
 

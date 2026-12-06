@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {planEventSave,publishEvent} from './firebase/cloud-schedule-events-core.mjs';
-import {planFestivalSave} from './firebase/hub-temporal-core.mjs';
+import {planEventSave,publishEvent} from '../src/server/firebase/cloud-schedule-events-core.mjs';
+import {planFestivalSave} from '../src/server/firebase/hub-temporal-core.mjs';
 
 const source=path=>readFileSync(path,'utf8');
 const chronology=JSON.parse(source('public/cormyr/chronicle-timeline.json'));

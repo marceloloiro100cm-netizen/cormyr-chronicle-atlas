@@ -3,6 +3,8 @@ import {publicContentFirestore}
   from '@/lib/public/firebase-public-content-admin.server';
 import {readApprovedFirebasePublicTranslations}
   from '@/lib/public/firebase-public-content.server';
+import {readApprovedContentTranslationEdits}
+  from '@/lib/public/content-translation-edits.server';
 
 const SUPPORTED=['en','es','de'];
 const HEADERS={
@@ -10,8 +12,13 @@ const HEADERS={
   'X-Content-Type-Options':'nosniff',
 };
 
-/** Firebase-only; no archive, narrator text or translation DB is public by default. */
-async function readPublicTranslations(request:Request):Promise<Response>{
+/**
+ * Firebase-only; no archive, narrator text or translation DB is public by default.
+ * Two independent sources: the reviewed public-content stage and the
+ * Narrator's approved edits (which win). Either may be off; only when both
+ * are unavailable does the route answer 503.
+ */
+export async function readPublicTranslations(request:Request):Promise<Response>{
   const params=new URL(request.url).searchParams;
   const locale=params.get('locale');
   if(params.size!==1||!locale||!SUPPORTED.includes(locale))
@@ -24,16 +31,26 @@ async function readPublicTranslations(request:Request):Promise<Response>{
      process.env['FIREBASE_AUTH_EMULATOR_HOST'])
     return Response.json({error:'Traduções indisponíveis'},
       {status:503,headers:HEADERS});
-  try{
-    const result=await readApprovedFirebasePublicTranslations({
-      db:await publicContentFirestore(),snapshotId,
-      enabled:true,projectId:'cormyr',locale,
-    });
-    return Response.json(result,{status:200,headers:HEADERS});
-  }catch{
+  let db;
+  try{db=await publicContentFirestore();}
+  catch{
     return Response.json({error:'Traduções indisponíveis'},
       {status:503,headers:HEADERS});
   }
+  const [stage,edits]=await Promise.allSettled([
+    readApprovedFirebasePublicTranslations({
+      db,snapshotId,enabled:true,projectId:'cormyr',locale,
+    }),
+    readApprovedContentTranslationEdits({db,snapshotId,locale}),
+  ]);
+  if(stage.status==='rejected'&&edits.status==='rejected')
+    return Response.json({error:'Traduções indisponíveis'},
+      {status:503,headers:HEADERS});
+  const translations={
+    ...(stage.status==='fulfilled'?stage.value.translations:{}),
+    ...(edits.status==='fulfilled'?edits.value:{}),
+  };
+  return Response.json({translations},{status:200,headers:HEADERS});
 }
 export const Route=createFileRoute('/api/public/translations')({
   server:{handlers:{GET:async({request})=>readPublicTranslations(request)}},

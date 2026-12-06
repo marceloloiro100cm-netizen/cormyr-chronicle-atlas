@@ -6,7 +6,7 @@ import type {Auth} from 'firebase-admin/auth';
 import type {Firestore} from 'firebase-admin/firestore';
 import {prepareHouseEconomySeedDraft} from './firebase-economy-seed-preflight';
 import {monthFromHarptosDate} from '../calendar/house-time-impact';
-import {effectiveCloudCalendar} from '../../../scripts/firebase/cloud-operational-calendar.mjs';
+import {effectiveCloudCalendar} from '../../server/firebase/cloud-operational-calendar.mjs';
 import {advance} from './engine';
 import {constructionStateHash} from './firebase-construction-transaction';
 import type {HouseState} from './types';

@@ -1,5 +1,6 @@
 import type {SpyIntelligenceObjective} from './spy-intelligence-rules';
 import type {SpyDossier} from './spy-dossier.functions';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 export type SpyDossierAdminAction='reveal'|'revalidate'|'revoke';
 export type SpyDossierSubjectOption={
@@ -23,7 +24,7 @@ export function spyDossierActionOptions(
   return known.map(f=>{
    const name=f.snapshot['name'];
    return {objective,key:f.key,name:typeof name==='string'&&name.trim()?name:f.key};
-  }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  }).sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
  }
  const unique=new Map<string,SpyDossierSubjectOption>();
  for(const option of official){
@@ -31,5 +32,5 @@ export function spyDossierActionOptions(
   if((action==='reveal')===knownKeys.has(option.key))continue;
   if(!unique.has(option.key))unique.set(option.key,option);
  }
- return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,CAMPAIGN_LOCALE_TAG));
 }

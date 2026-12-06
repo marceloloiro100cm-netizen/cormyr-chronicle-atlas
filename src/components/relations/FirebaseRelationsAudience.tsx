@@ -6,6 +6,7 @@ import {relationsRequest,type AudienceOverview,type DiplomaticBulletin,
   type DiplomaticProposal,type BulletinPage} from './relations-audience-client';
 import {FirebaseRelationsIncoming} from './FirebaseRelationsIncoming';
 import {FirebaseHouseVassalagePublic} from './FirebaseHouseVassalagePublic';
+import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
 const typeLabels:Record<string,string>={
   alliance:'Aliança',treaty:'Tratado',trade:'Comércio',truce:'Trégua',
@@ -33,7 +34,7 @@ function BulletinMap({data,focus,onChoose}:{
   // Every published notice is counted. Pagination limits the SVG, not the graph.
   const neighbors=[...new Set(connected.map(row=>row.sourceHouseId===focus?
     row.targetHouseId:row.sourceHouseId).filter((id):id is string=>!!id))]
-    .sort((a,b)=>name(a).localeCompare(name(b),'pt-BR'));
+    .sort((a,b)=>name(a).localeCompare(name(b),CAMPAIGN_LOCALE_TAG));
   const pageSize=12,totalPages=Math.max(1,Math.ceil(neighbors.length/pageSize));
   const visible=neighbors.slice(page*pageSize,(page+1)*pageSize);
   return <section className="rounded-lg border border-amber-900/20 bg-[#fff8eb] p-3"

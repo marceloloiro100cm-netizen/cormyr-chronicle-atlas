@@ -7,7 +7,7 @@ import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {Icon} from '@/components/players/narrator/narrator-ui';
 import {clearUploadedReply,recoveredUploadedReply} from '@/lib/mail/reply-draft-recovery';
 import {ActionPriorityChoice} from './ActionPriorityChoice';
-import type {ActionPriority} from '../../../../scripts/firebase/mail-action-priority.mjs';
+import type {ActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
 
 export type ReplySubmitPayload={
  text:string;

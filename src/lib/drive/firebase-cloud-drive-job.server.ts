@@ -1,4 +1,4 @@
-import {HEX64 as SHA} from '../../../scripts/firebase/validators.mjs';
+import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Cloud-only Drive Scheduler boundary. This phase deliberately exposes a
  * read-only reconciliation audit, NOT a simulated successful Drive sync.
