@@ -7,7 +7,7 @@ const file=(path:string)=>readFileSync(path,'utf8');
 
 describe('Von der Harten · recuperação segura do recrutamento',()=>{
  it('reconcilia somente o domínio homologado a partir da ficha oficial',()=>{
-  const sql=file('docs/espionage/sql/0109_von_der_harten_spy_domain_location_2026_11_06.sql');
+  const sql=file('docs/archive/postgres/espionage/0109_von_der_harten_spy_domain_location_2026_11_06.sql');
   expect(sql).toContain("n.house_id='von-der-harten'");
   expect(sql).toContain("c.public_reviewed IS TRUE");
   expect(sql).toContain("lower(c.region)='crownlands'");

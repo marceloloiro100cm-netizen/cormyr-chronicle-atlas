@@ -1,15 +1,15 @@
 import {z} from 'zod';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {regionId} from '@/lib/house/regions';
 import {spyMissionOdds} from './spy-mission-probability';
 import {spyHouseTargetSchema} from './spy-house-targets.functions';
 
 type RpcResponse={data:unknown;error:{message:string}|null};
 type BrowserRpc=(name:string,args?:Record<string,unknown>)=>Promise<RpcResponse>;
-// Preserve the SupabaseClient receiver: rpc() accesses its internal REST client.
- // Extracting supabase.rpc as a bare function causes the official House list
+// Preserve the LooseWorkspaceDb receiver: rpc() accesses its internal REST client.
+ // Extracting workspaceDb.rpc as a bare function causes the official House list
  // and per-target mission odds to fail even for valid authenticated users.
-const browserDb=supabase as unknown as {rpc:BrowserRpc};
+const browserDb=workspaceDb as unknown as {rpc:BrowserRpc};
 
 const publicRow=z.object({
  id:z.string().min(1).max(100),
@@ -29,7 +29,7 @@ const targetPreview=z.object({
 }).strict();
 
 async function ensureSession(){
- const {data:{session},error}=await supabase.auth.getSession();
+ const {data:{session},error}=await workspaceDb.auth.getSession();
  if(error||!session?.access_token)throw new Error('Entre novamente para consultar as Casas nobres.');
 }
 
@@ -82,7 +82,7 @@ export async function readSpyMissionOddsBrowser(input:{
  type GearResponse={data:GearRow[]|null;error:{message:string}|null};
  type GearQuery={eq:(column:string,value:string)=>GearQuery&Promise<GearResponse>};
  type GearTable={select:(fields:string)=>GearQuery};
- const db=supabase as unknown as {from:(name:string)=>GearTable};
+ const db=workspaceDb as unknown as {from:(name:string)=>GearTable};
  const gear=await db.from('spy_agent_upgrades').select('upgrade_code')
   .eq('owner_house_id',input.houseId).eq('agent_id',input.agentId);
  if(gear.error)throw new Error('Não foi possível validar os equipamentos do espião.');

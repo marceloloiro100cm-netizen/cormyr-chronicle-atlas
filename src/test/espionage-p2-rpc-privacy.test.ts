@@ -5,8 +5,8 @@ const state=vi.hoisted(()=>({
  calls:[] as {name:string;args:Record<string,unknown>}[],
  result:null as unknown,
 }));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{
   auth:{getSession:async()=>({error:null,
    data:{session:state.session?{access_token:'isolated-test-token'}:null}})},
   rpc(this:{rest?:boolean},name:string,args:Record<string,unknown>){

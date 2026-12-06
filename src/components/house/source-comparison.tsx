@@ -1,10 +1,10 @@
 import { reconciliationPreview, type ReconciliationRecord } from '@/lib/house/reconciliation';
 import { RESOURCE_KEYS, RESOURCE_NAMES } from '@/lib/house/types';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { workspaceDb } from '@/lib/firebase-workspace/db';
 
 export function SourceComparison({ records, houseName, houseId, admin=false }: { records: ReconciliationRecord[]; houseName: string; houseId: string; admin?:boolean }) {
-  const {data:link}=useQuery({queryKey:['house-source-link',houseId],enabled:admin,queryFn:async()=>{const result=await supabase.from('noble_house_source_links').select('record_id,confirmed_totals,created_at').eq('house_id',houseId).maybeSingle();if(result.error)throw result.error;return result.data;}});
+  const {data:link}=useQuery({queryKey:['house-source-link',houseId],enabled:admin,queryFn:async()=>{const result=await workspaceDb.from('noble_house_source_links').select('record_id,confirmed_totals,created_at').eq('house_id',houseId).maybeSingle();if(result.error)throw result.error;return result.data;}});
   const rows = records.flatMap(record => reconciliationPreview(record, houseName).candidates
     .filter(candidate => candidate.origin.endsWith('· Total'))
     .map(candidate => ({ record, candidate })));

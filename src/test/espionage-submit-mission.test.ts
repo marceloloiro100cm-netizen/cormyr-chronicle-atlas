@@ -41,7 +41,7 @@ describe('Espionagem · Iniciar missão registra ordem real, não simulação',(
   expect(btn).not.toContain("onClick={()=>{requestKey.current=null");
  });
  it('trava dupla missão e valida casa-alvo, região, localização e autorização no SQL',()=>{
-  const sql=read('docs/espionage/sql/0102_spy_mission_active_travel_and_cancellation.sql');
+  const sql=read('docs/archive/postgres/espionage/0102_spy_mission_active_travel_and_cancellation.sql');
   for(const text of [
    'BEGIN;','COMMIT;','public.campaign_access_active()',
    'public.in_campaign_house(p_house,true)',
@@ -63,7 +63,7 @@ describe('Espionagem · Iniciar missão registra ordem real, não simulação',(
   ])expect(sql).toContain(text);
  });
  it('inicia viagem imediatamente, registra prazos e mantém o resultado sob julgamento',()=>{
-  const sql=read('docs/espionage/sql/0102_spy_mission_active_travel_and_cancellation.sql');
+  const sql=read('docs/archive/postgres/espionage/0102_spy_mission_active_travel_and_cancellation.sql');
   expect(sql).toContain('public.spy_add_desdias(v_depart,v_rounds)');
   expect(sql).toContain('public.spy_add_desdias(v_arrive,1)');
   expect(sql).toContain('INSERT INTO public.spy_mission_timeline(');

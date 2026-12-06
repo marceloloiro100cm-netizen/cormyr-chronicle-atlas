@@ -6,11 +6,11 @@ import {resolveLinkNames,rememberSignature,loadRecentSignatures} from '@/lib/mai
 import type {Panel} from '@/components/players/panel-data';
 
 const mock=vi.hoisted(()=>({rpc:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>{
+vi.mock('@/lib/firebase-workspace/db',()=>{
  const chain:Record<string,unknown>={};
  Object.assign(chain,{select:()=>chain,eq:()=>chain,maybeSingle:()=>chain,
   then:(resolve:(v:unknown)=>unknown)=>resolve({data:[],error:null})});
- return {supabase:{rpc:mock.rpc,from:()=>chain}};
+ return {workspaceDb:{rpc:mock.rpc,from:()=>chain}};
 });
 vi.mock('@/lib/calendar/campaign-time',()=>({useCampaignTime:()=>({data:{year:1522,month:9,day:21,festival:null}})}));
 vi.mock('@/components/players/narrator-mail-notes',()=>({NarratorMailNotes:()=>null}));

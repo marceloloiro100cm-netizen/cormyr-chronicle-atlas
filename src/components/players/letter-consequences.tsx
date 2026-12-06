@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {ImagePlus,Trash2} from 'lucide-react';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {RESOURCE_KEYS,RESOURCE_NAMES,type Resource} from '@/lib/house/types';
 import {customImageFromFile} from '@/lib/house/custom-image-file';
@@ -38,8 +38,8 @@ type Props={
 };
 const empty=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,0])) as Record<Resource,number>;
 const looseRpc=(name:string,args:Record<string,unknown>)=>
- (supabase.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
-  PromiseLike<{data:unknown;error:{message:string}|null}>).call(supabase,name,args);
+ (workspaceDb.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
+  PromiseLike<{data:unknown;error:{message:string}|null}>).call(workspaceDb,name,args);
 
 export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,disabled,open:controlledOpen,onOpenChange,onSaved,onError}:Props){
  const [internalOpen,setInternalOpen]=useState(false),[house,setHouse]=useState(suggestedHouse);
@@ -73,7 +73,7 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
   onSaved();
  };
  async function currentVersion(houseId:string){
-  const r=await supabase.from('noble_house_sheets').select('version').eq('house_id',houseId).single();
+  const r=await workspaceDb.from('noble_house_sheets').select('version').eq('house_id',houseId).single();
   if(r.error||!r.data)throw new Error('Ficha não encontrada ou sem permissão de leitura.');
   return r.data.version;
  }
@@ -126,7 +126,7 @@ export function LetterConsequences({letterId,houses,suggestedHouse,admin,items,d
   try{
    reverseKey.current??=crypto.randomUUID();
    const version=await currentVersion(event.house_id);
-   const r=await supabase.rpc('reverse_letter_consequence',{
+   const r=await workspaceDb.rpc('reverse_letter_consequence',{
     p_id:event.id,p_key:reverseKey.current,p_expected_version:version,p_reason:reverseReason.trim()
    });
    if(r.error)throw r.error;

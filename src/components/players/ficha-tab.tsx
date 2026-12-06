@@ -7,7 +7,7 @@ import {useServerFn} from '@/lib/visual-preview/server-fn';
 import {loadHouseHub} from '@/lib/house/house.functions';
 import {balances,maxHouseStatus} from '@/lib/house/engine';
 import {ChronicleCharacterEditor} from '@/components/house/character-editor';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {parseChronicleSheet} from '@/lib/house/character-sheet';
 import { NobleHouseHub } from "@/components/house/hub";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ export function FichaTab({
    queryKey:['house-character-ages',current.id],
    enabled:view==='character',
    queryFn:async()=>{
-    const {data,error}=await supabase.rpc('get_house_character_ages',{p_house:current.id});
+    const {data,error}=await workspaceDb.rpc('get_house_character_ages',{p_house:current.id});
     if(error)throw error;
     if(!Array.isArray(data))throw new Error('Resposta de idades da Casa inválida.');
     return data as {record_id:string;character_id:string;age:number|null;

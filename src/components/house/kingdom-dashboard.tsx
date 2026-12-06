@@ -1,6 +1,6 @@
 import {useQuery} from '@tanstack/react-query';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {NarratorCalendar} from '@/components/calendar/narrator-calendar';
 import {calendarDrift} from '@/lib/house/calendar-consistency';
 import {campaignMonth} from '@/lib/house/regions';
@@ -11,11 +11,11 @@ type RealmHouse={id:string;name:string;state:HouseState|null;version:number|null
 export function KingdomDashboard(){
  const calendar=useCampaignTime();
  const query=useQuery({queryKey:['house-realm-dashboard'],queryFn:async()=>{
-  const role=await supabase.rpc('is_campaign_admin');
+  const role=await workspaceDb.rpc('is_campaign_admin');
   if(role.error||!role.data)throw new Error('Painel do Reino exclusivo do Narrador.');
   const [houses,sheets]=await Promise.all([
-   supabase.from('campaign_houses').select('id,name,season,active').eq('season',2).eq('active',true).order('name'),
-   supabase.from('noble_house_sheets').select('house_id,state,version')
+   workspaceDb.from('campaign_houses').select('id,name,season,active').eq('season',2).eq('active',true).order('name'),
+   workspaceDb.from('noble_house_sheets').select('house_id,state,version')
   ]);
   if(houses.error||sheets.error)throw new Error('Não foi possível reunir as fichas do Reino.');
   const byId=new Map((sheets.data??[]).map(s=>[s.house_id,s]));

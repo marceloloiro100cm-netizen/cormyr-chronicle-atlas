@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 
 export const NARRATOR_FIELDS=[
@@ -18,7 +18,7 @@ export function NarratorMailNotes({letterId,replyId,userId}:{letterId?:string;re
  const [open,setOpen]=useState(false),[notes,setNotes]=useState<Notes>(empty),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const client=useQueryClient();
  const {data,error}=useQuery({queryKey:['narrator-mail-notes',id],enabled:open,queryFn:async()=>{
-  const result=await supabase.from('narrator_mail_notes').select('notes').eq('id',id).maybeSingle();
+  const result=await workspaceDb.from('narrator_mail_notes').select('notes').eq('id',id).maybeSingle();
   if(result.error)throw result.error;
   return result.data?.notes??null;
  }});
@@ -29,7 +29,7 @@ export function NarratorMailNotes({letterId,replyId,userId}:{letterId?:string;re
  return <details onToggle={e=>setOpen(e.currentTarget.open)} className="campaign-narrator-notes">
   <summary>Registro do Mestre (privado)</summary>
   {open&&<form className="campaign-form" onSubmit={async e=>{e.preventDefault();if(busy)return;setBusy(true);setMessage('');
-   const result=await supabase.from('narrator_mail_notes').upsert({
+   const result=await workspaceDb.from('narrator_mail_notes').upsert({
     id,letter_id:replyId?null:letterId??null,reply_id:replyId??null,notes,updated_by:userId,updated_at:new Date().toISOString(),
    },{onConflict:'id'});
    setBusy(false);

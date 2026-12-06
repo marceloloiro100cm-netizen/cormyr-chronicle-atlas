@@ -7,7 +7,7 @@ import {planSpyRegionalMission} from '@/lib/espionage/region-turns';
 import {cormyrPreviewLinks} from '@/lib/espionage/cormyr-map';
 
 const read=(path:string)=>readFileSync(path,'utf8');
-const migration=()=>read('docs/espionage/sql/0110_spy_p0_intelligence_observation_and_status.sql');
+const migration=()=>read('docs/archive/postgres/espionage/0110_spy_p0_intelligence_observation_and_status.sql');
 const agent={id:'11111111-1111-4111-8111-111111111111',
  codename:'Teste isolado',status:'available' as const,currentRegion:'dragoncoast'};
 
@@ -48,15 +48,15 @@ describe('Espionagem P0 · integridade e segurança',()=>{
   expect(ui).toContain('requestKey.current??crypto.randomUUID()');
   expect(ui).toContain('requestKey.current=key');
   expect(ui).toContain('requestKey:key');
-  const start=read('docs/espionage/sql/0102_spy_mission_active_travel_and_cancellation.sql');
+  const start=read('docs/archive/postgres/espionage/0102_spy_mission_active_travel_and_cancellation.sql');
   expect(start).toContain("pg_advisory_xact_lock(hashtextextended('spy-agent:'||p_agent::text,0))");
   expect(start).toContain("WHERE o.owner_house_id=p_house AND o.operation_key=p_request_key");
-  const original=read('docs/espionage/sql/0104_spy_intelligence_dossiers_lotes_1_3.sql');
+  const original=read('docs/archive/postgres/espionage/0104_spy_intelligence_dossiers_lotes_1_3.sql');
   expect(original).toContain('operation_id uuid PRIMARY KEY REFERENCES public.spy_operations(id)');
   expect(original).toContain('UNIQUE(owner_house_id,target_house_id)');
  });
  it('conserva as políticas de isolamento do servidor',()=>{
-  const sql=read('docs/espionage/sql/0107_spy_intelligence_revoked_history_privacy.sql');
+  const sql=read('docs/archive/postgres/espionage/0107_spy_intelligence_revoked_history_privacy.sql');
   expect(sql).toContain('public.in_campaign_house(p_house,false)');
   expect(sql).toContain('d.owner_house_id=p_house');
   expect(sql).toContain('v_admin OR EXISTS(');

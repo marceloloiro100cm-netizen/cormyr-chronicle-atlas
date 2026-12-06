@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 
 const spyOperationStatus=z.enum(['draft','planned','traveling','operating',
  'pending_narrator_review','returning','completed','cancelled']);
@@ -29,11 +29,11 @@ export type SpyCounterintelligence=z.infer<typeof spyCounterintelligenceSchema>;
 type RpcResponse={data:unknown;error:{message:string}|null};
 type Rpc=(name:string,args:Record<string,unknown>)=>Promise<RpcResponse>;
 async function privateSpyRead(name:string,args:Record<string,unknown>){
- const session=await supabase.auth.getSession();
+ const session=await workspaceDb.auth.getSession();
  if(session.error||!session.data.session?.access_token)
   throw new Error('Sessão expirada. Entre novamente para consultar a espionagem.');
- // Não usar um método rpc desligado do SupabaseClient; preserva a sessão JWT.
- const rpc=supabase.rpc.bind(supabase) as unknown as Rpc;
+ // Não usar um método rpc desligado do LooseWorkspaceDb; preserva a sessão JWT.
+ const rpc=workspaceDb.rpc.bind(workspaceDb) as unknown as Rpc;
  const response=await rpc(name,args);
  if(response.error)throw new Error('Consulta indisponível ou não autorizada. Atualize a sessão.');
  return response.data;

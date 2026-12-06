@@ -23,8 +23,8 @@ vi.mock('@/lib/auth/campaign-access-scope',()=>({
 vi.mock('@/lib/firebase-workspace/state',()=>({
  firebaseWorkspaceClient:()=>({}),
 }));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{
   auth:{getUser:async()=>({data:{user:{id:'u'}},error:null})},
   rpc:async(name:string)=>name==='is_campaign_admin'
    ?{data:false,error:null}:{data:null,error:{message:'unsupported'}},

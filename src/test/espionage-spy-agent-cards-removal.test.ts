@@ -34,7 +34,7 @@ describe('Agentes: cartas, retrato ampliado e baixa auditável',()=>{
   expect(src).toContain("['noble-house']");
  });
  it('a baixa e reembolso são uma transação autenticada, versionada e idempotente',()=>{
-  const sql=file('docs/espionage/sql/0100_spy_agent_removal_refund.sql');
+  const sql=file('docs/archive/postgres/espionage/0100_spy_agent_removal_refund.sql');
   expect(sql).toContain('BEGIN;');
   expect(sql).toContain('COMMIT;');
   expect(sql).toContain('public.spy_remove_agent(');

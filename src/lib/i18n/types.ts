@@ -1,5 +1,7 @@
-export const SUPPORTED_LOCALES = ['pt', 'en', 'es', 'de'] as const;
-export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+import {SUPPORTED_LOCALES, type SupportedLocale} from './locale';
+
+// The locale list lives in ./locale (shared with the static Atlas contract).
+export {SUPPORTED_LOCALES, type SupportedLocale};
 
 export const LOCALE_LABELS: Record<SupportedLocale, { name: string; nativeName: string; short: string }> = {
   pt: { name: 'Português', nativeName: 'Português', short: 'PT' },

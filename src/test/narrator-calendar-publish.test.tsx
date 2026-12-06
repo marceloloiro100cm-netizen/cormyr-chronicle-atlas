@@ -13,7 +13,7 @@ const mock=vi.hoisted(()=>({
  failOnce:false,admin:true,
  keys:[] as string[],
 }));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:mock.rpc,channel:mock.channel,removeChannel:mock.removeChannel}}));
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{rpc:mock.rpc,channel:mock.channel,removeChannel:mock.removeChannel}}));
 
 function previewFor(args:Record<string,unknown>){
  const start=dateKey(mock.current);

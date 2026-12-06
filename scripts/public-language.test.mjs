@@ -6,12 +6,14 @@ import { JSDOM } from 'jsdom';
 const read = name => readFileSync('public/cormyr/' + name, 'utf8');
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
-function boot(initialLocale) {
+function boot(initialLocale, {url = 'https://example.test/cormyr/index.html', cookie = '', languages = ['pt-BR']} = {}) {
   const dom = new JSDOM(read('index.html'), {
-    url: 'https://example.test/cormyr/index.html',
+    url,
     runScripts: 'outside-only',
   });
   const w = dom.window;
+  Object.defineProperty(w.navigator, 'languages', {value: languages, configurable: true});
+  if (cookie) w.document.cookie = cookie;
   if (initialLocale) w.localStorage.setItem('cormyr-locale', initialLocale);
   w.matchMedia = () => ({ matches: false });
   w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -68,5 +70,76 @@ test('newly rendered public region views keep interface locale', async () => {
     assert.equal(d.querySelector('[data-view="reino"]').textContent, 'Das Königreich');
     assert.equal(d.documentElement.lang,'de');
     assert.ok(d.querySelector('#region-content .region-description').textContent.length>0);
+  } finally { dom.window.close(); }
+});
+
+const cookieLocale = dom => /(?:^|;\s*)cormyr-locale=([a-z]+)/.exec(dom.window.document.cookie)?.[1];
+
+test('?lang= in the address wins over saved choices and is remembered', async () => {
+  const dom = boot('de', {url: 'https://example.test/cormyr/index.html?lang=es#nobreza', cookie: 'cormyr-locale=en; Path=/'});
+  try {
+    await settle();
+    const d = dom.window.document;
+    assert.equal(d.documentElement.lang, 'es');
+    assert.equal(d.querySelector('[data-view="reino"]').textContent, 'El Reino');
+    assert.equal(cookieLocale(dom), 'es');
+    assert.equal(writtenLocale(dom), 'es');
+  } finally { dom.window.close(); }
+});
+
+test('the cookie set by the player area chooses the language when the URL has none', async () => {
+  const dom = boot(undefined, {cookie: 'cormyr-locale=de; Path=/', languages: ['en-US']});
+  try {
+    await settle();
+    assert.equal(dom.window.document.documentElement.lang, 'de');
+  } finally { dom.window.close(); }
+});
+
+test('a first visit follows the browser language, and Portuguese when none is supported', async () => {
+  const english = boot(undefined, {languages: ['fr-FR', 'en-GB']});
+  const other = boot(undefined, {languages: ['ja-JP']});
+  try {
+    await settle();
+    assert.equal(english.window.document.documentElement.lang, 'en');
+    assert.equal(other.window.document.documentElement.lang, 'pt-BR');
+    // Let pending translation fetches finish before closing, so no observer fires on a closed page.
+    await new Promise(resolve => setTimeout(resolve, 50));
+  } finally { english.window.close(); other.window.close(); }
+});
+
+test('choosing a language keeps it in the address (hash kept) and in the cookie', async () => {
+  const dom = boot('pt', {url: 'https://example.test/cormyr/index.html#nobreza'});
+  try {
+    await settle();
+    const d = dom.window.document;
+    d.querySelector('#public-language-switcher button[data-locale="de"]').click();
+    await settle();
+    assert.equal(dom.window.location.search, '?lang=de');
+    assert.equal(dom.window.location.hash, '#nobreza');
+    assert.equal(cookieLocale(dom), 'de');
+    assert.equal(d.title, 'Atlas von Cormyr');
+    d.querySelector('#public-language-switcher button[data-locale="pt"]').click();
+    await settle();
+    assert.equal(dom.window.location.search, '');
+    assert.equal(cookieLocale(dom), 'pt');
+    assert.equal(d.title, 'Atlas de Cormyr');
+  } finally { dom.window.close(); }
+});
+
+test('the static contract mirrors src/lib/i18n/locale.ts', async () => {
+  const source = readFileSync('src/lib/i18n/locale.ts', 'utf8');
+  const dom = boot('pt');
+  try {
+    await settle();
+    const contract = dom.window.CORMYR_LOCALE_CONTRACT;
+    const list = /SUPPORTED_LOCALES = \[([^\]]+)\]/.exec(source)[1].match(/'([a-z]+)'/g).map(s => s.slice(1, -1));
+    assert.deepEqual([...contract.languages], list);
+    for (const code of list) {
+      const tag = new RegExp(`\\b${code}: '([^']+)'`).exec(source.slice(source.indexOf('LOCALE_TAGS')))[1];
+      assert.equal(contract.tags[code], tag, `tag for ${code}`);
+    }
+    assert.match(source, new RegExp(`LOCALE_QUERY_PARAM = '${contract.queryParam}'`));
+    assert.match(source, new RegExp(`LOCALE_STORAGE_KEY = '${contract.storageKey}'`));
+    assert.match(source, new RegExp(`LOCALE_COOKIE = '${contract.cookieName}'`));
   } finally { dom.window.close(); }
 });

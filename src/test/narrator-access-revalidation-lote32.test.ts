@@ -2,8 +2,8 @@ import {describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const spy=vi.hoisted(()=>({admin:true,error:false,rpc:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{rpc:spy.rpc},
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{rpc:spy.rpc},
 }));
 import {requireFreshNarratorAccess} from '@/lib/auth/campaign-access-scope';
 describe('Lote 32 · verificação de privilégios antes de comandos de calendário',()=>{

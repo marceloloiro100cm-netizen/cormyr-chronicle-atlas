@@ -12,15 +12,15 @@ const {rpcCalls,rows}=vi.hoisted(()=>{
   })),
  };
 });
-vi.mock('@/integrations/supabase/client',()=>{
- // An unbound rpc() loses "this" and MUST fail, just like SupabaseClient.rpc.
+vi.mock('@/lib/firebase-workspace/db',()=>{
+ // An unbound rpc() loses "this" and MUST fail, just like LooseWorkspaceDb.rpc.
  const mockClient={
   auth:{getSession:vi.fn(async()=>({
    data:{session:{access_token:'signed-in-test-session'}},error:null,
   }))},
   rest:{ready:true},
   rpc(this:{rest:{ready:boolean}},name:string){
-   if(!this?.rest?.ready)throw new Error('Lost SupabaseClient receiver');
+   if(!this?.rest?.ready)throw new Error('Lost LooseWorkspaceDb receiver');
    rpcCalls.push(name);
    if(name==='spy_public_noble_targets')return Promise.resolve({data:rows,error:null});
    if(name==='spy_player_mission_preview')return Promise.resolve({
@@ -44,7 +44,7 @@ vi.mock('@/integrations/supabase/client',()=>{
    return query;
   },
  };
- return {supabase:mockClient};
+ return {workspaceDb:mockClient};
 });
 
 import {readSpyNobleHouseTargetsBrowser,readSpyMissionOddsBrowser}
@@ -71,10 +71,10 @@ describe('Espionagem · consulta autenticada do catálogo oficial',()=>{
   expect(odds.targetRegionId).toBe('crownlands');
   expect(rpcCalls).toContain('spy_player_mission_preview');
  });
- it('não extrai o método rpc do SupabaseClient sem associá-lo ao objeto',()=>{
+ it('não extrai o método rpc do LooseWorkspaceDb sem associá-lo ao objeto',()=>{
   const src=readFileSync('src/lib/espionage/spy-target-browser.ts','utf8');
   expect(src).toContain('await browserDb.rpc(');
-  expect(src).not.toContain('const rpc=supabase.rpc');
+  expect(src).not.toContain('const rpc=workspaceDb.rpc');
   expect(src).not.toMatch(/await rpc\(/);
  });
 });

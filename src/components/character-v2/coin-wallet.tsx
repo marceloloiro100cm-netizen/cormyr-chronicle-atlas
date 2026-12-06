@@ -1,6 +1,6 @@
 import {useRef,useState,type FormEvent} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {COIN_BOOK_REFERENCE,COIN_DENOMINATIONS,COIN_LABELS,COIN_RATES,
  type CoinDenomination,type CoinOperation,coinEquivalent,
@@ -25,7 +25,7 @@ export function CharacterCoinWallet({source,houseId,canEdit=false}:{
  const query=useQuery({
   queryKey:['character-wallet',source.id,houseId],
   queryFn:async()=>{
-   const response=await supabase.from('campaign_records')
+   const response=await workspaceDb.from('campaign_records')
     .select('id,title,content,version,house_id,player_id,visibility,kind')
     .eq('id',key).maybeSingle();
    if(response.error)throw response.error;
@@ -53,7 +53,7 @@ export function CharacterCoinWallet({source,houseId,canEdit=false}:{
   if(!canRecord)return;
   setBusy(true);setMessage('');
   try{
-   const userResponse=await supabase.auth.getUser(),user=userResponse.data.user;
+   const userResponse=await workspaceDb.auth.getUser(),user=userResponse.data.user;
    if(!user)throw new Error('Sessão expirada.');
    if(!source.visibility||source.visibility==='player'&&!source.player_id)
     throw new Error('Visibilidade da ficha original inválida.');
@@ -65,13 +65,13 @@ export function CharacterCoinWallet({source,houseId,canEdit=false}:{
    });
    const content=serializeCharacterWallet(next);
    if(query.data){
-    const response=await supabase.rpc('save_campaign_record',{
+    const response=await workspaceDb.rpc('save_campaign_record',{
      p_id:query.data.id,p_version:query.data.version,
      p_title:query.data.title,p_content:content,
     });
     if(response.error)throw response.error;
    }else{
-    const response=await supabase.from('campaign_records').insert({
+    const response=await workspaceDb.from('campaign_records').insert({
      id:key,house_id:houseId,
      player_id:source.visibility==='player'?source.player_id:null,
      kind:'document',visibility:source.visibility,

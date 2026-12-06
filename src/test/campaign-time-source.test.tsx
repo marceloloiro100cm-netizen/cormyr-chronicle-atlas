@@ -9,7 +9,7 @@ const mocks=vi.hoisted(()=>({
  rpc:vi.fn(),
  current:{year:1522,month:0,day:21,festival:null as string|null,auto_advance:true,version:1,published_week:2},
 }));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:(...args:unknown[])=>mocks.rpc(...args)}}));
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{rpc:(...args:unknown[])=>mocks.rpc(...args)}}));
 
 beforeEach(()=>{
  mocks.current={year:1522,month:0,day:21,festival:null,auto_advance:true,version:1,published_week:2};

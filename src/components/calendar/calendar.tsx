@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useCampaignTime, type CampaignTimeSnapshot} from '@/lib/calendar/campaign-time';
 import {Shield,Flame,Leaf} from 'lucide-react';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {MONTHS,MONTH_DETAILS,FESTIVALS,annualEvents,dateKey,formatDate,formatCampaignPeriod,type CalendarEvent} from '@/lib/calendar/harptos';
 import {loadAnnualChronicles,type AnnualChronicle} from './hub-temporal/hub-model';
@@ -27,8 +27,8 @@ export function CampaignCalendar(){
    setYear(calendar.data.year);setMonth(calendar.data.month);setSelected(dateKey(calendar.data));
   }
  },[publishedDate,followCurrent]);
- const mail=useQuery({queryKey:['calendar-events',year,month],enabled:viewReady,queryFn:async()=>{const r=await supabase.rpc('calendar_mail_events',{p_year:year,p_month:month});if(r.error)throw r.error;return r.data as unknown as CalendarEvent[];},refetchInterval:30000});
- const published=useQuery({queryKey:['calendar-schedule-events',year,month],enabled:viewReady,queryFn:async()=>{const r=await supabase.rpc('get_campaign_schedule_events',{p_year:year,p_month:month});if(r.error)throw r.error;return r.data as unknown as CalendarEvent[];},refetchInterval:15000});
+ const mail=useQuery({queryKey:['calendar-events',year,month],enabled:viewReady,queryFn:async()=>{const r=await workspaceDb.rpc('calendar_mail_events',{p_year:year,p_month:month});if(r.error)throw r.error;return r.data as unknown as CalendarEvent[];},refetchInterval:30000});
+ const published=useQuery({queryKey:['calendar-schedule-events',year,month],enabled:viewReady,queryFn:async()=>{const r=await workspaceDb.rpc('get_campaign_schedule_events',{p_year:year,p_month:month});if(r.error)throw r.error;return r.data as unknown as CalendarEvent[];},refetchInterval:15000});
  // Cached private correspondence must never remain visible after a failed RLS/RPC read.
  // Annual public observances remain available; no date is inferred from cache errors.
  const events=[...annualEvents(year),...(mail.isError?[]:mail.data??[]),...(published.isError?[]:published.data??[])],onDay=(key:string)=>events.filter(e=>e.date===key);

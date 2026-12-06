@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 const read=(p:string)=>readFileSync(p,'utf8');
-const sql=()=>read('docs/espionage/sql/0105_spy_intelligence_catalog_dossiers_and_admin.sql');
+const sql=()=>read('docs/archive/postgres/espionage/0105_spy_intelligence_catalog_dossiers_and_admin.sql');
 
 describe('Dossiês de espionagem · lotes 4, 5 e 6',()=>{
  it('extrai apenas unidades reais e posses adquiridas sem expor dados em SELECT',()=>{

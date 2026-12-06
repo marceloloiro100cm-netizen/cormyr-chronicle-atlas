@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
 import {ageDashboardCsv,validateAgeDashboard,type CharacterAgeDashboard} from '@/lib/calendar/character-ages';
@@ -15,7 +15,7 @@ export function NarratorCharacterAges({targetYear}: {targetYear?:number|undefine
   queryKey:['character-age-dashboard',currentYear,yearTo],
   enabled,
   queryFn:async()=>{
-   const {data,error}=await supabase.rpc('get_character_age_dashboard',{
+   const {data,error}=await workspaceDb.rpc('get_character_age_dashboard',{
     p_year:currentYear!,p_target_year:yearTo!,p_limit:2000
    });
    if(error)throw error;
@@ -26,7 +26,7 @@ export function NarratorCharacterAges({targetYear}: {targetYear?:number|undefine
  const history=useQuery({
   queryKey:['character-year-transitions'],
   queryFn:async()=>{
-   const {data,error}=await supabase.rpc('get_character_year_transitions',{p_limit:20});
+   const {data,error}=await workspaceDb.rpc('get_character_year_transitions',{p_limit:20});
    if(error)throw error;
    return data as unknown as {id:string;calendar_version:number;from_year:number;to_year:number;created_at:string}[];
   },refetchInterval:30000

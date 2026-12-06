@@ -1,13 +1,13 @@
 import {useEffect,useState} from 'react';
 import {useQueryClient,type QueryClient} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {temporalQueryKeysForInvalidation} from '@/lib/calendar/time-connections';
 import {CAMPAIGN_TIME_QUERY_KEY} from '@/lib/calendar/campaign-time';
 
 type CalendarRealtimeStatus='connecting'|'live'|'fallback';
 type Subscriber=(status:CalendarRealtimeStatus)=>void;
 type RealtimeEntry={
- channel:ReturnType<typeof supabase.channel>;
+ channel:ReturnType<typeof workspaceDb.channel>;
  watchers:Set<Subscriber>;
  status:CalendarRealtimeStatus;
  unsubscribeCache:()=>void;
@@ -35,7 +35,7 @@ function clockFingerprint(value:unknown):string|null{
 }
 
 function connect(qc:QueryClient):RealtimeEntry{
- const channel=supabase.channel('cormyr-campaign-time-'+(++serial));
+ const channel=workspaceDb.channel('cormyr-campaign-time-'+(++serial));
  let observed=clockFingerprint(qc.getQueryData(CAMPAIGN_TIME_QUERY_KEY));
  // Invalidate downstream projections, NOT the very query being observed.
  const refreshDerived=()=>{
@@ -84,7 +84,7 @@ export function useCampaignCalendarRealtime():CalendarRealtimeStatus{
    if(entry.watchers.size===0){
     connections.delete(qc);
     entry.unsubscribeCache();
-    void supabase.removeChannel(entry.channel);
+    void workspaceDb.removeChannel(entry.channel);
    }
   };
  },[qc]);

@@ -14,6 +14,9 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportClientError } from "../lib/error-reporting";
 import { I18nProvider } from '@/lib/i18n/context';
+import { LOCALE_TAGS } from '@/lib/i18n/locale';
+import { requestLocale } from '@/lib/i18n/request-locale';
+import { SITE_META, contentLocale, localizedHead } from '@/lib/i18n/seo';
 
 import { CORMYR_ARCHIVE_ONLY, isFirebasePilotPage, isPublicReaderPage, shouldRedirectToFirebasePilot } from '@/lib/archive-only';
 
@@ -94,20 +97,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     if (CORMYR_ARCHIVE_ONLY && location.pathname !== '/' && !firebasePilotPath) {
       throw redirect({ to: '/' });
     }
+    // Interface language: ?lang= > cookie > Accept-Language > Portuguese.
+    // Content language: what the page is written in (Portuguese until translated).
+    const search = location.search as Record<string, unknown>;
+    const locale = requestLocale(search['lang']);
+    return { locale, contentLocale: contentLocale(locale, location.pathname) };
   },
-  head: () => ({
+  head: ({ match, matches }) => {
+    const locale = match.context.locale;
+    const leafPath = matches[matches.length - 1]?.pathname ?? '/';
+    const localized = localizedHead(locale, leafPath);
+    return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Atlas de Cormyr" },
-      { name: "description", content: "Atlas de Cormyr: Crônicas do Reino" },
+      { title: SITE_META[match.context.contentLocale].title },
       { name: "author", content: "Atlas de Cormyr" },
-      { property: "og:title", content: "Atlas de Cormyr" },
-      { property: "og:description", content: "Atlas de Cormyr: Crônicas do Reino" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...localized.meta,
     ],
     links: [
+      ...localized.links,
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap",
@@ -120,7 +131,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/cormyr/brand/favicon-32x32.png", type: "image/png", sizes: "32x32" },
       { rel: "apple-touch-icon", href: "/cormyr/brand/apple-touch-icon-180x180.png", sizes: "180x180" },
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -128,8 +140,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const locale = Route.useRouteContext({ select: context => context.locale });
+  const pageLocale = Route.useRouteContext({ select: context => context.contentLocale });
   return (
-    <html lang="pt-BR">
+    <html lang={LOCALE_TAGS[pageLocale]} data-ui-locale={locale}>
       <head>
         <HeadContent />
       </head>
@@ -142,11 +156,11 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, locale } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
+      <I18nProvider initialLocale={locale}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </I18nProvider>

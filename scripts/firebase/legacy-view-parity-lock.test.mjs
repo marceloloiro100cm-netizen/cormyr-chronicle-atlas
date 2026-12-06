@@ -299,16 +299,16 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'6f74495756d121d598b41ed162ff82ea0d0d9f97',
-  'src/components/players/narrator-missives-hub.tsx':'2a648fbb4e5afa898e9222cb061188f620d3d1a6',
-  'src/components/players/missivas-tab.tsx':'a8b0b15b00eb5dd4b6457e364df5fe662514afe2',
+  'src/components/players/players-workspace.tsx':'30d55ba8fcd6ba03d3cca45c085a9a88aa43c483',
+  'src/components/players/narrator-missives-hub.tsx':'d3236164e211f061adef7494d4d84f627895cce1',
+  'src/components/players/missivas-tab.tsx':'6ab89a4437ad309d54de1955ec1341bb8e43945a',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'a478a8dd2c4d1279c9d99e8833d5c9b42f6fe391',
   'src/components/newspaper/NewspaperHub.tsx':'6fa10d7a00ab7076ec784e84bc91ba1cecf94a44',
   'src/components/newspaper/newspaper-editorial.css':'223969e2352b362f2278463dd0307c11304b0f2a',
   'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
   'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
-  'src/components/players/ficha-tab.tsx':'709de1b9b54ea1768b314ca9bbed4674dcdc01a0',
-  'src/components/calendar/narrator-calendar.tsx':'d4d8a268f8af0f002dcffee0a610b9d712466c7b',
+  'src/components/players/ficha-tab.tsx':'7d5949e1f591370c23e3c0c36c819fbbf571f598',
+  'src/components/calendar/narrator-calendar.tsx':'5912f4941bb45e13ddc9c307365119a55fafb652',
 };
 for(const [path,expected] of Object.entries(originals)){
   test('original view/filter must not change: '+path,()=>{

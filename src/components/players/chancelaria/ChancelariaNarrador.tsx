@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {CampaignContent,ImagePicker,uploadImages,type PendingImage} from '@/components/campaign-content';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
@@ -34,8 +34,8 @@ import './chancelaria-narrador.css';
  * toda permissão continua no servidor.
  */
 const loose=(name:string,args:Record<string,unknown>)=>
-  (supabase.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
-    PromiseLike<{data:unknown;error:{message:string}|null}>).call(supabase,name,args);
+  (workspaceDb.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
+    PromiseLike<{data:unknown;error:{message:string}|null}>).call(workspaceDb,name,args);
 type MailPage={total:number;letters:MailRow[];replies:ReplyRow[]};
 async function allMail(trash:boolean):Promise<MailPage>{
   const page=async(n:number)=>{
@@ -420,7 +420,7 @@ function ConversationContext({c,data,uid,houses,related,isUnread,trashMode,onSel
   trashMode:boolean;onSelect:(id:string)=>void;onManage?:((house:string)=>void)|undefined;onDone:()=>void;onError:(m:string)=>void;
 }){
   const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
-    const r=await supabase.from('campaign_letter_consequences').select('id,letter_id,house_id,changes,active,created_at').eq('letter_id',c.root.id);
+    const r=await workspaceDb.from('campaign_letter_consequences').select('id,letter_id,house_id,changes,active,created_at').eq('letter_id',c.root.id);
     if(r.error)throw r.error;return (r.data??[]) as LetterConsequenceRow[];
   }});
   const lastUid=lastAuthor(c);
@@ -475,7 +475,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
   const actionEconomy=useMailLinkCatalog(true).data?.actionEconomy===true;
   const {courtLabel,unitLabel}=resolveLinkNames(linkCatalog.data?.houses,c.root.court_member_id,c.root.military_unit_id);
   const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
-    const r=await supabase.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
+    const r=await workspaceDb.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
     if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
   const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);

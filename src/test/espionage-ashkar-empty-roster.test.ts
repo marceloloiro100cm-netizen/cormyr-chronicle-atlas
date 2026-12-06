@@ -22,7 +22,7 @@ describe('Ashkar · construções dão vagas, agentes só existem após criaçã
  });
 
  it('arquiva somente as três sementes intactas, não agentes criados pelo jogador',()=>{
-  const sql=file('docs/espionage/sql/0097_archive_ashkar_legacy_seed_agents.sql');
+  const sql=file('docs/archive/postgres/espionage/0097_archive_ashkar_legacy_seed_agents.sql');
   expect(sql).toContain('public.spy_legacy_seed_archive');
   expect(sql).toContain('archived_snapshot');
   expect(sql).toContain("a.owner_house_id='ashkar'");
@@ -43,7 +43,7 @@ describe('Ashkar · construções dão vagas, agentes só existem após criaçã
   const management=file('src/components/house/espionage/spy-house-management.tsx');
   const create=file('src/components/house/espionage/spy-create-agent-dialog.tsx');
   const planner=file('src/components/house/espionage/spy-regional-turns-panel.tsx');
-  expect(client).toContain('supabase.auth.getSession()');
+  expect(client).toContain('workspaceDb.auth.getSession()');
   expect(client).toContain("db.rpc(name,{p_house:houseId,...extra})");
   expect(client).toContain("houseRpc('spy_house_management',houseId)");
   expect(client).toContain("houseRpc('spy_recruitment_options',houseId)");
@@ -56,7 +56,7 @@ describe('Ashkar · construções dão vagas, agentes só existem após criaçã
 
  it('o banco continua exigindo autorização, sem controle administrativo falso no navegador',()=>{
   const client=file('src/lib/espionage/spy-browser-client.ts');
-  const sql=file('docs/espionage/sql/0096_spy_recruitment_options_independent.sql');
+  const sql=file('docs/archive/postgres/espionage/0096_spy_recruitment_options_independent.sql');
   expect(client).not.toContain('service_role');
   expect(client).not.toContain('supabaseAdmin');
   expect(sql).toContain('auth.uid() IS NULL');

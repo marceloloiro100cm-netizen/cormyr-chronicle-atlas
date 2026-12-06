@@ -1,5 +1,5 @@
 import {useQuery} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {dateKey, parseDate, formatDate, formatCampaignPeriod, type CampaignDate} from './harptos';
 import {getHarptosDesdia, getHarptosSeason} from './temporal-engine';
 
@@ -46,7 +46,7 @@ export function validateCampaignTimeSnapshot(value: unknown): CampaignTimeSnapsh
 
 /** Leitura autenticada sob a política RLS existente. Nenhum acesso anônimo é criado. */
 export async function getCampaignTime(): Promise<CampaignTimeSnapshot> {
- const {data,error}=await supabase.rpc('get_campaign_calendar');
+ const {data,error}=await workspaceDb.rpc('get_campaign_calendar');
  if(error)throw error;
  return validateCampaignTimeSnapshot(data);
 }

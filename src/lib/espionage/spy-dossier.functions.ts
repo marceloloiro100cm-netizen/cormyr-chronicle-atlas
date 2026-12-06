@@ -2,7 +2,7 @@ import {legacyServerFn,type LegacyInput} from '@/lib/legacy-server-fn';
 import {z} from 'zod';
 import {balances} from '@/lib/house/engine';
 import type {HouseState} from '@/lib/house/types';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 
 export const spyDossierObjectiveSchema=z.enum(['house_resources','army','possessions']);
 const snapshotSchema=z.record(z.string(),z.unknown());
@@ -40,12 +40,12 @@ export const spyAdminOptionsSchema=z.array(z.object({
 type RpcResponse={data:unknown;error:{message:string}|null};
 type Rpc=(name:string,args:Record<string,unknown>)=>Promise<RpcResponse>;
 async function browserRead(name:string,args:Record<string,unknown>){
- const session=await supabase.auth.getSession();
+ const session=await workspaceDb.auth.getSession();
  if(session.error||!session.data.session?.access_token)
   throw new Error('Sessão expirada. Entre novamente no Cormyr.');
- // SupabaseClient.rpc usa `this`; invocar um método extraído perde o receptor
+ // LooseWorkspaceDb.rpc usa `this`; invocar um método extraído perde o receptor
  // e quebra os dossiês mesmo quando a sessão e a RPC do banco estão corretas.
- const rpc=supabase.rpc.bind(supabase) as unknown as Rpc;
+ const rpc=workspaceDb.rpc.bind(workspaceDb) as unknown as Rpc;
  let result:RpcResponse;
  try{result=await rpc(name,args);}
  catch{throw new Error('Não foi possível acessar o dossiê. Verifique sua conexão e tente novamente.');}

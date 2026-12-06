@@ -3,7 +3,7 @@ import {useQuery} from '@tanstack/react-query';
 import {z} from 'zod';
 import {Button} from '@/components/ui/button';
 import {PrivateImage} from '@/components/campaign-content';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {houseRecordGalleryImages,type GalleryRecord}
  from '@/lib/gallery/house-gallery';
 import './gallery-tab.css';
@@ -22,7 +22,7 @@ type MailImage=z.infer<typeof mailImageSchema>;
 
 async function loadHouseMailImages(houseId:string):Promise<MailImage[]>{
  // The new SQL RPC is versioned separately from generated Supabase types.
- const client=supabase as unknown as {rpc:(
+ const client=workspaceDb as unknown as {rpc:(
   name:string,args:{p_house:string}
  )=>Promise<{data:unknown;error:{message:string}|null}>};
  const {data,error}=await client.rpc('house_gallery_mail_images',{p_house:houseId});

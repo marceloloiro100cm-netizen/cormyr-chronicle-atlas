@@ -1,6 +1,6 @@
 import {describe,it,expect,vi,beforeEach} from 'vitest';
 const mock=vi.hoisted(()=>({response:{data:true as boolean|null,error:null as null|{code:string;message:string}},rpc:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:mock.rpc}}));
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{rpc:mock.rpc}}));
 import {requireFreshNarratorAccess} from '@/lib/auth/campaign-access-scope';
 import {isNarratorAccessRevoked} from '@/lib/auth/narrator-revocation';
 

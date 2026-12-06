@@ -13,8 +13,8 @@ const mock=vi.hoisted(()=>({
  members:[{house_id:'evenhand',can_edit:true,can_edit_attributes:false}],
  failRole:false,failMembers:false,authReads:0,switchAfterFirstRead:false,fetches:[] as string[],
 }));
-vi.mock('@/integrations/supabase/client',()=>({
- supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({
+ workspaceDb:{
   auth:{getUser:async()=>{mock.authReads++;return {data:{user:{id:mock.switchAfterFirstRead&&mock.authReads>1?'player-b':mock.userId}},error:null};}},
   rpc:async(name:string)=>{
    mock.fetches.push(name);

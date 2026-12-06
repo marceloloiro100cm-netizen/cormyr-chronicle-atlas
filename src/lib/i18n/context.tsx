@@ -4,8 +4,10 @@ import { pt } from './locales/pt';
 import { en } from './locales/en';
 import { es } from './locales/es';
 import { de } from './locales/de';
-import { SupportedLocale, SUPPORTED_LOCALES, TranslatableEntityType } from './types';
+import type { SupportedLocale, TranslatableEntityType } from './types';
 import { projectFirebaseDynamicTranslations } from './firebase-dynamic-dictionary';
+import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, localeCookieValue, normalizeLocale } from './locale';
+import { formatDate, formatDateTime, formatNumber } from './format';
 
 const translations = { pt, en, es, de };
 type TranslationKey = string; // Using dot notation, e.g. "common.save"
@@ -19,23 +21,50 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<SupportedLocale>('pt');
+/**
+ * Keeps the browser copies (cookie for the server, localStorage for the static Atlas) in step.
+ * The interface choice goes on <html data-ui-locale>; <html lang> keeps naming the
+ * language the page content is written in, as the server rendered it.
+ */
+function persistLocale(locale: SupportedLocale) {
+  document.documentElement.dataset['uiLocale'] = locale;
+  document.cookie = localeCookieValue(locale);
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // Private mode or blocked storage: the cookie still carries the choice.
+  }
+}
+
+type I18nProviderProps = {
+  children: React.ReactNode;
+  /** Resolved on the server (URL, cookie, Accept-Language) so the first paint is already translated. */
+  initialLocale?: SupportedLocale;
+};
+
+export function I18nProvider({ children, initialLocale }: I18nProviderProps) {
+  const [locale, setLocaleState] = useState<SupportedLocale>(initialLocale ?? DEFAULT_LOCALE);
 
   useEffect(() => {
-    const saved = localStorage.getItem('cormyr-locale') as SupportedLocale;
-    if (saved && SUPPORTED_LOCALES.includes(saved)) {
-      setLocaleState(saved);
-      document.documentElement.lang = saved;
-    } else {
-      document.documentElement.lang = 'pt';
+    if (initialLocale) {
+      setLocaleState(initialLocale);
+      persistLocale(initialLocale);
+      return;
     }
-  }, []);
+    // No server decision (tests, embedded screens): fall back to the saved choice.
+    let saved: SupportedLocale | null = null;
+    try {
+      saved = normalizeLocale(localStorage.getItem(LOCALE_STORAGE_KEY));
+    } catch {
+      saved = null;
+    }
+    if (saved) setLocaleState(saved);
+    document.documentElement.dataset['uiLocale'] = saved ?? DEFAULT_LOCALE;
+  }, [initialLocale]);
 
   const setLocale = (newLocale: SupportedLocale) => {
     setLocaleState(newLocale);
-    localStorage.setItem('cormyr-locale', newLocale);
-    document.documentElement.lang = newLocale;
+    persistLocale(newLocale);
   };
 
   const { data: dynamicTranslations = {} } = useQuery({
@@ -56,10 +85,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       const keys = key.split('.');
 
       const getVal = (loc: SupportedLocale) => {
-        let current: any = translations[loc];
+        let current: unknown = translations[loc];
         for (const k of keys) {
-          if (current === undefined) return undefined;
-          current = current[k];
+          if (current === null || typeof current !== 'object') return undefined;
+          current = (current as Record<string, unknown>)[k];
         }
         return typeof current === 'string' ? current : undefined;
       };
@@ -101,4 +130,17 @@ export function useTranslation() {
     throw new Error('useTranslation must be used within an I18nProvider');
   }
   return context;
+}
+
+/** Date and number formatting in the reader's language (see ./format). */
+export function useFormatters() {
+  const { locale } = useTranslation();
+  return useMemo(
+    () => ({
+      date: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => formatDate(value, locale, options),
+      dateTime: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => formatDateTime(value, locale, options),
+      number: (value: number, options?: Intl.NumberFormatOptions) => formatNumber(value, locale, options),
+    }),
+    [locale],
+  );
 }

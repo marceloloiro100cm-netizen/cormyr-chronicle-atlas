@@ -5,8 +5,7 @@ vi.mock('@tanstack/react-start',()=>({
   middleware:()=>chain,inputValidator:()=>chain,handler:(fn:unknown)=>fn,
  };return chain;},
 }));
-vi.mock('@/integrations/supabase/auth-middleware',()=>({requireSupabaseAuth:{}}));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{
  auth:{getSession:async()=>({data:{session:null},error:null})},
 }}));
 import {finishSpyIntelligence} from '@/lib/espionage/spy-dossier.functions';

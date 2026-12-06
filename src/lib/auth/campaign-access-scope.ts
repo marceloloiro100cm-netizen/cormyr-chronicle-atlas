@@ -1,5 +1,5 @@
-import {supabase} from '@/integrations/supabase/client';
-import type {SupabaseClient} from '@supabase/supabase-js';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
+import type {LooseWorkspaceDb} from '@/lib/firebase-workspace/db';
 import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
 import {firebasePilotAuth} from '@/lib/auth/firebase-pilot-session';
 
@@ -50,10 +50,10 @@ function serverCode(error:unknown):string{
 async function loadFirebaseAccessScope():Promise<CampaignAccessScope>{
  const uid=firebasePilotAuth()?.current()?.uid;
  if(!uid)throw new Error('Sessão não autorizada.');
- const db=supabase as unknown as SupabaseClient;
+ const db=workspaceDb as unknown as LooseWorkspaceDb;
  const [userResult,adminResult,profileResultRaw,playerResult,memberResult]=await Promise.all([
-  supabase.auth.getUser(),
-  supabase.rpc('is_campaign_admin'),
+  workspaceDb.auth.getUser(),
+  workspaceDb.rpc('is_campaign_admin'),
   db.rpc('current_campaign_profile'),
   db.from('campaign_players').select('id,active,require_password_change').eq('user_id',uid).maybeSingle(),
   db.from('house_memberships').select('house_id,can_edit,can_edit_attributes,player_id'),
@@ -85,22 +85,22 @@ async function loadFirebaseAccessScope():Promise<CampaignAccessScope>{
 
 export async function loadCampaignAccessScope():Promise<CampaignAccessScope>{
  if(firebaseWorkspaceClient())return loadFirebaseAccessScope();
- const {data:{user},error:userError}=await supabase.auth.getUser();
+ const {data:{user},error:userError}=await workspaceDb.auth.getUser();
  if(userError||!user)throw new Error('Sessão não autorizada.'+serverCode(userError));
- const {data:admin,error:roleError}=await supabase.rpc('is_campaign_admin');
+ const {data:admin,error:roleError}=await workspaceDb.rpc('is_campaign_admin');
  if(roleError||typeof admin!=='boolean')throw new Error('Permissões do Narrador indisponíveis.'+serverCode(roleError));
- const {data:profileResult,error:profileError}=await (supabase as unknown as SupabaseClient)
+ const {data:profileResult,error:profileError}=await (workspaceDb as unknown as LooseWorkspaceDb)
   .rpc('current_campaign_profile');
  if(profileError)throw new Error('Perfil de acesso da campanha indisponível.'+serverCode(profileError));
  const profile:CampaignProfile|null=profileResult==='jogador'||profileResult==='editor'||profileResult==='narrador'?profileResult:null;
  if((admin&&profile!=='narrador')||(!admin&&profile==='narrador'))
   throw new Error('Perfil e autorização administrativa divergentes.');
- const {data:player,error:playerError}=await supabase.from('campaign_players')
+ const {data:player,error:playerError}=await workspaceDb.from('campaign_players')
   .select('id,active,require_password_change')
   .eq('user_id',user.id).maybeSingle();
  if(playerError)throw new Error('Permissões de jogador indisponíveis.'+serverCode(playerError));
  const {data:members,error:memberError}=profile==='jogador'&&player
-  ?await supabase.from('house_memberships')
+  ?await workspaceDb.from('house_memberships')
    .select('house_id,can_edit,can_edit_attributes')
    .eq('player_id',player.id)
   :{data:[],error:null};
@@ -108,7 +108,7 @@ export async function loadCampaignAccessScope():Promise<CampaignAccessScope>{
  // Auth may switch while the three authorized RLS reads are in flight.
  // A second getUser verifies the same identity before exporting any snapshot
  // to React Query; a failed check never reuses old permissions.
- const {data:{user:confirmedUser},error:confirmationError}=await supabase.auth.getUser();
+ const {data:{user:confirmedUser},error:confirmationError}=await workspaceDb.auth.getUser();
  if(confirmationError||!confirmedUser||confirmedUser.id!==user.id)
   throw new Error('Identidade alterada durante a verificação dos vínculos.');
  const scope={
@@ -156,7 +156,7 @@ export function assertUnchangedAccessScope(
  * authorize the mutation and cannot grant access to private rows.
  */
 export async function requireFreshNarratorAccess():Promise<void>{
- const {data,error}=await supabase.rpc('is_campaign_admin');
+ const {data,error}=await workspaceDb.rpc('is_campaign_admin');
  if(error){
   // A timeout or outage is NOT evidence of demotion. Fail the command
   // closed without claiming the user's role was revoked.

@@ -1,7 +1,7 @@
 import {useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {Button} from '@/components/ui/button';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {requireFreshNarratorAccess} from '@/lib/auth/campaign-access-scope';
 import {isNarratorAccessRevoked,purgeRevokedNarratorCache} from '@/lib/auth/narrator-revocation';
 import {validateTemporalConsumerDashboard,validateTemporalReleasePreflight,type TemporalDelivery} from '@/lib/calendar/temporal-consumers';
@@ -22,7 +22,7 @@ export function TemporalConsumerHub(){
  const dashboard=useQuery({
   queryKey:['temporal-consumer-dashboard'],
   queryFn:async()=>{
-   const {data,error}=await supabase.rpc('get_temporal_consumer_dashboard',{p_limit:80});
+   const {data,error}=await workspaceDb.rpc('get_temporal_consumer_dashboard',{p_limit:80});
    if(error)throw error;
    return validateTemporalConsumerDashboard(data);
   },
@@ -31,7 +31,7 @@ export function TemporalConsumerHub(){
  const preflight=useQuery({
   queryKey:['temporal-release-preflight'],
   queryFn:async()=>{
-   const {data,error}=await supabase.rpc('get_temporal_release_preflight');
+   const {data,error}=await workspaceDb.rpc('get_temporal_release_preflight');
    if(error)throw error;
    return validateTemporalReleasePreflight(data);
   },
@@ -52,7 +52,7 @@ export function TemporalConsumerHub(){
   setBusy(d.id);setMessage('');
   try{
    await requireFreshNarratorAccess();
-   const {data,error}=await supabase.rpc('resolve_temporal_delivery',{
+   const {data,error}=await workspaceDb.rpc('resolve_temporal_delivery',{
     p_id:d.id,p_request_key:retry.current.key,p_status:status,p_note:note,
    });
    if(error)throw error;
@@ -72,7 +72,7 @@ export function TemporalConsumerHub(){
   setBusy(d.id);setMessage('');
   try{
    await requireFreshNarratorAccess();
-   const {data,error}=await supabase.rpc('replay_temporal_delivery',{p_id:d.id});
+   const {data,error}=await workspaceDb.rpc('replay_temporal_delivery',{p_id:d.id});
    if(error)throw error;
    const item=data as {id?:unknown;replay_read_only?:unknown;status?:unknown}|null;
    if(!item||item.id!==d.id||item.replay_read_only!==true)

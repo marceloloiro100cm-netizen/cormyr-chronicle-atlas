@@ -6,7 +6,7 @@ import {
 } from '@/lib/espionage/spy-intelligence-rules';
 
 const read=(p:string)=>readFileSync(p,'utf8');
-const migration=()=>read('docs/espionage/sql/0104_spy_intelligence_dossiers_lotes_1_3.sql');
+const migration=()=>read('docs/archive/postgres/espionage/0104_spy_intelligence_dossiers_lotes_1_3.sql');
 
 describe('Dossiês de espionagem · primeiros 3 lotes',()=>{
  it('oferece as três modalidades no planejador antes da confirmação',()=>{

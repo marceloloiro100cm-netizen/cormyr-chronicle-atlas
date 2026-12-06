@@ -9,7 +9,7 @@ const read=(f:string)=>readFileSync(f,'utf8');
 
 describe('Espionagem operacional · deslocar, contar, cancelar',()=>{
  it('usa a malha confirmada de 19 fronteiras e 3 passagens, sem abreviar caminhos',()=>{
-  const sql=read('docs/espionage/sql/0102_spy_mission_active_travel_and_cancellation.sql');
+  const sql=read('docs/archive/postgres/espionage/0102_spy_mission_active_travel_and_cancellation.sql');
   expect(CORMYR_CARTOGRAPHIC_BORDERS.length).toBe(19);
   expect(CORMYR_NARRATOR_APPROVED_SEA_LINKS.length).toBe(3);
   for(const [a,b] of CORMYR_CARTOGRAPHIC_BORDERS)
@@ -37,7 +37,7 @@ describe('Espionagem operacional · deslocar, contar, cancelar',()=>{
   expect(schedule.investigationEndsDateKey).toBe('1522-11-11');
  });
  it('distingue viagem, investigação e resultado no Hub sem rodar resolução automática',()=>{
-  const sql=read('docs/espionage/sql/0102_spy_mission_active_travel_and_cancellation.sql');
+  const sql=read('docs/archive/postgres/espionage/0102_spy_mission_active_travel_and_cancellation.sql');
   for(const term of [
    'spy_mission_hub_advance','public.spy_campaign_ordinal(v_now)',
    "v_stage:='operating'", "v_stage:='pending_narrator_review'",
@@ -51,7 +51,7 @@ describe('Espionagem operacional · deslocar, contar, cancelar',()=>{
   expect(sql).toContain('GET DIAGNOSTICS v_changed=ROW_COUNT');
  });
  it('mantém operação e prazos históricos depois do cancelamento',()=>{
-  const sql=read('docs/espionage/sql/0102_spy_mission_active_travel_and_cancellation.sql');
+  const sql=read('docs/archive/postgres/espionage/0102_spy_mission_active_travel_and_cancellation.sql');
   expect(sql).toContain('CREATE OR REPLACE FUNCTION public.spy_cancel_house_mission(');
   expect(sql).toContain("v_op.status NOT IN('planned','traveling','operating','pending_narrator_review')");
   expect(sql).toContain("SET status='cancelled',version=version+1");

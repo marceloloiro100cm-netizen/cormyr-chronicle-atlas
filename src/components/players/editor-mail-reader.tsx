@@ -4,7 +4,7 @@ import {BookOpenCheck,ChevronDown,Eye,Filter,Flame,Newspaper,Search,ShieldCheck}
 import {Button} from '@/components/ui/button';
 import './editor-intelligence.css';
 import {CampaignContent} from '@/components/campaign-content';
-import {supabase} from '@/integrations/supabase/client';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {isLetterRead,type ReceiptRef} from '@/lib/letters';
@@ -28,8 +28,8 @@ type Page={total:number;letters:Letter[];replies:Reply[]};
 type PautaItem={letterId:string;title:string;source:string;excerpt:string;addedAt:string};
 
 const loose=(name:string,args:Record<string,unknown>)=>
-  (supabase.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
-    PromiseLike<{data:unknown;error:{message:string}|null}>).call(supabase,name,args);
+  (workspaceDb.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
+    PromiseLike<{data:unknown;error:{message:string}|null}>).call(workspaceDb,name,args);
 const pautaKey=(uid:string)=>'cormyr-editor-pauta:'+uid;
 function readPauta(uid:string):PautaItem[]{
   try{const v=JSON.parse(localStorage.getItem(pautaKey(uid))??'[]');return Array.isArray(v)?v:[];}
@@ -69,7 +69,7 @@ export function EditorMailReader({userId}:{userId:string}){
   useEffect(()=>{setPage(0);},[filters.number,filters.kind,filters.read,filters.group,filters.house,filters.origin,search,onlyFuros]);
   useEffect(()=>{if(onlyFuros)setPage(0);},[furos,onlyFuros]);
   const houses=useQuery({queryKey:['editor-mail-houses'],enabled:firebase,queryFn:async()=>{
-    const r=await supabase.from('campaign_houses').select('id,name');
+    const r=await workspaceDb.from('campaign_houses').select('id,name');
     if(r.error)throw r.error;return (r.data??[]) as unknown as {id:string;name:string}[];
   }});
   const houseName=(id:string|null)=>id?houses.data?.find(h=>h.id===id)?.name??'Casa':'Narrador';
@@ -85,7 +85,7 @@ export function EditorMailReader({userId}:{userId:string}){
       if(r.error)throw r.error;return r.data as Page;
     }});
   const receipts=useQuery({queryKey:['editor-mail-receipts',userId],enabled:firebase,queryFn:async()=>{
-    const r=await supabase.from('letter_receipts').select('letter_id,user_id,read_at');
+    const r=await workspaceDb.from('letter_receipts').select('letter_id,user_id,read_at');
     if(r.error)throw r.error;return (r.data??[]) as unknown as ReceiptRef[];
   }});
   const refresh=()=>{void qc.invalidateQueries({queryKey:['editor-mail-page']});void qc.invalidateQueries({queryKey:['editor-mail-receipts']});};

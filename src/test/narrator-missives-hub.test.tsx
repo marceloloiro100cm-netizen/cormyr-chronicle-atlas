@@ -6,7 +6,7 @@ import type {Panel} from '@/components/players/panel-data';
 import {narrationHouseIds} from '@/lib/mail-groups';
 
 const mock=vi.hoisted(()=>({rpc:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:mock.rpc}}));
+vi.mock('@/lib/firebase-workspace/db',()=>({workspaceDb:{rpc:mock.rpc}}));
 vi.mock('@/components/players/missivas-tab',()=>({
  MissivasTab:({data,onManage,groupHouseIds}:{data:Panel;onManage:(house:string)=>void;groupHouseIds?:string[]})=>
  <div data-testid="all-house-mail" data-admin={String(data.admin)} data-groups={groupHouseIds?.join(',')}>

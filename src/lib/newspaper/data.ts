@@ -1,5 +1,5 @@
-import type {SupabaseClient} from '@supabase/supabase-js';
-import {supabase} from '@/integrations/supabase/client';
+import type {LooseWorkspaceDb} from '@/lib/firebase-workspace/db';
+import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {publicCampaignTimeProjection} from '@/lib/calendar/public-time';
 import {
  isFirebaseNewspaperWorkspace,loadFirebaseNewspaperEditions,getFirebaseNewspaperEdition,unreadableFirebaseEditorialCount,
@@ -17,7 +17,7 @@ import {
 } from './model';
 
 // Os direitos de acesso são sempre conferidos pelo PostgreSQL (RLS), jamais pela UI.
-const db=supabase as unknown as SupabaseClient;
+const db=workspaceDb as unknown as LooseWorkspaceDb;
 export async function getNewspaperEditions():Promise<NewspaperEdition[]>{
  if(!isFirebaseNewspaperWorkspace()){
   // Legacy route is unavailable in Firebase but remains unchanged for preview.
