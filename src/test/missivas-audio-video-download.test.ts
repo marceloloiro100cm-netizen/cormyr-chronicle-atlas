@@ -96,7 +96,7 @@ describe('Download das missivas (MD para IA e PDF da Chancelaria)',()=>{
  it('separa texto, imagem, áudio e vídeo do corpo',()=>{
   expect(archiveBody('Olá '+audio+' fim').map(p=>p.type)).toEqual(['text','audio','text']);
  });
- it('gera o PDF com imagens embutidas e aviso de áudio ou vídeo',async()=>{
+ it('gera o PDF navegável, com imagens embutidas e aviso de áudio ou vídeo',async()=>{
   const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const loaded:string[]=[];
   const bytes=await buildMailArchivePdf(jsPDF,archive(),{fonts:null,
@@ -107,5 +107,10 @@ describe('Download das missivas (MD para IA e PDF da Chancelaria)',()=>{
   expect(loaded).toEqual([audioPath.replace('.webm','.png')]);
   // Capa, sumário, índice por Casa e as duas conversas.
   expect(Number(text.match(/\/Count (\d+)/)?.[1])).toBeGreaterThanOrEqual(5);
+  // PDF navegável: sumário, índice e códigos são links internos, e há guias (marcadores).
+  expect((text.match(/\/Subtype \/Link/g)??[]).length).toBeGreaterThanOrEqual(10);
+  expect(text).toContain('/PageMode /UseOutlines');
+  expect(text).toContain('/Outlines');
+  expect(text).toMatch(/\/Title \(C1\.M2/);
  });
 });
