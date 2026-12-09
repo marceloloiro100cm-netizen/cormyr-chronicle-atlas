@@ -64,7 +64,8 @@ export function campaignMediaParts(content:string):CampaignMediaPart[]{
 
 /** Caminho privado de áudio/vídeo: mesmo formato das imagens privadas. */
 export const AV_PATH=/^private\/[a-f0-9]{64}\/[A-Za-z0-9_-]{1,128}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:mp3|m4a|mp4|ogg|opus|wav|webm|mov|aac)$/;
-export const AUDIO_LIMIT=30*1024*1024;
+/** Áudio e vídeo têm o mesmo limite: 120 MB. */
+export const AUDIO_LIMIT=120*1024*1024;
 export const VIDEO_LIMIT=120*1024*1024;
 /** Tipos aceitos. O servidor confere de novo pela assinatura do arquivo. */
 export const AV_TYPES:Record<string,{kind:'audio'|'video';ext:string}>={
@@ -90,7 +91,7 @@ export function validateAudioVideo(file:{size:number;type:string;name?:string}):
  const kind=type?AV_TYPES[type]!.kind:null;
  if(!kind)throw new Error('Use um áudio (MP3, M4A, OGG, WAV ou WebM) ou um vídeo (MP4, WebM ou MOV).');
  if(file.size<1)throw new Error('O arquivo está vazio.');
- if(kind==='audio'&&file.size>AUDIO_LIMIT)throw new Error('Cada áudio pode ter até 30 MB.');
+ if(kind==='audio'&&file.size>AUDIO_LIMIT)throw new Error('Cada áudio pode ter até 120 MB.');
  if(kind==='video'&&file.size>VIDEO_LIMIT)throw new Error('Cada vídeo pode ter até 120 MB.');
  return kind;
 }

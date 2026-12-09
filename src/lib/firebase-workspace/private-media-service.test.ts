@@ -319,7 +319,7 @@ describe('Item 11, gateway privado do Storage',()=>{
    await expect(f.api.avChunk('valid-token',{action:'avChunk',id:avId,contentType:'text/html',
     size:10,chunks:1,index:0,dataBase64:'AAAA'})).rejects.toThrow('private_media_type_invalid');
    await expect(f.api.avChunk('valid-token',{action:'avChunk',id:avId,contentType:'audio/webm',
-    size:31*1024*1024,chunks:8,index:0,dataBase64:'AAAA'})).rejects.toThrow('private_media_upload_invalid');
+    size:121*1024*1024,chunks:31,index:0,dataBase64:'AAAA'})).rejects.toThrow('private_media_upload_invalid');
    const file=webm(1000);
    const base={id:avId,contentType:'audio/webm',size:file.length,chunks:1};
    await f.api.avChunk('valid-token',{action:'avChunk',...base,index:0,dataBase64:file.toString('base64')});

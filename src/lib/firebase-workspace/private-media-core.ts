@@ -37,7 +37,8 @@ const adts=(b:Buffer)=>b.length>=2&&b[0]===0xff&&(b[1]!&0xf6)===0xf0;
 const ogg=(b:Buffer)=>ascii(b,0,4)==='OggS';
 const wav=(b:Buffer)=>ascii(b,0,4)==='RIFF'&&ascii(b,8,12)==='WAVE';
 type AvType={ext:string;kind:'audio'|'video';limit:number;magic:(b:Buffer)=>boolean};
-const AUDIO=30*1024*1024,VIDEO=120*1024*1024;
+// Áudio e vídeo têm o mesmo limite (até 30 partes de 4 MB).
+const AUDIO=120*1024*1024,VIDEO=120*1024*1024;
 /** Tipos aceitos para áudio/vídeo, conferidos pela assinatura dos primeiros bytes. */
 export const privateAvType=(type:string):AvType|null=>({
  'audio/mpeg':{ext:'mp3',kind:'audio',limit:AUDIO,magic:mp3},

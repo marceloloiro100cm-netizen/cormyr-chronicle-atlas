@@ -29,7 +29,8 @@ describe('Missiva em áudio ou vídeo',()=>{
   expect(validateAudioVideo({type:'video/quicktime',size:1000,name:'v.mov'})).toBe('video');
   expect(avContentType('','gravacao.m4a')).toBe('audio/mp4');
   expect(()=>validateAudioVideo({type:'application/pdf',size:10,name:'x.pdf'})).toThrow('áudio');
-  expect(()=>validateAudioVideo({type:'audio/mpeg',size:31*1024*1024,name:'x.mp3'})).toThrow('30 MB');
+  expect(validateAudioVideo({type:'audio/mpeg',size:100*1024*1024,name:'x.mp3'})).toBe('audio');
+  expect(()=>validateAudioVideo({type:'audio/mpeg',size:121*1024*1024,name:'x.mp3'})).toThrow('120 MB');
   expect(()=>validateAudioVideo({type:'video/mp4',size:121*1024*1024,name:'x.mp4'})).toThrow('120 MB');
  });
  it('segue a mesma regra de autoria e leitura das imagens privadas',()=>{
@@ -43,7 +44,8 @@ describe('Missiva em áudio ou vídeo',()=>{
   expect(privateAvType('video/mp4')?.magic(mp4)).toBe(true);
   expect(privateAvType('image/svg+xml')).toBe(null);
   expect(privateMediaReadable('video/mp4',100*1024*1024)).toBe(true);
-  expect(privateMediaReadable('audio/mpeg',40*1024*1024)).toBe(false);
+  expect(privateMediaReadable('audio/mpeg',100*1024*1024)).toBe(true);
+  expect(privateMediaReadable('audio/mpeg',121*1024*1024)).toBe(false);
   expect(privateMediaReadable('image/png',6*1024*1024)).toBe(false);
  });
  it('entra na Galeria da Casa com o tipo certo',()=>{

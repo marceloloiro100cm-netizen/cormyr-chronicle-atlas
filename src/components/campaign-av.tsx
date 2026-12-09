@@ -83,7 +83,7 @@ export function AudioVideoPicker({media,onChange,disabled}:{
    </label>
    <AudioRecorder disabled={disabled} onRecorded={file=>add([file])} onError={setError}/>
   </div>
-  <p className="campaign-av-hint">Áudio até 30 MB · vídeo até 120 MB. Quem pode ler a missiva ouve e assiste no site; o arquivo também aparece na Galeria da Casa.</p>
+  <p className="campaign-av-hint">Áudio ou vídeo de até 120 MB cada. Quem pode ler a missiva ouve e assiste no site; o arquivo também aparece na Galeria da Casa.</p>
   {media.map((item,i)=><div className="campaign-image-selection" key={i}>
    <span>{item.kind==='audio'?'Áudio':'Vídeo'} · {item.file.name} ({(item.file.size/1048576).toFixed(1)} MB)</span>
    <input aria-label={'Título de '+item.file.name} value={item.title} maxLength={150}
