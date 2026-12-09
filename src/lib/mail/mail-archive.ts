@@ -27,7 +27,8 @@ export type ArchiveViewer={
 export type ArchiveBody=
  |{type:'text';text:string}
  |{type:'image';path:string;caption:string}
- |{type:'audio'|'video';path:string;title:string}
+ |{type:'audio';path:string;title:string}
+ |{type:'video';path:string;title:string}
  |{type:'embed';kind:'youtube'|'drive';id:string;title:string};
 export type ArchiveState='delivered'|'scheduled'|'draft'|'other';
 export type ArchiveMessage={

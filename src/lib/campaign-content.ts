@@ -34,7 +34,7 @@ export function narrativeText(content:string) {
 /** Embedded media tokens are untrusted document text. Accept IDs, never arbitrary URLs or HTML. */
 export type CampaignEmbedPart={kind:'youtube'|'drive';id:string;title:string};
 /** Áudio ou vídeo privado enviado pelo site (Firebase Storage), nunca uma URL. */
-export type CampaignAvPart={kind:'audio'|'video';path:string;title:string};
+export type CampaignAvPart={kind:'audio';path:string;title:string}|{kind:'video';path:string;title:string};
 export type CampaignMediaPart={text:string}|CampaignEmbedPart|CampaignAvPart;
 export function campaignMediaParts(content:string):CampaignMediaPart[]{
  const parts:CampaignMediaPart[]=[];

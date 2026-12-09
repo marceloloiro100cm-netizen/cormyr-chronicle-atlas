@@ -302,7 +302,7 @@ describe('Item 11, gateway privado do Storage',()=>{
    const signed=await f.api.signed('valid-token',{action:'sign',path});
    expect(Number(new URL(signed.signedUrl).searchParams.get('exp'))).toBeGreaterThan(3000);
    const streamed=await f.api.download('valid-token',{action:'download',path});
-   expect(streamed.stream).toBeTruthy();expect(streamed.bytes).toBeUndefined();
+   expect((streamed as {stream?:unknown}).stream).toBeTruthy();expect(streamed.bytes).toBeUndefined();
    state.viewer={uid:'bob',profile:'jogador',playerId:'p2',memberHouseIds:['h2'],editHouseIds:['h2']};
    await expect(f.api.signed('valid-token',{action:'sign',path})).rejects.toThrow('private_media_denied');
    state.rows['campaign_letters']=[{content:'[cormyr-audio:'+path+'|Recado]'}];
