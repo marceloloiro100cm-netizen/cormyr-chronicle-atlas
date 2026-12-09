@@ -23,7 +23,8 @@ export function formatMessageBodyForAI(content:string):string{
    }
    out.push(segs.join(''));
   }else{
-   const kindLabel=media.kind==='youtube'?'Vídeo do YouTube':'Mídia do Google Drive';
+   const kindLabel=media.kind==='youtube'?'Vídeo do YouTube':media.kind==='drive'?'Mídia do Google Drive'
+    :media.kind==='audio'?'Áudio da missiva (ouça no site)':'Vídeo da missiva (assista no site)';
    out.push(`\n[${kindLabel}: ${media.title}]\n`);
   }
  }

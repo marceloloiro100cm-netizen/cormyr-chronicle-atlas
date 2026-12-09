@@ -1,3 +1,4 @@
+import {Readable} from 'node:stream';
 import {createFileRoute} from '@tanstack/react-router';
 import {getFirebaseAdminServices} from '@/lib/firebase/admin.server';
 import {createFirebasePrivateMedia}
@@ -46,7 +47,7 @@ export async function handleFirebasePrivateMedia(request:Request):Promise<Respon
   try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
   catch{return error(400,'invalid_json');}
   if(!data||typeof data!=='object'||Array.isArray(data)||
-     !('action' in data)||!['upload','sign','download'].includes(String(data.action)))
+     !('action' in data)||!['upload','sign','download','avChunk','avFinish'].includes(String(data.action)))
    return error(400,'invalid_request');
   const {auth:adminAuth,db:adminDb,storage:adminStorage}=await getFirebaseAdminServices();
   const media=createFirebasePrivateMedia({
@@ -61,11 +62,19 @@ export async function handleFirebasePrivateMedia(request:Request):Promise<Respon
   const token=authHeader.slice(7);
   if(data.action==='download'){
    const result=await media.download(token,data);
+   if('stream' in result){
+    // Áudio/vídeo: fluxo direto do Storage, sem montar o arquivo em memória.
+    return new Response(Readable.toWeb(result.stream) as unknown as ReadableStream,{status:200,
+     headers:{...headers,'Content-Type':result.contentType,
+      'Content-Length':String(result.size)}});
+   }
    return new Response(new Uint8Array(result.bytes),{status:200,
     headers:{...headers,'Content-Type':result.contentType,
      'Content-Length':String(result.bytes.length)}});
   }
   const result=data.action==='upload'?await media.upload(token,data)
+   :data.action==='avChunk'?await media.avChunk(token,data)
+   :data.action==='avFinish'?await media.avFinish(token,data)
    :await media.signed(token,data);
   return Response.json({result},{status:200,headers});
  }catch(e){

@@ -1,14 +1,14 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
-import {CampaignContent,ImagePicker,uploadImages,type PendingImage} from '@/components/campaign-content';
+import {CampaignContent,ImagePicker,uploadImages,uploadAttachments,type PendingImage} from '@/components/campaign-content';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
 import {ChancelariaReplyComposer,type ReplySubmitPayload} from './ChancelariaReplyComposer';
 import {RetroactiveGeneralMail} from './RetroactiveGeneralMail';
 import {copyTextToClipboard,formatConversationForAI} from './copy-thread';
-import {readExportMail,formatMailArchive,downloadMailArchive,type ExportMailPage} from './export-mail';
-import {loadCampaignAccessScope,assertUnchangedAccessScope} from '@/lib/auth/campaign-access-scope';
+import {MailDownloadMenu} from './MailDownloadMenu';
+import {buildMailFile,collectMailArchive,saveMailFile,type MailDownloadFormat} from '@/lib/mail/mail-download';
 import {loadRecentSignatures,rememberSignature,resolveLinkNames,useMailLinkCatalog} from '@/lib/mail/link-labels';
 import {NarratorMailNotes} from '@/components/players/narrator-mail-notes';
 import {LetterConsequences,type LetterConsequenceRow} from '@/components/players/letter-consequences';
@@ -170,27 +170,18 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       return loose('set_letter_no_action',{p_id:c.root.id,p_no_action:noAction});
     },
   );
-  const exportArchive=async()=>{
+  const exportArchive=async(format:MailDownloadFormat)=>{
     if(!admin||exportLock.current)return;
     exportLock.current=true;setExporting(true);setMessage('');
     try{
-      const before=await loadCampaignAccessScope();
-      if(!before.admin||before.profile!=='narrador'||before.userId!==uid)throw Error('Exportação exclusiva do Narrador.');
-      const archive=await readExportMail(async(p_page,p_size)=>{
-        const result=await loose('mail_page',{p_filters:{},p_page,p_size});
-        if(result.error)throw Error(result.error.message);
-        return result.data as ExportMailPage;
-      });
-      const extractedAt=new Date().toISOString();
-      const report=formatMailArchive({mail:archive,houses:[...data.catalog,...data.houses],players:data.players,
-        narratorId:uid,extractedAt,campaignDate:today||undefined});
-      const after=await loadCampaignAccessScope();
-      assertUnchangedAccessScope(before,after);
-      if(!after.admin||after.profile!=='narrador')throw Error('Exportação exclusiva do Narrador.');
-      downloadMailArchive(report.markdown,'Missivas - Site - '+extractedAt.slice(0,19).replace(/:/g,'-')+'Z.md');
-      setMessage('Exportação concluída: '+report.conversations+' conversas e '+report.messages+' mensagens.');
+      const houses=[...data.catalog,...data.houses];
+      const archive=await collectMailArchive({rpc:loose,viewer:{role:'narrador',label:'Narrador',uid},
+        houses,players:data.players,campaignDate:today||null});
+      const file=await buildMailFile(archive,format,houses,setMessage);
+      saveMailFile(file);
+      setMessage((format==='pdf'?'PDF':'Markdown')+' pronto: '+archive.totals.conversations+' conversas e '+archive.totals.messages+' mensagens.');
     }catch(err){
-      const msg=err instanceof Error?err.message:'Não foi possível exportar as missivas.';
+      const msg=err instanceof Error?err.message:'Não foi possível baixar as missivas.';
       setMessage(msg);onError(msg);
     }finally{exportLock.current=false;setExporting(false);}
   };
@@ -333,9 +324,9 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         </div>
         <button type="button" className="chn-btn chn-filters-btn" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
           <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
-        {admin&&<button type="button" className="chn-btn" disabled={exporting} aria-busy={exporting}
-          title="Baixa todas as missivas ativas e suas respostas, sem os filtros da tela, em Markdown para análise por IA."
-          onClick={()=>void exportArchive()}><Icon name="file" size={16}/>{exporting?'Exportando…':'Baixar todas (MD)'}</button>}
+        {admin&&<MailDownloadMenu busy={exporting}
+          title="Baixa todas as missivas ativas e suas respostas, sem os filtros da tela: PDF para ler e imprimir, MD para a IA."
+          onDownload={format=>void exportArchive(format)}/>}
         {admin&&<button type="button" className="chn-btn" aria-expanded={retroactiveOpen} onClick={()=>setRetroactiveOpen(v=>!v)}><Icon name="inbox" size={16}/>Enviar histórico geral</button>}
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}><Icon name="feather" size={16}/>Nova missiva</button>
       </div>
@@ -479,7 +470,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     const r=await workspaceDb.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
     if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
-  const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);
+  const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);const [uploadStatus,setUploadStatus]=useState('');
   const [key,setKey]=useState(()=>replyMutationKey(draftKey));
   const [editing,setEditing]=useState<MailRow|null>(null);const [editText,setEditText]=useState('');const [editSubject,setEditSubject]=useState('');
   const [editDate,setEditDate]=useState('');const [editImages,setEditImages]=useState<PendingImage[]>([]);
@@ -501,16 +492,16 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     onDone();return true;
   };
   const sendReply=async(payload:ReplySubmitPayload):Promise<boolean>=>{
-    if(!target||!payload.text.trim())return false;
+    if(!target||(!payload.text.trim()&&!payload.media.length))return false;
     const chosenDate=payload.campaignDate||today;
     if(!chosenDate){onError('Data oficial da campanha indisponível.');return false;}
     setBusy(true);
     let richContent=payload.text;
-    if(payload.images.length>0){
-      setUploading(true);
-      try{richContent=await uploadImages(payload.text,payload.images,key);rememberUploadedReply(draftKey,payload.text,richContent);}
-      catch(err){setUploading(false);setBusy(false);onError(err instanceof Error?err.message:'Não foi possível enviar a imagem.');return false;}
-      setUploading(false);
+    if(payload.images.length>0||payload.media.length>0){
+      setUploading(true);setUploadStatus('');
+      try{richContent=await uploadAttachments(payload.text,payload.images,payload.media,key,setUploadStatus);rememberUploadedReply(draftKey,payload.text,richContent);}
+      catch(err){setUploading(false);setBusy(false);onError(err instanceof Error?err.message:'Não foi possível enviar o anexo.');return false;}
+      setUploading(false);setUploadStatus('');
     }else richContent=recoveredUploadedReply(draftKey,payload.text)??payload.text;
     const cleanSigned=admin?payload.signedBy:null;
     const weekArg=admin&&payload.deliveryWeek!==null?{p_week:payload.deliveryWeek}:{};
@@ -664,6 +655,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       admin={admin}
       busy={busy}
       uploading={uploading}
+      uploadStatus={uploadStatus}
       defaultDeliveryWeek={deliveryWeek}
       recentSigs={recentSigs}
       note={(effectiveWeek)=><>

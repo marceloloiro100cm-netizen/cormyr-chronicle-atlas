@@ -29,3 +29,16 @@ test('edição de registro legado preserva token anterior sem novo acesso',async
  await verifyMediaReferences({tx:{get:()=>{throw Error('não reler');}},
   root,snapshotId:snapshot,uid,content:token,previous:token});
 });
+test('áudio e vídeo da missiva seguem a mesma regra de autoria das imagens',async()=>{
+ const av='private/'+snapshot+'/alice/22222222-2222-4222-8222-222222222222.webm';
+ const audio='[cormyr-audio:'+av+'|Recado]';
+ assert.deepEqual(imagePaths(token+' '+audio+' [cormyr-video:'+av+'|De novo]'),[path,av]);
+ const avTx={get:async ref=>({exists:ref.path==='privateMedia/'+hash('private-media:'+av),
+  data:()=>({path:av,ownerUid:'alice',sourceSnapshotId:snapshot,status:'ready'})})};
+ await verifyMediaReferences({tx:avTx,root,snapshotId:snapshot,uid,content:audio});
+ await assert.rejects(()=>verifyMediaReferences({tx:avTx,root,snapshotId:snapshot,uid:'bob',content:audio}),
+  e=>e.code==='private_media_reference_denied');
+ await assert.rejects(()=>verifyMediaReferences({tx:avTx,root,snapshotId:snapshot,uid,
+  content:'[cormyr-video:private/'+snapshot+'/alice/22222222-2222-4222-8222-222222222222.exe|x]'}),
+  e=>e.code==='private_media_reference_denied');
+});

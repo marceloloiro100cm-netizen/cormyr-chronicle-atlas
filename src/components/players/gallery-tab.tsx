@@ -3,6 +3,7 @@ import {useQuery} from '@tanstack/react-query';
 import {z} from 'zod';
 import {Button} from '@/components/ui/button';
 import {PrivateImage} from '@/components/campaign-content';
+import {PrivateAudioVideo} from '@/components/campaign-av';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {houseRecordGalleryImages,type GalleryRecord}
  from '@/lib/gallery/house-gallery';
@@ -13,6 +14,7 @@ type Direction='all'|'sent'|'received';
 const mailImageSchema=z.object({
  id:z.string().min(1),path:z.string().regex(/^[A-Za-z0-9_./-]+$/),
  caption:z.string(),subject:z.string(),
+ kind:z.enum(['image','audio','video']).default('image'),
  sourceKind:z.enum(['letter','reply']),
  direction:z.enum(['sent','received']),
  publicationState:z.enum(['delivered','scheduled']),
@@ -66,7 +68,7 @@ export function GalleryTab({houseId,houseName,records}:{
    {([
     ['images','Retratos e imagens',images.length],
     ['npcs','NPCs',npcs.length],
-    ['missives','Imagens das missivas',mail.data?.length],
+    ['missives','Imagens, áudios e vídeos das missivas',mail.data?.length],
    ] as const).map(([key,label,count])=>
     <Button key={key} type="button" size="sm"
      variant={topic===key?'default':'outline'} aria-pressed={topic===key}
@@ -75,7 +77,7 @@ export function GalleryTab({houseId,houseName,records}:{
     </Button>)}
   </nav>
   {topic==='missives'&&<div className="campaign-gallery-filter"
-    role="group" aria-label="Origem das imagens das missivas">
+    role="group" aria-label="Origem das mídias das missivas">
    {([
     ['all','Todas'],['sent','Enviadas'],['received','Recebidas'],
    ] as const).map(([key,label])=>
@@ -98,7 +100,9 @@ export function GalleryTab({houseId,houseName,records}:{
      <div className="campaign-gallery-grid">
       {topic==='missives'?(shown as MailImage[]).map(item=>
        <article key={item.id} className="campaign-gallery-item">
-        <PrivateImage path={item.path} caption={item.caption||item.subject}/>
+        {item.kind==='image'
+         ?<PrivateImage path={item.path} caption={item.caption||item.subject}/>
+         :<PrivateAudioVideo kind={item.kind} path={item.path} title={item.caption||item.subject}/>}
         <p className="campaign-gallery-meta">
          <strong>{item.publicationState==='scheduled'
           ?'Programada · ainda não entregue'

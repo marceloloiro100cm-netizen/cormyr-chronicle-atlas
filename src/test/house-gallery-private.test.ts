@@ -44,7 +44,7 @@ describe('Galeria da Casa · acervo privado separado por tópicos',()=>{
   const tab=file('src/components/players/gallery-tab.tsx');
   expect(tab).toContain("['images','Retratos e imagens'");
   expect(tab).toContain("['npcs','NPCs'");
-  expect(tab).toContain("['missives','Imagens das missivas'");
+  expect(tab).toContain("['missives','Imagens, áudios e vídeos das missivas'");
   expect(tab).toContain("['sent','Enviadas'],['received','Recebidas']");
   expect(tab).toContain("['house-gallery-mail-images',houseId]");
   expect(tab).toContain('<PrivateImage');

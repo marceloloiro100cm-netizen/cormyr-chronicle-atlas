@@ -409,3 +409,13 @@ a.chn-q,a.chn-it-open{text-decoration:none}
 .chn-priority-opt--on{opacity:1;font-weight:600}
 .mail-action-priority{border:0;padding:0;margin:8px 0}
 .mail-action-priority legend{font-size:13px;margin-bottom:4px}
+/* Baixar missivas: PDF ou MD */
+.chn-download{position:relative;display:inline-flex}
+.chn-download-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;display:grid;gap:4px;width:min(300px,86vw);padding:6px;background:var(--chn-paper);border:1px solid var(--chn-gold);border-radius:9px;box-shadow:0 10px 24px rgb(39 17 53/.18)}
+.chn-download-menu button{display:grid;gap:2px;text-align:left;padding:9px 11px;border:0;border-radius:7px;background:transparent;color:var(--foreground);cursor:pointer}
+.chn-download-menu button:hover,.chn-download-menu button:focus-visible{background:#efe6f4;outline:none}
+.chn-download-menu strong{font-size:14px;color:var(--chn-purple)}
+.chn-download-menu span{font-size:12.5px;opacity:.8;white-space:normal}
+.campaign-theme[data-house-theme] .chn-download-menu{background:#2d2429;color:#f7eee2}
+.campaign-theme[data-house-theme] .chn-download-menu strong{color:var(--chn-gold-2)}
+.campaign-theme[data-house-theme] .chn-download-menu button:hover,.campaign-theme[data-house-theme] .chn-download-menu button:focus-visible{background:#3a2f35}

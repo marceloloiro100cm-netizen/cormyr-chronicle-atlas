@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
-import {CampaignContent,ImagePicker,uploadImages,type PendingImage} from '@/components/campaign-content';
+import {CampaignContent,ImagePicker,uploadImages,uploadAttachments,type PendingImage} from '@/components/campaign-content';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
 import {ChancelariaReplyComposer,type ReplySubmitPayload} from './ChancelariaReplyComposer';
@@ -18,6 +18,8 @@ import type {Panel} from '@/components/players/panel-data';
 import {readUrlParam,setUrlParams,urlLinkProps,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
 import {HouseMark,Icon,NARRATOR_NARROW,useMedia} from '@/components/players/narrator/narrator-ui';
 import {HouseQuickDrawer} from './HouseQuickDrawer';
+import {MailDownloadMenu} from './MailDownloadMenu';
+import {buildMailFile,collectMailArchive,saveMailFile,type MailDownloadFormat} from '@/lib/mail/mail-download';
 import {
   buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
@@ -96,6 +98,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const [houseDrawerOpen,setHouseDrawerOpen]=useState(false);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [message,setMessage]=useState('');
+  const [exporting,setExporting]=useState(false);
+  const exportLock=useRef(false);
   const {data:clock}=useCampaignTime();
   const {data:linkCatalog}=useMailLinkCatalog(true);
   const actionEconomy=linkCatalog?.actionEconomy===true;
@@ -114,6 +118,24 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   },[data.houses,me?.roster_house_id,myHouseIds]);
   const houseOf=(id:string|null|undefined)=>id?data.houses.find(h=>h.id===id)??null:null;
   const houseName=(id:string|null|undefined)=>id?houseOf(id)?.name??'Casa':'Narrador';
+
+  // Download das missivas que esta conta pode ler (o servidor recorta o acervo).
+  const downloadMail=async(format:MailDownloadFormat)=>{
+    if(exportLock.current)return;
+    exportLock.current=true;setExporting(true);setMessage('');
+    try{
+      const houses=[...data.catalog,...data.houses];
+      const label=myPrimaryHouse?'Casa '+myPrimaryHouse.name:me?.name??'Jogador';
+      const archive=await collectMailArchive({rpc:loose,viewer:{role:'jogador',label,uid,houseIds:[...myHouseIds]},
+        houses,players:data.players,campaignDate:today||null});
+      const file=await buildMailFile(archive,format,houses,setMessage);
+      saveMailFile(file);
+      setMessage((format==='pdf'?'PDF':'Markdown')+' pronto: '+archive.totals.conversations+' conversas e '+archive.totals.messages+' mensagens.');
+    }catch(err){
+      const msg=err instanceof Error?err.message:'Não foi possível baixar as missivas.';
+      setMessage(msg);onError(msg);
+    }finally{exportLock.current=false;setExporting(false);}
+  };
 
   const conversations=useMemo(()=>buildConversations(mail.data?.letters??[],mail.data?.replies??[]),[mail.data]);
   const trashConversations=useMemo(()=>buildConversations(trash.data?.letters??[],trash.data?.replies??[]),[trash.data]);
@@ -316,6 +338,9 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         </div>
         {myPrimaryHouse&&<button type="button" className="chn-btn" aria-pressed={houseDrawerOpen} onClick={()=>setHouseDrawerOpen(v=>!v)}>
           <Icon name="castle" size={16}/>Minha Casa</button>}
+        {!admin&&<MailDownloadMenu busy={exporting}
+          title="Baixa todas as missivas que você pode ler, sem os filtros da tela: PDF para ler e imprimir, MD para a sua IA."
+          onDownload={format=>void downloadMail(format)}/>}
         <button type="button" className="chn-btn chn-filters-btn" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
           <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}>
@@ -397,7 +422,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const actionable=isActionableTurn(c,ctx);
   const draftKey=`chancelaria:resposta:${uid}:${c.root.id}`;
   const [busy,setBusy]=useState(false);
-  const [uploading,setUploading]=useState(false);
+  const [uploading,setUploading]=useState(false);const [uploadStatus,setUploadStatus]=useState('');
   const [key,setKey]=useState(()=>replyMutationKey(draftKey));
   const [editing,setEditing]=useState<MailRow|null>(null);
   const [editText,setEditText]=useState('');
@@ -432,17 +457,17 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     onDone();return true;
   };
   const sendReply=async(payload:ReplySubmitPayload):Promise<boolean>=>{
-    if(!canSend||!target||!payload.text.trim())return false;
+    if(!canSend||!target||(!payload.text.trim()&&!payload.media.length))return false;
     const chosenDate=payload.campaignDate||today;
     if(!chosenDate){onError('Data oficial da campanha indisponível.');return false;}
     const letterId=historicalReplyId?c.root.id:target;
     setBusy(true);
     let richContent=payload.text;
-    if(payload.images.length>0){
-      setUploading(true);
-      try{richContent=await uploadImages(payload.text,payload.images,key);rememberUploadedReply(draftKey,payload.text,richContent);}
-      catch(err){setUploading(false);setBusy(false);onError(err instanceof Error?err.message:'Não foi possível enviar a imagem.');return false;}
-      setUploading(false);
+    if(payload.images.length>0||payload.media.length>0){
+      setUploading(true);setUploadStatus('');
+      try{richContent=await uploadAttachments(payload.text,payload.images,payload.media,key,setUploadStatus);rememberUploadedReply(draftKey,payload.text,richContent);}
+      catch(err){setUploading(false);setBusy(false);onError(err instanceof Error?err.message:'Não foi possível enviar o anexo.');return false;}
+      setUploading(false);setUploadStatus('');
     }else richContent=recoveredUploadedReply(draftKey,payload.text)??payload.text;
     const r=await (payload.draft
       ?datedMail('save_weekly_reply_draft',{p_id:key,p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_signed_by:null},chosenDate)
@@ -586,6 +611,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       admin={false}
       busy={busy}
       uploading={uploading}
+      uploadStatus={uploadStatus}
       note={<>Rascunho salvo automaticamente neste navegador · <kbd>Ctrl+Enter</kbd> envia</>}
       onCopyThread={copyWholeThread}
       actionEconomy={actionEconomy}

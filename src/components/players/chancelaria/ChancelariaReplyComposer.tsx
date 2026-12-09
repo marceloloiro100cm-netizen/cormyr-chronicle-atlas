@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {CalendarDays,Check,Copy,ImagePlus,Maximize2,Minimize2} from 'lucide-react';
+import {CalendarDays,Check,Copy,ImagePlus,Maximize2,Minimize2,Mic} from 'lucide-react';
 import {ImagePicker,type PendingImage} from '@/components/campaign-content';
+import {AudioVideoPicker,type PendingMedia} from '@/components/campaign-av';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {formatDate} from '@/lib/calendar/harptos';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
@@ -12,6 +13,8 @@ import type {ActionPriority} from '../../../server/firebase/mail-action-priority
 export type ReplySubmitPayload={
  text:string;
  images:PendingImage[];
+ /** Áudios ou vídeos anexados (a missiva pode ser só a gravação). */
+ media:PendingMedia[];
  campaignDate:string;
  signedBy:string|null;
  deliveryWeek:number|null;
@@ -28,6 +31,7 @@ export function ChancelariaReplyComposer({
  admin,
  busy,
  uploading=false,
+ uploadStatus='',
  defaultDeliveryWeek=null,
  note,
  recentSigs=[],
@@ -42,6 +46,8 @@ export function ChancelariaReplyComposer({
  admin:boolean;
  busy:boolean;
  uploading?:boolean;
+ /** Progresso do envio de áudio/vídeo (pode levar alguns minutos). */
+ uploadStatus?:string;
  defaultDeliveryWeek?:number|null;
  note:ReactNode|((effectiveDeliveryWeek:number|null)=>ReactNode);
  recentSigs?:string[];
@@ -66,6 +72,8 @@ export function ChancelariaReplyComposer({
  const [signed,setSigned]=useState(()=>readOptions().signed);
  const [replyDate,setReplyDate]=useState(()=>readOptions().date||today);
  const [images,setImages]=useState<PendingImage[]>([]);
+ const [media,setMedia]=useState<PendingMedia[]>([]);
+ const [showMedia,setShowMedia]=useState(false);
  const [weekInput,setWeekInput]=useState(()=>readOptions().week);
  const [weekError,setWeekError]=useState('');
  const [priority,setPriority]=useState<ActionPriority|null>(null);
@@ -99,6 +107,8 @@ export function ChancelariaReplyComposer({
   setSigned(saved.signed);
   setReplyDate(saved.date||today);
   setImages([]);
+  setMedia([]);
+  setShowMedia(false);
   setWeekInput(saved.week);
   setWeekError('');
   setRecoveredDiscarded(false);
@@ -137,10 +147,11 @@ export function ChancelariaReplyComposer({
  const effectiveDeliveryWeek=parsedWeek??defaultDeliveryWeek;
  const resolvedNote=typeof note==='function'?note(effectiveDeliveryWeek):note;
  const recoveredImage=!recoveredDiscarded&&!images.length&&Boolean(recoveredUploadedReply(draftKey,reply));
- const active=focused||Boolean(reply.trim())||showDate||showImages||expanded||images.length>0||customDate||parsedWeek!==null;
+ const hasContent=Boolean(reply.trim())||media.length>0;
+ const active=focused||hasContent||showDate||showImages||showMedia||expanded||images.length>0||customDate||parsedWeek!==null;
 
  const triggerSubmit=async(draft:boolean)=>{
-  if(busy||submittingRef.current||!reply.trim())return;
+  if(busy||submittingRef.current||!hasContent)return;
   if(admin&&weekInput.trim()&&parsedWeek===null){
    setWeekError('Informe uma semana de entrega válida.');
    return;
@@ -158,6 +169,7 @@ export function ChancelariaReplyComposer({
    ok=await onSubmit({
     text:reply,
     images,
+    media,
     campaignDate:effectiveDate,
     signedBy:admin?(signed.trim()||null):null,
     deliveryWeek:admin?effectiveDeliveryWeek:null,
@@ -171,6 +183,8 @@ export function ChancelariaReplyComposer({
   if(!ok)return;
   setReply('');
   setImages([]);
+  setMedia([]);
+  setShowMedia(false);
   setPriority(null);
   setSigned('');
   setWeekInput('');
@@ -200,6 +214,14 @@ export function ChancelariaReplyComposer({
     onClick={()=>setShowImages(v=>!v)}>
     <ImagePlus size={14} aria-hidden="true"/>
     <span>{images.length>0?`${images.length} ${images.length===1?'imagem':'imagens'}`:'Anexar imagem'}</span>
+   </button>
+
+   <button type="button"
+    className={'chn-tool-chip'+(showMedia||media.length>0?' chn-tool-chip--on':'')}
+    aria-expanded={showMedia}
+    onClick={()=>setShowMedia(v=>!v)}>
+    <Mic size={14} aria-hidden="true"/>
+    <span>{media.length>0?`${media.length} ${media.length===1?'áudio/vídeo':'áudios/vídeos'}`:'Áudio ou vídeo'}</span>
    </button>
 
    {admin&&<label className="chn-week-chip" title="Opcional: defina em qual semana esta resposta será entregue">
@@ -237,6 +259,10 @@ export function ChancelariaReplyComposer({
    <ImagePicker images={images} onChange={next=>{setImages(next);if(!next.length)clearUploadedReply(draftKey);}} disabled={busy}/>
   </div>}
 
+  {showMedia&&<div className="chn-reply-drawer">
+   <AudioVideoPicker media={media} onChange={setMedia} disabled={busy}/>
+  </div>}
+
   {recoveredImage&&<div role="status" className="chn-note">Imagem do envio anterior recuperada para esta resposta.
    <button type="button" className="chn-btn chn-btn--sm" onClick={()=>{clearUploadedReply(draftKey);setRecoveredDiscarded(true);}}>Remover imagem recuperada</button>
   </div>}
@@ -244,14 +270,16 @@ export function ChancelariaReplyComposer({
    <textarea id={textareaId} ref={replyRef} rows={expanded?7:2} value={reply}
     onChange={e=>setReply(e.target.value)}
     onKeyDown={e=>{
-     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&reply.trim()&&!busy){e.preventDefault();void triggerSubmit(false);return;}
+     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&hasContent&&!busy){e.preventDefault();void triggerSubmit(false);return;}
      handleTextareaTab(e,setReply);
     }}
     placeholder={placeholder} aria-label="Texto da resposta"/>
-   <button type="submit" className="chn-btn chn-btn--primary" disabled={busy||!reply.trim()}>
-    <Icon name="send" size={15}/>{uploading?'Enviando imagens…':'Enviar'}
+   <button type="submit" className="chn-btn chn-btn--primary" disabled={busy||!hasContent}>
+    <Icon name="send" size={15}/>{uploading?'Enviando anexos…':'Enviar'}
    </button>
   </div>
+
+  {uploading&&uploadStatus&&<p role="status" className="chn-note">{uploadStatus}</p>}
 
   {actionEconomy&&<div className="chn-priority-row">
    <ActionPriorityChoice name={'ch-priority-'+textareaId} value={priority} disabled={busy}
@@ -269,7 +297,7 @@ export function ChancelariaReplyComposer({
     </div>}
    </div>}
    <span className="chn-note">{resolvedNote}</span>
-   <button type="button" className="chn-btn chn-btn--sm" disabled={busy||!reply.trim()} onClick={()=>void triggerSubmit(true)}>
+   <button type="button" className="chn-btn chn-btn--sm" disabled={busy||!hasContent} onClick={()=>void triggerSubmit(true)}>
     Salvar rascunho
    </button>
   </div>

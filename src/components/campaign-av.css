@@ -1,0 +1,19 @@
+/* Missivas em áudio ou vídeo: moldura de pergaminho discreta, legível no celular. */
+.campaign-av{margin:18px 0;padding:12px 14px;max-width:640px;border:1px solid rgba(197,155,73,.55);border-radius:6px;
+ background:linear-gradient(180deg,rgba(245,226,184,.08),rgba(245,226,184,.02));box-shadow:inset 0 1px 0 rgba(245,217,142,.18)}
+.campaign-av figcaption{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-family:Georgia,"Times New Roman",serif}
+.campaign-av figcaption span{opacity:.75}
+.campaign-av audio{width:100%;display:block}
+.campaign-av video{width:100%;max-height:420px;display:block;border-radius:4px;background:#0d0712}
+.campaign-av-actions{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.campaign-av-actions p{margin:0;font-size:13px}
+.campaign-av-picker{display:grid;gap:8px}
+.campaign-av-picker-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.campaign-av-file{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid rgba(197,155,73,.55);border-radius:6px;cursor:pointer;font-size:14px}
+.campaign-av-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.campaign-av-file:focus-within{outline:2px solid rgba(197,155,73,.9);outline-offset:2px}
+.campaign-av-hint{margin:0;font-size:12px;opacity:.75}
+.campaign-av-rec{gap:6px}
+.campaign-av-rec--on{border-color:#9b2c2c;color:#9b2c2c;animation:campaign-av-pulse 1.4s ease-in-out infinite}
+@keyframes campaign-av-pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.campaign-av-rec--on{animation:none}}
