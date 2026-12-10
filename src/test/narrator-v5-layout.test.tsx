@@ -103,9 +103,12 @@ describe('Visão do Narrador v5: Chancelaria', () => {
  it('baixa o acervo completo sem filtros e valida o Narrador antes e depois',async()=>{
   mountChancelaria();
   mock.scope.mockResolvedValue({admin:true,profile:'narrador',userId:'narrador',fingerprint:'gm'});
-  const button=await screen.findByRole('button',{name:'Baixar todas (MD)'});
+  const button=await screen.findByRole('button',{name:'Baixar missivas'});
   fireEvent.change(screen.getByRole('searchbox',{name:'Buscar'}),{target:{value:'não corresponde'}});
   fireEvent.click(button);
+  // Duas opções: PDF (carta da Chancelaria) e MD (para IA).
+  expect(screen.getByRole('menuitem',{name:/^PDF/})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('menuitem',{name:/^MD/}));
   await waitFor(()=>expect(mock.download).toHaveBeenCalledTimes(1));
   expect(mock.scope).toHaveBeenCalledTimes(2);
   expect(mock.rpc).toHaveBeenCalledWith('mail_page',{p_filters:{},p_page:0,p_size:50});
@@ -114,13 +117,14 @@ describe('Visão do Narrador v5: Chancelaria', () => {
  it('não oferece o botão a quem não é Narrador',async()=>{
   mountChancelaria(false);
   await screen.findByRole('heading',{name:'Chancelaria de Missivas'});
-  expect(screen.queryByRole('button',{name:'Baixar todas (MD)'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'Baixar missivas'})).toBeNull();
  });
  it('bloqueia o download se as permissões mudarem durante a consulta',async()=>{
   const {onError}=mountChancelaria();
   mock.scope.mockResolvedValueOnce({admin:true,profile:'narrador',userId:'narrador',fingerprint:'gm'})
    .mockResolvedValueOnce({admin:false,profile:'jogador',userId:'narrador',fingerprint:'player'});
-  fireEvent.click(await screen.findByRole('button',{name:'Baixar todas (MD)'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Baixar missivas'}));
+  fireEvent.click(screen.getByRole('menuitem',{name:/^MD/}));
   await waitFor(()=>expect(onError).toHaveBeenCalledWith(expect.stringContaining('Vínculos alterados')));
   expect(mock.download).not.toHaveBeenCalled();
  });

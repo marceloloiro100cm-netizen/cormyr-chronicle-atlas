@@ -7,6 +7,8 @@ import {PRIVATE_MEDIA_RE,privateMediaTokens} from './private-media-core';
 type Row=Record<string,unknown>;
 export type PrivateMailImage={
  id:string;path:string;caption:string;subject:string;
+ /** Imagem, áudio ou vídeo da missiva (todos ficam na Galeria da Casa). */
+ kind:'image'|'audio'|'video';
  sourceKind:'letter'|'reply';direction:'sent'|'received';
  publicationState:'delivered'|'scheduled';occurredAt:string;
 };
@@ -18,10 +20,13 @@ const legacyPath=(value:string)=>value.length<=300&&
  !value.startsWith('private/')&&!value.includes('..')&&!value.includes('//');
 const ofHouse=(row:Row,h:string)=>
  row['origin_house_id']===h||row['recipient_house_id']===h;
-const caption=(content:string,path:string)=>{
- const at=content.indexOf('[cormyr-image:'+path+'|');
- if(at<0)return '';
- return content.slice(at+path.length+15).split(']')[0]?.slice(0,180)??'';
+const tokenOf=(content:string,path:string):{kind:'image'|'audio'|'video';caption:string}=>{
+ for(const kind of ['image','audio','video'] as const){
+  const prefix='[cormyr-'+kind+':'+path+'|';
+  const at=content.indexOf(prefix);
+  if(at>=0)return {kind,caption:content.slice(at+prefix.length).split(']')[0]?.slice(0,180)??''};
+ }
+ return {kind:'image',caption:''};
 };
 export function projectPrivateMailGallery(houseId:string,letters:Row[],replies:Row[],
  viewerUid:string):PrivateMailImage[]{
@@ -45,7 +50,10 @@ export function projectPrivateMailGallery(houseId:string,letters:Row[],replies:R
    if(seen.has(key))continue;
    seen.add(key);
    const at=r['delivered_at']??r['created_at']??'';
-   out.push({id:key,path,caption:caption(content,path),
+   const token=tokenOf(content,path);
+   // Áudio/vídeo só existe como arquivo privado novo, nunca no acervo antigo.
+   if(token.kind!=='image'&&!PRIVATE_MEDIA_RE.test(path))continue;
+   out.push({id:key,path,caption:token.caption,kind:token.kind,
     subject:String(parent['subject']??'').slice(0,180),
     sourceKind,direction,publicationState:'delivered',
     occurredAt:typeof at==='string'?at:''});

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /* eslint-disable @typescript-eslint/no-explicit-any -- Firebase Admin boundary. */
 import {createFirebaseCloudReadonly} from '../../server/firebase/cloud-readonly-service.mjs';
@@ -5,7 +6,8 @@ import {runtimeApprovalEnabled} from '../../server/firebase/runtime-approval-pol
 import {createWorkspaceService} from './service';
 import {PRIVATE_MEDIA_LIMIT,PRIVATE_MEDIA_UUID,privateMediaType,
  privateMediaHash,privateMediaRef,privateMediaFail,privateMediaReferenced,
- validatePrivateMediaSource,privateMediaTokens} from './private-media-core';
+ validatePrivateMediaSource,privateMediaTokens,privateAvType,privateMediaReadable,
+ PRIVATE_AV_CHUNK,PRIVATE_AV_MAX_CHUNKS} from './private-media-core';
 
 const b64=/^[A-Za-z0-9+/]+={0,2}$/;
 const safe=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=128&&
@@ -74,6 +76,38 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
   if(!runtimeApproved(await root.get(),write))
    privateMediaFail('private_media_not_approved',503);
  };
+
+ const uploader=async(token:string)=>{
+  const viewer=await scope(token);
+  if(viewer.profile!=='narrador'&&
+     (viewer.profile!=='jogador'||!viewer.memberHouseIds.length))
+   privateMediaFail('private_media_denied');
+  return viewer;
+ };
+ type AvInput={id:string;contentType:string;size:number;chunks:number;
+  typed:NonNullable<ReturnType<typeof privateAvType>>;index?:unknown;dataBase64?:unknown};
+ const avInput=(request:unknown,action:string,extra:string[]):AvInput=>{
+  if(!isObj(request))return privateMediaFail('private_media_upload_invalid',400);
+  const allowed=['action','id','contentType','size','chunks',...extra];
+  const typed=privateAvType(String(request['contentType']));
+  const size=request['size'],chunks=request['chunks'];
+  if(Object.keys(request).some(k=>!allowed.includes(k))||request['action']!==action||
+     !PRIVATE_MEDIA_UUID.test(String(request['id'])))
+   return privateMediaFail('private_media_upload_invalid',400);
+  if(!typed)return privateMediaFail('private_media_type_invalid',415);
+  if(!Number.isSafeInteger(size)||(size as number)<1||(size as number)>typed.limit||
+     chunks!==Math.ceil((size as number)/PRIVATE_AV_CHUNK)||(chunks as number)>PRIVATE_AV_MAX_CHUNKS)
+   return privateMediaFail('private_media_upload_invalid',400);
+  return {index:request['index'],dataBase64:request['dataBase64'],
+   id:String(request['id']).toLowerCase(),contentType:String(request['contentType']),
+   size:size as number,chunks:chunks as number,typed};
+ };
+ const avTarget=(uid:string,input:AvInput)=>{
+  const path='private/'+snapshotId+'/'+uid+'/'+input.id+'.'+input.typed.ext;
+  return {path,key:privateMediaRef(root,path)};
+ };
+ /** Partes ficam fora do padrão de caminho privado: nunca são legíveis. */
+ const avPart=(path:string,index:number)=>path+'.part'+String(index).padStart(2,'0');
  /**
   * Read-only per-object migration gate, distinct from new media approvals.
   * Never expose a file merely because it exists: require current authorized
@@ -187,8 +221,7 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
   const doc=await reference.get(),meta=doc.data();
   if(!doc.exists||meta?.path!==path||meta?.sourceSnapshotId!==snapshotId||
      !safe(meta.ownerUid)||meta?.status!=='ready'||
-     !privateMediaType(meta.contentType)||
-     !Number.isSafeInteger(meta.size)||meta.size>PRIVATE_MEDIA_LIMIT)
+     !privateMediaReadable(meta.contentType,meta.size))
    privateMediaFail('private_media_not_found',404);
   if(viewer.uid!==meta.ownerUid&&
      !(await visibleReference(token,path)))
@@ -307,14 +340,133 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
    // confirmado o mesmo objeto. O manifesto pending nunca autoriza leitura.
    return {path,duplicate:reserve.resume||!committed};
   },
+  /**
+   * Áudio e vídeo chegam em partes de até 4 MB (o mesmo limite de corpo da
+   * rota), cada uma conferida e gravada sem sobrescrita. avFinish junta as
+   * partes no Storage, confere tamanho e assinatura e só então libera o
+   * arquivo como "ready", com o mesmo dono e a mesma auditoria das imagens.
+   */
+  async avChunk(token:string,request:unknown){
+   const input=avInput(request,'avChunk',['index','dataBase64']);
+   const index=input.index as number,data64=input.dataBase64 as string;
+   if(!Number.isSafeInteger(index)||index<0||index>=input.chunks||
+      typeof data64!=='string'||!b64.test(data64)||
+      data64.length>Math.ceil(PRIVATE_AV_CHUNK*4/3)+8)
+    return privateMediaFail('private_media_upload_invalid',400);
+   const data=Buffer.from(data64,'base64');
+   const expected=index<input.chunks-1?PRIVATE_AV_CHUNK:input.size-PRIVATE_AV_CHUNK*(input.chunks-1);
+   if(data.length!==expected||data.toString('base64')!==data64||
+      (index===0&&!input.typed.magic(data)))
+    return privateMediaFail('private_media_upload_invalid',400);
+   await approved(true);
+   const viewer=await uploader(token);
+   const {path,key}=avTarget(viewer.uid,input);
+   const state=await db.runTransaction(async(tx:any)=>{
+    const [runtime,existing]=await Promise.all([tx.get(root),tx.get(key)]);
+    if(!runtimeApproved(runtime,true))privateMediaFail('private_media_not_approved',503);
+    if(existing.exists){
+     const prev=existing.data();
+     if(prev?.ownerUid!==viewer.uid||prev?.path!==path||prev?.contentType!==input.contentType||
+        prev?.size!==input.size||prev?.chunks!==input.chunks||prev?.sourceSnapshotId!==snapshotId)
+      privateMediaFail('private_media_request_conflict',409);
+     return prev?.status==='ready'?'ready':'pending';
+    }
+    const at=new Date().toISOString();
+    tx.create(key,{path,ownerUid:viewer.uid,sourceSnapshotId:snapshotId,
+     status:'pending',contentType:input.contentType,size:input.size,
+     chunks:input.chunks,kind:input.typed.kind,createdAt:at,updatedAt:at});
+    return 'pending';
+   });
+   if(state==='ready')return {path,index,complete:true};
+   const part=bucket.file(avPart(path,index));
+   const digest=privateMediaHash(data.toString('base64'));
+   const sameAsStored=async()=>{
+    let stored:Buffer|undefined;
+    try{[stored]=await part.download();}
+    catch{privateMediaFail('private_media_integrity_failed',503);}
+    return Boolean(stored&&stored.length===data.length&&
+     privateMediaHash(stored.toString('base64'))===digest);
+   };
+   let exists=false;
+   try{[exists]=await part.exists();}
+   catch{privateMediaFail('private_media_unavailable',503);}
+   if(exists){
+    // Reenvio da mesma parte (queda de rede): aceita só bytes idênticos.
+    if(!(await sameAsStored()))privateMediaFail('private_media_request_conflict',409);
+    return {path,index,complete:false};
+   }
+   await part.save(data,{resumable:false,preconditionOpts:{ifGenerationMatch:0},
+    metadata:{contentType:'application/octet-stream',cacheControl:'private,max-age=0,no-store'}});
+   if(!(await sameAsStored()))privateMediaFail('private_media_integrity_failed',503);
+   return {path,index,complete:false};
+  },
+  async avFinish(token:string,request:unknown){
+   const input=avInput(request,'avFinish',[]);
+   await approved(true);
+   const viewer=await uploader(token);
+   const {path,key}=avTarget(viewer.uid,input);
+   const manifest=await key.get(),m=manifest.data();
+   if(!manifest.exists||m?.ownerUid!==viewer.uid||m?.path!==path||
+      m?.contentType!==input.contentType||m?.size!==input.size||m?.chunks!==input.chunks||
+      m?.sourceSnapshotId!==snapshotId)
+    privateMediaFail('private_media_request_conflict',409);
+   if(m?.status==='ready')return {path,duplicate:true};
+   const file=bucket.file(path);
+   const parts=Array.from({length:input.chunks},(_,i)=>bucket.file(avPart(path,i)));
+   const [exists]=await file.exists();
+   if(!exists){
+    const sizes=await Promise.all(parts.map(async part=>{
+     const [found]=await part.exists();
+     if(!found)privateMediaFail('private_media_incomplete',409);
+     const [meta]=await part.getMetadata();
+     return Number(meta?.size);
+    }));
+    if(sizes.reduce((a,b)=>a+b,0)!==input.size)privateMediaFail('private_media_incomplete',409);
+    await bucket.combine(parts,file);
+   }
+   await file.setMetadata({contentType:input.contentType,cacheControl:'private,max-age=0,no-store'});
+   const [meta]=await file.getMetadata();
+   if(Number(meta?.size)!==input.size)privateMediaFail('private_media_integrity_failed',503);
+   // Resumo do arquivo inteiro em fluxo (sem carregar 120 MB na memória).
+   const digest=await new Promise<string>((resolve,reject)=>{
+    const hash=createHash('sha256');let length=0;let head=Buffer.alloc(0);
+    file.createReadStream().on('data',(chunk:Buffer)=>{
+     length+=chunk.length;hash.update(chunk);
+     if(head.length<64)head=Buffer.concat([head,chunk.subarray(0,64-head.length)]);
+    }).on('error',reject).on('end',()=>{
+     if(length!==input.size||!input.typed.magic(head))reject(Error('integrity'));
+     else resolve(hash.digest('hex'));
+    });
+   }).catch(()=>privateMediaFail('private_media_integrity_failed',503));
+   const again=await uploader(token);
+   if(JSON.stringify(viewer)!==JSON.stringify(again))privateMediaFail('private_media_denied');
+   await db.runTransaction(async(tx:any)=>{
+    const [runtime,current]=await Promise.all([tx.get(root),tx.get(key)]);
+    const c=current.data();
+    if(!runtimeApproved(runtime,true))privateMediaFail('private_media_upload_revoked',403);
+    if(c?.status==='ready')return;
+    if(c?.status!=='pending'||c?.ownerUid!==viewer.uid||c?.path!==path)
+     privateMediaFail('private_media_upload_revoked',403);
+    const now=new Date().toISOString();
+    tx.update(key,{status:'ready',streamDigest:digest,updatedAt:now});
+    tx.create(root.collection('privateMediaAudits').doc(privateMediaHash('upload:'+path)),{
+     action:'private_media_upload',ownerUid:viewer.uid,path,kind:input.typed.kind,
+     contentType:input.contentType,size:input.size,occurredAt:now,sourceSnapshotId:snapshotId,
+    });
+   });
+   await Promise.allSettled(parts.map(part=>part.delete({ignoreNotFound:true})));
+   return {path,duplicate:false};
+  },
   async signed(token:string,request:unknown){
    if(!isObj(request))return privateMediaFail('private_media_request_invalid',400);
    const input=request as Record<string,string>;
    if(Object.keys(request).some(k=>!['action','path'].includes(k))||
       input['action']!=='sign'||typeof input['path']!=='string')
     privateMediaFail('private_media_request_invalid',400);
-   const {file}=await authorize(token,input['path'] as string);
-   const expires=Date.now()+60_000;
+   const {file,meta}=await authorize(token,input['path'] as string);
+   // Áudio e vídeo tocam por faixas (Range) durante a reprodução: o link
+   // privado precisa durar a sessão de escuta. Imagens seguem com 60 s.
+   const expires=Date.now()+(privateAvType(meta.contentType)?60*60_000:60_000);
    const [url]=await file.getSignedUrl({version:'v4',action:'read',expires});
    if(typeof url!=='string'||!url.startsWith('https://'))
     privateMediaFail('private_media_sign_unavailable',503);
@@ -329,6 +481,14 @@ export function createFirebasePrivateMedia({db,auth,bucket,verifiedBucket,snapsh
    if(!(input['path'] as string).startsWith('private/'))
     return legacyDownload(token,input['path'] as string);
    const {file,meta}=await authorize(token,input['path'] as string);
+   if(privateAvType(meta.contentType)){
+    // Áudio/vídeo: entregue em fluxo, sem carregar o arquivo inteiro em memória.
+    const [current]=await file.getMetadata();
+    if(Number(current?.size)!==meta.size)
+     privateMediaFail('private_media_integrity_failed',503);
+    return {stream:file.createReadStream(),size:meta.size as number,
+     contentType:meta.contentType as string,bytes:undefined};
+   }
    const [bytes]=await file.download();
    if(bytes.length!==meta.size||
       privateMediaHash(bytes.toString('base64'))!==meta.digest)

@@ -8,6 +8,9 @@ import {downloadFirebasePrivateImage,uploadFirebasePrivateImage,
 import { Button } from "@/components/ui/button";
 import { contentParts, campaignMediaParts, imageToken, validateImage } from "@/lib/campaign-content";
 import { ImageViewer } from "@/components/image-viewer";
+import { PrivateAudioVideo, type PendingMedia } from "@/components/campaign-av";
+import { uploadFirebasePrivateAudioVideo } from "@/lib/firebase-workspace/private-media-client";
+import { avToken } from "@/lib/campaign-content";
 import { cleanGalleryTitle } from "@/lib/gallery";
 
 export function CampaignContent({ content }: { content: string }) {
@@ -17,7 +20,9 @@ export function CampaignContent({ content }: { content: string }) {
       'text' in piece
        ? <p className="campaign-preserve" key={j}>{piece.text}</p>
        : <PrivateImage key={j} path={piece.path} caption={piece.caption}/>)}</Fragment>
-   : <CampaignMedia key={i} kind={part.kind} id={part.id} title={part.title}/>
+   : part.kind==='audio'||part.kind==='video'
+    ? <PrivateAudioVideo key={i} kind={part.kind} path={part.path} title={part.title}/>
+    : <CampaignMedia key={i} kind={part.kind} id={part.id} title={part.title}/>
  )}</div>;
 }
 function CampaignMedia({kind,id,title}:{kind:'youtube'|'drive';id:string;title:string}){
@@ -282,4 +287,31 @@ export async function uploadImages(content: string, images: PendingImage[], muta
     tokens.push(imageToken(storedPath, image.caption));
   }
   return [content, ...tokens].join("\n\n");
+}
+
+/**
+ * Imagens e, quando houver, áudios ou vídeos da missiva. Os marcadores de
+ * áudio/vídeo vêm logo após o texto; as imagens seguem no fim, como antes.
+ */
+export async function uploadAttachments(content:string,images:PendingImage[],media:PendingMedia[],
+ mutation:string,onProgress?:(message:string)=>void){
+ const avTokens:string[]=[];
+ if(media.length){
+  if(!firebaseWorkspaceClient())throw new Error('Áudio e vídeo exigem o Atlas no Firebase.');
+  if(media.length>4)throw new Error('Até 4 áudios ou vídeos por missiva.');
+  for(const [i,item] of media.entries()){
+   // Índices 50+ separam os arquivos de áudio/vídeo das imagens da mesma operação.
+   const id=await mediaUploadId(mutation,50+i);
+   const label=item.kind==='audio'?'áudio':'vídeo';
+   const uploaded=await uploadFirebasePrivateAudioVideo(id,item.file,fraction=>
+    onProgress?.(`Enviando ${label} ${i+1} de ${media.length}: ${Math.round(fraction*100)}%`));
+   avTokens.push(avToken(uploaded.kind,uploaded.path,item.title||item.file.name));
+  }
+ }
+ const withImages=await uploadImages(content,images,mutation);
+ if(!avTokens.length)return withImages;
+ // Mantém o texto primeiro, depois os arquivos de áudio/vídeo, e as imagens ao fim.
+ const head=content.trim()?[content]:[];
+ const imageTail=withImages.slice(content.length).replace(/^\n+/,'');
+ return [...head,...avTokens,...(imageTail?[imageTail]:[])].join('\n\n');
 }

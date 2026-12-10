@@ -8,7 +8,8 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
-import {ImagePicker,uploadImages} from '@/components/campaign-content';
+import {ImagePicker,uploadAttachments} from '@/components/campaign-content';
+import {AudioVideoPicker,type PendingMedia} from '@/components/campaign-av';
 import {HouseMark} from '@/components/players/narrator/narrator-ui';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {
@@ -126,6 +127,8 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  const scope=data.user.id+':mail-compose';
  const [draft,setDraft]=useState<MailComposerDraft>(()=>{const seed=initial?{subject:initial.subject,content:initial.content,targets:[],links:{...emptyLinks},week:'',campaignDate:officialDate,signedBy:'',images:[]}:readMailComposerDraft(scope)??{subject:'',content:'',targets:[],links:{...emptyLinks},week:'',campaignDate:officialDate,signedBy:'',images:[]};return {...seed,campaignDate:seed.campaignDate||officialDate,targets:seed.targets.filter(target=>target==='narrator'||target.startsWith('h:'))};});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ // Áudios e vídeos ficam só na memória da tela (arquivos não cabem no rascunho local).
+ const [media,setMedia]=useState<PendingMedia[]>([]);
  // Economia de ações (4/12/2026): marcação obrigatória só quando o Narrador liga a regra.
  const actionEconomy=options?.actionEconomy===true;
  const [priority,setPriority]=useState<ActionPriority|null>(null);
@@ -159,14 +162,15 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  <form ref={formRef} className="campaign-form mail-compose-form" onSubmit={async e=>{e.preventDefault();if(busy)return;setBusy(true);setMessage('');key.current??=crypto.randomUUID();try{
  if(!draft.campaignDate)throw new Error('Selecione a data da campanha antes de salvar ou enviar a missiva.');
  if(!draft.targets.length||draft.targets.some(t=>t!=='narrator'&&!t.startsWith('h:'))||draft.targets.includes('narrator')&&(data.admin||draft.targets.length!==1))throw new Error('Selecione o Narrador ou uma ou mais casas. Não é permitido enviar diretamente a jogadores.');
- const content=await uploadImages(draft.content,draft.images,key.current);
+ if(!draft.content.trim()&&!media.length)throw new Error('Escreva a missiva ou anexe um áudio ou vídeo.');
+ const content=await uploadAttachments(draft.content,draft.images,media,key.current,setMessage);
  const saving=(e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='draft';
  if(!saving&&actionEconomy&&priority===null)throw new Error('Escolha Prioridade Alta, Prioridade Baixa ou Ignorado antes de enviar a missiva.');
  const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null,p_action_priority:!saving&&actionEconomy?priority:null},draft.campaignDate);
  if(r.error)throw r.error;
  const result=r.data as unknown as {ids:string[];state:string;week:number|null;duplicate:boolean};
  setMessage(mailSubmissionStatus(result));
- key.current=null;discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setPriority(null);onSave();
+ key.current=null;discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);setPriority(null);onSave();
  }catch(err){setMessage(err instanceof Error?err.message:typeof err==='object'&&err&&'message'in err?String(err.message):'Não foi possível salvar. Seu texto foi preservado.');}finally{setBusy(false);}}}>
  <fieldset disabled={busy} className="mail-compose-body">
  <MailRecipientPicker data={data} me={me} targets={draft.targets} onChange={targets=>change({...draft,targets})}/>
@@ -201,7 +205,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
   {MAIL_TEMPLATES.map(tpl=><button key={tpl.id} type="button" className="mail-template-btn" onClick={()=>applyTemplate(tpl)}>{tpl.label}</button>)}
  </div>}
  <label className="mail-compose-subject">Assunto<input required value={draft.subject} onChange={e=>change({...draft,subject:e.target.value})}/></label>
- <label className="mail-compose-text">Missiva<textarea required rows={9} value={draft.content}
+ <label className="mail-compose-text">Missiva<textarea required={!media.length} rows={9} value={draft.content}
    aria-describedby="mail-compose-indent-hint"
    onChange={e=>change({...draft,content:e.target.value})}
    onKeyDown={e=>{
@@ -211,6 +215,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  <small id="mail-compose-indent-hint">Tab insere recuo · Shift+Tab volta ao campo anterior · Ctrl+Enter envia a missiva.</small>
  <MailLinkFields value={draft.links} onChange={links=>change({...draft,links})} options={options??{players:[],houses:[]}} onManage={onManage}/>
  <ImagePicker images={draft.images} onChange={images=>change({...draft,images})} disabled={busy}/>
+ <AudioVideoPicker media={media} onChange={setMedia} disabled={busy}/>
  <p>{data.admin?`Entrega prevista: Semana ${draft.week||suggested}.`:current?`Entrega na Semana ${current}.`:'Sem semana aberta. Você pode salvar rascunhos.'}</p>
  {actionEconomy&&<fieldset className="mail-action-priority"><legend>Marcação obrigatória da missiva</legend>
   <ActionPriorityChoice name="mail-compose-priority" value={priority} onChange={setPriority}/>

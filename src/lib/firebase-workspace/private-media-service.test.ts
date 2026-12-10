@@ -1,3 +1,4 @@
+import {Readable} from 'node:stream';
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
 const state=vi.hoisted(()=>({
  viewer:{uid:'alice',profile:'jogador',playerId:'p1',
@@ -51,15 +52,21 @@ function fixture(afterSave?:(docs:Map<string,any>,blobs:Map<string,Buffer>,path:
   },
  };
  const bucket={file:(path:string)=>({
+  path,
   save:async(data:Buffer)=>{if(blobs.has(path))throw Error('duplicate');
    blobs.set(path,Buffer.from(data));afterSave?.(docs,blobs,path);},
+  setMetadata:async()=>[{}],
+  createReadStream:()=>Readable.from([blobs.get(path)??Buffer.from('')]),
   delete:async()=>{blobs.delete(path);},
   exists:async()=>[blobs.has(path)],
-  getSignedUrl:async()=>['https://storage.example/signed?exp=60'],
+  getSignedUrl:async(o:{expires:number})=>['https://storage.example/signed?exp='+String(Math.round((o.expires-Date.now())/1000))],
   download:async()=>[blobs.get(path)??Buffer.from('')],
    getMetadata:async()=>[{size:String(blobs.get(path)?.length??0),
      crc32c:blobs.get(path)?.toString('base64')??'absent'}],
- })};
+ }),
+ combine:async(parts:{path:string}[],dest:{path:string})=>{
+  blobs.set(dest.path,Buffer.concat(parts.map(p=>blobs.get(p.path)??Buffer.from(''))));
+ }};
  const verifiedBucket={file:(path:string)=>({
   exists:async()=>[replicas.has(path)],
   getMetadata:async()=>[{size:String(replicas.get(path)?.length??0),
@@ -269,6 +276,68 @@ describe('Item 11, gateway privado do Storage',()=>{
    state.viewer={uid:'bob',profile:'jogador',playerId:'p2',memberHouseIds:['h2'],editHouseIds:['h2']};
    await expect(f.api.download('valid-token',{action:'download',path:historical}))
      .rejects.toThrow('private_media_denied');
+ });
+
+ describe('Missivas em áudio e vídeo',()=>{
+  const CHUNK=4*1024*1024;
+  const webm=(size:number)=>{const b=Buffer.alloc(size,7);b.set([0x1a,0x45,0xdf,0xa3],0);return b;};
+  const avId='22222222-2222-4222-8222-222222222222';
+  const send=async(api:any,file:Buffer,contentType='audio/webm')=>{
+   const chunks=Math.ceil(file.length/CHUNK);
+   const base={id:avId,contentType,size:file.length,chunks};
+   for(let index=0;index<chunks;index++)
+    await api.avChunk('valid-token',{action:'avChunk',...base,index,
+     dataBase64:file.subarray(index*CHUNK,(index+1)*CHUNK).toString('base64')});
+   return api.avFinish('valid-token',{action:'avFinish',...base});
+  };
+  it('junta as partes, confere a assinatura e libera o arquivo só ao autor e a quem lê a missiva',async()=>{
+   const f=fixture(),file=webm(CHUNK+1234);
+   const {path}=await send(f.api,file);
+   expect(path).toBe('private/'+snap+'/alice/'+avId+'.webm');
+   expect(f.blobs.get(path)).toEqual(file);
+   expect([...f.blobs.keys()].some(k=>k.includes('.part'))).toBe(false);
+   expect(f.docs.get(root+'/privateMedia/'+privateMediaHash('private-media:'+path)))
+    .toMatchObject({ownerUid:'alice',status:'ready',size:file.length,kind:'audio'});
+   // Link assinado de reprodução dura a sessão de escuta (1 hora).
+   const signed=await f.api.signed('valid-token',{action:'sign',path});
+   expect(Number(new URL(signed.signedUrl).searchParams.get('exp'))).toBeGreaterThan(3000);
+   const streamed=await f.api.download('valid-token',{action:'download',path});
+   expect((streamed as {stream?:unknown}).stream).toBeTruthy();expect(streamed.bytes).toBeUndefined();
+   state.viewer={uid:'bob',profile:'jogador',playerId:'p2',memberHouseIds:['h2'],editHouseIds:['h2']};
+   await expect(f.api.signed('valid-token',{action:'sign',path})).rejects.toThrow('private_media_denied');
+   state.rows['campaign_letters']=[{content:'[cormyr-audio:'+path+'|Recado]'}];
+   expect((await f.api.signed('valid-token',{action:'sign',path})).signedUrl).toMatch(/^https:/);
+   // Repetir o envio inteiro não duplica.
+   state.viewer={uid:'alice',profile:'jogador',playerId:'p1',memberHouseIds:['h1'],editHouseIds:['h1']};
+   expect(await send(f.api,file)).toMatchObject({path,duplicate:true});
+  });
+  it('recusa arquivo disfarçado, parte trocada, tamanho errado e conta sem Casa',async()=>{
+   const f=fixture();
+   const fake=Buffer.from('<html>evil</html>');
+   await expect(f.api.avChunk('valid-token',{action:'avChunk',id:avId,contentType:'audio/webm',
+    size:fake.length,chunks:1,index:0,dataBase64:fake.toString('base64')})).rejects.toThrow('private_media_upload_invalid');
+   await expect(f.api.avChunk('valid-token',{action:'avChunk',id:avId,contentType:'text/html',
+    size:10,chunks:1,index:0,dataBase64:'AAAA'})).rejects.toThrow('private_media_type_invalid');
+   await expect(f.api.avChunk('valid-token',{action:'avChunk',id:avId,contentType:'audio/webm',
+    size:121*1024*1024,chunks:31,index:0,dataBase64:'AAAA'})).rejects.toThrow('private_media_upload_invalid');
+   const file=webm(1000);
+   const base={id:avId,contentType:'audio/webm',size:file.length,chunks:1};
+   await f.api.avChunk('valid-token',{action:'avChunk',...base,index:0,dataBase64:file.toString('base64')});
+   const other=Buffer.from(file);other[500]=1;
+   await expect(f.api.avChunk('valid-token',{action:'avChunk',...base,index:0,dataBase64:other.toString('base64')}))
+    .rejects.toThrow('private_media_request_conflict');
+   await expect(f.api.avFinish('valid-token',{action:'avFinish',...base,size:999,chunks:1}))
+    .rejects.toThrow('private_media_request_conflict');
+   state.viewer={uid:'carol',profile:'jogador',playerId:'p3',memberHouseIds:[],editHouseIds:[]};
+   await expect(f.api.avChunk('valid-token',{action:'avChunk',...base,index:0,dataBase64:file.toString('base64')}))
+    .rejects.toThrow('private_media_denied');
+  });
+  it('não finaliza com parte faltando',async()=>{
+   const f=fixture(),file=webm(CHUNK+10);
+   const base={id:avId,contentType:'audio/webm',size:file.length,chunks:2};
+   await f.api.avChunk('valid-token',{action:'avChunk',...base,index:0,dataBase64:file.subarray(0,CHUNK).toString('base64')});
+   await expect(f.api.avFinish('valid-token',{action:'avFinish',...base})).rejects.toThrow('private_media_incomplete');
+  });
  });
 
 });

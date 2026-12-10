@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {cleanup,render,screen} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {houseNavigationVisible} from '@/lib/house/navigation';
 import {resolveLinkNames,rememberSignature,loadRecentSignatures} from '@/lib/mail/link-labels';
@@ -15,7 +15,7 @@ vi.mock('@/lib/firebase-workspace/db',()=>{
 vi.mock('@/lib/calendar/campaign-time',()=>({useCampaignTime:()=>({data:{year:1522,month:9,day:21,festival:null}})}));
 vi.mock('@/components/players/narrator-mail-notes',()=>({NarratorMailNotes:()=>null}));
 vi.mock('@/components/players/letter-consequences',()=>({LetterConsequences:()=>null}));
-vi.mock('@/components/campaign-content',()=>({CampaignContent:({content}:{content:string})=><p>{content}</p>,ImagePicker:()=>null,uploadImages:async(c:string)=>c}));
+vi.mock('@/components/campaign-content',()=>({CampaignContent:({content}:{content:string})=><p>{content}</p>,ImagePicker:()=>null,uploadImages:async(c:string)=>c,uploadAttachments:async(c:string)=>c}));
 
 import {ChancelariaMissivas} from '@/components/players/chancelaria/ChancelariaMissivas';
 
@@ -78,5 +78,9 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
   expect(screen.getByText(/Guarda da Ponte/)).toBeInTheDocument();
   expect(screen.getByRole('button',{name:/Minha Casa/})).toBeInTheDocument();
   expect(screen.queryByText(/homologação do Firebase Storage/i)).toBeNull();
+  // O jogador também baixa as missivas que pode ler, em PDF ou MD.
+  fireEvent.click(screen.getByRole('button',{name:'Baixar missivas'}));
+  expect(screen.getByRole('menuitem',{name:/^PDF/})).toBeInTheDocument();
+  expect(screen.getByRole('menuitem',{name:/^MD/})).toBeInTheDocument();
  });
 });

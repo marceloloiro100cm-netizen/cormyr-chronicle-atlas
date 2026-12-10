@@ -50,6 +50,7 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(payload.draft).toBe(false);
   expect(payload.images).toHaveLength(1);
   expect(payload.images[0]!.file.name).toBe('mapa.png');
+  expect(payload.media).toEqual([]);
  });
 
  it('jogador vê os 10 dias da désdia e anexo de imagem, mas sem seletor de semana nem calendário fora da désdia',()=>{
