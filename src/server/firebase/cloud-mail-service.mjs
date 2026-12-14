@@ -444,6 +444,9 @@ export function createFirebaseCloudMail({
     const ref=decisionRef(uid,root),old=await tx.get(ref);
     const previous=old.data()??{};
     const key=String(round)+':'+target;
+    const prior=previous.byTarget?.[key]??(previous.history?.[String(round)]?.target===target?previous.history[String(round)]:null);
+    if(state==='negligenciada'&&prior?.state==='prioritaria'&&prior.replyId)deny('priority_already_executed',409);
+    if(state==='prioritaria'&&!replyId&&prior?.replyId)deny('priority_already_executed',409);
     const item={round,target,houseId,state,replyId,at:clock()};
     const history={...(previous.history??{}),[String(round)]:item};
     const byTarget={...(previous.byTarget??{}),[key]:item};
@@ -640,7 +643,7 @@ export function createFirebaseCloudMail({
    * omit a historical letter or its sender. Reconcile only for the Narrator,
    * using the original archive, without changing any migration documents.
    */
-  async function authorizeReceipt(tx,actor,round,source,letterId,policy){
+  async function authorizeReceipt(tx,actor,round,source,letterId,policy,replyId){
     const target=source==='imported'
       ?stage.collection('letters').doc(hash('letter:'+letterId))
       :letters.doc(letterId);
@@ -658,6 +661,13 @@ export function createFirebaseCloudMail({
         deny('access_denied',403);
     }
     if(current&&policy(actor,current,source,letterId))return;
+    // A historical incoming reply may belong to a root originally sent by this player.
+    if(source==='imported'&&actor.role==='jogador'&&current?.sourceId===letterId&&current.senderUid===actor.uid&&validId(replyId)){
+      const history=await tx.get(importedReplies);
+      const row=await tx.get(importedReplies.collection('replies').doc(hash('reply:'+replyId)));
+      const v=row.data();
+      if(history.exists&&history.data()?.status==='complete'&&history.data()?.private===true&&row.exists&&v?.sourceId===replyId&&v.letterId===hash('letter:'+letterId)&&v.recipientUid===actor.uid&&v.authorUid!==actor.uid&&v.publicationState==='delivered'&&v.deletedAt===null)return;
+    }
     if(source!=='imported'||actor.role!=='narrador')
       deny('access_denied',403);
     let archived;
@@ -1024,13 +1034,13 @@ export function createFirebaseCloudMail({
       const source=input?.source;
       const letterId=input?.letterId;
       if(!input||typeof input!=='object'||Array.isArray(input)||
-         Object.keys(input).some(k=>!['source','letterId'].includes(k))||
-         !validMailIdentity(source,letterId))
+         Object.keys(input).some(k=>!['source','letterId','replyId'].includes(k))||
+         (input.replyId!==undefined&&(source!=='imported'||!validId(input.replyId)))||!validMailIdentity(source,letterId))
         deny('invalid_receipt_request',400);
       const receipt=readReceipts.doc(mailReceiptId(uid,source,letterId));
       return db.runTransaction(async tx=>{
         const {actor,round}=await readyTransaction(tx,uid);
-        await authorizeReceipt(tx,actor,round,source,letterId,canAcknowledgeMail);
+        await authorizeReceipt(tx,actor,round,source,letterId,canAcknowledgeMail,input.replyId);
         const previous=await tx.get(receipt);
         if(!previous.exists)return {recorded:false,alreadyUnread:true};
         const row=previous.data();
@@ -1046,14 +1056,14 @@ export function createFirebaseCloudMail({
       const source=input?.source;
       const letterId=input?.letterId;
       if(!input||typeof input!=='object'||Array.isArray(input)||
-         Object.keys(input).some(k=>!['source','letterId'].includes(k))||
-         !validMailIdentity(source,letterId))
+         Object.keys(input).some(k=>!['source','letterId','replyId'].includes(k))||
+         (input.replyId!==undefined&&(source!=='imported'||!validId(input.replyId)))||!validMailIdentity(source,letterId))
         deny('invalid_receipt_request',400);
       const receiptId=mailReceiptId(uid,source,letterId);
       const receipt=readReceipts.doc(receiptId);
       return db.runTransaction(async tx=>{
         const {actor,round}=await readyTransaction(tx,uid);
-        await authorizeReceipt(tx,actor,round,source,letterId,canAcknowledgeMail);
+        await authorizeReceipt(tx,actor,round,source,letterId,canAcknowledgeMail,input.replyId);
         const previous=await tx.get(receipt);
         const readAt=clock();
         if(typeof readAt!=='string'||!Number.isFinite(Date.parse(readAt)))
