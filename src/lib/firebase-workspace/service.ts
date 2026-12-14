@@ -1129,15 +1129,15 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     return live.data().openRound;
    }
    if(name==='mark_letter_unread'){
-    const id=args['p_id'];
-    if(Object.keys(args).length!==1||typeof id!=='string'||!SAFE.test(id))
+    const id=args['p_id'],replyId=args['p_reply'];
+    if(Object.keys(args).some(k=>!['p_id','p_reply'].includes(k))||(replyId!==undefined&&(typeof replyId!=='string'||!SAFE.test(replyId)))||typeof id!=='string'||!SAFE.test(id))
      throw new CloudAccessError('invalid_receipt_request',400);
     mailFlag();
     const ds=await mail();
     const match=ds.letters.find(l=>l.id===id&&canReadLetterAs(ds,l,scope.uid));
     if(!match)throw new CloudAccessError('access_denied',403);
     const source=match['source']==='firebase-cloud'?'firebase-cloud':'imported';
-    return asAccess(()=>cloudMail().markUnread(token,{source,letterId:id}));
+    return asAccess(()=>cloudMail().markUnread(token,{source,letterId:id,...(replyId!==undefined?{replyId}:{})}));
    }
    if(name==='set_letter_no_action'){
     if(scope.profile==='editor')denied();
@@ -1230,8 +1230,8 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    }
    if(name==='mark_letter_read'){
     // Editor-Chefe also records only its own reading.
-    const id=args['p_id'],safe=/^[^/\u0000-\u001f\u007f]{1,128}$/;
-    if(Object.keys(args).length!==1||typeof id!=='string'||!safe.test(id))
+    const id=args['p_id'],replyId=args['p_reply'],safe=/^[^/\u0000-\u001f\u007f]{1,128}$/;
+    if(Object.keys(args).some(k=>!['p_id','p_reply'].includes(k))||(replyId!==undefined&&(typeof replyId!=='string'||!safe.test(replyId)))||typeof id!=='string'||!safe.test(id))
      throw new CloudAccessError('invalid_receipt_request',400);
     if(process.env['CORMYR_FIREBASE_CLOUD_MAIL_ENABLED']!=='true')
      throw new CloudAccessError('workspace_operation_not_implemented',501);
@@ -1244,7 +1244,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     try{
      return await createFirebaseCloudMail({
       db,auth,snapshotId,projectId:'cormyr',enabled:true,
-     }).markRead(token,{source,letterId:id});
+     }).markRead(token,{source,letterId:id,...(replyId!==undefined?{replyId}:{})});
     }catch(e){
      if(e instanceof CloudMailError)throw new CloudAccessError(e.code,e.status);
      throw e;
