@@ -4,7 +4,7 @@ import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
 import {createFirebaseCloudMail,CloudMailError} from '../../server/firebase/cloud-mail-service.mjs';
 import {cloudMailRuntimeApproved} from '../../server/firebase/cloud-mail-runtime-approval.mjs';
 import {mailReceiptId} from '../../server/firebase/cloud-mail-receipt-core.mjs';
-import {actionEconomyEnabled} from '../../server/firebase/mail-action-priority.mjs';
+import {actionEconomyEnabled,priorityLimits,isActionPriority} from '../../server/firebase/mail-action-priority.mjs';
 import {projectCloudLetters} from '../mail/firebase-operational-mail';
 import {originalMailSend,originalMailBatch,originalMailReply,originalReplyDraft,composerOptions,OriginalMailBridgeError} from '../mail/firebase-original-send';
 import {dateKey,parseDate,annualEvents} from '../calendar/harptos';
@@ -1159,15 +1159,17 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    }
    if(name==='schedule_letter_draft'){
     if(scope.profile==='editor')denied();
-    if(Object.keys(args).some(k=>!['p_id','p_week'].includes(k)))
+    if(Object.keys(args).some(k=>!['p_id','p_week','p_action_priority'].includes(k)))
      throw new CloudAccessError('invalid_mail_lifecycle_request',400);
     mailFlag();
+    const priority=args['p_action_priority'];
+    if(priority!==undefined&&priority!==null&&!isActionPriority(priority))throw new CloudAccessError('invalid_mail_lifecycle_request',400);
     const week=args['p_week'];
     if(week!==null&&week!==undefined&&(!Number.isSafeInteger(week)||(week as number)<1))
      throw new CloudAccessError('invalid_mail_lifecycle_request',400);
     const {row,version}=await lifecycleTarget(args['p_id'],{deleted:false});
     return asAccess(()=>cloudMail().schedule(token,{letterId:row.id,expectedVersion:version,
-     deliveryRound:(week??null) as number|null}));
+     deliveryRound:(week??null) as number|null,...(priority!==undefined&&priority!==null?{actionPriority:priority}:{})}));
    }
    if(name==='deliver_scheduled_mail'){
     if(!admin)denied();
@@ -1419,7 +1421,19 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
     // que escrevem missivas, sem expor o restante das aprovações.
     const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();
-    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(runtimeDoc.data())};
+    const live=runtimeDoc.data();
+    const limits=priorityLimits(live);
+    const priorityBalances:Record<string,{limit:number|null;used:number}>={};
+    if(scope.profile==='jogador'&&Number.isSafeInteger(live?.openRound)){
+     const root=db.collection('campaignCloudRuntime').doc(snapshotId);
+     await Promise.all(['1','2'].map(async group=>{
+      const id=createHash('sha256').update('mail-priority:'+scope.uid+':'+live.openRound+':'+group).digest('hex');
+      const counter=await root.collection('mailPriorityRoundCounts').doc(id).get();
+      const count=counter.data()?.count;
+      priorityBalances[group]={limit:limits[group as '1'|'2'],used:Number.isSafeInteger(count)&&count>=0?count:0};
+     }));
+    }
+    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(live),priorityBalances};
    }
    throw new CloudAccessError('workspace_operation_not_implemented',501);
   };
