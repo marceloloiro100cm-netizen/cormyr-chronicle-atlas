@@ -104,7 +104,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const {data:linkCatalog}=useMailLinkCatalog(true);
   const actionEconomy=linkCatalog?.actionEconomy===true;
   const today=clock?dateKey(clock):'';
-  const openRound=data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
+  const openRound=linkCatalog?.priorityRound??data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
   const mail=useQuery({queryKey:['chancelaria-mail',uid],queryFn:()=>allMail(false),refetchInterval:30000});
   const trash=useQuery({queryKey:['chancelaria-trash',uid],queryFn:()=>allMail(true),enabled:queue==='trash'});
 
@@ -645,7 +645,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   </>;
 }
 
-function PriorityBalance({balances,round}:{balances?:Record<string,{limit:number|null;used:number}>;round:number}){
+function PriorityBalance({balances,round}:{balances?:Record<string,{limit:number|null;used:number}>|undefined;round:number}){
  const entries=Object.entries(balances??{});
  return <div className="chn-action-balance" role="status" aria-live="polite" aria-label="Saldo de prioridades">
   <span className="chn-balance-label">Ações disponíveis · Semana {round}</span>
