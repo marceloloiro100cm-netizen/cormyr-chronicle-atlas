@@ -133,12 +133,20 @@ export function conversationUnread(c:Conversation,ctx:QueueContext):boolean{
 
 /** Conversa dispensada pelo usuário ("Sem ação"): sai de "Sua vez" até chegar nova mensagem. */
 export function conversationNoAction(c:Conversation,ctx:QueueContext):boolean{
-  const noActionAt=receiptOf(ctx,c.root.id)?.no_action_at;
+  const receipt=receiptOf(ctx,c.root.id);
+  const noActionAt=receipt?.no_action_at;
+  if(!ctx.admin&&c.kind!=='entre'&&receipt?.no_action_round!==undefined&&receipt.no_action_round!==ctx.openRound)return false;
   if(!noActionAt)return false;
   return !c.lastAt||noActionAt>=c.lastAt;
 }
 
 /** O Narrador também pode dispensar Mediação, mesmo sem responder às Casas. */
+export type WeeklyActionDecision={round:number;state:'prioritaria'|'negligenciada'|'pendente';target:string;house_id:string;reply_id:string|null};
+export function weeklyActionDecisions(c:Conversation):WeeklyActionDecision[]{
+ const raw=c.root['action_decisions'];
+ return Array.isArray(raw)?(raw as WeeklyActionDecision[]).slice().sort((a,b)=>b.round-a.round):[];
+}
+
 export function canOfferNoAction(c:Conversation,ctx:QueueContext):boolean{
   return conversationNoAction(c,ctx)||isActionableTurn(c,ctx)||
     (ctx.admin&&c.kind==='entre'&&delivered(c.root));
