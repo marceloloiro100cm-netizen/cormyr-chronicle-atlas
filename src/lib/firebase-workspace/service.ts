@@ -260,11 +260,12 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
       !cloudMailRuntimeApproved(live.data(),mailGate.data(),calendar.data(),snapshotId))
     return {letters,receipts:historical,openRound:null};
    // Read the whole bounded approved runtime before exposing any new row.
-   const [mailDocs,snapshot,moderation]=await Promise.all([
+   const [mailDocs,snapshot,moderation,decisions]=await Promise.all([
     once(snapshotId+'|letters',()=>readAllPaged(runtime.collection('letters'),MAIL_LETTERS_MAX)),
     once(snapshotId+'|receipts',()=>readAllPaged(runtime.collection('mailReadReceipts'),MAIL_RECEIPTS_MAX)),
     once(snapshotId+'|legacy-moderation',()=>readAllPaged(runtime.collection('legacyMailModeration'),MAIL_LETTERS_MAX)),
-   ]) as [any,any,any];
+    once(snapshotId+'|mail-decisions',()=>readAllPaged(runtime.collection('mailActionDecisions'),MAIL_RECEIPTS_MAX)),
+   ]) as [any,any,any,any];
    if(mailDocs.overLimit)
     throw new CloudAccessError('mailbox_requires_pagination',503);
    if(moderation.overLimit)
@@ -302,7 +303,19 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     });
    });
    const operational=projectCloudLetters(mailDocs.docs,snapshotId,liveRound);
-   const all=[...archived,...operational];
+   const decisionByRoot=new Map<string,Row[]>();
+   if(decisions.overLimit)throw new CloudAccessError('mail_receipts_too_large',503);
+   for(const doc of decisions.docs){
+    const d=doc.data();
+    if(typeof d?.uid!=='string'||typeof d?.root!=='string'||doc.id!==createHash('sha256').update('mail-decision:'+d.uid+':'+d.root).digest('hex')||
+       (scope.profile!=='narrador'&&d.uid!==scope.uid)||scope.profile==='editor'||!d.history||typeof d.history!=='object')continue;
+    const rows=decisionByRoot.get(d.root)??[];
+    for(const v of Object.values(d.history) as Row[]){
+     if(v&&Number.isSafeInteger(v['round'])&&['prioritaria','negligenciada','pendente'].includes(String(v['state']))&&typeof v['target']==='string'&&typeof v['houseId']==='string')rows.push({round:v['round'],state:v['state'],target:v['target'],house_id:v['houseId'],reply_id:v['replyId']??null});
+    }
+    decisionByRoot.set(d.root,rows);
+   }
+   const all=[...archived,...operational].map(l=>({...l,...(decisionByRoot.has(String(l['id']))?{action_decisions:decisionByRoot.get(String(l['id']))}: {})}));
    if(new Set(all.map(l=>l['id'])).size!==all.length)
     throw new CloudAccessError('mailbox_id_conflict',503);
    if(snapshot.overLimit)
@@ -322,7 +335,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const k=key(letterId,uid),current=existing.get(k);
     const noActionAt=typeof data?.noActionAt==='string'&&data.noActionAt.length<=56&&
       Number.isFinite(Date.parse(data.noActionAt))?data.noActionAt:null;
-    const priorityFields=Number.isSafeInteger(data?.priorityRound)&&typeof data?.priorityTarget==='string'&&safe.test(data.priorityTarget)?{priority_round:data.priorityRound,priority_target:data.priorityTarget}:{};
+    const priorityFields={...(Number.isSafeInteger(data?.priorityRound)&&typeof data?.priorityTarget==='string'&&safe.test(data.priorityTarget)?{priority_round:data.priorityRound,priority_target:data.priorityTarget}:{}),...(Number.isSafeInteger(data?.noActionRound)?{no_action_round:data.noActionRound}:{})};
     if(!current||String(current['read_at'])<at){
       existing.set(k,{letter_id:letterId,user_id:uid,read_at:at,
         ...(noActionAt?{no_action_at:noActionAt}:{}),...priorityFields});
