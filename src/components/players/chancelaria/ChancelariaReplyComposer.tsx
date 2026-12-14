@@ -7,7 +7,6 @@ import {formatDate} from '@/lib/calendar/harptos';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {Icon} from '@/components/players/narrator/narrator-ui';
 import {clearUploadedReply,recoveredUploadedReply} from '@/lib/mail/reply-draft-recovery';
-import {ActionPriorityChoice} from './ActionPriorityChoice';
 import type {ActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
 
 export type ReplySubmitPayload={
@@ -76,8 +75,6 @@ export function ChancelariaReplyComposer({
  const [showMedia,setShowMedia]=useState(false);
  const [weekInput,setWeekInput]=useState(()=>readOptions().week);
  const [weekError,setWeekError]=useState('');
- const [priority,setPriority]=useState<ActionPriority|null>(null);
- const [priorityError,setPriorityError]=useState('');
  const [recoveredDiscarded,setRecoveredDiscarded]=useState(false);
  const [showDate,setShowDate]=useState(false);
  const [showImages,setShowImages]=useState(false);
@@ -157,12 +154,8 @@ export function ChancelariaReplyComposer({
    return;
   }
   // Economia de ações: o envio (não o rascunho) exige uma marcação.
-  if(actionEconomy&&!draft&&priority===null){
-   setPriorityError('Escolha Prioridade ou Negligenciado antes de enviar.');
-   return;
-  }
+  
   setWeekError('');
-  setPriorityError('');
   submittingRef.current=true;
   let ok=false;
   try {
@@ -174,7 +167,7 @@ export function ChancelariaReplyComposer({
     signedBy:admin?(signed.trim()||null):null,
     deliveryWeek:admin?effectiveDeliveryWeek:null,
     draft,
-    actionPriority:actionEconomy&&!draft?priority:null,
+    actionPriority:actionEconomy&&!draft?'alta':null,
    });
   }catch{
    setWeekError('Não foi possível confirmar o envio. Seu rascunho foi preservado.');
@@ -185,7 +178,6 @@ export function ChancelariaReplyComposer({
   setImages([]);
   setMedia([]);
   setShowMedia(false);
-  setPriority(null);
   setSigned('');
   setWeekInput('');
   setReplyDate(today);
@@ -281,11 +273,7 @@ export function ChancelariaReplyComposer({
 
   {uploading&&uploadStatus&&<p role="status" className="chn-note">{uploadStatus}</p>}
 
-  {actionEconomy&&<div className="chn-priority-row">
-   <ActionPriorityChoice name={'ch-priority-'+textareaId} value={priority} disabled={busy}
-    onChange={v=>{setPriority(v);setPriorityError('');}}/>
-   {priorityError&&<p role="alert" className="chn-note">{priorityError}</p>}
-  </div>}
+  {actionEconomy&&<p className="chn-note">Resposta ao Narrador: usa 1 prioridade, ou a prioridade já reservada para esta missiva.</p>}
 
   <div className="chn-reply-extra">
    {admin&&<div className="chn-sign-row">
