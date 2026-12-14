@@ -91,6 +91,8 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const [group,setGroup]=useState<string>(()=>initialHouse?narrationGroupOf(initialHouse)?.id??'':'');
   const [house,setHouse]=useState(initialHouse??'');
   const [week,setWeek]=useState('');
+  const [decision,setDecision]=useState('');
+  const [decisionWeek,setDecisionWeek]=useState('');
   const [timeline,setTimeline]=useState(false);
   const [compose,setCompose]=useState<Compose>(false);
   const [message,setMessage]=useState('');
@@ -117,6 +119,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
     if(groupHouses&&!ids.some(id=>groupHouses.has(id)))return false;
     if(house&&!ids.includes(house))return false;
     if(week&&String(c.root.delivery_week??'')!==week)return false;
+    if((decision||decisionWeek)&&!weeklyActionDecisions(c).some(d=>(!decision||d.state===decision)&&(!decisionWeek||String(d.round)===decisionWeek)))return false;
     if(search.trim()){
       const q=search.trim().toLowerCase();
       const hay=[c.root.subject,c.root.content,c.root.sender_name,...c.items.map(i=>i.content+' '+(i.author??''))].join(' ').toLowerCase();
@@ -198,9 +201,10 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
     }else setSelected(id);
   };
   const pickQueue=(q:QueueId)=>{setQueue(q);setPane('list');setSelected(null);setCompose(false);};
-  const resetFilters=()=>{setGroup('');setHouse('');setWeek('');setSearch('');};
+  const resetFilters=()=>{setGroup('');setHouse('');setWeek('');setSearch('');setDecision('');setDecisionWeek('');};
   const weeks=[...new Set(conversations.map(c=>c.root.delivery_week).filter((n):n is number=>typeof n==='number'))].sort((a,b)=>a-b);
-  const activeFilters=[group,house,week,search.trim()].filter(Boolean).length;
+  const decisionWeeks=[...new Set(conversations.flatMap(c=>weeklyActionDecisions(c).map(d=>d.round)))].sort((a,b)=>b-a);
+  const activeFilters=[group,house,week,search.trim(),decision,decisionWeek].filter(Boolean).length;
   const allLetters=mail.data?.letters??[],allReplies=mail.data?.replies??[];
   const nextWeek=(openRound??Math.max(0,...data.rounds.map(r=>r.number)))+1;
   const scheduledNext=allLetters.filter(m=>!m.deleted_at&&m.publication_state==='scheduled'&&m.delivery_week===nextWeek).length+
@@ -346,6 +350,8 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         </select></label>
         <label className="chn-inline">Semana<select value={week} onChange={e=>setWeek(e.target.value)}>
           <option value="">Todas</option>{weeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
+        <label className="chn-inline">Decisão do jogador<select value={decision} onChange={e=>{setDecision(e.target.value);if(e.target.value)pickQueue('all');}}><option value="">Todas</option><option value="prioritaria">Prioritária</option><option value="negligenciada">Negligenciada</option><option value="pendente">Pendente</option></select></label>
+        <label className="chn-inline">Semana da decisão<select value={decisionWeek} onChange={e=>{setDecisionWeek(e.target.value);if(e.target.value)pickQueue('all');}}><option value="">Todas</option>{decisionWeeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
         <div className="chn-search"><Icon name="search" size={15}/>
           <input id="chn-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar em cartas e respostas" aria-label="Buscar"/></div>
         {activeFilters>0&&<span className="chn-factive">{activeFilters} filtro(s) ativo(s) · <button type="button" className="chn-link" onClick={resetFilters}>Limpar</button></span>}
