@@ -22,7 +22,7 @@ import type {Panel} from '@/components/players/panel-data';
 import {isPlainLeftClick,readUrlParam,setUrlParams,urlLinkProps,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
 import {HouseMark,Icon,NARRATOR_DRAWER_CONTEXT,NARRATOR_NARROW,narrationGroupOf,useMedia} from '@/components/players/narrator/narrator-ui';
 import {
-  buildConversations,conversationNoAction,conversationUnread,canOfferNoAction,lastAuthor,queueMembers,
+  buildConversations,conversationNoAction,conversationUnread,canOfferNoAction,lastAuthor,queueMembers,weeklyActionDecisions,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
 import './chancelaria-narrador.css';
@@ -288,6 +288,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
             {c.root.publication_state==='scheduled'&&<span className="chn-chip chn-chip--sched">Programada · Sem. {c.root.delivery_week??'?'}</span>}
             {c.root.publication_state==='draft'&&<span className="chn-chip chn-chip--draft">Rascunho</span>}
             {conversationNoAction(c,ctx)&&<span className="chn-chip chn-chip--noaction">Sem ação</span>}
+            {weeklyActionDecisions(c).slice(0,1).map(d=><span key={d.round} className={'chn-chip '+(d.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{d.round} · {d.state==='prioritaria'?'Prioritária':d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}
             {c.root.deleted_at&&<span className="chn-chip chn-chip--cancel">{c.root['removal_kind']==='cancelada'?'Cancelada':'Excluída'}</span>}
             <span>Sem. {c.root.delivery_week??'?'}</span>
             <span>· {c.items.length>0?`${c.items.length} resp.`:'sem resposta'}</span>
@@ -478,11 +479,14 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
   const [conseqOpen,setConseqOpen]=useState(false);
   const conseqRef=useRef<HTMLDivElement>(null);
   const activeConseqCount=(consequences.data??[]).filter(x=>x.active).length;
-  const target=c.replyTarget(uid,admin,editHouses);
+  const incomingTarget=c.replyTarget(uid,admin,editHouses);
+  const continuation=c.letters.filter(m=>m.source==='firebase-cloud'&&m.sender_user_id===uid&&!m.origin_house_id&&m.recipient_house_id&&!m.deleted_at&&m.publication_state==='delivered').at(-1);
+  const target=incomingTarget??continuation?.id??null;
+  const decisions=weeklyActionDecisions(c);
   // Historical replies have their own immutable ID. Supplying that ID lets
   // Firebase derive the responding House from the authenticated source, even
   // after the original delivery week has ended.
-  const historicReplyId=c.replyToHistoricalId(uid,admin,editHouses);
+  const historicReplyId=incomingTarget?c.replyToHistoricalId(uid,admin,editHouses):null;
   const own=(m:MailRow)=>m.sender_user_id===uid&&m['source']==='firebase-cloud';
   const pending=(m:MailRow)=>m.publication_state==='draft'||m.publication_state==='scheduled';
   const editable=(m:MailRow)=>own(m)&&!m.deleted_at&&(pending(m)||(openRound!==null&&(m.delivery_week??0)>=openRound));
@@ -622,6 +626,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
               {c.root.court_member_id&&<span className="chn-pill">👤 {courtLabel??'Corte vinculada'}</span>}
               {c.root.military_unit_id&&<span className="chn-pill">⚔️ {unitLabel??'Unidade vinculada'}</span>}</div>:null}
           </div>
+          {decisions.length>0&&<div className="chn-decision-history" aria-label="Histórico de decisões dos jogadores">{decisions.map(d=><span key={`${d.round}-${d.house_id}`} className={'chn-chip '+(d.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>{houseName(d.house_id)} · Semana {d.round}: {d.state==='prioritaria'?'Prioritária':d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}</div>}
           <div className="chn-body"><CampaignContent content={c.root.content}/></div></>}
         {statusBar(c.root)}
       </article>
