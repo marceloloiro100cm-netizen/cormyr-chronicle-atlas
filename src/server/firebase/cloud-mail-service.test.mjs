@@ -1681,3 +1681,42 @@ test('multiple executions of one topic survive cancellation of one reply',async(
  assert.equal(history.state,'prioritaria');assert.equal(history.replyId,first.id);
  assert.equal(f.records.get(counter).count,1);
 });
+
+test('unused reservation on an older narrator turn can be released exactly once',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':1,'2':1}});
+ const parent=h('reserved-original'),next=h('reserved-followup');
+ const row={source:'firebase-cloud',sourceSnapshotId:snapshot,publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'};
+ f.records.set(root+'/letters/'+parent,{...row,id:parent});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
+ f.records.set(root+'/letters/'+next,{...row,id:next,threadRootId:parent,replyToId:parent});
+ const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ const release=()=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,releaseReservation:parent});
+ assert.equal((await release()).released,true);
+ assert.equal(f.records.get(counter).count,0);
+ assert.equal((await release()).alreadyReleased,true);
+ assert.equal(f.records.get(counter).count,0);
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:next});
+ assert.equal(f.records.get(counter).count,1);
+ assert.equal(f.records.get(counter).reserved,1);
+ const reply=await service.reply(sampleToken,{requestKey:'followup-after-release',letterId:next,content:'Resposta'});
+ assert.equal(f.records.get(counter).count,1);
+ assert.equal(f.records.get(counter).reserved,0);
+ assert.ok(reply.id);
+ await rejects(()=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,releaseReservation:next}),'priority_already_executed',409);
+});
+test('priority actions cannot be scheduled into a different week',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':2,'2':2}});
+ await rejects(()=>service.send(sampleToken,req({requestKey:'future-priority-send',recipientKind:'narrator',recipientHouseId:null,deliveryRound:4})),'priority_requires_current_week',409);
+ const draft=await service.send(sampleToken,req({requestKey:'future-priority-draft',recipientKind:'narrator',recipientHouseId:null,draft:true}));
+ await rejects(()=>service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:4}),'priority_requires_current_week',409);
+ const stored=f.records.get(root+'/letters/'+draft.id);
+ assert.equal(stored.publicationState,'draft');
+ f.records.set(root+'/letters/'+draft.id,{...stored,campaignDate:'1522-02-01'});
+ await rejects(()=>service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3}),'campaign_date_changed',409);
+});
