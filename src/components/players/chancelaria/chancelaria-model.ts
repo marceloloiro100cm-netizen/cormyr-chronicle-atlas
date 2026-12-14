@@ -154,6 +154,35 @@ export function weeklyActionDecisions(c:Conversation):WeeklyActionDecision[]{
  return Array.isArray(raw)?(raw as WeeklyActionDecision[]).slice().sort((a,b)=>b.round-a.round):[];
 }
 
+/** Player decision filtering uses the decision week, not the root letter's delivery week.
+ * Direct actions to the narrator also count, even when no incoming letter exists. */
+export type PlayerDecisionFilter='todos'|'prioritaria'|'negligenciada'|'pendente';
+export function playerDecisionWeeks(c:Conversation,uid:string):number[]{
+ const weeks=weeklyActionDecisions(c).map(d=>d.round);
+ for(const m of c.letters){
+  if(!m.deleted_at&&m.sender_user_id===uid&&!m.recipient_house_id&&!m.recipient_player_id&&
+     m.publication_state!=='draft'&&['alta','baixa'].includes(String(m['action_priority']))){
+   const round=m['priority_charge_round']??m.creation_week??m.delivery_week;
+   if(typeof round==='number')weeks.push(round);
+  }
+ }
+ return [...new Set(weeks)];
+}
+export function matchesPlayerDecision(c:Conversation,ctx:QueueContext,state:PlayerDecisionFilter,round:number|null):boolean{
+ if(state==='todos')return true;
+ if(c.kind==='entre'||c.root.deleted_at)return false;
+ const history=weeklyActionDecisions(c).filter(d=>round===null||d.round===round);
+ if(state==='prioritaria')return history.some(d=>d.state===state)||c.letters.some(m=>{
+  const week=m['priority_charge_round']??m.creation_week??m.delivery_week;
+  return !m.deleted_at&&m.sender_user_id===ctx.uid&&!m.recipient_house_id&&!m.recipient_player_id&&
+   m.publication_state!=='draft'&&['alta','baixa'].includes(String(m['action_priority']))&&(round===null||round===week);
+ });
+ if(state==='negligenciada')return history.some(d=>d.state===state);
+ // Pending means a current incoming action with no current decision, never a historical guess.
+ if(round!==ctx.openRound||!isActionableTurn(c,ctx))return false;
+ const target=c.replyToHistoricalId(ctx.uid,false,ctx.editHouses??new Set<string>())??c.replyTarget(ctx.uid,false,ctx.editHouses??new Set<string>(),ctx.viewerPlayerId,ctx.viewerRosterHouseId);
+ return !history.some(d=>d.target===target&&d.state!=='pendente');
+}
 export function canOfferNoAction(c:Conversation,ctx:QueueContext):boolean{
   return conversationNoAction(c,ctx)||isActionableTurn(c,ctx)||
     (ctx.admin&&c.kind==='entre'&&delivered(c.root));
