@@ -4,14 +4,19 @@ import {isLetterRead,deliveredReply,type LetterRow,type ReceiptRef,type ReplyRef
 export type MailRow=LetterRow&{source?:string;removal_kind?:string|null;edited_at?:string|null;[key:string]:unknown};
 export type ReplyRow=ReplyRef&{id:string;author_name?:string;content?:string;reply_to_id?:string|null;lazily_delivered_imported?:boolean};
 export type QueueId='attention'|'yourturn'|'waiting'|'mediation'|'scheduled'|'drafts'|'trash'|'all';
-export type QueueContext={uid:string;admin:boolean;receipts:ReceiptRef[];openRound:number|null;editHouses?:Set<string>;
+export type QueueContext={uid:string;admin:boolean;receipts:ReceiptRef[];receiptIndex?:Map<string,ReceiptRef>;openRound:number|null;editHouses?:Set<string>;
   viewerPlayerId?:string|null|undefined;viewerRosterHouseId?:string|null|undefined};
 export type ConversationKind='narrador'|'ao-narrador'|'entre'|'geral';
 
 const CLOUD_ID=/^[a-f0-9]{64}$/;
 const delivered=(m:MailRow)=>!m.deleted_at&&(!m.publication_state||m.publication_state==='delivered');
 const at=(m:{delivered_at?:string|null;created_at?:string})=>m.delivered_at??m.created_at??'';
-const receiptOf=(ctx:QueueContext,id:string)=>ctx.receipts.find(r=>r.letter_id===id&&r.user_id===ctx.uid);
+export function indexReceipts(receipts:ReceiptRef[],uid:string){
+  const index=new Map<string,ReceiptRef>();
+  for(const r of receipts)if(r.user_id===uid&&!index.has(r.letter_id))index.set(r.letter_id,r);
+  return index;
+}
+const receiptOf=(ctx:QueueContext,id:string)=>ctx.receiptIndex?ctx.receiptIndex.get(id):ctx.receipts.find(r=>r.letter_id===id&&r.user_id===ctx.uid);
 
 /** Um item do fio: resposta Cloud (gravada como missiva) ou resposta histórica. */
 export type ThreadItem={
@@ -211,7 +216,7 @@ const pendingOwn=(c:Conversation,ctx:QueueContext,state:string)=>c.letters.some(
 export function isActionableTurn(c:Conversation,ctx:QueueContext):boolean{
   const edit=ctx.editHouses??new Set<string>();
   return !c.root.deleted_at&&c.replyTarget(ctx.uid,ctx.admin,edit,ctx.viewerPlayerId,ctx.viewerRosterHouseId)!==null&&lastAuthor(c)!==ctx.uid&&
-    !pendingOwn(c,ctx,'draft')&&!c.letters.some(m=>m.sender_user_id===ctx.uid&&m.publication_state==='scheduled'&&!m.deleted_at);
+    (!ctx.admin||!pendingOwn(c,ctx,'draft'))&&!pendingOwn(c,{...ctx,admin:false},'scheduled');
 }
 
 export function queueMembers(q:QueueId,list:Conversation[],ctx:QueueContext):Conversation[]{
@@ -238,5 +243,33 @@ export function yourTurnCount(
   viewerPlayerId?:string|null,viewerRosterHouseId?:string|null,
 ):number{
   const convs=buildConversations(letters,replies);
-  return queueMembers('yourturn',convs,{uid,admin,receipts,openRound,...(editHouses?{editHouses}:{}),viewerPlayerId,viewerRosterHouseId}).length;
+  return queueMembers('yourturn',convs,{uid,admin,receipts,receiptIndex:indexReceipts(receipts,uid),openRound,...(editHouses?{editHouses}:{}),viewerPlayerId,viewerRosterHouseId}).length;
+}
+
+export function visibleDecision(c:Conversation,week:string,state:string,house=''){
+  return weeklyActionDecisions(c).find(d=>(!week||String(d.round)===week)&&(!state||d.state===state)&&(!house||d.house_id===house));
+}
+
+export function weeklyHouseRows(list:Conversation[],round:number){
+  const rows=new Map<string,{received:number;prioritaria:number;negligenciada:number;pendente:number}>();
+  for(const c of list){
+    if(c.root.deleted_at||c.kind==='entre')continue;
+    const incoming=c.letters.filter(m=>delivered(m)&&!m.origin_house_id&&m.recipient_house_id&&m.delivery_week===round);
+    const decisions=weeklyActionDecisions(c).filter(d=>d.round===round);
+    const houses=new Set([...incoming.map(m=>m.recipient_house_id!),...decisions.map(d=>d.house_id)]);
+    for(const id of houses){
+      const row=rows.get(id)??{received:0,prioritaria:0,negligenciada:0,pendente:0};
+      const received=incoming.filter(m=>m.recipient_house_id===id);
+      if(received.length)row.received++;
+      const choices=decisions.filter(d=>d.house_id===id);
+      const states=new Set(choices.map(d=>d.state));
+      const last=received.at(-1);
+      if(last&&!choices.some(d=>d.target===last.id)&&
+        !c.letters.some(m=>delivered(m)&&m.origin_house_id===id&&at(m)>=at(last))&&
+        !c.historical.some(r=>deliveredReply(r)&&r.author_user_id!==last.sender_user_id&&at(r)>=at(last)))states.add('pendente');
+      for(const state of states)row[state]++;
+      rows.set(id,row);
+    }
+  }
+  return [...rows.entries()];
 }

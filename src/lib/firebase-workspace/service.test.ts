@@ -570,3 +570,16 @@ describe('real Firebase workspace boundary',()=>{
  });
 
 });
+
+it('isola a pauta por editor, recusa escritas desatualizadas e conserva 201 recortes',async()=>{
+ const book={flags:['one'],clips:Array.from({length:201},(_,i)=>({letterId:String(i),title:'Título',source:'Casa',excerpt:'Texto',addedAt:'2026-01-01'}))};
+ const save=(owner:string,version:number)=>run({kind:'rpc',name:'save_editor_notebook',args:{owner,version,book}});
+ await expect(save('a',0)).rejects.toThrow('access_denied');
+ f.scope={...f.scope,uid:'editor',profile:'editor',playerId:null,memberHouseIds:[],editHouseIds:[]};
+ await expect(save('other',0)).rejects.toThrow('access_denied');
+ await expect(run({kind:'rpc',name:'editor_notebook',args:{owner:'other'}})).rejects.toThrow('access_denied');
+ expect(await save('editor',4)).toEqual({conflict:true});
+ expect(f.writes).toHaveLength(0);
+ expect(await save('editor',0)).toEqual({version:1});
+ expect(f.writes[0].v.book.clips).toHaveLength(201);
+});
