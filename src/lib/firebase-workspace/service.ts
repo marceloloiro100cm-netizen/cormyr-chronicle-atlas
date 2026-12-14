@@ -1,3 +1,4 @@
+import {validBook,bookBytes,bookLimit,emptyBook} from '../mail/editor-notebook';
 /* eslint-disable @typescript-eslint/no-explicit-any -- server validates rows against original source contracts. */
 import {createFirebaseCloudReadonly,CloudAccessError} from '../../server/firebase/cloud-readonly-service.mjs';
 import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
@@ -143,7 +144,7 @@ export function clearRecentRuntimeReads(db:any){
  clearOverlayCache(db);
 }
 /** Pedidos que só leem: os únicos que podem usar o cache curto da caixa. */
-const READ_ONLY_RPCS=new Set(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped',
+const READ_ONLY_RPCS=new Set(['editor_notebook','mail_page','mail_trash_page','mail_insights','mail_insights_grouped',
  'mail_compose_options','mail_priority_balance','mail_player_snapshot','calendar_mail_events','house_gallery_mail_images']);
 export function isReadOnlyWorkspaceRequest(input:any):boolean{
  if(!input||typeof input!=='object')return false;
@@ -717,6 +718,23 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    }
   };
   const rpc=async(name:string,args:Row)=>{
+   if(name==='editor_notebook'||name==='save_editor_notebook'){
+    if(scope.profile!=='editor'||args['owner']!==scope.uid)denied();
+    const ref=db.collection('campaignCloudRuntime').doc(snapshotId).collection('editorNotebooks')
+      .doc(createHash('sha256').update(scope.uid).digest('hex'));
+    const read=(snap:any)=>snap.exists?{version:snap.data().version,book:snap.data().book}:{version:0,book:emptyBook};
+    if(name==='editor_notebook')return read(await ref.get());
+    const book=args['book'];
+    if(!validBook(book)||bookBytes(book)>bookLimit||!Number.isSafeInteger(args['version']))
+      throw new CloudAccessError('invalid_notebook',400);
+    return db.runTransaction(async(tx:any)=>{
+      const current=read(await tx.get(ref));
+      if(current.version!==args['version'])return {conflict:true};
+      const version=current.version+1;
+      tx.set(ref,{version,book,updatedAt:new Date().toISOString()});
+      return {version};
+    });
+   }
    if(['newspaper_commission_story','newspaper_reject_commission',
        'mark_newspaper_commissions_seen'].includes(name)){
     try{

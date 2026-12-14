@@ -80,3 +80,7 @@
 @media(max-width:790px){.folha-intel-hero{grid-template-columns:1fr}.folha-intel-layout{grid-template-columns:1fr}.folha-intel-sidebar{position:static}.folha-intel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:490px){.folha-intel-stats{gap:6px}.folha-intel-stats>div{padding:10px}.folha-intel-stats strong{font-size:1.3rem}.folha-intel-item-body{padding:0 10px 12px}.folha-intel-source{padding:12px}.folha-intel-feed{padding:9px}.folha-intel-hero{padding:16px}}
 @media(prefers-reduced-motion:reduce){.folha-intel-item,.folha-intel-item-chevron{transition:none}}
+.folha-intel-notebook li{min-width:0;overflow-wrap:anywhere}
+.folha-intel-notebook details p{white-space:pre-wrap;max-height:12rem;overflow:auto}
+.folha-intel-notebook summary,.intel-archive{cursor:pointer;font:.85rem system-ui,sans-serif;color:#622940}
+.folha-intel-notebook details button{padding:8px 10px 8px 0}

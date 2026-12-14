@@ -1,3 +1,6 @@
+import {useEditorNotebook} from './use-editor-notebook';
+import {indexReceipts} from './chancelaria/chancelaria-model';
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {useEffect,useMemo,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {BookOpenCheck,ChevronDown,Eye,Filter,Flame,Newspaper,Search,ShieldCheck} from 'lucide-react';
@@ -15,7 +18,7 @@ import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
  * resposta ENTREGUE de todas as Casas para escrever A Folha Sem Selo.
  * Não escreve, não responde, não edita, não cancela e não recebe missivas.
  * O servidor aplica a mesma regra (mail_page do Editor; escrita negada).
- * A leitura só conta quando o Editor marca; a pauta fica neste aparelho.
+ * A leitura só conta quando o Editor marca; a pauta particular é sincronizada por conta.
  */
 type Letter={id:string;subject:string;content:string;sender_name:string|null;
   sender_user_id:string;origin_house_id:string|null;recipient_house_id:string|null;
@@ -26,25 +29,19 @@ type Reply={id:string;letter_id:string;content:string;author_name:string|null;
   author_user_id:string;delivered_at:string|null;created_at:string;deleted_at:string|null;
   publication_state:string};
 type Page={total:number;letters:Letter[];replies:Reply[]};
-type PautaItem={letterId:string;title:string;source:string;excerpt:string;addedAt:string};
-
 const loose=(name:string,args:Record<string,unknown>)=>
   (workspaceDb.rpc as unknown as (this:unknown,n:string,a:Record<string,unknown>)=>
     PromiseLike<{data:unknown;error:{message:string}|null}>).call(workspaceDb,name,args);
-const pautaKey=(uid:string)=>'cormyr-editor-pauta:'+uid;
-function readPauta(uid:string):PautaItem[]{
-  try{const v=JSON.parse(localStorage.getItem(pautaKey(uid))??'[]');return Array.isArray(v)?v:[];}
-  catch{return [];}
-}
-function savePauta(uid:string,items:PautaItem[]){
-  try{localStorage.setItem(pautaKey(uid),JSON.stringify(items.slice(-200)));}catch{/* sem armazenamento */}
-}
 const when=(v:string|null|undefined)=>{
   if(!v)return 'sem data';
   const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleDateString(CAMPAIGN_LOCALE_TAG);
 };
 
 export function EditorMailReader({userId}:{userId:string}){
+  return <Reader key={userId} userId={userId}/>;
+}
+
+function Reader({userId}:{userId:string}){
   const qc=useQueryClient();
   const firebase=firebaseWorkspaceClient()!==null;
   const [filters,setFilters]=useState({text:'',number:'',kind:'',read:'',group:'',house:'',origin:''});
@@ -52,18 +49,19 @@ export function EditorMailReader({userId}:{userId:string}){
   const [page,setPage]=useState(0);
   const [onlyFuros,setOnlyFuros]=useState(false);
   const [open,setOpen]=useState<Set<string>>(new Set());
-  const [pauta,setPauta]=useState<PautaItem[]>(()=>readPauta(userId));
-  // As sinalizações são anotações editoriais neste aparelho, não alteram as missivas.
-  const [furos,setFuros]=useState<Set<string>>(()=>{
-    try{return new Set(JSON.parse(localStorage.getItem('cormyr-editor-furos:'+userId)??'[]') as string[]);}
-    catch{return new Set<string>();}
-  });
+  const notebook=useEditorNotebook(userId,firebase,loose);
+  const {book,change}=notebook;
+  const [archive,setArchive]=useState(false);
+  const [original,setOriginal]=useState('');
+  const [previousPage,setPreviousPage]=useState(0);
+  const [clip,setClip]=useState<{letter:Letter;text:string;source:string}|null>(null);
+  const [excerpt,setExcerpt]=useState('');
+  const pauta=book.clips.filter(p=>Boolean(p.archived)===archive);
+  const furos=useMemo(()=>new Set(book.flags),[book.flags]);
   const toggleFuro=(id:string)=>{
-    setFuros(previous=>{
-      const next=new Set(previous);if(next.has(id))next.delete(id);else next.add(id);
-      try{localStorage.setItem('cormyr-editor-furos:'+userId,JSON.stringify([...next]));}catch{/* armazenamento opcional */}
-      return next;
-    });
+    const next=new Set(furos);
+    if(next.has(id))next.delete(id);else next.add(id);
+    change({...book,flags:[...next]});
   };
   const [message,setMessage]=useState('');
   useEffect(()=>{const t=setTimeout(()=>setSearch(filters.text),250);return()=>clearTimeout(t);},[filters.text]);
@@ -75,11 +73,12 @@ export function EditorMailReader({userId}:{userId:string}){
   }});
   const houseName=(id:string|null)=>id?houses.data?.find(h=>h.id===id)?.name??'Casa':'Narrador';
   const requestFilters=useMemo(()=>{
+    if(original)return {marked_ids:[original]};
     const f:Record<string,unknown>={text:search,number:filters.number,kind:filters.kind,read:filters.read,house:filters.house,origin:filters.origin};
     if(filters.group)f['group_house_ids']=narrationHouseIds(filters.group,(houses.data??[]).map(h=>h.id));
     if(onlyFuros)f['marked_ids']=[...furos];
     return f;
-  },[search,filters,houses.data,onlyFuros,furos]);
+  },[search,filters,houses.data,onlyFuros,furos,original]);
   const mailbox=useQuery({queryKey:['editor-mail-page',userId,requestFilters,page],enabled:firebase,
     queryFn:async()=>{
       const r=await loose('mail_page',{p_filters:requestFilters,p_page:page,p_size:20});
@@ -94,11 +93,24 @@ export function EditorMailReader({userId}:{userId:string}){
     const r=await loose(read?'mark_letter_read':'mark_letter_unread',{p_id:id});
     if(r.error)setMessage(r.error.message);else{setMessage(read?'Marcada como lida.':'Marcada como não lida.');refresh();}
   };
-  const addPauta=(l:Letter,text:string,source:string)=>{
-    const excerpt=text.replace(/\s+/g,' ').trim().slice(0,600);
-    if(pauta.some(p=>p.letterId===l.id&&p.excerpt===excerpt)){setMessage('Esse trecho já está na pauta.');return;}
-    const next=[...pauta,{letterId:l.id,title:l.subject,source,excerpt,addedAt:new Date().toISOString()}];
-    setPauta(next);savePauta(userId,next);setMessage('Trecho separado para a pauta.');
+  const receiptIndex=useMemo(()=>indexReceipts(receipts.data??[],userId),[receipts.data,userId]);
+  const addPauta=(letter:Letter,text:string,source:string)=>{
+    setClip({letter,text,source});
+    setExcerpt(text);
+  };
+  const saveClip=()=>{
+    if(!clip)return;
+    const {letter,source}=clip;
+    const item={letterId:letter.id,title:letter.subject,source,excerpt:excerpt.trim(),addedAt:new Date().toISOString()};
+    change({...book,clips:[...book.clips,item]});
+    setArchive(false);setClip(null);setMessage('Recorte adicionado à pauta.');
+  };
+  const duplicate=clip&&book.clips.some(p=>p.letterId===clip.letter.id&&p.excerpt===excerpt.trim());
+  const exportBook=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:'application/json'}));
+    link.download='pauta-cormyr.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   };
   const pautaText=pauta.map(p=>`## ${p.title}\nFonte: ${p.source}\n${p.excerpt}\n`).join('\n');
   if(!firebase)return <p role="status" className="campaign-status-banner">
@@ -111,7 +123,7 @@ export function EditorMailReader({userId}:{userId:string}){
       {opts.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>;
   const unreadOnPage=letters.filter(letter=>{
     const thread=replies.filter(r=>r.letter_id===letter.id&&!r.deleted_at);
-    const receipt=receipts.data?.find(r=>r.letter_id===letter.id&&r.user_id===userId);
+    const receipt=receiptIndex.get(letter.id);
     return !isLetterRead(letter.id,receipt,thread);
   }).length;
   return <section className="folha-intel" aria-label="Central de Informações da Redação">
@@ -127,7 +139,7 @@ export function EditorMailReader({userId}:{userId:string}){
       <div><Newspaper size={21}/><strong>{mailbox.data?.total??'—'}</strong><span>Informes encontrados</span></div>
       <div><Search size={21}/><strong>{mailbox.data?unreadOnPage:'—'}</strong><span>Ainda não lidos nesta página</span></div>
       <div><Flame size={21}/><strong>{furos.size}</strong><span>Possíveis furos marcados</span></div>
-      <div><BookOpenCheck size={21}/><strong>{pauta.length}</strong><span>Recortes na pauta</span></div>
+      <div><BookOpenCheck size={21}/><strong>{book.clips.filter(p=>!p.archived).length}</strong><span>Recortes na pauta</span></div>
     </div>
     <div className="folha-intel-layout">
       <aside className="folha-intel-sidebar" aria-label="Ferramentas editoriais">
@@ -149,39 +161,63 @@ export function EditorMailReader({userId}:{userId:string}){
                 <option value="only">Somente furos marcados ({furos.size})</option>
               </select>
             </label>
-            <Button variant="outline" onClick={()=>{setOnlyFuros(false);setFilters({text:'',number:'',kind:'',read:'',group:'',house:'',origin:''});}}>Limpar investigação</Button>
+            <Button variant="outline" onClick={()=>{setOriginal('');setOnlyFuros(false);setFilters({text:'',number:'',kind:'',read:'',group:'',house:'',origin:''});}}>Limpar investigação</Button>
           </div>
         </div>
         <div className="folha-intel-panel folha-intel-notebook" aria-label="Caderno de pautas">
           <h4><BookOpenCheck size={18}/> Caderno de pautas <span>{pauta.length}</span></h4>
-          <p>Trechos que você selecionou ficam guardados apenas neste aparelho, sem alterar os arquivos originais.</p>
-          {pauta.length===0?<p className="folha-intel-empty-note">Nenhuma pista separada. Abra um informe e use “Adicionar à pauta”.</p>:
-            <ol>{pauta.map((p,i)=><li key={p.letterId+i}><strong>{p.title}</strong><small>{p.source}</small>
-              <button type="button" onClick={()=>{const next=pauta.filter((_,j)=>j!==i);setPauta(next);savePauta(userId,next);}}>Retirar recorte</button>
+          <p role="status">{notebook.blocked?'Não foi possível ler a cópia local. Os recortes foram preservados.':notebook.status} {notebook.warning}</p>
+          {notebook.status.includes('pendente')&&<Button onClick={notebook.retry}>Tentar novamente</Button>}
+          <button type="button" className="intel-archive" onClick={()=>setArchive(!archive)}>{archive?'Voltar à pauta':'Ver arquivo'}</button>
+          {pauta.length===0?<p>{archive?'Arquivo vazio.':'Nenhum recorte na pauta.'}</p>:
+            <ol>{pauta.map((p,i)=><li key={p.letterId+i}>
+              <strong>{p.title}</strong><small>{p.source}</small>
+              <details><summary>Ver recorte</summary><p>{p.excerpt}</p>
+                <button type="button" onClick={()=>{if(!original)setPreviousPage(page);setPage(0);setOriginal(p.letterId);setOpen(new Set([p.letterId]));document.getElementById('intel-stream')?.scrollIntoView();}}>Abrir original</button>
+                <button type="button" onClick={()=>change({...book,clips:book.clips.map(c=>c===p?{...c,archived:!archive}:c)})}>{archive?'Restaurar':'Arquivar'}</button>
+                <button type="button" onClick={()=>{if(confirm('Excluir este recorte?'))change({...book,clips:book.clips.filter(c=>c!==p)});}}>Excluir</button>
+              </details>
             </li>)}</ol>}
           <div className="folha-intel-notebook-actions">
             <Button size="sm" disabled={!pauta.length} onClick={()=>{void navigator.clipboard.writeText(pautaText)
-              .then(()=>setMessage('Pauta copiada. Cole na Redação.'),()=>setMessage('Não foi possível copiar aqui.'));}}>Copiar pauta</Button>
+              .then(()=>setMessage('Recortes copiados.'),()=>setMessage('Não foi possível copiar aqui.'));}}>Copiar {archive?'arquivo':'pauta'}</Button>
+            <Button size="sm" variant="outline" disabled={notebook.blocked} onClick={exportBook}>Exportar tudo</Button>
             <Button size="sm" variant="outline" disabled={!pauta.length} onClick={()=>{
-              if(!confirm('Limpar a pauta deste aparelho?'))return;setPauta([]);savePauta(userId,[]);
+              if(confirm(archive?'Excluir todos os recortes arquivados?':'Excluir a pauta ativa? O arquivo será mantido.'))change({...book,clips:book.clips.filter(p=>Boolean(p.archived)!==archive)});
             }}>Limpar</Button>
           </div>
         </div>
       </aside>
-      <main className="folha-intel-stream" aria-label="Informes coletados">
+      <Dialog open={!!clip} onOpenChange={v=>{if(!v)setClip(null);}}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogTitle>Recortar para a pauta</DialogTitle>
+          <DialogDescription>Selecione um trecho ou guarde o texto inteiro. A missiva original será preservada.</DialogDescription>
+          <textarea aria-label="Texto do recorte" className="w-full rounded-md border p-3" rows={8} value={excerpt}
+            onChange={e=>setExcerpt(e.target.value)} id="intel-excerpt"/>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={()=>{const el=document.getElementById('intel-excerpt') as HTMLTextAreaElement|null;if(el&&el.selectionEnd>el.selectionStart)setExcerpt(el.value.slice(el.selectionStart,el.selectionEnd));}}>Usar seleção</Button>
+            <Button variant="outline" onClick={()=>setExcerpt(clip?.text??'')}>Texto inteiro</Button>
+          </div>
+          {duplicate&&<p role="status">Este recorte já está na pauta ou no arquivo.</p>}
+          {excerpt.length>20000&&<p role="alert">Selecione até 20.000 caracteres.</p>}
+          <Button disabled={!!duplicate||!excerpt.trim()||excerpt.length>20000} onClick={saveClip}>Guardar recorte</Button>
+        </DialogContent>
+      </Dialog>
+      <main id="intel-stream" className="folha-intel-stream" aria-label="Informes coletados">
         <div className="folha-intel-stream-head">
           <div><p>ARQUIVO DE FONTES</p><h4>Relatos e correspondências</h4></div>
           <span>{mailbox.data?.total??0} registro(s) · Somente leitura</span>
         </div>
+        {original&&<Button variant="outline" onClick={()=>{setOriginal('');setPage(previousPage);}}>Voltar aos resultados</Button>}
         {message&&<p className="folha-intel-message" role="status" aria-live="polite">{message}</p>}
         {mailbox.isPending&&<p role="status" className="folha-intel-empty">Consultando o arquivo de Cormyr…</p>}
         {mailbox.error&&<p role="alert" className="folha-intel-empty">O acervo não pôde ser consultado. <Button onClick={()=>void mailbox.refetch()}>Tentar novamente</Button></p>}
-        {mailbox.data&&letters.length===0&&<p className="folha-intel-empty">{onlyFuros
-          ? 'Nenhum furo marcado corresponde aos filtros. As sinalizações ficam guardadas neste aparelho.'
+        {mailbox.data&&letters.length===0&&<p className="folha-intel-empty">{original?'Esta missiva não está mais disponível.':onlyFuros
+          ? 'Nenhum furo marcado corresponde aos filtros.'
           : 'Nenhum relato atende aos filtros da investigação.'}</p>}
         <div className="folha-intel-feed">{letters.map(letter=>{
           const thread=replies.filter(r=>r.letter_id===letter.id&&!r.deleted_at);
-          const receipt=receipts.data?.find(r=>r.letter_id===letter.id&&r.user_id===userId);
+          const receipt=receiptIndex.get(letter.id);
           const read=isLetterRead(letter.id,receipt,thread);
           const isOpen=open.has(letter.id);
           const from=(letter.sender_name??'Remetente')+' · '+houseName(letter.origin_house_id);
@@ -210,13 +246,13 @@ export function EditorMailReader({userId}:{userId:string}){
                 {thread.map(r=><article key={r.id}>
                   <strong>{r.author_name??'Correspondente'}</strong><small>{when(r.delivered_at??r.created_at)}</small>
                   <div><CampaignContent content={r.content}/></div>
-                  <Button size="sm" variant="outline" onClick={()=>addPauta(letter,r.content,(r.author_name??'Resposta')+', Semana '+(letter.delivery_week??'?'))}>Adicionar resposta à pauta</Button>
+                  <Button size="sm" disabled={notebook.blocked} variant="outline" onClick={()=>addPauta(letter,r.content,(r.author_name??'Resposta')+', Semana '+(letter.delivery_week??'?'))}>Adicionar resposta à pauta</Button>
                 </article>)}
               </section>}
               <div className="folha-intel-actions">
-                <Button variant="outline" aria-pressed={important} onClick={()=>toggleFuro(letter.id)}>
+                <Button variant="outline" disabled={notebook.blocked} aria-pressed={important} onClick={()=>toggleFuro(letter.id)}>
                   <Flame size={15}/>{important?'Retirar sinalização de furo':'Sinalizar possível furo'}</Button>
-                <Button variant="outline" onClick={()=>addPauta(letter,letter.content,from+', Semana '+(letter.delivery_week??'?'))}>Adicionar à pauta</Button>
+                <Button disabled={notebook.blocked} variant="outline" onClick={()=>addPauta(letter,letter.content,from+', Semana '+(letter.delivery_week??'?'))}>Adicionar à pauta</Button>
                 {read?<Button variant="outline" onClick={()=>void mark(letter.id,false)}>Marcar como não lido</Button>
                   :<Button onClick={()=>void mark(letter.id,true)}>Marcar como lido</Button>}
               </div>

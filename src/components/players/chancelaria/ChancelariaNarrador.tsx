@@ -1,3 +1,4 @@
+import {MailSummary} from './MailSummary';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
@@ -22,7 +23,7 @@ import type {Panel} from '@/components/players/panel-data';
 import {isPlainLeftClick,readUrlParam,setUrlParams,urlLinkProps,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
 import {HouseMark,Icon,NARRATOR_DRAWER_CONTEXT,NARRATOR_NARROW,narrationGroupOf,useMedia} from '@/components/players/narrator/narrator-ui';
 import {
-  buildConversations,conversationNoAction,conversationUnread,canOfferNoAction,lastAuthor,queueMembers,weeklyActionDecisions,
+  indexReceipts,visibleDecision,weeklyHouseRows,buildConversations,conversationNoAction,conversationUnread,canOfferNoAction,lastAuthor,queueMembers,weeklyActionDecisions,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
 import './chancelaria-narrador.css';
@@ -45,9 +46,12 @@ async function allMail(trash:boolean):Promise<MailPage>{
     return r.data as MailPage;
   };
   const first=await page(0);
-  const count=Math.min(Math.ceil(first.total/50),200);
-  const rest=await Promise.all(Array.from({length:Math.max(count-1,0)},(_,i)=>page(i+1)));
-  const pages=[first,...rest];
+  const count=Math.ceil(first.total/50);
+  const pages=[first];
+  for(let n=1;n<count;n+=4){
+    const batch=await Promise.all(Array.from({length:Math.min(4,count-n)},(_,i)=>page(n+i)));
+    pages.push(...batch);
+  }
   return {total:first.total,letters:pages.flatMap(p=>p.letters),replies:pages.flatMap(p=>p.replies)};
 }
 const GROUP_OPTIONS:[string,string][]=[['','Ambos'],...NARRATION_GROUPS.map(g=>[g.id,g.label] as [string,string])];
@@ -91,6 +95,9 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const [group,setGroup]=useState<string>(()=>initialHouse?narrationGroupOf(initialHouse)?.id??'':'');
   const [house,setHouse]=useState(initialHouse??'');
   const [week,setWeek]=useState('');
+  const [summaryWeek,setSummaryWeek]=useState<number|null>(null);
+  const [triage,setTriage]=useState('');
+  const [limit,setLimit]=useState(75);
   const [decision,setDecision]=useState('');
   const [decisionWeek,setDecisionWeek]=useState('');
   const [timeline,setTimeline]=useState(false);
@@ -112,14 +119,16 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   const houseName=(id:string|null|undefined)=>id?houseOf(id)?.name??'Casa':'Narrador';
   const conversations=useMemo(()=>buildConversations(mail.data?.letters??[],mail.data?.replies??[]),[mail.data]);
   const trashConversations=useMemo(()=>buildConversations(trash.data?.letters??[],trash.data?.replies??[]),[trash.data]);
-  const ctx:QueueContext={uid,admin,receipts:data.receipts,openRound,editHouses};
+  const receiptIndex=useMemo(()=>indexReceipts(data.receipts,uid),[data.receipts,uid]);
+  const ctx:QueueContext={uid,admin,receipts:data.receipts,receiptIndex,openRound,editHouses};
   const groupHouses=group?new Set(narrationHouseIds(group,data.houses.map(h=>h.id))):null;
+  useEffect(()=>setLimit(75),[queue,group,house,week,search,decision,decisionWeek,triage,timeline]);
   const inScope=(c:Conversation)=>{
-    const ids=[c.root.origin_house_id,c.root.recipient_house_id].filter(Boolean) as string[];
+    const ids=[c.root.origin_house_id,c.root.recipient_house_id,...(house||groupHouses?weeklyActionDecisions(c).map(d=>d.house_id):[])].filter(Boolean) as string[];
     if(groupHouses&&!ids.some(id=>groupHouses.has(id)))return false;
     if(house&&!ids.includes(house))return false;
     if(week&&String(c.root.delivery_week??'')!==week)return false;
-    if((decision||decisionWeek)&&!weeklyActionDecisions(c).some(d=>(!decision||d.state===decision)&&(!decisionWeek||String(d.round)===decisionWeek)))return false;
+    if((decision||decisionWeek)&&!visibleDecision(c,decisionWeek,decision,house))return false;
     if(search.trim()){
       const q=search.trim().toLowerCase();
       const hay=[c.root.subject,c.root.content,c.root.sender_name,...c.items.map(i=>i.content+' '+(i.author??''))].join(' ').toLowerCase();
@@ -129,10 +138,24 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   };
   const base=conversations.filter(inScope);
   const members=(q:QueueId)=>q==='trash'?trashConversations.filter(inScope):queueMembers(q,base,ctx);
-  const list=members(queue).slice().sort((a,b)=>
+  const categories=(()=>{
+    if(!admin||(!filtersOpen&&!triage))return [];
+    const live=base.filter(c=>!c.root.deleted_at&&(!c.root.publication_state||c.root.publication_state==='delivered'));
+    const active=live.filter(c=>!conversationNoAction(c,ctx));
+    return [
+      {id:'reply',label:'Responder',rows:queueMembers('yourturn',active,ctx)},
+      {id:'mediate',label:'Mediar · novas entre Casas',rows:active.filter(c=>c.kind==='entre'&&conversationUnread(c,ctx))},
+      {id:'follow',label:'Acompanhar · lidas entre Casas',rows:active.filter(c=>c.kind==='entre'&&!conversationUnread(c,ctx))},
+      {id:'review',label:'Avaliar consequências · negligenciadas',rows:active.filter(c=>visibleDecision(c,decisionWeek||String(openRound),'negligenciada',house))},
+      {id:'dismissed',label:'Sem ação',rows:live.filter(c=>conversationNoAction(c,ctx))}
+    ];
+  })();
+  const list=(queue==='all'&&triage?categories.find(t=>t.id===triage)?.rows??[]:members(queue)).slice().sort((a,b)=>
     timeline?(b.root.delivery_week??0)-(a.root.delivery_week??0)||b.lastAt.localeCompare(a.lastAt)
       :Number(conversationUnread(b,ctx))-Number(conversationUnread(a,ctx))||b.lastAt.localeCompare(a.lastAt));
-  const current=list.find(c=>c.root.id===selected)??null;
+  const position=selected?list.findIndex(c=>c.root.id===selected):-1;
+  const current=list[position]??null;
+  useEffect(()=>{if(position>=limit)setLimit(Math.ceil((position+1)/75)*75);},[position,limit]);
   useEffect(()=>{
     if(!current&&list[0]&&!narrow&&compose===false)setSelected(list[0].root.id,true);
   },[queue,list.length,narrow]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -200,11 +223,11 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       setGroup('');setHouse('');setWeek('');setSearch('');
     }else setSelected(id);
   };
-  const pickQueue=(q:QueueId)=>{setQueue(q);setPane('list');setSelected(null);setCompose(false);};
-  const resetFilters=()=>{setGroup('');setHouse('');setWeek('');setSearch('');setDecision('');setDecisionWeek('');};
+  const pickQueue=(q:QueueId)=>{setTriage('');setQueue(q);setPane('list');setSelected(null);setCompose(false);};
+  const resetFilters=()=>{setTriage('');setGroup('');setHouse('');setWeek('');setSearch('');setDecision('');setDecisionWeek('');};
   const weeks=[...new Set(conversations.map(c=>c.root.delivery_week).filter((n):n is number=>typeof n==='number'))].sort((a,b)=>a-b);
   const decisionWeeks=[...new Set(conversations.flatMap(c=>weeklyActionDecisions(c).map(d=>d.round)))].sort((a,b)=>b-a);
-  const activeFilters=[group,house,week,search.trim(),decision,decisionWeek].filter(Boolean).length;
+  const activeFilters=[group,house,week,search.trim(),decision,decisionWeek,triage].filter(Boolean).length;
   const allLetters=mail.data?.letters??[],allReplies=mail.data?.replies??[];
   const nextWeek=(openRound??Math.max(0,...data.rounds.map(r=>r.number)))+1;
   const scheduledNext=allLetters.filter(m=>!m.deleted_at&&m.publication_state==='scheduled'&&m.delivery_week===nextWeek).length+
@@ -239,7 +262,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   useEffect(()=>{
     const onKey=(e:KeyboardEvent)=>{
       const k=keys.current,a=actions.current;
-      if(document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]'))return;
+      if(document.querySelector('dialog[open],[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]'))return;
       if(e.key==='Escape'){
         if(k.filtersOpen){setFiltersOpen(false);return;}
         if(k.contextOpen){setContextOpen(false);return;}
@@ -257,7 +280,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       }else if(e.key==='e'&&k.current){e.preventDefault();a.toggleRead(k.current);}
       else if(e.key==='r'){const t=document.getElementById('chn-reply');if(t){e.preventDefault();t.focus();}}
       else if(e.key==='n'){e.preventDefault();a.openCompose();}
-      else if(e.key==='/'){const s=document.getElementById('chn-search');if(s){e.preventDefault();setFiltersOpen(true);s.focus();}}
+      else if(e.key==='/'){const s=document.getElementById('chn-search');if(s){e.preventDefault();setFiltersOpen(true);requestAnimationFrame(()=>s.focus());}}
     };
     window.addEventListener('keydown',onKey);
     return()=>window.removeEventListener('keydown',onKey);
@@ -268,11 +291,13 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   if(mail.error)return <section className="chn chn--status"><p role="alert">Não foi possível carregar as missivas. {mail.error.message}</p>
     <button type="button" className="chn-btn" onClick={()=>void mail.refetch()}>Tentar novamente</button></section>;
 
-  const queueCount=(q:QueueId)=>q==='trash'&&!trash.data?'…':String(members(q).length);
+  const report=summaryWeek===null?[]:weeklyHouseRows(conversations,summaryWeek).sort(([a],[b])=>houseName(a).localeCompare(houseName(b),CAMPAIGN_LOCALE_TAG));
+  const queueCount=(q:QueueId)=>q==='all'&&triage&&queue==='all'?String(list.length):q==='trash'&&!trash.data?'…':String(members(q).length);
   const conversationHouses=(c:Conversation)=>[c.root.origin_house_id,c.root.recipient_house_id].filter((v,i,a):v is string=>Boolean(v)&&a.indexOf(v)===i);
   let lastSeparator:number|null|undefined;
-  const items=list.map(c=>{
+  const items=list.slice(0,limit).map(c=>{
     const unread=conversationUnread(c,ctx);
+    const badge=triage==='review'&&queue==='all'?visibleDecision(c,decisionWeek||String(openRound),'negligenciada',house):visibleDecision(c,decisionWeek,decision,house);
     const mainHouse=houseOf(c.root.origin_house_id??c.root.recipient_house_id);
     const last=c.items.at(-1);
     const preview=plain(last?last.content:c.root.content);
@@ -292,7 +317,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
             {c.root.publication_state==='scheduled'&&<span className="chn-chip chn-chip--sched">Programada · Sem. {c.root.delivery_week??'?'}</span>}
             {c.root.publication_state==='draft'&&<span className="chn-chip chn-chip--draft">Rascunho</span>}
             {conversationNoAction(c,ctx)&&<span className="chn-chip chn-chip--noaction">Sem ação</span>}
-            {weeklyActionDecisions(c).slice(0,1).map(d=><span key={d.round} className={'chn-chip '+(d.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{d.round} · {d.state==='prioritaria'?'Prioritária':d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}
+            {badge&&<span className={'chn-chip '+(badge.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{badge.round} · {badge.state==='prioritaria'?'Prioritária':badge.state==='negligenciada'?'Negligenciada':'Pendente'}</span>}
             {c.root.deleted_at&&<span className="chn-chip chn-chip--cancel">{c.root['removal_kind']==='cancelada'?'Cancelada':'Excluída'}</span>}
             <span>Sem. {c.root.delivery_week??'?'}</span>
             <span>· {c.items.length>0?`${c.items.length} resp.`:'sem resposta'}</span>
@@ -306,13 +331,22 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       </div></div>;
   });
   return <section className="chn" data-pane={pane} aria-label="Chancelaria de Missivas">
-    <aside className="chn-queues" aria-label="Pastas da Chancelaria">
+    {summaryWeek!==null&&<MailSummary title="Balanço por Casa" close={()=>setSummaryWeek(null)}>
+      <label>Semana <select className="chn-triage" value={summaryWeek} onChange={e=>setSummaryWeek(Number(e.target.value))}>
+        {[...new Set([summaryWeek,...weeks,...decisionWeeks])].sort((a,b)=>b-a).map(w=><option key={w}>{w}</option>)}
+      </select></label>
+      {report.length===0?<p>Sem assuntos de Casas nesta semana.</p>:<table lang={CAMPAIGN_LOCALE_TAG}><thead><tr><th>Casa</th><th>Recebidas</th><th>Priorizadas</th><th>Negligenciadas</th><th>Pendentes</th></tr></thead>
+        <tbody>{report.map(([id,row])=>
+          <tr key={id}><th scope="row">{houseName(id)}</th><td data-label="Recebidas">{row.received}</td><td data-label="Priorizadas">{row.prioritaria}</td><td data-label="Negligenciadas">{row.negligenciada}</td><td data-label="Pendentes">{row.pendente}</td></tr>)}</tbody></table>}
+      <small>Assuntos recebidos pela Casa e decisões da semana, inclusive sobre assuntos anteriores. Um mesmo assunto pode ter mais de uma decisão. Diplomacia e envios sem Casa identificada ficam de fora.</small>
+    </MailSummary>}
+    <aside className="chn-queues"  aria-label="Pastas da Chancelaria">
       <section className="chn-panel">
         <div className="chn-ph"><span className="chn-ph-t">Pastas</span></div>
         <nav className="chn-qlist" aria-label="Pastas">
           {NARRATOR_QUEUES.map(q=>{const n=queueCount(q);return <a key={q} className="chn-q"
             aria-current={queue===q?'true':undefined} title={QUEUE_TEXT[q][1]}
-            {...urlLinkProps({pasta:q===defaultQueue?null:q,carta:null},{onNavigate:()=>{setPane('list');setCompose(false);}})}>
+            {...urlLinkProps({pasta:q===defaultQueue?null:q,carta:null},{onNavigate:()=>{setTriage('');setPane('list');setCompose(false);}})}>
             <Icon name={QUEUE_TEXT[q][2]}/><span className="chn-q-label">{QUEUE_TEXT[q][0]}<small>{QUEUE_TEXT[q][1]}</small></span>
             <span className={'chn-cnt'+(q==='attention'&&n!=='0'?' chn-cnt--hot':'')}>{n}</span></a>;})}
         </nav>
@@ -329,6 +363,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         </div>
         <button type="button" className="chn-btn chn-filters-btn" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
           <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
+        {admin&&openRound!==null&&<button type="button" className="chn-btn" onClick={()=>setSummaryWeek(openRound)}>Balanço por Casa</button>}
         {admin&&<MailDownloadMenu busy={exporting}
           title="Baixa todas as missivas ativas e suas respostas, sem os filtros da tela: PDF para ler e imprimir, MD para a IA."
           onDownload={format=>void exportArchive(format)}/>}
@@ -350,8 +385,11 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         </select></label>
         <label className="chn-inline">Semana<select value={week} onChange={e=>setWeek(e.target.value)}>
           <option value="">Todas</option>{weeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
-        <label className="chn-inline">Decisão do jogador<select value={decision} onChange={e=>{setDecision(e.target.value);if(e.target.value)pickQueue('all');}}><option value="">Todas</option><option value="prioritaria">Prioritária</option><option value="negligenciada">Negligenciada</option><option value="pendente">Pendente</option></select></label>
-        <label className="chn-inline">Semana da decisão<select value={decisionWeek} onChange={e=>{setDecisionWeek(e.target.value);if(e.target.value)pickQueue('all');}}><option value="">Todas</option>{decisionWeeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
+        {admin&&<label className="chn-inline">Triagem<select value={triage} onChange={e=>{pickQueue('all');setTriage(e.target.value);}}>
+          <option value="">Todas</option>{categories.map(t=><option key={t.id} value={t.id}>{t.label} ({t.rows.length})</option>)}
+        </select></label>}
+        <label className="chn-inline">Decisão do jogador<select value={decision} onChange={e=>{setDecision(e.target.value);if(e.target.value&&queue!=='all')pickQueue('all');}}><option value="">Todas</option><option value="prioritaria">Prioritária</option><option value="negligenciada">Negligenciada</option><option value="pendente">Pendente</option></select></label>
+        <label className="chn-inline">Semana da decisão<select value={decisionWeek} onChange={e=>{setDecisionWeek(e.target.value);if(e.target.value&&queue!=='all')pickQueue('all');}}><option value="">Todas</option>{decisionWeeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
         <div className="chn-search"><Icon name="search" size={15}/>
           <input id="chn-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar em cartas e respostas" aria-label="Buscar"/></div>
         {activeFilters>0&&<span className="chn-factive">{activeFilters} filtro(s) ativo(s) · <button type="button" className="chn-link" onClick={resetFilters}>Limpar</button></span>}
@@ -378,6 +416,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         {list.length===0?<div className="chn-empty"><Icon name="inbox" size={28}/>
           <p>Nada nesta pasta{activeFilters?' com os filtros atuais':''}.</p>
           {activeFilters>0&&<button type="button" className="chn-btn" onClick={resetFilters}>Limpar filtros</button>}</div>:items}
+        {list.length>limit&&<button type="button" className="chn-btn" onClick={()=>setLimit(n=>n+75)}>Mostrar mais ({list.length-limit} restantes)</button>}
       </div>
       <div className="chn-lfoot"><span>A leitura só conta quando você marca.</span>
         <span className="chn-keys"><kbd>j</kbd>/<kbd>k</kbd> navegar · <kbd>e</kbd> lida · <kbd>r</kbd> responder · <kbd>n</kbd> nova</span></div>

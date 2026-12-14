@@ -257,3 +257,41 @@ it('ignores draft activity and counts consecutive neglected weeks',()=>{
  expect(consecutiveNeglectedWeeks(c!,5)).toBe(2);
  expect(consecutiveNeglectedWeeks(c!,6)).toBe(0);
 });
+
+import {indexReceipts,visibleDecision,weeklyHouseRows} from '@/components/players/chancelaria/chancelaria-model';
+describe('Revisão semanal',()=>{
+ const ctx={uid:P,admin:false,editHouses:edit,receipts:[],openRound:5};
+ it('salvar uma resposta não resolve a pendência nem tira o rascunho de sua pasta',()=>{
+  const list=buildConversations([root,{...answer,publication_state:'draft',delivered_at:null}],[]);
+  expect(matchesPlayerDecision(list[0]!,ctx,'pendente',5)).toBe(true);
+  expect(queueMembers('yourturn',list,ctx)).toHaveLength(1);
+  expect(queueMembers('drafts',list,ctx)).toHaveLength(1);
+  expect(weeklyHouseRows(list,5)[0]?.[1].pendente).toBe(1);
+ });
+ it('mostra a etiqueta da semana e da Casa filtradas',()=>{
+  const [c]=buildConversations([{...root,action_decisions:[
+   {round:3,target:root.id,state:'negligenciada',house_id:'fewmerry'},
+   {round:4,target:root.id,state:'prioritaria',house_id:'fewmerry'}]}],[]);
+  expect(visibleDecision(c!,'3','negligenciada','fewmerry')?.round).toBe(3);
+  expect(visibleDecision(c!,'','negligenciada')?.round).toBe(3);
+  expect(visibleDecision(c!,'','','goldfin')).toBeUndefined();
+  expect(visibleDecision(c!,'','')?.round).toBe(4);
+ });
+ it('separa cinco assuntos por Casa sem somar diplomacia ou rascunhos',()=>{
+  const rows=Array.from({length:5},(_,i)=>{
+   const id=h(String(i));
+   return {...root,id,conversation_id:id,action_decisions:[{round:5,target:id,state:i<2?'prioritaria':'negligenciada',house_id:'fewmerry'}]};
+  });
+  const list=buildConversations([...rows,entre,{...root,publication_state:'draft'}],[]);
+  expect(weeklyHouseRows(list,5)).toEqual([['fewmerry',{received:5,prioritaria:2,negligenciada:3,pendente:0}]]);
+  expect(weeklyHouseRows(list,6)).toEqual([]);
+ });
+ it('indexa dez mil recibos sem misturar contas nem buscar na lista original',()=>{
+  const receipts=Array.from({length:10000},(_,i)=>({user_id:P,letter_id:String(i)}));
+  const receiptIndex=indexReceipts([...receipts,{user_id:N,letter_id:root.id}],P);
+  expect(receiptIndex.size).toBe(10000);
+  const list=buildConversations(receipts.map(r=>({...root,id:r.letter_id,conversation_id:r.letter_id})),[]);
+  expect(queueMembers('attention',list,{...ctx,receiptIndex})).toHaveLength(0);
+  expect(conversationUnread(buildConversations([root],[])[0]!,{...ctx,receiptIndex})).toBe(true);
+ });
+});
