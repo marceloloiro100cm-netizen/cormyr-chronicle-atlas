@@ -21,7 +21,7 @@ import {HouseQuickDrawer} from './HouseQuickDrawer';
 import {MailDownloadMenu} from './MailDownloadMenu';
 import {buildMailFile,collectMailArchive,saveMailFile,type MailDownloadFormat} from '@/lib/mail/mail-download';
 import {
-  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,
+  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,weeklyActionDecisions,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
 import {countsAsPriority} from '../../../server/firebase/mail-action-priority.mjs';
@@ -215,9 +215,10 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           if(r.error&&!/23505/.test(r.error.message))return r;
         }
       }
-      const target=prioritize?c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id):null;
-      const historical=prioritize?c.replyToHistoricalId(uid,admin,editHouses):null;
-      if(prioritize&&!target)return {error:{message:'Não há uma missiva recebida para priorizar.'}};
+      const decide=actionEconomy&&c.kind!=='entre'&&(prioritize||noAction);
+      const target=decide?c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id):null;
+      const historical=decide?c.replyToHistoricalId(uid,admin,editHouses):null;
+      if(decide&&!target)return {error:{message:'Não há uma missiva recebida para priorizar.'}};
       return loose('set_letter_no_action',{p_id:c.root.id,p_no_action:noAction,...(target?{p_priority_target:historical?c.root.id:target}:{}),...(historical?{p_priority_reply:historical}:{})});
     },
   );
@@ -297,6 +298,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {c.root.publication_state==='draft'&&<span className="chn-chip chn-chip--draft">Rascunho</span>}
             {unread&&<span className="chn-chip chn-chip--new">Nova</span>}
             {conversationNoAction(c,ctx)&&<span className="chn-chip chn-chip--noaction">{actionEconomy&&c.kind!=='entre'?'Negligenciada':'Sem ação'}</span>}
+            {actionEconomy&&!conversationNoAction(c,ctx)&&weeklyActionDecisions(c).some(d=>d.round===openRound&&d.state==='prioritaria'&&d.target===(c.replyToHistoricalId(uid,admin,editHouses)??c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id)))&&<span className="chn-chip chn-priority-tag">Prioritária</span>}
             {c.items.length>0&&<span>{c.items.length} resp.</span>}
           </span>
           <span className="chn-it-title">{c.root.subject}</span>
@@ -331,10 +333,11 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {clock?' · '+formatCampaignPeriod(clock):''}
             {openRound!==null?` · ${weekStats.sent} enviada${weekStats.sent===1?'':'s'} esta semana`:''}
             {weekStats.drafts>0?` · ${weekStats.drafts} rascunho${weekStats.drafts===1?'':'s'}`:''}
-            {actionEconomy&&openRound!==null?` · ${Object.entries(linkCatalog?.priorityBalances??{}).map(([group,b])=>b.limit===null?`Grupo ${group}: ${b.used} usadas`:`Grupo ${group}: ${Math.max(0,b.limit-b.used)} de ${b.limit} disponíveis`).join(' · ')||`Prioridades enviadas: ${weekStats.marked}`}`:''}
+
           </p>
           <h2>Chancelaria de Missivas</h2>
         </div>
+        {actionEconomy&&openRound!==null&&<PriorityBalance balances={linkCatalog?.priorityBalances} round={openRound}/>}
         <span className="chn-spacer"/>
         <div className="chn-seg chn-viewseg" role="group" aria-label="Visualização">
           <button type="button" aria-pressed={!timeline} onClick={()=>setTimeline(false)}>Caixa</button>
@@ -376,6 +379,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     </section>
 
     <section className="chn-panel chn-reader" aria-label="Leitura">
+      {actionEconomy&&openRound!==null&&(compose!==false||current)&&<div className="chn-reader-balance"><PriorityBalance balances={linkCatalog?.priorityBalances} round={openRound}/></div>}
       {compose!==false?<>
         <div className="chn-rh">
           <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={closeCompose}><Icon name="back" size={15}/>Voltar</button>
@@ -446,8 +450,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const historicalReplyId=c.replyToHistoricalId(uid,admin,editHouses);
   const parent=c.letters.find(m=>m.id===target);
   const replyRequiresPriority=actionEconomy&&!admin&&(historicalReplyId?c.kind!=='entre':Boolean(parent&&!parent.origin_house_id));
-  const mark=ctx.receipts.find(r=>r.letter_id===c.root.id&&r.user_id===uid);
-  const prioritized=replyRequiresPriority&&!noAction&&mark?.priority_round===openRound&&mark?.priority_target===(historicalReplyId??target);
+  const decisions=weeklyActionDecisions(c);
+  const prioritized=replyRequiresPriority&&!noAction&&decisions.some(d=>d.round===openRound&&d.state==='prioritaria'&&d.target===(historicalReplyId??target));
   const canSend=Boolean(target&&!trashMode&&openRound!==null&&today);
   const blockedReason=trashMode?'Restaure a missiva na Lixeira antes de responder.':
     openRound===null?'O Narrador ainda não abriu uma semana para novas respostas.':
@@ -596,6 +600,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
               {c.root.military_unit_id&&<span className="chn-pill">⚔️ {unitLabel??'Unidade militar vinculada'}</span>}
             </div>}
           </div>
+          {decisions.length>0&&<div className="chn-decision-history" aria-label="Histórico de decisões">{decisions.map(d=><span key={`${d.round}-${d.house_id}`} className="chn-chip">Semana {d.round}: {d.state==='prioritaria'?'Prioritária':d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}</div>}
           <div className="chn-body"><CampaignContent content={c.root.content}/></div></>}
         {statusBar(c.root)}
       </article>
@@ -638,4 +643,16 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       <button type="button" className="chn-tool-chip" onClick={()=>{void copyWholeThread();}}>Copiar Fio</button>
     </div>}
   </>;
+}
+
+function PriorityBalance({balances,round}:{balances?:Record<string,{limit:number|null;used:number}>;round:number}){
+ const entries=Object.entries(balances??{});
+ return <div className="chn-action-balance" role="status" aria-live="polite" aria-label="Saldo de prioridades">
+  <span className="chn-balance-label">Ações disponíveis · Semana {round}</span>
+  {entries.length===0?<span>Consultando saldo…</span>:entries.map(([group,b])=><div key={group} className="chn-balance-value" data-empty={b.limit!==null&&b.used>=b.limit?'true':undefined}>
+   {entries.length>1&&<small>Grupo {group}</small>}
+   <strong>{b.limit===null?`${b.used} usadas`:`${Math.max(0,b.limit-b.used)} de ${b.limit}`}</strong>
+   {b.limit!==null&&<progress aria-label={`Prioridades disponíveis grupo ${group}`} value={Math.max(0,b.limit-b.used)} max={Math.max(1,b.limit)}/>}
+  </div>)}
+ </div>;
 }
