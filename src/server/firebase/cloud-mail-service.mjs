@@ -432,8 +432,8 @@ export function createFirebaseCloudMail({
   }
 
 
-  // Priorities are per player, group and open round; an already sent action
-  // remains spent even if its correspondence is later cancelled or deleted.
+  // Priorities are per player, group and open round. Author cancellation in
+  // the same round returns the action atomically; restoring spends it again.
   const reservationRef=(uid,round,replyToId)=>priorityReservations.doc(hash('mail-priority-reservation:'+uid+':'+round+':'+replyToId));
   async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house,replyToId=null}){
     if(!needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft))return null;
@@ -443,8 +443,8 @@ export function createFirebaseCloudMail({
     if(replyToId){
       const reservation=reservationRef(uid,round,replyToId);
       const reserved=await tx.get(reservation);
-      if(reserved.exists&&reserved.data()?.used===false&&reserved.data()?.group===group)
-        return {reservation};
+      if(reserved.exists&&reserved.data()?.used===false&&reserved.data()?.refunded!==true&&reserved.data()?.group===group)
+        return {reservation,group,round,uid};
     }
     const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
     const counter=await tx.get(ref);
@@ -452,13 +452,33 @@ export function createFirebaseCloudMail({
     if(!Number.isSafeInteger(used)||used<0)deny('invalid_priority_counter',503);
     const limit=actionLimits?.[group]??null;
     if(limit!==null&&used>=limit)deny('mail_priority_limit',429);
-    return {ref,exists:counter.exists,data:{count:used+1,round,actorUid:uid,group}};
+    return {ref,exists:counter.exists,group,round,uid,data:{count:used+1,round,actorUid:uid,group}};
   }
   function commitPriorityCharge(tx,charge){
     if(!charge)return;
     if(charge.reservation){tx.update(charge.reservation,{used:true});return;}
     if(charge.exists)tx.update(charge.ref,charge.data);
     else tx.create(charge.ref,charge.data);
+  }
+
+  const chargeFields=charge=>charge?{priorityChargeRound:charge.round,priorityChargeGroup:charge.group,priorityRefunded:false,priorityReservationId:charge.reservation?.id??null}:{};
+  async function adjustCancelledPriority(tx,v,round,restore,actionLimits){
+    if(v.priorityChargeRound!==round||!['1','2'].includes(v.priorityChargeGroup)||
+       (restore?v.priorityRefunded!==true:v.priorityRefunded===true))return {};
+    const group=v.priorityChargeGroup,uid=v.senderUid;
+    const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
+    const counter=await tx.get(ref),used=counter.data()?.count;
+    if(!Number.isSafeInteger(used)||used<0||!restore&&used<1)deny('invalid_priority_counter',503);
+    const limit=actionLimits?.[group]??null;
+    if(restore&&limit!==null&&used>=limit)deny('mail_priority_limit',429);
+    const reservation=v.priorityReservationId?priorityReservations.doc(v.priorityReservationId):null;
+    const reserved=reservation?await tx.get(reservation):null;
+    // A cancelled reply releases its reservation; a re-prioritization may have
+    // already created a fresh reservation, so restoration must not steal it.
+    if(restore&&reserved?.exists&&reserved.data()?.refunded!==true)deny('priority_reservation_active',409);
+    tx.update(ref,{count:used+(restore?1:-1)});
+    if(reserved?.exists)tx.update(reservation,{refunded:!restore,used:true});
+    return {priorityRefunded:!restore};
   }
 
   // All Cloud writes use the same atomic idempotency, House validation,
@@ -527,6 +547,7 @@ export function createFirebaseCloudMail({
           recipientPlayerId:null,
           ...(replyToId?{replyToId,threadRootId:threadRootId??replyToId}:{}),
           ...storedOptions(requiresPriority?{...req,actionPriority:'alta'}:{...req,actionPriority:undefined}),
+          ...chargeFields(charge),
           subject:req.subject,content:req.content,
           createdAt:timestamp,deliveredAt:plan.state==='delivered'?timestamp:null,
           campaignDate:effectiveDate,creationRound:round,deliveryRound:plan.deliveryRound,
@@ -667,7 +688,7 @@ export function createFirebaseCloudMail({
       const {letterId,expectedVersion}=lifecycleInput(input,
         ['letterId','expectedVersion']);
       return db.runTransaction(async tx=>{
-        const {actor,uid,round,sessionNonce}=await represented(tx,realUid);
+        const {actor,uid,round,sessionNonce,actionLimits}=await represented(tx,realUid);
         const v=cloudLetterOf(await tx.get(letters.doc(letterId)),letterId,round);
         if(v.senderUid!==uid||!actor.editHouses.includes(v.originHouseId))
           deny('cancel_not_allowed',403);
@@ -675,8 +696,9 @@ export function createFirebaseCloudMail({
         checkVersion(v,expectedVersion);
         if(!authorInOpenWeek(actor,uid,v,round))
           deny('cancel_not_allowed',403);
+        const refund=await adjustCancelledPriority(tx,v,round,false,actionLimits);
         const at=serverTime(),version=v.version+1;
-        tx.update(letters.doc(letterId),{deletedAt:at,deletedByUid:uid,
+        tx.update(letters.doc(letterId),{...refund,deletedAt:at,deletedByUid:uid,
           removalKind:'cancelada',version,updatedAt:at,
           administrativeActorUid:realUid});
         tx.create(audits.doc(hash('mail-remove:'+letterId+':'+version)),{
@@ -730,7 +752,7 @@ export function createFirebaseCloudMail({
       const {letterId,expectedVersion}=lifecycleInput(input,['letterId','expectedVersion']);
       const ref=letters.doc(letterId);
       return db.runTransaction(async tx=>{
-        const {actor,round}=await readyTransaction(tx,uid);
+        const {actor,round,actionLimits}=await readyTransaction(tx,uid);
         writerOnly(actor);
         const v=cloudLetterOf(await tx.get(ref),letterId,round);
         if(v.deletedAt!==null)
@@ -742,8 +764,9 @@ export function createFirebaseCloudMail({
           deny(v.senderUid===uid?'mail_week_closed':'cancel_not_allowed',
             v.senderUid===uid?409:403);
         const removalKind=own?'cancelada':'excluida';
+        const refund=own?await adjustCancelledPriority(tx,v,round,false,actionLimits):{};
         const at=serverTime(),version=v.version+1;
-        tx.update(ref,{deletedAt:at,deletedByUid:uid,removalKind,version,updatedAt:at});
+        tx.update(ref,{...refund,deletedAt:at,deletedByUid:uid,removalKind,version,updatedAt:at});
         tx.create(audits.doc(hash('mail-remove:'+letterId+':'+version)),{
           action:own?'cancel':'remove',actorUid:uid,letterId,version,occurredAt:at});
         return {removed:true,alreadyRemoved:false,version,removalKind};
@@ -805,7 +828,7 @@ export function createFirebaseCloudMail({
       const {letterId,expectedVersion}=lifecycleInput(input,['letterId','expectedVersion']);
       const ref=letters.doc(letterId);
       return db.runTransaction(async tx=>{
-        const {actor,round}=await readyTransaction(tx,uid);
+        const {actor,round,actionLimits}=await readyTransaction(tx,uid);
         writerOnly(actor);
         const v=cloudLetterOf(await tx.get(ref),letterId,round);
         if(v.deletedAt===null)
@@ -817,8 +840,9 @@ export function createFirebaseCloudMail({
           const closedOwn=v.removalKind==='cancelada'&&v.deletedByUid===uid;
           deny(closedOwn?'mail_week_closed':'restore_not_allowed',closedOwn?409:403);
         }
+        const charge=await adjustCancelledPriority(tx,v,round,true,actionLimits);
         const at=serverTime(),version=v.version+1;
-        tx.update(ref,{deletedAt:null,deletedByUid:null,removalKind:null,
+        tx.update(ref,{...charge,deletedAt:null,deletedByUid:null,removalKind:null,
           restoredAt:at,restoredByUid:uid,version,updatedAt:at});
         tx.create(audits.doc(hash('mail-restore:'+letterId+':'+version)),{
           action:'restore',actorUid:uid,letterId,version,occurredAt:at});
@@ -917,7 +941,7 @@ export function createFirebaseCloudMail({
         const charge=await preparePriorityCharge(tx,{uid,actor,round,req:{...v,draft:false,actionPriority:req.actionPriority},actionEconomy,actionLimits,house:origin?.data(),replyToId:v.replyToId??null});
         const at=serverTime(),version=v.version+1;
         commitPriorityCharge(tx,charge);
-        tx.update(ref,{...(required?{actionPriority:'alta'}:{}),publicationState:plan.state,deliveryRound:plan.deliveryRound,
+        tx.update(ref,{...(required?{actionPriority:'alta'}:{}),...chargeFields(charge),publicationState:plan.state,deliveryRound:plan.deliveryRound,
           deliveredAt:plan.state==='delivered'?at:null,scheduledAt:at,version,updatedAt:at});
         tx.create(audits.doc(hash('mail-schedule:'+req.letterId+':'+version)),{
           action:'schedule',actorUid:uid,letterId:req.letterId,version,
@@ -1056,10 +1080,11 @@ export function createFirebaseCloudMail({
           if(!group)deny('mail_priority_group_unassigned',409);
           const reservation=reservationRef(uid,round,resolved.replyToId);
           const existing=await tx.get(reservation);
-          if(!existing.exists){
+          if(!existing.exists||existing.data()?.refunded===true){
             const charge=await preparePriorityCharge(tx,{uid,actor,round,req:resolved.route,actionEconomy,actionLimits,house:house.data()});
             commitPriorityCharge(tx,charge);
-            tx.create(reservation,{actorUid:uid,round,group,replyToId:resolved.replyToId,used:false});
+            const data={actorUid:uid,round,group,replyToId:resolved.replyToId,used:false,refunded:false};
+            if(existing.exists)tx.update(reservation,data);else tx.create(reservation,data);
           }
           priorityFields={priorityRound:round,priorityTarget:resolved.replyToId};
         }
