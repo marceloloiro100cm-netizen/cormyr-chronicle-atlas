@@ -969,7 +969,8 @@ export function createFirebaseCloudMail({
         if(v.publicationState!=='draft')deny('not_a_draft',409);
         checkVersion(v,req.expectedVersion);
         if(!authorOfPending(actor,uid,v,round))deny('schedule_not_allowed',403);
-        const plan=deliveryPlan(actor.role,{deliveryRound:actor.role==='jogador'?round:(req.deliveryRound??v.deliveryRound??null)},round);
+        const planned=req.deliveryRound??v.deliveryRound??null;
+        const plan=deliveryPlan(actor.role,{deliveryRound:actor.role==='jogador'&&planned!==null&&planned<round?round:planned},round);
         if(plan.error)deny(plan.error,400);
         const required=needsActionPriority(actionEconomy,actor.role,v.recipientKind);
         const origin=required?await txReadHouseDoc(tx,db,snapshotId,v.originHouseId):null;
