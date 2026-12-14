@@ -158,7 +158,7 @@ export function ChancelariaReplyComposer({
   }
   // Economia de ações: o envio (não o rascunho) exige uma marcação.
   if(actionEconomy&&!draft&&priority===null){
-   setPriorityError('Escolha Prioridade Alta, Prioridade Baixa ou Ignorado antes de enviar.');
+   setPriorityError('Escolha Prioridade ou Negligenciado antes de enviar.');
    return;
   }
   setWeekError('');
