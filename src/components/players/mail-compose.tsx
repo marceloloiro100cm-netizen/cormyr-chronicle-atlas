@@ -130,7 +130,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  // Áudios e vídeos ficam só na memória da tela (arquivos não cabem no rascunho local).
  const [media,setMedia]=useState<PendingMedia[]>([]);
  // Economia de ações (4/12/2026): marcação obrigatória só quando o Narrador liga a regra.
- const actionEconomy=options?.actionEconomy===true;
+ const actionEconomy=options?.actionEconomy===true&&!data.admin&&draft.targets.length===1&&draft.targets[0]==='narrator';
  const [priority,setPriority]=useState<ActionPriority|null>(null);
  const formRef=useRef<HTMLFormElement>(null);
  const key=useRef<string|null>(null);
@@ -165,7 +165,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  if(!draft.content.trim()&&!media.length)throw new Error('Escreva a missiva ou anexe um áudio ou vídeo.');
  const content=await uploadAttachments(draft.content,draft.images,media,key.current,setMessage);
  const saving=(e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='draft';
- if(!saving&&actionEconomy&&priority===null)throw new Error('Escolha Prioridade Alta, Prioridade Baixa ou Ignorado antes de enviar a missiva.');
+ if(!saving&&actionEconomy&&priority===null)throw new Error('Escolha Prioridade ou Negligenciado antes de enviar a missiva.');
  const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null,p_action_priority:!saving&&actionEconomy?priority:null},draft.campaignDate);
  if(r.error)throw r.error;
  const result=r.data as unknown as {ids:string[];state:string;week:number|null;duplicate:boolean};
