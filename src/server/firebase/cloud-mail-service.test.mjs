@@ -1643,3 +1643,41 @@ test('draft from a closed week can be edited and delivered in the current week w
  assert.equal(f.records.get(counter4).count,0);
  assert.equal(f.records.has(counter3),false);
 });
+
+test('draft from a previous week can be published using only the current allowance',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':1,'2':1}});
+ const draft=await service.send(sampleToken,req({requestKey:'draft-cross-week',recipientKind:'narrator',recipientHouseId:null,draft:true}));
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ await service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3});
+ assert.equal(f.records.get(root+'/letters/'+draft.id).deliveryRound,4);
+ assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1')).count,1);
+ assert.equal(f.records.has(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1')),false);
+});
+test('multiple executions of one topic survive cancellation of one reply',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':3,'2':3}});
+ const parent=h('multiple-executions-parent');
+ f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
+  publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+ const mark=(noAction)=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction,priorityTarget:parent});
+ const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ await mark(false);
+ assert.equal(f.records.get(counter).reserved,1);
+ const first=await service.reply(sampleToken,{requestKey:'first-execution-reply',letterId:parent,content:'Primeira resposta'});
+ assert.equal(f.records.get(counter).reserved,0);
+ const second=await service.reply(sampleToken,{requestKey:'second-execution-reply',letterId:parent,content:'Complemento'});
+ assert.equal(f.records.get(counter).count,2);
+ await rejects(()=>mark(true),'priority_already_executed',409);
+ await service.cancel(sampleToken,{letterId:second.id,expectedVersion:1});
+ const history=f.records.get(root+'/mailActionDecisions/'+h('mail-decision:player-1:'+parent)).history['3'];
+ assert.equal(history.state,'prioritaria');assert.equal(history.replyId,first.id);
+ assert.equal(f.records.get(counter).count,1);
+});
