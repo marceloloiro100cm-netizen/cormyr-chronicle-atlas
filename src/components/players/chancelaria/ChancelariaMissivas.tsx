@@ -107,7 +107,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const {data:linkCatalog}=useMailLinkCatalog(true);
   const {data:priorityData,error:priorityError}=useMailPriorityBalance(true);
   const actionEconomy=(priorityData?.actionEconomy??linkCatalog?.actionEconomy)===true;
-  const priorityBalances=priorityData?.priorityBalances;
+  const priorityBalances=priorityError?undefined:priorityData?.priorityBalances;
   const priorQuota=useRef<{round:number|null;signature:string}|null>(null);
   const today=clock?dateKey(clock):'';
   const openRound=priorityData?.priorityRound??linkCatalog?.priorityRound??data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
@@ -208,7 +208,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const markReadSilent=async(c:Conversation)=>{
     for(const id of c.unreadLetterIds(ctx)){
       const historical=c.historical.filter(x=>x.letter_id===id&&x.author_user_id!==uid&&x.recipient_user_id===uid&&x.publication_state==='delivered'&&!x.deleted_at).at(-1);
-      const r=await loose('mark_letter_read',{p_id:id,...(historical?{p_reply:historical.id}:{})});
+      const r=await loose('mark_letter_read',{p_id:id,...(historical&&c.letters.find(m=>m.id===id)?.source==='imported'?{p_reply:historical.id}:{})});
       if(r.error&&!/23505/.test(r.error.message))return r;
     }
     return {error:null};
@@ -540,8 +540,12 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       parts.push(<button key="e" type="button" className="chn-btn chn-btn--sm" onClick={()=>{setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate((m['campaign_date'] as string|null|undefined)??today);setEditImages([]);}}><Icon name="edit" size={14}/>Editar envio</button>);
       if(m.publication_state==='draft'){
         const required=actionEconomy&&!admin&&!m.recipient_house_id&&!m.recipient_player_id;
+        const draftGroup=narrationGroupIdForRegion(houseOf(m.origin_house_id)?.region??null);
+        const draftQuota=draftGroup?balances?.[draftGroup]:undefined;
+        const draftReserved=decisions.some(d=>d.round===openRound&&d.target===m['reply_to_id']&&d.state==='prioritaria'&&!d.reply_id);
+        const draftBlocked=required&&!draftReserved&&(!draftQuota||draftQuota.limit!==null&&draftQuota.used>=draftQuota.limit);
         if(required)parts.push(<span key="priority">Ao enviar, será prioritária.</span>);
-        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy||(required&&noBalance&&!reserved)}
+        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy||draftBlocked}
          onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
       }
       parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos? {m['priority_charge_round']===openRound?'Uma ação será devolvida ao saldo.':''}</b>
