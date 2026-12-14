@@ -149,3 +149,17 @@ describe('contrato mail_page (porta literal do SQL original)', () => {
     expect(insight).toMatchObject({origin_house_id: 'ashkar', military_unit_id: 'u1', messages: 1, delivered: 1, answered: 1});
   });
 });
+
+it('internal snapshot preserves the mailbox ACL for more than one page',()=>{
+ const ds=dataset();
+ for(let i=0;i<60;i++){
+  ds.letters.push(letter('own-'+i,{recipient_house_id:'ashkar'}));
+  ds.letters.push(letter('foreign-'+i,{recipient_house_id:'fewmerry'}));
+ }
+ const all=mailPage(ds,{uid:A},{},0,ds.letters.length,true);
+ expect(all.letters.length).toBe(63);
+ expect(all.letters.every(l=>!l.id.startsWith('foreign-'))).toBe(true);
+ expect(all.total).toBe(63);
+ expect(ids(mailTrashPage(ds,{uid:A},{},0,ds.letters.length,true))).toEqual(['l5']);
+ expect(()=>mailPage(ds,{uid:A},{},0,ds.letters.length)).toThrow('Página inválida');
+});
