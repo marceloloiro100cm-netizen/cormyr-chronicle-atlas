@@ -144,7 +144,7 @@ export function clearRecentRuntimeReads(db:any){
 }
 /** Pedidos que só leem: os únicos que podem usar o cache curto da caixa. */
 const READ_ONLY_RPCS=new Set(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped',
- 'mail_compose_options','mail_priority_balance','calendar_mail_events','house_gallery_mail_images']);
+ 'mail_compose_options','mail_priority_balance','mail_player_snapshot','calendar_mail_events','house_gallery_mail_images']);
 export function isReadOnlyWorkspaceRequest(input:any):boolean{
  if(!input||typeof input!=='object')return false;
  if(input.kind==='batch')return Array.isArray(input.items)&&input.items.length>0&&
@@ -1142,8 +1142,9 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    if(name==='set_letter_no_action'){
     if(scope.profile==='editor')denied();
     const id=args['p_id'],noAction=args['p_no_action'];
-    const priorityTarget=args['p_priority_target'],priorityReplyId=args['p_priority_reply'];
-    if(Object.keys(args).some(k=>!['p_id','p_no_action','p_priority_target','p_priority_reply'].includes(k))||
+    const priorityTarget=args['p_priority_target'],priorityReplyId=args['p_priority_reply'],releaseReservation=args['p_release_reservation'];
+    if(Object.keys(args).some(k=>!['p_id','p_no_action','p_priority_target','p_priority_reply','p_release_reservation'].includes(k))||
+       (releaseReservation!==undefined&&(typeof releaseReservation!=='string'||!SAFE.test(releaseReservation)))||
        (priorityTarget!==undefined&&(typeof priorityTarget!=='string'||!SAFE.test(priorityTarget)))||
        (priorityReplyId!==undefined&&(typeof priorityReplyId!=='string'||!SAFE.test(priorityReplyId)))||
        typeof id!=='string'||!SAFE.test(id)||typeof noAction!=='boolean')
@@ -1153,7 +1154,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const match=ds.letters.find(l=>l.id===id&&canReadLetterAs(ds,l,scope.uid));
     if(!match)throw new CloudAccessError('access_denied',403);
     const source=match['source']==='firebase-cloud'?'firebase-cloud':'imported';
-    return asAccess(()=>cloudMail().setNoAction(token,{source,letterId:id,noAction,...(priorityTarget!==undefined?{priorityTarget}:{}),...(priorityReplyId!==undefined?{priorityReplyId}:{})}));
+    return asAccess(()=>cloudMail().setNoAction(token,{source,letterId:id,noAction,...(priorityTarget!==undefined?{priorityTarget}:{}),...(priorityReplyId!==undefined?{priorityReplyId}:{}),...(releaseReservation!==undefined?{releaseReservation}:{})}));
    }
    if(name==='apply_letter_consequence'||name==='reverse_letter_consequence'){
     if(!admin)denied();
@@ -1384,6 +1385,14 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const prefix=String(args['p_year']).padStart(4,'0')+'-'+String(Number(args['p_month'])+1).padStart(2,'0');
     return (await visible('campaign_letters')).filter(r=>r['publication_state']==='delivered'&&typeof r['campaign_date']==='string'&&r['campaign_date'].startsWith(prefix))
      .map(r=>({id:'mail-'+r['id'],date:r['campaign_date'],title:r['subject'],kind:'mail'}));
+   }
+   if(name==='mail_player_snapshot'){
+    if(scope.profile!=='jogador')denied();
+    if(Object.keys(args).some(k=>!['p_trash','p_revision'].includes(k))||typeof args['p_trash']!=='boolean'||(args['p_revision']!==undefined&&(typeof args['p_revision']!=='string'||! /^[a-f0-9]{64}$/.test(args['p_revision']))))throw new CloudAccessError('invalid_mail_request',400);
+    const ds=await mail(),viewer={uid:scope.uid},size=Math.max(1,ds.letters.length);
+    const result=args['p_trash']?mailTrashPage(ds,viewer,{},0,size,true):mailPage(ds,viewer,{},0,size,true);
+    const revision=createHash('sha256').update(JSON.stringify(result)).digest('hex');
+    return args['p_revision']===revision?{revision,unchanged:true}:{...result,revision,unchanged:false};
    }
    if(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped','mail_overview_grouped'].includes(name)){
     // Editor-Chefe: only the delivered mailbox page; no Lixeira or analytics.
