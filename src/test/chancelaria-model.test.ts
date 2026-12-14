@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {buildConversations,canReplyTo,conversationNoAction,conversationUnread,isActionableTurn,canOfferNoAction,lastAuthor,queueMembers,yourTurnCount,matchesPlayerDecision,playerDecisionWeeks,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
+import {buildConversations,canReplyTo,conversationNoAction,conversationUnread,isActionableTurn,canOfferNoAction,lastAuthor,queueMembers,yourTurnCount,matchesPlayerDecision,playerDecisionWeeks,consecutiveNeglectedWeeks,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
 
 const h=(c:string)=>c.repeat(64);
 const N='narrador-uid',P='jogador-uid';
@@ -245,4 +245,15 @@ describe('Filtro de assuntos por decisão semanal',()=>{
   expect(matchesPlayerDecision(c!,ctx,'pendente',6)).toBe(true);
   expect(matchesPlayerDecision(c!,ctx,'pendente',5)).toBe(false);
  });
+});
+
+it('ignores draft activity and counts consecutive neglected weeks',()=>{
+ const draft={...answer,publication_state:'draft',created_at:'2026-11-25T00:00:00Z',delivered_at:null};
+ const [c]=buildConversations([{...root,action_decisions:[
+  {round:4,state:'negligenciada',target:root.id,house_id:'fewmerry',reply_id:null},
+  {round:5,state:'negligenciada',target:root.id,house_id:'fewmerry',reply_id:null},
+ ]},draft],[]);
+ expect(c!.lastAt).toBe(root.delivered_at);
+ expect(consecutiveNeglectedWeeks(c!,5)).toBe(2);
+ expect(consecutiveNeglectedWeeks(c!,6)).toBe(0);
 });
