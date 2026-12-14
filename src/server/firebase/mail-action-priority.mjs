@@ -1,8 +1,9 @@
 /**
  * Economia de ações nas Missivas (4/12/2026).
  *
- * Com a regra ativa, apenas mensagens e respostas de jogadores ao Narrador
- * exigem Prioridade ou Negligenciado; cartas entre Casas são isentas.
+ * Com a regra ativa, toda mensagem ou resposta de jogador ao Narrador
+ * é prioritária. Negligência é decisão sobre carta recebida, não um envio.
+ * Cartas entre Casas são isentas.
  */
 export const ACTION_PRIORITIES = Object.freeze(['alta', 'baixa', 'ignorado']);
 
@@ -29,7 +30,7 @@ export function actionEconomyEnabled(live) {
     live[ACTION_ECONOMY_FLAG] === true;
 }
 
-/** Legacy keys remain readable. Only these two choices appear in new forms. */
+/** Legacy keys remain readable. Two legacy decision labels are retained for historical records. */
 export const ACTION_PRIORITY_CHOICES=Object.freeze(['alta','ignorado']);
 export const PRIORITY_LIMITS_KEY='missivePriorityLimits';
 export const isPriorityLimit=v=>v===null||(Number.isSafeInteger(v)&&v>=0&&v<=100);
