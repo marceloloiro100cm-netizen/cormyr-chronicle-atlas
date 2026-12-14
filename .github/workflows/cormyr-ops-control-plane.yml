@@ -161,7 +161,6 @@ jobs:
               ['firebase-apphosting-live-revision-readonly.yml', {}],
             ] : operation === 'audit' ? [
               ['firebase-apphosting-release-convergence.yml', {}],
-              ['firebase-cloud-access-readiness.yml', {}],
             ] : operation === 'operator-audit' ? [
               ['firebase-cloud-operator-readiness.yml', {}],
             ] : operation === 'verify-pilot' ? [
@@ -197,7 +196,6 @@ jobs:
                 'firebase-apphosting-live-revision-readonly.yml',
                 'firebase-storage-scoped-audit.yml',
                 'firebase-storage-source-copy-readonly.yml',
-                'firebase-cloud-access-readiness.yml',
                 'firebase-cloud-operator-readiness.yml',
                 'firebase-auth-enable-all-test-accounts.yml',
                 'firebase-cloud-runtime-drafts.yml',
