@@ -1681,3 +1681,48 @@ test('multiple executions of one topic survive cancellation of one reply',async(
  assert.equal(history.state,'prioritaria');assert.equal(history.replyId,first.id);
  assert.equal(f.records.get(counter).count,1);
 });
+
+test('a reserved priority can be released after a narrator follow-up, without charging or changing the new message',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':1,'2':1}});
+ const parent=h('reservation-old-parent'),follow=h('reservation-follow-up');
+ const incoming={source:'firebase-cloud',sourceSnapshotId:snapshot,publicationState:'delivered',deletedAt:null,
+  senderUid:'narrator',originHouseId:null,recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'};
+ f.records.set(root+'/letters/'+parent,{...incoming,id:parent});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
+ f.records.set(root+'/letters/'+follow,{...incoming,id:follow,threadRootId:parent,replyToId:parent});
+ const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ assert.equal(f.records.get(counter).count,1);
+ await rejects(()=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:follow}),'mail_priority_limit',429);
+ assert.equal((await service.releasePriority(sampleToken,{root:parent,target:parent})).released,true);
+ assert.equal((await service.releasePriority(sampleToken,{root:parent,target:parent})).alreadyReleased,true);
+ assert.equal(f.records.get(counter).count,0);assert.equal(f.records.get(counter).reserved,0);
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:follow});
+ const history=f.records.get(root+'/mailActionDecisions/'+h('mail-decision:player-1:'+parent));
+ assert.equal(history.byTarget['3:'+parent].state,'pendente');
+ assert.equal(history.byTarget['3:'+follow].state,'prioritaria');
+ await service.reply(sampleToken,{requestKey:'follow-up-after-release',letterId:follow,content:'Resposta'});
+ assert.equal(f.records.get(counter).count,1);assert.equal(f.records.get(counter).reserved,0);
+ await rejects(()=>service.releasePriority(sampleToken,{root:parent,target:follow}),'priority_already_executed',409);
+ await rejects(()=>service.releasePriority(sampleToken,{root:h('unknown-root'),target:parent}),'priority_reservation_not_found',404);
+});
+test('draft publication validates the campaign date on the server and prevents advance actions',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':2,'2':2}});
+ await rejects(()=>service.send(sampleToken,req({requestKey:'advance-action-rejected',recipientKind:'narrator',recipientHouseId:null,deliveryRound:4})),'priority_requires_current_round',409);
+ const d=await service.send(sampleToken,req({requestKey:'draft-date-validation',recipientKind:'narrator',recipientHouseId:null,draft:true}));
+ await rejects(()=>service.schedule(sampleToken,{letterId:d.id,expectedVersion:1,deliveryRound:4}),'priority_requires_current_round',409);
+ const calendar={year:1522,month:0,day:11,festival:null,version:6};
+ f.records.set(root,{...f.records.get(root),calendarSource:'operational',calendar,calendarVersion:6,openRound:4});
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(gate,{...f.records.get(gate),calendarVersion:6,openRound:4});
+ await rejects(()=>service.schedule(sampleToken,{letterId:d.id,expectedVersion:1,deliveryRound:4}),'campaign_date_changed',409);
+ await service.edit(sampleToken,{letterId:d.id,expectedVersion:1,subject:'Convite',content:'Solicitamos audiência',campaignDate:'1522-01-11'});
+ const sent=await service.schedule(sampleToken,{letterId:d.id,expectedVersion:2,deliveryRound:4});
+ assert.equal(sent.state,'delivered');
+ assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1')).count,1);
+});
