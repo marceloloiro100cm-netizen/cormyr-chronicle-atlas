@@ -32,7 +32,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {planEventSave,parseEventDate,isEventId} from '../../server/firebase/cloud-schedule-events-core.mjs';
 import {absoluteDay,fromAbsoluteDay,weekPeriod,festivalsInRange,fixedFestivalEntries,
  visibleForRegions,dateKeyOf,type HubFestival} from '../../server/firebase/hub-temporal-core.mjs';
-import {NARRATION_GROUPS} from '../mail-groups';
+import {NARRATION_GROUPS,narrationGroupIdForRegion} from '../mail-groups';
 import {retroactiveGeneralCandidates} from '../mail/retroactive-general';
 import {listCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
 import {listOperationalHouses,toCampaignHouseRow,toHouseCatalogRow} from '../../server/firebase/operational-houses.mjs';
@@ -1424,9 +1424,10 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const live=runtimeDoc.data();
     const limits=priorityLimits(live);
     const priorityBalances:Record<string,{limit:number|null;used:number}>={};
-    if(scope.profile==='jogador'&&Number.isSafeInteger(live?.openRound)){
+    if(scope.profile==='jogador'&&actionEconomyEnabled(live)&&Number.isSafeInteger(live?.openRound)){
      const root=db.collection('campaignCloudRuntime').doc(snapshotId);
-     await Promise.all(['1','2'].map(async group=>{
+     const groups=[...new Set(allHouses.filter(h=>scope.editHouseIds.includes(String(h['id']))).map(h=>narrationGroupIdForRegion(h['region'])).filter((g):g is '1'|'2'=>g==='1'||g==='2'))];
+     await Promise.all(groups.map(async group=>{
       const id=createHash('sha256').update('mail-priority:'+scope.uid+':'+live.openRound+':'+group).digest('hex');
       const counter=await root.collection('mailPriorityRoundCounts').doc(id).get();
       const count=counter.data()?.count;
