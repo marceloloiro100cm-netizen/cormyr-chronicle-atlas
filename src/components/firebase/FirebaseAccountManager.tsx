@@ -363,7 +363,7 @@ function MissiveActionSettings(){
    {NARRATION_GROUPS.map(g=><label key={g.id}>{g.label} — prioridades por jogador
     <input type="number" min={0} max={100} step={1} placeholder="Sem limite definido" value={values[g.id]??''} disabled={!loaded||busy} onChange={e=>setValues(old=>({...old,[g.id]:e.target.value}))}/>
    </label>)}
-   <small>Em branco: sem limite definido. Zero: somente Negligenciado. A cota renova na abertura de cada semana.</small>
+   <small>Em branco: sem limite definido. Zero: não permite novas ações ao Narrador; ainda é possível negligenciar missivas recebidas. A cota renova na abertura de cada semana.</small>
    <button type="submit" className="nw-btn nw-btn--primary" disabled={!loaded||busy}>{busy?'Salvando…':'Salvar economia de ações'}</button>
    <p role="status">{message}</p>
   </form>
