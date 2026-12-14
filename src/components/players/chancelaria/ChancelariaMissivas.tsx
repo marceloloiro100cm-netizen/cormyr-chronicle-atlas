@@ -24,7 +24,8 @@ import {
   buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
-import {isActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
+import {countsAsPriority,type ActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
+import {ActionPriorityChoice} from './ActionPriorityChoice';
 import './chancelaria-narrador.css';
 import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
@@ -152,7 +153,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
       else if((l.creation_week===openRound||l.delivery_week===openRound)&&l.publication_state!=='draft'){
         sent++;
         // Economia de ações: missivas desta semana já marcadas pelo jogador.
-        if(l.creation_week===openRound&&isActionPriority(l['action_priority']))marked++;
+        if(l.creation_week===openRound&&!l.recipient_house_id&&!l.recipient_player_id&&countsAsPriority(l['action_priority']))marked++;
       }
     }
     return {sent,drafts,marked};
@@ -327,7 +328,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {clock?' · '+formatCampaignPeriod(clock):''}
             {openRound!==null?` · ${weekStats.sent} enviada${weekStats.sent===1?'':'s'} esta semana`:''}
             {weekStats.drafts>0?` · ${weekStats.drafts} rascunho${weekStats.drafts===1?'':'s'}`:''}
-            {actionEconomy&&openRound!==null?` · Ações marcadas: ${weekStats.marked} de ${weekStats.marked+members('yourturn').length}`:''}
+            {actionEconomy&&openRound!==null?` · ${Object.entries(linkCatalog?.priorityBalances??{}).map(([group,b])=>b.limit===null?`Grupo ${group}: ${b.used} usadas`:`Grupo ${group}: ${Math.max(0,b.limit-b.used)} de ${b.limit} disponíveis`).join(' · ')||`Prioridades enviadas: ${weekStats.marked}`}`:''}
           </p>
           <h2>Chancelaria de Missivas</h2>
         </div>
@@ -429,6 +430,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const [editSubject,setEditSubject]=useState('');
   const [editDate,setEditDate]=useState('');
   const [editImages,setEditImages]=useState<PendingImage[]>([]);
+  const [draftPriorities,setDraftPriorities]=useState<Record<string,ActionPriority>>({});
   const [confirmCancel,setConfirmCancel]=useState<string|null>(null);
 
   const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
@@ -439,6 +441,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const currentPlayer=data.players.find(p=>p.user_id===uid);
   const target=c.replyTarget(uid,admin,editHouses,currentPlayer?.id,currentPlayer?.roster_house_id);
   const historicalReplyId=c.replyToHistoricalId(uid,admin,editHouses);
+  const parent=c.letters.find(m=>m.id===target);
+  const replyRequiresPriority=actionEconomy&&!admin&&(historicalReplyId?c.kind!=='entre':Boolean(parent&&!parent.origin_house_id));
   const canSend=Boolean(target&&!trashMode&&openRound!==null&&today);
   const blockedReason=trashMode?'Restaure a missiva na Lixeira antes de responder.':
     openRound===null?'O Narrador ainda não abriu uma semana para novas respostas.':
@@ -494,8 +498,12 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     if(m.publication_state==='draft')parts.push(<span key="d"><Icon name="file" size={14}/> Rascunho: ninguém recebeu ainda.</span>);
     if(editable(m)){
       parts.push(<button key="e" type="button" className="chn-btn chn-btn--sm" onClick={()=>{setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate((m['campaign_date'] as string|null|undefined)??today);setEditImages([]);}}><Icon name="edit" size={14}/>Editar envio</button>);
-      if(m.publication_state==='draft')parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
-        onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:m.delivery_week??openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
+      if(m.publication_state==='draft'){
+        const required=actionEconomy&&!admin&&!m.recipient_house_id&&!m.recipient_player_id;
+        if(required)parts.push(<ActionPriorityChoice key={'priority-'+m.id} name={'draft-priority-'+m.id} value={draftPriorities[m.id]??null} disabled={busy} onChange={v=>setDraftPriorities(old=>({...old,[m.id]:v}))}/>);
+        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy||(required&&!draftPriorities[m.id])}
+         onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:m.delivery_week??openRound,...(required?{p_action_priority:draftPriorities[m.id]}:{})}))}><Icon name="send" size={14}/>Enviar agora</button>);
+      }
       parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos?</b>
         <button type="button" className="chn-btn chn-btn--sm chn-btn--wax" disabled={busy} onClick={()=>void act(()=>loose('delete_campaign_letter',{p_id:m.id}))}>Sim, cancelar</button>
         <button type="button" className="chn-btn chn-btn--sm" onClick={()=>setConfirmCancel(null)}>Não</button></span>
@@ -614,7 +622,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       uploadStatus={uploadStatus}
       note={<>Rascunho salvo automaticamente neste navegador · <kbd>Ctrl+Enter</kbd> envia</>}
       onCopyThread={copyWholeThread}
-      actionEconomy={actionEconomy}
+      actionEconomy={replyRequiresPriority}
       onSubmit={sendReply}/>
     :<div className="chn-readonly"><Icon name="lock" size={15}/><span>{blockedReason}</span>
       <span className="chn-spacer"/>
