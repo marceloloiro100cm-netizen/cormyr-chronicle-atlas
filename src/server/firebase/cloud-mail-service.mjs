@@ -522,6 +522,7 @@ export function createFirebaseCloudMail({
     // Somente ordens dos jogadores ao Narrador entram na economia.
     const requiresPriority=needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft);
     const plan=deliveryPlan(actor.role,req,round);
+    if(requiresPriority&&plan.state==='scheduled')deny('priority_requires_current_week',409);
     if(plan.error)deny(plan.error,400);
     const fingerprint=hash(JSON.stringify(replyToId?{...req,replyToId,threadRootId}:req));
     const id=hash('cloud-mail:'+uid+':'+req.requestKey);
@@ -965,7 +966,7 @@ export function createFirebaseCloudMail({
         deny('invalid_mail_lifecycle_request',400);
       const ref=letters.doc(req.letterId);
       return db.runTransaction(async tx=>{
-        const {actor,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
+        const {actor,date,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
         writerOnly(actor);
         const v=cloudLetterOf(await tx.get(ref),req.letterId,round);
         if(v.deletedAt!==null)deny('letter_removed',409);
@@ -976,6 +977,8 @@ export function createFirebaseCloudMail({
         const plan=deliveryPlan(actor.role,{deliveryRound:actor.role==='jogador'&&planned!==null&&planned<round?round:planned},round);
         if(plan.error)deny(plan.error,400);
         const required=needsActionPriority(actionEconomy,actor.role,v.recipientKind);
+        if(actor.role==='jogador'&&(!v.campaignDate||!sameHarptosPeriod(v.campaignDate,date)))deny('campaign_date_changed',409);
+        if(required&&plan.state==='scheduled')deny('priority_requires_current_week',409);
         const origin=required?await txReadHouseDoc(tx,db,snapshotId,v.originHouseId):null;
         const charge=await preparePriorityCharge(tx,{uid,actor,round,req:{...v,draft:false,actionPriority:req.actionPriority},actionEconomy,actionLimits,house:origin?.data(),replyToId:v.replyToId??null});
         const decision=charge&&v.replyToId?await prepareDecision(tx,{uid,root:v.threadRootId??v.replyToId,round,target:v.replyToId,houseId:v.originHouseId,state:'prioritaria',replyId:v.id}):null;
@@ -1099,8 +1102,9 @@ export function createFirebaseCloudMail({
       const letterId=input?.letterId;
       const noAction=input?.noAction;
       if(!input||typeof input!=='object'||Array.isArray(input)||
-         Object.keys(input).some(k=>!['source','letterId','noAction','priorityTarget','priorityReplyId'].includes(k))||
+         Object.keys(input).some(k=>!['source','letterId','noAction','priorityTarget','priorityReplyId','releaseReservation'].includes(k))||
          !validMailIdentity(source,letterId)||typeof noAction!=='boolean'||
+         (input.releaseReservation!==undefined&&(!validId(input.releaseReservation)||noAction||input.priorityTarget!==undefined||input.priorityReplyId!==undefined))||
          (input.priorityTarget!==undefined&&!validId(input.priorityTarget))||
          (input.priorityReplyId!==undefined&&(!input.priorityTarget||!validId(input.priorityReplyId))))
         deny('invalid_receipt_request',400);
@@ -1112,6 +1116,30 @@ export function createFirebaseCloudMail({
         await authorizeReceipt(tx,actor,round,source,letterId,canSetNoAction);
         const previous=await tx.get(receipt);
         let priorityFields={},decision=null;
+        // Release a still-unused reservation even if a newer turn replaced its target.
+        // Ownership and thread membership are proven by the stored decision, never by browser routing.
+        if(input.releaseReservation!==undefined){
+          if(actor.role!=='jogador')deny('access_denied',403);
+          const target=input.releaseReservation;
+          const decisionDoc=await tx.get(decisionRef(uid,letterId));
+          const d=decisionDoc.data();
+          const item=d?.byTarget?.[String(round)+':'+target]??(d?.history?.[String(round)]?.target===target?d.history[String(round)]:null);
+          if(!decisionDoc.exists||d.uid!==uid||d.root!==letterId||!item||!actor.editHouses.includes(item.houseId))deny('reply_not_authorized',403);
+          const reservation=reservationRef(uid,round,target),existing=await tx.get(reservation),v=existing.data();
+          if(!existing.exists||v?.actorUid!==uid||v.round!==round||v.replyToId!==target||!['1','2'].includes(v.group))deny('priority_reservation_not_found',409);
+          if(v.refunded===true)return {released:false,alreadyReleased:true};
+          if(v.used!==false||item.state!=='prioritaria'||item.replyId||(item.activeReplies??[]).length)deny('priority_already_executed',409);
+          const counterRef=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+v.group));
+          const counter=await tx.get(counterRef),used=counter.data()?.count,reserved=counter.data()?.reserved??0;
+          if(!Number.isSafeInteger(used)||used<1)deny('invalid_priority_counter',503);
+          const released=await prepareDecision(tx,{uid,root:letterId,round,target,houseId:item.houseId,state:'pendente'});
+          // Preserve the latest decision for the newer turn in the summary.
+          if(d.history?.[String(round)]?.target!==target)released.data.history[String(round)]=d.history[String(round)];
+          tx.update(counterRef,{count:used-1,reserved:Math.max(0,reserved-1)});
+          tx.update(reservation,{refunded:true});commitDecision(tx,released);
+          if(previous.exists&&previous.data()?.priorityTarget===target)tx.update(receipt,{priorityRound:null,priorityTarget:null});
+          return {released:true};
+        }
         if(input.priorityTarget!==undefined){
           if(!actionEconomy||actor.role!=='jogador')deny('access_denied',403);
           const resolved=await resolveReply(tx,actor,{letterId:input.priorityTarget,replyId:input.priorityReplyId},round);
