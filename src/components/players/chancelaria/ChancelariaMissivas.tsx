@@ -242,7 +242,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const pickQueue=(q:QueueId)=>{setUrlParams({pasta:q==='attention'?null:q,carta:null,compor:null});setPane('list');setCompose(false);};
   const activeFilters=Number(Boolean(week))+Number(Boolean(search.trim()))+Number(actionEconomy&&decision!=='todos')+Number(actionEconomy&&repeatedNeglect);
   const resetFilters=()=>{setWeek('');setSearch('');setDecision('todos');setDecisionWeek('current');setRepeatedNeglect(false);};
-  const selectDecision=(value:PlayerDecisionFilter)=>{setDecision(value);if(value==='pendente')setDecisionWeek('current');if(value!=='todos'){setWeek('');pickQueue('all');}};
+  const selectDecision=(value:PlayerDecisionFilter)=>{setDecision(value);if(value!=='negligenciada')setRepeatedNeglect(false);if(value==='pendente')setDecisionWeek('current');if(value!=='todos'){setWeek('');pickQueue('all');}};
 
   // Atalhos de teclado (mesmo padrão da Chancelaria v5).
   useEffect(()=>{
