@@ -1139,6 +1139,13 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const source=match['source']==='firebase-cloud'?'firebase-cloud':'imported';
     return asAccess(()=>cloudMail().markUnread(token,{source,letterId:id,...(replyId!==undefined?{replyId}:{})}));
    }
+   if(name==='release_mail_priority'){
+    if(scope.profile!=='jogador')denied();
+    const root=args['p_id'],target=args['p_target'];
+    if(Object.keys(args).some(k=>!['p_id','p_target'].includes(k))||typeof root!=='string'||!SAFE.test(root)||typeof target!=='string'||!SAFE.test(target))throw new CloudAccessError('invalid_receipt_request',400);
+    mailFlag();
+    return asAccess(()=>cloudMail().releasePriority(token,{root,target}));
+   }
    if(name==='set_letter_no_action'){
     if(scope.profile==='editor')denied();
     const id=args['p_id'],noAction=args['p_no_action'];
