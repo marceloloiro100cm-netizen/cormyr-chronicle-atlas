@@ -438,7 +438,7 @@ export function createFirebaseCloudMail({
     if(!isActionPriority(req.actionPriority))deny('action_priority_required',400);
     if(!countsAsPriority(req.actionPriority))return null;
     const group=narrationGroupIdForRegion(house?.region);
-    if(!group)return null;
+    if(!group)deny('mail_priority_group_unassigned',409);
     const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
     const counter=await tx.get(ref);
     const used=counter.exists?counter.data()?.count:0;
@@ -468,7 +468,7 @@ export function createFirebaseCloudMail({
       deny('origin_house_not_authorized');
     }
     checkRoleOptions(actor,req);
-    // Economia de ações: com o interruptor ligado, toda missiva enviada (não rascunho) traz uma marcação.
+    // Somente ordens dos jogadores ao Narrador entram na economia.
     const requiresPriority=needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft);
     const plan=deliveryPlan(actor.role,req,round);
     if(plan.error)deny(plan.error,400);
@@ -1080,7 +1080,7 @@ export function createFirebaseCloudMail({
         keys.add(req.requestKey);targets.add(target);
       }
       return db.runTransaction(async tx=>{
-        const {actor,date,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
+        const {actor,date,round}=await readyTransaction(tx,uid);
         const effectiveDate=resolveCampaignDate(actor,first.expectedCampaignDate,date);
         writerOnly(actor);
         if(actor.role==='narrador'){
