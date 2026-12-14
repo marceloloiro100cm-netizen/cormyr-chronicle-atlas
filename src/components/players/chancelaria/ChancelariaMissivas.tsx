@@ -568,7 +568,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Não lida</span></button>)}
       {!trashMode&&replyRequiresPriority&&(actionable||noAction)&&<>
-        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null} onClick={onPrioritize}>{prioritized?'Prioritária':'Marcar como prioritária'}</button>
+        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null} title="Reserva 1 prioridade; responder à mesma missiva usa a reserva" onClick={onPrioritize}>{prioritized?'Prioritária':'Marcar como prioritária'}</button>
         <button type="button" className="chn-btn chn-btn--sm" aria-pressed={noAction} disabled={noAction||busy} onClick={onNoAction}>{noAction?'Negligenciada':'Marcar como negligenciada'}</button>
       </>}
       {!trashMode&&!replyRequiresPriority&&(actionable||noAction)&&(noAction
