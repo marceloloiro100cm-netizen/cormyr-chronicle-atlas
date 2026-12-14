@@ -21,7 +21,7 @@ import {HouseQuickDrawer} from './HouseQuickDrawer';
 import {MailDownloadMenu} from './MailDownloadMenu';
 import {buildMailFile,collectMailArchive,saveMailFile,type MailDownloadFormat} from '@/lib/mail/mail-download';
 import {
-  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,weeklyActionDecisions,
+  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,weeklyActionDecisions,matchesPlayerDecision,playerDecisionWeeks,type PlayerDecisionFilter,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
 import {countsAsPriority} from '../../../server/firebase/mail-action-priority.mjs';
@@ -93,6 +93,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const [pane,setPane]=useState<'list'|'reader'|'compose'>(()=>readUrlParam('compor')==='1'?'compose':readUrlParam('carta')?'reader':'list');
   const [search,setSearch]=useState('');
   const [week,setWeek]=useState('');
+  const [decision,setDecision]=useState<PlayerDecisionFilter>('todos');
+  const [decisionWeek,setDecisionWeek]=useState('current');
   const [timeline,setTimeline]=useState(false);
   const [compose,setCompose]=useState<Compose>(()=>readUrlParam('compor')==='1'?null:false);
   const [houseDrawerOpen,setHouseDrawerOpen]=useState(false);
@@ -158,7 +160,9 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     return {sent,drafts,marked};
   },[mail.data?.letters,openRound,uid]);
 
+  const selectedDecisionRound=decisionWeek==='current'?openRound:decisionWeek==='all'?null:Number(decisionWeek);
   const inScope=(c:Conversation)=>{
+    if(actionEconomy&&decision!=='todos'&&!matchesPlayerDecision(c,ctx,decision,selectedDecisionRound))return false;
     if(week&&String(c.root.delivery_week??'')!==week)return false;
     if(search.trim()){
       const q=search.trim().toLowerCase();
@@ -233,8 +237,9 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     setPane(narrow?'list':'reader');
   };
   const pickQueue=(q:QueueId)=>{setUrlParams({pasta:q==='attention'?null:q,carta:null,compor:null});setPane('list');setCompose(false);};
-  const activeFilters=Number(Boolean(week))+Number(Boolean(search.trim()));
-  const resetFilters=()=>{setWeek('');setSearch('');};
+  const activeFilters=Number(Boolean(week))+Number(Boolean(search.trim()))+Number(actionEconomy&&decision!=='todos');
+  const resetFilters=()=>{setWeek('');setSearch('');setDecision('todos');setDecisionWeek('current');};
+  const selectDecision=(value:PlayerDecisionFilter)=>{setDecision(value);if(value==='pendente')setDecisionWeek('current');if(value!=='todos'){setWeek('');pickQueue('all');}};
 
   // Atalhos de teclado (mesmo padrão da Chancelaria v5).
   useEffect(()=>{
@@ -264,6 +269,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   },[list,selected,current,queue,compose,houseDrawerOpen,filtersOpen]);// eslint-disable-line react-hooks/exhaustive-deps
 
   const weeks=[...new Set(conversations.map(c=>c.root.delivery_week).filter((n):n is number=>typeof n==='number'))].sort((a,b)=>b-a);
+  const decisionWeeks=[...new Set(conversations.flatMap(c=>playerDecisionWeeks(c,uid)))].sort((a,b)=>b-a);
   const queueCount=(q:QueueId)=>q==='trash'&&trash.isPending?'…':String(members(q).length);
 
   if(mail.isPending)return <section className="chn chn--status"><p role="status">Carregando a Chancelaria…</p></section>;
@@ -353,6 +359,15 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}>
           <Icon name="feather" size={16}/>Nova missiva</button>
       </div>
+      {actionEconomy&&<div className="chn-decision-filters" role="group" aria-label="Filtrar assuntos por decisão">
+        <div className="chn-seg" role="group" aria-label="Classificação dos assuntos">
+          {([['todos','Todos'],['prioritaria','Priorizados'],['negligenciada','Negligenciados'],['pendente','Pendentes']] as const).map(([key,label])=><button key={key} type="button" aria-pressed={decision===key} onClick={()=>selectDecision(key)}>{label}</button>)}
+        </div>
+        {decision!=='todos'&&<label className="chn-inline">Semana da decisão<select value={decisionWeek} onChange={e=>{setDecisionWeek(e.target.value);if(decision==='pendente'&&e.target.value!=='current')setDecision('todos');}}>
+          <option value="current">Semana atual{openRound!==null?' ('+openRound+')':''}</option>
+          {decision!=='pendente'&&<><option value="all">Todas as semanas</option>{decisionWeeks.filter(w=>w!==openRound).map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</>}
+        </select></label>}
+      </div>}
       <div className={'chn-filters'+(filtersOpen?' chn-filters--open':'')} role="group" aria-label="Filtros">
         <div className="chn-sheet-h"><span>Filtros</span>
           <button type="button" className="chn-btn chn-btn--ghost" aria-label="Fechar filtros" onClick={()=>setFiltersOpen(false)}><Icon name="close" size={16}/></button></div>
