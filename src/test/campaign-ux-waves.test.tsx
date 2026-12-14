@@ -53,7 +53,7 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
    court_member_id:'c1',military_unit_id:'u1',
   };
   mock.rpc.mockImplementation(async(name:string)=>{
-   if(name==='mail_page')return {data:{total:1,letters:[letter],replies:[]},error:null};
+   if(name==='mail_page'||name==='mail_player_snapshot')return {data:{total:1,letters:[letter],replies:[],revision:'a'.repeat(64)},error:null};
    if(name==='mail_compose_options')return {
     data:{players:[],houses:[{id:'harcourt',name:'Harcourt',version:1,court:[{id:'c1',name:'Sor Aldric',role:'Castelão'}],units:[{id:'u1',name:'Guarda da Ponte',available:true}]}]},
     error:null,
