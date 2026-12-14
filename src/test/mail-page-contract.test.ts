@@ -151,9 +151,12 @@ describe('contrato mail_page (porta literal do SQL original)', () => {
 });
 
 it('the internal consolidated snapshot preserves the same player ACL and public page limit',()=>{
- const ds=dataset();
- ds.letters.push(...Array.from({length:60},(_,i)=>letter('own-'+i,{recipient_house_id:'ashkar'})));
- ds.letters.push(...Array.from({length:60},(_,i)=>letter('foreign-'+i,{recipient_house_id:'fewmerry'})));
+ const base=dataset();
+ const ds: MailDataset={...base,letters:[
+  ...base.letters,
+  ...Array.from({length:60},(_,i)=>letter('own-'+i,{recipient_house_id:'ashkar'})),
+  ...Array.from({length:60},(_,i)=>letter('foreign-'+i,{recipient_house_id:'fewmerry'})),
+ ]};
  const snapshot=mailPage(ds,{uid:A},{},0,ds.letters.length,true);
  expect(snapshot.total).toBe(63);
  expect(snapshot.letters).toHaveLength(63);
