@@ -19,8 +19,6 @@ import {
 import type {Panel} from './panel-data';
 import {MailRecipientPicker} from './mail-recipients';
 import {MailPeriodNotice} from './mail-period-notice';
-import {ActionPriorityChoice} from './chancelaria/ActionPriorityChoice';
-import type {ActionPriority} from '../../server/firebase/mail-action-priority.mjs';
 
 export type MailLinks={origin:string;court:string;unit:string;role:string};
 export type MailOptions={players:{id:string;name:string;houses:string[]}[];houses:{id:string;name:string;version:number|null;court:{id:string;name:string;role:string}[];units:{id:string;name:string;available:boolean}[]}[];actionEconomy?:boolean};
@@ -131,7 +129,6 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  const [media,setMedia]=useState<PendingMedia[]>([]);
  // Economia de ações (4/12/2026): marcação obrigatória só quando o Narrador liga a regra.
  const actionEconomy=options?.actionEconomy===true&&!data.admin&&draft.targets.length===1&&draft.targets[0]==='narrator';
- const [priority,setPriority]=useState<ActionPriority|null>(null);
  const formRef=useRef<HTMLFormElement>(null);
  const key=useRef<string|null>(null);
  const change=(next:MailComposerDraft)=>{setDraft(next);writeMailComposerDraft(scope,next);};
@@ -165,12 +162,11 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  if(!draft.content.trim()&&!media.length)throw new Error('Escreva a missiva ou anexe um áudio ou vídeo.');
  const content=await uploadAttachments(draft.content,draft.images,media,key.current,setMessage);
  const saving=(e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='draft';
- if(!saving&&actionEconomy&&priority===null)throw new Error('Escolha Prioridade ou Negligenciado antes de enviar a missiva.');
- const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null,p_action_priority:!saving&&actionEconomy?priority:null},draft.campaignDate);
+ const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null,p_action_priority:!saving&&actionEconomy?'alta':null},draft.campaignDate);
  if(r.error)throw r.error;
  const result=r.data as unknown as {ids:string[];state:string;week:number|null;duplicate:boolean};
  setMessage(mailSubmissionStatus(result));
- key.current=null;discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);setPriority(null);onSave();
+ key.current=null;discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);onSave();
  }catch(err){setMessage(err instanceof Error?err.message:typeof err==='object'&&err&&'message'in err?String(err.message):'Não foi possível salvar. Seu texto foi preservado.');}finally{setBusy(false);}}}>
  <fieldset disabled={busy} className="mail-compose-body">
  <MailRecipientPicker data={data} me={me} targets={draft.targets} onChange={targets=>change({...draft,targets})}/>
@@ -217,9 +213,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  <ImagePicker images={draft.images} onChange={images=>change({...draft,images})} disabled={busy}/>
  <AudioVideoPicker media={media} onChange={setMedia} disabled={busy}/>
  <p>{data.admin?`Entrega prevista: Semana ${draft.week||suggested}.`:current?`Entrega na Semana ${current}.`:'Sem semana aberta. Você pode salvar rascunhos.'}</p>
- {actionEconomy&&<fieldset className="mail-action-priority"><legend>Marcação obrigatória da missiva</legend>
-  <ActionPriorityChoice name="mail-compose-priority" value={priority} onChange={setPriority}/>
- </fieldset>}
+ {actionEconomy&&<p className="mail-action-priority"><b>Prioridade:</b> enviar esta ação ao Narrador consome 1 prioridade semanal. Salvar rascunho não consome.</p>}
  <div className="campaign-actions"><Button value="draft" variant="outline" disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&!draft.links.origin)}>Salvar rascunho</Button><Button disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&(!draft.links.origin||current===null))}>{busy?'Salvando…':data.admin?'Programar entrega':'Enviar missiva'}</Button></div>
  </fieldset></form><p role="status">{message}</p></section>;
 }
