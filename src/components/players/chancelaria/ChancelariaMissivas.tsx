@@ -185,6 +185,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
   const refresh=()=>{
     void qc.invalidateQueries({queryKey:['chancelaria-mail']});
+    void qc.invalidateQueries({queryKey:['mail-options']});
     void qc.invalidateQueries({queryKey:['chancelaria-trash']});
     void qc.invalidateQueries({queryKey:['letter-consequences']});
     onSave();
