@@ -322,11 +322,12 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const k=key(letterId,uid),current=existing.get(k);
     const noActionAt=typeof data?.noActionAt==='string'&&data.noActionAt.length<=56&&
       Number.isFinite(Date.parse(data.noActionAt))?data.noActionAt:null;
+    const priorityFields=Number.isSafeInteger(data?.priorityRound)&&typeof data?.priorityTarget==='string'&&safe.test(data.priorityTarget)?{priority_round:data.priorityRound,priority_target:data.priorityTarget}:{};
     if(!current||String(current['read_at'])<at){
       existing.set(k,{letter_id:letterId,user_id:uid,read_at:at,
-        ...(noActionAt?{no_action_at:noActionAt}:{})});
-    }else if(noActionAt){
-      existing.set(k,{...current,no_action_at:noActionAt});
+        ...(noActionAt?{no_action_at:noActionAt}:{}),...priorityFields});
+    }else if(noActionAt||Object.keys(priorityFields).length){
+      existing.set(k,{...current,no_action_at:noActionAt,...priorityFields});
     }
    }
    operationalApproved=true;
@@ -1126,7 +1127,10 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    if(name==='set_letter_no_action'){
     if(scope.profile==='editor')denied();
     const id=args['p_id'],noAction=args['p_no_action'];
-    if(Object.keys(args).some(k=>!['p_id','p_no_action'].includes(k))||
+    const priorityTarget=args['p_priority_target'],priorityReplyId=args['p_priority_reply'];
+    if(Object.keys(args).some(k=>!['p_id','p_no_action','p_priority_target','p_priority_reply'].includes(k))||
+       (priorityTarget!==undefined&&(typeof priorityTarget!=='string'||!SAFE.test(priorityTarget)))||
+       (priorityReplyId!==undefined&&(typeof priorityReplyId!=='string'||!SAFE.test(priorityReplyId)))||
        typeof id!=='string'||!SAFE.test(id)||typeof noAction!=='boolean')
      throw new CloudAccessError('invalid_receipt_request',400);
     mailFlag();
@@ -1134,7 +1138,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const match=ds.letters.find(l=>l.id===id&&canReadLetterAs(ds,l,scope.uid));
     if(!match)throw new CloudAccessError('access_denied',403);
     const source=match['source']==='firebase-cloud'?'firebase-cloud':'imported';
-    return asAccess(()=>cloudMail().setNoAction(token,{source,letterId:id,noAction}));
+    return asAccess(()=>cloudMail().setNoAction(token,{source,letterId:id,noAction,...(priorityTarget!==undefined?{priorityTarget}:{}),...(priorityReplyId!==undefined?{priorityReplyId}:{})}));
    }
    if(name==='apply_letter_consequence'||name==='reverse_letter_consequence'){
     if(!admin)denied();
