@@ -3,7 +3,7 @@ import {CalendarDays,Check,Copy,ImagePlus,Maximize2,Minimize2,Mic} from 'lucide-
 import {ImagePicker,type PendingImage} from '@/components/campaign-content';
 import {AudioVideoPicker,type PendingMedia} from '@/components/campaign-av';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
-import {formatDate} from '@/lib/calendar/harptos';
+import {formatDate,isSameCampaignPeriod} from '@/lib/calendar/harptos';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {Icon} from '@/components/players/narrator/narrator-ui';
 import {clearUploadedReply,recoveredUploadedReply} from '@/lib/mail/reply-draft-recovery';
@@ -37,6 +37,8 @@ export function ChancelariaReplyComposer({
  onCopyThread,
  onSubmit,
  actionEconomy=false,
+ sendBlocked=false,
+ actionCost=1,
 }:{
  textareaId:string;
  placeholder:string;
@@ -53,6 +55,8 @@ export function ChancelariaReplyComposer({
  onCopyThread?:()=>Promise<boolean>|boolean;
  onSubmit:(payload:ReplySubmitPayload)=>Promise<boolean>;
  actionEconomy?:boolean;
+ sendBlocked?:boolean;
+ actionCost?:number;
 }){
  const readDraft=()=>{try{return localStorage.getItem(draftKey)??sessionStorage.getItem(draftKey)??'';}catch{return '';}};
  const optionsKey=draftKey+':options';
@@ -144,11 +148,14 @@ export function ChancelariaReplyComposer({
  const effectiveDeliveryWeek=parsedWeek??defaultDeliveryWeek;
  const resolvedNote=typeof note==='function'?note(effectiveDeliveryWeek):note;
  const recoveredImage=!recoveredDiscarded&&!images.length&&Boolean(recoveredUploadedReply(draftKey,reply));
- const hasContent=Boolean(reply.trim())||media.length>0;
+ const hasContent=Boolean(reply.trim())||media.length>0||images.length>0||recoveredImage;
+ const dateExpired=!admin&&Boolean(today)&&!isSameCampaignPeriod(effectiveDate,today);
+ useEffect(()=>{if(!media.length&&!images.length)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[media.length,images.length]);
  const active=focused||hasContent||showDate||showImages||showMedia||expanded||images.length>0||customDate||parsedWeek!==null;
 
  const triggerSubmit=async(draft:boolean)=>{
-  if(busy||submittingRef.current||!hasContent)return;
+  if(busy||submittingRef.current||!hasContent||(!draft&&sendBlocked))return;
+  if(dateExpired){setWeekError('Atualize a data para a désdia atual.');return;}
   if(admin&&weekInput.trim()&&parsedWeek===null){
    setWeekError('Informe uma semana de entrega válida.');
    return;
@@ -266,14 +273,17 @@ export function ChancelariaReplyComposer({
      handleTextareaTab(e,setReply);
     }}
     placeholder={placeholder} aria-label="Texto da resposta"/>
-   <button type="submit" className="chn-btn chn-btn--primary" disabled={busy||!hasContent}>
+   <button type="submit" className="chn-btn chn-btn--primary" disabled={busy||!hasContent||sendBlocked||dateExpired}>
     <Icon name="send" size={15}/>{uploading?'Enviando anexos…':'Enviar'}
    </button>
   </div>
 
   {uploading&&uploadStatus&&<p role="status" className="chn-note">{uploadStatus}</p>}
 
-  {actionEconomy&&<p className="chn-note">Resposta ao Narrador: usa 1 prioridade, ou a prioridade já reservada para esta missiva.</p>}
+  {dateExpired&&<p role="alert" className="chn-note">Data de outra désdia. <button type="button" className="chn-tool-chip" onClick={()=>setReplyDate(today)}>Usar data atual</button></p>}
+  {actionEconomy&&<p className="chn-note">{sendBlocked?'Sem saldo para nova ação. Salvar rascunho continua disponível.':actionCost===0?'Custo: 0 ações adicionais — prioridade já reservada.':'Custo: 1 ação. Cada novo envio consome uma prioridade.'}</p>}
+  {!admin&&!actionEconomy&&<p className="chn-note">Diplomacia entre Casas · 0 ações.</p>}
+  {media.length>0&&<p className="chn-note">Mídias não enviadas ficam nesta tela. Salve o rascunho antes de sair.</p>}
 
   <div className="chn-reply-extra">
    {admin&&<div className="chn-sign-row">
