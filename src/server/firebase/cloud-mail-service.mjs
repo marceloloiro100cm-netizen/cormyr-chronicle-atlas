@@ -225,8 +225,9 @@ export function createFirebaseCloudMail({
   /** Draft or still-scheduled: the author (under current authority) may
    * change it at any time, because nobody has received it yet. */
   function authorOfPending(actor,uid,v,round){
-    if(v.senderUid!==uid||v.creationRound!==round||
-       !['draft','scheduled'].includes(v.publicationState))return false;
+    if(v.senderUid!==uid||!['draft','scheduled'].includes(v.publicationState))return false;
+    // Undelivered drafts remain editable across weeks; scheduled mail retains its existing week guard.
+    if(v.publicationState==='scheduled'&&v.creationRound!==round)return false;
     if(actor.role==='jogador')return actor.editHouses.includes(v.originHouseId);
     return actor.role==='narrador'&&v.originHouseId===null;
   }
@@ -441,32 +442,38 @@ export function createFirebaseCloudMail({
   async function prepareDecision(tx,{uid,root,round,target,houseId,state,replyId=null}){
     if(!root||!target)return null;
     const ref=decisionRef(uid,root),old=await tx.get(ref);
-    const history={...(old.data()?.history??{}),[String(round)]:{round,target,houseId,state,replyId,at:clock()}};
-    return {ref,exists:old.exists,data:{uid,root,history}};
+    const previous=old.data()??{};
+    const key=String(round)+':'+target;
+    const item={round,target,houseId,state,replyId,at:clock()};
+    const history={...(previous.history??{}),[String(round)]:item};
+    const byTarget={...(previous.byTarget??{}),[key]:item};
+    // Executed letters are independently immutable records (with cancellation markers).
+    return {ref,exists:old.exists,data:{uid,root,history,byTarget}};
   }
   function commitDecision(tx,d){if(!d)return;if(d.exists)tx.update(d.ref,d.data);else tx.create(d.ref,d.data);}
-  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house,replyToId=null}){
+  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house,replyToId=null,reserve=false}){
     if(!needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft))return null;
     // Outgoing actions are ALWAYS priority, regardless of client-supplied legacy labels.
     const group=narrationGroupIdForRegion(house?.region);
     if(!group)deny('mail_priority_group_unassigned',409);
+    const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
+    const counter=await tx.get(ref);
+    const used=counter.exists?counter.data()?.count:0;
+    const reservedCount=counter.data()?.reserved??0;
+    if(!Number.isSafeInteger(used)||used<0||!Number.isSafeInteger(reservedCount)||reservedCount<0||reservedCount>used)deny('invalid_priority_counter',503);
     if(replyToId){
       const reservation=reservationRef(uid,round,replyToId);
       const reserved=await tx.get(reservation);
       if(reserved.exists&&reserved.data()?.used===false&&reserved.data()?.refunded!==true&&reserved.data()?.group===group)
-        return {reservation,reservationId:reservationId(uid,round,replyToId),group,round,uid};
+        return {reservation,reservationId:reservationId(uid,round,replyToId),group,round,uid,ref,reservedCount};
     }
-    const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
-    const counter=await tx.get(ref);
-    const used=counter.exists?counter.data()?.count:0;
-    if(!Number.isSafeInteger(used)||used<0)deny('invalid_priority_counter',503);
     const limit=actionLimits?.[group]??null;
     if(limit!==null&&used>=limit)deny('mail_priority_limit',429);
-    return {ref,exists:counter.exists,group,round,uid,data:{count:used+1,round,actorUid:uid,group}};
+    return {ref,exists:counter.exists,group,round,uid,data:{count:used+1,reserved:reservedCount+(reserve?1:0),round,actorUid:uid,group}};
   }
   function commitPriorityCharge(tx,charge){
     if(!charge)return;
-    if(charge.reservation){tx.update(charge.reservation,{used:true});return;}
+    if(charge.reservation){tx.update(charge.reservation,{used:true});tx.update(charge.ref,{reserved:Math.max(0,charge.reservedCount-1)});return;}
     if(charge.exists)tx.update(charge.ref,charge.data);
     else tx.create(charge.ref,charge.data);
   }
@@ -952,7 +959,7 @@ export function createFirebaseCloudMail({
         if(v.publicationState!=='draft')deny('not_a_draft',409);
         checkVersion(v,req.expectedVersion);
         if(!authorOfPending(actor,uid,v,round))deny('schedule_not_allowed',403);
-        const plan=deliveryPlan(actor.role,{deliveryRound:req.deliveryRound??v.deliveryRound??null},round);
+        const plan=deliveryPlan(actor.role,{deliveryRound:actor.role==='jogador'?round:(req.deliveryRound??v.deliveryRound??null)},round);
         if(plan.error)deny(plan.error,400);
         const required=needsActionPriority(actionEconomy,actor.role,v.recipientKind);
         const origin=required?await txReadHouseDoc(tx,db,snapshotId,v.originHouseId):null;
@@ -1102,16 +1109,17 @@ export function createFirebaseCloudMail({
           const existing=await tx.get(reservation);
           decision=await prepareDecision(tx,{uid,root:letterId,round,target:resolved.replyToId,houseId:resolved.route.originHouseId,state:noAction?'negligenciada':'prioritaria'});
           if(noAction){
+            if(existing.exists&&existing.data()?.used===true&&existing.data()?.refunded!==true)deny('priority_already_executed',409);
             if(existing.exists&&existing.data()?.used===false&&existing.data()?.refunded!==true){
               const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
               const counter=await tx.get(ref),used=counter.data()?.count;
               if(!Number.isSafeInteger(used)||used<1)deny('invalid_priority_counter',503);
-              tx.update(ref,{count:used-1});tx.update(reservation,{refunded:true});
+              tx.update(ref,{count:used-1,reserved:Math.max(0,(counter.data()?.reserved??0)-1)});tx.update(reservation,{refunded:true});
             }
             priorityFields={priorityRound:null,priorityTarget:null};
           }else{
             if(!existing.exists||existing.data()?.refunded===true){
-              const charge=await preparePriorityCharge(tx,{uid,actor,round,req:resolved.route,actionEconomy,actionLimits,house:house.data()});
+              const charge=await preparePriorityCharge(tx,{uid,actor,round,req:resolved.route,actionEconomy,actionLimits,house:house.data(),reserve:true});
               commitPriorityCharge(tx,charge);
               const data={actorUid:uid,round,group,replyToId:resolved.replyToId,used:false,refunded:false};
               if(existing.exists)tx.update(reservation,data);else tx.create(reservation,data);
