@@ -17,7 +17,7 @@ import {HouseMark} from '@/components/players/narrator/narrator-ui';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {
  readMailComposerDraft,writeMailComposerDraft,discardMailComposerDraft,
- hasUnsavedMailComposerDraft,type MailComposerDraft,
+ hasUnsavedMailComposerDraft,readMailAttachments,writeMailAttachments,discardMailAttachments,type MailComposerDraft,
 } from '@/lib/mail/draft-cache';
 import type {Panel} from './panel-data';
 import {MailRecipientPicker} from './mail-recipients';
@@ -130,7 +130,9 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  const [draft,setDraft]=useState<MailComposerDraft>(()=>{const seed=initial?{subject:initial.subject,content:initial.content,targets:[],links:{...emptyLinks},week:'',campaignDate:officialDate,signedBy:'',images:[]}:readMailComposerDraft(scope)??{subject:'',content:'',targets:[],links:{...emptyLinks},week:'',campaignDate:officialDate,signedBy:'',images:[]};return {...seed,campaignDate:seed.campaignDate||officialDate,targets:seed.targets.filter(target=>target==='narrator'||target.startsWith('h:'))};});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  // Áudios e vídeos ficam só na memória da tela (arquivos não cabem no rascunho local).
- const [media,setMedia]=useState<PendingMedia[]>([]);
+ const [media,setMediaState]=useState<PendingMedia[]>(()=>initial?[]:readMailAttachments(scope).media);
+ const setMedia=(next:PendingMedia[])=>{setMediaState(next);writeMailAttachments(scope,{media:next});};
+ useEffect(()=>{if(initial)discardMailAttachments(scope);},[scope]);
  // Economia de ações (4/12/2026): marcação obrigatória só quando o Narrador liga a regra.
  const actionEconomy=(balance.data?.actionEconomy??options?.actionEconomy)===true&&!data.admin&&draft.targets.length===1&&draft.targets[0]==='narrator';
  const origin=data.houses.find(h=>h.id===draft.links.origin);
@@ -179,7 +181,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  if(r.error)throw r.error;
  const result=r.data as unknown as {ids:string[];state:string;week:number|null;duplicate:boolean};
  setMessage(mailSubmissionStatus(result));
- key.current=null;clearReplyMutationKey(scope);clearUploadedReply(scope);void balance.refetch();discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);onSave();
+ key.current=null;clearReplyMutationKey(scope);clearUploadedReply(scope);discardMailAttachments(scope);void balance.refetch();discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);onSave();
  }catch(err){setMessage(err instanceof Error?err.message:typeof err==='object'&&err&&'message'in err?String(err.message):'Não foi possível salvar. Seu texto foi preservado.');}finally{setBusy(false);submitting.current=false;}}}>
  <fieldset disabled={busy} className="mail-compose-body">
  <MailRecipientPicker data={data} me={me} targets={draft.targets} onChange={targets=>change({...draft,targets})}/>
@@ -229,7 +231,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  <p>{data.admin?`Entrega prevista: Semana ${draft.week||suggested}.`:current?`Entrega na Semana ${current}.`:'Sem semana aberta. Você pode salvar rascunhos.'}</p>
  {actionEconomy&&<p className="mail-action-priority"><b>Custo: 1 ação.</b> {quota?quota.limit===null?'Sem limite configurado.':`${Math.max(0,quota.limit-quota.used)} de ${quota.limit} disponíveis.`:'Consultando saldo…'} {noBalance?'Envio bloqueado; você pode salvar o rascunho.':'Salvar rascunho não consome.'}</p>}
  {!data.admin&&draft.targets.some(t=>t.startsWith('h:'))&&<p className="mail-action-priority">Diplomacia entre Casas · 0 ações.</p>}
- {media.length>0&&<p role="status">Áudios e vídeos não enviados ficam nesta tela. Salve o rascunho antes de sair.</p>}
+ {media.length>0&&<p role="status">Áudios e vídeos são preservados nesta sessão. Salve o rascunho para recuperá-los após fechar o navegador.</p>}
  <div className="campaign-actions"><Button value="draft" variant="outline" disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&!draft.links.origin)}>Salvar rascunho</Button><Button disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&(!draft.links.origin||current===null||noBalance||dateExpired))}>{busy?'Salvando…':data.admin?'Programar entrega':'Enviar missiva'}</Button></div>
  </fieldset></form><p role="status">{message}</p></section>;
 }
