@@ -17,7 +17,9 @@ export function useMailLinkCatalog(enabled=true){
    if(r.error)throw r.error;
    return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean;priorityBalances?:Record<string,{limit:number|null;used:number}>} | null;
   },
-  staleTime:30000,
+  staleTime:0,
+  refetchInterval:10000,
+  refetchOnWindowFocus:true,
  });
 }
 
