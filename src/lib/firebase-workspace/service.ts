@@ -1451,7 +1451,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
       priorityBalances[group]={limit:limits[group as '1'|'2'],used:Number.isSafeInteger(count)&&count>=0?count:0};
      }));
     }
-    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(live),priorityBalances};
+    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(live),priorityRound:Number.isSafeInteger(live?.openRound)?live.openRound:null,priorityBalances};
    }
    throw new CloudAccessError('workspace_operation_not_implemented',501);
   };
