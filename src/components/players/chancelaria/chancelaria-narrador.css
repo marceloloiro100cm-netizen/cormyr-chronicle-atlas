@@ -431,3 +431,8 @@ a.chn-q,a.chn-it-open{text-decoration:none}
 .chn-priority-tag{font-weight:700;background:#e2edda;color:#264a26}
 .chn-decision-history{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .campaign-theme[data-house-theme] .chn-action-balance{background:#21191c;color:#f6ece0}
+
+.chn-decision-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--chn-gold)}
+.chn-decision-filters .chn-seg{flex-wrap:wrap}
+.chn-decision-filters .chn-inline{margin-left:auto}
+@media(max-width:700px){.chn-decision-filters .chn-inline{margin-left:0}.chn-decision-filters .chn-seg{max-width:100%}}
