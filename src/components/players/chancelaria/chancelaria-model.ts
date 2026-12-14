@@ -97,12 +97,12 @@ export function buildConversations(letters:MailRow[],replies:ReplyRow[]):Convers
       (admin?kind==='ao-narrador'||kind==='narrador'||kind==='geral':
        kind!=='geral'||editHouses.size===1);
     result.push({root,letters:all,items,historical,kind,kindLabel:KIND_LABEL[kind],
-      lastAt:[at(root),...items.map(i=>i.at)].sort().at(-1)??'',
+      lastAt:[...(delivered(root)?[at(root)]:[]),...items.filter(i=>i.letter?delivered(i.letter):i.reply&&deliveredReply(i.reply)).map(i=>i.at)].sort().at(-1)??at(root),
       unreadLetterIds:(ctx)=>{
         const ids=all.filter(m=>delivered(m)&&m.sender_user_id!==ctx.uid&&!receiptOf(ctx,m.id)).map(m=>m.id);
         // Respostas históricas contam pela confirmação da carta a que pertencem.
-        for(const l of all)if(!ids.includes(l.id)&&historical.some(r=>r.letter_id===l.id)&&
-          !isLetterRead(l.id,receiptOf(ctx,l.id),historical))ids.push(l.id);
+        for(const l of all)if(!ids.includes(l.id)&&historical.some(r=>r.letter_id===l.id&&r.author_user_id!==ctx.uid&&deliveredReply(r))&&
+          !isLetterRead(l.id,receiptOf(ctx,l.id),historical.filter(r=>r.author_user_id!==ctx.uid)))ids.push(l.id);
         return ids;
       },
       lastIncomingLetterId:(uid)=>all.filter(m=>delivered(m)&&m.sender_user_id!==uid).sort((a,b)=>at(a).localeCompare(at(b))).at(-1)?.id??null,
@@ -182,6 +182,13 @@ export function matchesPlayerDecision(c:Conversation,ctx:QueueContext,state:Play
  if(round!==ctx.openRound||!isActionableTurn(c,ctx))return false;
  const target=c.replyToHistoricalId(ctx.uid,false,ctx.editHouses??new Set<string>())??c.replyTarget(ctx.uid,false,ctx.editHouses??new Set<string>(),ctx.viewerPlayerId,ctx.viewerRosterHouseId);
  return !history.some(d=>d.target===target&&d.state!=='pendente');
+}
+export function consecutiveNeglectedWeeks(c:Conversation,round:number|null):number{
+ if(round===null)return 0;
+ const history=weeklyActionDecisions(c);
+ let n=0;
+ for(let w=round;w>0;w--){const rows=history.filter(d=>d.round===w);if(!rows.length||rows.some(d=>d.state!=='negligenciada'))break;n++;}
+ return n;
 }
 export function canOfferNoAction(c:Conversation,ctx:QueueContext):boolean{
   return conversationNoAction(c,ctx)||isActionableTurn(c,ctx)||
