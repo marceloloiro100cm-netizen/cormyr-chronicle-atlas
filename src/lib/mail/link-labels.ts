@@ -15,7 +15,7 @@ export function useMailLinkCatalog(enabled=true){
   queryFn:async()=>{
    const r=await workspaceDb.rpc('mail_compose_options');
    if(r.error)throw r.error;
-   return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean} | null;
+   return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean;priorityBalances?:Record<string,{limit:number|null;used:number}>} | null;
   },
   staleTime:30000,
  });
