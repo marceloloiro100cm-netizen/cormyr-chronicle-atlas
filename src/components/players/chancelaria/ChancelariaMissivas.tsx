@@ -6,7 +6,7 @@ import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
 import {ChancelariaReplyComposer,type ReplySubmitPayload} from './ChancelariaReplyComposer';
 import {copyTextToClipboard,formatConversationForAI} from './copy-thread';
-import {resolveLinkNames,useMailLinkCatalog,type MailLinkOptionHouse} from '@/lib/mail/link-labels';
+import {resolveLinkNames,useMailLinkCatalog,useMailPriorityBalance,type PriorityBalances,type MailLinkOptionHouse} from '@/lib/mail/link-labels';
 import {NarratorMailNotes} from '@/components/players/narrator-mail-notes';
 import {LetterConsequences,type LetterConsequenceRow} from '@/components/players/letter-consequences';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
@@ -21,9 +21,10 @@ import {HouseQuickDrawer} from './HouseQuickDrawer';
 import {MailDownloadMenu} from './MailDownloadMenu';
 import {buildMailFile,collectMailArchive,saveMailFile,type MailDownloadFormat} from '@/lib/mail/mail-download';
 import {
-  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,weeklyActionDecisions,matchesPlayerDecision,playerDecisionWeeks,type PlayerDecisionFilter,
+  buildConversations,conversationNoAction,conversationUnread,isActionableTurn,lastAuthor,queueMembers,weeklyActionDecisions,matchesPlayerDecision,playerDecisionWeeks,consecutiveNeglectedWeeks,type PlayerDecisionFilter,
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
+import {narrationGroupIdForRegion} from '@/lib/mail-groups';
 import {countsAsPriority} from '../../../server/firebase/mail-action-priority.mjs';
 import './chancelaria-narrador.css';
 import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
@@ -104,9 +105,13 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const exportLock=useRef(false);
   const {data:clock}=useCampaignTime();
   const {data:linkCatalog}=useMailLinkCatalog(true);
-  const actionEconomy=linkCatalog?.actionEconomy===true;
+  const {data:priorityData,error:priorityError}=useMailPriorityBalance(true);
+  const actionEconomy=(priorityData?.actionEconomy??linkCatalog?.actionEconomy)===true;
+  const priorityBalances=priorityData?.priorityBalances;
+  const priorQuota=useRef<{round:number|null;signature:string}|null>(null);
   const today=clock?dateKey(clock):'';
-  const openRound=linkCatalog?.priorityRound??data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
+  const openRound=priorityData?.priorityRound??linkCatalog?.priorityRound??data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null;
+  useEffect(()=>{if(!priorityData)return;const signature=JSON.stringify(Object.entries(priorityData.priorityBalances).map(([g,b])=>[g,b.limit]));const previous=priorQuota.current;if(previous&&previous.round===priorityData.priorityRound&&previous.signature!==signature)setMessage('O Narrador atualizou o limite de ações do grupo.');priorQuota.current={round:priorityData.priorityRound,signature};},[priorityData]);
   const mail=useQuery({queryKey:['chancelaria-mail',uid],queryFn:()=>allMail(false),refetchInterval:30000});
   const trash=useQuery({queryKey:['chancelaria-trash',uid],queryFn:()=>allMail(true),enabled:queue==='trash'});
 
@@ -176,7 +181,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const list=members(queue).slice().sort((a,b)=>
     timeline?(b.root.delivery_week??0)-(a.root.delivery_week??0)||b.lastAt.localeCompare(a.lastAt)
       :Number(conversationUnread(b,ctx))-Number(conversationUnread(a,ctx))||b.lastAt.localeCompare(a.lastAt));
-  const current=list.find(c=>c.root.id===selected)??null;
+  const current=(queue==='trash'?trashConversations:conversations).find(c=>c.root.id===selected)??null;
 
   useEffect(()=>{
     if(composeParam==='1'&&compose===false){setCompose(null);setPane('compose');}
@@ -189,41 +194,38 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   const refresh=()=>{
     void qc.invalidateQueries({queryKey:['chancelaria-mail']});
     void qc.invalidateQueries({queryKey:['mail-options']});
+    void qc.invalidateQueries({queryKey:['mail-priority-balance']});
     void qc.invalidateQueries({queryKey:['chancelaria-trash']});
     void qc.invalidateQueries({queryKey:['letter-consequences']});
     onSave();
   };
   const run=async(label:string,work:()=>PromiseLike<{error:{message:string}|null}>)=>{
     setMessage('');
-    const r=await work();
+    let r;try{r=await work();}catch(e){r={error:{message:e instanceof Error?e.message:'Falha de comunicação.'}};}
     if(r.error){onError(r.error.message);setMessage(r.error.message);}
     else{setMessage(label);refresh();}
   };
   const markReadSilent=async(c:Conversation)=>{
     for(const id of c.unreadLetterIds(ctx)){
-      const r=await loose('mark_letter_read',{p_id:id});
+      const historical=c.historical.filter(x=>x.letter_id===id&&x.author_user_id!==uid&&x.recipient_user_id===uid&&x.publication_state==='delivered'&&!x.deleted_at).at(-1);
+      const r=await loose('mark_letter_read',{p_id:id,...(historical?{p_reply:historical.id}:{})});
       if(r.error&&!/23505/.test(r.error.message))return r;
     }
     return {error:null};
   };
   const markRead=(c:Conversation)=>run('Marcada como lida.',()=>markReadSilent(c));
-  const markUnread=(c:Conversation)=>run('Marcada como não lida.',()=>loose('mark_letter_unread',{p_id:c.lastIncomingLetterId(uid)??c.root.id}));
+  const markUnread=(c:Conversation)=>run('Marcada como não lida.',()=>{const historical=c.historical.filter(x=>x.author_user_id!==uid&&x.recipient_user_id===uid&&x.publication_state==='delivered'&&!x.deleted_at).at(-1);const incoming=c.letters.filter(m=>m.sender_user_id!==uid&&!m.deleted_at&&m.publication_state==='delivered').at(-1);return historical&&(!incoming||(historical.delivered_at??historical.created_at??'')>(incoming.delivered_at??incoming.created_at??''))?loose('mark_letter_unread',{p_id:historical.letter_id,p_reply:historical.id}):incoming?loose('mark_letter_unread',{p_id:incoming.id}):Promise.resolve({error:{message:'Nenhuma mensagem recebida para marcar.'}});});
   const toggleRead=(c:Conversation)=>void(conversationUnread(c,ctx)?markRead(c):markUnread(c));
   const setNoAction=(c:Conversation,noAction:boolean,prioritize=false)=>run(
     prioritize?'Missiva marcada como prioritária.':noAction?(actionEconomy&&c.kind!=='entre'?'Missiva negligenciada.':'Marcada como Sem ação (saiu de Sua vez).'):'Retornou para Sua vez.',
     async()=>{
-      if(noAction){
-        for(const id of c.unreadLetterIds(ctx)){
-          if(id===c.root.id)continue;
-          const r=await loose('mark_letter_read',{p_id:id});
-          if(r.error&&!/23505/.test(r.error.message))return r;
-        }
-      }
       const decide=actionEconomy&&c.kind!=='entre'&&(prioritize||noAction);
       const target=decide?c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id):null;
       const historical=decide?c.replyToHistoricalId(uid,admin,editHouses):null;
       if(decide&&!target)return {error:{message:'Não há uma missiva recebida para priorizar.'}};
-      return loose('set_letter_no_action',{p_id:c.root.id,p_no_action:noAction,...(target?{p_priority_target:historical?c.root.id:target}:{}),...(historical?{p_priority_reply:historical}:{})});
+      const result=await loose('set_letter_no_action',{p_id:c.root.id,p_no_action:noAction,...(target?{p_priority_target:historical?c.root.id:target}:{}),...(historical?{p_priority_reply:historical}:{})});
+      if(!result.error&&(noAction||prioritize)){const read=await markReadSilent(c);if(read.error){refresh();return {error:{message:'Decisão registrada; não foi possível confirmar toda a leitura. '+read.error.message}};}}
+      return result;
     },
   );
 
@@ -279,13 +281,17 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   let lastWeek:number|null|undefined;
   const items=list.map(c=>{
     const unread=conversationUnread(c,ctx);
+    const viewedRound=decision==='todos'?openRound:selectedDecisionRound;
+    const history=weeklyActionDecisions(c).filter(d=>viewedRound===null||d.round===viewedRound);
+    const neglected=consecutiveNeglectedWeeks(c,viewedRound??openRound);
     const otherHouseId=c.root.origin_house_id&&!myHouseIds.has(c.root.origin_house_id)
       ?c.root.origin_house_id
       :c.root.recipient_house_id&&!myHouseIds.has(c.root.recipient_house_id)
         ?c.root.recipient_house_id
         :c.root.origin_house_id??c.root.recipient_house_id;
     const markHouse=houseOf(otherHouseId);
-    const lastBody=c.items.at(-1)?.content??c.root.content;
+    const lastDelivered=c.items.filter(i=>i.letter?i.letter.publication_state==='delivered'&&!i.letter.deleted_at:i.reply?.publication_state==='delivered'&&!i.reply.deleted_at).at(-1);
+    const lastBody=lastDelivered?.content??c.root.content;
     const preview=plain(lastBody).slice(0,140);
     const lastUid=lastAuthor(c);
     const lastWho=lastUid===uid?'você':c.items.at(-1)?.author??c.root.sender_name;
@@ -305,6 +311,10 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {unread&&<span className="chn-chip chn-chip--new">Nova</span>}
             {conversationNoAction(c,ctx)&&<span className="chn-chip chn-chip--noaction">{actionEconomy&&c.kind!=='entre'?'Negligenciada':'Sem ação'}</span>}
             {actionEconomy&&!conversationNoAction(c,ctx)&&weeklyActionDecisions(c).some(d=>d.round===openRound&&d.state==='prioritaria'&&d.target===(c.replyToHistoricalId(uid,admin,editHouses)??c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id)))&&<span className="chn-chip chn-priority-tag">Prioritária</span>}
+            {c.kind==='entre'&&<span className="chn-chip">Diplomacia · 0 ações</span>}
+            {c.kind!=='entre'&&actionEconomy&&history.map(d=><span key={`${d.round}-${d.target}`} className={'chn-chip '+(d.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{d.round} · {d.state==='prioritaria'?(d.reply_id?'Executada':'Reservada'):d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}
+            {neglected>1&&<span className="chn-chip chn-chip--noaction">Negligenciada há {neglected} semanas</span>}
+            {lastDelivered&&<span className="chn-chip">Continuidade</span>}
             {c.items.length>0&&<span>{c.items.length} resp.</span>}
           </span>
           <span className="chn-it-title">{c.root.subject}</span>
@@ -343,7 +353,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           </p>
           <h2>Chancelaria de Missivas</h2>
         </div>
-        {actionEconomy&&openRound!==null&&<PriorityBalance balances={linkCatalog?.priorityBalances} round={openRound}/>}
+        {actionEconomy&&openRound!==null&&<PriorityBalance balances={priorityBalances} round={openRound}/>}
         <span className="chn-spacer"/>
         <div className="chn-seg chn-viewseg" role="group" aria-label="Visualização">
           <button type="button" aria-pressed={!timeline} onClick={()=>setTimeline(false)}>Caixa</button>
@@ -359,9 +369,10 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}>
           <Icon name="feather" size={16}/>Nova missiva</button>
       </div>
+      {actionEconomy&&priorityError&&<p role="alert">Não foi possível atualizar o saldo. Ações novas ficam bloqueadas até a consulta retornar.</p>}
       {actionEconomy&&<div className="chn-decision-filters" role="group" aria-label="Filtrar assuntos por decisão">
         <div className="chn-seg" role="group" aria-label="Classificação dos assuntos">
-          {([['todos','Todos'],['prioritaria','Priorizados'],['negligenciada','Negligenciados'],['pendente','Pendentes']] as const).map(([key,label])=><button key={key} type="button" aria-pressed={decision===key} onClick={()=>selectDecision(key)}>{label}</button>)}
+          {([['todos','Todos'],['prioritaria','Priorizados'],['negligenciada','Negligenciados'],['pendente','Pendentes']] as const).map(([key,label])=><button key={key} type="button" aria-pressed={decision===key} onClick={()=>selectDecision(key)}>{label} ({conversations.filter(c=>matchesPlayerDecision(c,ctx,key,key==='pendente'?openRound:selectedDecisionRound)).length})</button>)}
         </div>
         {decision!=='todos'&&<label className="chn-inline">Semana da decisão<select value={decisionWeek} onChange={e=>{setDecisionWeek(e.target.value);if(decision==='pendente'&&e.target.value!=='current')setDecision('todos');}}>
           <option value="current">Semana atual{openRound!==null?' ('+openRound+')':''}</option>
@@ -394,7 +405,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     </section>
 
     <section className="chn-panel chn-reader" aria-label="Leitura">
-      {actionEconomy&&openRound!==null&&(compose!==false||current)&&<div className="chn-reader-balance"><PriorityBalance balances={linkCatalog?.priorityBalances} round={openRound}/></div>}
+      {actionEconomy&&openRound!==null&&(compose!==false||current)&&<div className="chn-reader-balance"><PriorityBalance balances={priorityBalances} round={openRound}/></div>}
       {compose!==false?<>
         <div className="chn-rh">
           <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={closeCompose}><Icon name="back" size={15}/>Voltar</button>
@@ -410,14 +421,14 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         </div></div></>
       :current?<PlayerReader key={current.root.id} c={current} data={data} uid={uid} admin={admin} today={today} openRound={openRound}
           editHouses={editHouses} houseName={houseName} houseOf={houseOf} trashMode={queue==='trash'} ctx={ctx}
-          mailOptions={linkCatalog?.houses} actionEconomy={actionEconomy}
+          mailOptions={linkCatalog?.houses} actionEconomy={actionEconomy} balances={priorityBalances}
           onBack={()=>setPane('list')}
           onRead={()=>void markRead(current)}
           onUnread={()=>void markUnread(current)}
           onNoAction={()=>void setNoAction(current,true)}
           onReopenAction={()=>void setNoAction(current,false)}
           onPrioritize={()=>void setNoAction(current,false,true)}
-          onAutoRead={async()=>{if(conversationUnread(current,ctx))await markReadSilent(current);}}
+          onAutoRead={async()=>{if(conversationUnread(current,ctx)){const r=await markReadSilent(current);if(r.error)setMessage('Envio registrado, mas a leitura não foi confirmada.');}}}
           onForward={()=>{openCompose({subject:'Enc.: '+current.root.subject,
             content:`\n\n--- Missiva encaminhada ---\nDe: ${current.root.sender_name}\nAssunto: ${current.root.subject}\n\n${current.root.content}`});}}
           onDone={refresh}
@@ -435,10 +446,10 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
 type HouseRow=Panel['houses'][number];
 
-function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,houseOf,trashMode,ctx,mailOptions,actionEconomy,onBack,onRead,onUnread,onNoAction,onReopenAction,onPrioritize,onAutoRead,onForward,onDone,onError}:{
+function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,houseOf,trashMode,ctx,mailOptions,actionEconomy,balances,onBack,onRead,onUnread,onNoAction,onReopenAction,onPrioritize,onAutoRead,onForward,onDone,onError}:{
   c:Conversation;data:Panel;uid:string;admin:boolean;today:string;openRound:number|null;editHouses:Set<string>;
   houseName:(id:string|null|undefined)=>string;houseOf:(id:string|null|undefined)=>HouseRow|null;
-  trashMode:boolean;ctx:QueueContext;mailOptions:MailLinkOptionHouse[]|undefined;actionEconomy:boolean;
+  trashMode:boolean;ctx:QueueContext;mailOptions:MailLinkOptionHouse[]|undefined;actionEconomy:boolean;balances:PriorityBalances|undefined;
   onBack:()=>void;onRead:()=>void;onUnread:()=>void;onNoAction:()=>void;onReopenAction:()=>void;onPrioritize:()=>void;onAutoRead:()=>Promise<void>;onForward:()=>void;onDone:()=>void;onError:(m:string)=>void;
 }){
   const unread=conversationUnread(c,ctx);
@@ -467,6 +478,10 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const replyRequiresPriority=actionEconomy&&!admin&&(historicalReplyId?c.kind!=='entre':Boolean(parent&&!parent.origin_house_id));
   const decisions=weeklyActionDecisions(c);
   const prioritized=replyRequiresPriority&&!noAction&&decisions.some(d=>d.round===openRound&&d.state==='prioritaria'&&d.target===(historicalReplyId??target));
+  const reserved=prioritized&&decisions.some(d=>d.round===openRound&&d.target===(historicalReplyId??target)&&d.state==='prioritaria'&&!d.reply_id);
+  const group=narrationGroupIdForRegion(houseOf(parent?.recipient_house_id??currentPlayer?.roster_house_id)?.region??null);
+  const quota=group?balances?.[group]:undefined;
+  const noBalance=replyRequiresPriority&&!reserved&&(!quota||quota.limit!==null&&quota.used>=quota.limit);
   const canSend=Boolean(target&&!trashMode&&openRound!==null&&today);
   const blockedReason=trashMode?'Restaure a missiva na Lixeira antes de responder.':
     openRound===null?'O Narrador ainda não abriu uma semana para novas respostas.':
@@ -477,15 +492,16 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const own=(m:MailRow)=>m.sender_user_id===uid&&m['source']==='firebase-cloud';
   const pending=(m:MailRow)=>m.publication_state==='draft'||m.publication_state==='scheduled';
   const editable=(m:MailRow)=>own(m)&&!m.deleted_at&&
-    openRound!==null&&(pending(m)?m.creation_week===openRound:m.delivery_week===openRound);
+    editHouses.has(m.origin_house_id??'')&&openRound!==null&&(m.publication_state==='draft'||(pending(m)?m.creation_week===openRound:m.delivery_week===openRound));
 
   const act=async(work:()=>PromiseLike<{error:{message:string}|null}>):Promise<boolean>=>{
-    setBusy(true);const r=await work();setBusy(false);
+    setBusy(true);let r;try{r=await work();}catch(e){r={error:{message:e instanceof Error?e.message:'Falha de comunicação.'}};}finally{setBusy(false);}
     if(r.error){onError(r.error.message);return false;}
     onDone();return true;
   };
   const sendReply=async(payload:ReplySubmitPayload):Promise<boolean>=>{
-    if(!canSend||!target||(!payload.text.trim()&&!payload.media.length))return false;
+    if(!canSend||!target||(!payload.draft&&noBalance)||(!payload.text.trim()&&!payload.media.length&&!payload.images.length&&!recoveredUploadedReply(draftKey,payload.text)))return false;
+    if(!payload.draft&&replyRequiresPriority&&!reserved&&lastAuthor(c)===uid&&!window.confirm('Você já respondeu a este assunto. Este novo envio consumirá mais 1 ação. Continuar?'))return false;
     const chosenDate=payload.campaignDate||today;
     if(!chosenDate){onError('Data oficial da campanha indisponível.');return false;}
     const letterId=historicalReplyId?c.root.id:target;
@@ -515,7 +531,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const statusBar=(m:MailRow)=>{
     if(trashMode)return m.deleted_at?<div className="chn-status chn-status--trash"><Icon name="trash" size={15}/>
       <span>{m['removal_kind']==='cancelada'?'Envio cancelado':'Excluída'} em {new Date(m.deleted_at).toLocaleString(CAMPAIGN_LOCALE_TAG)}.</span>
-      {own(m)&&m['removal_kind']==='cancelada'&&<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
+      {own(m)&&m['removal_kind']==='cancelada'&&editHouses.has(m.origin_house_id??'')&&(m.publication_state==='draft'||m.delivery_week===openRound||m.publication_state==='scheduled'&&m.creation_week===openRound)&&<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
         onClick={()=>void act(()=>loose('restore_campaign_letter',{p_id:m.id}))}><Icon name="undo" size={14}/>Restaurar</button>}</div>:null;
     const parts:ReactNode[]=[];
     if(m.publication_state==='scheduled')parts.push(<span key="s"><Icon name="hour" size={14}/> Programada para a <b>Semana {m.delivery_week}</b>.</span>);
@@ -525,10 +541,10 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       if(m.publication_state==='draft'){
         const required=actionEconomy&&!admin&&!m.recipient_house_id&&!m.recipient_player_id;
         if(required)parts.push(<span key="priority">Ao enviar, será prioritária.</span>);
-        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy}
-         onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:m.delivery_week??openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
+        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy||(required&&noBalance&&!reserved)}
+         onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
       }
-      parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos?</b>
+      parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos? {m['priority_charge_round']===openRound?'Uma ação será devolvida ao saldo.':''}</b>
         <button type="button" className="chn-btn chn-btn--sm chn-btn--wax" disabled={busy} onClick={()=>void act(()=>loose('delete_campaign_letter',{p_id:m.id}))}>Sim, cancelar</button>
         <button type="button" className="chn-btn chn-btn--sm" onClick={()=>setConfirmCancel(null)}>Não</button></span>
         :<button key="c" type="button" className="chn-btn chn-btn--sm chn-btn--wax" onClick={()=>setConfirmCancel(m.id)}><Icon name="close" size={14}/>Cancelar envio</button>);
@@ -587,7 +603,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Não lida</span></button>)}
       {!trashMode&&replyRequiresPriority&&(actionable||noAction)&&<>
-        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null} title="Reserva 1 prioridade; responder à mesma missiva usa a reserva" onClick={onPrioritize}>{prioritized?'Prioritária':'Marcar como prioritária'}</button>
+        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null||noBalance} title="Reserva 1 prioridade; responder à mesma missiva usa a reserva" onClick={onPrioritize}>{prioritized?'Prioritária':'Marcar como prioritária'}</button>
         <button type="button" className="chn-btn chn-btn--sm" aria-pressed={noAction} disabled={noAction||busy} onClick={onNoAction}>{noAction?'Negligenciada':'Marcar como negligenciada'}</button>
       </>}
       {!trashMode&&!replyRequiresPriority&&(actionable||noAction)&&(noAction
@@ -615,7 +631,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
               {c.root.military_unit_id&&<span className="chn-pill">⚔️ {unitLabel??'Unidade militar vinculada'}</span>}
             </div>}
           </div>
-          {decisions.length>0&&<div className="chn-decision-history" aria-label="Histórico de decisões">{decisions.map(d=><span key={`${d.round}-${d.house_id}`} className="chn-chip">Semana {d.round}: {d.state==='prioritaria'?'Prioritária':d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}</div>}
+          {decisions.length>0&&<div className="chn-decision-history" aria-label="Histórico de decisões">{decisions.map(d=><span key={`${d.round}-${d.house_id}-${d.target}`} className="chn-chip">Semana {d.round}: {d.state==='prioritaria'?'Prioritária':d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}</div>}
           <div className="chn-body"><CampaignContent content={c.root.content}/></div></>}
         {statusBar(c.root)}
       </article>
@@ -652,6 +668,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       note={<>Rascunho salvo automaticamente neste navegador · <kbd>Ctrl+Enter</kbd> envia</>}
       onCopyThread={copyWholeThread}
       actionEconomy={replyRequiresPriority}
+      sendBlocked={noBalance}
+      actionCost={reserved?0:1}
       onSubmit={sendReply}/>
     :<div className="chn-readonly"><Icon name="lock" size={15}/><span>{blockedReason}</span>
       <span className="chn-spacer"/>
@@ -660,13 +678,14 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   </>;
 }
 
-function PriorityBalance({balances,round}:{balances?:Record<string,{limit:number|null;used:number}>|undefined;round:number}){
+function PriorityBalance({balances,round}:{balances?:PriorityBalances|undefined;round:number}){
  const entries=Object.entries(balances??{});
  return <div className="chn-action-balance" role="status" aria-live="polite" aria-label="Saldo de prioridades">
   <span className="chn-balance-label">Ações disponíveis · Semana {round}</span>
   {entries.length===0?<span>Consultando saldo…</span>:entries.map(([group,b])=><div key={group} className="chn-balance-value" data-empty={b.limit!==null&&b.used>=b.limit?'true':undefined}>
    {entries.length>1&&<small>Grupo {group}</small>}
    <strong>{b.limit===null?`${b.used} usadas`:`${Math.max(0,b.limit-b.used)} de ${b.limit}`}</strong>
+   <small>{Math.max(0,b.used-(b.reserved??0))} executadas · {b.reserved??0} reservadas</small>
    {b.limit!==null&&<progress aria-label={`Prioridades disponíveis grupo ${group}`} value={Math.max(0,b.limit-b.used)} max={Math.max(1,b.limit)}/>}
   </div>)}
  </div>;
