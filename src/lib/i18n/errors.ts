@@ -50,10 +50,10 @@ const ERROR_MESSAGES = {
     de: 'Datum oder Eintrag hat sich geändert. Lade die Seite neu und prüfe die HUB-Woche, bevor du es erneut versuchst.',
   },
   mail_priority_limit: {
-    pt: 'Você já usou todas as prioridades desta semana. Escolha Negligenciado ou aguarde a próxima semana.',
-    en: 'You have used all of your priorities this week. Choose Neglected or wait for next week.',
-    es: 'Ya usaste todas tus prioridades de esta semana. Elige Desatendido o espera la próxima semana.',
-    de: 'Du hast alle Prioritäten dieser Woche verbraucht. Wähle Vernachlässigt oder warte auf die nächste Woche.',
+    pt: 'Você já usou todas as prioridades desta semana. É possível negligenciar missivas recebidas; novas ações ao Narrador só na próxima semana.',
+    en: 'You have used all of your priorities this week. New actions to the Narrator must wait until next week.',
+    es: 'Ya usaste todas tus prioridades de esta semana. Las nuevas acciones al Narrador deben esperar a la próxima semana.',
+    de: 'Du hast alle Prioritäten dieser Woche verbraucht. Neue Aktionen an den Erzähler sind erst nächste Woche möglich.',
   },
   action_priority_required: {
     pt: 'Escolha Prioridade ou Negligenciado antes de enviar ao Narrador.',
