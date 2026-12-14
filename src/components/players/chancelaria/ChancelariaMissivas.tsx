@@ -10,7 +10,7 @@ import {resolveLinkNames,useMailLinkCatalog,useMailPriorityBalance,type Priority
 import {NarratorMailNotes} from '@/components/players/narrator-mail-notes';
 import {LetterConsequences,type LetterConsequenceRow} from '@/components/players/letter-consequences';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
-import {dateKey,formatDate,formatCampaignPeriod} from '@/lib/calendar/harptos';
+import {dateKey,formatDate,formatCampaignPeriod,isSameCampaignPeriod} from '@/lib/calendar/harptos';
 import {datedMail} from '@/lib/calendar/mail';
 import {replyMutationKey,clearReplyMutationKey,rememberUploadedReply,recoveredUploadedReply,clearUploadedReply} from '@/lib/mail/reply-draft-recovery';
 import {mailWeekTimeline} from '@/lib/weekly-delivery';
@@ -544,8 +544,10 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
         const draftQuota=draftGroup?balances?.[draftGroup]:undefined;
         const draftReserved=decisions.some(d=>d.round===openRound&&d.target===m['reply_to_id']&&d.state==='prioritaria'&&!d.reply_id);
         const draftBlocked=required&&!draftReserved&&(!draftQuota||draftQuota.limit!==null&&draftQuota.used>=draftQuota.limit);
+        const outdated=typeof m['campaign_date']==='string'&&Boolean(today)&&!isSameCampaignPeriod(m['campaign_date'],today);
+        if(outdated)parts.push(<span key="date" role="status">Atualize a data do rascunho em Editar envio.</span>);
         if(required)parts.push(<span key="priority">Ao enviar, será prioritária.</span>);
-        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy||draftBlocked}
+        parts.push(<button key="p" type="button" className="chn-btn chn-btn--sm chn-btn--primary" disabled={busy||draftBlocked||outdated}
          onClick={()=>void act(()=>loose('schedule_letter_draft',{p_id:m.id,p_week:openRound}))}><Icon name="send" size={14}/>Enviar agora</button>);
       }
       parts.push(confirmCancel===m.id?<span key="c" className="chn-confirm"><b>Cancelar este envio para todos? {m['priority_charge_round']===openRound?'Uma ação será devolvida ao saldo.':''}</b>
