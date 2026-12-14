@@ -1515,40 +1515,42 @@ test('Imported scheduled letters deliver lazily when Hub opens their week (read 
  await rejects(()=>f.service().reply(sampleToken,{requestKey:'reply-imported-s4-01',letterId:id4,content:'Cedo demais'}),'reply_not_authorized',403);
 });
 
-test('priority economy charges narrator-directed mail only; retries, drafts, diplomacy and negligence are free',async()=>{
+test('actions sent to narrator always cost priority; drafts, diplomacy and neglecting received letters are free',async()=>{
  const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
  const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
  f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
- f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':1,'2':3}});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':2,'2':3}});
  const direct=req({recipientKind:'narrator',recipientHouseId:null});
- await rejects(()=>service.send(sampleToken,direct),'action_priority_required',400);
  const free=await service.send(sampleToken,req({requestKey:'diplomacy-free-1'}));
  assert.equal(f.records.get(root+'/letters/'+free.id).actionPriority,undefined);
  const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
  const draft=await service.send(sampleToken,{...direct,requestKey:'draft-priority-1',draft:true});
  assert.equal(f.records.has(counter),false);
- const sent=await service.send(sampleToken,{...direct,actionPriority:'alta'});
- assert.equal((await service.send(sampleToken,{...direct,actionPriority:'alta'})).id,sent.id);
- assert.equal(f.records.get(counter).count,1);
- await rejects(()=>service.send(sampleToken,{...direct,requestKey:'priority-over-limit',actionPriority:'alta'}),'mail_priority_limit',429);
- await rejects(()=>service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3,actionPriority:'alta'}),'mail_priority_limit',429);
- await service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3,actionPriority:'ignorado'});
- const neglected=await service.send(sampleToken,{...direct,requestKey:'negligence-free-1',actionPriority:'ignorado'});
- assert.equal(f.records.get(root+'/letters/'+neglected.id).actionPriority,'ignorado');
+ const sent=await service.send(sampleToken,direct);
+ assert.equal(f.records.get(root+'/letters/'+sent.id).actionPriority,'alta');
+ assert.equal((await service.send(sampleToken,direct)).id,sent.id);
  assert.equal(f.records.get(counter).count,1);
  const parent=h('narrator-priority-parent');
  f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
   publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
-  recipientKind:'house',recipientHouseId:'house-a',subject:'Pedido',content:'Ordem'});
- await rejects(()=>service.reply(sampleToken,{requestKey:'priority-reply-1',letterId:parent,content:'Resposta',actionPriority:'alta'}),'mail_priority_limit',429);
- const reply=await service.reply(sampleToken,{requestKey:'priority-reply-1',letterId:parent,content:'Resposta',actionPriority:'ignorado'});
- assert.equal(f.records.get(root+'/letters/'+reply.id).actionPriority,'ignorado');
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:true});
  assert.equal(f.records.get(counter).count,1);
- // New week, independent allowance.
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
+ assert.equal(f.records.get(counter).count,2);
+ const reply=await service.reply(sampleToken,{requestKey:'priority-reply-1',letterId:parent,content:'Resposta',actionPriority:'ignorado'});
+ assert.equal(f.records.get(root+'/letters/'+reply.id).actionPriority,'alta');
+ assert.equal(f.records.get(counter).count,2);
+ await rejects(()=>service.reply(sampleToken,{requestKey:'priority-reply-2',letterId:parent,content:'Outra',actionPriority:'ignorado'}),'mail_priority_limit',429);
+ await rejects(()=>service.send(sampleToken,{...direct,requestKey:'priority-over-limit',actionPriority:'ignorado'}),'mail_priority_limit',429);
+ await rejects(()=>service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3,actionPriority:'ignorado'}),'mail_priority_limit',429);
+ // New week, independent allowance; legacy negligent send still becomes priority.
  f.records.set(root,{...f.records.get(root),openRound:4});
  const gate='campaignMailRuntime/'+snapshot;
  f.records.set(gate,{...f.records.get(gate),openRound:4});
- await service.send(sampleToken,{...direct,requestKey:'new-week-priority-1',actionPriority:'alta'});
+ const fresh=await service.send(sampleToken,{...direct,requestKey:'new-week-priority-1',actionPriority:'ignorado'});
+ assert.equal(f.records.get(root+'/letters/'+fresh.id).actionPriority,'alta');
  assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1')).count,1);
 });
 test('group budgets are independent and narrator sends are exempt',async()=>{
