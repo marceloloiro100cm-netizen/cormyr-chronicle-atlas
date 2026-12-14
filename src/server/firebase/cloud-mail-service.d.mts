@@ -55,6 +55,7 @@ export interface CloudMailRuntime {
   markUnread(idToken:string,input:unknown):Promise<{
     recorded:false;alreadyUnread:boolean;
   }>;
+  releasePriority(idToken:string,input:unknown):Promise<{released:boolean;alreadyReleased:boolean}>;
   setNoAction(idToken:string,input:unknown):Promise<{
     noAction:boolean;noActionAt:string|null;readAt:string;
   }>;

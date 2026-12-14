@@ -149,3 +149,14 @@ describe('contrato mail_page (porta literal do SQL original)', () => {
     expect(insight).toMatchObject({origin_house_id: 'ashkar', military_unit_id: 'u1', messages: 1, delivered: 1, answered: 1});
   });
 });
+
+it('the internal consolidated snapshot preserves the same player ACL and public page limit',()=>{
+ const ds=dataset();
+ ds.letters.push(...Array.from({length:60},(_,i)=>letter('own-'+i,{recipient_house_id:'ashkar'})));
+ ds.letters.push(...Array.from({length:60},(_,i)=>letter('foreign-'+i,{recipient_house_id:'fewmerry'})));
+ const snapshot=mailPage(ds,{uid:A},{},0,ds.letters.length,true);
+ expect(snapshot.total).toBe(63);
+ expect(snapshot.letters).toHaveLength(63);
+ expect(snapshot.letters.some(x=>x.id.startsWith('foreign-'))).toBe(false);
+ expect(()=>mailPage(ds,{uid:A},{},0,ds.letters.length)).toThrow('Página inválida');
+});

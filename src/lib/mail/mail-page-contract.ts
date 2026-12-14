@@ -168,10 +168,10 @@ function letterPlayers(ds: MailDataset, l: MailLetter) {
  * O conjunto de dados deve conter todas as missivas; a visibilidade por
  * perfil (RLS) é aplicada aqui.
  */
-export function mailPage(ds: MailDataset, viewer: MailViewer, filters: MailFilters = {}, page = 0, size = 20): MailPageResult {
+export function mailPage(ds: MailDataset, viewer: MailViewer, filters: MailFilters = {}, page = 0, size = 20, internalFullSnapshot = false): MailPageResult {
   const uid = viewer.uid;
   if (!accessActive(ds, uid)) throw new Error('Jogador não autorizado');
-  if (!Number.isInteger(page) || !Number.isInteger(size) || page < 0 || size < 1 || size > 50) throw new Error('Página inválida');
+  if (!Number.isInteger(page) || !Number.isInteger(size) || page < 0 || size < 1 || size > 50 && !internalFullSnapshot) throw new Error('Página inválida');
   const admin = isAdmin(ds, uid);
   const box = pick(filters, 'box');
   const number = pick(filters, 'number');
@@ -297,10 +297,10 @@ export function mailPage(ds: MailDataset, viewer: MailViewer, filters: MailFilte
 }
 
 /** mail_trash_page (0069). */
-export function mailTrashPage(ds: MailDataset, viewer: MailViewer, filters: MailFilters = {}, page = 0, size = 20) {
+export function mailTrashPage(ds: MailDataset, viewer: MailViewer, filters: MailFilters = {}, page = 0, size = 20, internalFullSnapshot = false) {
   const uid = viewer.uid;
   if (!uid || !accessActive(ds, uid) || isEditor(ds, uid)) throw new Error('Acesso não autorizado');
-  if (!Number.isInteger(page) || !Number.isInteger(size) || page < 0 || size < 1 || size > 50) throw new Error('Página inválida');
+  if (!Number.isInteger(page) || !Number.isInteger(size) || page < 0 || size < 1 || size > 50 && !internalFullSnapshot) throw new Error('Página inválida');
   const admin = isAdmin(ds, uid);
   const number = pick(filters, 'number'), kind = pick(filters, 'kind'), origin = pick(filters, 'origin');
   const house = pick(filters, 'house'), court = pick(filters, 'court'), unit = pick(filters, 'unit'), search = pick(filters, 'text');
