@@ -179,7 +179,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
 
   const selectedDecisionRound=decisionWeek==='current'?openRound:decisionWeek==='all'?null:Number(decisionWeek);
   const inScope=(c:Conversation)=>{
-    if(actionEconomy&&longNeglect&&consecutiveNeglectedWeeks(c,selectedDecisionRound??openRound)<2)return false;
+    if(actionEconomy&&longNeglect&&(selectedDecisionRound===null?!playerDecisionWeeks(c,uid).some(w=>consecutiveNeglectedWeeks(c,w)>=2):consecutiveNeglectedWeeks(c,selectedDecisionRound)<2))return false;
     if(actionEconomy&&decision!=='todos'&&!matchesPlayerDecision(c,ctx,decision,selectedDecisionRound))return false;
     if(week&&String(c.root.delivery_week??'')!==week)return false;
     if(search.trim()){
@@ -298,7 +298,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     const unread=conversationUnread(c,ctx);
     const viewedRound=decision==='todos'?openRound:selectedDecisionRound;
     const history=weeklyActionDecisions(c).filter(d=>viewedRound===null||d.round===viewedRound);
-    const neglected=consecutiveNeglectedWeeks(c,viewedRound??openRound);
+    const neglected=viewedRound===null?Math.max(0,...playerDecisionWeeks(c,uid).map(w=>consecutiveNeglectedWeeks(c,w))):consecutiveNeglectedWeeks(c,viewedRound);
+    const charged=c.letters.filter(m=>m.sender_user_id===uid&&!m.deleted_at&&typeof m['priority_charge_round']==='number'&&(viewedRound===null||m['priority_charge_round']===viewedRound)).length;
     const otherHouseId=c.root.origin_house_id&&!myHouseIds.has(c.root.origin_house_id)
       ?c.root.origin_house_id
       :c.root.recipient_house_id&&!myHouseIds.has(c.root.recipient_house_id)
@@ -329,7 +330,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {(decision==='todos'||decisionWeek==='current')&&actionEconomy&&!conversationNoAction(c,ctx)&&weeklyActionDecisions(c).some(d=>d.round===openRound&&d.state==='prioritaria'&&d.target===(c.replyToHistoricalId(uid,admin,editHouses)??c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id)))&&<span className="chn-chip chn-priority-tag">Prioritária</span>}
             {c.kind==='entre'&&<span className="chn-chip">Diplomacia · 0 ações</span>}
             {c.kind!=='entre'&&actionEconomy&&history.map(d=><span key={`${d.round}-${d.target}`} className={'chn-chip '+(d.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{d.round} · {d.state==='prioritaria'?(d.reply_id?'Executada':'Reservada'):d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}
-            {neglected>1&&<span className="chn-chip chn-chip--noaction">Negligenciada há {neglected} semanas</span>}
+            {charged>0&&actionEconomy&&<span className="chn-chip chn-priority-tag">{charged} ação{charged===1?'':'ões'} executada{charged===1?'':'s'}</span>}
+            {neglected>1&&<span className="chn-chip chn-chip--noaction">{viewedRound===null?'Histórico: ':''}{neglected} semanas consecutivas de negligência</span>}
             {lastDelivered&&<span className="chn-chip">Continuidade</span>}
             {c.items.length>0&&<span>{c.items.length} resp.</span>}
           </span>
@@ -545,7 +547,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       ?datedMail('save_weekly_reply_draft',{p_id:key,p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_signed_by:null},chosenDate)
       :datedMail('reply_weekly_message',{p_letter:letterId,p_reply:historicalReplyId,p_content:richContent,p_key:key,p_draft:false,p_signed_by:null,p_action_priority:payload.actionPriority},chosenDate));
     if(r.error){setBusy(false);onError(r.error.message);return false;}
-    if(!payload.draft){await onAutoRead();}
+    if(!payload.draft){try{await onAutoRead();}catch{onError('Resposta enviada; não foi possível confirmar a leitura.');}}
     setBusy(false);
     clearReplyMutationKey(draftKey);
     clearUploadedReply(draftKey);
@@ -595,6 +597,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const editForm=(m:MailRow)=><form className="chn-form" onSubmit={async e=>{e.preventDefault();
     if(busy)return;
     setBusy(true);
+    try{
     let richContent=editText;
     if(editImages.length>0){
       try{richContent=await uploadImages(editText,editImages,crypto.randomUUID());}
@@ -603,7 +606,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     const r=await datedMail('edit_campaign_letter',{p_id:m.id,p_version:(m['version'] as number)??1,p_subject:editSubject,p_content:richContent},editDate||((m['campaign_date'] as string|null|undefined)??''));
     setBusy(false);
     if(r.error){onError(r.error.message);return;}
-    setEditing(null);setEditImages([]);onDone();}}>
+    setEditing(null);setEditImages([]);onDone();}catch(err){onError(err instanceof Error?err.message:'Falha ao salvar a edição.');}finally{setBusy(false);}}}>
     <b>Editando o envio</b><span className="chn-muted">Quem já leu verá "Editada"; a versão anterior fica preservada.</span>
     <DesdiaDateBar value={editDate} officialDate={today||undefined} allowFullCalendar={admin} disabled={busy} label="Data do envio editado" onChange={setEditDate}/>
     {!m['conversation_id']||m['conversation_id']===m.id?<label>Assunto<input value={editSubject} onChange={e=>setEditSubject(e.target.value)} required/></label>:null}
