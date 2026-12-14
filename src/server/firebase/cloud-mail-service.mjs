@@ -439,15 +439,18 @@ export function createFirebaseCloudMail({
   const reservationId=(uid,round,replyToId)=>hash('mail-priority-reservation:'+uid+':'+round+':'+replyToId);
   const reservationRef=(uid,round,replyToId)=>priorityReservations.doc(reservationId(uid,round,replyToId));
   const decisionRef=(uid,root)=>actionDecisions.doc(hash('mail-decision:'+uid+':'+root));
-  async function prepareDecision(tx,{uid,root,round,target,houseId,state,replyId=null}){
+  async function prepareDecision(tx,{uid,root,round,target,houseId,state,replyId=null,cancelReplyId=null}){
     if(!root||!target)return null;
     const ref=decisionRef(uid,root),old=await tx.get(ref);
     const previous=old.data()??{};
     const key=String(round)+':'+target;
     const prior=previous.byTarget?.[key]??(previous.history?.[String(round)]?.target===target?previous.history[String(round)]:null);
-    if(state==='negligenciada'&&prior?.state==='prioritaria'&&prior.replyId)deny('priority_already_executed',409);
-    if(state==='prioritaria'&&!replyId&&prior?.replyId)deny('priority_already_executed',409);
-    const item={round,target,houseId,state,replyId,at:clock()};
+    const activeReplies=new Set(prior?.activeReplies??(prior?.replyId?[prior.replyId]:[]));
+    if(cancelReplyId)activeReplies.delete(cancelReplyId);
+    if(replyId)activeReplies.add(replyId);
+    if(state==='negligenciada'&&activeReplies.size)deny('priority_already_executed',409);
+    if(state==='prioritaria'&&!replyId&&activeReplies.size)deny('priority_already_executed',409);
+    const item={round,target,houseId,state:activeReplies.size?'prioritaria':state,replyId:[...activeReplies].at(-1)??null,activeReplies:[...activeReplies],at:clock()};
     const history={...(previous.history??{}),[String(round)]:item};
     const byTarget={...(previous.byTarget??{}),[key]:item};
     // Executed letters are independently immutable records (with cancellation markers).
@@ -725,7 +728,7 @@ export function createFirebaseCloudMail({
         checkVersion(v,expectedVersion);
         if(!authorInOpenWeek(actor,uid,v,round))
           deny('cancel_not_allowed',403);
-        const decision=v.priorityChargeRound===round&&v.replyToId?await prepareDecision(tx,{uid,root:v.threadRootId??v.replyToId,round,target:v.replyToId,houseId:v.originHouseId,state:'pendente'}):null;
+        const decision=v.priorityChargeRound===round&&v.replyToId?await prepareDecision(tx,{uid,root:v.threadRootId??v.replyToId,round,target:v.replyToId,houseId:v.originHouseId,state:'pendente',cancelReplyId:v.id}):null;
         const refund=await adjustCancelledPriority(tx,v,round,false,actionLimits);
         commitDecision(tx,decision);
         const at=serverTime(),version=v.version+1;
@@ -795,7 +798,7 @@ export function createFirebaseCloudMail({
           deny(v.senderUid===uid?'mail_week_closed':'cancel_not_allowed',
             v.senderUid===uid?409:403);
         const removalKind=own?'cancelada':'excluida';
-        const decision=own&&v.priorityChargeRound===round&&v.replyToId?await prepareDecision(tx,{uid,root:v.threadRootId??v.replyToId,round,target:v.replyToId,houseId:v.originHouseId,state:'pendente'}):null;
+        const decision=own&&v.priorityChargeRound===round&&v.replyToId?await prepareDecision(tx,{uid,root:v.threadRootId??v.replyToId,round,target:v.replyToId,houseId:v.originHouseId,state:'pendente',cancelReplyId:v.id}):null;
         const refund=own?await adjustCancelledPriority(tx,v,round,false,actionLimits):{};
         commitDecision(tx,decision);
         const at=serverTime(),version=v.version+1;
