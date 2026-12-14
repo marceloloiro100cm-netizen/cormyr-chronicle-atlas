@@ -438,3 +438,12 @@ a.chn-q,a.chn-it-open{text-decoration:none}
 @media(max-width:700px){.chn-decision-filters .chn-inline{margin-left:0}.chn-decision-filters .chn-seg{max-width:100%}}
 
 .chn-balance-value small{font-size:11px;white-space:nowrap}.chn-decision-filters .chn-seg button{white-space:nowrap}.chn-tags .chn-priority-tag{font-weight:700}.chn-reader-balance .chn-balance-value{flex-wrap:wrap}
+
+.chn-reservation-warning,.chn-week-summary{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid currentColor;border-radius:8px;margin:8px 0}
+.chn-reservation-warning{align-items:flex-start}
+.chn-week-summary h3,.chn-week-summary p{margin:0}
+.chn-summary-stats{display:flex;flex-wrap:wrap;gap:8px 16px}
+.chn-week-summary details{padding:5px 0}
+.chn-week-summary summary{cursor:pointer;font-weight:600}
+.chn-week-summary ul{margin:5px 0;padding-left:18px}
+.chn-sync-status{display:block;font-size:10px;white-space:nowrap;font-weight:400}
