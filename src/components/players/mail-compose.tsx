@@ -135,7 +135,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  const actionEconomy=(balance.data?.actionEconomy??options?.actionEconomy)===true&&!data.admin&&draft.targets.length===1&&draft.targets[0]==='narrator';
  const origin=data.houses.find(h=>h.id===draft.links.origin);
  const group=narrationGroupIdForRegion(origin?.region??null);
- const quota=group?balance.data?.priorityBalances[group]:undefined;
+ const quota=group&&!balance.error?balance.data?.priorityBalances[group]:undefined;
  const noBalance=actionEconomy&&(!quota||quota.limit!==null&&quota.used>=quota.limit);
  const dateExpired=!data.admin&&Boolean(officialDate)&&!isSameCampaignPeriod(draft.campaignDate,officialDate);
  const formRef=useRef<HTMLFormElement>(null);
