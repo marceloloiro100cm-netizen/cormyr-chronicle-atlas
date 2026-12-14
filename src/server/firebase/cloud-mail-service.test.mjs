@@ -1534,7 +1534,7 @@ test('actions sent to narrator always cost priority; drafts, diplomacy and negle
  f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
   publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
   recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
- await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:true});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:true,priorityTarget:parent});
  assert.equal(f.records.get(counter).count,1);
  await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
  await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
@@ -1565,4 +1565,59 @@ test('group budgets are independent and narrator sends are exempt',async()=>{
  narrator.records.set(root,{...narrator.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':0,'2':0}});
  await narrator.service().send(sampleToken,req({originHouseId:null,recipientHouseId:'house-a'}));
  assert.equal([...narrator.records.keys()].some(k=>k.includes('/mailPriorityRoundCounts/')),false);
+});
+
+test('weekly decision history, action cancellation, restoration and current configuration',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':3,'2':4}});
+ const parent=h('weekly-decision-parent');
+ f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
+  publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+ const mark=(noAction)=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction,priorityTarget:parent});
+ const counter=round=>root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:'+round+':1');
+ const history=root+'/mailActionDecisions/'+h('mail-decision:player-1:'+parent);
+ await mark(true);
+ assert.equal(f.records.get(history).history['3'].state,'negligenciada');
+ assert.equal(f.records.has(counter(3)),false);
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ await mark(false);
+ assert.equal(f.records.get(counter(4)).count,1);
+ assert.equal(f.records.get(history).history['3'].state,'negligenciada');
+ assert.equal(f.records.get(history).history['4'].state,'prioritaria');
+ await mark(true);
+ assert.equal(f.records.get(counter(4)).count,0);
+ await mark(false);
+ const reply=await service.reply(sampleToken,{requestKey:'weekly-priority-reply',letterId:parent,content:'Agora resolvo'});
+ assert.equal(f.records.get(counter(4)).count,1);
+ await service.cancel(sampleToken,{letterId:reply.id,expectedVersion:1});
+ assert.equal(f.records.get(counter(4)).count,0);
+ assert.equal(f.records.get(history).history['4'].state,'pendente');
+ await service.cancel(sampleToken,{letterId:reply.id,expectedVersion:1});
+ assert.equal(f.records.get(counter(4)).count,0);
+ await service.restore(sampleToken,{letterId:reply.id,expectedVersion:2});
+ assert.equal(f.records.get(counter(4)).count,1);
+ assert.equal(f.records.get(history).history['4'].state,'prioritaria');
+ const direct=await service.send(sampleToken,req({requestKey:'weekly-direct-action',recipientKind:'narrator',recipientHouseId:null}));
+ assert.equal(f.records.get(counter(4)).count,2);
+ await service.cancel(sampleToken,{letterId:direct.id,expectedVersion:1});
+ assert.equal(f.records.get(counter(4)).count,1);
+ f.records.set(root,{...f.records.get(root),missivePriorityLimits:{'1':1,'2':4}});
+ await rejects(()=>service.restore(sampleToken,{letterId:direct.id,expectedVersion:2}),'mail_priority_limit',429);
+ f.records.set(root,{...f.records.get(root),missivePriorityLimits:{'1':2,'2':4}});
+ await service.restore(sampleToken,{letterId:direct.id,expectedVersion:2});
+ assert.equal(f.records.get(counter(4)).count,2);
+});
+test('narrator can continue a delivered individual thread without a player response',async()=>{
+ const f=fixture('narrador'),service=f.service();
+ const sent=await service.send(sampleToken,req({originHouseId:null,recipientHouseId:'house-a'}));
+ const follow=await service.reply(sampleToken,{requestKey:'narrator-follow-up',letterId:sent.id,content:'A situação se agravou'});
+ const row=f.records.get('campaignCloudRuntime/'+snapshot+'/letters/'+follow.id);
+ assert.equal(row.threadRootId,sent.id);
+ assert.equal(row.recipientHouseId,'house-a');
+ assert.equal(row.originHouseId,null);
 });
