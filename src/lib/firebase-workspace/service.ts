@@ -1426,7 +1426,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const priorityBalances:Record<string,{limit:number|null;used:number}>={};
     if(scope.profile==='jogador'&&actionEconomyEnabled(live)&&Number.isSafeInteger(live?.openRound)){
      const root=db.collection('campaignCloudRuntime').doc(snapshotId);
-     const groups=[...new Set(allHouses.filter(h=>scope.editHouseIds.includes(String(h['id']))).map(h=>narrationGroupIdForRegion(h['region'])).filter((g):g is '1'|'2'=>g==='1'||g==='2'))];
+     const groups=[...new Set(allHouses.filter(h=>scope.editHouseIds.includes(String(h['id']))).map(h=>narrationGroupIdForRegion(typeof h['region']==='string'?h['region']:null)).filter((g):g is '1'|'2'=>g==='1'||g==='2'))];
      await Promise.all(groups.map(async group=>{
       const id=createHash('sha256').update('mail-priority:'+scope.uid+':'+live.openRound+':'+group).digest('hex');
       const counter=await root.collection('mailPriorityRoundCounts').doc(id).get();
