@@ -438,3 +438,5 @@ a.chn-q,a.chn-it-open{text-decoration:none}
 @media(max-width:700px){.chn-decision-filters .chn-inline{margin-left:0}.chn-decision-filters .chn-seg{max-width:100%}}
 
 .chn-balance-value small{font-size:11px;white-space:nowrap}.chn-decision-filters .chn-seg button{white-space:nowrap}.chn-tags .chn-priority-tag{font-weight:700}.chn-reader-balance .chn-balance-value{flex-wrap:wrap}
+
+.chn-week-summary{padding:12px 16px;border:1px solid var(--chn-border,rgba(128,128,128,.25));border-radius:8px;margin-top:10px;display:grid;gap:8px}.chn-week-summary h3{margin:0;font-size:1rem}.chn-week-summary p{margin:0}.chn-week-summary details{padding:4px 0}.chn-week-summary details .chn-link{display:block;text-align:left;padding:4px 0}.chn-sync{display:block;font-size:10px;font-weight:400;white-space:nowrap}.chn-items>button.chn-btn{margin:12px auto;display:block}.chn-decision-filters input[type=checkbox]{width:auto;min-width:0}
