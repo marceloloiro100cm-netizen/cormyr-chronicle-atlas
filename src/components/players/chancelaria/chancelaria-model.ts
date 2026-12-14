@@ -133,6 +133,13 @@ export function conversationUnread(c:Conversation,ctx:QueueContext):boolean{
 
 /** Conversa dispensada pelo usuário ("Sem ação"): sai de "Sua vez" até chegar nova mensagem. */
 export function conversationNoAction(c:Conversation,ctx:QueueContext):boolean{
+  if(!ctx.admin&&c.kind!=='entre'){
+    const history=weeklyActionDecisions(c);
+    if(history.length){
+      const target=c.replyToHistoricalId(ctx.uid,false,ctx.editHouses??new Set<string>())??c.replyTarget(ctx.uid,false,ctx.editHouses??new Set<string>(),ctx.viewerPlayerId,ctx.viewerRosterHouseId);
+      return history.some(d=>d.round===ctx.openRound&&d.target===target&&d.state==='negligenciada');
+    }
+  }
   const receipt=receiptOf(ctx,c.root.id);
   const noActionAt=receipt?.no_action_at;
   if(!ctx.admin&&c.kind!=='entre'&&receipt?.no_action_round!==undefined&&receipt.no_action_round!==ctx.openRound)return false;
