@@ -1,7 +1,7 @@
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 import {verifyMediaReferences,MediaReferenceError} from './private-media-references.mjs';
 import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
-import {actionEconomyEnabled,priorityLimits,needsActionPriority,countsAsPriority,isActionPriority} from './mail-action-priority.mjs';
+import {actionEconomyEnabled,priorityLimits,needsActionPriority,isActionPriority} from './mail-action-priority.mjs';
 import {narrationGroupIdForRegion} from './narration-groups.mjs';
 /**
  * Cormyr Firebase Cloud — fail-closed transactional mail.
@@ -202,6 +202,7 @@ export function createFirebaseCloudMail({
   const audits=runtime.collection('mailAudits');
   const limits=runtime.collection('mailSenderRoundCounts');
   const priorityCounters=runtime.collection('mailPriorityRoundCounts');
+  const priorityReservations=runtime.collection('mailPriorityReservations');
   const readReceipts=runtime.collection('mailReadReceipts');
   const versions=runtime.collection('letterVersions');
   const importedModeration=runtime.collection('legacyMailModeration');
@@ -433,12 +434,18 @@ export function createFirebaseCloudMail({
 
   // Priorities are per player, group and open round; an already sent action
   // remains spent even if its correspondence is later cancelled or deleted.
-  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house}){
+  const reservationRef=(uid,round,replyToId)=>priorityReservations.doc(hash('mail-priority-reservation:'+uid+':'+round+':'+replyToId));
+  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house,replyToId=null}){
     if(!needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft))return null;
-    if(!isActionPriority(req.actionPriority))deny('action_priority_required',400);
-    if(!countsAsPriority(req.actionPriority))return null;
+    // Outgoing actions are ALWAYS priority, regardless of client-supplied legacy labels.
     const group=narrationGroupIdForRegion(house?.region);
     if(!group)deny('mail_priority_group_unassigned',409);
+    if(replyToId){
+      const reservation=reservationRef(uid,round,replyToId);
+      const reserved=await tx.get(reservation);
+      if(reserved.exists&&reserved.data()?.used===false&&reserved.data()?.group===group)
+        return {reservation};
+    }
     const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
     const counter=await tx.get(ref);
     const used=counter.exists?counter.data()?.count:0;
@@ -449,6 +456,7 @@ export function createFirebaseCloudMail({
   }
   function commitPriorityCharge(tx,charge){
     if(!charge)return;
+    if(charge.reservation){tx.update(charge.reservation,{used:true});return;}
     if(charge.exists)tx.update(charge.ref,charge.data);
     else tx.create(charge.ref,charge.data);
   }
@@ -500,7 +508,7 @@ export function createFirebaseCloudMail({
           content:req.content});}
         catch(e){if(e instanceof MediaReferenceError)
           deny(e.code,e.status);throw e;}
-        const charge=await preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house:found[uniqueHouseIds.indexOf(req.originHouseId)]?.data()});
+        const charge=await preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house:found[uniqueHouseIds.indexOf(req.originHouseId)]?.data(),replyToId});
         const n=counter.exists?counter.data()?.count:0;
         if(!Number.isInteger(n)||n<0||n>=MAX_MAIL_PER_ROUND)
           deny('mail_round_limit',429);
@@ -518,7 +526,7 @@ export function createFirebaseCloudMail({
           recipientHouseId:req.recipientKind==='house'?req.recipientHouseId:null,
           recipientPlayerId:null,
           ...(replyToId?{replyToId,threadRootId:threadRootId??replyToId}:{}),
-          ...storedOptions(requiresPriority?{...req,actionPriority:countsAsPriority(req.actionPriority)?'alta':'ignorado'}:{...req,actionPriority:undefined}),
+          ...storedOptions(requiresPriority?{...req,actionPriority:'alta'}:{...req,actionPriority:undefined}),
           subject:req.subject,content:req.content,
           createdAt:timestamp,deliveredAt:plan.state==='delivered'?timestamp:null,
           campaignDate:effectiveDate,creationRound:round,deliveryRound:plan.deliveryRound,
@@ -906,10 +914,10 @@ export function createFirebaseCloudMail({
         if(plan.error)deny(plan.error,400);
         const required=needsActionPriority(actionEconomy,actor.role,v.recipientKind);
         const origin=required?await txReadHouseDoc(tx,db,snapshotId,v.originHouseId):null;
-        const charge=await preparePriorityCharge(tx,{uid,actor,round,req:{...v,draft:false,actionPriority:req.actionPriority},actionEconomy,actionLimits,house:origin?.data()});
+        const charge=await preparePriorityCharge(tx,{uid,actor,round,req:{...v,draft:false,actionPriority:req.actionPriority},actionEconomy,actionLimits,house:origin?.data(),replyToId:v.replyToId??null});
         const at=serverTime(),version=v.version+1;
         commitPriorityCharge(tx,charge);
-        tx.update(ref,{...(required?{actionPriority:countsAsPriority(req.actionPriority)?'alta':'ignorado'}:{}),publicationState:plan.state,deliveryRound:plan.deliveryRound,
+        tx.update(ref,{...(required?{actionPriority:'alta'}:{}),publicationState:plan.state,deliveryRound:plan.deliveryRound,
           deliveredAt:plan.state==='delivered'?at:null,scheduledAt:at,version,updatedAt:at});
         tx.create(audits.doc(hash('mail-schedule:'+req.letterId+':'+version)),{
           action:'schedule',actorUid:uid,letterId:req.letterId,version,
@@ -1026,16 +1034,35 @@ export function createFirebaseCloudMail({
       const letterId=input?.letterId;
       const noAction=input?.noAction;
       if(!input||typeof input!=='object'||Array.isArray(input)||
-         Object.keys(input).some(k=>!['source','letterId','noAction'].includes(k))||
-         !validMailIdentity(source,letterId)||typeof noAction!=='boolean')
+         Object.keys(input).some(k=>!['source','letterId','noAction','priorityTarget','priorityReplyId'].includes(k))||
+         !validMailIdentity(source,letterId)||typeof noAction!=='boolean'||
+         (input.priorityTarget!==undefined&&(noAction||!validId(input.priorityTarget)))||
+         (input.priorityReplyId!==undefined&&(!input.priorityTarget||!validId(input.priorityReplyId))))
         deny('invalid_receipt_request',400);
       const receiptId=mailReceiptId(uid,source,letterId);
       const receipt=readReceipts.doc(receiptId);
       return db.runTransaction(async tx=>{
-        const {actor,round}=await readyTransaction(tx,uid);
+        const {actor,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
         writerOnly(actor);
         await authorizeReceipt(tx,actor,round,source,letterId,canSetNoAction);
         const previous=await tx.get(receipt);
+        let priorityFields={};
+        if(input.priorityTarget!==undefined){
+          if(!actionEconomy||actor.role!=='jogador')deny('access_denied',403);
+          const resolved=await resolveReply(tx,actor,{letterId:input.priorityTarget,replyId:input.priorityReplyId},round);
+          if(resolved.threadRootId!==letterId||resolved.route.recipientKind!=='narrator')deny('reply_not_authorized',403);
+          const house=await txReadHouseDoc(tx,db,snapshotId,resolved.route.originHouseId);
+          const group=narrationGroupIdForRegion(house.data()?.region);
+          if(!group)deny('mail_priority_group_unassigned',409);
+          const reservation=reservationRef(uid,round,resolved.replyToId);
+          const existing=await tx.get(reservation);
+          if(!existing.exists){
+            const charge=await preparePriorityCharge(tx,{uid,actor,round,req:resolved.route,actionEconomy,actionLimits,house:house.data()});
+            commitPriorityCharge(tx,charge);
+            tx.create(reservation,{actorUid:uid,round,group,replyToId:resolved.replyToId,used:false});
+          }
+          priorityFields={priorityRound:round,priorityTarget:resolved.replyToId};
+        }
         const now=clock();
         if(typeof now!=='string'||!Number.isFinite(Date.parse(now)))
           deny('invalid_server_clock',503);
@@ -1046,11 +1073,11 @@ export function createFirebaseCloudMail({
              row?.letterId!==letterId||typeof row?.readAt!=='string')
             deny('invalid_existing_receipt',409);
           const readAt=noAction&&now>row.readAt?now:row.readAt;
-          tx.update(receipt,{readAt,noActionAt});
+          tx.update(receipt,{readAt,noActionAt,...priorityFields});
           return {noAction,noActionAt,readAt};
         }
         tx.create(receipt,{
-          source,letterId,viewerUid:uid,readAt:now,noActionAt,
+          source,letterId,viewerUid:uid,readAt:now,noActionAt,...priorityFields,
           schemaVersion:1,
         });
         return {noAction,noActionAt,readAt:now};
