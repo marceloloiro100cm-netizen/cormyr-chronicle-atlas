@@ -330,7 +330,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             {(decision==='todos'||decisionWeek==='current')&&actionEconomy&&!conversationNoAction(c,ctx)&&weeklyActionDecisions(c).some(d=>d.round===openRound&&d.state==='prioritaria'&&d.target===(c.replyToHistoricalId(uid,admin,editHouses)??c.replyTarget(uid,admin,editHouses,me?.id,me?.roster_house_id)))&&<span className="chn-chip chn-priority-tag">Prioritária</span>}
             {c.kind==='entre'&&<span className="chn-chip">Diplomacia · 0 ações</span>}
             {c.kind!=='entre'&&actionEconomy&&history.map(d=><span key={`${d.round}-${d.target}`} className={'chn-chip '+(d.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{d.round} · {d.state==='prioritaria'?(d.reply_id?'Executada':'Reservada'):d.state==='negligenciada'?'Negligenciada':'Pendente'}</span>)}
-            {charged>0&&actionEconomy&&<span className="chn-chip chn-priority-tag">{charged} ação{charged===1?'':'ões'} executada{charged===1?'':'s'}</span>}
+            {charged>0&&actionEconomy&&<span className="chn-chip chn-priority-tag">{charged} {charged===1?'ação executada':'ações executadas'}</span>}
             {neglected>1&&<span className="chn-chip chn-chip--noaction">{viewedRound===null?'Histórico: ':''}{neglected} semanas consecutivas de negligência</span>}
             {lastDelivered&&<span className="chn-chip">Continuidade</span>}
             {c.items.length>0&&<span>{c.items.length} resp.</span>}
