@@ -1,7 +1,8 @@
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
 import {verifyMediaReferences,MediaReferenceError} from './private-media-references.mjs';
 import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
-import {actionEconomyEnabled} from './mail-action-priority.mjs';
+import {actionEconomyEnabled,priorityLimits,needsActionPriority,countsAsPriority,isActionPriority} from './mail-action-priority.mjs';
+import {narrationGroupIdForRegion} from './narration-groups.mjs';
 /**
  * Cormyr Firebase Cloud — fail-closed transactional mail.
  *
@@ -200,6 +201,7 @@ export function createFirebaseCloudMail({
   const letters=runtime.collection('letters');
   const audits=runtime.collection('mailAudits');
   const limits=runtime.collection('mailSenderRoundCounts');
+  const priorityCounters=runtime.collection('mailPriorityRoundCounts');
   const readReceipts=runtime.collection('mailReadReceipts');
   const versions=runtime.collection('letterVersions');
   const importedModeration=runtime.collection('legacyMailModeration');
@@ -296,7 +298,7 @@ export function createFirebaseCloudMail({
     if(!cloudMailRuntimeApproved(live.data(),mailGate.data(),
       calendar.data(),snapshotId))deny('mail_runtime_not_approved',503);
     return {actor,date:campaignDate,round:live.data().openRound,
-      actionEconomy:actionEconomyEnabled(live.data())};
+      actionEconomy:actionEconomyEnabled(live.data()),actionLimits:priorityLimits(live.data())};
   }
 
 
@@ -429,9 +431,31 @@ export function createFirebaseCloudMail({
   }
 
 
+  // Priorities are per player, group and open round; an already sent action
+  // remains spent even if its correspondence is later cancelled or deleted.
+  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house}){
+    if(!needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft))return null;
+    if(!isActionPriority(req.actionPriority))deny('action_priority_required',400);
+    if(!countsAsPriority(req.actionPriority))return null;
+    const group=narrationGroupIdForRegion(house?.region);
+    if(!group)return null;
+    const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
+    const counter=await tx.get(ref);
+    const used=counter.exists?counter.data()?.count:0;
+    if(!Number.isSafeInteger(used)||used<0)deny('invalid_priority_counter',503);
+    const limit=actionLimits?.[group]??null;
+    if(limit!==null&&used>=limit)deny('mail_priority_limit',429);
+    return {ref,exists:counter.exists,data:{count:used+1,round,actorUid:uid,group}};
+  }
+  function commitPriorityCharge(tx,charge){
+    if(!charge)return;
+    if(charge.exists)tx.update(charge.ref,charge.data);
+    else tx.create(charge.ref,charge.data);
+  }
+
   // All Cloud writes use the same atomic idempotency, House validation,
   // rate limit and immutable migration-source safeguards.
-  async function persist(tx,{uid,actor,date,round,req,replyToId=null,threadRootId=null,realActorUid=null,sessionNonce=null,actionEconomy=false}){
+  async function persist(tx,{uid,actor,date,round,req,replyToId=null,threadRootId=null,realActorUid=null,sessionNonce=null,actionEconomy=false,actionLimits={}}){
     // Author date must be a valid Harptos date. Players stay inside the open
     // HUB désdia (preventing week rollover misdating while allowing day 21, 22, 24...);
     // Narrator may pick any valid Harptos date.
@@ -445,7 +469,7 @@ export function createFirebaseCloudMail({
     }
     checkRoleOptions(actor,req);
     // Economia de ações: com o interruptor ligado, toda missiva enviada (não rascunho) traz uma marcação.
-    if(actionEconomy&&!req.draft&&req.actionPriority===undefined)deny('action_priority_required',400);
+    const requiresPriority=needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft);
     const plan=deliveryPlan(actor.role,req,round);
     if(plan.error)deny(plan.error,400);
     const fingerprint=hash(JSON.stringify(replyToId?{...req,replyToId,threadRootId}:req));
@@ -476,6 +500,7 @@ export function createFirebaseCloudMail({
           content:req.content});}
         catch(e){if(e instanceof MediaReferenceError)
           deny(e.code,e.status);throw e;}
+        const charge=await preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house:found[uniqueHouseIds.indexOf(req.originHouseId)]?.data()});
         const n=counter.exists?counter.data()?.count:0;
         if(!Number.isInteger(n)||n<0||n>=MAX_MAIL_PER_ROUND)
           deny('mail_round_limit',429);
@@ -493,7 +518,7 @@ export function createFirebaseCloudMail({
           recipientHouseId:req.recipientKind==='house'?req.recipientHouseId:null,
           recipientPlayerId:null,
           ...(replyToId?{replyToId,threadRootId:threadRootId??replyToId}:{}),
-          ...storedOptions(req),
+          ...storedOptions(requiresPriority?{...req,actionPriority:countsAsPriority(req.actionPriority)?'alta':'ignorado'}:{...req,actionPriority:undefined}),
           subject:req.subject,content:req.content,
           createdAt:timestamp,deliveredAt:plan.state==='delivered'?timestamp:null,
           campaignDate:effectiveDate,creationRound:round,deliveryRound:plan.deliveryRound,
@@ -510,6 +535,7 @@ export function createFirebaseCloudMail({
            letterId:id,sessionNonce,sourceSnapshotId:snapshotId,
            occurredAt:timestamp,
           });
+        commitPriorityCharge(tx,charge);
         if(counter.exists)tx.update(limitRef,{count:n+1});
         else tx.create(limitRef,{count:1,round,actorUid:uid});
         return {id,duplicate:false,state:plan.state,deliveryRound:plan.deliveryRound};
@@ -609,7 +635,7 @@ export function createFirebaseCloudMail({
       const realUid=await uidFromToken(idToken);
       const input=validateRepresentedReply(raw);
       return db.runTransaction(async tx=>{
-        const {actor,uid,date,round,realActorUid,sessionNonce,actionEconomy}=await represented(tx,realUid);
+        const {actor,uid,date,round,realActorUid,sessionNonce,actionEconomy,actionLimits}=await represented(tx,realUid);
         const effectiveDate=resolveCampaignDate(actor,input.expectedCampaignDate,date,'invalid_reply_request');
         const {parent,route,replyToId,threadRootId}=
           await resolveReply(tx,actor,input,round);
@@ -625,7 +651,7 @@ export function createFirebaseCloudMail({
           expectedCampaignDate:effectiveDate,
         });
         return persist(tx,{uid,actor,date,round,req,replyToId,threadRootId,
-          realActorUid,sessionNonce,actionEconomy});
+          realActorUid,sessionNonce,actionEconomy,actionLimits});
       });
     },
     async cancelRepresented(idToken,input){
@@ -862,13 +888,14 @@ export function createFirebaseCloudMail({
      */
     async schedule(idToken,input){
       const uid=await uidFromToken(idToken);
-      const req=lifecycleInput(input,['letterId','expectedVersion','deliveryRound']);
+      const req=lifecycleInput(input,['letterId','expectedVersion','deliveryRound','actionPriority']);
+      if(req.actionPriority!==undefined&&req.actionPriority!==null&&!isActionPriority(req.actionPriority))deny('invalid_mail_lifecycle_request',400);
       if(req.deliveryRound!==null&&req.deliveryRound!==undefined&&
          (!Number.isSafeInteger(req.deliveryRound)||req.deliveryRound<1))
         deny('invalid_mail_lifecycle_request',400);
       const ref=letters.doc(req.letterId);
       return db.runTransaction(async tx=>{
-        const {actor,round}=await readyTransaction(tx,uid);
+        const {actor,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
         writerOnly(actor);
         const v=cloudLetterOf(await tx.get(ref),req.letterId,round);
         if(v.deletedAt!==null)deny('letter_removed',409);
@@ -877,8 +904,12 @@ export function createFirebaseCloudMail({
         if(!authorOfPending(actor,uid,v,round))deny('schedule_not_allowed',403);
         const plan=deliveryPlan(actor.role,{deliveryRound:req.deliveryRound??v.deliveryRound??null},round);
         if(plan.error)deny(plan.error,400);
+        const required=needsActionPriority(actionEconomy,actor.role,v.recipientKind);
+        const origin=required?await txReadHouseDoc(tx,db,snapshotId,v.originHouseId):null;
+        const charge=await preparePriorityCharge(tx,{uid,actor,round,req:{...v,draft:false,actionPriority:req.actionPriority},actionEconomy,actionLimits,house:origin?.data()});
         const at=serverTime(),version=v.version+1;
-        tx.update(ref,{publicationState:plan.state,deliveryRound:plan.deliveryRound,
+        commitPriorityCharge(tx,charge);
+        tx.update(ref,{...(required?{actionPriority:countsAsPriority(req.actionPriority)?'alta':'ignorado'}:{}),publicationState:plan.state,deliveryRound:plan.deliveryRound,
           deliveredAt:plan.state==='delivered'?at:null,scheduledAt:at,version,updatedAt:at});
         tx.create(audits.doc(hash('mail-schedule:'+req.letterId+':'+version)),{
           action:'schedule',actorUid:uid,letterId:req.letterId,version,
@@ -1049,7 +1080,7 @@ export function createFirebaseCloudMail({
         keys.add(req.requestKey);targets.add(target);
       }
       return db.runTransaction(async tx=>{
-        const {actor,date,round,actionEconomy}=await readyTransaction(tx,uid);
+        const {actor,date,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
         const effectiveDate=resolveCampaignDate(actor,first.expectedCampaignDate,date);
         writerOnly(actor);
         if(actor.role==='narrador'){
@@ -1060,8 +1091,7 @@ export function createFirebaseCloudMail({
           deny('origin_house_not_authorized');
         }
         checkRoleOptions(actor,first);
-        if(actionEconomy&&requests.some(req=>!req.draft&&req.actionPriority===undefined))
-          deny('action_priority_required',400);
+        if(requests.some(req=>req.recipientKind!=='house'))deny('invalid_mail_batch',400);
         const plan=deliveryPlan(actor.role,first,round);
         if(plan.error)deny(plan.error,400);
         const houseIds=[...new Set(requests.flatMap(req=>[
@@ -1114,7 +1144,7 @@ export function createFirebaseCloudMail({
             originHouseId:req.originHouseId,recipientKind:req.recipientKind,
             recipientHouseId:req.recipientKind==='house'?req.recipientHouseId:null,
             recipientPlayerId:null,subject:req.subject,content:req.content,
-            ...storedOptions(req),
+            ...storedOptions({...req,actionPriority:undefined}),
             createdAt:timestamp,deliveredAt:plan.state==='delivered'?timestamp:null,
             campaignDate:effectiveDate,creationRound:round,deliveryRound:plan.deliveryRound,
             publicationState:plan.state,deletedAt:null,version:1,
@@ -1200,8 +1230,8 @@ export function createFirebaseCloudMail({
       if(req.recipientKind==='narrator'&&req.originHouseId===null)
         deny('invalid_origin_house',400);
       return db.runTransaction(async tx=>{
-        const {actor,date,round,actionEconomy}=await readyTransaction(tx,uid);
-        return persist(tx,{uid,actor,date,round,req,actionEconomy});
+        const {actor,date,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
+        return persist(tx,{uid,actor,date,round,req,actionEconomy,actionLimits});
       });
     },
 
@@ -1220,7 +1250,7 @@ export function createFirebaseCloudMail({
          !validText(input.content,MAX_CONTENT_BYTES))
         deny('invalid_reply_request',400);
       return db.runTransaction(async tx=>{
-        const {actor,date,round,actionEconomy}=await readyTransaction(tx,uid);
+        const {actor,date,round,actionEconomy,actionLimits}=await readyTransaction(tx,uid);
         writerOnly(actor);
         const effectiveDate=resolveCampaignDate(actor,input.expectedCampaignDate,date,'invalid_reply_request');
         const {parent,route,replyToId,threadRootId}=
@@ -1240,7 +1270,7 @@ export function createFirebaseCloudMail({
           ...(input.actionPriority!==undefined?{actionPriority:input.actionPriority}:{}),
           expectedCampaignDate:effectiveDate,
         });
-        return persist(tx,{uid,actor,date,round,req,replyToId,threadRootId,actionEconomy});
+        return persist(tx,{uid,actor,date,round,req,replyToId,threadRootId,actionEconomy,actionLimits});
       });
     },
   };
