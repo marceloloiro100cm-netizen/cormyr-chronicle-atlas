@@ -144,7 +144,7 @@ export function clearRecentRuntimeReads(db:any){
 }
 /** Pedidos que só leem: os únicos que podem usar o cache curto da caixa. */
 const READ_ONLY_RPCS=new Set(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped',
- 'mail_compose_options','mail_priority_balance','calendar_mail_events','house_gallery_mail_images']);
+ 'mail_compose_options','mail_priority_balance','mail_player_snapshot','calendar_mail_events','house_gallery_mail_images']);
 export function isReadOnlyWorkspaceRequest(input:any):boolean{
  if(!input||typeof input!=='object')return false;
  if(input.kind==='batch')return Array.isArray(input.items)&&input.items.length>0&&
@@ -1391,6 +1391,16 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const prefix=String(args['p_year']).padStart(4,'0')+'-'+String(Number(args['p_month'])+1).padStart(2,'0');
     return (await visible('campaign_letters')).filter(r=>r['publication_state']==='delivered'&&typeof r['campaign_date']==='string'&&r['campaign_date'].startsWith(prefix))
      .map(r=>({id:'mail-'+r['id'],date:r['campaign_date'],title:r['subject'],kind:'mail'}));
+   }
+   if(name==='mail_player_snapshot'){
+    if(scope.profile!=='jogador')denied();
+    const trash=args['p_trash'],revision=args['p_revision'];
+    if(Object.keys(args).some(k=>!['p_trash','p_revision'].includes(k))||typeof trash!=='boolean'||revision!==undefined&&(typeof revision!=='string'||!/^[a-f0-9]{64}$/.test(revision)))throw new CloudAccessError('invalid_mail_request',400);
+    const ds=await mail(),viewer={uid:scope.uid};
+    const size=Math.max(1,ds.letters.length);
+    const page=trash?mailTrashPage(ds,viewer,{},0,size,true):mailPage(ds,viewer,{},0,size,true);
+    const next=createHash('sha256').update(JSON.stringify(page)).digest('hex');
+    return next===revision?{revision:next,unchanged:true}:{...page,revision:next,unchanged:false};
    }
    if(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped','mail_overview_grouped'].includes(name)){
     // Editor-Chefe: only the delivered mailbox page; no Lixeira or analytics.
