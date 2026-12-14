@@ -11,6 +11,9 @@ const DENIAL_MESSAGES:Partial<Record<string,ErrorMessageKey>>={
  access_denied:'access_denied_house',
 };
 function workspaceErrorKey(status:number,input:Record<string,unknown>,serverCode?:string):ErrorMessageKey{
+ if(serverCode==='mail_priority_limit')return 'mail_priority_limit';
+ if(serverCode==='action_priority_required')return 'action_priority_required';
+ if(serverCode==='mail_priority_group_unassigned')return 'mail_priority_group_unassigned';
  if(status===401)return 'session_expired';
  if(status===403)return DENIAL_MESSAGES[serverCode??'']??'access_denied';
  if(status===409)return 'stale_record';

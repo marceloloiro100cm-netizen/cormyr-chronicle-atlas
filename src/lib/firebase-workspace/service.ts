@@ -4,7 +4,7 @@ import {readWorkspaceTable} from '../../server/firebase/workspace-import.mjs';
 import {createFirebaseCloudMail,CloudMailError} from '../../server/firebase/cloud-mail-service.mjs';
 import {cloudMailRuntimeApproved} from '../../server/firebase/cloud-mail-runtime-approval.mjs';
 import {mailReceiptId} from '../../server/firebase/cloud-mail-receipt-core.mjs';
-import {actionEconomyEnabled} from '../../server/firebase/mail-action-priority.mjs';
+import {actionEconomyEnabled,priorityLimits,isActionPriority} from '../../server/firebase/mail-action-priority.mjs';
 import {projectCloudLetters} from '../mail/firebase-operational-mail';
 import {originalMailSend,originalMailBatch,originalMailReply,originalReplyDraft,composerOptions,OriginalMailBridgeError} from '../mail/firebase-original-send';
 import {dateKey,parseDate,annualEvents} from '../calendar/harptos';
@@ -32,7 +32,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {planEventSave,parseEventDate,isEventId} from '../../server/firebase/cloud-schedule-events-core.mjs';
 import {absoluteDay,fromAbsoluteDay,weekPeriod,festivalsInRange,fixedFestivalEntries,
  visibleForRegions,dateKeyOf,type HubFestival} from '../../server/firebase/hub-temporal-core.mjs';
-import {NARRATION_GROUPS} from '../mail-groups';
+import {NARRATION_GROUPS,narrationGroupIdForRegion} from '../mail-groups';
 import {retroactiveGeneralCandidates} from '../mail/retroactive-general';
 import {listCurrentAccountAccess} from '../../server/firebase/operational-account-access.mjs';
 import {listOperationalHouses,toCampaignHouseRow,toHouseCatalogRow} from '../../server/firebase/operational-houses.mjs';
@@ -144,7 +144,7 @@ export function clearRecentRuntimeReads(db:any){
 }
 /** Pedidos que só leem: os únicos que podem usar o cache curto da caixa. */
 const READ_ONLY_RPCS=new Set(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped',
- 'mail_compose_options','calendar_mail_events','house_gallery_mail_images']);
+ 'mail_compose_options','mail_priority_balance','calendar_mail_events','house_gallery_mail_images']);
 export function isReadOnlyWorkspaceRequest(input:any):boolean{
  if(!input||typeof input!=='object')return false;
  if(input.kind==='batch')return Array.isArray(input.items)&&input.items.length>0&&
@@ -260,11 +260,12 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
       !cloudMailRuntimeApproved(live.data(),mailGate.data(),calendar.data(),snapshotId))
     return {letters,receipts:historical,openRound:null};
    // Read the whole bounded approved runtime before exposing any new row.
-   const [mailDocs,snapshot,moderation]=await Promise.all([
+   const [mailDocs,snapshot,moderation,decisions]=await Promise.all([
     once(snapshotId+'|letters',()=>readAllPaged(runtime.collection('letters'),MAIL_LETTERS_MAX)),
     once(snapshotId+'|receipts',()=>readAllPaged(runtime.collection('mailReadReceipts'),MAIL_RECEIPTS_MAX)),
     once(snapshotId+'|legacy-moderation',()=>readAllPaged(runtime.collection('legacyMailModeration'),MAIL_LETTERS_MAX)),
-   ]) as [any,any,any];
+    once(snapshotId+'|mail-decisions',()=>readAllPaged(runtime.collection('mailActionDecisions'),MAIL_RECEIPTS_MAX)),
+   ]) as [any,any,any,any];
    if(mailDocs.overLimit)
     throw new CloudAccessError('mailbox_requires_pagination',503);
    if(moderation.overLimit)
@@ -302,7 +303,21 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     });
    });
    const operational=projectCloudLetters(mailDocs.docs,snapshotId,liveRound);
-   const all=[...archived,...operational];
+   const decisionByRoot=new Map<string,Row[]>();
+   if(decisions.overLimit)throw new CloudAccessError('mail_receipts_too_large',503);
+   for(const doc of decisions.docs){
+    const d=doc.data();
+    if(typeof d?.uid!=='string'||typeof d?.root!=='string'||doc.id!==createHash('sha256').update('mail-decision:'+d.uid+':'+d.root).digest('hex')||
+       (scope.profile!=='narrador'&&d.uid!==scope.uid)||scope.profile==='editor'||!d.history||typeof d.history!=='object')continue;
+    const rows=decisionByRoot.get(d.root)??[];
+    const entries=new Map<string,Row>();
+    for(const v of [...Object.values(d.history??{}),...Object.values(d.byTarget??{})] as Row[]){if(v&&typeof v['target']==='string')entries.set(String(v['round'])+':'+v['target'],v);}
+    for(const v of entries.values()){
+     if(v&&Number.isSafeInteger(v['round'])&&['prioritaria','negligenciada','pendente'].includes(String(v['state']))&&typeof v['target']==='string'&&typeof v['houseId']==='string')rows.push({round:v['round'],state:v['state'],target:v['target'],house_id:v['houseId'],reply_id:v['replyId']??null});
+    }
+    decisionByRoot.set(d.root,rows);
+   }
+   const all:Row[]=[...archived,...operational].map(l=>({...l,...(decisionByRoot.has(String(l['id']))?{action_decisions:decisionByRoot.get(String(l['id']))}: {})}));
    if(new Set(all.map(l=>l['id'])).size!==all.length)
     throw new CloudAccessError('mailbox_id_conflict',503);
    if(snapshot.overLimit)
@@ -322,11 +337,12 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const k=key(letterId,uid),current=existing.get(k);
     const noActionAt=typeof data?.noActionAt==='string'&&data.noActionAt.length<=56&&
       Number.isFinite(Date.parse(data.noActionAt))?data.noActionAt:null;
+    const priorityFields={...(Number.isSafeInteger(data?.priorityRound)&&typeof data?.priorityTarget==='string'&&safe.test(data.priorityTarget)?{priority_round:data.priorityRound,priority_target:data.priorityTarget}:{}),...(Number.isSafeInteger(data?.noActionRound)?{no_action_round:data.noActionRound}:{})};
     if(!current||String(current['read_at'])<at){
       existing.set(k,{letter_id:letterId,user_id:uid,read_at:at,
-        ...(noActionAt?{no_action_at:noActionAt}:{})});
-    }else if(noActionAt){
-      existing.set(k,{...current,no_action_at:noActionAt});
+        ...(noActionAt?{no_action_at:noActionAt}:{}),...priorityFields});
+    }else if(noActionAt||Object.keys(priorityFields).length){
+      existing.set(k,{...current,no_action_at:noActionAt,...priorityFields});
     }
    }
    operationalApproved=true;
@@ -1113,20 +1129,23 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     return live.data().openRound;
    }
    if(name==='mark_letter_unread'){
-    const id=args['p_id'];
-    if(Object.keys(args).length!==1||typeof id!=='string'||!SAFE.test(id))
+    const id=args['p_id'],replyId=args['p_reply'];
+    if(Object.keys(args).some(k=>!['p_id','p_reply'].includes(k))||(replyId!==undefined&&(typeof replyId!=='string'||!SAFE.test(replyId)))||typeof id!=='string'||!SAFE.test(id))
      throw new CloudAccessError('invalid_receipt_request',400);
     mailFlag();
     const ds=await mail();
     const match=ds.letters.find(l=>l.id===id&&canReadLetterAs(ds,l,scope.uid));
     if(!match)throw new CloudAccessError('access_denied',403);
     const source=match['source']==='firebase-cloud'?'firebase-cloud':'imported';
-    return asAccess(()=>cloudMail().markUnread(token,{source,letterId:id}));
+    return asAccess(()=>cloudMail().markUnread(token,{source,letterId:id,...(replyId!==undefined?{replyId}:{})}));
    }
    if(name==='set_letter_no_action'){
     if(scope.profile==='editor')denied();
     const id=args['p_id'],noAction=args['p_no_action'];
-    if(Object.keys(args).some(k=>!['p_id','p_no_action'].includes(k))||
+    const priorityTarget=args['p_priority_target'],priorityReplyId=args['p_priority_reply'];
+    if(Object.keys(args).some(k=>!['p_id','p_no_action','p_priority_target','p_priority_reply'].includes(k))||
+       (priorityTarget!==undefined&&(typeof priorityTarget!=='string'||!SAFE.test(priorityTarget)))||
+       (priorityReplyId!==undefined&&(typeof priorityReplyId!=='string'||!SAFE.test(priorityReplyId)))||
        typeof id!=='string'||!SAFE.test(id)||typeof noAction!=='boolean')
      throw new CloudAccessError('invalid_receipt_request',400);
     mailFlag();
@@ -1134,7 +1153,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     const match=ds.letters.find(l=>l.id===id&&canReadLetterAs(ds,l,scope.uid));
     if(!match)throw new CloudAccessError('access_denied',403);
     const source=match['source']==='firebase-cloud'?'firebase-cloud':'imported';
-    return asAccess(()=>cloudMail().setNoAction(token,{source,letterId:id,noAction}));
+    return asAccess(()=>cloudMail().setNoAction(token,{source,letterId:id,noAction,...(priorityTarget!==undefined?{priorityTarget}:{}),...(priorityReplyId!==undefined?{priorityReplyId}:{})}));
    }
    if(name==='apply_letter_consequence'||name==='reverse_letter_consequence'){
     if(!admin)denied();
@@ -1159,15 +1178,17 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    }
    if(name==='schedule_letter_draft'){
     if(scope.profile==='editor')denied();
-    if(Object.keys(args).some(k=>!['p_id','p_week'].includes(k)))
+    if(Object.keys(args).some(k=>!['p_id','p_week','p_action_priority'].includes(k)))
      throw new CloudAccessError('invalid_mail_lifecycle_request',400);
     mailFlag();
+    const priority=args['p_action_priority'];
+    if(priority!==undefined&&priority!==null&&!isActionPriority(priority))throw new CloudAccessError('invalid_mail_lifecycle_request',400);
     const week=args['p_week'];
     if(week!==null&&week!==undefined&&(!Number.isSafeInteger(week)||(week as number)<1))
      throw new CloudAccessError('invalid_mail_lifecycle_request',400);
     const {row,version}=await lifecycleTarget(args['p_id'],{deleted:false});
     return asAccess(()=>cloudMail().schedule(token,{letterId:row.id,expectedVersion:version,
-     deliveryRound:(week??null) as number|null}));
+     deliveryRound:(week??null) as number|null,...(priority!==undefined&&priority!==null?{actionPriority:priority}:{})}));
    }
    if(name==='deliver_scheduled_mail'){
     if(!admin)denied();
@@ -1209,8 +1230,8 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
    }
    if(name==='mark_letter_read'){
     // Editor-Chefe also records only its own reading.
-    const id=args['p_id'],safe=/^[^/\u0000-\u001f\u007f]{1,128}$/;
-    if(Object.keys(args).length!==1||typeof id!=='string'||!safe.test(id))
+    const id=args['p_id'],replyId=args['p_reply'],safe=/^[^/\u0000-\u001f\u007f]{1,128}$/;
+    if(Object.keys(args).some(k=>!['p_id','p_reply'].includes(k))||(replyId!==undefined&&(typeof replyId!=='string'||!safe.test(replyId)))||typeof id!=='string'||!safe.test(id))
      throw new CloudAccessError('invalid_receipt_request',400);
     if(process.env['CORMYR_FIREBASE_CLOUD_MAIL_ENABLED']!=='true')
      throw new CloudAccessError('workspace_operation_not_implemented',501);
@@ -1223,7 +1244,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     try{
      return await createFirebaseCloudMail({
       db,auth,snapshotId,projectId:'cormyr',enabled:true,
-     }).markRead(token,{source,letterId:id});
+     }).markRead(token,{source,letterId:id,...(replyId!==undefined?{replyId}:{})});
     }catch(e){
      if(e instanceof CloudMailError)throw new CloudAccessError(e.code,e.status);
      throw e;
@@ -1374,6 +1395,29 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     if(!admin)denied();
     return name==='mail_insights_grouped'?mailInsightsGrouped(ds,viewer,args['p_houses']??args['p_house_ids']??[]):mailOverviewGrouped(ds,viewer,args['p_houses']??args['p_house_ids']??[]);
    }
+   const readPriorityBalance=async(allHouses:Row[])=>{
+    // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
+    // que escrevem missivas, sem expor o restante das aprovações.
+    const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();
+    const live=runtimeDoc.data();
+    const limits=priorityLimits(live);
+    const priorityBalances:Record<string,{limit:number|null;used:number;reserved:number}>={};
+    if(scope.profile==='jogador'&&actionEconomyEnabled(live)&&Number.isSafeInteger(live?.openRound)){
+     const root=db.collection('campaignCloudRuntime').doc(snapshotId);
+     const groups=[...new Set(allHouses.filter(h=>scope.editHouseIds.includes(String(h['id']))).map(h=>narrationGroupIdForRegion(typeof h['region']==='string'?h['region']:null)).filter((g):g is '1'|'2'=>g==='1'||g==='2'))];
+     await Promise.all(groups.map(async group=>{
+      const id=createHash('sha256').update('mail-priority:'+scope.uid+':'+live.openRound+':'+group).digest('hex');
+      const counter=await root.collection('mailPriorityRoundCounts').doc(id).get();
+      const count=counter.data()?.count;
+      priorityBalances[group]={limit:limits[group as '1'|'2'],used:Number.isSafeInteger(count)&&count>=0?count:0,reserved:Math.max(0,Math.min(Number.isSafeInteger(count)?count:0,Number.isSafeInteger(counter.data()?.reserved)?counter.data().reserved:0))};
+     }));
+    }
+    return {actionEconomy:actionEconomyEnabled(live),priorityRound:Number.isSafeInteger(live?.openRound)?live.openRound:null,priorityBalances};
+   };
+   if(name==='mail_priority_balance'){
+    if(scope.profile==='editor')denied();
+    return readPriorityBalance(await visible('campaign_houses'));
+   }
    if(name==='mail_compose_options'){
     if(scope.profile==='editor')denied();
     const [directory,links,allHouses,houseSheets,records]=await Promise.all([
@@ -1416,10 +1460,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
           available:u.destroyed!==true&&u.destroyed!=='true'})),
        };
       }).sort((a,b)=>String(a.name).localeCompare(String(b.name),CAMPAIGN_LOCALE_TAG));
-    // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
-    // que escrevem missivas, sem expor o restante das aprovações.
-    const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();
-    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(runtimeDoc.data())};
+    return {players:playersOut,houses:housesOut,...await readPriorityBalance(allHouses)};
    }
    throw new CloudAccessError('workspace_operation_not_implemented',501);
   };

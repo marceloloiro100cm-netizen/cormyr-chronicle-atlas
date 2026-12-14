@@ -1514,3 +1514,170 @@ test('Imported scheduled letters deliver lazily when Hub opens their week (read 
  await rejects(()=>f.service().markRead(sampleToken,{source:'imported',letterId:id4}),'access_denied',403);
  await rejects(()=>f.service().reply(sampleToken,{requestKey:'reply-imported-s4-01',letterId:id4,content:'Cedo demais'}),'reply_not_authorized',403);
 });
+
+test('actions sent to narrator always cost priority; drafts, diplomacy and neglecting received letters are free',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':2,'2':3}});
+ const direct=req({recipientKind:'narrator',recipientHouseId:null});
+ const free=await service.send(sampleToken,req({requestKey:'diplomacy-free-1'}));
+ assert.equal(f.records.get(root+'/letters/'+free.id).actionPriority,undefined);
+ const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ const draft=await service.send(sampleToken,{...direct,requestKey:'draft-priority-1',draft:true});
+ assert.equal(f.records.has(counter),false);
+ const sent=await service.send(sampleToken,direct);
+ assert.equal(f.records.get(root+'/letters/'+sent.id).actionPriority,'alta');
+ assert.equal((await service.send(sampleToken,direct)).id,sent.id);
+ assert.equal(f.records.get(counter).count,1);
+ const parent=h('narrator-priority-parent');
+ f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
+  publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:true,priorityTarget:parent});
+ assert.equal(f.records.get(counter).count,1);
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
+ await service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction:false,priorityTarget:parent});
+ assert.equal(f.records.get(counter).count,2);
+ const reply=await service.reply(sampleToken,{requestKey:'priority-reply-1',letterId:parent,content:'Resposta',actionPriority:'ignorado'});
+ assert.equal(f.records.get(root+'/letters/'+reply.id).actionPriority,'alta');
+ assert.equal(f.records.get(counter).count,2);
+ await rejects(()=>service.reply(sampleToken,{requestKey:'priority-reply-2',letterId:parent,content:'Outra',actionPriority:'ignorado'}),'mail_priority_limit',429);
+ await rejects(()=>service.send(sampleToken,{...direct,requestKey:'priority-over-limit',actionPriority:'ignorado'}),'mail_priority_limit',429);
+ await rejects(()=>service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3,actionPriority:'ignorado'}),'mail_priority_limit',429);
+ // New week, independent allowance; legacy negligent send still becomes priority.
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ const fresh=await service.send(sampleToken,{...direct,requestKey:'new-week-priority-1',actionPriority:'ignorado'});
+ assert.equal(f.records.get(root+'/letters/'+fresh.id).actionPriority,'alta');
+ assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1')).count,1);
+});
+test('group budgets are independent and narrator sends are exempt',async()=>{
+ const f=fixture(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Horselands'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':0,'2':1}});
+ const direct=req({recipientKind:'narrator',recipientHouseId:null,actionPriority:'alta'});
+ await f.service().send(sampleToken,direct);
+ assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:2')).count,1);
+ const narrator=fixture('narrador');
+ narrator.records.set(root,{...narrator.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':0,'2':0}});
+ await narrator.service().send(sampleToken,req({originHouseId:null,recipientHouseId:'house-a'}));
+ assert.equal([...narrator.records.keys()].some(k=>k.includes('/mailPriorityRoundCounts/')),false);
+});
+
+test('weekly decision history, action cancellation, restoration and current configuration',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':3,'2':4}});
+ const parent=h('weekly-decision-parent');
+ f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
+  publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+ const mark=(noAction)=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction,priorityTarget:parent});
+ const counter=round=>root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:'+round+':1');
+ const history=root+'/mailActionDecisions/'+h('mail-decision:player-1:'+parent);
+ await mark(true);
+ assert.equal(f.records.get(history).history['3'].state,'negligenciada');
+ assert.equal(f.records.has(counter(3)),false);
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ await mark(false);
+ assert.equal(f.records.get(counter(4)).count,1);
+ assert.equal(f.records.get(history).history['3'].state,'negligenciada');
+ assert.equal(f.records.get(history).history['4'].state,'prioritaria');
+ await mark(true);
+ assert.equal(f.records.get(counter(4)).count,0);
+ await mark(false);
+ const reply=await service.reply(sampleToken,{requestKey:'weekly-priority-reply',letterId:parent,content:'Agora resolvo'});
+ assert.equal(f.records.get(counter(4)).count,1);
+ await service.cancel(sampleToken,{letterId:reply.id,expectedVersion:1});
+ assert.equal(f.records.get(counter(4)).count,0);
+ assert.equal(f.records.get(history).history['4'].state,'pendente');
+ await service.cancel(sampleToken,{letterId:reply.id,expectedVersion:1});
+ assert.equal(f.records.get(counter(4)).count,0);
+ await service.restore(sampleToken,{letterId:reply.id,expectedVersion:2});
+ assert.equal(f.records.get(counter(4)).count,1);
+ assert.equal(f.records.get(history).history['4'].state,'prioritaria');
+ const direct=await service.send(sampleToken,req({requestKey:'weekly-direct-action',recipientKind:'narrator',recipientHouseId:null}));
+ assert.equal(f.records.get(counter(4)).count,2);
+ await service.cancel(sampleToken,{letterId:direct.id,expectedVersion:1});
+ assert.equal(f.records.get(counter(4)).count,1);
+ f.records.set(root,{...f.records.get(root),missivePriorityLimits:{'1':1,'2':4}});
+ await rejects(()=>service.restore(sampleToken,{letterId:direct.id,expectedVersion:2}),'mail_priority_limit',429);
+ f.records.set(root,{...f.records.get(root),missivePriorityLimits:{'1':2,'2':4}});
+ await service.restore(sampleToken,{letterId:direct.id,expectedVersion:2});
+ assert.equal(f.records.get(counter(4)).count,2);
+});
+test('narrator can continue a delivered individual thread without a player response',async()=>{
+ const f=fixture('narrador'),service=f.service();
+ const sent=await service.send(sampleToken,req({originHouseId:null,recipientHouseId:'house-a'}));
+ const follow=await service.reply(sampleToken,{requestKey:'narrator-follow-up',letterId:sent.id,content:'A situação se agravou'});
+ const row=f.records.get('campaignCloudRuntime/'+snapshot+'/letters/'+follow.id);
+ assert.equal(row.threadRootId,sent.id);
+ assert.equal(row.recipientHouseId,'house-a');
+ assert.equal(row.originHouseId,null);
+});
+
+test('draft from a closed week can be edited and delivered in the current week with its action charged once',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':2,'2':2}});
+ const draft=await service.send(sampleToken,req({requestKey:'older-draft-action',recipientKind:'narrator',recipientHouseId:null,draft:true,deliveryRound:3}));
+ const counter3=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ assert.equal(f.records.has(counter3),false);
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ await service.edit(sampleToken,{letterId:draft.id,expectedVersion:1,subject:'Ação revisada',content:'Texto atualizado'});
+ const scheduled=await service.schedule(sampleToken,{letterId:draft.id,expectedVersion:2,deliveryRound:4});
+ assert.equal(scheduled.state,'delivered');
+ assert.equal(scheduled.deliveryRound,4);
+ const counter4=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1');
+ assert.equal(f.records.get(counter4).count,1);
+ await service.cancel(sampleToken,{letterId:draft.id,expectedVersion:3});
+ assert.equal(f.records.get(counter4).count,0);
+ assert.equal(f.records.has(counter3),false);
+});
+
+test('draft from a previous week can be published using only the current allowance',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':1,'2':1}});
+ const draft=await service.send(sampleToken,req({requestKey:'draft-cross-week',recipientKind:'narrator',recipientHouseId:null,draft:true}));
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ await service.schedule(sampleToken,{letterId:draft.id,expectedVersion:1,deliveryRound:3});
+ assert.equal(f.records.get(root+'/letters/'+draft.id).deliveryRound,4);
+ assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1')).count,1);
+ assert.equal(f.records.has(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1')),false);
+});
+test('multiple executions of one topic survive cancellation of one reply',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':3,'2':3}});
+ const parent=h('multiple-executions-parent');
+ f.records.set(root+'/letters/'+parent,{id:parent,source:'firebase-cloud',sourceSnapshotId:snapshot,
+  publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
+  recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+ const mark=(noAction)=>service.setNoAction(sampleToken,{source:'firebase-cloud',letterId:parent,noAction,priorityTarget:parent});
+ const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ await mark(false);
+ assert.equal(f.records.get(counter).reserved,1);
+ const first=await service.reply(sampleToken,{requestKey:'first-execution-reply',letterId:parent,content:'Primeira resposta'});
+ assert.equal(f.records.get(counter).reserved,0);
+ const second=await service.reply(sampleToken,{requestKey:'second-execution-reply',letterId:parent,content:'Complemento'});
+ assert.equal(f.records.get(counter).count,2);
+ await rejects(()=>mark(true),'priority_already_executed',409);
+ await service.cancel(sampleToken,{letterId:second.id,expectedVersion:1});
+ const history=f.records.get(root+'/mailActionDecisions/'+h('mail-decision:player-1:'+parent)).history['3'];
+ assert.equal(history.state,'prioritaria');assert.equal(history.replyId,first.id);
+ assert.equal(f.records.get(counter).count,1);
+});

@@ -97,12 +97,12 @@ export function buildConversations(letters:MailRow[],replies:ReplyRow[]):Convers
       (admin?kind==='ao-narrador'||kind==='narrador'||kind==='geral':
        kind!=='geral'||editHouses.size===1);
     result.push({root,letters:all,items,historical,kind,kindLabel:KIND_LABEL[kind],
-      lastAt:[at(root),...items.map(i=>i.at)].sort().at(-1)??'',
+      lastAt:[...(delivered(root)?[at(root)]:[]),...items.filter(i=>i.letter?delivered(i.letter):i.reply&&deliveredReply(i.reply)).map(i=>i.at)].sort().at(-1)??at(root),
       unreadLetterIds:(ctx)=>{
         const ids=all.filter(m=>delivered(m)&&m.sender_user_id!==ctx.uid&&!receiptOf(ctx,m.id)).map(m=>m.id);
         // Respostas históricas contam pela confirmação da carta a que pertencem.
-        for(const l of all)if(!ids.includes(l.id)&&historical.some(r=>r.letter_id===l.id)&&
-          !isLetterRead(l.id,receiptOf(ctx,l.id),historical))ids.push(l.id);
+        for(const l of all)if(!ids.includes(l.id)&&historical.some(r=>r.letter_id===l.id&&r.author_user_id!==ctx.uid&&deliveredReply(r))&&
+          !isLetterRead(l.id,receiptOf(ctx,l.id),historical.filter(r=>r.author_user_id!==ctx.uid)))ids.push(l.id);
         return ids;
       },
       lastIncomingLetterId:(uid)=>all.filter(m=>delivered(m)&&m.sender_user_id!==uid).sort((a,b)=>at(a).localeCompare(at(b))).at(-1)?.id??null,
@@ -133,12 +133,63 @@ export function conversationUnread(c:Conversation,ctx:QueueContext):boolean{
 
 /** Conversa dispensada pelo usuário ("Sem ação"): sai de "Sua vez" até chegar nova mensagem. */
 export function conversationNoAction(c:Conversation,ctx:QueueContext):boolean{
-  const noActionAt=receiptOf(ctx,c.root.id)?.no_action_at;
+  if(!ctx.admin&&c.kind!=='entre'){
+    const history=weeklyActionDecisions(c);
+    if(history.length){
+      const target=c.replyToHistoricalId(ctx.uid,false,ctx.editHouses??new Set<string>())??c.replyTarget(ctx.uid,false,ctx.editHouses??new Set<string>(),ctx.viewerPlayerId,ctx.viewerRosterHouseId);
+      return history.some(d=>d.round===ctx.openRound&&d.target===target&&d.state==='negligenciada');
+    }
+  }
+  const receipt=receiptOf(ctx,c.root.id);
+  const noActionAt=receipt?.no_action_at;
+  if(!ctx.admin&&c.kind!=='entre'&&receipt?.no_action_round!==undefined&&receipt.no_action_round!==ctx.openRound)return false;
   if(!noActionAt)return false;
   return !c.lastAt||noActionAt>=c.lastAt;
 }
 
 /** O Narrador também pode dispensar Mediação, mesmo sem responder às Casas. */
+export type WeeklyActionDecision={round:number;state:'prioritaria'|'negligenciada'|'pendente';target:string;house_id:string;reply_id:string|null};
+export function weeklyActionDecisions(c:Conversation):WeeklyActionDecision[]{
+ const raw=c.root['action_decisions'];
+ return Array.isArray(raw)?(raw as WeeklyActionDecision[]).slice().sort((a,b)=>b.round-a.round):[];
+}
+
+/** Player decision filtering uses the decision week, not the root letter's delivery week.
+ * Direct actions to the narrator also count, even when no incoming letter exists. */
+export type PlayerDecisionFilter='todos'|'prioritaria'|'negligenciada'|'pendente';
+export function playerDecisionWeeks(c:Conversation,uid:string):number[]{
+ const weeks=weeklyActionDecisions(c).map(d=>d.round);
+ for(const m of c.letters){
+  if(!m.deleted_at&&m.sender_user_id===uid&&!m.recipient_house_id&&!m.recipient_player_id&&
+     m.publication_state!=='draft'&&['alta','baixa'].includes(String(m['action_priority']))){
+   const round=m['priority_charge_round']??m.creation_week??m.delivery_week;
+   if(typeof round==='number')weeks.push(round);
+  }
+ }
+ return [...new Set(weeks)];
+}
+export function matchesPlayerDecision(c:Conversation,ctx:QueueContext,state:PlayerDecisionFilter,round:number|null):boolean{
+ if(state==='todos')return true;
+ if(c.kind==='entre'||c.root.deleted_at)return false;
+ const history=weeklyActionDecisions(c).filter(d=>round===null||d.round===round);
+ if(state==='prioritaria')return history.some(d=>d.state===state)||c.letters.some(m=>{
+  const week=m['priority_charge_round']??m.creation_week??m.delivery_week;
+  return !m.deleted_at&&m.sender_user_id===ctx.uid&&!m.recipient_house_id&&!m.recipient_player_id&&
+   m.publication_state!=='draft'&&['alta','baixa'].includes(String(m['action_priority']))&&(round===null||round===week);
+ });
+ if(state==='negligenciada')return history.some(d=>d.state===state);
+ // Pending means a current incoming action with no current decision, never a historical guess.
+ if(round!==ctx.openRound||!isActionableTurn(c,ctx))return false;
+ const target=c.replyToHistoricalId(ctx.uid,false,ctx.editHouses??new Set<string>())??c.replyTarget(ctx.uid,false,ctx.editHouses??new Set<string>(),ctx.viewerPlayerId,ctx.viewerRosterHouseId);
+ return !history.some(d=>d.target===target&&d.state!=='pendente');
+}
+export function consecutiveNeglectedWeeks(c:Conversation,round:number|null):number{
+ if(round===null)return 0;
+ const history=weeklyActionDecisions(c);
+ let n=0;
+ for(let w=round;w>0;w--){const rows=history.filter(d=>d.round===w);if(!rows.length||rows.some(d=>d.state!=='negligenciada'))break;n++;}
+ return n;
+}
 export function canOfferNoAction(c:Conversation,ctx:QueueContext):boolean{
   return conversationNoAction(c,ctx)||isActionableTurn(c,ctx)||
     (ctx.admin&&c.kind==='entre'&&delivered(c.root));

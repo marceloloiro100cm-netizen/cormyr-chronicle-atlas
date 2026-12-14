@@ -419,3 +419,22 @@ a.chn-q,a.chn-it-open{text-decoration:none}
 .campaign-theme[data-house-theme] .chn-download-menu{background:#2d2429;color:#f7eee2}
 .campaign-theme[data-house-theme] .chn-download-menu strong{color:var(--chn-gold-2)}
 .campaign-theme[data-house-theme] .chn-download-menu button:hover,.campaign-theme[data-house-theme] .chn-download-menu button:focus-visible{background:#3a2f35}
+
+.chn-action-balance{display:flex;flex-direction:column;gap:3px;padding:8px 12px;border:1px solid var(--chn-gold);border-radius:8px;background:var(--chn-light);color:var(--chn-purple);min-width:142px}
+.chn-balance-label{font-size:11px;font-weight:700;letter-spacing:.02em}
+.chn-balance-value{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chn-balance-value strong{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.chn-balance-value progress{width:65px;height:7px;accent-color:var(--chn-purple)}
+.chn-balance-value[data-empty=true] strong{color:#a23a39}
+.chn-reader-balance{padding:6px 10px;border-bottom:1px solid var(--chn-gold)}
+.chn-reader-balance .chn-action-balance{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:4px 10px}
+.chn-priority-tag{font-weight:700;background:#e2edda;color:#264a26}
+.chn-decision-history{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.campaign-theme[data-house-theme] .chn-action-balance{background:#21191c;color:#f6ece0}
+
+.chn-decision-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--chn-gold)}
+.chn-decision-filters .chn-seg{flex-wrap:wrap}
+.chn-decision-filters .chn-inline{margin-left:auto}
+@media(max-width:700px){.chn-decision-filters .chn-inline{margin-left:0}.chn-decision-filters .chn-seg{max-width:100%}}
+
+.chn-balance-value small{font-size:11px;white-space:nowrap}.chn-decision-filters .chn-seg button{white-space:nowrap}.chn-tags .chn-priority-tag{font-weight:700}.chn-reader-balance .chn-balance-value{flex-wrap:wrap}

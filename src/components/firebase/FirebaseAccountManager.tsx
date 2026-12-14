@@ -1,4 +1,7 @@
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {workspaceRequest} from '@/lib/firebase-workspace/client';
+import {ACTION_ECONOMY_FLAG,PRIORITY_LIMITS_KEY} from '@/server/firebase/mail-action-priority.mjs';
+import {NARRATION_GROUPS} from '@/lib/mail-groups';
 import {firebaseAccountRequest} from '@/lib/firebase-workspace/account-client';
 import './firebase-account-manager.css';
 import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
@@ -135,6 +138,7 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
   },[items,search,statusFilter,houseNameById]);
 
   return <section className="firebase-account-manager" aria-label="Gerenciamento de contas" style={{display:'grid',gap:'16px'}}>
+    <MissiveActionSettings/>
     <header style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'}}>
       <div>
         <p className="nw-eyebrow">Administração · Acessos</p>
@@ -320,4 +324,48 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
       </div>
     </div>
   </section>;
+}
+
+type ActionSettingsResponse={items:{key:string;approved:boolean}[];priorityLimits?:Record<string,number|null>};
+function MissiveActionSettings(){
+ const [loaded,setLoaded]=useState(false);
+ const [enabled,setEnabled]=useState(false);
+ const [values,setValues]=useState<Record<string,string>>({'1':'','2':''});
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState('');
+ useEffect(()=>{
+  let cancelled=false;
+  workspaceRequest({kind:'rpc',name:'runtime_approvals',args:{}}).then(raw=>{
+   if(cancelled)return;
+   const data=raw as ActionSettingsResponse;
+   setEnabled(data.items.some(i=>i.key===ACTION_ECONOMY_FLAG&&i.approved));
+   setValues({'1':String(data.priorityLimits?.['1']??''),'2':String(data.priorityLimits?.['2']??'')});
+   setLoaded(true);
+  }).catch(()=>{if(!cancelled)setMessage('Não foi possível carregar a economia de ações.');});
+  return ()=>{cancelled=true;};
+ },[]);
+ async function save(e:FormEvent){
+  e.preventDefault();if(!loaded||busy)return;
+  const limits=Object.fromEntries(NARRATION_GROUPS.map(g=>[g.id,values[g.id]?.trim()===''?null:Number(values[g.id])]));
+  if(Object.values(limits).some(v=>v!==null&&(!Number.isSafeInteger(v)||v<0||v>100))){setMessage('Informe um número inteiro de 0 a 100 ou deixe em branco.');return;}
+  setBusy(true);setMessage('');
+  try{
+   await workspaceRequest({kind:'rpc',name:'runtime_approvals_set',args:{p_changes:{[ACTION_ECONOMY_FLAG]:enabled,[PRIORITY_LIMITS_KEY]:limits}}});
+   setMessage('Economia de ações salva.');
+  }catch{setMessage('Não foi possível salvar a economia de ações.');}
+  finally{setBusy(false);}
+ }
+ return <section className="campaign-add" aria-label="Economia de ações das missivas">
+  <h2>Economia de ações das missivas</h2>
+  <p>Limite individual de prioridades por semana e grupo. Cartas entre Casas e envios do Narrador não consomem ações.</p>
+  <form onSubmit={save} className="campaign-form">
+   <label><input type="checkbox" checked={enabled} disabled={!loaded||busy} onChange={e=>setEnabled(e.target.checked)}/> Ativar economia de ações</label>
+   {NARRATION_GROUPS.map(g=><label key={g.id}>{g.label} — prioridades por jogador
+    <input type="number" min={0} max={100} step={1} placeholder="Sem limite definido" value={values[g.id]??''} disabled={!loaded||busy} onChange={e=>setValues(old=>({...old,[g.id]:e.target.value}))}/>
+   </label>)}
+   <small>Em branco: sem limite definido. Zero: não permite novas ações ao Narrador; ainda é possível negligenciar missivas recebidas. A cota renova na abertura de cada semana.</small>
+   <button type="submit" className="nw-btn nw-btn--primary" disabled={!loaded||busy}>{busy?'Salvando…':'Salvar economia de ações'}</button>
+   <p role="status">{message}</p>
+  </form>
+ </section>;
 }

@@ -156,7 +156,7 @@ export function projectWorkspaceMailTables(
     if(!optional(rr.no_action_at))invalid();
     const noActionAt=(rr.no_action_at??null) as string|null;
     return {letter_id:rr.letter_id as string,user_id:rr.user_id as string,
-      read_at:rr.read_at as string,...(noActionAt?{no_action_at:noActionAt}:{})};
+      read_at:rr.read_at as string,...(noActionAt?{no_action_at:noActionAt}:{}),...(Number.isSafeInteger(rr['no_action_round'])?{no_action_round:rr['no_action_round'] as number}:{}),...(Number.isSafeInteger(rr['priority_round'])&&typeof rr['priority_target']==='string'?{priority_round:rr['priority_round'] as number,priority_target:rr['priority_target']}: {})};
   });
   const rounds:MailRound[]=rows.letter_rounds.map(rr=>{
     if(!integer(rr.number,1,2147483647)||typeof rr.status!=='string')invalid();

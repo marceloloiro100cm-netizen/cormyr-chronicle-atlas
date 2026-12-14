@@ -15,12 +15,21 @@ export function useMailLinkCatalog(enabled=true){
   queryFn:async()=>{
    const r=await workspaceDb.rpc('mail_compose_options');
    if(r.error)throw r.error;
-   return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean} | null;
+   return r.data as unknown as {houses?:MailLinkOptionHouse[];actionEconomy?:boolean;priorityRound?:number|null;priorityBalances?:Record<string,{limit:number|null;used:number}>} | null;
   },
   staleTime:30000,
+  refetchOnWindowFocus:true,
  });
 }
 
+export type PriorityBalances=Record<string,{limit:number|null;used:number;reserved?:number}>;
+export function useMailPriorityBalance(enabled=true){
+ return useQuery({queryKey:['mail-priority-balance'],enabled,queryFn:async()=>{
+  const r=await (workspaceDb.rpc as unknown as (name:string,args:Record<string,unknown>)=>PromiseLike<{data:unknown;error:{message:string}|null}>)('mail_priority_balance',{});
+  if(r.error)throw Error(r.error.message);
+  return r.data as {actionEconomy:boolean;priorityRound:number|null;priorityBalances:PriorityBalances};
+ },staleTime:0,refetchInterval:10000,refetchOnWindowFocus:true});
+}
 export function resolveLinkNames(
  houses:MailLinkOptionHouse[]|undefined,
  courtId:string|null|undefined,

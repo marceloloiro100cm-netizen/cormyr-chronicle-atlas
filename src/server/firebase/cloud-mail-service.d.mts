@@ -64,7 +64,7 @@ export interface CloudMailRuntime {
   restore(idToken:string,input:{letterId:unknown;expectedVersion:unknown}):Promise<{
     restored:true;alreadyActive:boolean;version:number;
   }>;
-  schedule(idToken:string,input:{letterId:unknown;expectedVersion:unknown;deliveryRound?:unknown}):Promise<{
+  schedule(idToken:string,input:{letterId:unknown;expectedVersion:unknown;deliveryRound?:unknown;actionPriority?:unknown}):Promise<{
     state:string;deliveryRound:number;version:number;
   }>;
   deliverScheduled(idToken:string,input:{letterIds:unknown}):Promise<{

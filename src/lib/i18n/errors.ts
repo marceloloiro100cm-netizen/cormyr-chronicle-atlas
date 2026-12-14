@@ -49,6 +49,24 @@ const ERROR_MESSAGES = {
     es: 'La fecha o el registro cambió. Actualiza la página y revisa la semana del HUB antes de repetir.',
     de: 'Datum oder Eintrag hat sich geändert. Lade die Seite neu und prüfe die HUB-Woche, bevor du es erneut versuchst.',
   },
+  mail_priority_limit: {
+    pt: 'Você já usou todas as prioridades desta semana. É possível negligenciar missivas recebidas; novas ações ao Narrador só na próxima semana.',
+    en: 'You have used all of your priorities this week. New actions to the Narrator must wait until next week.',
+    es: 'Ya usaste todas tus prioridades de esta semana. Las nuevas acciones al Narrador deben esperar a la próxima semana.',
+    de: 'Du hast alle Prioritäten dieser Woche verbraucht. Neue Aktionen an den Erzähler sind erst nächste Woche möglich.',
+  },
+  action_priority_required: {
+    pt: 'Escolha Prioridade ou Negligenciado antes de enviar ao Narrador.',
+    en: 'Choose Priority or Neglected before sending to the Narrator.',
+    es: 'Elige Prioridad o Desatendido antes de enviar al Narrador.',
+    de: 'Wähle Priorität oder Vernachlässigt, bevor du an den Erzähler sendest.',
+  },
+  mail_priority_group_unassigned: {
+    pt: 'Esta Casa ainda não tem grupo de narração definido. Consulte o Narrador.',
+    en: 'This House has no narration group yet. Contact the Narrator.',
+    es: 'Esta Casa aún no tiene grupo de narración. Consulta al Narrador.',
+    de: 'Dieses Haus hat noch keine Erzählergruppe. Wende dich an den Erzähler.',
+  },
   weekly_mail_limit: {
     pt: 'Limite de missivas desta semana atingido.',
     en: 'This week’s letter limit has been reached.',

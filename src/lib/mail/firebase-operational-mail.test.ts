@@ -84,3 +84,8 @@ describe('Approved operational letters preserve original Council filters',()=>{
   expect(()=>projectCloudLetters([mk(id,{courtMemberId:'c1'})],snapshot,2)).toThrow();
  });
 });
+
+it('loads more than 500 approved records without rejecting the mailbox',()=>{
+ const docs=Array.from({length:501},(_,i)=>mk(i.toString(16).padStart(64,'0')));
+ expect(projectCloudLetters(docs,snapshot)).toHaveLength(501);
+});

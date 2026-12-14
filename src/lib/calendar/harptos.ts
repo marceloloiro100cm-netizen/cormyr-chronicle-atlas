@@ -18,6 +18,11 @@ export function parseDate(value:string|null|undefined):CampaignDate|null {
   if(m[4]){const f=FESTIVALS.find(f=>f.id===m[4]);return f&&(f.id!=='shieldmeet'||year%4===0)?{year,month:f.month,day:30,festival:f.id}:null;}
   const month=Number(m[2])-1,day=Number(m[3]);return month>=0&&month<12&&day>=1&&day<=30?{year,month,day,festival:null}:null;
 }
+export function isSameCampaignPeriod(value:string|null|undefined,official:string|null|undefined):boolean{
+ const a=parseDate(value),b=parseDate(official);
+ if(!a||!b||a.year!==b.year||a.month!==b.month)return false;
+ return b.festival!==null?a.festival===b.festival:a.festival===null&&Math.floor((a.day-1)/10)===Math.floor((b.day-1)/10);
+}
 export function formatDate(value:string|null|undefined):string {
   const d=parseDate(value);return d?`${d.festival?FESTIVALS.find(f=>f.id===d.festival)!.name:`${d.day} de ${MONTHS[d.month]}`} · ${d.year} CV`:'Sem data de campanha';
 }

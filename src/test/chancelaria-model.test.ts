@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {buildConversations,canReplyTo,conversationNoAction,conversationUnread,isActionableTurn,canOfferNoAction,lastAuthor,queueMembers,yourTurnCount,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
+import {buildConversations,canReplyTo,conversationNoAction,conversationUnread,isActionableTurn,canOfferNoAction,lastAuthor,queueMembers,yourTurnCount,matchesPlayerDecision,playerDecisionWeeks,consecutiveNeglectedWeeks,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
 
 const h=(c:string)=>c.repeat(64);
 const N='narrador-uid',P='jogador-uid';
@@ -214,4 +214,46 @@ describe('Chancelaria: modelo de filas e fios',()=>{
     expect(yourTurnCount([root],[],pReceipts,P,false,5,edit)).toBe(0);
     expect(queueMembers('all',playerOnly,{uid:P,admin:false,receipts:pReceipts,openRound:5,editHouses:edit})).toHaveLength(1);
   });
+});
+
+describe('Filtro de assuntos por decisão semanal',()=>{
+ const ctx={uid:P,admin:false,receipts:[],openRound:6,editHouses:edit};
+ it('mantém decisões de semanas diferentes sem confundir a data original da carta',()=>{
+  const [c]=buildConversations([{...root,action_decisions:[
+   {round:5,state:'negligenciada',target:root.id,house_id:'fewmerry',reply_id:null},
+   {round:6,state:'prioritaria',target:root.id,house_id:'fewmerry',reply_id:null},
+  ]}],[]);
+  expect(matchesPlayerDecision(c!,ctx,'negligenciada',5)).toBe(true);
+  expect(matchesPlayerDecision(c!,ctx,'negligenciada',6)).toBe(false);
+  expect(matchesPlayerDecision(c!,ctx,'negligenciada',null)).toBe(true);
+  expect(matchesPlayerDecision(c!,ctx,'prioritaria',6)).toBe(true);
+  expect(matchesPlayerDecision(c!,ctx,'prioritaria',5)).toBe(false);
+  expect(matchesPlayerDecision(c!,ctx,'pendente',6)).toBe(false);
+  expect(playerDecisionWeeks(c!,P).sort()).toEqual([5,6]);
+ });
+ it('inclui ações diretas e exclui diplomacia, canceladas e rascunhos',()=>{
+  const direct={...answer,id:h('f'),conversation_id:h('f'),creation_week:6,action_priority:'alta'};
+  const [c]=buildConversations([direct],[]);
+  expect(matchesPlayerDecision(c!,ctx,'prioritaria',6)).toBe(true);
+  for(const row of [{...direct,publication_state:'draft'},{...direct,deleted_at:'2026-11-12T00:00:00Z'},{...entre,action_priority:'alta',creation_week:6}]){
+   const [other]=buildConversations([row],[]);
+   expect(matchesPlayerDecision(other!,ctx,'prioritaria',6)).toBe(false);
+  }
+ });
+ it('mostra assuntos ainda sem decisão somente na semana atual',()=>{
+  const [c]=buildConversations([root],[]);
+  expect(matchesPlayerDecision(c!,ctx,'pendente',6)).toBe(true);
+  expect(matchesPlayerDecision(c!,ctx,'pendente',5)).toBe(false);
+ });
+});
+
+it('ignores draft activity and counts consecutive neglected weeks',()=>{
+ const draft={...answer,publication_state:'draft',created_at:'2026-11-25T00:00:00Z',delivered_at:null};
+ const [c]=buildConversations([{...root,action_decisions:[
+  {round:4,state:'negligenciada',target:root.id,house_id:'fewmerry',reply_id:null},
+  {round:5,state:'negligenciada',target:root.id,house_id:'fewmerry',reply_id:null},
+ ]},draft],[]);
+ expect(c!.lastAt).toBe(root.delivered_at);
+ expect(consecutiveNeglectedWeeks(c!,5)).toBe(2);
+ expect(consecutiveNeglectedWeeks(c!,6)).toBe(0);
 });
