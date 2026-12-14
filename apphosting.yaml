@@ -1,6 +1,8 @@
 # Firebase App Hosting: configuração de execução e ambiente.
 # Nenhum valor secreto fica neste arquivo (o repositório é público).
 # Crie cada segredo uma vez: firebase apphosting:secrets:set NOME
+# A versão do Node para o build é definida em package.json (engines.node).
+# Os SDKs @firebase desta revisão exigem no mínimo 24.12.0.
 # Comandos explícitos: o framework (TanStack Start + Nitro) não é um dos detectados
 # automaticamente pelo App Hosting. A saída do Nitro (node-server) fica em dist/.
 scripts:

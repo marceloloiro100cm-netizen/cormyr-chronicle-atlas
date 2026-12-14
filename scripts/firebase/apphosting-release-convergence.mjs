@@ -37,6 +37,10 @@ export async function inspectReleaseConvergence({
   const {report,observation}=await observe({
     expectedSha,maxAttempts:16,intervalMs:20_000,
   });
+  // Restrict diagnostics to the expected revision of the attached backend.
+  // Build errors never authorize a rollout or replace the serving check.
+  const build=report?.backends?.find(b=>b.domainAttached)?.recentBuilds
+    ?.find(b=>b.sourceCommit===expectedSha);
   const confirmed=observation?.matchingCommitObserved===true&&
     observation?.comparison==='MATCH'&&
     observation?.stopReason==='MATCH_OBSERVED'&&
@@ -46,6 +50,9 @@ export async function inspectReleaseConvergence({
     scope:'APPHOSTING_MAIN_RELEASE_CONVERGENCE_READ_ONLY',
     expectedCommit:expectedSha,
     servingCommit:safeSha(report?.domainServingCommit),
+    expectedBuildState:['BUILDING','BUILT','FAILED','QUEUED','CANCELLED','READY'].includes(build?.state)?build.state:null,
+    expectedBuildFailure:['CLOUD_BUILD','APP_HOSTING','USER','PLATFORM'].includes(build?.errorSource)?build.errorSource:null,
+    expectedBuildErrorCode:Number.isInteger(build?.errorCode)&&build.errorCode>=0&&build.errorCode<=99?build.errorCode:null,
     observationCount:Number.isSafeInteger(observation?.attempts)&&
       observation.attempts>=0&&observation.attempts<=16
         ?observation.attempts:null,
