@@ -1,16 +1,14 @@
 /**
  * Economia de ações nas Missivas (4/12/2026).
  *
- * Quando o interruptor do Narrador está ligado (campaignCloudRuntime/{snapshot}
- * com `missiveActionEconomyEnabled: true`), toda missiva ou resposta enviada
- * (não rascunho) precisa de uma marcação: Prioridade, Prioridade ou
- * Ignorado. Desligado, o comportamento das Missivas é o de sempre.
+ * Com a regra ativa, apenas mensagens e respostas de jogadores ao Narrador
+ * exigem Prioridade ou Negligenciado; cartas entre Casas são isentas.
  */
 export const ACTION_PRIORITIES = Object.freeze(['alta', 'baixa', 'ignorado']);
 
 export const ACTION_PRIORITY_LABELS = Object.freeze({
-  alta: 'Prioridade Alta',
-  baixa: 'Prioridade Baixa',
+  alta: 'Prioridade',
+  baixa: 'Prioridade',
   ignorado: 'Negligenciado',
 });
 
