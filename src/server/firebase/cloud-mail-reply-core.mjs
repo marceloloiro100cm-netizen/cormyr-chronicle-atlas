@@ -11,7 +11,7 @@ export function cloudReplyRoute(actor,letter,snapshotId,{recipientPersonHouseId=
     (letter.source==='firebase-cloud'&&(!HASH.test(letter.id)||
       letter.sourceSnapshotId!==snapshotId))||
     letter.publicationState!=='delivered'||letter.deletedAt!==null||
-    !validId(letter.senderUid)||letter.senderUid===actor.uid||
+    !validId(letter.senderUid)||(letter.senderUid===actor.uid&&actor.role!=='narrador')||
     typeof letter.subject!=='string'||!letter.subject.trim()||
     typeof letter.content!=='string')return null;
  const origin=letter.originHouseId??null;
@@ -22,6 +22,10 @@ export function cloudReplyRoute(actor,letter,snapshotId,{recipientPersonHouseId=
  if(letter.recipientKind==='house'&&!validId(recipient))return null;
  if(letter.recipientKind==='narrator'&&recipient!==null)return null;
  if(actor.role==='narrador'){
+  // Continue a previously delivered individual narrator letter in its own thread.
+  if(letter.senderUid===actor.uid){
+   return letter.source==='firebase-cloud'&&origin===null&&letter.recipientKind==='house'&&validId(recipient)?{originHouseId:null,recipientKind:'house',recipientHouseId:recipient}:null;
+  }
   if(letter.recipientKind==='narrator'&&validId(origin))
    return {originHouseId:null,recipientKind:'house',recipientHouseId:origin};
   // The Narrator's own broadcast may be answered by a House. The latest
