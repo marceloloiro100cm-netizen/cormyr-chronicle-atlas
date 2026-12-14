@@ -436,3 +436,5 @@ a.chn-q,a.chn-it-open{text-decoration:none}
 .chn-decision-filters .chn-seg{flex-wrap:wrap}
 .chn-decision-filters .chn-inline{margin-left:auto}
 @media(max-width:700px){.chn-decision-filters .chn-inline{margin-left:0}.chn-decision-filters .chn-seg{max-width:100%}}
+
+.chn-balance-value small{font-size:11px;white-space:nowrap}.chn-decision-filters .chn-seg button{white-space:nowrap}.chn-tags .chn-priority-tag{font-weight:700}.chn-reader-balance .chn-balance-value{flex-wrap:wrap}
