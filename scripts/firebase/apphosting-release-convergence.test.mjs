@@ -101,3 +101,17 @@ test('Drive UI and Google adapter changes always require serving-SHA verificatio
   assert.ok(workflow.includes("'scripts/firebase/google-drive-read-adapter.mjs'"));
   assert.ok(workflow.includes("'.github/workflows/firebase-apphosting-release-convergence.yml'"));
 });
+
+test('reports only approved build metadata for the exact expected revision',async()=>{
+ const data=result(STALE);
+ data.report.backends=[{domainAttached:true,recentBuilds:[
+   {sourceCommit:STALE,state:'BUILT'},
+   {sourceCommit:EXPECTED,state:'FAILED',errorSource:'CLOUD_BUILD',errorCode:13,message:'PRIVATE_TEXT'}
+ ]}];
+ const audit=await inspectReleaseConvergence({expectedSha:EXPECTED,observe:async()=>data});
+ assert.equal(audit.expectedBuildState,'FAILED');
+ assert.equal(audit.expectedBuildFailure,'CLOUD_BUILD');
+ assert.equal(audit.expectedBuildErrorCode,13);
+ assert.equal(audit.revisionServingConfirmed,false);
+ assert.ok(!JSON.stringify(audit).includes('PRIVATE_TEXT'));
+});
