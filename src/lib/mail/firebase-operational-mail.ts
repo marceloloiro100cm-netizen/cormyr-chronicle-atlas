@@ -20,7 +20,7 @@ const bad=():never=>{throw Error('firebase_operational_mail_integrity_failed');}
  */
 export function projectCloudLetters(docs:readonly {id:string;data:()=>unknown}[],
  snapshotId:string,openRound:number|null=null):Row[]{
- if(!SHA.test(snapshotId)||!Array.isArray(docs)||docs.length>500)bad();
+ if(!SHA.test(snapshotId)||!Array.isArray(docs)||docs.length>10_000)bad();
  const seen=new Set<string>();
  return docs.map(doc=>{
   const raw=doc.data();
