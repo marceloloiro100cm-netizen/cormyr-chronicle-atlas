@@ -315,7 +315,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     }
     decisionByRoot.set(d.root,rows);
    }
-   const all=[...archived,...operational].map(l=>({...l,...(decisionByRoot.has(String(l['id']))?{action_decisions:decisionByRoot.get(String(l['id']))}: {})}));
+   const all:Row[]=[...archived,...operational].map(l=>({...l,...(decisionByRoot.has(String(l['id']))?{action_decisions:decisionByRoot.get(String(l['id']))}: {})}));
    if(new Set(all.map(l=>l['id'])).size!==all.length)
     throw new CloudAccessError('mailbox_id_conflict',503);
    if(snapshot.overLimit)
