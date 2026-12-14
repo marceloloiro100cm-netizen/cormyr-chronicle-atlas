@@ -144,7 +144,7 @@ export function clearRecentRuntimeReads(db:any){
 }
 /** Pedidos que só leem: os únicos que podem usar o cache curto da caixa. */
 const READ_ONLY_RPCS=new Set(['mail_page','mail_trash_page','mail_insights','mail_insights_grouped',
- 'mail_compose_options','calendar_mail_events','house_gallery_mail_images']);
+ 'mail_compose_options','mail_priority_balance','calendar_mail_events','house_gallery_mail_images']);
 export function isReadOnlyWorkspaceRequest(input:any):boolean{
  if(!input||typeof input!=='object')return false;
  if(input.kind==='batch')return Array.isArray(input.items)&&input.items.length>0&&
@@ -310,7 +310,9 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     if(typeof d?.uid!=='string'||typeof d?.root!=='string'||doc.id!==createHash('sha256').update('mail-decision:'+d.uid+':'+d.root).digest('hex')||
        (scope.profile!=='narrador'&&d.uid!==scope.uid)||scope.profile==='editor'||!d.history||typeof d.history!=='object')continue;
     const rows=decisionByRoot.get(d.root)??[];
-    for(const v of Object.values(d.history) as Row[]){
+    const entries=new Map<string,Row>();
+    for(const v of [...Object.values(d.history??{}),...Object.values(d.byTarget??{})] as Row[]){if(v&&typeof v['target']==='string')entries.set(String(v['round'])+':'+v['target'],v);}
+    for(const v of entries.values()){
      if(v&&Number.isSafeInteger(v['round'])&&['prioritaria','negligenciada','pendente'].includes(String(v['state']))&&typeof v['target']==='string'&&typeof v['houseId']==='string')rows.push({round:v['round'],state:v['state'],target:v['target'],house_id:v['houseId'],reply_id:v['replyId']??null});
     }
     decisionByRoot.set(d.root,rows);
@@ -1393,6 +1395,29 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
     if(!admin)denied();
     return name==='mail_insights_grouped'?mailInsightsGrouped(ds,viewer,args['p_houses']??args['p_house_ids']??[]):mailOverviewGrouped(ds,viewer,args['p_houses']??args['p_house_ids']??[]);
    }
+   const readPriorityBalance=async(allHouses:Row[])=>{
+    // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
+    // que escrevem missivas, sem expor o restante das aprovações.
+    const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();
+    const live=runtimeDoc.data();
+    const limits=priorityLimits(live);
+    const priorityBalances:Record<string,{limit:number|null;used:number;reserved:number}>={};
+    if(scope.profile==='jogador'&&actionEconomyEnabled(live)&&Number.isSafeInteger(live?.openRound)){
+     const root=db.collection('campaignCloudRuntime').doc(snapshotId);
+     const groups=[...new Set(allHouses.filter(h=>scope.editHouseIds.includes(String(h['id']))).map(h=>narrationGroupIdForRegion(typeof h['region']==='string'?h['region']:null)).filter((g):g is '1'|'2'=>g==='1'||g==='2'))];
+     await Promise.all(groups.map(async group=>{
+      const id=createHash('sha256').update('mail-priority:'+scope.uid+':'+live.openRound+':'+group).digest('hex');
+      const counter=await root.collection('mailPriorityRoundCounts').doc(id).get();
+      const count=counter.data()?.count;
+      priorityBalances[group]={limit:limits[group as '1'|'2'],used:Number.isSafeInteger(count)&&count>=0?count:0,reserved:Math.max(0,Math.min(Number.isSafeInteger(count)?count:0,Number.isSafeInteger(counter.data()?.reserved)?counter.data().reserved:0))};
+     }));
+    }
+    return {actionEconomy:actionEconomyEnabled(live),priorityRound:Number.isSafeInteger(live?.openRound)?live.openRound:null,priorityBalances};
+   };
+   if(name==='mail_priority_balance'){
+    if(scope.profile==='editor')denied();
+    return readPriorityBalance(await visible('campaign_houses'));
+   }
    if(name==='mail_compose_options'){
     if(scope.profile==='editor')denied();
     const [directory,links,allHouses,houseSheets,records]=await Promise.all([
@@ -1435,23 +1460,7 @@ export function createWorkspaceService({db,auth,snapshotId,cacheImportedTables=f
           available:u.destroyed!==true&&u.destroyed!=='true'})),
        };
       }).sort((a,b)=>String(a.name).localeCompare(String(b.name),CAMPAIGN_LOCALE_TAG));
-    // Interruptor da economia de ações (Configurações > Aprovações). Visível a todos os
-    // que escrevem missivas, sem expor o restante das aprovações.
-    const runtimeDoc=await db.collection('campaignCloudRuntime').doc(snapshotId).get();
-    const live=runtimeDoc.data();
-    const limits=priorityLimits(live);
-    const priorityBalances:Record<string,{limit:number|null;used:number}>={};
-    if(scope.profile==='jogador'&&actionEconomyEnabled(live)&&Number.isSafeInteger(live?.openRound)){
-     const root=db.collection('campaignCloudRuntime').doc(snapshotId);
-     const groups=[...new Set(allHouses.filter(h=>scope.editHouseIds.includes(String(h['id']))).map(h=>narrationGroupIdForRegion(typeof h['region']==='string'?h['region']:null)).filter((g):g is '1'|'2'=>g==='1'||g==='2'))];
-     await Promise.all(groups.map(async group=>{
-      const id=createHash('sha256').update('mail-priority:'+scope.uid+':'+live.openRound+':'+group).digest('hex');
-      const counter=await root.collection('mailPriorityRoundCounts').doc(id).get();
-      const count=counter.data()?.count;
-      priorityBalances[group]={limit:limits[group as '1'|'2'],used:Number.isSafeInteger(count)&&count>=0?count:0};
-     }));
-    }
-    return {players:playersOut,houses:housesOut,actionEconomy:actionEconomyEnabled(live),priorityRound:Number.isSafeInteger(live?.openRound)?live.openRound:null,priorityBalances};
+    return {players:playersOut,houses:housesOut,...await readPriorityBalance(allHouses)};
    }
    throw new CloudAccessError('workspace_operation_not_implemented',501);
   };
