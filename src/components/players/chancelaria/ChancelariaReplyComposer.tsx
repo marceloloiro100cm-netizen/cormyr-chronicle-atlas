@@ -6,6 +6,7 @@ import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {formatDate,isSameCampaignPeriod} from '@/lib/calendar/harptos';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import {Icon} from '@/components/players/narrator/narrator-ui';
+import {readMailAttachments,writeMailAttachments,discardMailAttachments} from '@/lib/mail/draft-cache';
 import {clearUploadedReply,recoveredUploadedReply} from '@/lib/mail/reply-draft-recovery';
 import type {ActionPriority} from '../../../server/firebase/mail-action-priority.mjs';
 
@@ -74,8 +75,10 @@ export function ChancelariaReplyComposer({
  const [reply,setReplyState]=useState(readDraft);
  const [signed,setSigned]=useState(()=>readOptions().signed);
  const [replyDate,setReplyDate]=useState(()=>readOptions().date||today);
- const [images,setImages]=useState<PendingImage[]>([]);
- const [media,setMedia]=useState<PendingMedia[]>([]);
+ const [images,setImagesState]=useState<PendingImage[]>(()=>readMailAttachments(draftKey).images);
+ const [media,setMediaState]=useState<PendingMedia[]>(()=>readMailAttachments(draftKey).media);
+ const setImages=(next:PendingImage[])=>{setImagesState(next);writeMailAttachments(draftKey,{images:next});};
+ const setMedia=(next:PendingMedia[])=>{setMediaState(next);writeMailAttachments(draftKey,{media:next});};
  const [showMedia,setShowMedia]=useState(false);
  const [weekInput,setWeekInput]=useState(()=>readOptions().week);
  const [weekError,setWeekError]=useState('');
@@ -107,8 +110,8 @@ export function ChancelariaReplyComposer({
   setReplyState(readDraft());
   setSigned(saved.signed);
   setReplyDate(saved.date||today);
-  setImages([]);
-  setMedia([]);
+  setImagesState(readMailAttachments(draftKey).images);
+  setMediaState(readMailAttachments(draftKey).media);
   setShowMedia(false);
   setWeekInput(saved.week);
   setWeekError('');
@@ -182,6 +185,7 @@ export function ChancelariaReplyComposer({
   }finally{submittingRef.current=false;}
   if(!ok)return;
   setReply('');
+  discardMailAttachments(draftKey);
   setImages([]);
   setMedia([]);
   setShowMedia(false);
@@ -283,7 +287,7 @@ export function ChancelariaReplyComposer({
   {dateExpired&&<p role="alert" className="chn-note">Data de outra désdia. <button type="button" className="chn-tool-chip" onClick={()=>setReplyDate(today)}>Usar data atual</button></p>}
   {actionEconomy&&<p className="chn-note">{sendBlocked?'Sem saldo para nova ação. Salvar rascunho continua disponível.':actionCost===0?'Custo: 0 ações adicionais — prioridade já reservada.':'Custo: 1 ação. Cada novo envio consome uma prioridade.'}</p>}
   {!admin&&!actionEconomy&&<p className="chn-note">Diplomacia entre Casas · 0 ações.</p>}
-  {media.length>0&&<p className="chn-note">Mídias não enviadas ficam nesta tela. Salve o rascunho antes de sair.</p>}
+  {media.length>0&&<p className="chn-note">Mídias preservadas nesta sessão. Salve o rascunho antes de fechar o navegador.</p>}
 
   <div className="chn-reply-extra">
    {admin&&<div className="chn-sign-row">
