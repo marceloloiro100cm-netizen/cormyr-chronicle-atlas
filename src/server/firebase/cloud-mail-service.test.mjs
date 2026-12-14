@@ -1621,3 +1621,25 @@ test('narrator can continue a delivered individual thread without a player respo
  assert.equal(row.recipientHouseId,'house-a');
  assert.equal(row.originHouseId,null);
 });
+
+test('draft from a closed week can be edited and delivered in the current week with its action charged once',async()=>{
+ const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+ const house='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+ f.records.set(house,{...f.records.get(house),region:'Dragon Coast'});
+ f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':2,'2':2}});
+ const draft=await service.send(sampleToken,req({requestKey:'older-draft-action',recipientKind:'narrator',recipientHouseId:null,draft:true,deliveryRound:3}));
+ const counter3=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:1');
+ assert.equal(f.records.has(counter3),false);
+ const gate='campaignMailRuntime/'+snapshot;
+ f.records.set(root,{...f.records.get(root),openRound:4});
+ f.records.set(gate,{...f.records.get(gate),openRound:4});
+ await service.edit(sampleToken,{letterId:draft.id,expectedVersion:1,subject:'Ação revisada',content:'Texto atualizado'});
+ const scheduled=await service.schedule(sampleToken,{letterId:draft.id,expectedVersion:2,deliveryRound:4});
+ assert.equal(scheduled.state,'delivered');
+ assert.equal(scheduled.deliveryRound,4);
+ const counter4=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1');
+ assert.equal(f.records.get(counter4).count,1);
+ await service.cancel(sampleToken,{letterId:draft.id,expectedVersion:3});
+ assert.equal(f.records.get(counter4).count,0);
+ assert.equal(f.records.has(counter3),false);
+});
