@@ -85,7 +85,7 @@ export function projectCloudLetters(docs:readonly {id:string;data:()=>unknown}[]
    creation_week:m['creationRound'],delivery_week:m['deliveryRound'],
    // Marcação da economia de ações; null quando a regra estava desligada.
    action_priority:m['actionPriority']??null,
-    ...(Number.isSafeInteger(m['priorityChargeRound'])?{priority_charge_round:m['priorityChargeRound']}:{}),
+    ...(Number.isSafeInteger(m['priorityChargeRound'])?{priority_charge_round:m['priorityChargeRound'],priority_refunded:m['priorityRefunded']===true,priority_from_reservation:typeof m['priorityReservationId']==='string'}:{}),
    // A Narrator batch to several Houses is a group-wide ("geral") letter.
    letter_number:null,letter_kind:m['originHouseId']===null&&m['batchKey']!==undefined?'geral':'reservada',
    court_member_id:m['courtMemberId']??null,court_assignment:m['courtAssignment']??null,
