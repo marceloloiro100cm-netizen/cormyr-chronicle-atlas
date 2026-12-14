@@ -464,7 +464,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
   const [recentSigs,setRecentSigs]=useState<string[]>(()=>loadRecentSignatures());
   const linkCatalog=useMailLinkCatalog(Boolean(c.root.court_member_id||c.root.military_unit_id));
   // Economia de ações: o interruptor vem do mesmo catálogo, sempre carregado para o Narrador.
-  const actionEconomy=useMailLinkCatalog(true).data?.actionEconomy===true;
+  const actionEconomy=false; // Narrador não consome prioridades
   const {courtLabel,unitLabel}=resolveLinkNames(linkCatalog.data?.houses,c.root.court_member_id,c.root.military_unit_id);
   const consequences=useQuery({queryKey:['letter-consequences',uid,c.root.id],enabled:!trashMode,queryFn:async()=>{
     const r=await workspaceDb.from('campaign_letter_consequences').select('*').eq('letter_id',c.root.id);
