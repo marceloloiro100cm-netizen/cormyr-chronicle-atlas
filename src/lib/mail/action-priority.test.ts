@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {originalMailSend,originalMailReply,OriginalMailBridgeError} from './firebase-original-send';
-import {actionEconomyEnabled,isActionPriority,ACTION_ECONOMY_FLAG,ACTION_PRIORITIES} from '../../server/firebase/mail-action-priority.mjs';
+import {actionEconomyEnabled,isActionPriority,ACTION_ECONOMY_FLAG,ACTION_PRIORITIES,ACTION_PRIORITY_CHOICES,ACTION_PRIORITY_LABELS,priorityLimits,needsActionPriority,countsAsPriority} from '../../server/firebase/mail-action-priority.mjs';
 import {deliveryOptions} from '../../server/firebase/cloud-mail-delivery-core.mjs';
 import {RUNTIME_APPROVALS} from '../firebase-workspace/runtime-approvals';
 
@@ -31,10 +31,23 @@ describe('economia de ações: regra e marcação',()=>{
   expect(actionEconomyEnabled([])).toBe(false);
  });
 
- it('aceita apenas Alta, Baixa ou Ignorado',()=>{
+ it('mostra duas opções e preserva as três chaves legadas',()=>{
+  expect([...ACTION_PRIORITY_CHOICES]).toEqual(['alta','ignorado']);
+  expect(ACTION_PRIORITY_LABELS.alta).toBe('Prioridade');
+  expect(ACTION_PRIORITY_LABELS.ignorado).toBe('Negligenciado');
   expect([...ACTION_PRIORITIES]).toEqual(['alta','baixa','ignorado']);
   for(const ok of ['alta','baixa','ignorado'])expect(isActionPriority(ok)).toBe(true);
   for(const bad of ['media',null,undefined,'',1,'ALTA'])expect(isActionPriority(bad)).toBe(false);
+ });
+
+ it('distingue os grupos e isenta diplomacia, Narrador e rascunhos',()=>{
+  expect(priorityLimits({missivePriorityLimits:{'1':0,'2':4}})).toEqual({'1':0,'2':4});
+  expect(priorityLimits({})).toEqual({'1':null,'2':null});
+  expect(needsActionPriority(true,'jogador','narrator')).toBe(true);
+  expect(needsActionPriority(true,'jogador','house')).toBe(false);
+  expect(needsActionPriority(true,'narrador','house')).toBe(false);
+  expect(needsActionPriority(true,'jogador','narrator',true)).toBe(false);
+  expect(countsAsPriority('ignorado')).toBe(false);
  });
 
  it('o envio carrega a marcação quando ela existe e não muda o envio antigo',()=>{
