@@ -609,7 +609,9 @@ async function loadHouseHistory(h){
  target.innerHTML='<p role="status">Carregando história…</p>';
  if(!h.historyPath&&!h.publicNarrative){showNotice(emptyMessage);return;}
  try{
-  let doc=h.publicNarrative?{text:h.publicNarrative}:historyCache.get(h.historyPath);
+  // The live narrative is Portuguese; in the English archive the translated file wins.
+  const preferFile=window.CORMYR_CONTENT_LOCALE==='en'&&h.historyPath;
+  let doc=h.publicNarrative&&!preferFile?{text:h.publicNarrative}:historyCache.get(h.historyPath);
   if(!doc){
    const response=await fetch(h.historyPath);
    if(!response.ok)throw new Error('HTTP '+response.status);

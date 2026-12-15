@@ -160,20 +160,103 @@
   const originalDescription = descriptionTag ? descriptionTag.getAttribute('content') : null;
   function translateHead() {
     // Only the Atlas home page carries the site title; other pages keep their own.
-    if (originalTitle !== HEAD.pt[0]) return;
-    document.title = locale === 'pt' ? originalTitle : HEAD[locale][0];
+    // In the English archive those pages (the calendar) get their own title translated.
+    if (originalTitle !== HEAD.pt[0]) {
+      const pageTitle = EN ? lookup(originalTitle) : null;
+      if (pageTitle !== null && document.title !== pageTitle) document.title = pageTitle;
+      return;
+    }
+    // app.js names each view in the tab title ("Nobreza · Atlas de Cormyr").
+    // In the English archive that view title is translated in place.
+    if (EN && document.title !== originalTitle && document.title !== HEAD[locale][0]) {
+      const viewTitle = lookup(document.title);
+      if (viewTitle !== null) {
+        if (document.title !== viewTitle) document.title = viewTitle;
+        return;
+      }
+    }
+    const siteTitle = locale === 'pt' ? originalTitle : HEAD[locale][0];
+    // Assign only on change: the English title observer would otherwise loop.
+    if (document.title !== siteTitle) document.title = siteTitle;
     if (descriptionTag) descriptionTag.setAttribute('content', locale === 'pt' ? originalDescription : HEAD[locale][1]);
   }
+  // The English archive (data.en.js, histories.en, regions.en) is chosen by
+  // locale-boot.js before the page scripts run, and it brings language.en.js:
+  // the reviewed English wording of every interface string, plus patterns for
+  // strings that carry a name or a number. Other languages keep the Portuguese
+  // archive, so moving into or out of English reloads the page.
+  const CONTENT_LOCALE = window.CORMYR_CONTENT_LOCALE === 'en' ? 'en' : 'pt';
+  const contentLocaleFor = function (code) { return code === 'en' ? 'en' : 'pt'; };
+  const EN = window.CORMYR_LANGUAGE_EN && CONTENT_LOCALE === 'en' ? window.CORMYR_LANGUAGE_EN : null;
+  const EN_TEXT = EN && EN.text ? EN.text : {};
+  const EN_PATTERNS = EN && Array.isArray(EN.patterns) ? EN.patterns.map(function (entry) {
+    try { return [new RegExp(entry[0]), entry[1]]; } catch (_) { return null; }
+  }).filter(Boolean) : [];
+  function englishFor(key) {
+    if (Object.prototype.hasOwnProperty.call(EN_TEXT, key)) return EN_TEXT[key];
+    for (let i = 0; i < EN_PATTERNS.length; i++) {
+      const match = EN_PATTERNS[i][0].exec(key);
+      if (!match) continue;
+      const groups = match.groups || {};
+      return EN_PATTERNS[i][1].replace(/\{(\w+)\}/g, function (all, name) {
+        const value = groups[name];
+        if (value === undefined) return all;
+        return Object.prototype.hasOwnProperty.call(EN_TEXT, value) ? EN_TEXT[value] : value;
+      });
+    }
+    // Labels joined with " · " (region · classification, group · kind).
+    if (key.indexOf(' · ') > 0) {
+      let changed = false;
+      const parts = key.split(' · ').map(function (part) {
+        if (!Object.prototype.hasOwnProperty.call(EN_TEXT, part)) return part;
+        changed = true;
+        return EN_TEXT[part];
+      });
+      if (changed) return parts.join(' · ');
+    }
+    // Sentences that the page joins into one paragraph, when every one is known.
+    const sentences = key.split(/(?<=[.!?])\s+/);
+    if (sentences.length > 1 && sentences.every(function (part) {
+      return Object.prototype.hasOwnProperty.call(EN_TEXT, part);
+    })) return sentences.map(function (part) { return EN_TEXT[part]; }).join(' ');
+    // A known label behind a symbol ("✦ Relva Verde").
+    const marked = /^([^\p{L}\d]+)(\p{L}.*)$/u.exec(key);
+    if (marked && Object.prototype.hasOwnProperty.call(EN_TEXT, marked[2])) return marked[1] + EN_TEXT[marked[2]];
+    return null;
+  }
+  // Harptos dates built by the calendar: "12 de Tarsakh de 1522 CV" -> "12 Tarsakh 1522 DR".
+  const HARPTOS = 'Hammer|Alturiak|Ches|Tarsakh|Mirtul|Kythorn|Flamerule|Eleasis|Eleint|Marpenoth|Uktar|Nightal';
+  const DAY_MONTH_YEAR = new RegExp('\\b(\\d{1,2}) de (' + HARPTOS + ') de (\\d{3,4}) CV\\b', 'g');
+  const MONTH_YEAR = new RegExp('\\b(' + HARPTOS + ') de (\\d{3,4}) CV\\b', 'g');
+  function englishDates(text) {
+    return text.replace(DAY_MONTH_YEAR, '$1 $2 $3 DR').replace(MONTH_YEAR, '$1 $2 DR')
+      .replace(/\b(\d{3,4}(?:–\d{3,4})?) CV\b/g, '$1 DR');
+  }
+  function lookup(text) {
+    const key = text.trim();
+    if (!key || locale === 'pt') return null;
+    if (locale === 'en' && EN) {
+      const english = englishFor(key);
+      if (english !== null) return englishDates(english);
+      const dated = englishDates(key);
+      if (dated !== key) return dated;
+    }
+    const translations = UI[key];
+    return translations ? translations[LANGUAGES.indexOf(locale)-1] : null;
+  }
   const textFor = function (original) {
-    const translations = UI[original.trim()];
-    if (!translations || locale === 'pt') return original;
-    const replacement = translations[LANGUAGES.indexOf(locale)-1];
-    return original.replace(original.trim(), replacement);
+    const replacement = lookup(original);
+    if (replacement === null) return original;
+    return original.replace(original.trim(), function () { return replacement; });
   };
+  function translatable(text) {
+    const key = text.trim();
+    return Boolean(UI[key]) || (EN !== null && englishFor(key) !== null);
+  }
   function translateText(node) {
     if (!originals.has(node)) originals.set(node, node.nodeValue);
     const source = originals.get(node);
-    if (!UI[source.trim()]) return;
+    if (!translatable(source)) return;
     const translated = textFor(source);
     if (node.nodeValue !== translated) node.nodeValue = translated;
   }
@@ -183,7 +266,7 @@
     if (!saved) { saved = {}; originalAttributes.set(el, saved); }
     ATTRIBUTES.forEach(function (name) {
       if (!(name in saved) && el.hasAttribute(name)) saved[name] = el.getAttribute(name);
-      if (name in saved && UI[saved[name].trim()]) {
+      if (name in saved && translatable(saved[name])) {
         const translated = textFor(saved[name]);
         if (el.getAttribute(name) !== translated) el.setAttribute(name, translated);
       }
@@ -271,6 +354,8 @@
     locale = button.dataset.locale;
     persist(locale, true);
     applyLocale();
+    // Only English has a translated archive; reload to load or drop it.
+    if (contentLocaleFor(locale) !== CONTENT_LOCALE) window.location.reload();
   });
   const observer = new MutationObserver(function (mutations) {
     mutations.forEach(function (mutation) {
@@ -282,5 +367,7 @@
     });
   });
   observer.observe(document.body, {childList:true,subtree:true});
+  const titleElement = document.querySelector('title');
+  if (titleElement && EN) new MutationObserver(translateHead).observe(titleElement, {childList:true,characterData:true,subtree:true});
   applyLocale();
 })();
