@@ -7,28 +7,38 @@
  const clean=value=>String(value??'').replace(/\uFEFF/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
  const normalize=value=>clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
   .replace(/[“”"']/g,'').replace(/\s*cv\b/gi,' CV').replace(/\s+/g,' ')
-  .replace(/[.,;:!?]+$/g,'').replace(/^casa\s+/,'').trim();
- const isMissingPlace=value=>/^(?:sem cidade|sem castelo|não informado|nao informado|não definido|nao definido|—|-)?$/i.test(clean(value));
+  .replace(/[.,;:!?]+$/g,'').replace(/^(?:casa|house)\s+/,'').trim();
+ const isMissingPlace=value=>/^(?:sem cidade|sem castelo|não informado|nao informado|não definido|nao definido|no city|no castle|none|not recorded|not stated|—|-)?$/i.test(clean(value));
  const labelKeys={
   nome:'leader',idade:'age',raca:'race',titulo:'titles',titulos:'titles',
   suserano:'suzerain',fundacao:'founding',brasao:'symbol',cores:'colors',
   lema:'motto',castelo:'castle',cidade:'city',
+  // English archive (histories.en): same fields under the translated labels.
+  name:'leader',age:'age',race:'race',title:'titles',titles:'titles',
+  liege:'suzerain',founded:'founding',arms:'symbol',colors:'colors','house colors':'colors',
+  motto:'motto',castle:'castle',city:'city',
  };
- const sourceLabels=new Set(Object.keys(labelKeys).concat(['fama','vassalos','mansao em suzail','regente','regencia','condicao','precedencia','ramo']));
+ const sourceLabels=new Set(Object.keys(labelKeys).concat(['fama','vassalos','mansao em suzail','regente','regencia','condicao','precedencia','ramo',
+  'renown','vassals','manor in suzail','regent','regency','condition','precedence','branch']));
  const hues={
   branco:'#f5f1e8',preto:'#25252c',vermelho:'#a93236',azul:'#356ca4',
   verde:'#48764a',roxo:'#714c82',prata:'#aeb9c5',ouro:'#c79a37',
   dourado:'#c79a37',amarelo:'#d4b348',laranja:'#cf742f',bronze:'#ad7849',
   cinza:'#85858b',marrom:'#806044',vinho:'#772f4e',lilas:'#ac8bb7',
   ferro:'#66656b',ambar:'#cd923e',rosa:'#b77390',
+  white:'#f5f1e8',black:'#25252c',red:'#a93236',blue:'#356ca4',green:'#48764a',purple:'#714c82',
+  silver:'#aeb9c5',gold:'#c79a37',golden:'#c79a37',yellow:'#d4b348',orange:'#cf742f',
+  gray:'#85858b',grey:'#85858b',brown:'#806044',wine:'#772f4e',lilac:'#ac8bb7',iron:'#66656b',amber:'#cd923e',pink:'#b77390',
  };
  function colorTokens(value){
   const raw=clean(value);
   if(!raw)return [];
-  const parts=raw.split(/\s*(?:,|&|\be\b)\s*/i).map(clean).filter(Boolean);
+  const parts=raw.split(/\s*(?:,|&|\be\b|\band\b)\s*/i).map(clean).filter(Boolean);
   return parts.map(part=>{
    const label=part.charAt(0).toLocaleUpperCase('pt-BR')+part.slice(1);
-   const key=normalize(part).split(/[\s-]/)[0];
+   const words=normalize(part).split(/[\s-]/);
+   // English puts the shade first ("Sky blue"), so fall back to any colour word.
+   const key=hues[words[0]]?words[0]:words.find(word=>hues[word]);
    return {label,swatch:hues[key]||null};
   });
  }
@@ -76,7 +86,7 @@
   return {preface,supplemental,body};
  }
  /* Somente a apresentação da história; não modifica documentos nem as fichas principais. */
- const absentMetadata=/^(?:-|—|–|n\/?a|n\.?\s*a\.?|não\s+informad[oa]s?|nao\s+informad[oa]s?|não\s+definid[oa]s?(?:\s+no\s+acervo)?|nao\s+definid[oa]s?(?:\s+no\s+acervo)?|sem\s+(?:vassal(?:o|os)|cidade|castelo|fama|registro)|nenhum(?:a|s|as)?)$/i;
+ const absentMetadata=/^(?:-|—|–|n\/?a|n\.?\s*a\.?|não\s+informad[oa]s?|nao\s+informad[oa]s?|não\s+definid[oa]s?(?:\s+no\s+acervo)?|nao\s+definid[oa]s?(?:\s+no\s+acervo)?|sem\s+(?:vassal(?:o|os)|cidade|castelo|fama|registro)|nenhum(?:a|s|as)?|none|no\s+(?:vassals?|city|castle|renown|record)|not\s+(?:recorded|stated))$/i;
  function metadataVisible(value){
   const plain=clean(value).replace(/[.!;,\s]+$/g,'').trim();
   return Boolean(plain)&&!absentMetadata.test(plain);
