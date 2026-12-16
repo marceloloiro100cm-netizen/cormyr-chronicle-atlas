@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import type {CharacterV2,CharacterSkillId} from '@/lib/character-v2/schema';
 import {CHARACTER_SKILL_IDS,CHARACTER_SKILL_LABELS} from '@/lib/character-v2/schema';
 import {findCharacterTrait,type CharacterTrait} from '@/lib/character-v2/catalog';
@@ -80,17 +81,18 @@ export function CharacterStatus({name,role,reviewStatus,stats}:{
  name:string;role:string;reviewStatus:string;
  stats?:{combatDefense?:number|null;intrigueDefense?:number|null;health?:number|null;composure?:number|null;movement?:number|null;running?:number|null};
 }){
+ const {t}=useTranslation();
  const cells=[
   ['Defesa de Combate',stats?.combatDefense],['Defesa de Intriga',stats?.intrigueDefense],
   ['Saúde',stats?.health],['Compostura',stats?.composure],
   ['Movimento',stats?.movement],['Corrida',stats?.running],
  ] as const;
  return <section className="character-v2-status" aria-label={'Resumo de '+name}>
-  <header><div><p>FICHA DE PERSONAGEM · V2</p><h3>{name}</h3><span>{role}</span></div>
+  <header><div><p>{t('workspace.character.title')}</p><h3>{name}</h3><span>{role}</span></div>
    <small>{reviewStatus==='approved'?'Verificado':'Prévia — requer conferência'}</small></header>
   <dl className="character-v2-stats">{cells.map(([label,value])=><div key={label}>
     <dt>{label}</dt><dd>{value===null||value===undefined?'—':value}</dd></div>)}</dl>
-  <p className="character-v2-disclaimer">{stats?'Prévia com fórmulas conferidas e efeitos aprovados; não substitui a ficha oficial até homologação.':'Cálculos e modificadores serão ativados após validação do motor de regras; nenhum bônus é presumido nesta prévia.'}</p>
+  <p className="character-v2-disclaimer">{t(stats?'workspace.character.checked':'workspace.character.pending')}</p>
  </section>;
 }
 /** Lote 03: composição apenas de LEITURA. Não substituir a ficha atual antes do lote 12. */

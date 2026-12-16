@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {MailSummary} from './MailSummary';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
@@ -26,7 +27,7 @@ import {
   type MailRow,type ReplyRow,type Conversation,type QueueId,type QueueContext,
 } from './chancelaria-model';
 import {narrationGroupIdForRegion} from '@/lib/mail-groups';
-import {countsAsPriority} from '../../../server/firebase/mail-action-priority.mjs';
+import {weeklyOutbox} from './weekly-outbox';
 import './chancelaria-narrador.css';
 import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 
@@ -50,16 +51,18 @@ async function allMail(trash:boolean,previous?:MailPage):Promise<MailPage>{
 }
 
 const PLAYER_QUEUES:QueueId[]=['attention','yourturn','waiting','scheduled','drafts','trash','all'];
-const QUEUE_TEXT:Record<QueueId,[string,string,string]>={
-  attention:['Precisa de atenção','Cartas ou respostas novas para você','alert'],
-  yourturn:['Sua vez','A última palavra não é sua','reply'],
+function queueText(t:ReturnType<typeof useTranslation>['t']):Record<QueueId,[string,string,string]>{
+ return {
+  attention:['Precisa de atenção',t('workspace.mail.incoming'),'alert'],
+  yourturn:['Sua vez',t('workspace.mail.replyDue'),'reply'],
   waiting:['Aguardando outros','Você escreveu por último','wait'],
   mediation:['Mediação','Cartas entre Casas (acompanhamento)','scale'],
   scheduled:['Programadas','Saem quando a semana delas abrir','hour'],
   drafts:['Rascunhos','Ainda não enviadas','file'],
   trash:['Lixeira','Canceladas ou excluídas, com restauração','trash'],
   all:['Todas','Tudo o que você pode ler','inbox'],
-};
+ };
+}
 const plain=(text:string)=>text.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[#*_>`]/g,'').replace(/\s+/g,' ').trim();
 const str=(value:unknown)=>typeof value==='string'&&value?value:null;
 type Compose={subject:string;content:string}|null|false;
@@ -79,6 +82,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   onManage?:((house:string)=>void)|undefined;onClassic?:(()=>void)|undefined;
 }){
   const qc=useQueryClient();
+  const {t}=useTranslation();
+  const QUEUE_TEXT=queueText(t);
   const admin=data.admin,uid=data.user.id;
   const narrow=useMedia(NARRATOR_NARROW);
   const [queueParam]=useUrlParam('pasta','attention');
@@ -152,20 +157,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     viewerPlayerId:me?.id??null,viewerRosterHouseId:me?.roster_house_id??null};
 
   // Resumo da atividade do jogador na semana aberta.
-  const weekStats=useMemo(()=>{
-    if(openRound===null)return {sent:0,drafts:0,marked:0};
-    let sent=0,drafts=0,marked=0;
-    for(const l of mail.data?.letters??[]){
-      if(l.deleted_at||l.sender_user_id!==uid)continue;
-      if(l.publication_state==='draft'&&l.creation_week===openRound)drafts++;
-      else if((l.creation_week===openRound||l.delivery_week===openRound)&&l.publication_state!=='draft'){
-        sent++;
-        // Economia de ações: missivas desta semana já marcadas pelo jogador.
-        if(l.creation_week===openRound&&!l.recipient_house_id&&!l.recipient_player_id&&countsAsPriority(l['action_priority']))marked++;
-      }
-    }
-    return {sent,drafts,marked};
-  },[mail.data?.letters,openRound,uid]);
+  const weekStats=useMemo(()=>weeklyOutbox(mail.data?.letters??[],uid,openRound),[mail.data?.letters,openRound,uid]);
 
   const selectedDecisionRound=decisionWeek==='current'?openRound:decisionWeek==='all'?null:Number(decisionWeek);
   const inScope=(c:Conversation)=>{
@@ -350,9 +342,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           <p className="chn-eyebrow">
             {openRound?`Semana ${openRound} aberta`:'Sem semana aberta'}
             {clock?' · '+formatCampaignPeriod(clock):''}
-            {openRound!==null?` · ${weekStats.sent} enviada${weekStats.sent===1?'':'s'} esta semana`:''}
-            {weekStats.drafts>0?` · ${weekStats.drafts} rascunho${weekStats.drafts===1?'':'s'}`:''}
-
+            {openRound!==null&&<> · {t('workspace.mail.delivered')} {weekStats.sent}</>}
+            {weekStats.drafts>0&&<> · {t('workspace.mail.drafts')} {weekStats.drafts}</>}
           </p>
           <h2>Chancelaria de Missivas</h2>
         </div>
@@ -366,7 +357,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           <Icon name="castle" size={16}/>Minha Casa</button>}
         {actionEconomy&&<button type="button" className="chn-btn chn-btn--sm" disabled={openRound===null} aria-expanded={showSummary} onClick={()=>setShowSummary(v=>!v)}>Balanço semanal</button>}
         {!admin&&<MailDownloadMenu busy={exporting}
-          title="Baixa todas as missivas que você pode ler, sem os filtros da tela: PDF para ler e imprimir, MD para a sua IA."
+          title={t('workspace.mail.myDownload')}
           onDownload={format=>void downloadMail(format)}/>}
         <button type="button" className="chn-btn chn-filters-btn" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
           <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
@@ -392,7 +383,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           <input id="chp-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar em cartas, casas e respostas" aria-label="Buscar"/></div>
         <label className="chn-inline">Semana<select value={week} onChange={e=>setWeek(e.target.value)}>
           <option value="">Todas</option>{weeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
-        {activeFilters>0&&<span className="chn-factive">{activeFilters} filtro(s) ativo(s) · <button type="button" className="chn-link" onClick={resetFilters}>Limpar</button></span>}
+        {activeFilters>0&&<span className="chn-factive">{t('workspace.mail.filters')} · {activeFilters} · <button type="button" className="chn-link" onClick={resetFilters}>Limpar</button></span>}
       </div>
     </section>
 
@@ -479,6 +470,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     if(r.error)throw r.error;return (r.data??[]) as unknown as LetterConsequenceRow[];
   }});
 
+  const {t}=useTranslation();
   const currentPlayer=data.players.find(p=>p.user_id===uid);
   const target=c.replyTarget(uid,admin,editHouses,currentPlayer?.id,currentPlayer?.roster_house_id);
   const historicalReplyId=c.replyToHistoricalId(uid,admin,editHouses);
@@ -631,7 +623,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       {!trashMode&&!replyRequiresPriority&&(actionable||noAction)&&(noAction
         ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title="Retorna esta conversa para a fila Sua vez" onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title="Dispensa resposta: tira de Sua vez e mantém em Todas" onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
-      {!trashMode&&c.root.publication_state==='delivered'&&<button type="button" className="chn-btn chn-btn--sm" onClick={onForward}><span className="chn-bl">↪ Encaminhar</span></button>}
+      {!trashMode&&c.root.publication_state==='delivered'&&<button type="button" className="chn-btn chn-btn--sm" onClick={onForward}><span aria-hidden="true">↪</span>{t('workspace.mail.forward')}</button>}
     </div>
 
     <div className="chn-rbody">
@@ -691,6 +683,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       uploadStatus={uploadStatus}
       note={<>Rascunho salvo automaticamente neste navegador · <kbd>Ctrl+Enter</kbd> envia</>}
       onCopyThread={copyWholeThread}
+      betweenHouses={c.kind==='entre'}
+      balanceKnown={Boolean(quota)}
       actionEconomy={replyRequiresPriority}
       sendBlocked={noBalance}
       actionCost={reserved?0:1}
@@ -703,25 +697,40 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
 }
 
 function PriorityBalance({balances,round,syncing,updatedAt,failed}:{balances?:PriorityBalances|undefined;round:number;syncing:boolean;updatedAt:number;failed:boolean}){
+ const {t}=useTranslation();
  const entries=Object.entries(balances??{});
  return <div className="chn-action-balance" role="status" aria-live="polite" aria-label="Saldo de prioridades">
-  <span className="chn-balance-label">Ações disponíveis · Semana {round}<small className="chn-sync-status">{failed?'Saldo indisponível':syncing?'Sincronizando…':updatedAt?'Sincronizado às '+new Date(updatedAt).toLocaleTimeString(CAMPAIGN_LOCALE_TAG,{hour:'2-digit',minute:'2-digit'}):'Consultando…'}</small></span>
-  {entries.length===0?<span>Consultando saldo…</span>:entries.map(([group,b])=><div key={group} className="chn-balance-value" data-empty={b.limit!==null&&b.used>=b.limit?'true':undefined}>
-   {entries.length>1&&<small>Grupo {group}</small>}
-   <strong>{b.limit===null?`${b.used} usadas`:`${Math.max(0,b.limit-b.used)} de ${b.limit}`}</strong>
-   <small>{Math.max(0,b.used-(b.reserved??0))} executadas · {b.reserved??0} reservadas</small>
-   {b.limit!==null&&<progress aria-label={`Prioridades disponíveis grupo ${group}`} value={Math.max(0,b.limit-b.used)} max={Math.max(1,b.limit)}/>}
-  </div>)}
+  <span className="chn-balance-label">{t('workspace.mail.balance')} · {t('workspace.mail.week',{week:round})}
+   {!failed&&entries.length>0&&<small className="chn-sync-status">{syncing?t('workspace.mail.syncing'):updatedAt?
+    t('workspace.mail.synced',{time:new Date(updatedAt).toLocaleTimeString(CAMPAIGN_LOCALE_TAG,{hour:'2-digit',minute:'2-digit'})}):''}</small>}
+  </span>
+  {failed?<span>{t('workspace.mail.failed')}</span>:entries.length===0?
+   <span>{balances?t('workspace.mail.noGroup'):t('workspace.mail.checking')}</span>:
+   entries.map(([group,b])=>{
+    const left=b.limit===null?null:Math.max(0,b.limit-b.used);
+    return <div key={group} className="chn-balance-value" data-empty={left===0||undefined}>
+     {entries.length>1&&<small>{t('workspace.mail.group',{id:group})}</small>}
+     <strong>{b.limit===null?t('workspace.mail.unlimited'):t('workspace.mail.limit',{left:left??0,limit:b.limit})}</strong>
+     <small>{t('workspace.mail.done')} {Math.max(0,b.used-(b.reserved??0))} · {t('workspace.mail.held')} {b.reserved??0}</small>
+     {b.limit!==null&&b.limit>0&&<progress aria-label={t('workspace.mail.balance')+' · '+t('workspace.mail.group',{id:group})} value={left??0} max={b.limit}/>}
+    </div>;
+   })}
  </div>;
 }
 
 function WeeklySummary({conversations,ctx,balances,onSelect}:{conversations:Conversation[];ctx:QueueContext;balances:PriorityBalances|undefined;onSelect:(id:string)=>void}){
+ const {t}=useTranslation();
  const round=ctx.openRound;
  const buckets=(['prioritaria','negligenciada','pendente'] as const).map(state=>({state,items:conversations.filter(c=>matchesPlayerDecision(c,ctx,state,round))}));
  const diplomacy=conversations.flatMap(c=>c.letters).filter(m=>m.sender_user_id===ctx.uid&&!m.deleted_at&&m.publication_state==='delivered'&&m.delivery_week===round&&Boolean(m.recipient_house_id||m.recipient_player_id)).length;
  const entries=Object.entries(balances??{});
- return <section className="chn-week-summary" aria-label="Balanço semanal"><p>Revise as escolhas antes do encerramento. Assuntos com várias decisões podem aparecer em mais de uma categoria.</p>
- <div className="chn-summary-stats">{entries.map(([group,b])=><span key={group}>Grupo {group}: {b.used-(b.reserved??0)} executadas · {b.reserved??0} reservadas · {b.limit===null?'sem limite':Math.max(0,b.limit-b.used)+' disponíveis'}</span>)}<span>{diplomacy} envios diplomáticos · gratuitos</span></div>
+ return <section className="chn-week-summary" aria-label="Balanço semanal"><p>{t('workspace.mail.weekHint')}</p>
+ <div className="chn-summary-stats">
+  {entries.map(([group,b])=><span key={group}>
+   <b>{t('workspace.mail.group',{id:group})}</b> · {t('workspace.mail.done')} {Math.max(0,b.used-(b.reserved??0))} · {t('workspace.mail.held')} {b.reserved??0} · {b.limit===null?t('workspace.mail.unlimited'):t('workspace.mail.balance')+' '+Math.max(0,b.limit-b.used)}
+  </span>)}
+  <span>{t('workspace.mail.diplomacy')} · {diplomacy}</span>
+ </div>
  {buckets.map(({state,items})=><details key={state} open={state==='pendente'&&items.length>0||undefined}><summary>{state==='prioritaria'?'Priorizados':state==='negligenciada'?'Negligenciados':'Sem decisão'} ({items.length})</summary>{items.length===0?<p>Nenhum assunto.</p>:<ul>{items.map(c=><li key={c.root.id}><button type="button" className="chn-link" onClick={()=>onSelect(c.root.id)}>{c.root.subject}</button>{queueMembers('drafts',[c],ctx).length>0?' · Rascunho':''}{state==='negligenciada'&&consecutiveNeglectedWeeks(c,round)>1?' · '+consecutiveNeglectedWeeks(c,round)+' semanas consecutivas':''}</li>)}</ul>}</details>)}
  </section>;
 }

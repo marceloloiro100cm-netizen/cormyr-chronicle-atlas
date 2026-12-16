@@ -84,3 +84,19 @@
 .folha-intel-notebook details p{white-space:pre-wrap;max-height:12rem;overflow:auto}
 .folha-intel-notebook summary,.intel-archive{cursor:pointer;font:.85rem system-ui,sans-serif;color:#622940}
 .folha-intel-notebook details button{padding:8px 10px 8px 0}
+
+/* Cabeçalho compacto e leitura de nomes e assuntos longos. */
+.folha-intel .folha-intel-hero{padding:16px 20px;gap:12px;grid-template-columns:minmax(0,1fr) auto}
+.folha-intel .folha-intel-kicker{margin:0}
+.folha-intel .folha-intel-hero h3{font-size:clamp(1.5rem,3vw,2rem);margin:5px 0 0}
+.folha-intel .folha-intel-readonly{align-items:center;padding:8px 12px}
+.folha-intel :is(.folha-intel-item-head,.folha-intel-source,.folha-intel-thread,.folha-intel-stats span){overflow-wrap:anywhere}
+.folha-intel .folha-intel-actions button{white-space:normal;height:auto;min-height:36px;text-align:start}
+.folha-intel .folha-intel-filter-fields{gap:9px}
+.folha-intel .folha-intel-stats>div{grid-template-columns:24px minmax(0,1fr)}
+@media(max-width:790px){
+ .folha-intel .folha-intel-hero{grid-template-columns:minmax(0,1fr);padding:14px}
+ .folha-intel .folha-intel-readonly{justify-self:start;border:0;background:none;padding:0}
+ .folha-intel :is(.folha-intel-sidebar,.folha-intel-panel,.folha-intel-stream,.folha-intel-filter-fields label){min-width:0}
+ .folha-intel .folha-intel-layout{grid-template-columns:minmax(0,1fr)}
+}

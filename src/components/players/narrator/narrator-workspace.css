@@ -108,3 +108,20 @@
 
 /* Menus como links (botão direito > abrir em nova guia): mesma aparência dos botões. */
 a.nw-nav-btn,a.nw-brand,a.nw-week,.nw-more a{text-decoration:none}
+
+/* Conselho: alinhar as ações mesmo quando faltam dados da Casa. */
+.nw-council .nw-house-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,292px),1fr));gap:16px}
+.nw-council .nw-house-card{min-width:0;padding:16px;gap:14px;overflow-wrap:anywhere}
+.nw-council .nw-house-head{align-items:center}
+.nw-council .nw-house-head>div{min-width:0}
+.nw-council .nw-facts{grid-template-columns:4.25rem minmax(0,1fr);row-gap:5px;font-size:13px}
+.nw-council .nw-facts:empty{display:none}
+.nw-council .nw-house-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;padding-top:12px;border-top:1px solid var(--nw-line)}
+.nw-council .nw-house-actions .nw-btn{min-width:0;min-height:38px;padding:6px 3px;gap:4px;white-space:normal;line-height:1.25}
+.nw-more,.nw-menu{max-height:80dvh;overflow-y:auto}
+.nw-main .nw-council-admin .campaign-toolbar{flex-wrap:wrap;align-items:center;margin-top:0}
+.nw-council-admin .campaign-toolbar select{min-width:0;max-width:100%}
+@media(max-width:420px){
+ .nw-council .nw-house-card{padding:12px}
+ .nw-council .nw-house-actions .nw-btn{flex-direction:column;min-height:50px}
+}

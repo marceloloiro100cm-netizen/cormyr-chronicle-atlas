@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useEditorNotebook} from './use-editor-notebook';
 import {indexReceipts} from './chancelaria/chancelaria-model';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -42,6 +43,7 @@ export function EditorMailReader({userId}:{userId:string}){
 }
 
 function Reader({userId}:{userId:string}){
+  const {t}=useTranslation();
   const qc=useQueryClient();
   const firebase=firebaseWorkspaceClient()!==null;
   const [filters,setFilters]=useState({text:'',number:'',kind:'',read:'',group:'',house:'',origin:''});
@@ -131,12 +133,11 @@ function Reader({userId}:{userId:string}){
       <div className="folha-intel-hero-copy">
         <p className="folha-intel-kicker"><ShieldCheck size={16}/> ACERVO CONFIDENCIAL · ACESSO EDITORIAL</p>
         <h3>Entrelinhas de Cormyr</h3>
-        <p>Cartas, rumores e relatos de bastidores. Investigue conexões entre as Casas, encontre pistas e transforme os melhores achados em pautas para A Folha Sem Selo.</p>
       </div>
-      <div className="folha-intel-readonly"><Eye size={17}/> Consulta exclusiva: nenhuma correspondência pode ser enviada ou respondida por aqui.</div>
+      <div className="folha-intel-readonly"><Eye size={17}/> {t('workspace.editor.only')}</div>
     </header>
     <div className="folha-intel-stats" aria-label="Indicadores da investigação">
-      <div><Newspaper size={21}/><strong>{mailbox.data?.total??'—'}</strong><span>Informes encontrados</span></div>
+      <div><Newspaper size={21}/><strong>{mailbox.data?.total??'—'}</strong><span>{t('workspace.editor.letters')}</span></div>
       <div><Search size={21}/><strong>{mailbox.data?unreadOnPage:'—'}</strong><span>Ainda não lidos nesta página</span></div>
       <div><Flame size={21}/><strong>{furos.size}</strong><span>Possíveis furos marcados</span></div>
       <div><BookOpenCheck size={21}/><strong>{book.clips.filter(p=>!p.archived).length}</strong><span>Recortes na pauta</span></div>
@@ -144,12 +145,12 @@ function Reader({userId}:{userId:string}){
     <div className="folha-intel-layout">
       <aside className="folha-intel-sidebar" aria-label="Ferramentas editoriais">
         <div className="folha-intel-panel">
-          <h4><Filter size={18}/> Investigar acervo</h4>
+          <h4><Filter size={18}/> {t('workspace.editor.filter')}</h4>
           <div className="folha-intel-filter-fields">
-            <label>Palavra ou pista<input type="search" value={filters.text}
+            <label>{t('workspace.editor.search')}<input type="search" value={filters.text}
               onChange={e=>setFilters({...filters,text:e.target.value})}
               placeholder="Nome, assunto, local, rumor…"/></label>
-            {sel('Grupo de narração','group',[['','Todos os territórios'],...NARRATION_GROUPS.map(g=>[g.id,g.label] as [string,string])])}
+            {sel('Grupo de narração','group',[['',t('workspace.editor.groups')],...NARRATION_GROUPS.map(g=>[g.id,g.label] as [string,string])])}
             {sel('Casa envolvida','house',[['','Todas as Casas'],...(houses.data??[]).map(h=>[h.id,h.name] as [string,string])])}
             {sel('Casa remetente (opcional)','origin',[['','Todas as origens'],['none','Narrador / sem vínculo'],...(houses.data??[]).map(h=>[h.id,h.name] as [string,string])])}
             {sel('Período','number',[['','Todas as semanas'],...[1,2,3,4,5,6,7,8].map(n=>[String(n),'Semana '+n] as [string,string])])}
@@ -191,7 +192,7 @@ function Reader({userId}:{userId:string}){
       <Dialog open={!!clip} onOpenChange={v=>{if(!v)setClip(null);}}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogTitle>Recortar para a pauta</DialogTitle>
-          <DialogDescription>Selecione um trecho ou guarde o texto inteiro. A missiva original será preservada.</DialogDescription>
+          <DialogDescription>{t('workspace.editor.clip')}</DialogDescription>
           <textarea aria-label="Texto do recorte" className="w-full rounded-md border p-3" rows={8} value={excerpt}
             onChange={e=>setExcerpt(e.target.value)} id="intel-excerpt"/>
           <div className="flex flex-wrap gap-2">
@@ -206,7 +207,6 @@ function Reader({userId}:{userId:string}){
       <main id="intel-stream" className="folha-intel-stream" aria-label="Informes coletados">
         <div className="folha-intel-stream-head">
           <div><p>ARQUIVO DE FONTES</p><h4>Relatos e correspondências</h4></div>
-          <span>{mailbox.data?.total??0} registro(s) · Somente leitura</span>
         </div>
         {original&&<Button variant="outline" onClick={()=>{setOriginal('');setPage(previousPage);}}>Voltar aos resultados</Button>}
         {message&&<p className="folha-intel-message" role="status" aria-live="polite">{message}</p>}

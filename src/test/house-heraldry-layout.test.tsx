@@ -54,9 +54,11 @@ describe('personalização heráldica sem alteração de campos',()=>{
  });
  it('não cria cartões ou controles novos na ficha',()=>{
   const hub=readFileSync(join(process.cwd(),'src/components/house/hub.tsx'),'utf8');
-  for(const field of ['Posses ativas','Domínios próprios','Unidades','Posses principais','Projetos em andamento','Continuar criação','Criar unidade','Trocar Visão']){
+  for(const field of ['Posses ativas','Domínios próprios','workspace.house.units','Posses principais','Projetos em andamento','Continuar criação','workspace.house.viewArmy','workspace.house.chart','workspace.house.totals']){
    expect(hub,field).toContain(field);
   }
+  expect(hub).toContain("onClick={()=>setSection('army')}");
+  expect(hub).toContain("onClick={()=>setGraphical(v=>!v)}");
   for(const invented of ['Última missiva','Próximo evento','Ranking']) expect(hub).not.toContain(invented);
  });
  it('oferece layout responsivo preservando todos os recursos',()=>{

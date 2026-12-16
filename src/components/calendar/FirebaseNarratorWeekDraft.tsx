@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState,useEffect,type FormEvent} from 'react';
 import {HubTemporal} from './hub-temporal/HubTemporal';
 import {FESTIVALS,MONTHS,formatCampaignPeriod} from '@/lib/calendar/harptos';
@@ -125,6 +126,7 @@ function HouseActivationTool({onDone}:{onDone:()=>void}){
  * publishes a season or opens operational House/Mail writes.
  */
 export function FirebaseNarratorWeekDraft(){
+  const {t}=useTranslation();
   const [loaded,setLoaded]=useState<WeekView|null>(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
@@ -211,8 +213,7 @@ export function FirebaseNarratorWeekDraft(){
   return <div className="ht" aria-label="Abertura da campanha">
     <header>
       <h1>Abrir a campanha</h1>
-      <p className="ht-sub">Defina a data de Harptos e a rodada de Missivas que inauguram a temporada.
-        Salvar guarda uma proposta; só a publicação abre as cartas e o Jornal. O histórico importado fica preservado.</p>
+      <p className="ht-sub">{t('workspace.time.opening')}</p>
     </header>
     {!loaded?<section className="ht-card" aria-busy={!message}>
       <p role={message?'alert':'status'} className={message?'ht-err':'ht-hint'}>{message||'Carregando o calendário e as permissões do Narrador…'}</p>
@@ -228,7 +229,7 @@ export function FirebaseNarratorWeekDraft(){
           <span className={'ht-pill '+(loaded.mailEnabled?'ht-pill--ok':'ht-pill--warn')}>{loaded.mailEnabled?'Missivas abertas':'Missivas bloqueadas'}</span></div>
         <p>{loaded.operationalCalendar?formatCampaignPeriod(loaded.operationalCalendar):'Data da campanha ainda não disponível'}
           {' '}· Rodada aberta: {loaded.openRound??'não confirmada'}.</p>
-        {!loaded.mailEnabled&&<p className="ht-hint">As Missivas continuam fechadas até a liberação das gravações em Configurações.</p>}
+        {!loaded.mailEnabled&&<p className="ht-hint">{t('workspace.time.closed')}</p>}
       </section>}
       {canEdit&&<form onSubmit={event=>void save(event)} className="ht-card" aria-labelledby="ht-open-step1">
         <div className="ht-head"><h2 id="ht-open-step1">1. Data e rodada de abertura</h2>

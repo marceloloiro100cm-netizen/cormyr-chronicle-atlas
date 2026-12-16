@@ -299,16 +299,16 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  // Contas no Firebase deixa de exibir as opções avançadas de campanha.
-  'src/components/players/players-workspace.tsx':'5bfe65acabd11e92d7f3abb977cd903995adea85',
+  // O resumo aguarda as missivas. Texto de edição da ficha simplificado e jornal sem chamada promocional.
+  'src/components/players/players-workspace.tsx':'6f57b7c9df6f396e2b086f36939f3d70cab7d057',
   'src/components/players/narrator-missives-hub.tsx':'d3236164e211f061adef7494d4d84f627895cce1',
   'src/components/players/missivas-tab.tsx':'6ab89a4437ad309d54de1955ec1341bb8e43945a',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'a478a8dd2c4d1279c9d99e8833d5c9b42f6fe391',
-  'src/components/newspaper/NewspaperHub.tsx':'6fa10d7a00ab7076ec784e84bc91ba1cecf94a44',
+  'src/components/newspaper/NewspaperHub.tsx':'95c2c12d42682d3d0f1ad944202e7a15e636d18f',
   'src/components/newspaper/newspaper-editorial.css':'223969e2352b362f2278463dd0307c11304b0f2a',
   'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
   'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
-  'src/components/players/ficha-tab.tsx':'7d5949e1f591370c23e3c0c36c819fbbf571f598',
+  'src/components/players/ficha-tab.tsx':'5808c5f6a8d04cbf342cbe5201a48b128aa65ac2',
   'src/components/calendar/narrator-calendar.tsx':'5912f4941bb45e13ddc9c307365119a55fafb652',
 };
 for(const [path,expected] of Object.entries(originals)){

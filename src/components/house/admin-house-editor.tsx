@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {REGIONS} from '@/lib/house/regions';
@@ -8,17 +9,17 @@ export function AdminHouseEditor({state,busy,onSave}:{
  state:HouseState;busy:boolean;
  onSave:(args:{identity:Omit<HouseState['identity'],'crestPath'>;base:Resources;permanent:Resources},reason:string)=>Promise<boolean>;
 }){
+ const {t}=useTranslation();
  const [identity,setIdentity]=useState(state.identity),[base,setBase]=useState(state.base),
   [permanent,setPermanent]=useState(state.permanent),[reason,setReason]=useState('');
  return <details className="house-ledger">
-  <summary>Editar a ficha como Narrador — todos os atributos</summary>
+  <summary>{t('workspace.house.admin')}</summary>
   <form className="campaign-form" onSubmit={async e=>{e.preventDefault();
     if(await onSave({identity:{region:identity.region,motto:identity.motto,
      foundation:identity.foundation,history:identity.history,notes:identity.notes},
      base,permanent},reason.trim()))setReason('');
   }}>
-   <p>Alteração administrativa mesmo em ficha aprovada. Todas as modificações são registradas no histórico.
-   Compras, unidades, posses, dados históricos, brasão e arquivos importados permanecem preservados.</p>
+   {state.phase==='active'&&<p>{t('workspace.house.log')}</p>}
    <label>Região<select value={identity.region} onChange={e=>setIdentity(v=>({...v,region:e.target.value}))}>
     <option value="">Selecione</option>
     {Object.entries(REGIONS).map(([id,r])=><option key={id} value={id}>{r.name}</option>)}

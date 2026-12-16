@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {CalendarDays,Check,Copy,ImagePlus,Maximize2,Minimize2,Mic} from 'lucide-react';
 import {ImagePicker,type PendingImage} from '@/components/campaign-content';
@@ -37,6 +38,8 @@ export function ChancelariaReplyComposer({
  recentSigs=[],
  onCopyThread,
  onSubmit,
+ betweenHouses=false,
+ balanceKnown=true,
  actionEconomy=false,
  sendBlocked=false,
  actionCost=1,
@@ -55,10 +58,13 @@ export function ChancelariaReplyComposer({
  recentSigs?:string[];
  onCopyThread?:()=>Promise<boolean>|boolean;
  onSubmit:(payload:ReplySubmitPayload)=>Promise<boolean>;
+ betweenHouses?:boolean;
+ balanceKnown?:boolean;
  actionEconomy?:boolean;
  sendBlocked?:boolean;
  actionCost?:number;
 }){
+ const {t}=useTranslation();
  const readDraft=()=>{try{return localStorage.getItem(draftKey)??sessionStorage.getItem(draftKey)??'';}catch{return '';}};
  const optionsKey=draftKey+':options';
  const readOptions=()=>{
@@ -237,7 +243,7 @@ export function ChancelariaReplyComposer({
 
    {onCopyThread&&<button type="button"
     className={'chn-tool-chip'+(copied?' chn-tool-chip--copied':'')}
-    title="Copia todo o fio desta conversa em texto estruturado para colar em uma IA"
+    title={t('workspace.mail.copy')}
     onClick={()=>{void handleCopyThread();}}>
     {copied?<><Check size={14} aria-hidden="true"/><span>Fio copiado!</span></>:<><Copy size={14} aria-hidden="true"/><span>Copiar Fio</span></>}
    </button>}
@@ -285,8 +291,10 @@ export function ChancelariaReplyComposer({
   {uploading&&uploadStatus&&<p role="status" className="chn-note">{uploadStatus}</p>}
 
   {dateExpired&&<p role="alert" className="chn-note">Data de outra désdia. <button type="button" className="chn-tool-chip" onClick={()=>setReplyDate(today)}>Usar data atual</button></p>}
-  {actionEconomy&&<p className="chn-note">{sendBlocked?'Sem saldo para nova ação. Salvar rascunho continua disponível.':actionCost===0?'Custo: 0 ações adicionais — prioridade já reservada.':'Custo: 1 ação. Cada novo envio consome uma prioridade.'}</p>}
-  {!admin&&!actionEconomy&&<p className="chn-note">Diplomacia entre Casas · 0 ações.</p>}
+  {actionEconomy&&<p className="chn-note">{sendBlocked?
+   t(balanceKnown?'workspace.mail.blocked':'workspace.mail.unknown'):
+   t(actionCost===0?'workspace.mail.reserved':'workspace.mail.cost')}</p>}
+  {!admin&&betweenHouses&&!actionEconomy&&<p className="chn-note">{t('workspace.mail.free')}</p>}
   {media.length>0&&<p className="chn-note">Mídias preservadas nesta sessão. Salve o rascunho antes de fechar o navegador.</p>}
 
   <div className="chn-reply-extra">

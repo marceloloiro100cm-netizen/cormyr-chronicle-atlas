@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {parseFichaPersonagem} from '@/lib/ficha';
 import {readCharacterV2} from '@/lib/character-v2/read-adapter';
 import {classifyCharacterV2Source} from '@/lib/character-v2/readiness';
@@ -95,6 +96,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
  record:CharacterRecord;houseId:string;canEdit?:boolean;onEdit?:()=>void;
 }){
  const [downloading,setDownloading]=useState(false);
+ const {t}=useTranslation();
  const preview=buildCharacterPlayerPreview(record,houseId);
  if(!preview)return null;
  const {character,known,stats,specializations,traitNotes}=preview;
@@ -151,8 +153,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
       <dd>{stat.value===null?'A conferir':stat.value}</dd>
     </div>)}
    </dl>
-   <p className="text-xs">Os números disponíveis são apenas cálculos básicos. Armaduras, escudos,
-    ferimentos, bônus e defeitos ainda exigem homologação.</p>
+   <p className="text-xs">{t('workspace.character.base')}</p>
   </section>
   <section className="character-v2-section" aria-label="Graduações em bolinhas">
    <h4>Habilidades</h4>

@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState,type ReactNode} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
@@ -17,6 +18,7 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
  onOpenMail:(houseId:string)=>void;onOpenSheet:(houseId:string)=>void;
  children:ReactNode;
 }){
+ const {t}=useTranslation();
  const qc=useQueryClient();
  const [createOpen,setCreateOpen]=useState(false);
  const [editHouseId,setEditHouseId]=useState<string|null>(null);
@@ -35,7 +37,7 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
   <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'}}>
    <div>
     <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
-    <h1 className="nw-title">Conselho do mestre</h1>
+    <h1 className="nw-title">{t('workspace.house.council')}</h1>
    </div>
     <button type="button" className="nw-btn nw-btn--primary" onClick={()=>{setEditHouseId(null);setCreateOpen(true);}}>
      + Nova Casa Nobre
@@ -54,7 +56,6 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
     setCreatedNotice(`Casa ${res.name} apagada. Atualizando o Conselho…`);
     void qc.invalidateQueries();
    }}/>
-  <p className="nw-lead">As Casas jogadoras pelos grupos de narração. Abra as missivas ou a ficha de uma Casa direto daqui.</p>
   {groups.filter(g=>g.houses.length>0).map(g=><section key={g.id} aria-label={g.label}>
    <h2 className="nw-group-title">{g.label}</h2>
    <div className="nw-house-grid">

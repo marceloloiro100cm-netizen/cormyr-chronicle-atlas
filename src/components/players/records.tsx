@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import { useQuery } from '@tanstack/react-query';
 import {handleTextareaTab} from '@/lib/text/textarea-indent';
 import { useRef, useState } from 'react';
@@ -8,7 +9,8 @@ import { narrativeText } from '@/lib/campaign-content';
 import { date, syncLabel, type RecordRow } from './shared';
 
 export function RecordList({rows,narrativeOnly=false,canEdit,onSave}:{rows:RecordRow[];narrativeOnly?:boolean;canEdit:boolean;onSave:()=>unknown}){
-  return rows.length?<div>{rows.map(row=><RecordEditor key={row.id} row={row} narrativeOnly={narrativeOnly} canEdit={canEdit} onSave={onSave}/>)}</div>:<p className="campaign-empty">Nenhum registro cadastrado. Documentos existentes no acervo original foram preservados e não são importados automaticamente para esta área privada.</p>;
+  const {t}=useTranslation();
+  return rows.length?<div>{rows.map(row=><RecordEditor key={row.id} row={row} narrativeOnly={narrativeOnly} canEdit={canEdit} onSave={onSave}/>)}</div>:<p className="campaign-empty">{t('workspace.archive.noRecords')}</p>;
 }
 export function RecordEditor({row,narrativeOnly=false,canEdit,onSave,initiallyEditing=false}:{row:RecordRow;narrativeOnly?:boolean;canEdit:boolean;onSave:()=>unknown;initiallyEditing?:boolean}){
   const [editing,setEditing]=useState(initiallyEditing),[title,setTitle]=useState(row.title),[content,setContent]=useState(row.content),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);

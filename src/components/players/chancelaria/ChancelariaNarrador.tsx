@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {MailSummary} from './MailSummary';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
@@ -56,16 +57,18 @@ async function allMail(trash:boolean):Promise<MailPage>{
 }
 const GROUP_OPTIONS:[string,string][]=[['','Ambos'],...NARRATION_GROUPS.map(g=>[g.id,g.label] as [string,string])];
 export const NARRATOR_QUEUES:QueueId[]=['attention','yourturn','waiting','mediation','scheduled','drafts','trash','all'];
-const QUEUE_TEXT:Record<QueueId,[string,string,string]>={
-  attention:['Precisa de atenção','Cartas ou respostas novas para você','alert'],
-  yourturn:['Sua vez','A última palavra não é sua','reply'],
+function queueText(t:ReturnType<typeof useTranslation>['t']):Record<QueueId,[string,string,string]>{
+ return {
+  attention:['Precisa de atenção',t('workspace.mail.attention'),'alert'],
+  yourturn:['Sua vez',t('workspace.mail.replyDue'),'reply'],
   waiting:['Aguardando outros','Você escreveu por último','wait'],
   mediation:['Mediação','Cartas entre Casas (acompanhamento)','scale'],
   scheduled:['Programadas','Saem quando a semana delas abrir','hour'],
   drafts:['Rascunhos','Ainda não enviadas','file'],
   trash:['Lixeira','Canceladas ou excluídas, com restauração','trash'],
   all:['Todas','Tudo o que você pode ler','inbox'],
-};
+ };
+}
 /** Texto corrido para a prévia da lista (sem marcação de imagem ou link). */
 const plain=(text:string)=>text.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[#*_>`]/g,'').replace(/\s+/g,' ').trim();
 const str=(value:unknown)=>typeof value==='string'&&value?value:null;
@@ -77,6 +80,8 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   initialHouse?:string|undefined;
 }){
   const qc=useQueryClient();
+  const {t}=useTranslation();
+  const QUEUE_TEXT=queueText(t);
   const admin=data.admin,uid=data.user.id;
   const narrow=useMedia(NARRATOR_NARROW);
   const drawerContext=useMedia(NARRATOR_DRAWER_CONTEXT);
@@ -338,7 +343,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       {report.length===0?<p>Sem assuntos de Casas nesta semana.</p>:<table lang={CAMPAIGN_LOCALE_TAG}><thead><tr><th>Casa</th><th>Recebidas</th><th>Priorizadas</th><th>Negligenciadas</th><th>Pendentes</th></tr></thead>
         <tbody>{report.map(([id,row])=>
           <tr key={id}><th scope="row">{houseName(id)}</th><td data-label="Recebidas">{row.received}</td><td data-label="Priorizadas">{row.prioritaria}</td><td data-label="Negligenciadas">{row.negligenciada}</td><td data-label="Pendentes">{row.pendente}</td></tr>)}</tbody></table>}
-      <small>Assuntos recebidos pela Casa e decisões da semana, inclusive sobre assuntos anteriores. Um mesmo assunto pode ter mais de uma decisão. Diplomacia e envios sem Casa identificada ficam de fora.</small>
+      <small>{t('workspace.mail.weekNote')}</small>
     </MailSummary>}
     <aside className="chn-queues"  aria-label="Pastas da Chancelaria">
       <section className="chn-panel">
@@ -365,7 +370,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
           <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
         {admin&&openRound!==null&&<button type="button" className="chn-btn" onClick={()=>setSummaryWeek(openRound)}>Balanço por Casa</button>}
         {admin&&<MailDownloadMenu busy={exporting}
-          title="Baixa todas as missivas ativas e suas respostas, sem os filtros da tela: PDF para ler e imprimir, MD para a IA."
+          title={t('workspace.mail.download')}
           onDownload={format=>void exportArchive(format)}/>}
         {admin&&<button type="button" className="chn-btn" aria-expanded={retroactiveOpen} onClick={()=>setRetroactiveOpen(v=>!v)}><Icon name="inbox" size={16}/>Enviar histórico geral</button>}
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}><Icon name="feather" size={16}/>Nova missiva</button>
@@ -392,7 +397,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         <label className="chn-inline">Semana da decisão<select value={decisionWeek} onChange={e=>{setDecisionWeek(e.target.value);if(e.target.value&&queue!=='all')pickQueue('all');}}><option value="">Todas</option>{decisionWeeks.map(w=><option key={w} value={String(w)}>Semana {w}</option>)}</select></label>
         <div className="chn-search"><Icon name="search" size={15}/>
           <input id="chn-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar em cartas e respostas" aria-label="Buscar"/></div>
-        {activeFilters>0&&<span className="chn-factive">{activeFilters} filtro(s) ativo(s) · <button type="button" className="chn-link" onClick={resetFilters}>Limpar</button></span>}
+        {activeFilters>0&&<span className="chn-factive">{t('workspace.mail.filters')} · {activeFilters} · <button type="button" className="chn-link" onClick={resetFilters}>Limpar</button></span>}
       </div>
     </section>
     <section className="chn-panel chn-list" aria-label="Conversas">
@@ -445,9 +450,10 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
 }
 
 function ComposeHelp({openRound}:{openRound:number|null}){
+  const {t}=useTranslation();
   return <><div className="chn-box"><h5>Regras de entrega</h5>
     <p>Cartas do Narrador saem na semana escolhida; a sugestão é a próxima abertura{openRound!==null?` (Semana ${openRound+1})`:''}.</p>
-    <p>Cada Casa recebe sua própria cópia; um grupo não lê o outro.</p>
+    <p>{t('workspace.mail.privateCopy')}</p>
     <p>Enquanto a semana do envio estiver aberta, dá para editar ou cancelar.</p></div>
     <div className="chn-box"><h5>Atalhos</h5><p><kbd>Tab</kbd> recuo no texto · <kbd>Esc</kbd> fecha a escrita</p></div></>;
 }
@@ -629,6 +635,7 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     const id=i.letter?.origin_house_id??str((i.reply as unknown as Record<string,unknown>|null)?.['house_id']);
     return houseOf(id);
   };
+  const {t}=useTranslation();
   const itemDate=(i:Conversation['items'][number])=>{
     const d=str(i.letter?.['campaign_date'])??str((i.reply as unknown as Record<string,unknown>|null)?.['campaign_date']);
     return d?formatDate(d):i.at?new Date(i.at).toLocaleString(CAMPAIGN_LOCALE_TAG):'';
@@ -638,8 +645,8 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
       <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={onBack}><Icon name="back" size={15}/>Voltar</button>
       <span className={'chn-kind chn-kind--'+c.kind}>{c.kindLabel}</span>
       <span className="chn-rh-tl">{mailWeekTimeline(c.root.creation_week,c.root.delivery_week,c.root.publication_state)}{group?' · '+group.label:''}</span>
-      {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" title="Marca como analisada e tira de Precisa de atenção (mantém em Sua vez, Mediação ou Todas)" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
-        :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" title="Retorna esta conversa para Precisa de atenção" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Marcar como não lida</span></button>)}
+      {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" title={t('workspace.mail.read')} onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
+        :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" title={t('workspace.mail.unread')} onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Marcar como não lida</span></button>)}
       {!trashMode&&canNoAction&&(noAction
         ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title={c.kind==='entre'?'Retorna esta conversa para Mediação':'Retorna esta conversa para Sua vez'} onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title={c.kind==='entre'?'Encerrar acompanhamento: tira de Mediação e mantém em Todas':'Dispensa resposta: tira de Sua vez e mantém em Todas'} onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}

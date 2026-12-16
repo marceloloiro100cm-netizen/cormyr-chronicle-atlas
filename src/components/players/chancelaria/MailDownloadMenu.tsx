@@ -1,14 +1,16 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useEffect,useRef,useState} from 'react';
 import {Icon} from '@/components/players/narrator/narrator-ui';
 import type {MailDownloadFormat} from '@/lib/mail/mail-download';
 
 /**
  * Botão "Baixar missivas" com duas opções: PDF (carta ilustrada da
- * Chancelaria, para ler e imprimir) e MD (texto literal organizado para IA).
+ * Chancelaria, para ler e imprimir) e MD (texto por Casa e conversa).
  */
 export function MailDownloadMenu({busy,title,onDownload}:{
  busy:boolean;title:string;onDownload:(format:MailDownloadFormat)=>void;
 }){
+ const {t}=useTranslation();
  const [open,setOpen]=useState(false);
  const box=useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -27,10 +29,10 @@ export function MailDownloadMenu({busy,title,onDownload}:{
   </button>
   {open&&<div className="chn-download-menu" role="menu" aria-label="Formato do download">
    <button type="button" role="menuitem" onClick={()=>pick('pdf')}>
-    <strong>PDF</strong><span>Cartas ilustradas da Chancelaria, com imagens, para ler e imprimir</span>
+    <strong>PDF</strong><span>{t('workspace.mail.pdf')}</span>
    </button>
    <button type="button" role="menuitem" onClick={()=>pick('md')}>
-    <strong>MD</strong><span>Texto literal organizado por Casa e por fio, para a sua IA ler</span>
+    <strong>MD</strong><span>{t('workspace.mail.markdown')}</span>
    </button>
   </div>}
  </div>;

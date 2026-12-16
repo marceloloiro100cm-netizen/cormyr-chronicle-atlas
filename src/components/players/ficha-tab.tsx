@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import type { ReactNode } from "react";
 import { isNarrativeNpc, isArchivedCourtNpc } from "@/lib/house/narrative-npc";
 import { useState } from "react";
@@ -37,6 +38,7 @@ export function FichaTab({
   onSave: () => unknown;
 }) {
   // Tipo de ficha no endereço (?ficha=personagem): cada uma abre em nova guia.
+  const {t}=useTranslation();
   const [viewParam] = useUrlParam("ficha", "casa");
   const view = (viewParam === "personagem" ? "character" : "house") as
     "house" | "character" | "legacy";
@@ -160,7 +162,7 @@ export function FichaTab({
               <CharacterV2PlayerSheet record={fichaLorde} houseId={current.id}
                 canEdit={canEdit} onEdit={()=>setEditingId(id=>id===fichaLorde.id?null:fichaLorde.id)}/>
               {canEdit&&editingId===fichaLorde.id&&<div className="character-v2-editor">
-                <p className="text-sm">A ficha legada é editada como texto integral para preservar todas as colunas e dados não mapeados. Cada gravação cria uma nova versão.</p>
+                <p className="text-sm">{t('workspace.character.edit')}</p>
                 <RecordEditor key={'edit-'+fichaLorde.id} row={fichaLorde}
                   canEdit={canEdit} initiallyEditing onSave={()=>{setEditingId(null);onSave();}}/>
               </div>}

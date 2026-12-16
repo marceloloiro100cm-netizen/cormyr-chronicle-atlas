@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import { VassalMini } from "./vassal-mini";
 import { VassalSheetPreview } from "./vassal-sheet-preview";
 import { REGIONS } from "@/lib/house/regions";
@@ -89,6 +90,7 @@ export function Vassals({
   onEnd: (args:Record<string,unknown>, note:string)=>Promise<boolean>;
   onLoyalty: (args:Record<string,unknown>, note:string)=>Promise<boolean>;
 }) {
+  const {t}=useTranslation();
   const [region, setRegion] = useState("");
   const [search, setSearch] = useState(""),
     [selectedHouse, setSelectedHouse] = useState(""),
@@ -281,7 +283,7 @@ export function Vassals({
                 {available.length
                   ? "Só aparecem as Casas que o acervo registra como vassalas desta."
                   : "O acervo não registra outra vassala desta Casa fora da ficha."}{" "}
-                Para mudar uma vassalagem, o Narrador altera o acervo (public/cormyr/data.js).
+                {t('workspace.house.vassals')}
               </p>
               <NpcChoices npcs={npcs} />
               <label>
@@ -289,8 +291,7 @@ export function Vassals({
                 <textarea name="notes" required />
               </label>
               <p className="house-caption">
-                Somente referências aos integrantes da Corte acessíveis desta casa; nenhum
-                personagem é criado ou copiado. Vassalagem não concede acesso a outra casa.
+                {t('workspace.house.link')}
               </p>
               <Button disabled={busy || !selected}>
                 Anexar casa · {approved === 0 ? 20 : approved === 1 ? 10 : 5} Poder
