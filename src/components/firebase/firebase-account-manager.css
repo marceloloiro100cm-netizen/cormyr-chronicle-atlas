@@ -28,3 +28,65 @@
  .firebase-account-manager .account-permission-table th:first-child{padding-left:5px}
  .firebase-account-manager .account-permission-option{min-height:40px}
 }
+
+.nw-page.nw-accounts{max-width:1220px;margin-inline:auto}
+.nw-accounts>details.campaign-add{margin-top:18px;padding:12px 16px;border:1px solid #ded4c3;border-radius:10px;font-size:.88rem}
+.nw-accounts>details summary{cursor:pointer}
+.firebase-account-manager{container-type:inline-size;color:#332439;line-height:1.45;font-size:14px;--ac-line:#ded5c6;--ac-ink:#462356}
+.firebase-account-manager *{box-sizing:border-box;min-width:0}
+.firebase-account-manager [hidden]{display:none}
+.firebase-account-manager :is(h1,h2,p){margin:0}
+.firebase-account-manager h2{font:600 1.32rem/1.25 Georgia,serif;color:var(--ac-ink)}
+.ac-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.firebase-account-manager>header{margin-bottom:18px}
+.ac-switch{display:flex;background:#eee8dd;border-radius:9px;padding:3px;gap:2px}
+.ac-switch button,.ac-list button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:7px;overflow-wrap:anywhere}
+.ac-switch button{flex:1 1 auto;font-weight:600;padding:7px 10px;font-size:.83rem}
+.ac-switch button:hover,.ac-list button:hover{background:#f6f1e9}
+.ac-switch button[aria-pressed=true],.firebase-account-manager .ac-primary{background:var(--ac-ink);color:#fff;border-color:var(--ac-ink)}
+.firebase-account-manager .nw-btn{min-height:39px;white-space:normal}
+.firebase-account-manager .ac-primary:hover{background:#602f76}
+.firebase-account-manager button:disabled{opacity:.6;cursor:default}
+.ac-columns{display:grid;grid-template-columns:minmax(310px,35%) minmax(0,1fr);align-items:start;gap:18px}
+.ac-card,.ac-card form{display:grid;gap:14px}
+.ac-card{background:#fffdf8;border:1px solid var(--ac-line);box-shadow:0 3px 10px #34184908;border-radius:13px;padding:clamp(12px,2cqi,24px)}
+.ac-card :is(input:not([type=checkbox]),select){display:block;background:white;color:#322536;font:400 .9rem/1.35 system-ui;width:100%;border:1px solid #cbbfab;border-radius:7px;padding:8px 10px;min-height:40px}
+.ac-card :is(input,select):disabled{background:#f3efe9}
+.ac-card :is(label,legend){font-size:.85rem;font-weight:600}
+.ac-card label:not(.account-status-option,.account-permission-option),.ac-fields,.ac-password{display:grid;gap:6px}
+.ac-fields{grid-template-columns:1.2fr 1fr;gap:12px}
+.ac-password{margin-top:5px;grid-template-columns:1fr auto}
+.ac-list,.ac-scroll{overflow:auto;overscroll-behavior:contain}
+.ac-list{max-height:clamp(340px,60vh,650px);display:grid;gap:5px}
+.ac-list button{display:grid;gap:3px;text-align:left;padding:11px;font-size:.82rem;color:#635565;border:1px solid transparent;border-bottom-color:#ede6d9}
+.ac-list strong{font-size:.95rem;color:#332439}
+.ac-list button[aria-pressed=true]{border-color:#a68aad;background:#f3edf6;box-shadow:inset 3px 0 var(--ac-ink)}
+.ac-list small{color:#864816;font-size:.76rem}
+.ac-list small[data-active]{color:#943731;background:#f8e7e3;border-radius:20px;padding:2px 8px}
+.ac-list small[data-active=true]{color:#235c43;background:#e3f2e8}
+.ac-scroll{max-height:260px}
+.ac-scroll .account-permission-table{overflow:visible}
+.ac-scroll .account-permission-table thead th{position:sticky;top:0;overflow-wrap:anywhere;z-index:1}
+.ac-card .account-permission-summary span{flex:1 1 140px}
+.ac-card footer{border-top:1px solid var(--ac-line);padding-top:14px;color:#215a3f}
+.ac-card [role=alert]{color:#972e29}
+.ac-limits{max-width:850px;margin:auto;gap:18px}
+.ac-limits p{color:#635565;max-width:76ch}
+.ac-groups{border:1px solid var(--ac-line);border-radius:10px;background:#faf6ee}
+.ac-groups label{grid-template-columns:1fr minmax(170px,36%);align-items:center;padding:14px 18px}
+.ac-groups label+label{border-top:1px solid var(--ac-line)}
+.ac-groups small{display:block;text-transform:uppercase;letter-spacing:.1em;color:#805a25}
+.ac-groups strong{font:600 1.15rem/1.5 Georgia,serif;color:var(--ac-ink)}
+.ac-groups input{margin-top:4px;font-variant-numeric:tabular-nums}
+@container(max-width:810px){
+ .ac-columns{grid-template-columns:1fr}
+ .ac-list{max-height:215px}
+}
+@container(max-width:520px){
+ .ac-switch{width:100%}
+ .ac-switch button{padding:7px 4px;font-size:.78rem}
+ .ac-fields,.ac-groups label{grid-template-columns:1fr}
+ .ac-groups label{padding:12px}
+ .ac-card footer button{width:100%}
+ .ac-card :is(input:not([type=checkbox]),select){font-size:16px}
+}
