@@ -76,6 +76,11 @@
 .ac-groups small{display:block;text-transform:uppercase;letter-spacing:.1em;color:#805a25}
 .ac-groups strong{font:600 1.15rem/1.5 Georgia,serif;color:var(--ac-ink)}
 .ac-groups input{margin-top:4px;font-variant-numeric:tabular-nums}
+@container (width > 810px){
+ /* O formulário define a altura das duas colunas. Só a lista ocupa o espaço restante. */
+ .ac-columns:has(form)>.ac-card:first-child{align-self:stretch;grid-template-rows:auto auto auto minmax(0,1fr)}
+ .ac-columns:has(form) .ac-list{contain:size;max-height:none;align-content:start}
+}
 @container(max-width:810px){
  .ac-columns{grid-template-columns:1fr}
  .ac-list{max-height:215px}
