@@ -197,7 +197,7 @@ export const en = {
       held: "Reserved",
       week: "Week {{week}}",
       balance: "Available actions",
-      weekHint: "A conversation may have different decisions in the same week.",
+      weekHint: "When the week ends, undecided topics will be marked as neglected.",
       weekNote: "Decisions may cover older topics and exceed new messages. Letters between Houses or without an identified House are excluded.",
       privateCopy: "Each House receives a separate copy.",
       availability: "Sending costs 1 action. Drafts are free.",

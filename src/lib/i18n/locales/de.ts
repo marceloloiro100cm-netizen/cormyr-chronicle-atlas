@@ -197,7 +197,7 @@ export const de = {
       held: "Reserviert",
       week: "Woche {{week}}",
       balance: "Verfügbare Aktionen",
-      weekHint: "Pro Thema sind mehrere Entscheidungen in einer Woche möglich.",
+      weekHint: "Am Ende der Woche werden Themen ohne Entscheidung als vernachlässigt markiert.",
       weekNote: "Entscheidungen können ältere Themen betreffen und zahlreicher sein als neue Nachrichten. Briefe zwischen Häusern oder ohne zugeordnetes Haus zählen nicht.",
       privateCopy: "Jedes Haus erhält eine eigene Kopie.",
       availability: "Senden kostet 1 Aktion. Entwürfe sind kostenlos.",

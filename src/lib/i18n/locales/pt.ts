@@ -197,7 +197,7 @@ export const pt = {
       held: "Reservadas",
       week: "Semana {{week}}",
       balance: "Ações disponíveis",
-      weekHint: "Um assunto pode ter decisões diferentes na mesma semana.",
+      weekHint: "Ao virar a semana, os assuntos sem decisão serão marcados como negligenciados.",
       weekNote: "As decisões incluem assuntos anteriores e podem superar as novas mensagens recebidas. Cartas entre Casas e cartas sem Casa identificada ficam de fora.",
       privateCopy: "Cada Casa recebe uma cópia separada.",
       availability: "O envio usa 1 ação. Rascunhos são gratuitos.",
