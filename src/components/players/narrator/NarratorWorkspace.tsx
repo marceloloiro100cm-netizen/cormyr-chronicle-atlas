@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent as ReactMouseEvent,type ReactNode} from 'react';
 import {isPlainLeftClick,useUrlSearch} from '@/lib/navigation/url-state';
 import {LanguageSwitcher} from '@/components/language-switcher';
+import {accountCopy} from '@/components/firebase/account-copy';
 import {useTranslation} from '@/lib/i18n/context';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {CormyrSignature} from '@/components/cormyr-signature';
@@ -18,7 +19,7 @@ export type NarratorMenuEntry=readonly [string,string];
 /** Rótulo curto do rail e da barra inferior (o nome completo fica no aria-label). */
 const SHORT:Record<string,string>={
  painel:'Conselho',missivas:'Missivas',jornal:'Jornal',calendario:'Hub',dossies:'Dossiês',teia:'Teia',
- batalha:'Batalha',eventos:'Eventos',aventuras:'Aventuras','acessos-firebase':'Configurações',
+ batalha:'Batalha',eventos:'Eventos',aventuras:'Aventuras',
 };
 /** Itens fixos da barra inferior no celular; o resto vai para "Mais". */
 const MOBILE_PRIMARY=['painel','missivas','jornal','calendario'];
@@ -36,7 +37,7 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
  unread:number;openRound:number|null;
  represent:ReactNode;account:ReactNode;message:string;onDismissMessage:()=>void;children:ReactNode;
 }){
- const {t}=useTranslation();
+ const {t,locale}=useTranslation();
  const mobile=useMedia(NARRATOR_MOBILE);
  const [accountOpen,setAccountOpen]=useState(false);
  const [moreOpen,setMoreOpen]=useState(false);
@@ -44,10 +45,10 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
  // The active Firebase Council renders the Teia; the original protected
  // players-workspace.tsx and its historical navigation remain byte-identical.
  const teiaAllowed=firebaseWorkspaceClient()!==null;
- // Traduções do site público: também só no Conselho Firebase, ao fim do menu.
- const menuEntries:ReadonlyArray<NarratorMenuEntry>=teiaAllowed?[...menu.flatMap(entry=>entry[0]==='dossies'
-   ?[['teia','Teia de Relações'] as const,entry]:[entry]),['traducoes',t('contentTranslations.menuLong')]]:menu;
- const items=[...menuEntries,...(extra?[extra]:[])];
+ const menuEntries:ReadonlyArray<NarratorMenuEntry>=teiaAllowed?menu.flatMap(entry=>entry[0]==='dossies'
+   ?[['teia','Teia de Relações'] as const,entry]:[entry]):menu;
+ const adminEntry=extra?.[0]==='acessos-firebase'?[extra[0],accountCopy[locale].title] as const:extra;
+ const items=[...menuEntries,...(adminEntry?[adminEntry]:[])];
  useEffect(()=>{
   if(!accountOpen&&!moreOpen)return;
   const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){setAccountOpen(false);setMoreOpen(false);}};
@@ -66,7 +67,7 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
   onClick:(e:ReactMouseEvent<HTMLAnchorElement>)=>{if(!isPlainLeftClick(e))return;e.preventDefault();go(id);}}:null;
  const label=(id:string,name:string)=>id==='missivas'&&unread>0?`${name}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:name;
  const navBody=(id:string,name:string)=><>
-  <Icon name={id} size={21}/><span>{id==='traducoes'?t('contentTranslations.menu'):SHORT[id]??name}</span>
+  <Icon name={id} size={21}/><span>{SHORT[id]??name}</span>
   {id==='missivas'&&unread>0&&<span className="nw-badge" aria-hidden="true">{unread}</span>}
  </>;
  const navButton=([id,name]:NarratorMenuEntry)=>{
@@ -102,6 +103,11 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
      <p className="nw-menu-title">Narrador</p>
      <div className="nw-menu-actions">{account}</div>
      <hr/>
+     {teiaAllowed&&<a href={sectionHref?.('traducoes')??'?secao=traducoes'}
+       aria-current={section==='traducoes'?'page':undefined}
+       onClick={e=>{if(isPlainLeftClick(e)){e.preventDefault();setAccountOpen(false);go('traducoes');}}}>
+       {t('contentTranslations.menuLong')}
+     </a>}
      <a href="/cormyr/index.html">{t('nav.kingdomAndRegions')}</a>
      <div className="nw-menu-lang"><LanguageSwitcher/></div>
     </div>
@@ -111,7 +117,7 @@ export function NarratorWorkspace({menu,extra,section,onSection,sectionHref,unre
    <span>{message}</span><button type="button" onClick={onDismissMessage} aria-label="Fechar aviso"><Icon name="close" size={16}/></button></div>}
   <div className="nw-body">
    {!mobile&&<nav className="nw-rail" aria-label="Menu do Narrador">
-    {menuEntries.map(navButton)}<span className="nw-spacer"/>{extra&&navButton(extra)}
+    {menuEntries.map(navButton)}<span className="nw-spacer"/>{adminEntry&&navButton(adminEntry)}
    </nav>}
    <main className={'nw-main'+(section==='missivas'?' nw-main--app':'')}>
     {teiaAllowed&&section==='teia'
