@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useMemo,useRef,useState,type FormEvent} from 'react';
 import {ArrowRight,CheckCircle2,Clock3,FileCheck2,ShieldAlert,XCircle} from 'lucide-react';
 
@@ -38,6 +39,7 @@ export function FirebaseNarratorConsequences({
     mail:{id:string;title:string;campaignDate:string|null}[];
     newspaper:{id:string;title:string;campaignDate:string|null}[];
   }|null>(null);
+  const {t}=useTranslation();
   const [reviewReasons,setReviewReasons]=useState<Record<string,string>>({});
   const [working,setWorking]=useState(false);
   const [error,setError]=useState('');
@@ -141,9 +143,7 @@ export function FirebaseNarratorConsequences({
     <div className="rounded-lg border border-amber-900/20 bg-[#fffdf8] p-4">
       <h3 className="font-serif text-xl font-bold text-stone-900">Consequências diplomáticas</h3>
       <p className="mt-1 text-sm text-stone-600">
-        A proposta não tem efeito imediato. O Narrador decide aprovar ou rejeitar;
-        uma aprovação modifica somente a disposição política registrada na Teia,
-        preservando a Missiva, a Espionagem, o Jornal e a economia.
+        {t('workspace.relations.pending')}
       </p>
     </div>
 

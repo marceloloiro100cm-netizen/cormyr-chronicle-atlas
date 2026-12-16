@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState} from 'react';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {Button} from '@/components/ui/button';
@@ -9,6 +10,7 @@ export function ChronicleCharacterEditor({row,initial,houseId,houseName,playerId
  row?:RecordRow;initial?:ChronicleSheet;houseId:string;houseName:string;playerId?:string|undefined;
  canEdit:boolean;statusCap:number;onSave:()=>unknown;startEditing?:boolean;
 }){
+ const {t}=useTranslation();
  const [sheet,setSheet]=useState<ChronicleSheet>(()=>initial??{...blankChronicleSheet(),role:'Lorde / Herdeiro'});
  const [editing,setEditing]=useState(!row||startEditing),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [privateSheet,setPrivateSheet]=useState(Boolean(playerId)&&!row);
@@ -68,10 +70,10 @@ export function ChronicleCharacterEditor({row,initial,houseId,houseName,playerId
   <label>XP gasto (conforme aprovações)<input type="number" min={0} value={sheet.xpSpent} onChange={e=>set({xpSpent:Number(e.target.value)})}/></label>
  </div>
  <h4>Qualidades e defeitos · catálogo do livro</h4>
- <p className="house-caption">Escolhas registradas na ficha; efeitos automáticos e custos de Destino dependem da homologação do Narrador.</p>
+ <p className="house-caption">{t('workspace.character.traits')}</p>
  <TraitCatalogPicker kind="benefit" value={sheet.qualities} onChange={qualities=>set({qualities})}/>
  <TraitCatalogPicker kind="flaw" value={sheet.flaws} onChange={flaws=>set({flaws})}/>
- <p className="house-caption">Saúde, Compostura e Defesas são recalculadas automaticamente. XP investido, Movimento e especialidades dependem dos custos e decisões registrados pelo Narrador; não são presumidos.</p>
+ <p className="house-caption">{t('workspace.character.stats')}</p>
  <Button disabled={busy||sheet.skills['Status']>statusCap||!sheet.name.trim()}>{busy?'Salvando…':'Salvar ficha estruturada'}</Button>
  </form>}
  {!editing&&<details className="house-ledger"><summary>Habilidades e especialidades</summary>{CHARACTER_SKILLS.map(key=><p key={key}>{key}: {sheet.skills[key]}</p>)}<p>{sheet.specialties||'Sem especialidades registradas'}</p><p>Qualidades: {sheet.qualities||'—'}</p><p>Defeitos: {sheet.flaws||'—'}</p></details>}

@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {z} from 'zod';
@@ -41,6 +42,7 @@ async function loadHouseMailImages(houseId:string):Promise<MailImage[]>{
 export function GalleryTab({houseId,houseName,records}:{
  houseId:string;houseName:string;records:readonly GalleryRecord[];
 }){
+ const {t}=useTranslation();
  const [topic,setTopic]=useState<Topic>('images');
  const [direction,setDirection]=useState<Direction>('all');
  const [limit,setLimit]=useState(12);
@@ -61,14 +63,12 @@ export function GalleryTab({houseId,houseName,records}:{
   <header className="campaign-gallery-head">
    <p className="campaign-eyebrow">ACERVO PRIVADO DA CASA</p>
    <h2>Galeria · {houseName}</h2>
-   <p>Retratos e imagens do acervo, da Corte e das correspondências acessíveis
-    à sua Casa, organizados sem duplicar os arquivos.</p>
   </header>
   <nav className="campaign-gallery-topics" aria-label="Tópicos da galeria">
    {([
     ['images','Retratos e imagens',images.length],
     ['npcs','NPCs',npcs.length],
-    ['missives','Imagens, áudios e vídeos das missivas',mail.data?.length],
+    ['missives',t('workspace.archive.media'),mail.data?.length],
    ] as const).map(([key,label,count])=>
     <Button key={key} type="button" size="sm"
      variant={topic===key?'default':'outline'} aria-pressed={topic===key}
@@ -88,14 +88,13 @@ export function GalleryTab({houseId,houseName,records}:{
   {topic==='missives'&&mail.isPending&&
    <p role="status" className="campaign-gallery-empty">Consultando as missivas autorizadas…</p>}
   {topic==='missives'&&mail.isError&&<div className="campaign-gallery-empty"
-   role="alert">Não foi possível carregar as imagens das missivas.
+   role="alert">{t('workspace.archive.failed')}
    <Button type="button" variant="outline" size="sm"
     onClick={()=>void mail.refetch()}>Tentar novamente</Button>
   </div>}
   {!(topic==='missives'&&(mail.isPending||mail.isError))&&<>
    {collection.length===0?
-    <p className="campaign-gallery-empty">Nenhuma imagem encontrada neste tópico
-     para a Casa {houseName}.</p>:
+    <p className="campaign-gallery-empty">{t('workspace.archive.empty')}</p>:
     <>
      <div className="campaign-gallery-grid">
       {topic==='missives'?(shown as MailImage[]).map(item=>
@@ -122,7 +121,7 @@ export function GalleryTab({houseId,houseName,records}:{
       <div className="campaign-gallery-more">
        <Button type="button" variant="outline"
         onClick={()=>setLimit(current=>current+12)}>
-        Mostrar mais imagens ({collection.length-limit} restantes)
+        {t('workspace.archive.more')} (+{Math.min(12,collection.length-limit)})
        </Button>
       </div>}
     </>}

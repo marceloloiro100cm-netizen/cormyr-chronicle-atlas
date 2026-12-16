@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useServerFn} from '@/lib/visual-preview/server-fn';
@@ -108,6 +109,7 @@ export function spyMissionProgress(
 }
 
 export function SpyDefensePanel({state,houseId}:{state:HouseState;houseId:string}){
+ const {t}=useTranslation();
  const defense=calculateSpyDefense(state);
  const general=defense.baseDifficulty+defense.globalBonuses;
  return <section className="house-panel" aria-label="Defesa de Espionagem">
@@ -115,13 +117,12 @@ export function SpyDefensePanel({state,houseId}:{state:HouseState;houseId:string
    <p className="campaign-eyebrow">CONTRAESPIONAGEM</p>
    <h3><ShieldCheck size={20} style={{display:'inline-block',verticalAlign:'middle'}}/> Defesa de Espionagem</h3>
   </div></div>
-  <p className="house-caption">A Lei determina a dificuldade-base;
-   construções defensivas adicionam bônus. Esta é a proteção da sua própria Casa.</p>
+  <p className="house-caption">{t('workspace.spy.rule')}</p>
   <div className="spy-defense-overview" aria-label="Composição da defesa">
    <div className="house-ledger"><small>Lei efetiva</small><strong>{defense.law}</strong></div>
    <div className="house-ledger"><small>Base do teste</small><strong>{defense.baseDifficulty}</strong></div>
-   <div className="house-ledger"><small>Bônus ativos</small><strong>+{defense.globalBonuses}</strong></div>
-   <div className="house-ledger"><small>Defesa total</small><strong>{general}</strong></div>
+   <div className="house-ledger"><small>{t('workspace.spy.bonus')}</small><strong>+{defense.globalBonuses}</strong></div>
+   <div className="house-ledger"><small>{t('workspace.spy.global')}</small><strong>{general}</strong></div>
   </div>
   <details className="house-ledger spy-defense-details">
    <summary>Ver origem dos bônus e proteções</summary>
@@ -131,8 +132,6 @@ export function SpyDefensePanel({state,houseId}:{state:HouseState;houseId:string
    {defense.otherEffects.length>0&&<ul>
     {defense.otherEffects.map((e,i)=><li key={i}>{e.name}: {e.description}</li>)}
    </ul>}
-   <p className="house-caption">A dificuldade do teste não é igual ao valor bruto da Lei.
-    Algumas proteções locais variam conforme o domínio.</p>
   </details>
   <SpyHouseCounterintelligence houseId={houseId}/>
  </section>;
@@ -145,6 +144,7 @@ function AgentRow({agent,operation,lastCompleted,houseId,canEdit,officialDate,ho
  const [editing,setEditing]=useState(false),[name,setName]=useState(agent.codename);
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const rename=useServerFn(renameSpyAgent);
+ const {t}=useTranslation();
  const qc=useQueryClient();
  const progress=spyMissionProgress(operation,officialDate);
  const timelineOutOfSync=Boolean(operation&&officialDate&&progress.end&&
@@ -242,7 +242,7 @@ function AgentRow({agent,operation,lastCompleted,houseId,canEdit,officialDate,ho
     Conclusão prevista: <strong>{formatDate(progress.end)}</strong>
    </p>}
    {timelineOutOfSync&&<div className="spy-mission-sync-alert" role="status">
-    <span>O prazo chegou. Confirme se o HUB atualizou a etapa da missão.</span>
+    <span>{t('workspace.spy.deadline')}</span>
     <Button type="button" size="sm" variant="outline"
      onClick={()=>void Promise.allSettled([
       qc.invalidateQueries({queryKey:['spy-house-management',houseId]}),

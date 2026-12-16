@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Save, Dice5 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { HISTORY_TABLE, HISTORY_EFFECTS, historyAdjustments, memberBonusAdjustme
 import { RESOURCE_KEYS, RESOURCE_NAMES, type HouseState } from '@/lib/house/types';
 export const CREATION_STEPS=['Identidade','Método','Fundação e história','Recursos','Domínios','Fortificações','Economia','Exército','Família','Revisão'];
 export function Creation({state,admin,canEditAttributes,busy,onSave,onNavigate,onRoll,onCreationAction}:{state:HouseState;admin:boolean;canEditAttributes:boolean;busy:boolean;onSave:(args:Record<string,unknown>)=>Promise<boolean>;onNavigate:(section:string)=>void;onRoll:()=>Promise<boolean>;onCreationAction:(action:'foundation_roll'|'history_roll'|'member_bonus'|'crest_import',args?:Record<string,unknown>)=>Promise<boolean>}) {
+  const {t}=useTranslation();
   const [draft,setDraft]=useState(state),[dirty,setDirty]=useState(false),[saved,setSaved]=useState(''),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const [infrastructureA,setInfrastructureA]=useState<typeof RESOURCE_KEYS[number]>('defense');
   const [infrastructureB,setInfrastructureB]=useState<typeof RESOURCE_KEYS[number]>('wealth');
@@ -59,9 +61,9 @@ export function Creation({state,admin,canEditAttributes,busy,onSave,onNavigate,o
     </label>
     {state.identity.crestPath&&<div style={{maxWidth:170}}><PrivateImage path={state.identity.crestPath} caption="Brasão da Casa" thumbnail/></div>}
     {crestError&&<p role="alert">{crestError}</p>}
-    <p className="house-caption">Imagem privada vinculada à Casa. Sem gerador de heráldica; o original existente é preservado.</p>
+    <p className="house-caption">{t('workspace.house.crest')}</p>
   </div>}
-  <p role="status" className="house-caption">{saved||'Sua ficha atual permanece preservada até a conciliação.'}</p>
+  {saved&&<p role="status" className="house-caption">{saved}</p>}
     {locked?<p className="house-warning">Criação {state.phase==='active'?'aprovada':'em revisão'}. Redistribuição bloqueada.</p>:<div className="campaign-form">
       {step===0&&<><label>Região<select value={draft.identity.region} onChange={e=>update({...draft,identity:{...draft.identity,region:e.target.value}})}><option value="">Selecione</option>{Object.entries(REGIONS).map(([id,r])=><option key={id} value={id}>{r.name}</option>)}</select></label><label>Lema<input value={draft.identity.motto} onChange={e=>update({...draft,identity:{...draft.identity,motto:e.target.value}})}/></label></>}
       {step===1&&<><label>Modo de criação
@@ -78,15 +80,15 @@ export function Creation({state,admin,canEditAttributes,busy,onSave,onNavigate,o
        </label>
        {draft.method==='budget'&&<div className="house-creation-budget">
          <p><strong>Point buy: {pointSpent} de {pointBudget} pontos-base utilizados</strong> · {pointBudget-pointSpent} disponíveis.</p>
-         <p>O bônus regional é adicionado separadamente. As compras são feitas em proporção 1:1.</p>
-         {!admin&&!canEditAttributes&&<p className="house-warning">A compra de pontos de atributos não está liberada pelo Narrador na Administração do jogador.</p>}
+         <p>{t('workspace.house.pointBuy')}</p>
+         {!admin&&!canEditAttributes&&<p className="house-warning">{t('workspace.house.locked')}</p>}
          {admin&&<label>Reserva de pontos-base (configuração do Narrador)
           <input type="number" min={0} value={draft.budget??210}
            onChange={e=>update({...draft,budget:Number(e.target.value)})}/>
          </label>}
        </div>}
        {draft.method==='roll'||(draft.method==='budget'&&draft.budget===null&&!draft.rolls.length&&!draft.importSources.length&&!canEditAttributes)?<>
-        <p><Dice5 size={18}/> Sete dados por recurso, gerados no servidor e registrados uma única vez.</p>
+        <p><Dice5 size={18}/> {t('workspace.house.dice')}</p>
         <Button disabled={busy||draft.rolls.length>0||draft.importSources.length>0||
          (!admin&&!(fresh||draft.method==='roll'))}
          onClick={async()=>{if(await flush())await onRoll();}}>
@@ -132,7 +134,7 @@ export function Creation({state,admin,canEditAttributes,busy,onSave,onNavigate,o
       </>}
       {step===3&&<><p>Pontos-base do point buy, antes dos 70 pontos regionais. Em modo 7d6 ou importação, os atributos rolados ou importados não podem ser comprados novamente.</p><div className="house-input-grid">{RESOURCE_KEYS.map(r=><label key={r}>{RESOURCE_NAMES[r]}<input type="number" min={0} step="any" disabled={draft.method!=="budget"||(!admin&&!canEditAttributes)} value={draft.base[r]} onChange={e=>update({...draft,base:{...draft.base,[r]:Number(e.target.value)}})}/></label>)}</div>
         <h4>Bônus de criação por jogador (+1d6)</h4>
-        <p>Cada jogador vinculado pode escolher um recurso e rolar uma única vez. A rolagem permanece no histórico auditável.</p>
+        <p>{t('workspace.house.bonus')}</p>
         {(draft.creationBonuses??[]).map(b=><p key={b.playerId}>{RESOURCE_NAMES[b.resource]} +{b.die} (jogador {b.playerId})</p>)}
         {draft.method!=='import'&&!draft.importSources.length&&!draft.creationBonusesApplied&&!admin&&<div className="campaign-actions">
           <label>Recurso do bônus<select value={bonusResource} onChange={e=>setBonusResource(e.target.value as typeof bonusResource)}>

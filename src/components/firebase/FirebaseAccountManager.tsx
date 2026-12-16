@@ -1,6 +1,6 @@
 import {useTranslation} from '@/lib/i18n/context';
 import {accountCopy} from './account-copy';
-import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useEffect,useLayoutEffect,useMemo,useState,type FormEvent} from 'react';
 import {workspaceRequest} from '@/lib/firebase-workspace/client';
 import {ACTION_ECONOMY_FLAG,PRIORITY_LIMITS_KEY} from '@/server/firebase/mail-action-priority.mjs';
 import {NARRATION_GROUPS} from '@/lib/mail-groups';
@@ -67,7 +67,8 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
 
   useEffect(()=>{void refresh();},[]);
 
-  useEffect(()=>{
+  // Inicialize o formulário antes de exibi-lo para que a primeira seleção não seja desfeita.
+  useLayoutEffect(()=>{
     const a=items.find(x=>x.uid===selected);
     setName(a?.name??'');
     setEmail(a?.email??'');

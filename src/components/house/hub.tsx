@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import type {ReactNode} from 'react';
 import './heraldic-themes.css';
 import {HouseHeaderCrest} from './house-header-crest';
@@ -69,11 +70,12 @@ export function NobleHouseHub(props:Props) {
   }
   if(isMonthSensitiveHouseAction(action)){const ready=houseMonthlyOperationReadiness(query.data.state,globalCalendar.isError?null:globalCalendar.data??null);if(!ready.allowed){setMessage(ready.message);setError(true);return false;}}lock.current=true;setBusy(true);setError(false);const payload=JSON.stringify({houseId:props.house.id,action,args,explanation});if(retry.current?.payload!==payload)retry.current={payload,key:crypto.randomUUID()};const key=retry.current.key;try{await operation({data:{houseId:props.house.id,version:query.data.version,key,action,args,explanation}});retry.current=null;await qc.invalidateQueries({queryKey:['noble-house',props.house.id]});setMessage('Salvo no site. Histórico preservado.');return true;}catch(e){setMessage(e instanceof Error?e.message:'Não foi possível salvar.');setError(true);return false;}finally{lock.current=false;setBusy(false);}},[query.data,operation,props.house.id,props.representationMode,qc,globalCalendar.data,globalCalendar.isError,houseOperationsWritable]);
   if(query.isPending)return <p role="status">Consultando a ficha da casa…</p>;
-  if(query.error||!query.data)return <div role="alert"><p>{query.error?.message??'Ficha indisponível'}</p><p className="house-caption">A ficha original foi preservada. Você pode repetir a consulta sem realizar alterações.</p><Button type="button" onClick={()=>void query.refetch()}>Tentar novamente</Button></div>;
+  if(query.error||!query.data)return <div role="alert"><p>{query.error?.message??'Ficha indisponível'}</p><Button type="button" onClick={()=>void query.refetch()}>Tentar novamente</Button></div>;
   return <HouseWorkspace key={props.house.id} {...props} canEdit={props.representationMode?false:props.canEdit} houseOperationsWritable={houseOperationsWritable} houseRulesWritable={houseRulesWritable} state={query.data.state} catalog={query.data.catalog} houses={query.data.houses} admin={query.data.admin&&!props.representationMode} canEditAttributes={query.data.canEditAttributes&&!props.representationMode} version={query.data.version} ledger={query.data.ledger} globalCalendar={globalCalendar.isError?null:globalCalendar.data??null} calendarError={globalCalendar.isError} fetchFullLedger={()=>fetchFull({data:{houseId:props.house.id}})} busy={busy} message={message} error={error} run={run}/>;
 }
 type Run=(action:Parameters<ReturnType<typeof useServerFn<typeof houseOperation>>>[0]['data']['action'],args?:Record<string,unknown>,explanation?:string)=>Promise<boolean>;
 function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEdit,houseOperationsWritable,houseRulesWritable,npcs,courtMembers,records=[],state,catalog,houses,admin,canEditAttributes,version,ledger,globalCalendar,calendarError,fetchFullLedger,busy,message,error,run}:Props&{state:HouseState;catalog:CatalogItem[];houses:{id:string;name:string;crest:string|null}[];admin:boolean;canEditAttributes:boolean;houseOperationsWritable:boolean;houseRulesWritable:boolean;version:number;ledger:{id:string;action:string;explanation:string;rule:string;created_at:string}[];globalCalendar:CalendarReference|null;calendarError:boolean;fetchFullLedger:()=>Promise<import('@/lib/house/report').ReportLedger[]>;busy:boolean;message:string;error:boolean;run:Run}) {
+  const {t}=useTranslation();
   const canEdit=houseOperationsWritable&&(admin||playerCanEdit);
   const [graphical,setGraphical]=useState(false);
   // Seção da ficha e visão de Espionagem ficam no endereço (?parte=army, ?espionagem=dossies):
@@ -92,9 +94,9 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
   const saveDraft=useCallback((args:Record<string,unknown>)=>run('draft',args),[run]);
   const heraldicHouse=heraldicHouseKey(house.name);
   const categories=section==='fortifications'?['fortification']:section==='domains'?['terrain','feature','community']:['estate','lifestyle','personage','settlement','improvement','equipment','vassal'];
-  return <div className="house-hub" data-heraldry={heraldicHouse??undefined}><header className="house-header"><HouseHeaderCrest key={house.id} houseName={house.name} theme={heraldicHouse} crest={house.crest} privatePath={state.identity.crestPath}/><div><p className="campaign-eyebrow">REGISTRO DA CASA · {state.phase==='active'?'EM CAMPANHA':state.phase==='review'?'AGUARDANDO APROVAÇÃO':'RASCUNHO'}</p><h2>Casa {house.name}</h2><p>{house.lord_name??'Governante não informado'} · {house.castle??'Sede não informada'} · {globalCalendar?campaignMonth(calendarMonthIndex(globalCalendar)):'Data oficial indisponível'}</p></div><div className="house-header-actions"><Button variant="outline" aria-pressed={graphical} onClick={()=>setGraphical(v=>!v)}><LayoutDashboard size={16}/>Trocar Visão</Button></div></header>{graphical?<ResourceChart state={state}/>:<ResourceSummary state={state}/>}
+  return <div className="house-hub" data-heraldry={heraldicHouse??undefined}><header className="house-header"><HouseHeaderCrest key={house.id} houseName={house.name} theme={heraldicHouse} crest={house.crest} privatePath={state.identity.crestPath}/><div><p className="campaign-eyebrow">REGISTRO DA CASA · {state.phase==='active'?'EM CAMPANHA':state.phase==='review'?'AGUARDANDO APROVAÇÃO':'RASCUNHO'}</p><h2>Casa {house.name}</h2><p>{house.lord_name??'Governante não informado'} · {house.castle??'Sede não informada'} · {globalCalendar?campaignMonth(calendarMonthIndex(globalCalendar)):'Data oficial indisponível'}</p></div><div className="house-header-actions"><Button variant="outline" aria-pressed={graphical} onClick={()=>setGraphical(v=>!v)}><LayoutDashboard size={16}/>{graphical?t('workspace.house.totals'):t('workspace.house.chart')}</Button></div></header>{graphical?<ResourceChart state={state}/>:<ResourceSummary state={state}/>}
     {representationMode&&<p role="note" className="house-caption">Visualizando como jogador (somente leitura).</p>}
-    {!houseOperationsWritable&&<p role="note" className="house-caption">Ficha em modo somente leitura.</p>}<div className="house-layout"><aside className="house-sidebar"><nav aria-label="Gerenciamento da casa">{NAV.filter(([id])=>houseNavigationVisible(id,admin,firebaseWorkspaceClient()!==null,state.phase)).map(([id,label,Icon])=><Button asChild variant={section===id?'default':'ghost'} key={id}><a {...urlLinkProps({parte:id==='overview'?null:id,espionagem:null,dossie:null,modalidade:null})} aria-current={section===id?'page':undefined}><Icon size={17}/>{label}</a></Button>)}</nav></aside><main className="house-content">
+    {!representationMode&&!houseOperationsWritable&&<p role="note" className="house-caption">Ficha em modo somente leitura.</p>}<div className="house-layout"><aside className="house-sidebar"><nav aria-label="Gerenciamento da casa">{NAV.filter(([id])=>houseNavigationVisible(id,admin,firebaseWorkspaceClient()!==null,state.phase)).map(([id,label,Icon])=><Button asChild variant={section===id?'default':'ghost'} key={id}><a {...urlLinkProps({parte:id==='overview'?null:id,espionagem:null,dossie:null,modalidade:null})} aria-current={section===id?'page':undefined}><Icon size={17}/>{label}</a></Button>)}</nav></aside><main className="house-content">
       {(busy||(error&&message))&&<p role={error?'alert':'status'} className={error?'house-warning':'house-save-status'}>{busy?'Salvando…':message}</p>}
       {calendarError&&<p role="alert" className="house-warning">Não foi possível confirmar o período global. Operações mensais dependem do Calendário do Narrador.</p>}
       {admin&&houseOperationsWritable&&state.phase==='active'&&drift&&drift.delta>0&&drift.delta<=120&&<details className="house-ledger">
@@ -107,7 +109,46 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
       </details>}
       {section==='overview'&&<>{admin&&houseOperationsWritable&&<AdminHouseEditor key={version} state={state} busy={busy}
        onSave={(args,reason)=>run('admin_edit',args,reason)}/>}
-       <div className="house-section-heading"><div><p className="campaign-eyebrow">PATRIMÔNIO E GOVERNO</p><h3>O conselho da casa</h3></div>{canEdit&&<Button disabled={!monthly.allowed||busy} onClick={()=>setBuy(true)}><Plus size={16}/>Comprar posse</Button>}</div><div className="house-overview-grid"><div><div className="house-stat-row"><div><Castle size={22}/><strong>{active.length}</strong><span>Posses ativas</span></div><div><Mountain size={22}/><strong>{state.domains.length}</strong><span>Domínios próprios</span></div><div><Swords size={22}/><strong>{state.units.length}</strong><span>Unidades</span></div></div><h4>Posses principais</h4>{active.length?<ul className="house-plain-list">{active.slice(0,5).map(h=><li key={h.id}><span>{h.name}</span><small>{state.domains.find(d=>d.id===h.domainId)?.name}</small></li>)}</ul>:<p className="campaign-empty">Comece pela criação da Casa para registrar seus domínios e posses iniciais.</p>}<div className="campaign-actions">{(state.phase!=='active'||admin)&&<Button variant="outline" onClick={()=>setSection('creation')}><Feather size={16}/>Continuar criação</Button>}<Button variant="outline" onClick={()=>setSection('army')}><Swords size={16}/>Criar unidade</Button></div></div><div><h4>Projetos em andamento</h4>{projects.length?projects.map(p=><article className="house-project" key={p.id}><strong>{p.name}</strong><p>{campaignMonth(p.start+p.duration+p.modifier)}</p><progress max={p.duration||1} value={Math.max(0,state.month-p.start)} aria-label={p.name}/></article>):<p className="campaign-empty">Nenhuma obra em andamento.</p>}<div className="house-notice"><AlertTriangle size={18}/><p>{state.phase==='draft'?'Criação da Casa ainda em rascunho. Envie para aprovação do Narrador quando finalizar os ajustes iniciais.':'As construções e o progresso da Casa acompanham os meses oficiais do calendário publicado pelo Narrador.'}</p></div></div></div></>}
+       <div className="house-section-heading">
+        <h3>{t('workspace.house.assets')}</h3>
+        {canEdit&&<Button disabled={!monthly.allowed||busy} onClick={()=>setBuy(true)}><Plus size={16}/>Comprar posse</Button>}
+       </div>
+       <div className="house-stat-row">
+        <div><Castle size={22}/><strong>{active.length}</strong><span>Posses ativas</span></div>
+        <div><Mountain size={22}/><strong>{state.domains.length}</strong><span>Domínios próprios</span></div>
+        <div><Swords size={22}/><strong>{state.units.filter(unit=>!unit.destroyed).length}</strong><span>{t('workspace.house.units')}</span></div>
+       </div>
+       <div className="house-overview-grid">
+        <div>
+         <h4>Posses principais</h4>
+         {active.length?<ul className="house-plain-list">{active.slice(0,5).map(h=>
+          <li key={h.id}><span>{h.name}</span><small>{state.domains.find(d=>d.id===h.domainId)?.name}</small></li>
+         )}</ul>:<p className="campaign-empty">{t('workspace.house.noAssets')}</p>}
+        </div>
+        <div>
+         <h4>Projetos em andamento</h4>
+         {projects.length?projects.map(p=>{
+          const duration=Math.max(1,p.duration+p.modifier);
+          const due=projectTemporalNotice(p,state.month,drift?.current??state.month)==='due_for_review';
+          return <article className="house-project" key={p.id}>
+           <strong>{p.name}</strong>
+           {due?<p className="house-caption">{t('workspace.house.due')}</p>:<>
+            <p>{t('workspace.house.estimate')} · {campaignMonth(p.start+p.duration+p.modifier)}</p>
+            <progress max={duration} value={Math.max(0,state.month-p.start)} aria-label={p.name}/>
+           </>}
+          </article>;
+         }):<p className="campaign-empty">Nenhuma obra em andamento.</p>}
+        </div>
+       </div>
+       {state.phase==='review'&&<p className="house-caption">{t('workspace.house.review')}</p>}
+       {state.phase==='draft'&&canEdit&&<p className="house-caption">{t('workspace.house.draft')}</p>}
+       <div className="campaign-actions">
+        {(state.phase!=='active'||admin)&&<Button variant="outline" onClick={()=>setSection('creation')}>
+         <Feather size={16}/>{state.phase==='draft'&&canEdit?'Continuar criação':t('workspace.house.viewCreation')}
+        </Button>}
+        <Button variant="outline" onClick={()=>setSection('army')}><Swords size={16}/>{t('workspace.house.viewArmy')}</Button>
+       </div>
+      </>}
       {RESOURCE_KEYS.some(r=>balances(state).available[r]<0)&&<p role="alert" className="house-warning">Há recursos em déficit. Revise os custos e os lançamentos antes de novas compras.</p>}{state.phase==='draft'&&state.importSources.length>0&&
         (state.domains.length===0||state.holdings.length===0)&&
         <p role="alert" className="house-warning">Domínios ou posses iniciais ainda aguardam conferência do Narrador antes da aprovação final da Casa.</p>}
@@ -199,9 +240,12 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
       </>}
       {section==='vassals'&&<><Vassals catalog={catalog} onCreate={args=>run('vassal_create',args)} onPurchase={args=>run('vassal_purchase',args)} onDomain={args=>run('vassal_domain',args)} state={state} houses={houses} npcs={npcs} admin={admin} canEdit={canEdit} busy={busy} onPropose={args=>run('vassal',args)} onApprove={(args,note)=>run('vassal_approve',args,note)} onEnd={(args,note)=>run('vassal_end',args,note)} onLoyalty={(args,note)=>run('vassal_loyalty',args,note)}/></>}
       {section==='court'&&<>{npcManager}<p>Titular: {house.lord_name??'Não informado'}</p><Court state={state} members={courtMembers} canEdit={canEdit} busy={busy} onAssign={args=>run('court',args)} onRemove={id=>run('court_remove',{id},'Remoção de vínculo da Corte solicitada pelo gestor da casa.')}/></>}
-      {section==='projects'&&<><h3>Projetos e calendário</h3><p>{campaignMonth(state.month)}</p>{state.projects.map(p=><article className="house-project" key={p.id}><h4>{p.name}</h4><p>{p.status==='completed'?'Concluído':p.status==='cancelled'?'Cancelado':'Em andamento'} · duração {p.duration} meses · previsão {campaignMonth(p.start+p.duration+p.modifier)}</p>
+      {section==='projects'&&<><h3>Projetos e calendário</h3><p>{campaignMonth(state.month)}</p>
+      {!state.projects.length&&<p className="campaign-empty">{t('workspace.house.projectsEmpty')}</p>}
+      {state.projects.map(p=><article className="house-project" key={p.id}><h4>{p.name}</h4><p>{p.status==='completed'?'Concluído':p.status==='cancelled'?'Cancelado':'Em andamento'} · {t('workspace.house.baseTime')} {p.duration} {t(p.duration===1?'workspace.house.month':'workspace.house.months')}
+      {p.status==='building'&&<> · {t('workspace.house.estimate')} {campaignMonth(p.start+p.duration+p.modifier)}</>}</p>
      {projectTemporalNotice(p,state.month,drift?.current??state.month)==='due_for_review'&&
-       <p className="house-caption" role="status">Prazo atingido no calendário do Reino. A ativação depende da publicação oficial do mês, da atualização desta Casa e dos pré-requisitos da posse; não há conclusão presumida.</p>}<details><summary>Dados e início</summary><p>{campaignMonth(p.start)} · dados: {p.dice.join(', ')||'Sem dados'} · modificador {p.modifier}</p></details></article>)}{admin&&<p className="house-caption">O avanço de tempo da campanha deve ocorrer exclusivamente no Calendário do Narrador (Reino). Em caso de divergência, utilize a conciliação auditada exibida no topo desta ficha.</p>}</>}
+       <p className="house-caption" role="status">{t('workspace.house.due')}</p>}<details><summary>Dados e início</summary><p>{campaignMonth(p.start)} · dados: {p.dice.join(', ')||'Sem dados'} · modificador {p.modifier}</p></details></article>)}</>}
       {section==='fortune'&&<FortunePanel state={state} admin={admin&&monthly.allowed} canEdit={monthlyCanEdit} busy={busy} run={run}/>}
       {admin&&section==='kingdom'&&<KingdomDashboard/>}
        {section==='rules'&&<><HouseCodex/>{admin&&firebaseWorkspaceClient()!==null&&<RuleEditor catalog={catalog} houseId={house.id} writable={houseRulesWritable}/>}</>}

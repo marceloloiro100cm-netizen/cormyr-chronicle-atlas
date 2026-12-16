@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {CampaignDatePicker} from '@/components/calendar/date-picker';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
@@ -123,6 +124,7 @@ const MAIL_TEMPLATES:MailTemplate[]=[
 
 export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Panel['players'][number]|undefined;initial?:{subject:string;content:string}|null;onSave:()=>void;onManage?:((house:string)=>void)|undefined}){
  const {data:options,error,refetch}=useMailOptions();
+ const {t}=useTranslation();
  const balance=useMailPriorityBalance(!data.admin);
  const {data:campaignTime}=useCampaignTime();
  const officialDate=campaignTime?dateKey(campaignTime):'';
@@ -229,8 +231,14 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  <ImagePicker images={draft.images} onChange={images=>change({...draft,images})} disabled={busy}/>
  <AudioVideoPicker media={media} onChange={setMedia} disabled={busy}/>
  <p>{data.admin?`Entrega prevista: Semana ${draft.week||suggested}.`:current?`Entrega na Semana ${current}.`:'Sem semana aberta. Você pode salvar rascunhos.'}</p>
- {actionEconomy&&<p className="mail-action-priority"><b>Custo: 1 ação.</b> {quota?quota.limit===null?'Sem limite configurado.':`${Math.max(0,quota.limit-quota.used)} de ${quota.limit} disponíveis.`:'Consultando saldo…'} {noBalance?'Envio bloqueado; você pode salvar o rascunho.':'Salvar rascunho não consome.'}</p>}
- {!data.admin&&draft.targets.some(t=>t.startsWith('h:'))&&<p className="mail-action-priority">Diplomacia entre Casas · 0 ações.</p>}
+ {actionEconomy&&current!==null&&draft.links.origin&&<p className="mail-action-priority">
+  {!quota?t(balance.isPending?'workspace.mail.checking':'workspace.mail.unknown'):
+    noBalance?t('workspace.mail.blocked'):<>
+     {t('workspace.mail.availability')} {quota.limit===null?t('workspace.mail.unlimited'):
+      t('workspace.mail.balance')+' · '+t('workspace.mail.limit',{left:Math.max(0,quota.limit-quota.used),limit:quota.limit})}
+    </>}
+ </p>}
+ {!data.admin&&draft.targets.some(t=>t.startsWith('h:'))&&<p className="mail-action-priority">{t('workspace.mail.free')}</p>}
  {media.length>0&&<p role="status">Áudios e vídeos são preservados nesta sessão. Salve o rascunho para recuperá-los após fechar o navegador.</p>}
  <div className="campaign-actions"><Button value="draft" variant="outline" disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&!draft.links.origin)}>Salvar rascunho</Button><Button disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&(!draft.links.origin||current===null||noBalance||dateExpired))}>{busy?'Salvando…':data.admin?'Programar entrega':'Enviar missiva'}</Button></div>
  </fieldset></form><p role="status">{message}</p></section>;

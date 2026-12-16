@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useEffect,useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useServerFn} from '@/lib/visual-preview/server-fn';
@@ -108,6 +109,7 @@ export function spyNarratorIntegrityAlerts(operations:readonly SpyNarratorOperat
  });
 }
 export function SpyNarratorOperationsCenter(){
+ const {t}=useTranslation();
  const reviewRef=useRef<HTMLElement|null>(null);
  const autoSolarCorrectionAttempted=useRef(false);
  const [search,setSearch]=useState('');
@@ -222,8 +224,7 @@ export function SpyNarratorOperationsCenter(){
   <header className="house-section-heading">
    <div>
     <p className="campaign-eyebrow">ESPIONAGEM · NARRADOR</p>
-    <h3><ClipboardList size={18} aria-hidden="true"/> Mesa de Inteligência Operacional</h3>
-    <p className="house-caption">Priorize decisões, acompanhe agentes no mapa e consulte inteligência histórica sem alterar o HUB.</p>
+    <h3><ClipboardList size={18} aria-hidden="true"/> {t('workspace.spy.missions')}</h3>
    </div>
    <div className="flex flex-wrap gap-2">
     <Button type="button" variant="outline" disabled={advancing}
@@ -341,7 +342,6 @@ export function SpyNarratorOperationsCenter(){
     <Button type="button" variant="outline" aria-expanded={mapOpen}
      onClick={()=>setMapOpen(v=>!v)}><MapPinned size={16} aria-hidden="true"/>
      {mapOpen?'Ocultar mapa estratégico':'Abrir mapa estratégico'}</Button>
-    {mapOpen&&<span className="house-caption">Somente visualização cartográfica; as rotas reais permanecem no servidor.</span>}
    </div>
    {mapOpen&&<SpyNarratorOperationalMap operation={mappedOperation}/>}
    {visible.length?<div className="spy-operations-list">

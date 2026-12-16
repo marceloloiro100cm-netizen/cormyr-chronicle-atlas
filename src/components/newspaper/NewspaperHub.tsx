@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient,type InfiniteData} from '@tanstack/react-query';
 import {Plus,FileText,ImagePlus,Newspaper,ArrowUp,ArrowDown,Trash2,Save,Send,Archive,Undo2,Check,Eye,LayoutTemplate,ChevronLeft,ChevronRight,EyeOff} from 'lucide-react';
@@ -80,6 +81,7 @@ export function NewspaperHub({userId,editor,editorial=false,houseId,onSignout,mi
  houseId?:string;
  onSignout?:()=>void;
 }){
+ const {t}=useTranslation();
  const qc=useQueryClient();
  // O perfil do Editor-Chefe não é jogador nem Narrador: a leitura privada do calendário
  // volta vazia para ele. Na Redação a data oficial vem da leitura pública do HUB Temporal.
@@ -1105,7 +1107,7 @@ const useStoryModel=async(model:StoryModel)=>{
   try{
    await reuploadEngravingImage(item,file);
    await qc.invalidateQueries({queryKey:['campaign-newspaper-engravings']});
-   notice('Imagem de '+item.name+' guardada no acervo Firebase. O caminho antigo ficou registrado.');return true;
+   notice(t('workspace.editor.imageSaved'));return true;
   }catch(cause){setError(safeError(cause));return false;}
   finally{setBusy(false);}
  };
@@ -1137,7 +1139,7 @@ const useStoryModel=async(model:StoryModel)=>{
   if(item.public_src){useEngraving(item.public_src,item.name);return;}
   if(!item.image_path){setError('Esta gravura não tem imagem.');return;}
   if(isFirebaseNewspaperWorkspace()&&!isFirebaseNewspaperMediaPath(item.image_path)){
-   setError('Gravura histórica ainda não reconciliada com o acervo de imagens. Nenhum rascunho foi criado.');
+   setError(t('workspace.editor.picturePending'));
    return;
   }
   setBusy(true);setError('');
@@ -1363,7 +1365,6 @@ const useStoryModel=async(model:StoryModel)=>{
   <header className="newspaper-hub-heading">
    <p className="newspaper-kicker">A IMPRENSA DO REINO</p>
    <h2>Jornal de Cormyr</h2>
-   <p>{editor?'Redação e arquivo de edições: Narrador e Leonardo.':'As notícias que atravessam Cormyr, impressas em papel e história.'}</p>
    {editor&&<Button onClick={()=>void newEdition()} disabled={busy}><Plus size={16}/> Nova edição</Button>}
   </header>
   {error&&<p className="newspaper-alert" role="alert">{error}</p>}
@@ -1394,8 +1395,7 @@ const useStoryModel=async(model:StoryModel)=>{
    </aside>
    <div className="newspaper-workspace">
     {!displayEdition?<div className="newspaper-empty-state">
-     <Newspaper size={42}/><h3>Seu jornal, em uma página</h3>
-     <p>{editor?'Crie uma edição com modelo pronto, edite os blocos e publique em poucos cliques.':'Selecione uma edição à esquerda para começar a leitura.'}</p>
+     <Newspaper size={42}/><h3>{t(editor?'workspace.editor.newIssue':'workspace.editor.issue')}</h3>
     </div>:<>
      <div className="newspaper-workspace-bar">
       <div className="newspaper-edition-steps">

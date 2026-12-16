@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useMemo} from 'react';
 import {canonicalSuzerain} from '@/lib/relations/vassalage-sources';
 import {ARCHIVE_HOUSES as houses,ARCHIVE_INDEX as index} from '@/lib/relations/archive-vassalage';
@@ -15,6 +16,7 @@ export function FirebaseHouseVassalagePublic({houseId,onContest,onChoose}:{
   onContest?:(draft:{targetHouseId:string;title:string;message:string})=>void;
   onChoose?:(houseId:string)=>void;
 }){
+  const {t}=useTranslation();
   const house=index.get(houseId);
   const suzerain=useMemo(()=>canonicalSuzerain(house,index),[house]);
   const vassals=useMemo(()=>houses.filter(h=>!h.extinct&&canonicalSuzerain(h,index)===houseId)
@@ -37,7 +39,6 @@ export function FirebaseHouseVassalagePublic({houseId,onContest,onChoose}:{
         className="flex items-center gap-1 rounded border border-amber-900/15 bg-white px-2 py-1">
         {link(v.id)} {contest(v.id,`${v.name} é vassala de ${house.name}`)}</li>)}</ul>}
     </div>
-    <p className="text-xs text-stone-600">Fonte: acervo das Casas de Cormyr. Se algo estiver errado, use
-      “Contestar” ou envie uma proposta de “Corrigir um registro”; só o Narrador altera o acervo.</p>
+    {onContest&&<p className="text-xs text-stone-600">{t('workspace.relations.contest')}</p>}
   </section>;
 }

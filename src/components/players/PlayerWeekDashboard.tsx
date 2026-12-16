@@ -1,3 +1,5 @@
+import {useTranslation} from '@/lib/i18n/context';
+import {weeklyOutbox} from './chancelaria/weekly-outbox';
 import {useMemo} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {AlertTriangle,CalendarDays,Feather,Mail,Newspaper,Sparkles,Swords} from 'lucide-react';
@@ -5,13 +7,14 @@ import {Button} from '@/components/ui/button';
 import {useServerFn} from '@/lib/visual-preview/server-fn';
 import {loadHouseHub} from '@/lib/house/house.functions';
 import {balances} from '@/lib/house/engine';
-import {RESOURCE_KEYS,RESOURCE_NAMES} from '@/lib/house/types';
+import {RESOURCE_KEYS} from '@/lib/house/types';
 import {useCampaignTime} from '@/lib/calendar/campaign-time';
 import {formatCampaignPeriod,formatDate,dateKey} from '@/lib/calendar/harptos';
 import type {Panel} from './panel-data';
 import type {WeekFestival} from '@/components/calendar/hub-temporal/week-festivals';
 
 type Props={
+ mailStatus?:'loading'|'error'|'ready';
  house:Panel['houses'][number];
  data:Panel;
  unreadMail:number;
@@ -22,9 +25,10 @@ type Props={
 
 /**
  * Painel "Minha Semana": resumo acionável no topo da aba Casa do jogador,
- * reunindo Semana/Data oficial, Chancelaria, Pulso da Casa e Jornal.
+ * reunindo Semana/Data oficial, Chancelaria, recursos disponíveis e Jornal.
  */
-export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekFestivals,onOpenTab}:Props){
+export function PlayerWeekDashboard({house,data,mailStatus='ready',unreadMail,newspaperUnread,weekFestivals,onOpenTab}:Props){
+ const {t}=useTranslation();
  const {data:clock}=useCampaignTime();
  const load=useServerFn(loadHouseHub);
  const hubQuery=useQuery({
@@ -35,29 +39,19 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
  });
 
  const openRound=useMemo(()=>data.rounds.filter(r=>r.status==='open').map(r=>r.number).sort((a,b)=>b-a)[0]??null,[data.rounds]);
- const weekMail=useMemo(()=>{
-  if(openRound===null)return {sent:0,drafts:0};
-  let sent=0,drafts=0;
-  for(const l of data.letters){
-   if(l.deleted_at||l.sender_user_id!==data.user.id)continue;
-   if(l.publication_state==='draft'&&l.creation_week===openRound)drafts++;
-   else if((l.creation_week===openRound||l.delivery_week===openRound)&&l.publication_state!=='draft')sent++;
-  }
-  return {sent,drafts};
- },[data.letters,data.user.id,openRound]);
+ const weekMail=useMemo(()=>weeklyOutbox(data.letters,data.user.id,openRound),[data.letters,data.user.id,openRound]);
 
  const state=hubQuery.data?.state??null;
  const bal=state?balances(state):null;
  const deficits=bal?RESOURCE_KEYS.filter(k=>bal.available[k]<0):[];
  const building=state?state.projects.filter(p=>p.status==='building').length:0;
- const units=state?state.units.length:0;
+ const units=state?state.units.filter(unit=>!unit.destroyed).length:0;
  const court=state?state.court.length:0;
 
  return <section className="player-week-dash" aria-label="Resumo da semana da Casa">
   <div className="pwd-head">
    <div>
-    <h2>Mesa do Conselho</h2>
-    <p className="pwd-sub">Casa {house.name} · resumo da semana</p>
+    <h2>{t('workspace.house.summary')}</h2>
    </div>
    <div className="pwd-head-actions">
     <Button onClick={()=>onOpenTab('missivas',{compor:'1'})}><Feather size={16}/>Escrever missiva</Button>
@@ -83,34 +77,35 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
      <span className="pwd-ic"><Mail size={18}/></span>
      <h3>Chancelaria</h3>
     </div>
-    <p className="pwd-big">{unreadMail>0?`${unreadMail} em Sua vez`:'Caixa em dia'}</p>
-    <p className="pwd-sub">
-     {openRound!==null
-      ?`${weekMail.sent} enviada${weekMail.sent===1?'':'s'} na Semana ${openRound}${weekMail.drafts>0?` · ${weekMail.drafts} rascunho${weekMail.drafts===1?'':'s'}`:''}`
-      :'Consulte sua correspondência e rascunhos.'}
-    </p>
+    <p className="pwd-big">{mailStatus==='loading'?t('workspace.house.checking'):
+     mailStatus==='error'?t('workspace.house.unavailable'):
+     unreadMail>0?t('workspace.house.yourTurn')+' · '+unreadMail:t('workspace.house.noneDue')}</p>
+    {mailStatus==='ready'&&openRound!==null&&<p className="pwd-sub">
+     {t('workspace.mail.delivered')} · {weekMail.sent}
+     {weekMail.drafts>0&&<><br/>{t('workspace.mail.drafts')} · {weekMail.drafts}</>}
+    </p>}
     <div className="pwd-card-foot">
-     <Button size="sm" variant={unreadMail>0?'default':'outline'} onClick={()=>onOpenTab('missivas')}>Abrir Missivas</Button>
+     <Button size="sm" variant={mailStatus==='ready'&&unreadMail>0?'default':'outline'} onClick={()=>onOpenTab('missivas')}>Abrir Missivas</Button>
     </div>
    </article>
 
    <article className="pwd-card">
     <div className="pwd-card-top">
      <span className="pwd-ic"><Swords size={18}/></span>
-     <h3>Pulso da Casa</h3>
+     <h3>{t('workspace.house.free')}</h3>
     </div>
     {state&&bal?<>
      <div className="pwd-res-mini">
       {RESOURCE_KEYS.map(k=><span key={k} className={'pwd-res-chip'+(bal.available[k]<0?' pwd-res-chip--neg':'')}>
        {bal.available[k]<0&&<AlertTriangle size={12} aria-hidden="true"/>}
-       {RESOURCE_NAMES[k]} <b>{bal.available[k]}</b>
-       {bal.available[k]<0&&<span className="sr-only"> (déficit)</span>}
+       {t('resources.'+k)} <b>{bal.available[k]}</b>
+       {bal.available[k]<0&&<span className="sr-only"> ({t('workspace.house.deficit')})</span>}
       </span>)}
      </div>
      <p className="pwd-sub">
-      {units} unidade{units===1?'':'s'} · {court} na Corte · {building} obra{building===1?'':'s'} em andamento
+      {t('workspace.house.units')} · {units}<br/>{t('ficha.court')} · {court}<br/>{t('workspace.house.builds')} · {building}
      </p>
-     {deficits.length>0&&<p className="pwd-pill pwd-pill--warn">Déficit em {deficits.map(k=>RESOURCE_NAMES[k]).join(', ')}</p>}
+     {deficits.length>0&&<p className="pwd-pill pwd-pill--warn">{t('workspace.house.deficit')} · {deficits.map(k=>t('resources.'+k)).join(', ')}</p>}
     </>:<p className="pwd-sub">{hubQuery.isPending?'Consultando ficha da Casa…':'Abra a Ficha para ver recursos, tropas e projetos.'}</p>}
     <div className="pwd-card-foot">
      <Button size="sm" variant="outline" onClick={()=>onOpenTab('ficha')}>Ficha</Button>
@@ -121,10 +116,9 @@ export function PlayerWeekDashboard({house,data,unreadMail,newspaperUnread,weekF
    <article className="pwd-card">
     <div className="pwd-card-top">
      <span className="pwd-ic"><Newspaper size={18}/></span>
-     <h3>Imprensa &amp; Acervo</h3>
+     <h3>{t('workspace.house.news')}</h3>
     </div>
     <p className="pwd-big">{newspaperUnread>0?`${newspaperUnread} novidade${newspaperUnread===1?'':'s'} no Jornal`:'A Folha Sem Selo'}</p>
-    <p className="pwd-sub">Edições do reino, encomendas à Redação, galeria e documentos da Casa.</p>
     <div className="pwd-card-foot">
      <Button size="sm" variant={newspaperUnread>0?'default':'outline'} onClick={()=>onOpenTab('jornal')}>Ler Jornal</Button>
      <Button size="sm" variant="outline" onClick={()=>onOpenTab('galeria')}>Galeria</Button>

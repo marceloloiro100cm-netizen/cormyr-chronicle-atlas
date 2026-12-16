@@ -347,3 +347,41 @@
   .house-hub[data-heraldry] .house-content {padding:12px}
   .house-hub[data-heraldry] .house-resource-bar {grid-template-columns:repeat(7,minmax(112px,1fr))}
 }
+
+/* A mesma ficha abre na página do jogador e dentro do Conselho. */
+.house-hub .house-header{flex-wrap:wrap}
+.house-hub .house-header>div:not(.house-header-actions){min-width:0;overflow-wrap:anywhere}
+.house-hub .house-overview-grid>*{min-width:0;overflow-wrap:anywhere}
+.house-hub .house-overview-grid h4{margin:0 0 12px}
+.house-hub .house-overview-grid .house-project{padding:10px 0}
+.house-hub .house-project progress{max-width:100%;width:100%;accent-color:var(--house-rule)}
+.house-hub .house-overview-grid .house-plain-list li{align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.house-hub .house-stat-row{margin-top:16px;padding-bottom:16px;font-variant-numeric:tabular-nums}
+.house-hub .house-stat-row>div{min-width:0;align-content:start;overflow-wrap:anywhere}
+.house-hub .house-stat-row span{font-size:12px}
+.house-hub .house-resource-bar{align-items:start}
+.house-hub .house-resource>div{min-height:2.8em;align-content:center;overflow-wrap:anywhere}
+.house-hub .house-resource>strong,.house-hub .house-resource summary,.house-hub .house-chart-item{font-variant-numeric:tabular-nums}
+.house-hub .house-resource summary{font-size:12px;line-height:1.4;min-height:32px;padding:5px 0;overflow-wrap:anywhere}
+.house-hub .house-resource details[open] :is(p,dl){font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.house-hub .house-resource dd{font-weight:700;margin:0 0 6px}
+.house-hub .house-resource small{font-size:11px}
+.house-hub .house-resource-bar:has(details[open]){position:relative}
+.house-hub .house-chart-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:12px}
+.house-hub .house-chart-item{border:1px solid var(--border);border-radius:10px;padding:12px}
+.house-hub .house-chart-item>div:first-child{margin-bottom:8px;overflow-wrap:anywhere}
+.house-hub .house-chart-item>div:first-child strong{font-size:18px}
+.house-chart-details{display:grid;gap:3px;margin:8px 0 0;font-size:13px}
+.house-chart-details>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.house-chart-details dd{font-weight:650;margin:0}
+.house-hub .house-resource summary[data-deficit=true],.house-hub .house-chart-details [data-deficit=true]{font-weight:700;color:#982f26}
+.house-hub[data-heraldry] .house-resource summary[data-deficit=true],.house-hub[data-heraldry] .house-chart-details [data-deficit=true]{color:#ffb6a8}
+.house-hub .house-sidebar nav :is(a,button){overflow-wrap:anywhere;min-width:0;line-height:1.35}
+.house-hub .house-sidebar nav svg{flex:none}
+@media(max-width:650px){
+ .house-hub .house-resource-bar:not(.house-resource-bar--vassal){position:relative;grid-template-columns:repeat(7,minmax(128px,1fr));overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+ .house-hub .house-resource{scroll-snap-align:start}
+ .house-hub[data-heraldry] .house-sidebar nav a{padding:9px 7px;gap:6px}
+ .house-hub .house-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .house-hub .house-overview-grid{grid-template-columns:minmax(0,1fr)}
+}

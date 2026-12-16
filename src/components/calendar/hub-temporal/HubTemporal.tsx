@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useCallback,useEffect,useMemo,useState,type ReactNode} from 'react';
 import {workspaceRequest} from '@/lib/firebase-workspace/client';
 import {advanceSpyActiveMissionsBrowser} from '@/lib/espionage/spy-operations-browser';
@@ -75,6 +76,7 @@ function dateFromForm(form:Form):HarptosDate|string{
  */
 export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request,advance,onChanged,tools}:HubTemporalProps){
  useUrlSearch();
+ const {t}=useTranslation();
  const [tabParam]=useUrlParam('hub','mesa');
  const tab:Tab=TABS.some(t=>t[0]===tabParam)?tabParam as Tab:'mesa';
  const goTab=(t:Tab)=>{setMessage('');setUrlParams({hub:t==='mesa'?null:t});};
@@ -352,7 +354,7 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
   else if(sameDay(target,calendar))avisos.push({k:'ht-w',i:'alert',t:'A nova semana começa na mesma data da semana atual.'});
   else if(tooFar)avisos.push({k:'ht-e',i:'alert',t:HUB_ERRORS['advance_too_far']??''});
   else if(salto>0)avisos.push({k:'ht-w',i:'alert',t:`Salto de ${salto} ${plural(salto,'dia','dias')} além da próxima désdia (${fmtDate(sug,sug.year!==calendar.year)}).`});
-  if(!flashback&&monthsForward>0&&!tooFar)avisos.push({k:'ht-w',i:'alert',t:`Esta abertura vira ${plural(monthsForward,'o mês','os meses')}: obras e posses das Casas ativadas são processadas pelo motor de regras.`});
+  if(!flashback&&monthsForward>0&&!tooFar)avisos.push({k:'ht-w',i:'alert',t:t(monthsForward===1?'workspace.time.advance':'workspace.time.advances',{count:monthsForward})});
   newFest.forEach(o=>avisos.push({k:'ht-f',i:'star',t:`${o.festival.name} · ${fmtRange(o.start,o.end)}${o.festival.scope==='region'?' · '+regionLabel(o.festival.region):''} · ${o.festival.notify?'os jogadores recebem a bolinha em Calendário':'sem aviso aos jogadores'}`}));
   const pend:{t:string;action?:ReactNode}[]=[];
   if(rascunhos.length)pend.push({t:`${rascunhos.length} ${plural(rascunhos.length,'missiva em rascunho','missivas em rascunho')} na Semana ${openRound}; ${plural(rascunhos.length,'continua','continuam')} como rascunho.`});
@@ -434,7 +436,7 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
       <Ic n="mail"/><span><b>Prontas para entrega:</b> {entr.length} {plural(entr.length,'missiva','missivas')}</span>
      </div>
      <div className={'ht-chk-item '+(pendingHouseEffectMonths===0?'ht-chk-item--ok':'ht-chk-item--warn')}>
-      <Ic n={pendingHouseEffectMonths===0?'check':'alert'}/><span><b>Efeitos mensais:</b> {pendingHouseEffectMonths===0?'em dia':`${pendingHouseEffectMonths} mês(es) pendente(s)`}</span>
+      <Ic n={pendingHouseEffectMonths===0?'check':'alert'}/><span>{t('workspace.time.effects')} · <b>{pendingHouseEffectMonths}</b></span>
      </div>
      <div className={'ht-chk-item '+(hub?.newspaper.thisWeek.length?'ht-chk-item--ok':'ht-chk-item--warn')}>
       <Ic n="news"/><span><b>A Folha Sem Selo:</b> {hub?.newspaper.thisWeek.length?`${hub.newspaper.thisWeek.length} edição(ões) na semana`:'sem edição nesta semana'}</span>
@@ -517,7 +519,7 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
    <section className="ht-card"><div className="ht-head"><h2>Festivais cadastrados</h2>
     <button type="button" className="ht-gold ht-btn--sm" onClick={()=>openFestival()}><Ic n="plus"/>Cadastrar festival</button></div>
     {hub?.festivals.length?<ul className="ht-list">{hub.festivals.map(card)}</ul>:<p className="ht-empty">Nenhum festival cadastrado ainda.</p>}
-    <p className="ht-hint" style={{marginTop:10}}>Quando a semana aberta inclui um festival com aviso ligado, as Casas do Reino (ou da região) veem uma bolinha em Calendário até abrirem a tela.</p></section>
+    <p className="ht-hint" style={{marginTop:10}}>{t('workspace.time.festival')}</p></section>
    <section className="ht-card"><div className="ht-head"><h2>Dias festivos de Harptos</h2><span className="ht-hint">{fixedEntries.length} datas intercalares</span></div>
     <ul className="ht-list">{fixedEntries.map(card)}</ul></section>
    <details className="ht-card ht-details"><summary><h2>Festivais de Waukeen em Cormyr</h2><span className="ht-hint">{WAUKEEN_FESTIVALS.length} datas anuais · abrir</span></summary>
@@ -545,14 +547,14 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
     <button type="button" className="ht-gold ht-btn--sm" onClick={openSeason}><Ic n="plus"/>Iniciar Temporada {nextNumber}</button></div>
     <ul className="ht-list">{seasons.map(s=><li key={s.number} className="ht-li"><div className="ht-li-b">
      <b><Ic n="flag"/>Temporada {s.number}{s.name?' · '+s.name:''}</b>
-     <span>{s.startRound!==null?`Desde a Semana ${s.startRound}`:'Semanas anteriores ao Hub V2.1'}{s.endRound!==undefined?` até a Semana ${s.endRound}`:''}{s.startDate?` · começou em ${fmtDate(s.startDate)}`:''}</span></div>
+     <span>{s.startRound!==null?`Desde a Semana ${s.startRound}`:t('workspace.time.earlier')}{s.endRound!==undefined?` até a Semana ${s.endRound}`:''}{s.startDate?` · começou em ${fmtDate(s.startDate)}`:''}</span></div>
      <span className={'ht-pill'+(s.status==='active'?' ht-pill--ok':'')}>{s.status==='active'?'ativa':'encerrada'}</span>
      {s.startDate&&<button type="button" className="ht-btn ht-btn--ghost ht-btn--sm" onClick={()=>{const d=s.startDate;if(d){setCv(viewOf(d));setSel(null);setFoco(null);}
       goTab('agenda');}}>Ver no calendário</button>}</li>)}</ul></section>
    <section className="ht-card"><div className="ht-head"><h2>Como o Hub guarda o tempo</h2></div><ul className="ht-explain">
     <li>A ordem das semanas nunca volta: a Semana {openRound} sempre vem depois da anterior, mesmo que a data no jogo recue.</li>
     <li>A data do jogo é livre: o Narrador pode voltar no tempo ou começar uma temporada em outra era (por exemplo, 1300 CV).</li>
-    <li>Toda data é salva com ano, mês e dia (ou dia festivo). Um evento de 21 de Marpenoth de 1522 nunca aparece em 21 de Marpenoth de 1300.</li>
+    <li>{t('workspace.time.year')}</li>
     <li>Missivas, eventos e edições ficam presos à semana em que aconteceram; mudar a data não apaga nada.</li>
     <li>Ao iniciar uma temporada, não há efeitos mensais das Casas nem viradas de idade dos personagens.</li></ul></section></div>;
  }
@@ -618,7 +620,7 @@ export function HubTemporal({calendar,openRound,pendingHouseEffectMonths,request
      <li className="ht-o"><Ic n="send"/><span><b>{entr.length}</b> {plural(entr.length,'missiva é entregue','missivas são entregues')} às Casas</span></li>
      <li className="ht-g"><Ic n="agenda"/><span><b>{pub.length}</b> {plural(pub.length,'evento é publicado','eventos são publicados')} no calendário e no Jornal</span></li>
      {notify.length>0&&<li className="ht-g"><Ic n="star"/><span>Festival na semana: {listPt(notify.map(o=>o.festival.name))}. Os jogadores serão avisados.</span></li>}
-     {monthsForward>0&&!flashback&&<li className="ht-w"><Ic n="alert"/><span>Vira {plural(monthsForward,'o mês','os meses')}: obras e posses das Casas ativadas serão processadas pelo motor de regras.</span></li>}
+     {monthsForward>0&&!flashback&&<li className="ht-w"><Ic n="alert"/><span>{t(monthsForward===1?'workspace.time.advance':'workspace.time.advances',{count:monthsForward})}</span></li>}
      {flashback&&<li className="ht-w"><Ic n="undo"/><span>Volta no tempo para {fmtDate(target)}. Efeitos já realizados não são desfeitos.</span></li>}
     </ul>{nota.trim()&&<p className="ht-hint">Nota: “{nota.trim()}”</p>}
     {actions(<button type="button" className="ht-gold" disabled={busy} onClick={()=>void doAdvance()}><Ic n="check"/>{busy?'Abrindo…':'Abrir e publicar'}</button>)}</>;
