@@ -48,13 +48,13 @@ export function PlayerWeekDashboard({house,data,mailStatus='ready',unreadMail,ne
  const units=state?state.units.filter(unit=>!unit.destroyed).length:0;
  const court=state?state.court.length:0;
 
- return <section className="player-week-dash" aria-label="Resumo da semana da Casa">
+ return <section className="player-week-dash" aria-label={t('workspace.house.summary')}>
   <div className="pwd-head">
    <div>
     <h2>{t('workspace.house.summary')}</h2>
    </div>
    <div className="pwd-head-actions">
-    <Button onClick={()=>onOpenTab('missivas',{compor:'1'})}><Feather size={16}/>Escrever missiva</Button>
+    <Button onClick={()=>onOpenTab('missivas',{compor:'1'})}><Feather size={16}/>{t('workspace.player.write')}</Button>
    </div>
   </div>
 
@@ -62,20 +62,20 @@ export function PlayerWeekDashboard({house,data,mailStatus='ready',unreadMail,ne
    <article className="pwd-card">
     <div className="pwd-card-top">
      <span className="pwd-ic"><CalendarDays size={18}/></span>
-     <h3>Calendário</h3>
+     <h3>{t('ficha.calendar')}</h3>
     </div>
-    <p className="pwd-big">{openRound!==null?`Semana ${openRound} aberta`:'Entre semanas'}</p>
-    <p className="pwd-sub">{clock?`${formatDate(dateKey(clock))} · ${formatCampaignPeriod(clock)}`:'Consultando calendário de Harptos…'}</p>
+    <p className="pwd-big">{openRound!==null?t('workspace.player.open',{week:openRound}):t('workspace.player.closed')}</p>
+    <p className="pwd-sub">{clock?`${formatDate(dateKey(clock))} · ${formatCampaignPeriod(clock)}`:t('workspace.player.loading')}</p>
     {weekFestivals.length>0&&<p className="pwd-pill pwd-pill--gold"><Sparkles size={13} aria-hidden="true"/>{weekFestivals.map(f=>f.name).join(', ')}</p>}
     <div className="pwd-card-foot">
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('calendario')}>Abrir Calendário</Button>
+     <Button size="sm" variant="outline" onClick={()=>onOpenTab('calendario')}>{t('workspace.player.calendar')}</Button>
     </div>
    </article>
 
    <article className="pwd-card">
     <div className="pwd-card-top">
      <span className="pwd-ic"><Mail size={18}/></span>
-     <h3>Chancelaria</h3>
+     <h3>{t('nav.missives')}</h3>
     </div>
     <p className="pwd-big">{mailStatus==='loading'?t('workspace.house.checking'):
      mailStatus==='error'?t('workspace.house.unavailable'):
@@ -85,11 +85,24 @@ export function PlayerWeekDashboard({house,data,mailStatus='ready',unreadMail,ne
      {weekMail.drafts>0&&<><br/>{t('workspace.mail.drafts')} · {weekMail.drafts}</>}
     </p>}
     <div className="pwd-card-foot">
-     <Button size="sm" variant={mailStatus==='ready'&&unreadMail>0?'default':'outline'} onClick={()=>onOpenTab('missivas')}>Abrir Missivas</Button>
+     <Button size="sm" variant={mailStatus==='ready'&&unreadMail>0?'default':'outline'} onClick={()=>onOpenTab('missivas')}>{t('workspace.player.read')}</Button>
     </div>
    </article>
 
-   <article className="pwd-card">
+   <article className="pwd-card pwd-news">
+    <div className="pwd-card-top">
+     <span className="pwd-ic"><Newspaper size={18}/></span>
+     <h3>{t('workspace.house.news')}</h3>
+    </div>
+    <p className="pwd-big">{newspaperUnread>0?t('workspace.player.updates',{count:newspaperUnread}):'A Folha Sem Selo'}</p>
+    <div className="pwd-card-foot">
+     <Button size="sm" variant={newspaperUnread>0?'default':'outline'} onClick={()=>onOpenTab('jornal')}>{t('workspace.player.news')}</Button>
+     <Button size="sm" variant="outline" onClick={()=>onOpenTab('galeria')}>{t('workspace.player.gallery')}</Button>
+     <Button size="sm" variant="outline" onClick={()=>onOpenTab('documentos')}>{t('nav.documents')}</Button>
+    </div>
+   </article>
+
+   <article className="pwd-card pwd-resources">
     <div className="pwd-card-top">
      <span className="pwd-ic"><Swords size={18}/></span>
      <h3>{t('workspace.house.free')}</h3>
@@ -102,27 +115,16 @@ export function PlayerWeekDashboard({house,data,mailStatus='ready',unreadMail,ne
        {bal.available[k]<0&&<span className="sr-only"> ({t('workspace.house.deficit')})</span>}
       </span>)}
      </div>
-     <p className="pwd-sub">
-      {t('workspace.house.units')} · {units}<br/>{t('ficha.court')} · {court}<br/>{t('workspace.house.builds')} · {building}
-     </p>
+     <ul className="pwd-counts">
+      <li>{t('workspace.house.units')} <b>{units}</b></li>
+      <li>{t('ficha.court')} <b>{court}</b></li>
+      <li>{t('workspace.house.builds')} <b>{building}</b></li>
+     </ul>
      {deficits.length>0&&<p className="pwd-pill pwd-pill--warn">{t('workspace.house.deficit')} · {deficits.map(k=>t('resources.'+k)).join(', ')}</p>}
-    </>:<p className="pwd-sub">{hubQuery.isPending?'Consultando ficha da Casa…':'Abra a Ficha para ver recursos, tropas e projetos.'}</p>}
+    </>:<p className="pwd-sub">{hubQuery.isPending?t('workspace.player.loading'):t('workspace.player.unavailable')}</p>}
     <div className="pwd-card-foot">
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('ficha')}>Ficha</Button>
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('ficha',{parte:'spy'})}>Espionagem</Button>
-    </div>
-   </article>
-
-   <article className="pwd-card">
-    <div className="pwd-card-top">
-     <span className="pwd-ic"><Newspaper size={18}/></span>
-     <h3>{t('workspace.house.news')}</h3>
-    </div>
-    <p className="pwd-big">{newspaperUnread>0?`${newspaperUnread} novidade${newspaperUnread===1?'':'s'} no Jornal`:'A Folha Sem Selo'}</p>
-    <div className="pwd-card-foot">
-     <Button size="sm" variant={newspaperUnread>0?'default':'outline'} onClick={()=>onOpenTab('jornal')}>Ler Jornal</Button>
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('galeria')}>Galeria</Button>
-     <Button size="sm" variant="outline" onClick={()=>onOpenTab('documentos')}>Documentos</Button>
+     <Button size="sm" variant="outline" onClick={()=>onOpenTab('ficha')}>{t('ficha.houseSheet')}</Button>
+     <Button size="sm" variant="outline" onClick={()=>onOpenTab('ficha',{parte:'spy'})}>{t('workspace.player.spy')}</Button>
     </div>
    </article>
   </div>

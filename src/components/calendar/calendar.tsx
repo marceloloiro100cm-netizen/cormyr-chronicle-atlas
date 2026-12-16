@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useEffect,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useCampaignTime, type CampaignTimeSnapshot} from '@/lib/calendar/campaign-time';
@@ -12,6 +13,7 @@ import './harptos.css';
 export type CalendarState=CampaignTimeSnapshot;
 function Symbol({kind}:{kind:CalendarEvent['kind']}){const Icon=kind==='mail'?Flame:kind==='season'?Leaf:Shield;return <Icon size={16} className={'harptos-'+kind} aria-hidden="true"/>;}
 export function CampaignCalendar(){
+ const {t}=useTranslation();
  useCampaignCalendarRealtime();
  const calendar=useCampaignTime();
  const [year,setYear]=useState(1),[month,setMonth]=useState(0),[selected,setSelected]=useState(''),[followCurrent,setFollowCurrent]=useState(true);
@@ -39,7 +41,7 @@ export function CampaignCalendar(){
  if(!viewReady)return <section className="harptos"><h2>Calendário de Harptos</h2><p role={calendar.error?'alert':'status'}>{calendar.error?'Calendário oficial indisponível no momento.':'Carregando calendário da campanha…'}</p></section>;
  return <section className="harptos"><div className="harptos-intro"><div className="harptos-intro-copy"><h2>Calendário de Harptos</h2>
  {calendar.data&&!calendar.isError&&<p className="harptos-week" role="status" aria-live="polite">{formatCampaignPeriod(calendar.data)}</p>}
- <details><summary>Os doze meses de Harptos</summary><div className="harptos-months">{MONTHS.map((name,i)=><button type="button" key={name} aria-pressed={month===i} onClick={()=>chooseMonth(i)}><strong>{i+1}. {name}</strong><small>{MONTH_DETAILS[i]![0]} · {MONTH_DETAILS[i]![1]}</small></button>)}</div></details><p>Três désdias de dez dias por mês. Os festivais são dias intercalares.</p>
+ <details><summary>Os doze meses de Harptos</summary><div className="harptos-months">{MONTHS.map((name,i)=><button type="button" key={name} aria-pressed={month===i} onClick={()=>chooseMonth(i)}><strong>{i+1}. {name}</strong><small>{MONTH_DETAILS[i]![0]} · {MONTH_DETAILS[i]![1]}</small></button>)}</div><p>Três désdias de dez dias por mês. Os festivais são dias intercalares.</p></details>
  </div>
  <svg className="harptos-compass" viewBox="0 0 160 160" role="img" aria-label="Rosa dos ventos"><circle cx="80" cy="80" r="52" fill="none" stroke="currentColor" opacity=".4"/><path d="M80 15 91 69 145 80 91 91 80 145 69 91 15 80 69 69Z" fill="none" stroke="currentColor"/><path d="M80 15 80 80 91 69ZM145 80 80 80 91 91ZM80 145 80 80 69 91ZM15 80 80 80 69 69Z" fill="currentColor" opacity=".65"/><circle cx="80" cy="80" r="4" fill="currentColor"/><text x="80" y="11" textAnchor="middle" fill="currentColor" fontSize="10">N</text></svg>
  </div>
@@ -47,7 +49,7 @@ export function CampaignCalendar(){
  <h3>{MONTHS[month]} · {MONTH_DETAILS[month]![0]}</h3><div className="harptos-controls"><Button variant="outline" disabled={year===1&&month===0} onClick={()=>chooseMonth(month-1)}>Anterior</Button><label>Mês<select value={month} onChange={e=>chooseMonth(Number(e.target.value))}>{MONTHS.map((m,i)=><option key={m} value={i}>{m}</option>)}</select></label><label>Ano<input type="number" min={1} max={9999} value={year} onChange={e=>{const y=Number(e.target.value);if(y>=1&&y<=9999){setFollowCurrent(false);setYear(y);setSelected(dateKey({year:y,month,day:1,festival:null}));}}}/></label><Button variant="outline" disabled={year===9999&&month===11} onClick={()=>chooseMonth(month+1)}>Próximo</Button>{calendar.data&&<Button variant="ghost" onClick={()=>{setFollowCurrent(true);setYear(calendar.data!.year);setMonth(calendar.data!.month);setSelected(dateKey(calendar.data!));}}>Data atual</Button>}</div>
  {[0,1,2].map(row=><div key={row} className={calendar.data&&calendar.data.year===year&&calendar.data.month===month&&!calendar.data.festival&&Math.floor((calendar.data.day-1)/10)===row?'harptos-current-desdia':undefined}><p className="harptos-day-label">{row+1}ª désdia</p><div className="harptos-days">{Array.from({length:10},(_,i)=>{const day=row*10+i+1;return cell(dateKey({year,month,day,festival:null}),String(day));})}</div></div>)}
  <div className="harptos-festivals">{FESTIVALS.filter(f=>f.month===month&&(f.id!=='shieldmeet'||year%4===0)).map(f=>cell(dateKey({year,month,day:30,festival:f.id}),f.name))}</div>
- <div id="harptos-events" className="harptos-events" aria-live="polite"><h4>{formatDate(selected)}</h4>{onDay(selected).length?onDay(selected).map(e=><div className="harptos-event" key={e.id}><Symbol kind={e.kind}/><div><strong>{e.title}</strong>{e.description&&<p>{e.description}</p>}</div></div>):<p>Nenhum evento visível neste dia.</p>}</div>
+ <div id="harptos-events" className="harptos-events" aria-live="polite"><h4>{formatDate(selected)}</h4>{onDay(selected).length?onDay(selected).map(e=><div className="harptos-event" key={e.id}><Symbol kind={e.kind}/><div><strong>{e.title}</strong>{e.description&&<p>{e.description}</p>}</div></div>):<p>{t('workspace.player.noEvent')}</p>}</div>
  {yearChronicles.length>0&&<div className="harptos-events"><h4>Crônicas históricas de {year} CV</h4>{yearChronicles.map(c=><div className="harptos-event" key={c.id}><Symbol kind="kingdom"/><div><strong>{c.yearEnd?`${c.year}–${c.yearEnd} CV · `:''}{c.title}</strong><p>{c.description}</p></div></div>)}</div>}
  {(calendar.error||mail.error||published.error)&&<p role="alert">Não foi possível carregar {calendar.error?'a data oficial':published.error?'os eventos publicados':'as missivas'}. As festas continuam disponíveis para consulta. <Button onClick={()=>{calendar.refetch();mail.refetch();published.refetch();}}>Recarregar</Button></p>}
 

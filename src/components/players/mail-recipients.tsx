@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState} from 'react';
 import type {Panel} from './panel-data';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
@@ -35,6 +36,7 @@ export function recipientHouseRegion(house:Pick<House,'id'|'region'>):GroupId {
 
 /** Narrator is a direct recipient only for players; peer correspondence uses house IDs. */
 export function MailRecipientPicker({data,me,targets,onChange}:Props){
+  const {t}=useTranslation();
   const selected=new Set(targets);
   const [query,setQuery]=useState('');
   const eligibleHouses=data.houses.filter(h=>h.active&&h.season===2&&
@@ -52,7 +54,7 @@ export function MailRecipientPicker({data,me,targets,onChange}:Props){
     onChange(allSelected?targets.filter(t=>!tokens.has(t)):[...new Set([...targets.filter(t=>t!=='narrator'),...tokens])]);
   }
   return <fieldset className="mail-recipient-picker">
-    <legend>Destinatários <span className="mail-recipient-count">{toNarrator?'Narrador selecionado':`${selectedCount} casa(s) selecionada(s)`}</span></legend>
+    <legend>Destinatários <span className="mail-recipient-count">{toNarrator?'Narrador selecionado':selectedCount?t('workspace.player.chosen',{count:selectedCount}):t('workspace.player.noRecipient')}</span></legend>
     <div className="mail-recipient-toolbar">
       <label className="mail-recipient-search">Buscar casa
         <input type="search" value={query} placeholder="Nome da casa" onChange={e=>setQuery(e.target.value)}/>
@@ -84,14 +86,16 @@ export function MailRecipientPicker({data,me,targets,onChange}:Props){
           aria-label={'Destinatários de '+group.label}>
           <div className="mail-recipient-region-head">
             <h3>{group.label}</h3>
-            <span className="mail-recipient-count">{marked} de {houses.length} casas</span>
+            <span className="mail-recipient-count">{t('workspace.player.houseCount',{count:marked,total:houses.length})}</span>
           </div>
           <label className="mail-recipient-option mail-recipient-select-all">
             <input type="checkbox" checked={allSelected} disabled={houses.length===0}
               ref={node=>{if(node)node.indeterminate=partlySelected;}}
               onChange={()=>toggleAll(houses)}
               aria-label={'Selecionar todas as casas de '+group.label}/>
-            <span>Selecionar todas as casas da região</span>
+            <span>{t('workspace.player.allRegion')}
+              {cleanQuery&&visible.length<houses.length&&<small>{t('workspace.player.searchAll')}</small>}
+            </span>
           </label>
           <div className="mail-recipient-scroll">
             {visible.map(h=><label key={h.id} className="mail-recipient-option mail-recipient-house-label">
@@ -103,6 +107,6 @@ export function MailRecipientPicker({data,me,targets,onChange}:Props){
         </section>;
       })}
     </div>
-    <p className="mail-recipient-help">Jogadores podem escrever diretamente ao Narrador ou escolher casas nobres. Ao enviar para outra casa, o Narrador acompanha automaticamente a correspondência, sem uma segunda entrega à casa.</p>
+    {!data.admin&&<p className="mail-recipient-help">{t('workspace.player.mailPrivacy')}</p>}
   </fieldset>;
 }

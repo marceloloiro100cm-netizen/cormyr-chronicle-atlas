@@ -7,10 +7,14 @@ describe('lote 6: confirmações de envio e agendamento',()=>{
   expect(msg('draft')).not.toContain('programad');
  });
  it('distingue entrega na semana aberta de programação futura',()=>{
-  expect(msg('delivered',3)).toContain('entregue imediatamente na Semana 3 (aberta)');
-  expect(msg('scheduled',4)).toContain('programada para a Semana 4');
+  expect(msg('delivered',3)).toBe('Missiva entregue · Semana 3 · 2 destinatários');
+  expect(msg('scheduled',4)).toBe('Missiva programada · Semana 4 · 2 destinatários');
+ });
+ it('usa o singular e omite a semana se não estiver definida',()=>{
+  expect(mailSubmissionStatus({state:'draft',week:null,duplicate:false,ids:['a']})).toBe('Rascunho salvo para 1 destinatário.');
+  expect(msg('scheduled',null)).toBe('Missiva programada · 2 destinatários');
  });
  it('retentativas idempotentes não afirmam novo envio',()=>{
-  expect(msg('delivered',3,true)).toContain('nenhuma cópia duplicada');
+  expect(msg('delivered',3,true)).toContain('Nenhuma nova cópia foi enviada');
  });
 });

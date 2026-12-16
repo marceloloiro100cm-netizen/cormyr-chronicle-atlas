@@ -62,11 +62,9 @@ export function FichaTab({
   const ageLine=(id:string)=>{
    const age=ageByRecord.get(id);
    if(!age)return null;
-   return <p className="house-caption" aria-label="Idade canônica do personagem">
-    {age.age!==null?age.status==='deceased'
-      ?'Falecido aos '+age.age+' anos'
-      :'Idade cronológica: '+age.age+' anos'
-     :'Idade: a conferir ('+age.status+')'} · referência: {age.as_of_year} CV
+   return <p className="house-caption" aria-label={t('workspace.player.ageLabel')}>
+    {age.age!==null?t(age.status==='deceased'?'workspace.player.deceased':'workspace.player.age',{age:age.age})
+     :t('workspace.player.unconfirmedAge')} · {age.as_of_year} CV
    </p>;
   };
   const structured=records.map(row=>({row,sheet:parseChronicleSheet(row.content)})).filter((x):x is {row:RecordRow;sheet:NonNullable<typeof x.sheet>}=>x.sheet!==null);
@@ -81,12 +79,12 @@ export function FichaTab({
       <nav className="campaign-tabs" aria-label="Tipo de ficha">
         <Button asChild variant={view === "house" ? "default" : "outline"}>
           <a {...urlLinkProps({ ficha: null, parte: null, espionagem: null })} aria-current={view === "house" ? "page" : undefined}>
-            Ficha da Casa
+            {t('ficha.houseSheet')}
           </a>
         </Button>
         <Button asChild variant={view === "character" ? "default" : "outline"}>
           <a {...urlLinkProps({ ficha: "personagem", parte: null, espionagem: null })} aria-current={view === "character" ? "page" : undefined}>
-            Ficha do Personagem
+            {t('ficha.characterSheet')}
           </a>
         </Button>
       </nav>
@@ -127,15 +125,14 @@ export function FichaTab({
             </>
           ) : (
             <p className="campaign-empty">
-              A ficha da casa ainda não foi encontrada na pasta. Use o botão Atualizar após
-              adicioná-la ao Drive.
+              {t('workspace.player.noSheet')}
             </p>
           )}
         </>
       )}
       {view === "character" && (
         <>
-          <h2>Fichas dos personagens · Lordes e Herdeiros</h2>
+          <h2>{t('workspace.player.characters')}</h2>
           {canEdit&&<div className="campaign-actions">
             <Button type="button" variant="outline" onClick={()=>setCreating(v=>!v)}>
               {creating?'Fechar criação':'Criar personagem'}
@@ -168,12 +165,12 @@ export function FichaTab({
               </div>}
             </>
           ) : (
-            structured.length===0&&<p className="campaign-empty">Nenhuma ficha de personagem reconhecida nesta Casa.</p>
+            structured.length===0&&<p className="campaign-empty">{t('workspace.player.noCharacter')}</p>
           )}
           <h2>Corte</h2>
           {npcs.length === 0 && (
             <p className="campaign-empty">
-              Nenhum integrante da Corte com ficha de texto até agora.
+              {t('workspace.player.emptyCourt')}
             </p>
           )}
           {npcs.map((r) => (

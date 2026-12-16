@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useRef,useState,type FormEvent} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {workspaceDb} from '@/lib/firebase-workspace/db';
@@ -13,6 +14,7 @@ const pt=(n:number,digits=3)=>n.toLocaleString(CAMPAIGN_LOCALE_TAG,{maximumFract
 export function CharacterCoinWallet({source,houseId,canEdit=false}:{
  source:Source;houseId:string;canEdit?:boolean;
 }){
+ const {t}=useTranslation();
  const [denomination,setDenomination]=useState<CoinDenomination>('dragao');
  const [quantity,setQuantity]=useState('1');
  const [operation,setOperation]=useState<CoinOperation>('deposit');
@@ -92,15 +94,17 @@ export function CharacterCoinWallet({source,houseId,canEdit=false}:{
  }
  return <section className="character-v2-section" aria-label="Carteira de moedas do personagem">
   <h4>Moedas e valores</h4>
-  <p className="text-xs">Carteira pessoal separada da Riqueza da Casa. Conversões conforme {COIN_BOOK_REFERENCE}.
-   Taxas podem ser ajustadas pelo Narrador para regiões específicas.</p>
+  <p className="text-sm">{t('workspace.player.wallet')}</p>
+  <details><summary>{t('workspace.player.rates')}</summary>
+   <p className="text-sm">{COIN_BOOK_REFERENCE} · {t('workspace.player.ratesInfo')}</p>
+  </details>
   {query.isPending?<p role="status">Consultando as moedas registradas…</p>:
    query.error?<p role="alert">Não foi possível consultar a carteira: {String(query.error)}</p>:<>
-    <div className="character-v2-stats">
+    <dl className="character-v2-stats">
      <div><dt>Valor em dragões de ouro</dt><dd>{pt(total/COIN_RATES.dragao,4)}</dd></div>
      <div><dt>Valor em gamos de prata</dt><dd>{pt(total/COIN_RATES.gamo,3)}</dd></div>
      <div><dt>Valor em vinténs de cobre</dt><dd>{pt(total/COIN_RATES.vintem,2)}</dd></div>
-    </div>
+    </dl>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
      {COIN_DENOMINATIONS.map(id=><div className="rounded border p-2" key={id}>
       <span className="block text-xs">{COIN_LABELS[id]}</span>

@@ -303,10 +303,11 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           <span className="chn-tags">
             {unread&&<span className="chn-udot" aria-hidden="true"/>}
             <span className={'chn-kind chn-kind--'+c.kind}>{c.kindLabel}</span>
-            <span>Origem: S{c.root.delivery_week??'?'}</span>{lastDeliveryWeek>0&&lastDeliveryWeek!==c.root.delivery_week&&<span>Atualizada: S{lastDeliveryWeek}</span>}
+            {c.root.delivery_week!=null&&<span>{t('workspace.mail.week',{week:c.root.delivery_week})}</span>}
+            {lastDeliveryWeek>0&&lastDeliveryWeek!==c.root.delivery_week&&<span>{t('workspace.player.updated',{week:lastDeliveryWeek})}</span>}
             {c.root.publication_state==='scheduled'&&<span className="chn-chip chn-chip--sched">Programada</span>}
             {draft&&<span className="chn-chip chn-chip--draft">Rascunho</span>}
-            {c.kind==='entre'&&<span className="chn-chip">Diplomacia · 0 ações</span>}
+            {c.kind==='entre'&&<span className="chn-chip">{t('workspace.player.freeMail')}</span>}
             {actionEconomy&&badge&&c.kind!=='entre'
               ?<span className={'chn-chip '+(badge.state==='prioritaria'?'chn-priority-tag':'chn-chip--noaction')}>S{badge.round} · {badge.state==='prioritaria'?(badge.reply_id?'Executada':'Reservada'):badge.state==='negligenciada'?(neglected>1?'Negligenciada × '+neglected:'Negligenciada'):'Pendente'}</span>
               :currentView&&conversationNoAction(c,ctx)&&<span className="chn-chip chn-chip--noaction">{actionEconomy&&c.kind!=='entre'?'Negligenciada':'Sem ação'}</span>}
@@ -364,7 +365,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}>
           <Icon name="feather" size={16}/>Nova missiva</button>
       </div>
-      {actionEconomy&&priorityError&&<p role="alert">Não foi possível atualizar o saldo. Ações novas ficam bloqueadas até a consulta retornar.</p>}
+      {actionEconomy&&priorityError&&<p role="alert">{t('workspace.player.mailError')}</p>}
       {actionEconomy&&showSummary&&openRound!==null&&<MailSummary title={'Balanço da Semana '+openRound} close={()=>setShowSummary(false)}><WeeklySummary conversations={conversations} ctx={ctx} balances={priorityBalances} onSelect={id=>{setShowSummary(false);resetFilters();setUrlParams({pasta:'all',carta:id,compor:null});setPane('reader');setCompose(false);}}/></MailSummary>}
       <div className={'chn-filters'+(filtersOpen?' chn-filters--open':'')} role="group" aria-label="Filtros">
         <div className="chn-sheet-h"><span>Filtros</span>
@@ -398,7 +399,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
           {activeFilters>0&&<button type="button" className="chn-btn" onClick={resetFilters}>Limpar filtros</button>}</div>:items}
         {list.length>listLimit&&<button type="button" className="chn-btn" onClick={()=>setListLimit(n=>n+100)}>Carregar mais ({list.length-listLimit} restantes)</button>}
       </div>
-      <div className="chn-lfoot"><span>Responder marca como lida automaticamente.</span>
+      <div className="chn-lfoot">
         <span className="chn-keys"><kbd>j</kbd>/<kbd>k</kbd> navegar · <kbd>e</kbd> lida · <kbd>r</kbd> responder · <kbd>n</kbd> nova</span></div>
     </section>
 
@@ -407,15 +408,15 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
       {compose!==false?<>
         <div className="chn-rh">
           <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={closeCompose}><Icon name="back" size={15}/>Voltar</button>
-          <b className="chn-rh-title"><Icon name="feather" size={16}/>Nova missiva</b>
+          <b className="chn-rh-title"><Icon name="feather" size={16}/>{t('workspace.player.write')}</b>
           <span className="chn-spacer"/>
           {myPrimaryHouse&&<button type="button" className="chn-btn chn-btn--sm" onClick={()=>setHouseDrawerOpen(v=>!v)}>
             <Icon name="castle" size={14}/>Minha Casa</button>}
-          <button type="button" className="chn-btn chn-btn--sm" onClick={closeCompose}><Icon name="close" size={15}/>Fechar</button>
+          <button type="button" className="chn-btn chn-btn--sm chn-close-compose" onClick={closeCompose}><Icon name="close" size={15}/>Fechar</button>
         </div>
         <div className="chn-rbody"><div className="chn-compose-wrap">
           <MailComposer key={compose?compose.subject:'nova'} data={data} me={me} initial={compose}
-            onSave={()=>{closeCompose();setMessage('Missiva registrada.');refresh();}} onManage={onManage}/>
+            onSave={feedback=>{closeCompose();setMessage(feedback);refresh();}} onManage={onManage}/>
         </div></div></>
       :current?<PlayerReader key={current.root.id} c={current} data={data} uid={uid} admin={admin} today={today} openRound={openRound}
           editHouses={editHouses} houseName={houseName} houseOf={houseOf} trashMode={queue==='trash'} ctx={ctx}
@@ -432,7 +433,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
             content:`\n\n--- Missiva encaminhada ---\nDe: ${current.root.sender_name}\nAssunto: ${current.root.subject}\n\n${current.root.content}`});}}
           onDone={refresh}
           onError={(m)=>{onError(m);setMessage(m);}}/>
-      :<div className="chn-rbody"><div className="chn-empty"><Icon name="missivas" size={28}/><p>Selecione uma missiva para ler ou clique em Nova missiva.</p></div></div>}
+      :<div className="chn-rbody"><div className="chn-empty"><Icon name="missivas" size={28}/><p>{t('workspace.player.chooseLetter')}</p></div></div>}
     </section>
 
     {houseDrawerOpen&&myPrimaryHouse&&<HouseQuickDrawer house={myPrimaryHouse} onClose={()=>setHouseDrawerOpen(false)} onOpenSheet={onManage}/>}
@@ -581,7 +582,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     setBusy(false);
     if(r.error){onError(r.error.message);return;}
     setEditing(null);setEditImages([]);onDone();}}>
-    <b>Editando o envio</b><span className="chn-muted">Quem já leu verá "Editada"; a versão anterior fica preservada.</span>
+    <b>Editando o envio</b><span className="chn-muted">{t('workspace.player.editNotice')}</span>
     <DesdiaDateBar value={editDate} officialDate={today||undefined} allowFullCalendar={admin} disabled={busy} label="Data do envio editado" onChange={setEditDate}/>
     {!m['conversation_id']||m['conversation_id']===m.id?<label>Assunto<input value={editSubject} onChange={e=>setEditSubject(e.target.value)} required/></label>:null}
     <label>Texto<textarea rows={8} value={editText} onChange={e=>setEditText(e.target.value)} required/></label>
@@ -617,8 +618,8 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
         :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Não lida</span></button>)}
       {!trashMode&&replyRequiresPriority&&(actionable||noAction)&&<>
-        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null||noBalance} title="Reserva 1 prioridade; responder à mesma missiva usa a reserva" onClick={onPrioritize}>{prioritized?'Prioritária':'Marcar como prioritária'}</button>
-        <button type="button" className="chn-btn chn-btn--sm" aria-pressed={noAction} disabled={noAction||busy} onClick={onNoAction}>{noAction?'Negligenciada':'Marcar como negligenciada'}</button>
+        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null||noBalance} title={t('workspace.player.reserveHint')} onClick={onPrioritize}>{prioritized?'Prioritária':t('workspace.player.reserve')}</button>
+        <button type="button" className="chn-btn chn-btn--sm" aria-pressed={noAction} disabled={noAction||busy} onClick={onNoAction}>{noAction?'Negligenciada':t('workspace.player.neglect')}</button>
       </>}
       {!trashMode&&!replyRequiresPriority&&(actionable||noAction)&&(noAction
         ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title="Retorna esta conversa para a fila Sua vez" onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
@@ -670,18 +671,18 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       {admin&&!trashMode&&<div className="chn-thread"><NarratorMailNotes letterId={c.root.id} userId={uid}/></div>}
     </div>
 
-    {trashMode?<div className="chn-readonly"><Icon name="trash" size={15}/>Conversa na Lixeira. Restaure para continuar o fio.</div>
-    :existingDrafts.length>0?<div className="chn-readonly"><Icon name="file" size={15}/><span>Já existe uma resposta em rascunho. Edite ou envie o rascunho no fio antes de criar outra.</span><button type="button" className="chn-btn chn-btn--sm" disabled={busy||!editable(existingDrafts[0]!)} onClick={()=>{const m=existingDrafts[0]!;setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate(isSameCampaignPeriod(str(m['campaign_date']),today)?str(m['campaign_date'])??today:today);setEditImages([]);}}>Retomar rascunho</button></div>
+    {trashMode?<div className="chn-readonly"><Icon name="trash" size={15}/>{t('workspace.player.trash')}</div>
+    :existingDrafts.length>0?<div className="chn-readonly"><Icon name="file" size={15}/><span>{t('workspace.player.replyPending')}</span><button type="button" className="chn-btn chn-btn--sm" disabled={busy||!editable(existingDrafts[0]!)} onClick={()=>{const m=existingDrafts[0]!;setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate(isSameCampaignPeriod(str(m['campaign_date']),today)?str(m['campaign_date'])??today:today);setEditImages([]);}}>Retomar rascunho</button></div>
     :canSend?<ChancelariaReplyComposer
       textareaId={'ch-responder-'+c.root.id}
-      placeholder="Escreva sua resposta ou ordem… (Ctrl+Enter envia)"
+      placeholder={t('workspace.player.reply')}
       draftKey={draftKey}
       today={today}
       admin={false}
       busy={busy}
       uploading={uploading}
       uploadStatus={uploadStatus}
-      note={<>Rascunho salvo automaticamente neste navegador · <kbd>Ctrl+Enter</kbd> envia</>}
+      note={<>{t('workspace.player.draftHere')}<span className="chn-keys"> · {t('workspace.player.sendKey')}</span></>}
       onCopyThread={copyWholeThread}
       betweenHouses={c.kind==='entre'}
       balanceKnown={Boolean(quota)}
@@ -691,7 +692,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
       onSubmit={sendReply}/>
     :<div className="chn-readonly"><Icon name="lock" size={15}/><span>{blockedReason}</span>
       <span className="chn-spacer"/>
-      <button type="button" className="chn-tool-chip" onClick={()=>{void copyWholeThread();}}>Copiar Fio</button>
+      <button type="button" className="chn-tool-chip" onClick={()=>{void copyWholeThread();}}>{t('workspace.player.copy')}</button>
     </div>}
   </>;
 }

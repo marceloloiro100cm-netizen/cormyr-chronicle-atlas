@@ -1,3 +1,4 @@
+import {translate} from '@/lib/i18n/translate';
 import {useTranslation} from '@/lib/i18n/context';
 import {CampaignDatePicker} from '@/components/calendar/date-picker';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
@@ -51,14 +52,21 @@ export function resolveMailLinkLabels(
  }
  return {courtLabel,unitLabel};
 }
-export function mailSubmissionStatus(result:{duplicate:boolean;state:string;week:number|null;ids:string[]}):string{
- if(result.duplicate)return 'Envio já registrado; nenhuma cópia duplicada.';
- if(result.state==='draft')return `Rascunho salvo para ${result.ids.length} destinatário(s).`;
- if(result.state==='delivered')return `Missiva entregue imediatamente na Semana ${result.week} (aberta) para ${result.ids.length} destinatário(s).`;
- return `Missiva programada para a Semana ${result.week}, para ${result.ids.length} destinatário(s).`;
+export function mailSubmissionStatus(
+ result:{duplicate:boolean;state:string;week:number|null;ids:string[]},
+ t:ReturnType<typeof useTranslation>['t']=(key,params)=>translate('pt',key,params),
+):string{
+ if(result.duplicate)return t('workspace.player.alreadySent');
+ const count=result.ids.length;
+ const recipients=t(count===1?'workspace.player.oneRecipient':'workspace.player.manyRecipients',{count});
+ if(result.state==='draft')return t('workspace.player.draftSaved',{recipients});
+ const week=result.week;
+ const status=result.state==='delivered'?t('workspace.player.delivered'):t('workspace.player.scheduled');
+ return [status,week!==null?t('workspace.mail.week',{week}):null,recipients].filter(Boolean).join(' · ');
 }
 export const emptyLinks:MailLinks={origin:'',court:'',unit:'',role:'executor'};
 export function MailLinkFields({value,onChange,options,onManage}:{value:MailLinks;onChange:(v:MailLinks)=>void;options:MailOptions;onManage?:((house:string)=>void)|undefined}){
+ const {t}=useTranslation();
  const house=options.houses?.find(h=>h.id===value.origin);
  const singleHouse=options.houses?.length===1&&Boolean(house);
  const hasOptional=Boolean(value.court||value.unit);
@@ -67,13 +75,13 @@ export function MailLinkFields({value,onChange,options,onManage}:{value:MailLink
   ?<p className="mail-origin-pill"><b>Casa remetente:</b> Casa {house!.name}</p>
   :<label>Casa remetente<select value={value.origin} onChange={e=>onChange({...emptyLinks,origin:e.target.value})}><option value="">Selecione a casa</option>{options.houses?.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
  <details className="mail-link-optional" open={hasOptional||undefined}>
-  <summary>Vincular membro da corte ou unidade militar (opcional){hasOptional?' · ativo':''}</summary>
+  <summary>{t(hasOptional?'workspace.player.linked':'workspace.player.link')}</summary>
   <div className="mail-link-optional-body">
    <label>Membro da corte (opcional)<select value={value.court} onChange={e=>onChange({...value,court:e.target.value})}><option value="">Sem membro vinculado</option>{house?.court?.map(c=><option key={c.id} value={c.id}>{c.name} — {c.role}</option>)}{value.court&&!house?.court.some(c=>c.id===value.court)&&<option value={value.court}>Vínculo histórico indisponível — remova ou substitua</option>}</select></label>
    {value.court&&<label>Responsabilidade<select value={value.role} onChange={e=>onChange({...value,role:e.target.value})}><option value="executor">Executor</option><option value="order_recipient">Destinatário da ordem</option></select></label>}
    <label>Unidade militar (opcional)<select value={value.unit} onChange={e=>onChange({...value,unit:e.target.value})}><option value="">Sem unidade vinculada</option>{house?.units?.filter(u=>u.available).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}{value.unit&&!house?.units.some(u=>u.id===value.unit&&u.available)&&<option value={value.unit}>Unidade indisponível — remova ou substitua</option>}</select></label>
    {house&&(!house.court.length||!house.units.some(u=>u.available))&&<div role="status">{!house.court.length&&<p>Nenhum membro da corte disponível. Cadastre o personagem e vincule-o à Corte na ficha.</p>}{!house.units.some(u=>u.available)&&<p>Nenhuma unidade disponível. Cadastre uma unidade no Exército da ficha.</p>}{onManage&&<Button type="button" variant="outline" onClick={()=>onManage(house.id)}>Abrir ficha da casa</Button>}</div>}
-   <p className="text-muted-foreground text-sm">Membro e unidade são opcionais e identificam quem executa ou recebe a ordem. A identificação privada aparece apenas a quem tem acesso à ficha.</p>
+   <p className="text-muted-foreground text-sm">{t('workspace.player.linkPrivacy')}</p>
   </div>
  </details>
  </fieldset>;
@@ -122,7 +130,7 @@ const MAIL_TEMPLATES:MailTemplate[]=[
  },
 ];
 
-export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Panel['players'][number]|undefined;initial?:{subject:string;content:string}|null;onSave:()=>void;onManage?:((house:string)=>void)|undefined}){
+export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Panel['players'][number]|undefined;initial?:{subject:string;content:string}|null;onSave:(feedback:string)=>void;onManage?:((house:string)=>void)|undefined}){
  const {data:options,error,refetch}=useMailOptions();
  const {t}=useTranslation();
  const balance=useMailPriorityBalance(!data.admin);
@@ -168,7 +176,6 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
   change({...draft,subject:built.subject,content:built.content,targets:nextTargets});
  };
  return <section id="nova-missiva" className="mail-compose-panel"><h2>Escrever missiva</h2>
- <p className="mail-compose-intro">Selecione uma ou mais casas, ou o Narrador para tratar com NPCs. Missivas entre casas são acompanhadas automaticamente pelo Narrador.</p>
  {error&&<p role="alert">Não foi possível carregar os cadastros. <Button type="button" variant="outline" onClick={()=>refetch()}>Tentar novamente</Button></p>}
  <form ref={formRef} className="campaign-form mail-compose-form" onSubmit={async e=>{e.preventDefault();if(busy||submitting.current)return;submitting.current=true;setBusy(true);setMessage('');key.current??=replyMutationKey(scope);try{
  const saving=(e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='draft';
@@ -182,12 +189,12 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  const r=await datedMail('send_linked_mail',{p_key:key.current,p_origin:draft.links.origin||null,p_targets:draft.targets,p_subject:draft.subject,p_content:content,p_court:draft.links.court||null,p_unit:draft.links.unit||null,p_role:draft.links.court?draft.links.role:null,p_draft:saving,p_week:data.admin?Number(draft.week||suggested):null,p_signed_by:data.admin?(draft.signedBy??'').trim():null,p_action_priority:!saving&&actionEconomy?'alta':null},draft.campaignDate);
  if(r.error)throw r.error;
  const result=r.data as unknown as {ids:string[];state:string;week:number|null;duplicate:boolean};
- setMessage(mailSubmissionStatus(result));
- key.current=null;clearReplyMutationKey(scope);clearUploadedReply(scope);discardMailAttachments(scope);void balance.refetch();discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);onSave();
+ const feedback=mailSubmissionStatus(result,t);
+ setMessage(feedback);
+ key.current=null;clearReplyMutationKey(scope);clearUploadedReply(scope);discardMailAttachments(scope);void balance.refetch();discardMailComposerDraft(scope);setDraft({...draft,subject:'',content:'',images:[]});setMedia([]);onSave(feedback);
  }catch(err){setMessage(err instanceof Error?err.message:typeof err==='object'&&err&&'message'in err?String(err.message):'Não foi possível salvar. Seu texto foi preservado.');}finally{setBusy(false);submitting.current=false;}}}>
  <fieldset disabled={busy} className="mail-compose-body">
  <MailRecipientPicker data={data} me={me} targets={draft.targets} onChange={targets=>change({...draft,targets})}/>
- {draft.targets.length===0&&<p role="status" className="text-muted-foreground text-sm">Nenhum destinatário selecionado. Escolha uma casa ou o Narrador.</p>}
  {selectedHouses.length>0&&<div className="mail-target-cards" aria-label="Resumo dos destinatários selecionados">
   {selectedHouses.slice(0,4).map(h=><div key={h.id} className="mail-target-card">
    <HouseMark house={h} size="sm"/>
@@ -196,10 +203,10 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
     <span>{[h.lord_name,h.castle,h.region].filter(Boolean).join(' · ')||'Casa nobre de Cormyr'}</span>
    </div>
   </div>)}
-  {selectedHouses.length>4&&<span className="mail-target-more">+{selectedHouses.length-4} outra(s) casa(s)</span>}
+  {selectedHouses.length>4&&<span className="mail-target-more">{t('workspace.player.moreHouses',{count:selectedHouses.length-4})}</span>}
  </div>}
  <div className="mail-compose-dates">
- {officialDate&&<DesdiaDateBar value={draft.campaignDate} officialDate={officialDate} allowFullCalendar={false} disabled={busy} label="Escolha rápida do dia na désdia atual" onChange={campaignDate=>change({...draft,campaignDate})}/>}
+ {officialDate&&<DesdiaDateBar value={draft.campaignDate} officialDate={officialDate} allowFullCalendar={false} disabled={busy} label={t('workspace.player.day')} onChange={campaignDate=>change({...draft,campaignDate})}/>}
  {data.admin&&<CampaignDatePicker value={draft.campaignDate} referenceDate={officialDate||undefined} onChange={campaignDate=>change({...draft,campaignDate})}/>}
  {dateExpired&&<p role="alert">A data do rascunho é de outra désdia. <Button type="button" variant="outline" onClick={()=>change({...draft,campaignDate:officialDate})}>Usar data atual</Button></p>}
  </div>
@@ -215,18 +222,20 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
  {data.admin&&<MailPeriodNotice date={draft.campaignDate}/>}
  {data.admin&&<label>Assinado por (NPC / cargo)<input maxLength={120} value={draft.signedBy??''} placeholder="Ex.: Conselho de Elversult" onChange={e=>change({...draft,signedBy:e.target.value})}/></label>}
  {!data.admin&&<div className="mail-templates" role="group" aria-label="Modelos rápidos de missiva">
-  <span className="mail-templates-label">Modelos rápidos:</span>
+  <span className="mail-templates-label">{t('workspace.player.templates')}</span>
   {MAIL_TEMPLATES.map(tpl=><button key={tpl.id} type="button" className="mail-template-btn" onClick={()=>applyTemplate(tpl)}>{tpl.label}</button>)}
  </div>}
- <label className="mail-compose-subject">Assunto<input required value={draft.subject} onChange={e=>change({...draft,subject:e.target.value})}/></label>
- <label className="mail-compose-text">Missiva<textarea required={!media.length&&!draft.images.length&&!recoveredUploadedReply(scope,draft.content)} rows={9} value={draft.content}
+ <label className="mail-compose-subject">{t('workspace.player.subject')}<input required value={draft.subject} onChange={e=>change({...draft,subject:e.target.value})}/></label>
+ <label className="mail-compose-text">{t('workspace.player.body')}<textarea required={!media.length&&!draft.images.length&&!recoveredUploadedReply(scope,draft.content)} rows={9} value={draft.content}
    aria-describedby="mail-compose-indent-hint"
    onChange={e=>change({...draft,content:e.target.value})}
    onKeyDown={e=>{
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();formRef.current?.requestSubmit();return;}
     handleTextareaTab(e,content=>change({...draft,content}));
    }}/></label>
- <small id="mail-compose-indent-hint">Tab insere recuo · Shift+Tab volta ao campo anterior · Ctrl+Enter envia a missiva.</small>
+ <details className="mail-shortcuts"><summary>{t('workspace.player.shortcuts')}</summary>
+  <p id="mail-compose-indent-hint">{t('workspace.player.keyInfo')}</p>
+ </details>
  <MailLinkFields value={draft.links} onChange={links=>change({...draft,links})} options={options??{players:[],houses:[]}} onManage={onManage}/>
  <ImagePicker images={draft.images} onChange={images=>change({...draft,images})} disabled={busy}/>
  <AudioVideoPicker media={media} onChange={setMedia} disabled={busy}/>
@@ -239,7 +248,7 @@ export function MailComposer({data,me,initial,onSave,onManage}:{data:Panel;me:Pa
     </>}
  </p>}
  {!data.admin&&draft.targets.some(t=>t.startsWith('h:'))&&<p className="mail-action-priority">{t('workspace.mail.free')}</p>}
- {media.length>0&&<p role="status">Áudios e vídeos são preservados nesta sessão. Salve o rascunho para recuperá-los após fechar o navegador.</p>}
- <div className="campaign-actions"><Button value="draft" variant="outline" disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&!draft.links.origin)}>Salvar rascunho</Button><Button disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&(!draft.links.origin||current===null||noBalance||dateExpired))}>{busy?'Salvando…':data.admin?'Programar entrega':'Enviar missiva'}</Button></div>
+ {media.length>0&&<p role="status">{t('workspace.player.attachments')}</p>}
+ <div className="campaign-actions"><Button value="draft" variant="outline" disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&!draft.links.origin)}>{t('workspace.player.draft')}</Button><Button disabled={busy||!draft.campaignDate||!draft.targets.length||(!data.admin&&(!draft.links.origin||current===null||noBalance||dateExpired))}>{busy?'Salvando…':data.admin?'Programar entrega':t('workspace.player.send')}</Button></div>
  </fieldset></form><p role="status">{message}</p></section>;
 }

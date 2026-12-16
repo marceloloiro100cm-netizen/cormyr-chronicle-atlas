@@ -1,3 +1,4 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useState} from 'react';
 import {CHARACTER_TRAITS,type CharacterTrait} from '@/lib/character-v2/catalog';
 import {describeCharacterTrait} from '@/lib/character-v2/trait-descriptions';
@@ -15,6 +16,7 @@ function splitEntries(value:string):string[]{
 }
 /** Seletor das 150 entradas. É registro de escolha, NÃO compra de Destino. */
 export function TraitCatalogPicker({kind,value,onChange}:SelectorProps){
+ const {t}=useTranslation();
  const traits=CHARACTER_TRAITS.filter(t=>t.kind===kind);
  const [chosen,setChosen]=useState(traits[0]?.id??'');
  const [detail,setDetail]=useState('');
@@ -33,7 +35,7 @@ export function TraitCatalogPicker({kind,value,onChange}:SelectorProps){
    setMessage('Esta característica já está registrada.');return;
   }
   onChange([...entries,name].join(';\n'));
-  setMessage('Adicionado à ficha; exige conferência do Narrador para aplicar efeitos.');
+  setMessage(t('workspace.player.added'));
   setDetail('');
  };
  return <section aria-label={kind==='benefit'?'Catálogo de Qualidades':'Catálogo de Defeitos'}
@@ -49,7 +51,7 @@ export function TraitCatalogPicker({kind,value,onChange}:SelectorProps){
   {selected&&<div className="text-sm space-y-1" aria-live="polite">
    <p><strong>Efeito:</strong> {rule?.effectDescription}</p>
    <p><strong>Exigências:</strong> {rule?.prerequisiteDescription}</p>
-   <p><strong>Automação:</strong> {rule?.automationStatus==='verified'?'Regra de cálculo catalogada; exige aprovação': 'Somente registro; regra pendente de homologação'}</p>
+   <p>{t(rule?.automationStatus==='verified'?'workspace.player.requires':'workspace.player.inactive')}</p>
   </div>}
   {selected?.parameterized?
    <label className="block">Habilidade afetada

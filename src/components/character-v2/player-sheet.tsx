@@ -68,7 +68,7 @@ export function buildCharacterPlayerPreview(record:CharacterRecord,houseId:strin
   const reason=missing.length
    ?'Falta conferir: '+missing.map(id=>CHARACTER_SKILL_LABELS[id]).join(', ')
    :canQuote?'Base sem modificadores de equipamento, condição ou qualidade.'
-   :'Depende de equipamento, Volume, especialidades e qualidades homologados.';
+   :'Confira o equipamento e as especialidades com o narrador.';
   return{key,label:statLabels[key]??key,value:canQuote?derived.values[key]:null,reason};
  });
  const allPending=[
@@ -116,16 +116,16 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
     pdf.text(lines,17,y);y+=lines.length*5+2;
    };
    write(character.displayName,true);
-   write('Casa: '+houseId+' · Ficha V2 de consulta · origem v'+sourceVersion);
+   write(t('workspace.player.pdfVersion',{version:sourceVersion}));
    write('Indicadores',true);
    stats.forEach(st=>write(st.label+': '+(st.value===null?'A conferir':st.value)));
    write('Habilidades',true);
    CHARACTER_SKILL_IDS.forEach(id=>write(CHARACTER_SKILL_LABELS[id]+': '+(known.has(id)?character.skillRanks[id]:'A conferir')));
    write('Qualidades e defeitos',true);
-   traitNotes.forEach(t=>{
-    const detail=describeCharacterTrait(t.catalog?.id??t.original);
-    write((t.kind==='flaw'?'Defeito: ':'Qualidade: ')+t.original);
-    write('Efeito informado: '+(detail?.effectDescription??'A conferir')+' (aplicação não homologada)');
+   traitNotes.forEach(item=>{
+    const detail=describeCharacterTrait(item.catalog?.id??item.original);
+    write((item.kind==='flaw'?'Defeito: ':'Qualidade: ')+item.original);
+    write(t('workspace.player.pdfEffect')+' · '+(detail?.effectDescription??t('workspace.player.review')));
    });
    const bytes=pdf.output('arraybuffer');
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
@@ -148,7 +148,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
   <section className="character-v2-section" aria-label="Indicadores derivados da ficha">
    <h4>Indicadores</h4>
    <dl className="character-v2-stats">
-    {stats.map(stat=><div key={stat.key} title={stat.reason}>
+    {stats.map(stat=><div key={stat.key} title={stat.key==='movement'||stat.key==='running'?t('workspace.player.requiresGear'):stat.reason}>
       <dt>{stat.label}</dt>
       <dd>{stat.value===null?'A conferir':stat.value}</dd>
     </div>)}
@@ -170,11 +170,11 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
    </div>
   </section>
   {specializations.length>0&&
-   <section className="character-v2-section" aria-label="Especialidades ainda não homologadas">
+   <section className="character-v2-section" aria-label={t('workspace.player.special')}>
     <h4>Especialidades importadas</h4>
     {specializations.map(x=><p className="text-sm" key={x.label}>
      <strong>{x.label}:</strong> {x.value}</p>)}
-    <p className="text-xs">Dados de bônus das especialidades exigem conferência antes do uso.</p>
+    <p className="text-xs">{t('workspace.player.specialCheck')}</p>
    </section>}
   <section className="character-v2-section" aria-label="Qualidades e defeitos da ficha">
    <h4>Qualidades e defeitos</h4>
@@ -184,16 +184,11 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
      {traitNotes.filter(t=>t.kind===kind).map(item=><div key={item.id} className="min-w-0">
       {item.catalog?<TraitCard trait={item.catalog} status={item.status} tier={item.tier}/>:
        <article className="character-v2-trait" aria-label={item.original+' — sem correspondência'}>
-        <strong>{item.original}</strong><p>Sem correspondência confirmada no catálogo</p>
+        <strong>{item.original}</strong><p>{t('workspace.player.inactive')}</p>
        </article>}
-      {item.catalog?.label!==item.original&&<p className="text-sm mt-1">Registro original: {item.original}</p>}
-      <p className="text-xs mt-1">{item.rule?.status==='verified'
-       ?'Regra catalogada; bônus bloqueado até homologação do Narrador.'
-       :item.rule?.status==='narrative_manual'
-       ?'Efeito narrativo: depende de avaliação do Narrador.'
-       :'Regra ainda sem confirmação; nenhum efeito aplicado.'}</p>
+      {item.catalog&&item.catalog.label!==item.original&&<p className="text-sm mt-1">Registro original: {item.original}</p>}
      </div>)}
-     {!traitNotes.some(t=>t.kind===kind)&&<p className="text-sm">Nenhum registro encontrado na fonte.</p>}
+     {!traitNotes.some(t=>t.kind===kind)&&<p className="text-sm">{t('workspace.player.none')}</p>}
     </div>
    </div>)}
   </section>

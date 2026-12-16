@@ -29,12 +29,12 @@ function PublicClock(){
   clock.data.period:
   clock.isError?'Data oficial indisponível':'Consultando data oficial…'}</small>;
 }
-export function CampaignShell({ children,publicTime=false,heraldry=null }: {
- children:ReactNode;publicTime?:boolean;heraldry?:HeraldicHouse|null;
+export function CampaignShell({ children,publicTime=false,heraldry=null,player=false }: {
+ children:ReactNode;publicTime?:boolean;player?:boolean;heraldry?:HeraldicHouse|null;
 }) {
  const {t}=useTranslation();
 
-  return <div className="campaign-theme min-h-screen bg-background text-foreground" data-house-theme={heraldry??undefined}>
+  return <div className="campaign-theme min-h-screen bg-background text-foreground" data-house-theme={heraldry??undefined} data-player={player||undefined}>
     <header className="campaign-top">
       <a href="/cormyr/index.html" className="campaign-brand" aria-label="Atlas de Cormyr: voltar ao reino"><CormyrSignature>{publicTime?<PublicClock/>:<PrivateClock/>}</CormyrSignature></a>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginLeft: 'auto' }}>
