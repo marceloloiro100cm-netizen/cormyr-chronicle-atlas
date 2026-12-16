@@ -534,7 +534,7 @@
   async function initialise() {
     renderCalendarTab();
     await Promise.allSettled([
-      fetch(window.CORMYR_CONTENT_LOCALE === 'en' ? '/cormyr/chronicle-timeline.en.json' : '/cormyr/chronicle-timeline.json', { credentials: 'omit' })
+      fetch(window.CORMYR_CONTENT_LOCALE === 'en' ? '/cormyr/chronicle-timeline.en.json' : window.CORMYR_CONTENT_LOCALE === 'es' ? '/cormyr/chronicle-timeline.es.json' : '/cormyr/chronicle-timeline.json', { credentials: 'omit' })
         .then((r) => { if (!r.ok) throw Error('timeline unavailable'); return r.json(); })
         .then((data) => {
           if (!data || !Array.isArray(data.events)) throw Error('timeline invalid');
