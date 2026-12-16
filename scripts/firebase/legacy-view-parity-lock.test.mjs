@@ -299,7 +299,8 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
-  'src/components/players/players-workspace.tsx':'30d55ba8fcd6ba03d3cca45c085a9a88aa43c483',
+  // Contas no Firebase deixa de exibir as opções avançadas de campanha.
+  'src/components/players/players-workspace.tsx':'5bfe65acabd11e92d7f3abb977cd903995adea85',
   'src/components/players/narrator-missives-hub.tsx':'d3236164e211f061adef7494d4d84f627895cce1',
   'src/components/players/missivas-tab.tsx':'6ab89a4437ad309d54de1955ec1341bb8e43945a',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'a478a8dd2c4d1279c9d99e8833d5c9b42f6fe391',
