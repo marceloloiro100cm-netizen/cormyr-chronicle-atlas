@@ -316,8 +316,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
       // Contas: gestão unificada de jogadores e Editor-Chefe (sem chaves técnicas de migração).
       <div className="nw-page nw-accounts">
         {firebaseWorkspaceClient()!==null
-          ?<><FirebaseAccountManager houses={data.houses}/>
-             <details className="campaign-add"><summary>Opções avançadas da campanha</summary><AdminPanel data={data} onSave={afterSave}/></details></>
+          ?<FirebaseAccountManager houses={data.houses}/>
           :<section aria-label="Administração"><h2 className="nw-group-title">Administração</h2><AdminPanel data={data} onSave={afterSave}/></section>}
       </div>:
       section==='missivas'?(mailPanel??<MissivasArea data={data} me={me} onSave={()=>{void refresh();}} onError={setMessage} onManage={manage}
