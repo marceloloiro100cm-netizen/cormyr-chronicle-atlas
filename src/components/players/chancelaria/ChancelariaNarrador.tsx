@@ -151,7 +151,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       {id:'reply',label:'Responder',rows:queueMembers('yourturn',active,ctx)},
       {id:'mediate',label:'Mediar · novas entre Casas',rows:active.filter(c=>c.kind==='entre'&&conversationUnread(c,ctx))},
       {id:'follow',label:'Acompanhar · lidas entre Casas',rows:active.filter(c=>c.kind==='entre'&&!conversationUnread(c,ctx))},
-      {id:'review',label:'Avaliar consequências · negligenciadas',rows:active.filter(c=>visibleDecision(c,decisionWeek||String(openRound),'negligenciada',house))},
+      {id:'review',label:'Avaliar consequências · negligenciadas',rows:active.filter(c=>visibleDecision(c,decisionWeek,'negligenciada',house))},
       {id:'dismissed',label:'Sem ação',rows:live.filter(c=>conversationNoAction(c,ctx))}
     ];
   })();
@@ -302,7 +302,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   let lastSeparator:number|null|undefined;
   const items=list.slice(0,limit).map(c=>{
     const unread=conversationUnread(c,ctx);
-    const badge=triage==='review'&&queue==='all'?visibleDecision(c,decisionWeek||String(openRound),'negligenciada',house):visibleDecision(c,decisionWeek,decision,house);
+    const badge=triage==='review'&&queue==='all'?visibleDecision(c,decisionWeek,'negligenciada',house):visibleDecision(c,decisionWeek,decision,house);
     const mainHouse=houseOf(c.root.origin_house_id??c.root.recipient_house_id);
     const last=c.items.at(-1);
     const preview=plain(last?last.content:c.root.content);

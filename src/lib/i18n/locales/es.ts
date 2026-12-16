@@ -197,7 +197,7 @@ export const es = {
       held: "Reservadas",
       week: "Semana {{week}}",
       balance: "Acciones disponibles",
-      weekHint: "Un asunto puede tener distintas decisiones en la misma semana.",
+      weekHint: "Al terminar la semana, los asuntos sin decisión se marcarán como desatendidos.",
       weekNote: "Las decisiones incluyen asuntos anteriores y pueden superar los nuevos mensajes. Se excluyen las cartas entre Casas o sin Casa identificada.",
       privateCopy: "Cada Casa recibe una copia separada.",
       availability: "Enviar cuesta 1 acción. Los borradores son gratuitos.",

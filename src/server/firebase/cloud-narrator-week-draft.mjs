@@ -7,6 +7,7 @@ import {HEX64 as HASH} from './validators.mjs';
  * adopts the imported source and opens a separate operational runtime with an audit.
  */
 import {randomUUID} from 'node:crypto';
+import {closeMailWeek,undoMailClose} from './mail-week-close.mjs';
 import {validateHarptosDate} from './stage-temporal-emulator.mjs';
 import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
 import {effectiveCloudCalendar} from './cloud-operational-calendar.mjs';
@@ -468,6 +469,8 @@ export function createFirebaseNarratorWeekDraft({
         if(!Number.isFinite(Date.parse(at)))deny('draft_clock_invalid',503);
         const calendar={...plan.date,version:plan.version};
         const pending=whole(live.pendingHouseEffectMonths,0,1200)?live.pendingHouseEffectMonths:0;
+        const auditId=newId();
+        const autoNeglected=await closeMailWeek({tx,db,snapshotId,cloud,domain,live,at,auditId});
         // Cada mudança de ano é auditada na mesma transação que o HUB oficial.
         if(calendar.year!==effective.year){
           const direction=calendar.year>effective.year?1:-1;
@@ -484,7 +487,6 @@ export function createFirebaseNarratorWeekDraft({
         // week's period (Hub V2.1); the previous documents allow an exact undo.
         if((eventDocs?.docs?.length??0)>2000)deny('schedule_events_too_large',503);
         const chosen=planEventPublication(eventDocs?.docs,plan.date,request.excludeEventIds);
-        const auditId=newId();
         tx.set(cloud,{...live,calendar,calendarVersion:plan.version,openRound:plan.openRound,
           publishedTimeVersion:plan.version,
           pendingHouseEffectMonths:pending+plan.monthsCrossed,
@@ -497,7 +499,7 @@ export function createFirebaseNarratorWeekDraft({
           from:{...effective},to:calendar,fromRound:live.openRound,toRound:plan.openRound,
           monthsCrossed:plan.monthsCrossed,houseEffectsPending:plan.monthsCrossed>0,
           flashback:plan.flashback,reason:plan.reason,
-          prevAdvanceAuditId:typeof live.lastAdvanceAuditId==='string'?live.lastAdvanceAuditId:null,
+          autoNeglected,prevAdvanceAuditId:typeof live.lastAdvanceAuditId==='string'?live.lastAdvanceAuditId:null,
           eventsBefore:chosen.map(d=>({id:d.id,doc:d.data()}))});
         return {advanced:true,duplicate:false,calendar,openRound:plan.openRound,
           monthsCrossed:plan.monthsCrossed,publishedEvents:published};
@@ -641,6 +643,7 @@ export function createFirebaseNarratorWeekDraft({
         const version=live.calendarVersion+1;
         const f=last.from;
         const calendar={year:f.year,month:f.month,day:f.day,festival:f.festival??null,version};
+        await undoMailClose(tx,cloud,last,live.lastAdvanceAuditId);
         before.forEach((x,i)=>tx.set(refs[i],x.doc));
         tx.set(cloud,{...live,calendar,calendarVersion:version,publishedTimeVersion:version,
           openRound:last.fromRound,lastAdvanceKey:null,
@@ -685,8 +688,9 @@ export function createFirebaseNarratorWeekDraft({
         const at=now();
         if(!Number.isFinite(Date.parse(at)))deny('draft_clock_invalid',503);
         const calendar={...plan.date,version:plan.version};
-        const chosen=planEventPublication(eventDocs?.docs,plan.date,[]);
         const auditId=newId();
+        const autoNeglected=await closeMailWeek({tx,db,snapshotId,cloud,domain,live,at,auditId});
+        const chosen=planEventPublication(eventDocs?.docs,plan.date,[]);
         tx.set(cloud,{...live,calendar,calendarVersion:plan.version,openRound:plan.openRound,
           publishedTimeVersion:plan.version,seasons:plan.seasons,
           lastSeasonKey:request.requestKey,lastSeasonBy:uid,lastAdvancedAt:at,
@@ -697,7 +701,7 @@ export function createFirebaseNarratorWeekDraft({
           from:{...effective},to:calendar,fromRound:live.openRound,toRound:plan.openRound,
           monthsCrossed:0,reason:plan.reason,season:{number:plan.number,name:plan.seasons.at(-1).name},
           seasonsBefore:Array.isArray(live.seasons)?live.seasons:null,
-          prevAdvanceAuditId:typeof live.lastAdvanceAuditId==='string'?live.lastAdvanceAuditId:null,
+          autoNeglected,prevAdvanceAuditId:typeof live.lastAdvanceAuditId==='string'?live.lastAdvanceAuditId:null,
           eventsBefore:chosen.map(d=>({id:d.id,doc:d.data()}))});
         return {started:true,duplicate:false,calendar,openRound:plan.openRound,
           season:plan.number,publishedEvents:published};
