@@ -86,7 +86,7 @@ export function GalleryTab({houseId,houseName,records}:{
      onClick={()=>{setDirection(key);setLimit(12);}}>{label}</Button>)}
   </div>}
   {topic==='missives'&&mail.isPending&&
-   <p role="status" className="campaign-gallery-empty">Consultando as missivas autorizadas…</p>}
+   <p role="status" className="campaign-gallery-empty">{t('workspace.player.loading')}</p>}
   {topic==='missives'&&mail.isError&&<div className="campaign-gallery-empty"
    role="alert">{t('workspace.archive.failed')}
    <Button type="button" variant="outline" size="sm"

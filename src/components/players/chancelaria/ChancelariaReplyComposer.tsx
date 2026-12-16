@@ -245,7 +245,7 @@ export function ChancelariaReplyComposer({
     className={'chn-tool-chip'+(copied?' chn-tool-chip--copied':'')}
     title={t('workspace.mail.copy')}
     onClick={()=>{void handleCopyThread();}}>
-    {copied?<><Check size={14} aria-hidden="true"/><span>Fio copiado!</span></>:<><Copy size={14} aria-hidden="true"/><span>Copiar Fio</span></>}
+    {copied?<><Check size={14} aria-hidden="true"/><span>{t('workspace.player.copied')}</span></>:<><Copy size={14} aria-hidden="true"/><span>{t('workspace.player.copy')}</span></>}
    </button>}
 
    <span className="chn-spacer"/>
@@ -295,7 +295,7 @@ export function ChancelariaReplyComposer({
    t(balanceKnown?'workspace.mail.blocked':'workspace.mail.unknown'):
    t(actionCost===0?'workspace.mail.reserved':'workspace.mail.cost')}</p>}
   {!admin&&betweenHouses&&!actionEconomy&&<p className="chn-note">{t('workspace.mail.free')}</p>}
-  {media.length>0&&<p className="chn-note">Mídias preservadas nesta sessão. Salve o rascunho antes de fechar o navegador.</p>}
+  {media.length>0&&<p className="chn-note">{t('workspace.player.attachments')}</p>}
 
   <div className="chn-reply-extra">
    {admin&&<div className="chn-sign-row">
@@ -308,7 +308,7 @@ export function ChancelariaReplyComposer({
    </div>}
    <span className="chn-note">{resolvedNote}</span>
    <button type="button" className="chn-btn chn-btn--sm" disabled={busy||!hasContent} onClick={()=>void triggerSubmit(true)}>
-    Salvar rascunho
+    {t('workspace.player.draft')}
    </button>
   </div>
  </form>;

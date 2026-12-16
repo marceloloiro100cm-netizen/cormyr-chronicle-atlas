@@ -46,6 +46,7 @@ export function SpecialtyPips({label,bonusDice,max=5,onValueChange,disabled}:{
 export function TraitCard({trait,status='imported_unverified',tier}:{
  trait:CharacterTrait;status?:'imported_unverified'|'proposed'|'approved'|'inactive';tier?:number|null;
 }){
+ const {t}=useTranslation();
  const detail=describeCharacterTrait(trait.id);
  return <article className={'character-v2-trait '+(trait.kind==='flaw'?'is-flaw':'is-benefit')}
    aria-label={trait.label+' — '+(trait.kind==='flaw'?'Desvantagem':'Benefício')}>
@@ -59,8 +60,8 @@ export function TraitCard({trait,status='imported_unverified',tier}:{
      {tier!==undefined&&tier!==null&&<span>Grau {tier}</span>}
      <span className="character-v2-trait-status">{status==='inactive'?'Inativo':status==='proposed'?'Pendente de aprovação':
       status==='approved'?(getCharacterTraitRule(trait.id)?.status==='verified'?
-      'Regra implementada — somente na ficha homologada':'Aprovado; efeito depende de revisão ou cena'):
-      'Importado — pendente de conciliação'}</span>
+      t('workspace.player.valid'):t('workspace.player.manual')):
+      t('workspace.player.confirm')}</span>
     </summary>
     <div className="character-v2-trait-explanation">
      <strong>Efeito e bônus</strong>
@@ -68,10 +69,12 @@ export function TraitCard({trait,status='imported_unverified',tier}:{
      <strong>Exigências</strong><p>{detail?.prerequisiteDescription??'A conferir'}</p>
      {detail?.cadence&&<p>{detail.cadence}</p>}
      <small>{detail?.sourceCoverage==='pending_transcription'
-      ?'Transcrição incompleta: confira a descrição do livro com o Narrador.'
+      ?t('workspace.player.book')
       :detail?.automationStatus==='verified'
-      ?'Regra conferida; aplicação depende da ficha e seleção aprovadas.'
-      :'Resumo do livro; aplicação automática ainda não homologada.'}</small>
+      ?t('workspace.player.requires')
+      :getCharacterTraitRule(trait.id)?.status==='narrative_manual'
+      ?t('workspace.player.manual')
+      :t('workspace.player.inactive')}</small>
      <small>{detail?.bookReference}</small>
     </div>
    </details>

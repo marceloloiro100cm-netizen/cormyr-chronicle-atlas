@@ -72,7 +72,7 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
   expect(screen.getByRole('button',{name:/Anexar imagem/i})).toBeInTheDocument();
  });
 
- it('exibe o botão Copiar Fio e formata toda a conversa de forma estruturada para IA',async()=>{
+ it('exibe o botão Copiar conversa e copia o histórico completo',async()=>{
   const onCopyThread=vi.fn(async()=>true);
   render(<ChancelariaReplyComposer
    textareaId="copy-reply"
@@ -87,9 +87,9 @@ describe('ChancelariaReplyComposer: data da désdia, imagens e semana',()=>{
    onSubmit={vi.fn(async()=>true)}
   />);
 
-  fireEvent.click(screen.getByRole('button',{name:'Copiar Fio'}));
+  fireEvent.click(screen.getByRole('button',{name:'Copiar conversa'}));
   await waitFor(()=>expect(onCopyThread).toHaveBeenCalledTimes(1));
-  expect(screen.getByRole('button',{name:'Fio copiado!'})).toBeInTheDocument();
+  expect(screen.getByRole('button',{name:'Conversa copiada'})).toBeInTheDocument();
 
   const conv={
    id:'l1',

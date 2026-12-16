@@ -1,8 +1,9 @@
+import {useTranslation} from '@/lib/i18n/context';
 import {useQuery} from '@tanstack/react-query';
 import {useServerFn} from '@/lib/visual-preview/server-fn';
 import {loadHouseHub} from '@/lib/house/house.functions';
 import {balances} from '@/lib/house/engine';
-import {RESOURCE_KEYS,RESOURCE_NAMES} from '@/lib/house/types';
+import {RESOURCE_KEYS} from '@/lib/house/types';
 import {campaignMonth} from '@/lib/house/regions';
 import {HouseMark,Icon} from '@/components/players/narrator/narrator-ui';
 
@@ -18,6 +19,12 @@ export function HouseQuickDrawer({house,onClose,onOpenSheet}:{
  onClose:()=>void;
  onOpenSheet?:((houseId:string)=>void)|undefined;
 }){
+ const {t}=useTranslation();
+ const unitLabel=(id:string)=>{
+  const key='unitTypes.'+(id==='personal-guard'?'personalGuard':id);
+  const name=t(key);
+  return name===key?id:name;
+ };
  const load=useServerFn(loadHouseHub);
  const query=useQuery({
   queryKey:['noble-house',house.id],
@@ -29,7 +36,7 @@ export function HouseQuickDrawer({house,onClose,onOpenSheet}:{
  const bal=state?balances(state):null;
  const activeProjects=state?state.projects.filter(p=>p.status==='building'):[];
  const courtList=state?.court??[];
- const unitList=state?.units??[];
+ const unitList=state?.units.filter(u=>!u.destroyed)??[];
  const deficits=bal?RESOURCE_KEYS.filter(k=>bal.available[k]<0):[];
 
  return <aside className="chn-panel chn-house-drawer" aria-label="Resumo rápido da minha Casa">
@@ -54,40 +61,40 @@ export function HouseQuickDrawer({house,onClose,onOpenSheet}:{
 
    {state&&bal&&<>
     <div className="chn-box">
-     <h5>Recursos disponíveis</h5>
-     {deficits.length>0&&<p className="chn-hd-warn">Em déficit: {deficits.map(k=>RESOURCE_NAMES[k]).join(', ')}</p>}
+     <h5>{t('workspace.house.free')}</h5>
+     {deficits.length>0&&<p className="chn-hd-warn">{t('workspace.house.deficit')} · {deficits.map(k=>t('resources.'+k)).join(', ')}</p>}
      <div className="chn-hd-res">
       {RESOURCE_KEYS.map(k=><div key={k} className={'chn-hd-res-item'+(bal.available[k]<0?' chn-hd-res-item--neg':'')}>
-       <span>{RESOURCE_NAMES[k]}</span>
+       <span>{t('resources.'+k)}</span>
        <b>{bal.available[k]}</b>
       </div>)}
      </div>
     </div>
 
     <div className="chn-box">
-     <h5>Corte ({courtList.length})</h5>
+     <h5>{t('ficha.court')} · {courtList.length}</h5>
      {courtList.length
       ?<ul className="chn-hd-list">
        {courtList.slice(0,8).map(c=><li key={c.id}><b>{c.name}</b>{c.role?` · ${c.role}`:''}</li>)}
-       {courtList.length>8&&<li className="chn-muted">+{courtList.length-8} outro(s) membro(s)</li>}
+       {courtList.length>8&&<li className="chn-muted">{t('workspace.player.more',{count:courtList.length-8})}</li>}
       </ul>
       :<p className="chn-muted">Nenhum membro cadastrado na Corte.</p>}
     </div>
 
     <div className="chn-box">
-     <h5>Exército ({unitList.length})</h5>
+     <h5>{t('workspace.house.units')} · {unitList.length}</h5>
      {unitList.length
       ?<ul className="chn-hd-list">
-       {unitList.slice(0,8).map(u=><li key={u.id}><b>{u.name}</b>{u.types.length?` · ${u.types.join(', ')}`:''}{u.training?` (${u.training})`:''}{u.destroyed?' · destruída':''}</li>)}
-       {unitList.length>8&&<li className="chn-muted">+{unitList.length-8} outra(s) unidade(s)</li>}
+       {unitList.slice(0,8).map(u=><li key={u.id}><b>{u.name}</b>{u.types.length?` · ${u.types.map(unitLabel).join(', ')}`:''}{u.training?` (${unitLabel(u.training)})`:''}</li>)}
+       {unitList.length>8&&<li className="chn-muted">{t('workspace.player.more',{count:unitList.length-8})}</li>}
       </ul>
-      :<p className="chn-muted">Nenhuma unidade militar registrada.</p>}
+      :<p className="chn-muted">{t('workspace.player.noUnits')}</p>}
     </div>
 
     {activeProjects.length>0&&<div className="chn-box">
-     <h5>Projetos em andamento ({activeProjects.length})</h5>
+     <h5>{t('workspace.house.builds')} · {activeProjects.length}</h5>
      <ul className="chn-hd-list">
-      {activeProjects.map(p=><li key={p.id}><b>{p.name}</b> · previsão {campaignMonth(p.start+p.duration+p.modifier)}</li>)}
+      {activeProjects.map(p=><li key={p.id}><b>{p.name}</b> · {t('workspace.house.estimate')} {campaignMonth(p.start+p.duration+p.modifier)}</li>)}
      </ul>
     </div>}
    </>}

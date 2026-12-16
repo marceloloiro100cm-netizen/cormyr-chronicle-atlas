@@ -36,7 +36,7 @@ describe('Character V2 — lote 03 UI de bolinhas',()=>{
   const t=findCharacterTrait('Rápido')!;
   render(<TraitCard trait={t} tier={null}/>);
   expect(screen.getByRole('article',{name:'Rápido — Benefício'})).toBeInTheDocument();
-  expect(screen.getByText(/pendente de conciliação/)).toBeInTheDocument();
+  expect(screen.getByText('A confirmar com o narrador')).toBeInTheDocument();
  });
  it('status não sugere cálculos aprovados onde ainda não existe motor',()=>{
   render(<CharacterStatus name="Aldaeric Erdenor" role="Lorde" reviewStatus="needs_review"/>);

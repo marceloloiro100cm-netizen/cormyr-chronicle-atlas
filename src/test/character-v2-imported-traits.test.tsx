@@ -91,8 +91,8 @@ describe('Importação segura de Qualidades e Defeitos das fichas GOT',()=>{
   expect(screen.getByRole('article',{name:'Patrono — Benefício'})).toBeInTheDocument();
   expect(screen.getByRole('article',{name:'Mudo — Desvantagem'})).toBeInTheDocument();
   expect(screen.getByRole('article',{name:'Carismático — Benefício'})).toBeInTheDocument();
-  expect(screen.getAllByText(/Importado — pendente de conciliação/)).toHaveLength(3);
-  expect(screen.getByText(/bônus bloqueado até homologação do Narrador/)).toBeInTheDocument();
+  expect(screen.getAllByText(/A confirmar com o narrador/)).toHaveLength(3);
+  expect(screen.getByText(/O bônus depende da aprovação do narrador/)).toBeInTheDocument();
   expect(preview?.character.traits.every(t=>t.status==='imported_unverified')).toBe(true);
  });
 });

@@ -1,3 +1,5 @@
+import {useTranslation} from '@/lib/i18n/context';
+import './player-workspace.css';
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
@@ -202,6 +204,7 @@ function EditorialWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;on
       <RedacaoTeia/></Suspense>}:{})}/>;
 }
 function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut']}){
+  const {t}=useTranslation();
   const qc=useQueryClient();
   const signout=useAreaSignout(onSignOut);
   // A área interna Firebase não exibe o módulo de batalha.
@@ -283,8 +286,16 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
   const unread=firebaseMode
     ?yourTurnCount(data.letters as MailRow[],data.replies as ReplyRow[],data.receipts,data.user.id,data.admin,openRound,editHouses,me?.id,me?.roster_house_id)
     :unreadReceivedCount(data.letters as LetterRow[],data.replies,data.receipts,data.user.id,data.admin);
-  const afterSave=async()=>{await refresh();if(!current)return;setMessage('Salvo no site.');};
-  const conselho=!current&&!data.admin?<section><h2>Vínculo aguardando autorização</h2><p>Sua identidade foi autenticada, mas nenhuma casa foi autorizada para esta conta. O administrador precisa cadastrar seu jogador e aprovar o vínculo.</p><p>Identificador da conta: <code>{data.user.id}</code></p><p>Não há acesso a documentos, personagens ou missivas de outras casas.</p></section>:<>
+  const afterSave=async()=>{await refresh();if(!current)return;setMessage(t('workspace.player.saved'));};
+  const playerTabs:Record<string,string>={
+    casa:t('nav.house'),missivas:t('nav.missives'),calendario:t('ficha.calendar'),jornal:t('workspace.player.paper'),
+    ficha:t('nav.sheet'),galeria:t('workspace.player.gallery'),documentos:t('nav.documents'),
+  };
+  const conselho=!current&&!data.admin?<section>
+    <h2>{t('workspace.player.pending')}</h2>
+    <p>{t('workspace.player.contact')}</p>
+    <details className="campaign-tech-detail"><summary>{t('workspace.player.account')}</summary><code>{data.user.id}</code></details>
+  </section>:<>
     <div className="campaign-toolbar">
       {current&&<HouseIdentity house={current}/>}
       {current&&<HousePlaylistButton key={current.id} houseName={current.name}/>}
@@ -292,16 +303,19 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
     </div>
     {/* Quatro abas principais; Ficha, Galeria e Documentos vivem dentro da Casa
         (os endereços ?aba=ficha|galeria|documentos continuam válidos). */}
-    <nav className="campaign-tabs" aria-label="Painel do jogador">{[['casa','Casa'],...(!data.admin?[['missivas','Missivas']]:[]),['calendario','Calendário'],...(!data.admin?[['jornal','Jornal']]:[])].map(([id,label])=>{const active=id==='casa'?HOUSE_TABS.includes(tab):tab===id;return <Button asChild key={id} variant={active?'default':'outline'}><a {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={active?'page':undefined} aria-label={id==='calendario'&&weekFestivals.unseen?'Calendário: festival nesta semana':id==='jornal'&&newspaperUnread>0?`Jornal: ${newspaperUnread} novidade(s)`:id==='missivas'&&unread>0?`${label}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:undefined}>{label}{id==='calendario'&&weekFestivals.unseen&&<span className="campaign-tab-count" aria-hidden="true">✦</span>}{id==='missivas'&&unread>0&&<span className="campaign-tab-count" aria-hidden="true">{unread}</span>}{id==='jornal'&&newspaperUnread>0&&<span className="campaign-tab-count" aria-hidden="true">{newspaperUnread}</span>}</a></Button>;})}</nav>
+    <nav className="campaign-tabs" aria-label="Painel do jogador">{[['casa','Casa'],...(!data.admin?[['missivas','Missivas']]:[]),['calendario','Calendário'],...(!data.admin?[['jornal','Jornal']]:[])].map(([id,label])=>{const active=id==='casa'?HOUSE_TABS.includes(tab):tab===id;return <Button asChild key={id} variant={active?'default':'outline'}><a {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={active?'page':undefined} aria-label={id==='calendario'&&weekFestivals.unseen?'Calendário: festival nesta semana':id==='jornal'&&newspaperUnread>0?`Jornal: ${newspaperUnread} novidade(s)`:id==='missivas'&&unread>0?`${label}: ${unread} missiva${unread===1?'':'s'} aguardando sua resposta`:undefined}>{data.admin?label:playerTabs[id??'casa']}{id==='calendario'&&weekFestivals.unseen&&<span className="campaign-tab-count" aria-hidden="true">✦</span>}{id==='missivas'&&unread>0&&<span className="campaign-tab-count" aria-hidden="true">{unread}</span>}{id==='jornal'&&newspaperUnread>0&&<span className="campaign-tab-count" aria-hidden="true">{newspaperUnread}</span>}</a></Button>;})}</nav>
     {HOUSE_TABS.includes(tab)&&<nav className="campaign-subtabs" aria-label="Seções da Casa">{[['casa','Resumo'],['ficha','Ficha'],['galeria','Galeria'],['documentos','Documentos']].map(([id,label])=>
-      <a key={id} {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={tab===id?'page':undefined}>{label}</a>)}</nav>}
+      <a key={id} {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={tab===id?'page':undefined}>{data.admin?label:id==='casa'?t('workspace.player.overview'):playerTabs[id??'casa']}</a>)}</nav>}
     <Suspense fallback={tabLoading}>
-    {tab==='casa'&&current&&<>{!data.admin&&<PlayerWeekDashboard house={current} data={data} unreadMail={unread} mailStatus={firebaseMode&&mailbox.isError?'error':firebaseMode&&mailbox.isPending?'loading':'ready'} newspaperUnread={newspaperUnread} weekFestivals={weekFestivals.festivals} onOpenTab={(nextTab,extra)=>setUrlParams({aba:nextTab,...(extra??{})},{reset:NESTED_URL_PARAMS})}/>}<section><p className="campaign-eyebrow">{current.region} · CASA NOBRE</p><h2>{current.name}</h2><CampaignContent content={narrativeText(current.details)}/></section><CollapsibleText title={<h2>Textos da casa</h2>}><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind!=='document'&&r.kind!=='character'&&!isFichaCasa(r.title,r.content)&&!isFichaPersonagem(r.title,r.content)&&Boolean(narrativeText(r.content)))} narrativeOnly canEdit={canEdit} onSave={afterSave}/></CollapsibleText></>}
+    {tab==='casa'&&current&&<>{!data.admin&&<PlayerWeekDashboard house={current} data={data} unreadMail={unread} mailStatus={firebaseMode&&mailbox.isError?'error':firebaseMode&&mailbox.isPending?'loading':'ready'} newspaperUnread={newspaperUnread} weekFestivals={weekFestivals.festivals} onOpenTab={(nextTab,extra)=>setUrlParams({aba:nextTab,...(extra??{})},{reset:NESTED_URL_PARAMS})}/>}<section className="player-house-story">
+      {current.region&&<p className="campaign-eyebrow">{current.region}</p>}
+      <h2>{current.name}</h2><CampaignContent content={narrativeText(current.details)}/>
+    </section><CollapsibleText title={<h2>{t('workspace.player.houseTexts')}</h2>}><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind!=='document'&&r.kind!=='character'&&!isFichaCasa(r.title,r.content)&&!isFichaPersonagem(r.title,r.content)&&Boolean(narrativeText(r.content)))} narrativeOnly canEdit={canEdit} onSave={afterSave}/></CollapsibleText></>}
     {tab==='galeria'&&current&&<GalleryTab key={current.id} houseId={current.id}
      houseName={current.name} records={data.records.filter(r=>r.house_id===current.id)}/>}
     {tab==='calendario'&&<><WeekFestivalBanner festivals={weekFestivals.festivals}/><CampaignCalendar/></>}
     {tab==='ficha'&&current&&<FichaTab playerId={me?.id} admin={data.admin} npcManager={<NpcHub records={data.records.filter(r=>r.house_id===current.id)} houseId={current.id} playerId={me?.id} admin={data.admin} canEdit={canEdit} onSave={afterSave} renderEditor={row=><RecordEditor row={row} canEdit={canEdit} onSave={afterSave}/>}/>} current={current} records={data.records.filter(r=>r.house_id===current.id)} canEdit={canEdit} onSave={afterSave}/>}
-    {tab==='documentos'&&current&&<><h2>Documentos do acervo</h2><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind==='document')} canEdit={canEdit} onSave={afterSave}/>{canEdit&&<RecordForm houseId={current.id} playerId={me?.id} admin={data.admin} onSave={afterSave} kind="document"/>}</>}
+    {tab==='documentos'&&current&&<><h2>{t('workspace.player.houseDocuments')}</h2><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind==='document')} canEdit={canEdit} onSave={afterSave}/>{canEdit&&<RecordForm houseId={current.id} playerId={me?.id} admin={data.admin} onSave={afterSave} kind="document"/>}</>}
     {tab==='jornal'&&!data.admin&&<NewspaperHub userId={data.user.id} editor={false} {...(current?{houseId:current.id}:{})}/>}
     {tab==='missivas'&&!data.admin&&(mailPanel??<MissivasArea data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}} classic={<MissivasTab data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}}/>}/>)}
     </Suspense>
@@ -332,7 +346,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
       account={<><ChangePasswordButton/><Button variant="outline" onClick={signout}>Sair</Button></>}
       message={message} onDismissMessage={()=>setMessage('')}>{narratorSection}</NarratorWorkspace>;
   }
-  return <CampaignShell heraldry={!data.admin&&current?heraldicHouseKey(current.name):null}><div className="campaign-heading"><div><p className="campaign-eyebrow">SEGUNDA TEMPORADA · CONSELHO</p><h1>{me?.name??'Área dos jogadores'}</h1></div><div className="campaign-actions"><ChangePasswordButton/><Button variant="outline" onClick={signout}>Sair</Button></div></div>
+  return <CampaignShell player heraldry={!data.admin&&current?heraldicHouseKey(current.name):null}><div className="campaign-heading"><div><p className="campaign-eyebrow">{t('workspace.player.council')}</p><h1>{me?.name??'Área dos jogadores'}</h1></div><div className="campaign-actions"><ChangePasswordButton/><Button variant="outline" onClick={signout}>{t('common.signOut')}</Button></div></div>
     {message&&<div className="campaign-status-banner" role="status" aria-live="polite">{message}</div>}
     {conselho}
   </CampaignShell>;
