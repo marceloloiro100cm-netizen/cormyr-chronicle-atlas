@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "title": "Timeline Cormyr.docx",
+    "url": "https://docs.google.com/document/d/1WriDM8NLZvLOMU8qNk2i7i3O1j4bVLRn/edit",
+    "datePrecision": "year",
+    "language": "es"
+  },
+  "events": [
+    {
+      "id": "timeline-1350-01",
+      "year": 1350,
+      "title": "Nace Mephisto Phelles en las Helmlands, hijo de Malakias Phelles, noble de Cormyr",
+      "description": "Nace Mephisto Phelles en las Helmlands, hijo de Malakias Phelles, noble de Cormyr. En esa época, la Casa Phelles era una casa menor vasalla de Aunkspear.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1362-01",
+      "year": 1362,
+      "title": "Surgen las primeras señales de actividad dracónica anormal en las Stonelands, con relatos de cultistas vinculados al (Culto del Dragón)…",
+      "description": "Surgen las primeras señales de actividad dracónica anormal en las Stonelands, con relatos de cultistas vinculados al (Culto del Dragón) Cult of the Dragon que reúnen artefactos antiguos.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1365-01",
+      "year": 1365,
+      "title": "Se forma la Fendescama, con Mephisto Phelles, el mago Merlin Meliholi (M), el explorador Feanor Meliholi, el guerrero Thorum, la…",
+      "description": "Se forma la Fendescama, con Mephisto Phelles, el mago Merlin Meliholi (M), el explorador Feanor Meliholi, el guerrero Thorum, la druida Kelpie, el clérigo de Valkur Kvothe, Bran Hargryphon, Randal Morn y otros, que se aventuran por el norte de Cormyr y la Tierra de los Valles (Dalelands). En los años siguientes, la Fendescama rastreará y enfrentará al Culto del Dragón en diversas ocasiones.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1371-01",
+      "year": 1371,
+      "title": "La Batalla de los Cinco Colores tiene lugar en el entonces llamado Pantano de Tun",
+      "description": "La Batalla de los Cinco Colores tiene lugar en el entonces llamado Pantano de Tun. Termina con el pantano convertido en el Bosque de Ferlin y con el Árbol de los Caballeros creado en su centro.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1372-01",
+      "year": 1372,
+      "title": "El Lich Garkel extermina la dinastía Obarskyr y causa la muerte de Azoun IV",
+      "description": "El Lich Garkel extermina la dinastía Obarskyr y causa la muerte de Azoun IV. La Fendescama derrota a veinte dragones en la plaza de Suzail, a la diosa Tiamat, al lich Garkel, al lich Sammaster y a un batallón de abishais. Tras estas victorias, cruciales para la existencia de Cormyr, Mephisto es coronado Rey de Cormyr por Torm y Bahamut en el campo de la victoria de la Plaza de Suzail.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1372-02",
+      "year": 1372,
+      "title": "El enclave netherese de Thultanthar (City of Shade) apareció en el cielo sobre Myth Drannor; la compañía de Mephisto Phelles, Fëanor…",
+      "description": "El enclave netherese de Thultanthar (City of Shade) apareció en el cielo sobre Myth Drannor; la compañía de Mephisto Phelles, Fëanor Meliholi, Merlin Meliholi y Randal Morn derrotó a la ciudad. La batalla termina con la isla voladora y ciudad de Thultanthar desplomándose y cayendo sobre Myth Drannor, lo que daña el Mythal y corrompe su forma y su función con la magia netherese y de Shar de Thultanthar. Ilsevele y sus súbditos sobrevivientes eligieron regresar a Evermeet, en el entonces llamado Retiro de los Elfos, y dejaron Myth Drannor abandonada, con efectos arcanos del Mythal, de Netheril y de Shar oscilando en sus bosques.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1374-01",
+      "year": 1374,
+      "title": "Rebeliones aisladas de casas aún leales a los Obarskyr estallan en el interior de Cormyr y son sofocadas rápidamente por los Purple…",
+      "description": "Rebeliones aisladas de casas aún leales a los Obarskyr estallan en el interior de Cormyr y son sofocadas rápidamente por los Purple Dragons en campañas relámpago.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1376-01",
+      "year": 1376,
+      "title": "Mephisto lidera la Purga de Immersea y elimina una célula remanente de nigromantes vinculados a Garkel",
+      "description": "Mephisto lidera la Purga de Immersea y elimina una célula remanente de nigromantes vinculados a Garkel.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1378-01",
+      "year": 1378,
+      "title": "Las tensiones con Sembia aumentan tras escaramuzas comerciales en el Mar de las Estrellas Caídas, lo que marca el inicio de una rivalidad prolongada",
+      "description": "Las tensiones con Sembia aumentan tras escaramuzas comerciales en el Mar de las Estrellas Caídas, lo que marca el inicio de una rivalidad prolongada.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1380-01",
+      "year": 1380,
+      "title": "Mephisto parte hacia Evermeet en busca de Ilsevele Miritar y deja el reino sin liderazgo directo",
+      "description": "Mephisto parte hacia Evermeet en busca de Ilsevele Miritar y deja el reino sin liderazgo directo.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1381-01",
+      "year": 1381,
+      "title": "Las casas nobles comienzan a formar milicias privadas en Suzail, anticipando una posible crisis sucesoria",
+      "description": "Las casas nobles comienzan a formar milicias privadas en Suzail, anticipando una posible crisis sucesoria.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1382-01",
+      "year": 1382,
+      "title": "Estallan conflictos armados limitados entre facciones rivales en los distritos portuarios de Suzail, lo que marca el inicio efectivo del…",
+      "description": "Estallan conflictos armados limitados entre facciones rivales en los distritos portuarios de Suzail, lo que marca el inicio efectivo del Reino sin Trono.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1383-01",
+      "year": 1383,
+      "title": "Un mago de guerra intenta autoproclamarse regente supremo y es ejecutado públicamente por los propios War Wizards para…",
+      "description": "Un mago de guerra intenta autoproclamarse regente supremo y es ejecutado públicamente por los propios War Wizards para evitar un colapso institucional.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1384-01",
+      "year": 1384,
+      "title": "Mercenarios sembianos reciben financiamiento secreto para desestabilizar Cormyr, lo que agrava la guerra civil",
+      "description": "Mercenarios sembianos reciben financiamiento secreto para desestabilizar Cormyr, lo que agrava la guerra civil. Durante la ausencia del Rey, los War Wizards intentan gobernar bajo el mando de Selvare Arcantlet y Morgan Truesilver, pero las casas nobles de la capital siguen peleando por disputas de tierras y por decidir quién tiene el mayor derecho a asumir el trono como regente.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1385-01",
+      "year": 1385,
+      "title": "Nace Olivier Phelles en Evermeet, mientras el caos político alcanza su punto máximo en Suzail, tras cinco años sin su Rey en el trono",
+      "description": "Nace Olivier Phelles en Evermeet, mientras el caos político alcanza su punto máximo en Suzail, tras cinco años sin su Rey en el trono.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1386-01",
+      "year": 1386,
+      "title": "Mephisto regresa a Cormyr con su hija, reasume el trono, frustra pretensiones políticas y restaura el orden en el reino",
+      "description": "Mephisto regresa a Cormyr con su hija, reasume el trono, frustra pretensiones políticas y restaura el orden en el reino.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1387-01",
+      "year": 1387,
+      "title": "La Corona envía colonos a Ferlin, incluidos refugiados venidos de Chult, e inicia una nueva fase de expansión territorial en…",
+      "description": "La Corona envía colonos a Ferlin, incluidos refugiados venidos de Chult, e inicia una nueva fase de expansión territorial en nuevas tierras.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1388-01",
+      "year": 1388,
+      "title": "La Buena Tierra Verde de Ferlin se establece como puesto avanzado militar y arcano para contener amenazas procedentes de los bosques…",
+      "description": "La Buena Tierra Verde de Ferlin se establece como puesto avanzado militar y arcano para contener amenazas procedentes de los bosques recién transformados, que aún albergan criaturas y magias del milenario pantano de Tun.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1390-01",
+      "year": 1390,
+      "title": "Mephisto Phelles sella una alianza estratégica entre Cormyr y otros reinos de Faerûn: Tethyr, Waterdeep, Impiltur,…",
+      "description": "Mephisto Phelles sella una alianza estratégica entre Cormyr y otros reinos de Faerûn: Tethyr, Waterdeep, Impiltur, Chessenta y Rashemen, en la llamada Concordia de las Seis Coronas.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1391-01",
+      "year": 1391,
+      "title": "La alianza sellada por el Rey Mephisto empieza a ponerse a prueba cuando corsarios de Chessenta entran en conflicto con barcos de…",
+      "description": "La alianza sellada por el Rey Mephisto empieza a ponerse a prueba cuando corsarios de Chessenta entran en conflicto con barcos de Cormyr en el Sea of Fallen Stars, lo que exige la intervención diplomática directa de la Corona.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1392-01",
+      "year": 1392,
+      "title": "En respuesta a las tensiones marítimas, Mephisto crea la Primera Flota Real de Cormyr, bajo el mando de los Truesilver, y establece…",
+      "description": "En respuesta a las tensiones marítimas, Mephisto crea la Primera Flota Real de Cormyr, bajo el mando de los Truesilver, y establece una presencia naval permanente en las rutas comerciales orientales.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1393-01",
+      "year": 1393,
+      "title": "Se descubren agentes de Thay infiltrados en Suzail que intentaban manipular a casas nobles; son ejecutados por los War Wizards…",
+      "description": "Se descubren agentes de Thay infiltrados en Suzail que intentaban manipular a casas nobles; son ejecutados por los War Wizards tras un juicio secreto.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1394-01",
+      "year": 1394,
+      "title": "Un levantamiento de mercaderes en Marsember contra los aranceles reales provoca combates urbanos limitados y la imposición de un nuevo…",
+      "description": "Un levantamiento de mercaderes en Marsember contra los aranceles reales provoca combates urbanos limitados y la imposición de un nuevo código comercial por parte de la Corona.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1395-01",
+      "year": 1395,
+      "title": "Criaturas aberrantes emergen cerca de las ruinas de Myth Drannor, lo que lleva a Mephisto a enviar expediciones conjuntas con elfos de…",
+      "description": "Criaturas aberrantes emergen cerca de las ruinas de Myth Drannor, lo que lleva a Mephisto a enviar expediciones conjuntas con elfos de Deepingdale y Evermeet para contener la amenaza.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1396-01",
+      "year": 1396,
+      "title": "Un enclave del Cult of the Dragon es destruido en las Stonelands tras intentar revivir antiguos rituales dracónicos vinculados a la caída…",
+      "description": "Un enclave del Cult of the Dragon es destruido en las Stonelands tras intentar revivir antiguos rituales dracónicos vinculados a la caída de Sammaster.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1397-01",
+      "year": 1397,
+      "title": "Gigantes descienden de las Storm Horns y atacan caravanas en el norte; son repelidos por una coalición de caballeros de Cormyr y…",
+      "description": "Gigantes descienden de las Storm Horns y atacan caravanas en el norte; son repelidos por una coalición de caballeros de Cormyr y aliados de Waterdeep.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1399-01",
+      "year": 1399,
+      "title": "Espías de Sembia son capturados mientras fomentaban la inestabilidad económica en Suzail, lo que aumenta las tensiones entre los dos reinos",
+      "description": "Espías de Sembia son capturados mientras fomentaban la inestabilidad económica en Suzail, lo que aumenta las tensiones entre los dos reinos.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1401-01",
+      "year": 1401,
+      "title": "Un dragón verde ancestral es avistado en los bosques de Hullack y finalmente abatido por la Casa Orthwood, tras devastar…",
+      "description": "Un dragón verde ancestral es avistado en los bosques de Hullack y finalmente abatido por la Casa Orthwood, tras devastar tres asentamientos fronterizos.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1403-01",
+      "year": 1403,
+      "title": "Cormyr envía ayuda militar a Impiltur para contener incursiones demoníacas venidas del Norte",
+      "description": "Cormyr envía ayuda militar a Impiltur para contener incursiones demoníacas venidas del Norte.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1405-01",
+      "year": 1405,
+      "title": "Surge un conflicto religioso en Suzail entre devotos de Torm y de Tyr, que se resuelve con la intervención directa del rey",
+      "description": "Surge un conflicto religioso en Suzail entre devotos de Torm y de Tyr, que se resuelve con la intervención directa del rey.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1409-01",
+      "year": 1409,
+      "title": "Se descubre una conspiración en la que participan tres casas nobles de Cormyr y que revela planes para restaurar el linaje Obarskyr,…",
+      "description": "Se descubre una conspiración en la que participan tres casas nobles de Cormyr y que revela planes para restaurar el linaje Obarskyr; las casas Garthhawk, Jarthoon y Turcassan son exiliadas.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1410-01",
+      "year": 1410,
+      "title": "Mephisto lidera personalmente una campaña en las Stonelands para eliminar fortalezas de monstruos que amenazaban las rutas comerciales",
+      "description": "Mephisto lidera personalmente una campaña en las Stonelands para eliminar fortalezas de monstruos que amenazaban las rutas comerciales.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1412-01",
+      "year": 1412,
+      "title": "Un portal inestable al Plano Elemental del Fuego se abre cerca de Tilverton y es sellado por aventureros y War Wizards…",
+      "description": "Un portal inestable al Plano Elemental del Fuego se abre cerca de Tilverton y es sellado por aventureros y War Wizards tras una gran destrucción local. En esa época, la región de las Stonelands aún es independiente, con la ciudad estado de Tilverton entre Cormyr y los Valles. Aun así, Cormyr no dejó caer a la ciudad estado vecina.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1415-01",
+      "year": 1415,
+      "title": "Las relaciones entre Cormyr y Waterdeep alcanzan su apogeo con acuerdos comerciales e intercambio militar",
+      "description": "Las relaciones entre Cormyr y Waterdeep alcanzan su apogeo con acuerdos comerciales e intercambio militar.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1418-01",
+      "year": 1418,
+      "title": "Piratas organizados empiezan a operar en la Dragon Coast e inician una guerra naval prolongada contra las fuerzas de Cormyr",
+      "description": "Piratas organizados empiezan a operar en la Dragon Coast e inician una guerra naval prolongada contra las fuerzas de Cormyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1420-01",
+      "year": 1420,
+      "title": "Mephisto establece guarniciones permanentes en la Dragon Coast, una región independiente, para contener amenazas marítimas y…",
+      "description": "Mephisto establece guarniciones permanentes en la Dragon Coast, una región independiente, para contener amenazas marítimas y garantizar el control estratégico de la región. Aunque no forman parte de Cormyr, las ciudades reciben con los brazos abiertos a los Purple Dragons y su protección.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1423-01",
+      "year": 1423,
+      "title": "Un culto dedicado a Tiamat resurge en las sombras en las Horselands y es eliminado por aventureros antes de completar un…",
+      "description": "Un culto dedicado a Tiamat resurge en las sombras en las Horselands y es eliminado por aventureros antes de completar un ritual de invocación.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1425-01",
+      "year": 1425,
+      "title": "Una plaga mágica azota asentamientos en Ferlin y es contenida tras la intervención de un joven mago de guerra; Laguna gana su…",
+      "description": "Una plaga mágica azota asentamientos en Ferlin y es contenida tras la intervención de un joven mago de guerra; Laguna gana su puesto como War Wizard.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1428-01",
+      "year": 1428,
+      "title": "Por orden del Rey Bardo, el Encuentro de los Escudos, un torneo continental, se celebra en Suzail y reúne a campeones de diversos…",
+      "description": "Por orden del Rey Bardo, el Encuentro de los Escudos, un torneo continental, se celebra en Suzail y reúne a campeones de diversos reinos aliados, lo que consolida la influencia diplomática de Cormyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1430-01",
+      "year": 1430,
+      "title": "Un ataque coordinado de monstruos en las Stonelands pone a prueba las defensas del reino y revela fallas que llevan a la futura construcción de…",
+      "description": "Un ataque coordinado de monstruos en las Stonelands pone a prueba las defensas del reino y revela fallas que llevan a la futura construcción de fortalezas.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1433-01",
+      "year": 1433,
+      "title": "Espías de Sembia logran infiltrarse temporalmente en los War Wizards y provocan una crisis interna",
+      "description": "Espías de Sembia logran infiltrarse temporalmente en los War Wizards y provocan una crisis interna.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1435-01",
+      "year": 1435,
+      "title": "Mephisto comienza a alejarse gradualmente de la primera línea militar y delega responsabilidades estratégicas en sus generales",
+      "description": "Mephisto comienza a alejarse gradualmente de la primera línea militar y delega responsabilidades estratégicas en sus generales.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1438-01",
+      "year": 1438,
+      "title": "Las primeras expediciones profundas en Myth Drannor revelan artefactos antiguos y peligros crecientes vinculados al mythal inestable",
+      "description": "Las primeras expediciones profundas en Myth Drannor revelan artefactos antiguos y peligros crecientes vinculados al mythal inestable.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1440-01",
+      "year": 1440,
+      "title": "Las tensiones internas disminuyen y Cormyr entra en un período de relativa estabilidad y prosperidad económica",
+      "description": "Las tensiones internas disminuyen y Cormyr entra en un período de relativa estabilidad y prosperidad económica.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1443-01",
+      "year": 1443,
+      "title": "Jóvenes nobles, entre ellos Olivier, inician un entrenamiento intensivo en la Academia de los Purple Dragons",
+      "description": "Jóvenes nobles, entre ellos Olivier, inician un entrenamiento intensivo en la Academia de los Purple Dragons.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1445-01",
+      "year": 1445,
+      "title": "Un ataque de asesinos vinculados a Thay contra oficiales de alto rango y la princesa Olivier fracasa, lo que lleva a una represión…",
+      "description": "Un ataque de asesinos vinculados a Thay contra oficiales de alto rango y la princesa Olivier fracasa, lo que lleva a una represión severa contra agentes extranjeros.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1447-01",
+      "year": 1447,
+      "title": "Los informes indican un aumento de actividad mágica inusual en las fronteras, presagio de conflictos futuros",
+      "description": "Los informes indican un aumento de actividad mágica inusual en las fronteras, presagio de conflictos futuros.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1449-01",
+      "year": 1449,
+      "title": "Olivier se gradúa en la Academia de los Purple Dragons y parte como aventurera con sus compañeras, formando la Orden de Hierro",
+      "description": "Olivier se gradúa en la Academia de los Purple Dragons y parte como aventurera con sus compañeras, formando la Orden de Hierro. Ellas derrotan a fuerzas aberrantes en las cavernas al este de Tethyr y evitan la apertura de un portal.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1450-01",
+      "year": 1450,
+      "title": "Olivier es coronada reina tras su período de aventuras, mientras Mephisto se retira a misiones diplomáticas por Faerûn",
+      "description": "Olivier es coronada reina tras su período de aventuras, mientras Mephisto se retira a misiones diplomáticas por Faerûn.\nEse mismo año, Olivier usa magia para ocultar su embarazo, y nace Meriadoc Phelles en secreto, criado como sirviente del castillo. Ni el joven Meriadoc ni los nobles saben de su sangre real; solo la Reina y sus consejeros más cercanos.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1451-01",
+      "year": 1451,
+      "title": "Olivier promulga el “Edicto de Hierro”, que reorganiza a los Purple Dragons y crea una cadena de mando más rígida para evitar…",
+      "description": "Olivier promulga el “Edicto de Hierro”, que reorganiza a los Purple Dragons y crea una cadena de mando más rígida para evitar nuevas crisis internas y mejorar el ejército: los oficiales están obligados a asistir a la academia y graduarse con calificaciones mínimas, y las tropas deben realizar ejercicios de entrenamiento por orden de la Corona.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1453-01",
+      "year": 1453,
+      "title": "La Reina inicia una guerra contra Mulhorand; Cormyr amplía su marina y fortalece sus rutas comerciales en el Sea of Fallen Stars",
+      "description": "La Reina inicia una guerra contra Mulhorand; Cormyr amplía su marina y fortalece sus rutas comerciales en el Sea of Fallen Stars.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1454-01",
+      "year": 1454,
+      "title": "Piratas de Kelthann empiezan a atacar las rutas comerciales de Cormyr, lo que lleva a campañas navales en el litoral",
+      "description": "Piratas de Kelthann empiezan a atacar las rutas comerciales de Cormyr, lo que lleva a campañas navales en el litoral.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1455-01",
+      "year": 1455,
+      "yearEnd": 1460,
+      "title": "Olivier lidera una larga campaña en las Stonelands para erradicar monstruos y nidos de criaturas, y garantizar que la…",
+      "description": "Olivier lidera una larga campaña en las Stonelands para erradicar monstruos y nidos de criaturas, y garantizar que la región no cause más problemas, como lo ha hecho en las últimas décadas a Tilverton, al norte de Cormyr y a los Valles. Se la conoce como la Marcha de Hierro, e involucra a casi todas las casas militares de Cormyr, que reúnen 100 mil soldados bajo el mando de la Reina de Hierro; se convirtió en un acontecimiento cultural entre las tropas de Cormyr, bien recordado hasta hoy. La Reina también la aprovechó para intercambiar conocimientos y estrategias entre las regiones.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1457-01",
+      "year": 1457,
+      "title": "Un dragón azul ancestral es derrotado en las Stonelands tras devastar dos fortalezas en construcción",
+      "description": "Un dragón azul ancestral es derrotado en las Stonelands tras devastar dos fortalezas en construcción.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1458-01",
+      "year": 1458,
+      "title": "Honrando la Concordia de las Seis Coronas, la Reina Olivier envía Purple Dragons a Rashemen para enseñar tácticas contra dragones",
+      "description": "Honrando la Concordia de las Seis Coronas, la Reina Olivier envía Purple Dragons a Rashemen para enseñar tácticas contra dragones, y recibe un pelotón de rashemitas para reforzar las tropas de Cormyr contra amenazas mágicas. Son guerreros acostumbrados a enfrentar a Thay e intercambian técnicas con Cormyr. El ejercicio dura dos años y, al final, algunos rashemitas eligen vivir en Cormyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1461-01",
+      "year": 1461,
+      "title": "El Castillo Aris, el Castillo Crag, el Castillo Gávea, el Castillo Findavanço, el Castillo Westkeep y el Fuerte Helm se concluyen en las fronteras,…",
+      "description": "El Castillo Aris, el Castillo Crag, el Castillo Gávea, el Castillo Findavanço, el Castillo Westkeep y el Fuerte Helm se concluyen en las fronteras, lo que consolida el avance militar y territorial de Cormyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1463-01",
+      "year": 1463,
+      "title": "Se establecen las primeras rutas comerciales seguras que conectan Cormyr directamente con Tethyr y Amn",
+      "description": "Se establecen las primeras rutas comerciales seguras que conectan Cormyr directamente con Tethyr y Amn.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1467-01",
+      "year": 1467,
+      "title": "En Waterdeep, Meriadoc participa en los Ecos de Vexilanthus, restablece el ordning entre los gigantes y se convierte en gigante de fuego…",
+      "description": "En Waterdeep, Meriadoc participa en los Ecos de Vexilanthus, restablece el ordning entre los gigantes y se convierte en gigante de fuego por orden del Rey de los Gigantes, Hekaton, el Rey de la Tormenta.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1469-01",
+      "year": 1469,
+      "title": "Un levantamiento de orcos en las Sunset Mountains es contenido por una alianza entre Cormyr y los enanos de Mithral Hall",
+      "description": "Un levantamiento de orcos en las Sunset Mountains es contenido por una alianza entre Cormyr y los enanos de Mithral Hall.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1472-01",
+      "year": 1472,
+      "title": "Meriadoc regresa a Suzail, ya consciente de su sangre real, se reencuentra con su madre Olivier y es reconocido oficialmente como…",
+      "description": "Meriadoc regresa a Suzail, ya consciente de su sangre real, se reencuentra con su madre Olivier y es reconocido oficialmente como heredero del trono.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1493-01",
+      "year": 1493,
+      "title": "La Compañía Consorte se forma en Candlekeep al llamado de Cedric Commonbrok",
+      "description": "La Compañía Consorte se forma en Candlekeep al llamado de Cedric Commonbrok. Sus miembros son:\nArthur Grandragon, un paladín de familia noble en Waterdeep;\nKarma Flavo, un monje bugbear de Ilmater, de Damara;\nWorist Jansen, un gnomo de los Shadow Thieves;\nLaguna Quistis, un elfo de Myth Drannor radicado en Cormyr, miembro de los War Wizards;\nEnguerrand, un kenku viajero y criminal.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1498-01",
+      "year": 1498,
+      "title": "Las Tablas del Destino se rompen y comienza el Time of Troubles, que trae a los dioses al plano material",
+      "description": "Las Tablas del Destino se rompen y comienza el Time of Troubles, que trae a los dioses al plano material. Suzail recibe a Bahamut y, por ser un lugar que reconoce a los aventureros como profesión, aquí se intenta crear un ritual para restaurar las Tablas del Destino. Diez grupos de aventureros muy experimentados son enviados por todo Toril para reunir la esencia de todos los dioses y regresar a Suzail para completar el ritual. Estas búsquedas llevarán dos años. Entre los grupos está la Compañía Consorte.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1499-01",
+      "year": 1499,
+      "title": "El dios Helm lucha contra Mystra en el este de Anauroch, en el Fuerte Winters",
+      "description": "El dios Helm lucha contra Mystra en el este de Anauroch, en el Fuerte Winters.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1499-02",
+      "year": 1499,
+      "title": "Meriadoc tiene un hijo, Musgrave, pero su esposa muere durante el parto",
+      "description": "Meriadoc tiene un hijo, Musgrave, pero su esposa muere durante el parto.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1500-01",
+      "year": 1500,
+      "title": "Kyran Evenhand y Bahamut conducen, en la capital Suzail, un gran ritual destinado a poner fin al Time of Troubles, que culmina…",
+      "description": "Kyran Evenhand y Bahamut conducen, en la capital Suzail, un gran ritual destinado a poner fin al Time of Troubles, que culmina en la Batalla de Suzail, donde chocan fuerzas mortales y divinas, entre ellas Tiamat, Bahamut y la Compañía Consorte; en ese enfrentamiento decisivo, Mephisto Phelles muere como héroe y sella el destino del reino en la victoria. \n\nEn la batalla final, Mephisto se eleva a los cielos montado sobre el lomo de Bahamut (el dios que lo coronó rey), surcando el cielo de Suzail al son de su gaita, cuya melodía resonaba como un llamado a la resistencia. Mientras Tiamat y el Dragón de Platino libran su lucha eterna en los cielos en llamas, Mephisto tocaba su despedida al reino e inspiraba no solo a Bahamut, sino a todos aquellos que, en ese momento y en todo Toril, aún empuñaban las armas por la luz y por la esperanza. \n\nTiamat siempre recordó al Bardo que la desafió en el pantano de Tun, y vio una vez más al bardo, ahora sobre el lomo de Bahamut, luchando contra ella.\nA su lado, Randal Morn avanzaba montado sobre Feanor, ahora en su forma dracónica, blandiendo su espada vorpal contra las fuerzas que amenazan con consumir el mundo. \nMientras tanto, los últimos miembros de la Fendescama convergen hacia el campo final. Allí, entre fuego, sangre y truenos, Randal y Feanor presencian el último aliento de su antiguo compañero y líder.\nEn el desenlace, Arthur Grandragon es elevado a lord de Eveningstar en las Helmlands, Karma parte de viaje hacia Chult, Worist abandona la vida de aventuras y abre una panadería en Suzail, Laguna regresa a los War Wizards y Enguerrand sigue viajando por Toril.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1501-01",
+      "year": 1501,
+      "title": "Toril se recupera de los dos años en que los dioses estuvieron en el plano material y los clérigos sin poderes",
+      "description": "Toril se recupera de los dos años en que los dioses estuvieron en el plano material y los clérigos sin poderes. Comienza una breve era de algunos años de recuperación.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1504-01",
+      "year": 1504,
+      "title": "Las tensiones aumentan en los Valles con movimientos militares de Sembia",
+      "description": "Las tensiones aumentan en los Valles con movimientos militares de Sembia.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1505-01",
+      "year": 1505,
+      "title": "Olivier abdica del trono en favor de Meriadoc y se retira a Highmoon, capital de Deepingdale, donde pasa a liderar…",
+      "description": "Olivier abdica del trono en favor de Meriadoc y se retira a Highmoon, capital de Deepingdale, donde pasa a liderar los esfuerzos élficos para restaurar Myth Drannor desde la Tierra de los Valles.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1508-01",
+      "year": 1508,
+      "title": "Comienzan los primeros conflictos indirectos entre Thay y Cormyr, a través de agentes y magia de guerra en los Valles",
+      "description": "Comienzan los primeros conflictos indirectos entre Thay y Cormyr, a través de agentes y magia de guerra en los Valles.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1509-01",
+      "year": 1509,
+      "title": "Los informes indican el regreso de Garkel en forma de lich, actuando en las sombras en el norte, maniobrando para que Thay patrocine a…",
+      "description": "Los informes indican el regreso de Garkel en forma de lich, actuando en las sombras en el norte, maniobrando para que Thay patrocine a Sembia en la guerra por Myth Drannor y para que Vaasa ataque Damara, todo con la intención de empezar a desestabilizar la Corona de Cormyr y a sus aliados: la Compañía Consorte.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1510-01",
+      "year": 1510,
+      "title": "La Compañía Consorte es convocada por Darin Corona de Caza para ayudar al reino",
+      "description": "La Compañía Consorte es convocada por Darin Corona de Caza para ayudar al reino. Se descubre que el rey fue secuestrado por Garkel; Musgrave asume como príncipe regente. Arthur se convierte en Inquisidor Real, y el resto de la Consorte en consejeros del Príncipe.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1510-02",
+      "year": 1510,
+      "title": "Thay y Sembia forman una alianza, y Sembia comienza a atacar los Valles mientras Thay busca Myth Drannor con incursiones en el bosque",
+      "description": "Thay y Sembia forman una alianza, y Sembia comienza a atacar los Valles mientras Thay busca Myth Drannor con incursiones en el bosque, en busca del Mythal.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1511-01",
+      "year": 1511,
+      "title": "La Compañía Consorte por fin encuentra la ciudad perdida de Myth Drannor",
+      "description": "La Compañía Consorte por fin encuentra la ciudad perdida de Myth Drannor. Randal y Olivier luchan contra el Dragónduque Blanco, mientras la Consorte enfrenta a un Elder Brain y a un ejército de Mindflayers que vivían en la caída Myth Drannor. Worist se sacrifica para derrotar al Elder Brain, y Olivier y la Consorte toman Myth Drannor, lo que pone fin a los planes de Thay de apoderarse del Mythal. Comienzan el repoblamiento de Myth Drannor y la restauración del imperio de Cormanthyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1513-01",
+      "year": 1513,
+      "title": "Tras una incursión al Shadowfell, la Consorte va hasta Gloomwrought, en el Shadowfell, y encuentra al verdadero Rey Meriadoc, en la…",
+      "description": "Tras una incursión al Shadowfell, la Consorte va hasta Gloomwrought, en el Shadowfell, y encuentra al verdadero Rey Meriadoc en la guarida de Garkel, y lo rescata. Cormyr inicia la campaña para conquistar la Dragon Coast y eleva a Arthur a Duque de la región. Algunas ciudades se someten de buen grado por simpatía hacia Cormyr. Arthur traslada su casa de Eveningstar a Elversult, capital de la Dragon Coast. Sin embargo, Westgate no se doblega y sigue siendo la única ciudad de la Costa del Dragón que no forma parte de Cormyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1517-01",
+      "year": 1517,
+      "title": "El Lich Garkel urde un plan para poner a Damara y Silverymoon bajo amenaza de destrucción si el Rey Meriadoc no le entregaba la…",
+      "description": "El Lich Garkel urde un plan para poner a Damara y Silverymoon bajo amenaza de destrucción si el Rey Meriadoc no le entregaba la Costa del Dragón al Lich. En una decisión estratégica controvertida, la Corona entrega la Dragon Coast a Garkel para salvar miles de vidas en los reinos del norte. Arthur deja Faerûn para vivir en el Feywild.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1518-01",
+      "year": 1518,
+      "title": "El Rey de Fuego Meriadoc garantiza que Damara y Silverymoon estén a salvo, reúne a los ejércitos de Cormyr y marcha para recuperar la región",
+      "description": "El Rey de Fuego Meriadoc garantiza que Damara y Silverymoon estén a salvo, reúne a los ejércitos de Cormyr y marcha para recuperar la región. Muere junto a Garkel en la batalla final por la Dragon Coast, pero asegura la victoria del reino. Tras la muerte de Meriadoc, Musgrave Phelles es coronado rey de Cormyr.",
+      "scope": "kingdom"
+    },
+    {
+      "id": "timeline-1520-01",
+      "year": 1520,
+      "title": "Azoun VI Obarskyr reclama el trono de Cormyr, lo que inicia una profunda división política en el reino",
+      "description": "Azoun VI Obarskyr reclama el trono de Cormyr, lo que inicia una profunda división política en el reino. El reino sigue dividido entre la Casa Phelles y los partidarios de Obarskyr, con una nueva guerra civil perfilándose en el horizonte.",
+      "scope": "kingdom"
+    }
+  ]
+}

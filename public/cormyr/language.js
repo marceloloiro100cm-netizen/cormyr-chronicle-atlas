@@ -180,14 +180,18 @@
     if (document.title !== siteTitle) document.title = siteTitle;
     if (descriptionTag) descriptionTag.setAttribute('content', locale === 'pt' ? originalDescription : HEAD[locale][1]);
   }
-  // The English archive (data.en.js, histories.en, regions.en) is chosen by
-  // locale-boot.js before the page scripts run, and it brings language.en.js:
-  // the reviewed English wording of every interface string, plus patterns for
-  // strings that carry a name or a number. Other languages keep the Portuguese
-  // archive, so moving into or out of English reloads the page.
-  const CONTENT_LOCALE = window.CORMYR_CONTENT_LOCALE === 'en' ? 'en' : 'pt';
-  const contentLocaleFor = function (code) { return code === 'en' ? 'en' : 'pt'; };
-  const EN = window.CORMYR_LANGUAGE_EN && CONTENT_LOCALE === 'en' ? window.CORMYR_LANGUAGE_EN : null;
+  // The translated archives (English: data.en.js, histories.en, regions.en;
+  // Spanish: data.es.js, histories.es, regions.es) are chosen by locale-boot.js
+  // before the page scripts run, and each brings its dictionary (language.en.js,
+  // language.es.js): the reviewed wording of every interface string, plus
+  // patterns for strings that carry a name or a number. German keeps the
+  // Portuguese archive, so changing archive on a click reloads the page.
+  const ARCHIVE_LOCALES = ['en', 'es'];
+  const CONTENT_LOCALE = ARCHIVE_LOCALES.indexOf(window.CORMYR_CONTENT_LOCALE) >= 0 ? window.CORMYR_CONTENT_LOCALE : 'pt';
+  const contentLocaleFor = function (code) { return ARCHIVE_LOCALES.indexOf(code) >= 0 ? code : 'pt'; };
+  const ARCHIVE_DICTIONARIES = {en: window.CORMYR_LANGUAGE_EN, es: window.CORMYR_LANGUAGE_ES};
+  // EN is the dictionary of the loaded archive (English or Spanish), or null.
+  const EN = ARCHIVE_DICTIONARIES[CONTENT_LOCALE] || null;
   const EN_TEXT = EN && EN.text ? EN.text : {};
   const EN_PATTERNS = EN && Array.isArray(EN.patterns) ? EN.patterns.map(function (entry) {
     try { return [new RegExp(entry[0]), entry[1]]; } catch (_) { return null; }
@@ -229,13 +233,15 @@
   const DAY_MONTH_YEAR = new RegExp('\\b(\\d{1,2}) de (' + HARPTOS + ') de (\\d{3,4}) CV\\b', 'g');
   const MONTH_YEAR = new RegExp('\\b(' + HARPTOS + ') de (\\d{3,4}) CV\\b', 'g');
   function englishDates(text) {
+    // Spanish writes Harptos dates like Portuguese ("12 de Tarsakh de 1522 CV").
+    if (CONTENT_LOCALE !== 'en') return text;
     return text.replace(DAY_MONTH_YEAR, '$1 $2 $3 DR').replace(MONTH_YEAR, '$1 $2 DR')
       .replace(/\b(\d{3,4}(?:–\d{3,4})?) CV\b/g, '$1 DR');
   }
   function lookup(text) {
     const key = text.trim();
     if (!key || locale === 'pt') return null;
-    if (locale === 'en' && EN) {
+    if (EN && locale === CONTENT_LOCALE) {
       const english = englishFor(key);
       if (english !== null) return englishDates(english);
       const dated = englishDates(key);
@@ -251,7 +257,7 @@
   };
   function translatable(text) {
     const key = text.trim();
-    return Boolean(UI[key]) || (EN !== null && englishFor(key) !== null);
+    return Boolean(UI[key]) || (EN !== null && locale === CONTENT_LOCALE && englishFor(key) !== null);
   }
   function translateText(node) {
     if (!originals.has(node)) originals.set(node, node.nodeValue);
@@ -354,7 +360,7 @@
     locale = button.dataset.locale;
     persist(locale, true);
     applyLocale();
-    // Only English has a translated archive; reload to load or drop it.
+    // English and Spanish have a translated archive; reload to load or drop it.
     if (contentLocaleFor(locale) !== CONTENT_LOCALE) window.location.reload();
   });
   const observer = new MutationObserver(function (mutations) {

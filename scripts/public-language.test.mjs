@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -144,7 +144,7 @@ test('the static contract mirrors src/lib/i18n/locale.ts', async () => {
   } finally { dom.window.close(); }
 });
 
-function bootEnglishArchive({url = 'https://example.test/cormyr/index.html?lang=en'} = {}) {
+function bootEnglishArchive({url = 'https://example.test/cormyr/index.html?lang=en', locale = 'en'} = {}) {
   const virtualConsole = new VirtualConsole();
   const navigations = [];
   virtualConsole.on('jsdomError', error => { if (/navigation/i.test(error.message)) navigations.push(error.message); });
@@ -155,17 +155,17 @@ function bootEnglishArchive({url = 'https://example.test/cormyr/index.html?lang=
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.scrollTo = () => {};
   w.fetch = async () => ({ ok:true, json:async () => ({houses:[],playerHouses:[],translations:{}}) });
-  // Same order the browser uses after locale-boot.js writes the English files.
-  w.CORMYR_CONTENT_LOCALE = 'en';
+  // Same order the browser uses after locale-boot.js writes the archive files.
+  w.CORMYR_CONTENT_LOCALE = locale;
   w.eval(read('data.js'));
-  w.eval(read('data.en.js'));
-  w.eval(read('language.en.js'));
+  w.eval(read(`data.${locale}.js`));
+  w.eval(read(`language.${locale}.js`));
   w.eval(read('language.js'));
   w.eval(read('app.js'));
   return {dom, navigations};
 }
 
-test('locale-boot.js loads the English archive only for English', () => {
+test('locale-boot.js loads the English and Spanish archives only for their languages', () => {
   const run = (url, cookie = '') => {
     const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {url, runScripts: 'outside-only'});
     const w = dom.window;
@@ -175,6 +175,7 @@ test('locale-boot.js loads the English archive only for English', () => {
     w.document.write = html => written.push(html);
     const script = w.document.createElement('script');
     script.setAttribute('data-en-files', 'data.en.js language.en.js');
+    script.setAttribute('data-es-files', 'data.es.js language.es.js');
     Object.defineProperty(w.document, 'currentScript', {value: script, configurable: true});
     w.eval(read('locale-boot.js'));
     const result = {locale: w.CORMYR_CONTENT_LOCALE, written};
@@ -187,6 +188,10 @@ test('locale-boot.js loads the English archive only for English', () => {
   assert.match(english.written[0], /^<script src="data\.en\.js\?v=\w+" defer><\/script>$/);
   assert.match(english.written[1], /^<script src="language\.en\.js\?v=\w+" defer><\/script>$/);
   assert.deepEqual(run('https://example.test/cormyr/index.html', 'cormyr-locale=en'), {locale: 'en', written: english.written});
+  const spanish = run('https://example.test/cormyr/index.html?lang=es');
+  assert.equal(spanish.locale, 'es');
+  assert.match(spanish.written[0], /^<script src="data\.es\.js\?v=\w+" defer><\/script>$/);
+  assert.match(spanish.written[1], /^<script src="language\.es\.js\?v=\w+" defer><\/script>$/);
   assert.deepEqual(run('https://example.test/cormyr/index.html?lang=de'), {locale: 'pt', written: []});
   assert.deepEqual(run('https://example.test/cormyr/index.html'), {locale: 'pt', written: []});
   const html = read('index.html');
@@ -194,7 +199,7 @@ test('locale-boot.js loads the English archive only for English', () => {
   assert.ok(html.indexOf('locale-boot.js?') < html.indexOf('gm-loader.js?'));
 });
 
-test('the English archive mirrors the Portuguese one, file for file', () => {
+for (const lang of ['en', 'es']) test(`the ${lang} archive mirrors the Portuguese one, file for file`, () => {
   const load = file => {
     const dom = new JSDOM('', {runScripts: 'outside-only'});
     dom.window.eval(read(file));
@@ -203,7 +208,7 @@ test('the English archive mirrors the Portuguese one, file for file', () => {
     return data;
   };
   const pt = load('data.js');
-  const en = load('data.en.js');
+  const en = load(`data.${lang}.js`);
   assert.deepEqual(Object.keys(en).sort(), Object.keys(pt).sort());
   assert.equal(en.regions.length, pt.regions.length);
   const paths = [];
@@ -215,14 +220,20 @@ test('the English archive mirrors the Portuguese one, file for file', () => {
       else visit(value, path + '.' + key);
     }
   };
-  visit(en, 'en');
+  visit(en, lang);
   assert.ok(paths.length > 150);
   for (const [where, file] of paths) {
-    assert.match(file, /^(histories|regions)\.en\//, where);
+    assert.match(file, new RegExp(`^(histories|regions)\\.${lang}/`), where);
     JSON.parse(read(file));
-    JSON.parse(read(file.replace('.en/', '/')));
+    JSON.parse(read(file.replace(`.${lang}/`, '/')));
   }
-  JSON.parse(read('chronicle-timeline.en.json'));
+  // Every translated file is referenced, and nothing points to a file that does not exist.
+  for (const kind of ['histories', 'regions']) {
+    for (const name of readdirSync(`public/cormyr/${kind}.${lang}`)) {
+      assert.ok(paths.some(([, file]) => file === `${kind}.${lang}/${name}`), `${kind}.${lang}/${name} unused`);
+    }
+  }
+  JSON.parse(read(`chronicle-timeline.${lang}.json`));
 });
 
 test('the English archive shows English and a Portuguese flag goes back to Portuguese', async () => {
@@ -243,10 +254,42 @@ test('the English archive shows English and a Portuguese flag goes back to Portu
   } finally { dom.window.close(); }
 });
 
+test('the Spanish archive shows Spanish and keeps Harptos dates in CV', async () => {
+  const {dom, navigations} = bootEnglishArchive({url: 'https://example.test/cormyr/index.html?lang=es', locale: 'es'});
+  try {
+    await settle();
+    const d = dom.window.document;
+    const ES = dom.window.CORMYR_LANGUAGE_ES.text;
+    assert.equal(d.documentElement.lang, 'es');
+    assert.equal(d.querySelector('[data-view="reino"]').textContent, ES['O Reino']);
+    assert.equal(d.querySelector('[data-view="nobreza"]').textContent, ES['Nobreza']);
+    assert.equal(d.querySelector('#public-language-switcher button[data-locale="es"]').getAttribute('aria-pressed'), 'true');
+    assert.doesNotMatch(d.body.textContent, /\b1522 DR\b/);
+    assert.equal(navigations.length, 0);
+    d.querySelector('#public-language-switcher button[data-locale="en"]').click();
+    await settle();
+    assert.equal(navigations.length, 1);
+  } finally { dom.window.close(); }
+});
+
+test('Spanish history sheets keep their structured fields', () => {
+  const dom = new JSDOM('', {runScripts: 'outside-only'});
+  dom.window.eval(read('nobility-format.js'));
+  const F = dom.window.CORMYR_NOBILITY_FORMAT;
+  const house = {name: 'Alamber', leader: 'Sira Alamber', hierarchy: {parent: 'Huntinghorn'}};
+  const parsed = F.parseHistory('Alamber\r\n\r\nNombre: Sira Alamber\r\nSeñor feudal: Huntinghorn\r\nFama: 30\r\nOrigen de la Casa\r\nTexto.', house);
+  assert.equal(parsed.supplemental.map(f => f.label).join('|'), 'Fama');
+  assert.equal(F.colorTokens('Púrpura, plata y negro').map(t => t.swatch).join(' '), '#714c82 #aeb9c5 #25252c');
+  assert.equal(F.metadataVisible('Sin vasallos'), false);
+  dom.window.close();
+});
+
 test('the calendar page follows the English archive too', () => {
   const html = read('calendar.html');
   const boot = html.indexOf('locale-boot.js?');
   assert.ok(boot > 0 && boot < html.indexOf('public-calendar.js?') && boot < html.indexOf('language.js?'));
   assert.match(html, /data-en-files="\/cormyr\/language\.en\.js"/);
+  assert.match(html, /data-es-files="\/cormyr\/language\.es\.js"/);
+  assert.match(read('public-calendar.js'), /'\/cormyr\/chronicle-timeline\.es\.json'/);
   assert.match(read('public-calendar.js'), /CORMYR_CONTENT_LOCALE === 'en' \? '\/cormyr\/chronicle-timeline\.en\.json'/);
 });
