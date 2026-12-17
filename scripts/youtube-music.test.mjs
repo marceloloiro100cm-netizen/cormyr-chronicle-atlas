@@ -51,7 +51,7 @@ test('regional and house links use the videos supplied by the Narrator',()=>{
  }
  assert.equal(data.soundtrack.filter(s=>s.linkStatus==='youtube-pending').length,4);
  assert.equal(data.soundtrack.filter(s=>s.lyrics).length,3);
- assert.equal(data.soundtrack.filter(s=>s.url).length,15);
+ assert.equal(data.soundtrack.filter(s=>s.url).length,20);
  const byRegion=Object.fromEntries(data.regions.map(r=>[r.name,r]));
  assert.equal(data.regions.length,11);
  assert.ok(data.regions.every(r=>r.music.length===1),'Every region must have one official theme');
@@ -65,7 +65,7 @@ test('regional and house links use the videos supplied by the Narrator',()=>{
  assert.equal(byRegion.Crownlands.houses.find(h=>h.name==='Von der Harten').music[0].videoId,'bR66gczzEdk');
  const linked=data.soundtrack.filter(s=>s.videoId);
  const ids=Array.from(linked,s=>s.videoId).sort();
- assert.deepEqual(ids,['4RuKLjM1QcU','HM4a9vYrdDU','WrXc5zCbMHA','a5DitnxYUZM','b34LSA3yDak','f4L0mCHpOv8','qw9FgNYr7hE','wioZhfoQMAs','xoOtYuebA9k','uPYfE1gKDcg','WxiyAyTS-IM','fJu0rv2vKuw','W9Ak8AQa4_Q','_REw1E9vUZU','0vj6E8bTg0Q'].sort());
+ assert.deepEqual(ids,['4RuKLjM1QcU','HM4a9vYrdDU','WrXc5zCbMHA','a5DitnxYUZM','b34LSA3yDak','f4L0mCHpOv8','qw9FgNYr7hE','wioZhfoQMAs','xoOtYuebA9k','uPYfE1gKDcg','WxiyAyTS-IM','fJu0rv2vKuw','W9Ak8AQa4_Q','_REw1E9vUZU','0vj6E8bTg0Q','DwyxDc-Kfnw','3Zpz3fLKCxw','RJV8Mb5TSak','5LKwb1Fyx0Q','NbsjP8PHAzQ'].sort());
  assert.equal(data.soundtrack.filter(s=>s.lyrics&&!s.url).length,1);
  const sossal=data.soundtrack.filter(s=>s.title==='Vou-me Embora pra Sossal');
  assert.equal(sossal.length,1);
@@ -118,7 +118,12 @@ test('regional and house links use the videos supplied by the Narrator',()=>{
   ['Rema, Rita!','Dragon Coast','fJu0rv2vKuw'],
   ['O Silêncio do Irmão Brum','Volkumburgh','W9Ak8AQa4_Q'],
   ['Bento da Padeira','Shieldmark','_REw1E9vUZU'],
-  ['Essa Não Contou','Elfhold','0vj6E8bTg0Q']
+  ['Essa Não Contou','Elfhold','0vj6E8bTg0Q'],
+  ['Foi o Baio','Horselands','DwyxDc-Kfnw'],
+  ['Não Puxa, Rosa!','Crownlands','3Zpz3fLKCxw'],
+  ['Pisa Miúdo, Miudinho','Ferlin','RJV8Mb5TSak'],
+  ['Choveu','Stonelands','5LKwb1Fyx0Q'],
+  ['Voa Baixo, Passarinha','Swordmark','NbsjP8PHAzQ']
  ]){
   const matches=data.soundtrack.filter(s=>s.title===title);
   assert.equal(matches.length,1,title);
@@ -129,8 +134,8 @@ test('regional and house links use the videos supplied by the Narrator',()=>{
   assert.equal(song.url,'https://www.youtube.com/watch?v='+videoId);
  }
  const popular=data.soundtrack.filter(s=>s.category==='populares');
- assert.equal(popular.length,17);
- assert.equal(popular.filter(s=>s.videoId).length,15);
+ assert.equal(popular.length,22);
+ assert.equal(popular.filter(s=>s.videoId).length,20);
  assert.equal(popular.filter(s=>s.linkStatus==='youtube-pending').length,1);
  assert.ok(popular.every(s=>s.region));
  assert.equal(new Set(popular.map(s=>s.id)).size,popular.length);
@@ -227,7 +232,7 @@ test('Músicas Populares reúne canções de bardo em um único filtro, sem dupl
  };
  runInNewContext(read('extras.js'),{window,document,URL,location:{hash:''},
   localStorage:{getItem:()=>null},setTimeout:()=>{}});
- assert.match(nodes['music-count'].textContent,/35 vídeos vinculados/);
+ assert.match(nodes['music-count'].textContent,/40 vídeos vinculados/);
  assert.equal(nodes['music-all'].notice,undefined,'No region is missing a theme');
  assert.match(nodes['music-kinds'].innerHTML,/Músicas Populares/);
  assert.doesNotMatch(nodes['music-kinds'].innerHTML,/Cancioneiro|Novidades da playlist/);
@@ -237,7 +242,7 @@ test('Músicas Populares reúne canções de bardo em um único filtro, sem dupl
  assert.match(nodes['music-all'].innerHTML,/uPYfE1gKDcg/);
  nodes['music-kinds'].click({target:{closest:()=>({dataset:{musicKind:'populares'}})}});
  assert.doesNotMatch(nodes['music-count'].textContent,/título sem vídeo|letra sem vídeo/);
- assert.match(nodes['music-count'].textContent,/15 vídeos vinculados em 1 grupo/);
+ assert.match(nodes['music-count'].textContent,/20 vídeos vinculados em 1 grupo/);
  assert.match(nodes['music-all'].innerHTML,/wioZhfoQMAs/);
  assert.match(nodes['music-all'].innerHTML,/WrXc5zCbMHA/);
  assert.match(nodes['music-all'].innerHTML,/qw9FgNYr7hE/);
@@ -252,8 +257,8 @@ test('Músicas Populares reúne canções de bardo em um único filtro, sem dupl
  assert.doesNotMatch(nodes['music-all'].innerHTML,/>Nova música de Cormyr(?:\s|<)/);
  assert.doesNotMatch(nodes['music-all'].innerHTML,/Badalos Elementais|Música dos Dragões Azuis/);
  assert.doesNotMatch(nodes['music-all'].innerHTML,/music-unavailable|youtube-pending/);
- assert.equal((nodes['music-all'].innerHTML.match(/class="music-catalogue-track"/g)||[]).length,15);
- assert.equal((nodes['music-all'].innerHTML.match(/class="quiet bard-preview-button"/g)||[]).length,15);
+ assert.equal((nodes['music-all'].innerHTML.match(/class="music-catalogue-track"/g)||[]).length,20);
+ assert.equal((nodes['music-all'].innerHTML.match(/class="quiet bard-preview-button"/g)||[]).length,20);
  assert.equal((nodes['music-all'].innerHTML.match(/<section class="music-links panel">/g)||[]).length,1);
  assert.doesNotMatch(nodes['music-all'].innerHTML,/Novidades da playlist|Cancioneiro/);
  assert.match(nodes['music-all'].innerHTML,/A Balada Libertina do Guardião de Helm/);
@@ -298,8 +303,8 @@ test('all supplied URLs are valid, and the shared Von der Harten track is not du
  const tracks=[...data.kingdomMusic,...data.regions.flatMap(r=>(r.music||[]).concat(
   r.houses.flatMap(h=>h.music||[]))),
   ...data.soundtrack.filter(s=>s.videoId)];
- assert.equal(tracks.length,35);
- assert.equal(new Set(tracks.map(s=>s.videoId)).size,34);
+ assert.equal(tracks.length,40);
+ assert.equal(new Set(tracks.map(s=>s.videoId)).size,39);
  assert.ok(tracks.every(s=>data.musicPlaylist&&/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(s.url)));
 });
 

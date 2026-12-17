@@ -47,7 +47,12 @@
   'Rema, Rita!':'https://www.youtube.com/watch?v=fJu0rv2vKuw',
   'O Silêncio do Irmão Brum':'https://www.youtube.com/watch?v=W9Ak8AQa4_Q',
   'Bento da Padeira':'https://www.youtube.com/watch?v=_REw1E9vUZU',
-  'Essa Não Contou':'https://www.youtube.com/watch?v=0vj6E8bTg0Q'
+  'Essa Não Contou':'https://www.youtube.com/watch?v=0vj6E8bTg0Q',
+  'Foi o Baio':'https://www.youtube.com/watch?v=DwyxDc-Kfnw',
+  'Não Puxa, Rosa!':'https://www.youtube.com/watch?v=3Zpz3fLKCxw',
+  'Pisa Miúdo, Miudinho':'https://www.youtube.com/watch?v=RJV8Mb5TSak',
+  'Choveu':'https://www.youtube.com/watch?v=5LKwb1Fyx0Q',
+  'Voa Baixo, Passarinha':'https://www.youtube.com/watch?v=NbsjP8PHAzQ'
  };
  function attachVideo(song){
   const parsed=yt.parse(directVideos[song.title]||'');
@@ -88,6 +93,16 @@
   attachVideo({id:'youtube-_REw1E9vUZU',title:'Bento da Padeira',
    category:'populares',region:'Shieldmark',url:''}),
   attachVideo({id:'youtube-0vj6E8bTg0Q',title:'Essa Não Contou',
-   category:'populares',region:'Elfhold',url:''})
+   category:'populares',region:'Elfhold',url:''}),
+  attachVideo({id:'youtube-DwyxDc-Kfnw',title:'Foi o Baio',
+   category:'populares',region:'Horselands',url:''}),
+  attachVideo({id:'youtube-3Zpz3fLKCxw',title:'Não Puxa, Rosa!',
+   category:'populares',region:'Crownlands',url:''}),
+  attachVideo({id:'youtube-RJV8Mb5TSak',title:'Pisa Miúdo, Miudinho',
+   category:'populares',region:'Ferlin',url:''}),
+  attachVideo({id:'youtube-5LKwb1Fyx0Q',title:'Choveu',
+   category:'populares',region:'Stonelands',url:''}),
+  attachVideo({id:'youtube-NbsjP8PHAzQ',title:'Voa Baixo, Passarinha',
+   category:'populares',region:'Swordmark',url:''})
  ];
 })();
