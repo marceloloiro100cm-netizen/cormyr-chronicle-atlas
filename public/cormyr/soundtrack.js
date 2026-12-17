@@ -42,7 +42,12 @@
   'O Brinde das Cinco Cores':'https://www.youtube.com/watch?v=WrXc5zCbMHA',
   'Worist da Companhia Consorte':'https://www.youtube.com/watch?v=qw9FgNYr7hE',
   'O Truta':'https://www.youtube.com/watch?v=a5DitnxYUZM',
-  'Papai Foi Rei':'https://www.youtube.com/watch?v=uPYfE1gKDcg'
+  'Papai Foi Rei':'https://www.youtube.com/watch?v=uPYfE1gKDcg',
+  'Porta Afora, Mundo Adentro':'https://www.youtube.com/watch?v=WxiyAyTS-IM',
+  'Rema, Rita!':'https://www.youtube.com/watch?v=fJu0rv2vKuw',
+  'O Silêncio do Irmão Brum':'https://www.youtube.com/watch?v=W9Ak8AQa4_Q',
+  'Bento da Padeira':'https://www.youtube.com/watch?v=_REw1E9vUZU',
+  'Essa Não Contou':'https://www.youtube.com/watch?v=0vj6E8bTg0Q'
  };
  function attachVideo(song){
   const parsed=yt.parse(directVideos[song.title]||'');
@@ -73,6 +78,16 @@
    category:'populares',region:'Cormyr',url:''}),
   // Nome indicado pelo Narrador para o vídeo enviado anteriormente.
   attachVideo({id:'youtube-uPYfE1gKDcg',title:'Papai Foi Rei',
-   category:'populares',region:'Cormyr',url:''})
+   category:'populares',region:'Cormyr',url:''}),
+  attachVideo({id:'youtube-WxiyAyTS-IM',title:'Porta Afora, Mundo Adentro',
+   category:'populares',region:'Veilstone',url:''}),
+  attachVideo({id:'youtube-fJu0rv2vKuw',title:'Rema, Rita!',
+   category:'populares',region:'Dragon Coast',url:''}),
+  attachVideo({id:'youtube-W9Ak8AQa4_Q',title:'O Silêncio do Irmão Brum',
+   category:'populares',region:'Volkumburgh',url:''}),
+  attachVideo({id:'youtube-_REw1E9vUZU',title:'Bento da Padeira',
+   category:'populares',region:'Shieldmark',url:''}),
+  attachVideo({id:'youtube-0vj6E8bTg0Q',title:'Essa Não Contou',
+   category:'populares',region:'Elfhold',url:''})
  ];
 })();
