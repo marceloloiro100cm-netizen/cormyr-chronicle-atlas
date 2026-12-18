@@ -150,6 +150,11 @@ export function ChancelariaReplyComposer({
   t.style.height=Math.min(t.scrollHeight+2,Math.round(window.innerHeight*.38))+'px';
  },[reply,expanded]);
 
+ // Mostra o início do editor ao expandir, sem deslocar a leitura a cada tecla.
+ useEffect(()=>{
+  if(expanded)replyRef.current?.closest('form')?.scrollIntoView?.({block:'start',inline:'nearest'});
+ },[expanded]);
+
  const effectiveDate=replyDate||today;
  const customDate=Boolean(today&&effectiveDate&&effectiveDate!==today);
  const parsedWeek=admin&&weekInput.trim()&&Number.isSafeInteger(Number(weekInput))&&Number(weekInput)>=1
