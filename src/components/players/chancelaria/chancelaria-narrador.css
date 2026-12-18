@@ -548,3 +548,43 @@ a.chn-q,a.chn-it-open{text-decoration:none}
  .chn .chn-rh .chn-btn,.chn .chn-reply-main .chn-btn{padding-inline:7px}
  .chn .chn-reader-balance .chn-balance-value progress{display:none}
 }
+
+/* Editor expandido: o leitor absorve a rolagem; os controles nunca comprimem
+   a área de escrita. Mantém o modo compacto e os fluxos de anexos intactos. */
+.chn .chn-reply.chn-reply--expanded,
+[data-player] .chn--player .chn-reply.chn-reply--expanded{
+ max-height:none;overflow:visible;flex:0 0 auto;gap:12px;
+}
+.chn .chn-reply--expanded .chn-reply-tools{
+ position:sticky;top:0;z-index:2;background:inherit;padding-block:4px;
+}
+.chn .chn-reply--expanded .chn-reply-main{
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:start;
+}
+.chn .chn-reply--expanded .chn-reply-main textarea,
+[data-player] .campaign-main .chn.chn--player .chn-reply--expanded .chn-reply-main textarea{
+ box-sizing:border-box;width:100%;min-height:clamp(300px,58vh,760px);
+ min-height:clamp(300px,58dvh,760px);max-height:none;
+ resize:vertical;overflow-y:auto;font-size:16px;line-height:1.7;
+}
+.chn .chn-reply--expanded .chn-reply-main .chn-btn{
+ justify-self:end;max-width:100%;
+}
+.chn .chn-reply--expanded .chn-reply-drawer{
+ min-width:0;max-height: min(40vh,420px);max-height:min(40dvh,420px);
+ overflow:auto;
+}
+.chn .chn-reply--expanded .chn-reply-extra{
+ align-items:center;gap:10px;
+}
+.chn:not(.chn--player) .chn-reply--expanded{
+ /* Espaço para o atalho flutuante Impacto na Teia. */
+ padding-bottom:76px;
+}
+@media(max-width:767px){
+ .chn .chn-reply--expanded .chn-reply-main textarea,
+ [data-player] .campaign-main .chn.chn--player .chn-reply--expanded .chn-reply-main textarea{
+  min-height:clamp(240px,55dvh,540px);
+ }
+ .chn .chn-reply--expanded .chn-reply-main .chn-btn{justify-self:stretch}
+}
