@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Clapperboard,Mic,Music,Square,Upload,X} from 'lucide-react';
-import {Button} from '@/components/ui/button';
+import {Button,buttonVariants} from '@/components/ui/button';
 import {validateAudioVideo} from '@/lib/campaign-content';
 import {CAMPAIGN_LOCALE_TAG} from '@/lib/i18n/format';
 import {privateAvPlaybackUrl} from '@/lib/firebase-workspace/private-media-client';
@@ -75,7 +75,7 @@ export function AudioVideoPicker({media,onChange,disabled}:{
  };
  return <div className="campaign-av-picker">
   <div className="campaign-av-picker-row">
-   <label className="campaign-av-file">
+   <label className={buttonVariants({variant:"outline",className:"campaign-av-file"})} data-disabled={disabled||undefined}>
     <Upload size={16} aria-hidden="true"/><span>Escolher áudio ou vídeo</span>
     <input aria-label="Adicionar áudio ou vídeo" type="file" multiple disabled={disabled}
      accept="audio/*,video/mp4,video/webm,video/quicktime"
