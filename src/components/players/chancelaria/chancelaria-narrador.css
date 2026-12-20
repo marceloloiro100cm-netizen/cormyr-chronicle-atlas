@@ -624,7 +624,7 @@ a.chn-q,a.chn-it-open{text-decoration:none}
  .chn .chn-reply-tools .chn-tool-chip svg{width:17px;height:17px}
  .chn .chn-reply-tools .chn-week-chip input{width:56px}
 }
-@container mail-reader (max-width: 660px){
+@container mail-reader (max-width: 660px) or ((max-width: 850px) and (max-height: 420px)){
  .chn .chn-actions-toggle{display:inline-flex;margin-left:auto}
  .chn .chn-reader-actions{display:none}
  .chn .chn-actions-toggle[aria-expanded=true]+.chn-reader-actions{
@@ -646,5 +646,6 @@ a.chn-q,a.chn-it-open{text-decoration:none}
  .chn .chn-rh{max-height:30%;overflow-y:auto}
  .chn .chn-reply-content{gap:4px}
  .chn .chn-reader-balance{max-height:16%;overflow-y:auto}
+ .chn .chn-reader:has(.chn-reply:not(.chn-reply--collapsed)) .chn-reader-balance{display:none}
  .chn .chn-reply-tools{max-height:42px;overflow-y:auto}
 }
