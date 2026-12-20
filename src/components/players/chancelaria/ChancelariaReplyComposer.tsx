@@ -152,7 +152,12 @@ export function ChancelariaReplyComposer({
  // A resposta permanece montada ao recolher, inclusive os anexos e a seleção.
  const openReply=()=>{
   setCollapsed(false);
-  requestAnimationFrame(()=>replyRef.current?.focus());
+  requestAnimationFrame(()=>{
+   const field=replyRef.current;
+   const reader=field?.closest('.chn-reader');
+   if(reader&&reader.clientHeight<=window.innerHeight)reader.scrollIntoView?.({block:'nearest'});
+   field?.focus();
+  });
  };
  const hideReply=()=>{
   setExpanded(false);
