@@ -153,7 +153,8 @@
  position:fixed;z-index:2;right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));
 }
 .chn .chn-reader:has(.mail-screen-toggle[aria-pressed=true]){
- display:flex;position:fixed;inset:0;z-index:70;grid-area:auto;height:100dvh;
+ /* Abaixo da imagem ampliada (50) e do resumo da Casa (66). */
+ display:flex;position:fixed;inset:0;z-index:45;grid-area:auto;height:100dvh;
  border:0;border-radius:0;overscroll-behavior:contain;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }

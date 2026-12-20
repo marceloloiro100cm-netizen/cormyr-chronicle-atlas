@@ -108,7 +108,7 @@
  width:40px;height:40px;border:1px solid #b48b58;border-radius:7px;color:#59334a;cursor:pointer
 }
 .folha-intel-item:has(.mail-screen-toggle[aria-pressed=true]){
- position:fixed;inset:0;z-index:70;border:0;border-radius:0;height:100dvh;
+ position:fixed;inset:0;z-index:45;border:0;border-radius:0;height:100dvh;
  display:flex;flex-direction:column;overscroll-behavior:contain
 }
 .folha-intel-item:has(.mail-screen-toggle[aria-pressed=true]) .folha-intel-item-head{

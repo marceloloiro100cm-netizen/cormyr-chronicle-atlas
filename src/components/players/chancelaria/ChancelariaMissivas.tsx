@@ -243,12 +243,15 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   // Atalhos de teclado (mesmo padrão da Chancelaria v5).
   useEffect(()=>{
     const onKey=(e:KeyboardEvent)=>{
+      if(e.defaultPrevented||document.querySelector('dialog[open],[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')||e.metaKey||e.ctrlKey||e.altKey)return;
+      if(houseDrawerOpen){
+        if(e.key==='Escape')setHouseDrawerOpen(false);
+        return;
+      }
       if(document.querySelector('.mail-screen-toggle[aria-pressed="true"]')&&e.key!=='r')return;
-      if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
       const t=e.target as HTMLElement|null;
       const typing=Boolean(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable));
       if(e.key==='Escape'){
-        if(houseDrawerOpen){setHouseDrawerOpen(false);return;}
         if(filtersOpen){setFiltersOpen(false);return;}
         if(compose!==false&&!typing){closeCompose();return;}
         return;

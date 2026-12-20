@@ -107,7 +107,7 @@ export function MailScreenToggle(){
     }
     control.focus({preventScroll:true});
     const escape=(e:KeyboardEvent)=>{
-      if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open],[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]'))return;
+      if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('.chn-house-drawer,dialog[open],[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]'))return;
       e.preventDefault();
       e.stopPropagation();
       toggle();
