@@ -1,5 +1,6 @@
 /** Projeção autorizada das ações operacionais de espionagem, sem tocar nos imports. */
 import {createHash} from 'node:crypto';
+import {runtimeApprovalEnabled} from './runtime-approval-policy.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const valid=x=>typeof x==='string'&&x.length>0&&x.length<=160&&!/[\/\u0000-\u001f\u007f]/.test(x);
 const deny=(code='spy_overlay_invalid')=>{throw Error(code);};
@@ -58,7 +59,7 @@ async function readSpyOverlayNow(db,snapshotId){
    return r.payload;
   });
  });
- if(meta?.spyReadApproved!==true&&Object.values(out).some(list=>list.length>0))
+ if(!runtimeApprovalEnabled(meta,'spyReadApproved')&&Object.values(out).some(list=>list.length>0))
   deny('spy_overlay_not_approved');
  return out;
 }
