@@ -24,7 +24,7 @@ import {readWorkspaceTable} from './workspace-import.mjs';
 import {cloudMailRuntimeApproved} from './cloud-mail-runtime-approval.mjs';
 import {activeSeason2HouseScopeValid} from './cloud-season2-house-scope.mjs';
 import {effectiveCloudMail,deliveryOptions,deliveryPlan} from './cloud-mail-delivery-core.mjs';
-import {txReadHouseDoc} from './operational-houses.mjs';
+import {txReadHouseDoc,operationalHousesCollection,houseDocKey,isValidOperationalHouse} from './operational-houses.mjs';
 import {chooseCurrentAccountAccess,currentAccountAccess} from './operational-account-access.mjs';
 
 const SNAPSHOT=/^[a-f0-9]{64}$/;
@@ -457,10 +457,28 @@ export function createFirebaseCloudMail({
     return {ref,exists:old.exists,data:{uid,root,history,byTarget}};
   }
   function commitDecision(tx,d){if(!d)return;if(d.exists)tx.update(d.ref,d.data);else tx.create(d.ref,d.data);}
-  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house,replyToId=null,reserve=false}){
+  // O saldo usa a região atual de campaign_houses. O documento de acesso
+  // importado pode omitir a região. Nunca inferir o grupo pelo destinatário,
+  // pelo texto da carta ou por outra Casa do jogador.
+  async function priorityGroup(tx,house){
+    const id=house?.sourceId;
+    if(!validId(id)||house.active!==true||house.season!==2)return null;
+    const override=await tx.get(operationalHousesCollection(db,snapshotId).doc(houseDocKey(id)));
+    if(override.exists&&isValidOperationalHouse(override.data(),id,snapshotId))
+      return narrationGroupIdForRegion(override.data().region);
+    if(typeof house.region==='string'&&house.region.trim())return narrationGroupIdForRegion(house.region);
+    // O arquivo é imutável. A autorização continua sendo conferida na transação.
+    let rows;
+    try{rows=await readWorkspaceTable(db,snapshotId,'campaign_houses');}
+    catch{deny('workspace_unavailable',503);}
+    const matches=rows.filter(h=>h?.id===id&&h.active===true&&h.season===2);
+    return matches.length===1?narrationGroupIdForRegion(matches[0].region):null;
+  }
+
+  async function preparePriorityCharge(tx,{uid,actor,round,req,actionEconomy,actionLimits,house,replyToId=null,reserve=false,resolvedGroup=null}){
     if(!needsActionPriority(actionEconomy,actor.role,req.recipientKind,req.draft))return null;
     // Outgoing actions are ALWAYS priority, regardless of client-supplied legacy labels.
-    const group=narrationGroupIdForRegion(house?.region);
+    const group=resolvedGroup??await priorityGroup(tx,house);
     if(!group)deny('mail_priority_group_unassigned',409);
     const ref=priorityCounters.doc(hash('mail-priority:'+uid+':'+round+':'+group));
     const counter=await tx.get(ref);
@@ -1143,7 +1161,7 @@ export function createFirebaseCloudMail({
           const resolved=await resolveReply(tx,actor,{letterId:input.priorityTarget,replyId:input.priorityReplyId},round);
           if(resolved.threadRootId!==letterId||resolved.route.recipientKind!=='narrator')deny('reply_not_authorized',403);
           const house=await txReadHouseDoc(tx,db,snapshotId,resolved.route.originHouseId);
-          const group=narrationGroupIdForRegion(house.data()?.region);
+          const group=await priorityGroup(tx,house.data());
           if(!group)deny('mail_priority_group_unassigned',409);
           const reservation=reservationRef(uid,round,resolved.replyToId);
           const existing=await tx.get(reservation);
@@ -1159,7 +1177,7 @@ export function createFirebaseCloudMail({
             priorityFields={priorityRound:null,priorityTarget:null};
           }else{
             if(!existing.exists||existing.data()?.refunded===true){
-              const charge=await preparePriorityCharge(tx,{uid,actor,round,req:resolved.route,actionEconomy,actionLimits,house:house.data(),reserve:true});
+              const charge=await preparePriorityCharge(tx,{uid,actor,round,req:resolved.route,actionEconomy,actionLimits,resolvedGroup:group,reserve:true});
               commitPriorityCharge(tx,charge);
               const data={actorUid:uid,round,group,replyToId:resolved.replyToId,used:false,refunded:false};
               if(existing.exists)tx.update(reservation,data);else tx.create(reservation,data);

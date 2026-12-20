@@ -1,6 +1,6 @@
 import {useTranslation} from '@/lib/i18n/context';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {CalendarDays,Check,Copy,ImagePlus,Maximize2,Minimize2,Mic} from 'lucide-react';
+import {CalendarDays,Check,ChevronDown,Copy,ImagePlus,Maximize2,Minimize2,Mic,Reply} from 'lucide-react';
 import {ImagePicker,type PendingImage} from '@/components/campaign-content';
 import {AudioVideoPicker,type PendingMedia} from '@/components/campaign-av';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
@@ -25,6 +25,7 @@ export type ReplySubmitPayload={
 };
 
 export function ChancelariaReplyComposer({
+ startCollapsed=false,
  textareaId,
  placeholder,
  draftKey,
@@ -44,6 +45,7 @@ export function ChancelariaReplyComposer({
  sendBlocked=false,
  actionCost=1,
 }:{
+ startCollapsed?:boolean;
  textareaId:string;
  placeholder:string;
  draftKey:string;
@@ -91,12 +93,17 @@ export function ChancelariaReplyComposer({
  const [recoveredDiscarded,setRecoveredDiscarded]=useState(false);
  const [showDate,setShowDate]=useState(false);
  const [showImages,setShowImages]=useState(false);
+ const [collapsed,setCollapsed]=useState(startCollapsed);
  const [expanded,setExpanded]=useState(false);
  const [focused,setFocused]=useState(false);
  const [copied,setCopied]=useState(false);
  const copiedTimer=useRef<number|null>(null);
  const submittingRef=useRef(false);
  const replyRef=useRef<HTMLTextAreaElement>(null);
+ const contentRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  if(contentRef.current&&(showDate||showImages||showMedia))contentRef.current.scrollTop=0;
+ },[showDate,showImages,showMedia]);
 
  useEffect(()=>()=>{if(copiedTimer.current!==null)window.clearTimeout(copiedTimer.current);},[]);
 
@@ -142,20 +149,22 @@ export function ChancelariaReplyComposer({
   }catch{/* só em memória */}
  };
 
- useEffect(()=>{
-  const t=replyRef.current;
-  if(!t)return;
-  if(expanded){t.style.height='auto';return;}
-  t.style.height='auto';
-  t.style.height=Math.min(t.scrollHeight+2,Math.round(window.innerHeight*.38))+'px';
- },[reply,expanded]);
-
- // Mostra o início do editor ao expandir, sem deslocar a leitura a cada tecla.
- useEffect(()=>{
-  if(expanded)replyRef.current?.closest('form')?.scrollIntoView?.({block:'start',inline:'nearest'});
- },[expanded]);
+ // A resposta permanece montada ao recolher, inclusive os anexos e a seleção.
+ const openReply=()=>{
+  setCollapsed(false);
+  requestAnimationFrame(()=>replyRef.current?.focus());
+ };
+ const hideReply=()=>{
+  setExpanded(false);
+  setCollapsed(true);
+  requestAnimationFrame(()=>document.getElementById(textareaId+'-open')?.focus({preventScroll:true}));
+ };
 
  const effectiveDate=replyDate||today;
+ const dateLabel=effectiveDate?formatDate(effectiveDate):'Data da campanha';
+ const imageLabel=images.length>0?`${images.length} ${images.length===1?'imagem':'imagens'}`:'Anexar imagem';
+ const mediaLabel=media.length>0?`${media.length} ${media.length===1?'áudio/vídeo':'áudios/vídeos'}`:'Áudio ou vídeo';
+ const expandLabel=t(expanded?'workspace.mail.shrinkReply':'workspace.mail.expandReply');
  const customDate=Boolean(today&&effectiveDate&&effectiveDate!==today);
  const parsedWeek=admin&&weekInput.trim()&&Number.isSafeInteger(Number(weekInput))&&Number(weekInput)>=1
   ?Number(weekInput):null;
@@ -206,36 +215,44 @@ export function ChancelariaReplyComposer({
   setShowDate(false);
   setShowImages(false);
   setExpanded(false);
+  setCollapsed(startCollapsed);
  };
 
- return <form className={'chn-reply'+(active?' chn-reply--active':'')+(expanded?' chn-reply--expanded':'')}
+ return <form className={'chn-reply'+(active?' chn-reply--active':'')+(expanded?' chn-reply--expanded':'')+(collapsed?' chn-reply--collapsed':'')}
   onSubmit={e=>{e.preventDefault();void triggerSubmit(false);}}
   onFocus={()=>setFocused(true)}
   onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setFocused(false);}}>
 
-  <div className="chn-reply-tools" role="toolbar" aria-label="Opções da resposta">
+  {collapsed&&<button type="button" id={textareaId+'-open'} className="chn-btn chn-reply-open"
+   onClick={openReply} aria-expanded="false" aria-controls={textareaId}>
+    <Reply size={16} aria-hidden="true"/>{t(hasContent?'workspace.mail.resumeReply':'workspace.mail.openReply')}
+  </button>}
+  <div className="chn-reply-tools" hidden={collapsed} role="toolbar" aria-label="Opções da resposta">
    <button type="button"
     className={'chn-tool-chip'+(showDate||customDate?' chn-tool-chip--on':'')}
+    title={dateLabel}
     aria-expanded={showDate}
     onClick={()=>setShowDate(v=>!v)}>
     <CalendarDays size={14} aria-hidden="true"/>
-    <span>{effectiveDate?formatDate(effectiveDate):'Data da campanha'}</span>
+    <span>{dateLabel}</span>
    </button>
 
    <button type="button"
     className={'chn-tool-chip'+(showImages||images.length>0?' chn-tool-chip--on':'')}
+    title={imageLabel}
     aria-expanded={showImages}
     onClick={()=>setShowImages(v=>!v)}>
     <ImagePlus size={14} aria-hidden="true"/>
-    <span>{images.length>0?`${images.length} ${images.length===1?'imagem':'imagens'}`:'Anexar imagem'}</span>
+    <span>{imageLabel}</span>
    </button>
 
    <button type="button"
     className={'chn-tool-chip'+(showMedia||media.length>0?' chn-tool-chip--on':'')}
+    title={mediaLabel}
     aria-expanded={showMedia}
     onClick={()=>setShowMedia(v=>!v)}>
     <Mic size={14} aria-hidden="true"/>
-    <span>{media.length>0?`${media.length} ${media.length===1?'áudio/vídeo':'áudios/vídeos'}`:'Áudio ou vídeo'}</span>
+    <span>{mediaLabel}</span>
    </button>
 
    {admin&&<label className="chn-week-chip" title="Opcional: defina em qual semana esta resposta será entregue">
@@ -255,12 +272,19 @@ export function ChancelariaReplyComposer({
 
    <span className="chn-spacer"/>
    <button type="button" className="chn-tool-chip"
+    aria-label={expandLabel}
+    title={expandLabel}
     aria-pressed={expanded}
     onClick={()=>setExpanded(v=>!v)}>
-    {expanded?<><Minimize2 size={14} aria-hidden="true"/><span>Compactar</span></>:<><Maximize2 size={14} aria-hidden="true"/><span>Expandir</span></>}
+    {expanded?<Minimize2 size={16} aria-hidden="true"/>:<Maximize2 size={16} aria-hidden="true"/>}
+   </button>
+   <button type="button" className="chn-tool-chip" aria-expanded="true" aria-controls={textareaId}
+    disabled={busy} aria-label={t('workspace.mail.hideReply')} title={t('workspace.mail.hideReply')} onClick={hideReply}>
+    <ChevronDown size={18} aria-hidden="true"/>
    </button>
   </div>
 
+  <div className="chn-reply-content" ref={contentRef} hidden={collapsed}>
   {weekError&&<p role="alert" className="chn-note">{weekError}</p>}
   {showDate&&<div className="chn-reply-drawer">
    <DesdiaDateBar value={effectiveDate} officialDate={today||undefined}
@@ -281,7 +305,7 @@ export function ChancelariaReplyComposer({
    <button type="button" className="chn-btn chn-btn--sm" onClick={()=>{clearUploadedReply(draftKey);setRecoveredDiscarded(true);}}>Remover imagem recuperada</button>
   </div>}
   <div className="chn-reply-main">
-   <textarea id={textareaId} ref={replyRef} rows={expanded?7:2} value={reply}
+   <textarea id={textareaId} ref={replyRef} rows={expanded?8:3} value={reply}
     onChange={e=>setReply(e.target.value)}
     onKeyDown={e=>{
      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&hasContent&&!busy){e.preventDefault();void triggerSubmit(false);return;}
@@ -315,6 +339,7 @@ export function ChancelariaReplyComposer({
    <button type="button" className="chn-btn chn-btn--sm" disabled={busy||!hasContent} onClick={()=>void triggerSubmit(true)}>
     {t('workspace.player.draft')}
    </button>
+  </div>
   </div>
  </form>;
 }

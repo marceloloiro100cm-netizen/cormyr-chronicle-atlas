@@ -1726,3 +1726,39 @@ test('draft publication validates the campaign date on the server and prevents a
  assert.equal(sent.state,'delivered');
  assert.equal(f.records.get(root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:4:1')).count,1);
 });
+
+test('a região do saldo vale também para a reserva e a resposta de uma Casa importada sem região',async()=>{
+  const f=fixture(),service=f.service(),root='campaignCloudRuntime/'+snapshot;
+  const archive='campaignWorkspaceImports/'+snapshot;
+  const setup={missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':0,'2':1}};
+  f.records.set(root,{...f.records.get(root),...setup});
+  f.records.set(archive,{status:'complete',private:true,formatVersion:1});
+  f.records.set(archive+'/tables/campaign_houses',{rowCount:1});
+  const row=archive+'/tables/campaign_houses/rows/imported';
+  f.records.set(row,{row:{id:'house-b',active:true,season:2,region:'Horselands'}});
+  const id=h('convocacao');
+  f.records.set(root+'/letters/'+id,{id,source:'firebase-cloud',sourceSnapshotId:snapshot,
+    publicationState:'delivered',deletedAt:null,senderUid:'narrator',originHouseId:null,
+    recipientKind:'house',recipientHouseId:'house-a',recipientPlayerId:null,subject:'Pedido',content:'Ordem'});
+  const decision={source:'firebase-cloud',letterId:id,noAction:false,priorityTarget:id};
+  await rejects(()=>service.setNoAction(sampleToken,decision),'mail_priority_group_unassigned',409);
+  f.records.set(row,{row:{id:'house-a',active:true,season:2,region:'Horselands'}});
+  await service.setNoAction(sampleToken,decision);
+  const counter=root+'/mailPriorityRoundCounts/'+h('mail-priority:player-1:3:2');
+  assert.equal(f.records.get(counter).reserved,1);
+  const reply=await service.reply(sampleToken,{requestKey:'priority-from-archive',letterId:id,content:'Resposta'});
+  assert.equal(f.records.get(root+'/letters/'+reply.id).priorityChargeGroup,'2');
+  assert.equal(f.records.get(counter).count,1);
+  assert.equal(f.records.get(counter).reserved,0);
+  await rejects(()=>service.send(sampleToken,req({recipientKind:'narrator',recipientHouseId:null})),'mail_priority_limit',429);
+});
+
+test('a região atualizada pelo Narrador prevalece sobre a região antiga ao cobrar prioridade',async()=>{
+  const f=fixture(),root='campaignCloudRuntime/'+snapshot;
+  f.records.set(root,{...f.records.get(root),missiveActionEconomyEnabled:true,missivePriorityLimits:{'1':0,'2':1}});
+  const imported='migrationDomainStage/'+snapshot+'/houses/'+h('house:house-a');
+  f.records.set(imported,{...f.records.get(imported),region:'Dragon Coast'});
+  f.records.set(root+'/operationalHouses/'+h('house:house-a'),{...f.records.get(imported),sourceSnapshotId:snapshot,region:'Horselands'});
+  const sent=await f.service().send(sampleToken,req({recipientKind:'narrator',recipientHouseId:null}));
+  assert.equal(f.records.get(root+'/letters/'+sent.id).priorityChargeGroup,'2');
+});

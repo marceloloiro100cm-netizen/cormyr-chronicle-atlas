@@ -1,3 +1,4 @@
+import {MailActions,MailColumnToggle,MailFiltersToggle,MailScreenToggle} from './MailReadingControls';
 import {useTranslation} from '@/lib/i18n/context';
 import {MailSummary} from './MailSummary';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
@@ -6,6 +7,7 @@ import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {CampaignContent,ImagePicker,uploadImages,uploadAttachments,type PendingImage} from '@/components/campaign-content';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
+import {focusReply} from './reply-focus';
 import {ChancelariaReplyComposer,type ReplySubmitPayload} from './ChancelariaReplyComposer';
 import {RetroactiveGeneralMail} from './RetroactiveGeneralMail';
 import {copyTextToClipboard,formatConversationForAI} from './copy-thread';
@@ -266,6 +268,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
   actions.current={select,toggleRead,openCompose,closeCompose};
   useEffect(()=>{
     const onKey=(e:KeyboardEvent)=>{
+      if(document.querySelector('.mail-screen-toggle[aria-pressed="true"]')&&e.key!=='r')return;
       const k=keys.current,a=actions.current;
       if(document.querySelector('dialog[open],[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]'))return;
       if(e.key==='Escape'){
@@ -283,7 +286,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
         const next=k.list[Math.max(0,Math.min(k.list.length-1,i+(e.key==='j'?1:-1)))];
         if(next){e.preventDefault();a.select(next.root.id);}
       }else if(e.key==='e'&&k.current){e.preventDefault();a.toggleRead(k.current);}
-      else if(e.key==='r'){const t=document.getElementById('chn-reply');if(t){e.preventDefault();t.focus();}}
+      else if(e.key==='r'){if(focusReply('chn-reply'))e.preventDefault();}
       else if(e.key==='n'){e.preventDefault();a.openCompose();}
       else if(e.key==='/'){const s=document.getElementById('chn-search');if(s){e.preventDefault();setFiltersOpen(true);requestAnimationFrame(()=>s.focus());}}
     };
@@ -347,7 +350,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
     </MailSummary>}
     <aside className="chn-queues"  aria-label="Pastas da Chancelaria">
       <section className="chn-panel">
-        <div className="chn-ph"><span className="chn-ph-t">Pastas</span></div>
+        <div className="chn-ph"><span className="chn-ph-t">Pastas</span><MailColumnToggle column="folders"/></div>
         <nav className="chn-qlist" aria-label="Pastas">
           {NARRATOR_QUEUES.map(q=>{const n=queueCount(q);return <a key={q} className="chn-q"
             aria-current={queue===q?'true':undefined} title={QUEUE_TEXT[q][1]}
@@ -366,8 +369,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
           <button type="button" aria-pressed={!timeline} onClick={()=>setTimeline(false)}>Caixa</button>
           <button type="button" aria-pressed={timeline} onClick={()=>setTimeline(true)}>Linha do tempo</button>
         </div>
-        <button type="button" className="chn-btn chn-filters-btn" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
-          <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
+        <MailFiltersToggle open={filtersOpen} count={activeFilters} toggle={()=>setFiltersOpen(v=>!v)}/>
         {admin&&openRound!==null&&<button type="button" className="chn-btn" onClick={()=>setSummaryWeek(openRound)}>Balanço por Casa</button>}
         {admin&&<MailDownloadMenu busy={exporting}
           title={t('workspace.mail.download')}
@@ -404,7 +406,8 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
       <div className="chn-ph"><span className="chn-ph-t chn-qname">{QUEUE_TEXT[queue][0]}</span>
         <select className="chn-qsel" aria-label="Pasta" value={queue} onChange={e=>pickQueue(e.target.value as QueueId)}>
           {NARRATOR_QUEUES.map(q=><option key={q} value={q}>{QUEUE_TEXT[q][0]} ({queueCount(q)})</option>)}</select>
-        <span className="chn-spacer"/><span>{list.length} conversa{list.length===1?'':'s'}</span></div>
+        <span className="chn-spacer"/><span>{list.length} conversa{list.length===1?'':'s'}</span>
+        <MailColumnToggle column="conversations"/></div>
       <div className="chn-items" role="list">
         {queue==='scheduled'&&openRound!==null&&scheduledCloudByWeek.length>0&&<div className="chn-sched-release">
           {scheduledCloudByWeek.map(({week:w,count})=><div key={w} className="chn-sched-release-row">
@@ -428,7 +431,7 @@ export function ChancelariaNarrador({data,me,onSave,onError,onManage,onOpenHub,i
     </section>
     <section className="chn-panel chn-reader" aria-label="Leitura">
       {compose!==false?<>
-        <div className="chn-rh"><button type="button" className="chn-btn chn-btn--sm chn-back" onClick={closeCompose}><Icon name="back" size={15}/>Voltar</button>
+        <div className="chn-rh"><MailScreenToggle/><button type="button" className="chn-btn chn-btn--sm chn-back" onClick={closeCompose}><Icon name="back" size={15}/>Voltar</button>
           <b className="chn-rh-title"><Icon name="feather" size={16}/>Nova missiva</b><span className="chn-spacer"/>
           <button type="button" className="chn-btn chn-btn--sm" onClick={closeCompose}><Icon name="close" size={15}/>Fechar</button></div>
         <div className="chn-rbody"><div className="chn-compose-wrap">
@@ -641,24 +644,26 @@ function NarratorReader({c,data,uid,admin,today,openRound,editHouses,houseName,h
     return d?formatDate(d):i.at?new Date(i.at).toLocaleString(CAMPAIGN_LOCALE_TAG):'';
   };
   return <>
-    <div className="chn-rh">
+    <div className="chn-rh"><MailScreenToggle/>
       <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={onBack}><Icon name="back" size={15}/>Voltar</button>
       <span className={'chn-kind chn-kind--'+c.kind}>{c.kindLabel}</span>
       <span className="chn-rh-tl">{mailWeekTimeline(c.root.creation_week,c.root.delivery_week,c.root.publication_state)}{group?' · '+group.label:''}</span>
-      {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" title={t('workspace.mail.read')} onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
-        :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" title={t('workspace.mail.unread')} onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Marcar como não lida</span></button>)}
-      {!trashMode&&canNoAction&&(noAction
-        ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title={c.kind==='entre'?'Retorna esta conversa para Mediação':'Retorna esta conversa para Sua vez'} onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
-        :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title={c.kind==='entre'?'Encerrar acompanhamento: tira de Mediação e mantém em Todas':'Dispensa resposta: tira de Sua vez e mantém em Todas'} onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
-      {!trashMode&&<button type="button" className={'chn-btn chn-btn--sm chn-btn--conseq'+(conseqOpen?' chn-btn--conseq-on':'')}
-        aria-expanded={conseqOpen} aria-label="Consequências"
-        title="Aplicar consequências na ficha da Casa (recursos e/ou novo membro da Corte)"
-        onClick={()=>{
-          const next=!conseqOpen;
-          setConseqOpen(next);
-          if(next)requestAnimationFrame(()=>conseqRef.current?.scrollIntoView?.({behavior:'smooth',block:'nearest'}));
-        }}><Icon name="scale" size={14}/><span className="chn-bl">Consequências{activeConseqCount>0?` (${activeConseqCount})`:''}</span></button>}
-      {onContext&&<button type="button" className="chn-btn chn-btn--sm" aria-label="Contexto da conversa" onClick={onContext}><Icon name="castle" size={15}/><span className="chn-bl">Contexto</span></button>}
+      {!trashMode&&<MailActions>
+        {unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" title={t('workspace.mail.read')} onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
+          :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" title={t('workspace.mail.unread')} onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Marcar como não lida</span></button>}
+        {canNoAction&&(noAction
+          ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title={c.kind==='entre'?'Retorna esta conversa para Mediação':'Retorna esta conversa para Sua vez'} onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
+          :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title={c.kind==='entre'?'Encerrar acompanhamento: tira de Mediação e mantém em Todas':'Dispensa resposta: tira de Sua vez e mantém em Todas'} onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
+        <button type="button" className={'chn-btn chn-btn--sm chn-btn--conseq'+(conseqOpen?' chn-btn--conseq-on':'')}
+          aria-expanded={conseqOpen} aria-label="Consequências"
+          title="Aplicar consequências na ficha da Casa (recursos e/ou novo membro da Corte)"
+          onClick={()=>{
+            const next=!conseqOpen;
+            setConseqOpen(next);
+            if(next)requestAnimationFrame(()=>conseqRef.current?.scrollIntoView?.({behavior:'smooth',block:'nearest'}));
+          }}><Icon name="scale" size={14}/><span className="chn-bl">Consequências{activeConseqCount>0?` (${activeConseqCount})`:''}</span></button>
+        {onContext&&<button type="button" className="chn-btn chn-btn--sm" aria-label="Contexto da conversa" onClick={onContext}><Icon name="castle" size={15}/><span className="chn-bl">Contexto</span></button>}
+      </MailActions>}
     </div>
     <div className="chn-rbody">
       <article className="chn-sheet" aria-labelledby="chn-reader-title">
