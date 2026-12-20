@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {describe,it,expect,vi,beforeEach} from 'vitest';
+import {describe,it,expect,vi,beforeEach,afterEach} from 'vitest';
 import {readSpyOverlay,SPY_OVERLAY_COLLECTIONS} from '../server/firebase/workspace-spy-overlay.mjs';
 
 const snap='a'.repeat(64);
@@ -20,6 +20,8 @@ const active={status:'active',private:true,sourceSnapshotId:snap,
  sourceSnapshotReconciled:true,applicationEnabled:true};
 
 describe('Espionagem: leitura com aprovação pendente',()=>{
+ beforeEach(()=>vi.stubEnv('CORMYR_FIREBASE_ALL_CAMPAIGN_FUNCTIONS_ENABLED','false'));
+ afterEach(()=>vi.unstubAllEnvs());
  it('overlay vazio projeta o acervo (sem 503) e lê as coleções em paralelo, uma vez por lote',async()=>{
   const {db,calls}=fakeDb({...active,spyReadApproved:false});
   const [a,b]=await Promise.all([readSpyOverlay(db,snap),readSpyOverlay(db,snap)]);
@@ -33,6 +35,15 @@ describe('Espionagem: leitura com aprovação pendente',()=>{
   const {db}=fakeDb({...active,spyReadApproved:false},{spyAgents:[{
    id:hash('agent:agente'),data:{key:'agente',sourceSnapshotId:snap,payload}}]});
   await expect(readSpyOverlay(db,snap)).rejects.toThrow('spy_overlay_not_approved');
+ });
+ it('runtime de produção reconciliado permite ler ações já autorizadas pela política comum',async()=>{
+  vi.stubEnv('CORMYR_FIREBASE_ALL_CAMPAIGN_FUNCTIONS_ENABLED','true');
+  const payload={id:'agente',ownerHouseId:'ashkar',codename:'X',version:1};
+  const docs={spyAgents:[{id:hash('agent:agente'),data:{key:'agente',sourceSnapshotId:snap,payload}}]};
+  const {db}=fakeDb({...active,spyReadApproved:false},docs);
+  expect((await readSpyOverlay(db,snap)).spyAgents).toEqual([payload]);
+  await expect(readSpyOverlay(fakeDb({...active,sourceSnapshotReconciled:false},docs).db,snap))
+   .rejects.toThrow('spy_overlay_not_approved');
  });
  it('runtime inativo continua bloqueado; aprovado devolve os documentos',async()=>{
   await expect(readSpyOverlay(fakeDb({...active,applicationEnabled:false}).db,snap))
