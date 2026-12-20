@@ -193,6 +193,8 @@ export const de = {
       showConversations: "Unterhaltungen anzeigen",
       fullScreen: "Brief im Vollbild lesen",
       exitScreen: "Vollbild verlassen",
+      reduceScreen: "Zurück",
+      viewLetter: "Zum Brief",
       openReply: "Antworten",
       resumeReply: "Antwort fortsetzen",
       hideReply: "Antwort ausblenden",
