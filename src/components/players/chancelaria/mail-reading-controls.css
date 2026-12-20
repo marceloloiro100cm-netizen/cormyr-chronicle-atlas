@@ -1,0 +1,10 @@
+/* O Conselho e os atalhos flutuantes vivem fora da camada da Casa. */
+[data-mail-background]{visibility:hidden!important}
+html:has(.mail-screen-toggle[aria-pressed=true]){overflow:hidden}
+.mail-screen-toggle:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+button.mail-screen-toggle[aria-pressed=true]{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ width:fit-content;min-height:42px;padding:0 12px;white-space:nowrap;
+ font:700 14px/1.25 system-ui,sans-serif;background:#f5d187;color:#291b16;border-color:#bd8f42;
+}
+.mail-screen-toggle[aria-pressed=true]:hover{background:#ffe4ab}

@@ -276,12 +276,13 @@ export function ChancelariaReplyComposer({
    </button>}
 
    <span className="chn-spacer"/>
-   <button type="button" className="chn-tool-chip"
-    aria-label={expandLabel}
+   <button type="button" className={expanded?'chn-tool-chip chn-view-letter':'chn-tool-chip'}
+    aria-label={expanded?t('workspace.mail.viewLetter'):expandLabel}
     title={expandLabel}
     aria-pressed={expanded}
     onClick={()=>setExpanded(v=>!v)}>
     {expanded?<Minimize2 size={16} aria-hidden="true"/>:<Maximize2 size={16} aria-hidden="true"/>}
+    {expanded&&<span>{t('workspace.mail.viewLetter')}</span>}
    </button>
    <button type="button" className="chn-tool-chip" aria-expanded="true" aria-controls={textareaId}
     disabled={busy} aria-label={t('workspace.mail.hideReply')} title={t('workspace.mail.hideReply')} onClick={hideReply}>

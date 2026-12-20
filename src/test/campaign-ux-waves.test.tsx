@@ -70,7 +70,8 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
 
   const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
   render(<QueryClientProvider client={client}>
-   <ChancelariaMissivas data={panel} me={panel.players[0]} onSave={vi.fn()} onError={vi.fn()}/>
+   <nav className="campaign-council-nav" aria-label="Áreas do Conselho do Jogador">Conselho da Casa</nav>
+   <div><ChancelariaMissivas data={panel} me={panel.players[0]} onSave={vi.fn()} onError={vi.fn()}/></div>
   </QueryClientProvider>);
  }
 
@@ -106,11 +107,24 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
   const text='Parágrafo da resposta.\n'.repeat(500);
   fireEvent.change(field,{target:{value:text}});
   click('Ampliar missiva em tela cheia');
-  expect(button('Sair da tela cheia')).toHaveAttribute('aria-pressed','true');
+  const nav=screen.getByText('Conselho da Casa');
+  expect(nav).toHaveAttribute('data-mail-background');
+  const reduce=screen.getByRole('button',{name:'Reduzir'});
+  expect(reduce).toHaveTextContent('Reduzir');
+  expect(reduce).toHaveAttribute('aria-pressed','true');
+  expect(reduce.closest('[data-mail-background]')).toBeNull();
+  fireEvent.click(reduce);
+  expect(nav).not.toHaveAttribute('data-mail-background');
+  expect(field).toHaveValue(text);
+  click('Ampliar missiva em tela cheia');
+  click('Expandir resposta');
+  fireEvent.click(screen.getByRole('button',{name:'Ver carta'}));
+  expect(field).toHaveValue(text);
   click('Expandir resposta');
   click('Recolher resposta');
   expect(screen.getByRole('button',{name:'Continuar resposta'})).toBeInTheDocument();
   fireEvent.keyDown(document,{key:'Escape'});
+  expect(nav).not.toHaveAttribute('data-mail-background');
   expect(button('Ampliar missiva em tela cheia')).toHaveAttribute('aria-pressed','false');
   fireEvent.keyDown(document,{key:'r'});
   expect(screen.queryByRole('button',{name:'Continuar resposta'})).toBeNull();

@@ -193,6 +193,8 @@ export const en = {
       showConversations: "Show conversations",
       fullScreen: "Read letter in full screen",
       exitScreen: "Exit full screen",
+      reduceScreen: "Exit",
+      viewLetter: "View letter",
       openReply: "Reply",
       resumeReply: "Continue reply",
       hideReply: "Hide reply",

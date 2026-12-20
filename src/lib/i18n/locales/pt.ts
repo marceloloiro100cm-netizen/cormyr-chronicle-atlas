@@ -193,6 +193,8 @@ export const pt = {
       showConversations: "Mostrar conversas",
       fullScreen: "Ampliar missiva em tela cheia",
       exitScreen: "Sair da tela cheia",
+      reduceScreen: "Reduzir",
+      viewLetter: "Ver carta",
       openReply: "Responder",
       resumeReply: "Continuar resposta",
       hideReply: "Recolher resposta",
