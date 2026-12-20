@@ -100,3 +100,21 @@
  .folha-intel :is(.folha-intel-sidebar,.folha-intel-panel,.folha-intel-stream,.folha-intel-filter-fields label){min-width:0}
  .folha-intel .folha-intel-layout{grid-template-columns:minmax(0,1fr)}
 }
+
+.folha-intel-item-open .folha-intel-item-head{padding-right:88px}
+.folha-intel-item-open .folha-intel-item-chevron{right:60px;top:21px}
+.folha-intel-item .mail-screen-toggle{
+ position:absolute;top:10px;right:10px;display:grid;place-items:center;
+ width:40px;height:40px;border:1px solid #b48b58;border-radius:7px;color:#59334a;cursor:pointer
+}
+.folha-intel-item:has(.mail-screen-toggle[aria-pressed=true]){
+ position:fixed;inset:0;z-index:70;border:0;border-radius:0;height:100dvh;
+ display:flex;flex-direction:column;overscroll-behavior:contain
+}
+.folha-intel-item:has(.mail-screen-toggle[aria-pressed=true]) .folha-intel-item-head{
+ max-height:30%;overflow-y:auto
+}
+.folha-intel-item:has(.mail-screen-toggle[aria-pressed=true]) .folha-intel-item-body{
+ flex:1;overflow-y:auto
+}
+.folha-intel-item:has(.mail-screen-toggle[aria-pressed=true]) .folha-intel-source p{max-width:none}

@@ -1,3 +1,4 @@
+import {MailActions,MailColumnToggle,MailFiltersToggle,MailScreenToggle} from './MailReadingControls';
 import {useTranslation} from '@/lib/i18n/context';
 import {MailSummary} from './MailSummary';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
@@ -6,6 +7,7 @@ import {workspaceDb} from '@/lib/firebase-workspace/db';
 import {CampaignContent,ImagePicker,uploadImages,uploadAttachments,type PendingImage} from '@/components/campaign-content';
 import {DesdiaDateBar} from '@/components/calendar/desdia-date-bar';
 import {MailComposer,replaceMailDraft} from '@/components/players/mail-compose';
+import {focusReply} from './reply-focus';
 import {ChancelariaReplyComposer,type ReplySubmitPayload} from './ChancelariaReplyComposer';
 import {copyTextToClipboard,formatConversationForAI} from './copy-thread';
 import {resolveLinkNames,useMailLinkCatalog,useMailPriorityBalance,type PriorityBalances,type MailLinkOptionHouse} from '@/lib/mail/link-labels';
@@ -241,6 +243,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   // Atalhos de teclado (mesmo padrão da Chancelaria v5).
   useEffect(()=>{
     const onKey=(e:KeyboardEvent)=>{
+      if(document.querySelector('.mail-screen-toggle[aria-pressed="true"]')&&e.key!=='r')return;
       if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
       const t=e.target as HTMLElement|null;
       const typing=Boolean(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable));
@@ -257,7 +260,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         const next=list[e.key==='j'?Math.min(i+1,list.length-1):Math.max(i-1,0)];
         if(next){e.preventDefault();setCompose(false);setSelected(next.root.id);setPane('reader');}
       }else if(e.key==='e'&&current&&queue!=='trash'){e.preventDefault();toggleRead(current);}
-      else if(e.key==='r'&&current&&compose===false){e.preventDefault();document.getElementById('ch-responder-'+current.root.id)?.focus();}
+      else if(e.key==='r'&&current&&compose===false){e.preventDefault();focusReply('ch-responder-'+current.root.id);}
       else if(e.key==='n'){e.preventDefault();openCompose();}
       else if(e.key==='/'){e.preventDefault();setFiltersOpen(true);requestAnimationFrame(()=>document.getElementById('chp-search')?.focus());}
     };
@@ -326,7 +329,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
   return <section className={'chn chn--player'+(houseDrawerOpen?' chn--with-drawer':'')} data-pane={pane} aria-label="Chancelaria de Missivas">
     <aside className="chn-queues" aria-label="Pastas da Chancelaria">
       <section className="chn-panel">
-        <div className="chn-ph"><span className="chn-ph-t">Pastas</span></div>
+        <div className="chn-ph"><span className="chn-ph-t">Pastas</span><MailColumnToggle column="folders"/></div>
         <nav className="chn-qlist" aria-label="Pastas">
           {PLAYER_QUEUES.map(q=>{const n=queueCount(q);return <a key={q} className="chn-q"
             aria-current={queue===q?'true':undefined} title={QUEUE_TEXT[q][1]}
@@ -360,8 +363,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
         {!admin&&<MailDownloadMenu busy={exporting}
           title={t('workspace.mail.myDownload')}
           onDownload={format=>void downloadMail(format)}/>}
-        <button type="button" className="chn-btn chn-filters-btn" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
-          <Icon name="filter" size={16}/>{activeFilters?`Filtros (${activeFilters})`:'Filtros'}</button>
+        <MailFiltersToggle open={filtersOpen} count={activeFilters} toggle={()=>setFiltersOpen(v=>!v)}/>
         <button type="button" className="chn-btn chn-btn--primary chn-new" onClick={()=>openCompose()}>
           <Icon name="feather" size={16}/>Nova missiva</button>
       </div>
@@ -392,7 +394,8 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
       <div className="chn-ph"><span className="chn-ph-t chn-qname">{QUEUE_TEXT[queue][0]}</span>
         <select className="chn-qsel" aria-label="Pasta" value={queue} onChange={e=>pickQueue(e.target.value as QueueId)}>
           {PLAYER_QUEUES.map(q=><option key={q} value={q}>{QUEUE_TEXT[q][0]} ({queueCount(q)})</option>)}</select>
-        <span className="chn-spacer"/><span>{list.length} conversa{list.length===1?'':'s'}</span></div>
+        <span className="chn-spacer"/><span>{list.length} conversa{list.length===1?'':'s'}</span>
+        <MailColumnToggle column="conversations"/></div>
       <div className="chn-items" role="list">
         {list.length===0?<div className="chn-empty"><Icon name="inbox" size={28}/>
           <p>Nada nesta pasta{activeFilters?' com os filtros atuais':''}.</p>
@@ -406,7 +409,7 @@ export function ChancelariaMissivas({data,me,onSave,onError,onManage}:{
     <section className="chn-panel chn-reader" aria-label="Leitura">
       {actionEconomy&&openRound!==null&&(compose!==false||current)&&<div className="chn-reader-balance"><PriorityBalance balances={priorityBalances} round={openRound} syncing={priorityFetching} updatedAt={priorityUpdatedAt} failed={Boolean(priorityError)}/></div>}
       {compose!==false?<>
-        <div className="chn-rh">
+        <div className="chn-rh"><MailScreenToggle/>
           <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={closeCompose}><Icon name="back" size={15}/>Voltar</button>
           <b className="chn-rh-title"><Icon name="feather" size={16}/>{t('workspace.player.write')}</b>
           <span className="chn-spacer"/>
@@ -611,20 +614,22 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
   const activeConsequences=(consequences.data??[]).filter(x=>x.active);
 
   return <>
-    <div className="chn-rh">
+    <div className="chn-rh"><MailScreenToggle/>
       <button type="button" className="chn-btn chn-btn--sm chn-back" onClick={onBack}><Icon name="back" size={15}/>Voltar</button>
       <span className={'chn-kind chn-kind--'+c.kind}>{c.kindLabel}</span>
       <span className="chn-rh-tl">{mailWeekTimeline(c.root.creation_week,c.root.delivery_week,c.root.publication_state)}</span>
-      {!trashMode&&(unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
-        :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Não lida</span></button>)}
-      {!trashMode&&replyRequiresPriority&&(actionable||noAction)&&<>
-        <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null||noBalance} title={t('workspace.player.reserveHint')} onClick={onPrioritize}>{prioritized?'Prioritária':t('workspace.player.reserve')}</button>
-        <button type="button" className="chn-btn chn-btn--sm" aria-pressed={noAction} disabled={noAction||busy} onClick={onNoAction}>{noAction?'Negligenciada':t('workspace.player.neglect')}</button>
-      </>}
-      {!trashMode&&!replyRequiresPriority&&(actionable||noAction)&&(noAction
-        ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title="Retorna esta conversa para a fila Sua vez" onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
-        :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title="Dispensa resposta: tira de Sua vez e mantém em Todas" onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
-      {!trashMode&&c.root.publication_state==='delivered'&&<button type="button" className="chn-btn chn-btn--sm" onClick={onForward}><span aria-hidden="true">↪</span>{t('workspace.mail.forward')}</button>}
+      {!trashMode&&<MailActions>
+        {unread?<button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-label="Marcar como lida" onClick={onRead}><Icon name="check" size={15}/><span className="chn-bl">Marcar como lida</span></button>
+          :<button type="button" className="chn-btn chn-btn--sm" aria-label="Marcar como não lida" onClick={onUnread}><Icon name="mailopen" size={15}/><span className="chn-bl">Não lida</span></button>}
+        {replyRequiresPriority&&(actionable||noAction)&&<>
+          <button type="button" className="chn-btn chn-btn--sm chn-btn--primary" aria-pressed={prioritized} disabled={prioritized||busy||openRound===null||noBalance} title={t('workspace.player.reserveHint')} onClick={onPrioritize}>{prioritized?'Prioritária':t('workspace.player.reserve')}</button>
+          <button type="button" className="chn-btn chn-btn--sm" aria-pressed={noAction} disabled={noAction||busy} onClick={onNoAction}>{noAction?'Negligenciada':t('workspace.player.neglect')}</button>
+        </>}
+        {!replyRequiresPriority&&(actionable||noAction)&&(noAction
+          ?<button type="button" className="chn-btn chn-btn--sm chn-btn--noaction-on" aria-pressed="true" aria-label="Reabrir ação" title="Retorna esta conversa para a fila Sua vez" onClick={onReopenAction}><Icon name="reply" size={14}/><span className="chn-bl">Reabrir ação</span></button>
+          :<button type="button" className="chn-btn chn-btn--sm" aria-pressed="false" aria-label="Marcar como Sem ação" title="Dispensa resposta: tira de Sua vez e mantém em Todas" onClick={onNoAction}><Icon name="check" size={14}/><span className="chn-bl">Sem ação</span></button>)}
+        {c.root.publication_state==='delivered'&&<button type="button" className="chn-btn chn-btn--sm" onClick={onForward}><span aria-hidden="true">↪</span>{t('workspace.mail.forward')}</button>}
+      </MailActions>}
     </div>
 
     <div className="chn-rbody">
@@ -674,7 +679,7 @@ function PlayerReader({c,data,uid,admin,today,openRound,editHouses,houseName,hou
     {trashMode?<div className="chn-readonly"><Icon name="trash" size={15}/>{t('workspace.player.trash')}</div>
     :existingDrafts.length>0?<div className="chn-readonly"><Icon name="file" size={15}/><span>{t('workspace.player.replyPending')}</span><button type="button" className="chn-btn chn-btn--sm" disabled={busy||!editable(existingDrafts[0]!)} onClick={()=>{const m=existingDrafts[0]!;setEditing(m);setEditText(m.content);setEditSubject(m.subject);setEditDate(isSameCampaignPeriod(str(m['campaign_date']),today)?str(m['campaign_date'])??today:today);setEditImages([]);}}>Retomar rascunho</button></div>
     :canSend?<ChancelariaReplyComposer
-      textareaId={'ch-responder-'+c.root.id}
+      startCollapsed textareaId={'ch-responder-'+c.root.id}
       placeholder={t('workspace.player.reply')}
       draftKey={draftKey}
       today={today}

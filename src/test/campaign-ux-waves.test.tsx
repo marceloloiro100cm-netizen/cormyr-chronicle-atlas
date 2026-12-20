@@ -42,11 +42,11 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
   expect(loadRecentSignatures()).toEqual(['Dragões Púrpuras','Conselho de Elversult']);
  });
 
- it('renderiza Chancelaria v5 para jogadores com brasão, nome real dos vínculos e sem avisos técnicos de Storage',async()=>{
+ function mountPlayer(content='A Coroa convoca o conselho da Casa.'){
   const letter={
    id:'b'.repeat(64),source:'firebase-cloud',sender_user_id:'narrador',sender_name:'Narrador',
    origin_house_id:null,recipient_house_id:'harcourt',recipient_player_id:null,
-   subject:'Convocação real em Suzail',content:'A Coroa convoca o conselho da Casa.',
+   subject:'Convocação real em Suzail',content,
    created_at:'2026-11-20T00:00:00Z',publication_state:'delivered',
    delivery_week:4,creation_week:4,conversation_id:'b'.repeat(64),letter_kind:'reservada',
    sync_state:'synced',last_synced_at:null,letter_number:2,
@@ -72,7 +72,10 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
   render(<QueryClientProvider client={client}>
    <ChancelariaMissivas data={panel} me={panel.players[0]} onSave={vi.fn()} onError={vi.fn()}/>
   </QueryClientProvider>);
+ }
 
+ it('renderiza Chancelaria v5 para jogadores com brasão, nome real dos vínculos e sem avisos técnicos de Storage',async()=>{
+  mountPlayer();
   expect(await screen.findByRole('heading',{name:'Convocação real em Suzail'})).toBeInTheDocument();
   expect(await screen.findByText(/Sor Aldric · Castelão/)).toBeInTheDocument();
   expect(screen.getByText(/Guarda da Ponte/)).toBeInTheDocument();
@@ -82,5 +85,41 @@ describe('Melhorias UX (Ondas 1, 2 e 3)',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Baixar missivas'}));
   expect(screen.getByRole('menuitem',{name:/^PDF/})).toBeInTheDocument();
   expect(screen.getByRole('menuitem',{name:/^MD/})).toBeInTheDocument();
+ });
+
+ it('preserva a carta, os filtros e a resposta longa ao recolher colunas, ampliar e voltar com Esc',async()=>{
+  mountPlayer('Um parágrafo da missiva.\n'.repeat(500));
+  const subject=await screen.findByRole('heading',{name:'Convocação real em Suzail'});
+  const button=(name:string)=>screen.getByLabelText(name);
+  const click=(name:string)=>fireEvent.click(button(name));
+  fireEvent.click(screen.getByRole('button',{name:'Filtros'}));
+  const search=screen.getByRole('searchbox');
+  fireEvent.change(search,{target:{value:'Suzail'}});
+  fireEvent.click(screen.getByRole('button',{name:'Filtros (1)'}));
+  click('Recolher pastas');
+  click('Recolher conversas');
+  expect(button('Mostrar conversas')).toHaveAttribute('aria-expanded','false');
+  expect(button('Mostrar pastas')).toHaveAttribute('aria-expanded','false');
+
+  fireEvent.click(screen.getByRole('button',{name:'Responder'}));
+  const field=screen.getByLabelText('Texto da resposta');
+  const text='Parágrafo da resposta.\n'.repeat(500);
+  fireEvent.change(field,{target:{value:text}});
+  click('Ampliar missiva em tela cheia');
+  expect(button('Sair da tela cheia')).toHaveAttribute('aria-pressed','true');
+  click('Expandir resposta');
+  click('Recolher resposta');
+  expect(screen.getByRole('button',{name:'Continuar resposta'})).toBeInTheDocument();
+  fireEvent.keyDown(document,{key:'Escape'});
+  expect(button('Ampliar missiva em tela cheia')).toHaveAttribute('aria-pressed','false');
+  fireEvent.keyDown(document,{key:'r'});
+  expect(screen.queryByRole('button',{name:'Continuar resposta'})).toBeNull();
+  expect(screen.getByLabelText('Texto da resposta')).toBe(field);
+  expect(field).toHaveValue(text);
+  click('Mostrar conversas');
+  click('Mostrar pastas');
+  expect(subject).toBeInTheDocument();
+  expect(search).toHaveValue('Suzail');
+  expect(mock.rpc).not.toHaveBeenCalledWith('dated_mail_action',expect.anything());
  });
 });

@@ -1,3 +1,4 @@
+import {MailScreenToggle} from "./chancelaria/MailReadingControls";
 import {useTranslation} from '@/lib/i18n/context';
 import {useEditorNotebook} from './use-editor-notebook';
 import {indexReceipts} from './chancelaria/chancelaria-model';
@@ -236,6 +237,7 @@ function Reader({userId}:{userId:string}){
               {thread.length>0&&<span className="folha-intel-thread-count">{thread.length} resposta(s) no fio</span>}
               <ChevronDown size={19} className="folha-intel-item-chevron"/>
             </button>
+            {isOpen&&<MailScreenToggle/>}
             {isOpen&&<div className="folha-intel-item-body">
               <div className="folha-intel-source">
                 <p className="folha-intel-source-label">DOCUMENTO ORIGINAL · SEM ALTERAÇÕES</p>
