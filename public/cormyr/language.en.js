@@ -579,7 +579,25 @@ window.CORMYR_LANGUAGE_EN = {
   "🎵 BARDO DA CORTE": "🎵 COURT BARD",
   "📋 Copiar citação": "📋 Copy citation",
   "📜 Pergaminho": "📜 Parchment",
-  "🔎 Buscar no reino": "🔎 Search the realm"
+  "🔎 Buscar no reino": "🔎 Search the realm",
+  "Em 1372 CV, depois que os Fendescama defenderam Suzail de vinte dragões, o povo aclamou Mephisto na praça da capital. O primeiro Phelles a ocupar o Trono do Dragão herdou dos Obarskyr um reino dividido. O Rei-Bardo reuniu os senhores, confirmou seus direitos e chamou os produtores de vinho à corte para acertar as regras do comércio.": "In 1372 DR, after the Fendescama defended Suzail against twenty dragons, the people acclaimed Mephisto in the capital’s square. The first Phelles to sit on the Dragon Throne inherited a divided realm from the Obarskyrs. The Bard King gathered the lords, confirmed their rights and brought winegrowers to court to agree on the rules of trade.",
+  "Olivier, a Rainha de Ferro, reformou o exército e levou a fronteira para o norte. Seu filho Meriadoc, o Rei de Fogo, voltou os olhos para o mar. Em 1518, pagou com a vida a retomada da Costa do Dragão.": "Olivier, the Iron Queen, reformed the army and pushed the frontier north. Her son Meriadoc, the Fire King, turned his gaze to the sea. In 1518 he gave his life to recover the Dragon Coast.",
+  "Musgrave, o Rei-Aventureiro, sucedeu ao pai naquele ano. Venceu os partidários de Azoun VI Obarskyr na Guerra Civil de 1520. Hoje, as companhias de aventureiros voltam a ter lugar nos planos da Coroa, como nos dias de seu bisavô.": "Musgrave, the Adventurer King, succeeded his father that year. He defeated the supporters of Azoun VI Obarskyr in the Civil War of 1520. Today adventuring companies once again have a place in royal plans, as in his great-grandfather’s day.",
+  "Feanor, companheiro de Mephisto nos Fendescama, criou a Coroa Real de Cormyr. O artefato está ligado à essência do reino. Mesmo após os ritos de sintonização, o peso desse vínculo limita o tempo que o soberano consegue usá-lo.": "Feanor, who rode with Mephisto in the Fendescama, made the Royal Crown of Cormyr. The artefact is bound to the essence of the realm. Even after the rites of attunement, the burden of that bond limits how long the sovereign can wear it.",
+  "Nas onze regiões, as grandes casas juram lealdade à Coroa e conservam autonomia para governar segundo os costumes locais. Em troca, respondem pelas estradas, guarnições, terras e rendas sob sua guarda. Os Phelles recompensam o serviço prestado com novos encargos e privilégios. A própria dinastia nasceu de uma concessão de terras a um cavaleiro.": "Across the eleven regions the great houses swear fealty to the Crown and retain the freedom to govern according to local custom. In return they answer for roads, garrisons, lands and revenues. The Phelles reward service with new duties and privileges. Their own dynasty began with a grant of land to a knight.",
+  "O exército permanente divide-se entre os comandos do Leste, do Oeste e das Terras Centrais. Para obter certificação real, cada unidade nobre precisa de um oficial formado na Academia Militar de Suzail.": "The standing army serves under the Eastern, Western and Central Lands commands. Each noble unit needs an officer trained at the Military Academy of Suzail to earn royal certification.",
+  "De Suzail e Marsember, a Marinha Real protege o comércio no Dragonmere e na Costa do Dragão. Os Marinheiros Livres de Cormyr combatem a pirataria com autorização da Coroa.": "From Suzail and Marsember the Royal Navy protects trade on the Dragonmere and the Dragon Coast. The Free Sailors of Cormyr fight piracy under royal warrant.",
+  "Juramentados à Coroa, os magos cuidam da defesa arcana e da contraespionagem. No palácio, auxiliam a Guarda Real, força independente dos Dragões Púrpura que protege a família soberana.": "Sworn to the Crown, the wizards oversee arcane defence and counterintelligence. At the palace they aid the Royal Guard, a force independent of the Purple Dragons that protects the royal family.",
+  "1387 CV": "1387 DR",
+  "Mephisto funda o Conclave da Rolha em Suzail.": "Mephisto founds the Cork Conclave in Suzail.",
+  "Olivier sucede a Mephisto no Trono do Dragão.": "Olivier succeeds Mephisto on the Dragon Throne.",
+  "1451 CV": "1451 DR",
+  "O Édito de Ferro reforma a formação dos oficiais.": "The Iron Edict reforms officer training.",
+  "1455–1460 CV": "1455–1460 DR",
+  "Olivier conduz a Marcha de Ferro nas Stonelands.": "Olivier leads the Iron March in the Stonelands.",
+  "1505 CV": "1505 DR",
+  "Olivier abdica em favor de Meriadoc.": "Olivier abdicates in favour of Meriadoc.",
+  "Meriadoc retoma a Costa do Dragão e morre na batalha contra Garkel. Musgrave é coroado em 1518.": "Meriadoc retakes the Dragon Coast and dies in battle against Garkel. Musgrave is crowned in 1518."
  },
  "patterns": [
   [
