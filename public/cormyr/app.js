@@ -267,7 +267,7 @@ const state={view:'reino',kingdomTab:'coroa',region:'Crownlands',regionView:'hou
   readMore.disabled=true;readMore.textContent='Carregando…';
   try{
    if(!region.fullText){
-    const response=await fetch(region.fullTextPath);
+    const response=await fetch(region.fullTextPath,region.name==='Crownlands'?{cache:'no-cache'}:undefined);
     if(!response.ok)throw new Error('Texto indisponível');
     const document=await response.json();
     if(typeof document.text!=='string')throw new Error('Texto inválido');
@@ -609,11 +609,11 @@ async function loadHouseHistory(h){
  target.innerHTML='<p role="status">Carregando história…</p>';
  if(!h.historyPath&&!h.publicNarrative){showNotice(emptyMessage);return;}
  try{
-  // The live narrative is Portuguese; in a translated archive (English, Spanish) the translated file wins.
-  const preferFile=['en','es'].includes(window.CORMYR_CONTENT_LOCALE)&&h.historyPath;
+  // The live narrative is Portuguese; in a translated archive (English, Spanish) the translated file wins. The five Phelles books also supersede the older catalog excerpt.
+  const preferFile=h.historyPath&&(['en','es'].includes(window.CORMYR_CONTENT_LOCALE)||h.nobleId==='phelles');
   let doc=h.publicNarrative&&!preferFile?{text:h.publicNarrative}:historyCache.get(h.historyPath);
   if(!doc){
-   const response=await fetch(h.historyPath);
+   const response=await fetch(h.historyPath,h.nobleId==='phelles'?{cache:'no-cache'}:undefined);
    if(!response.ok)throw new Error('HTTP '+response.status);
    doc=await response.json();historyCache.set(h.historyPath,doc);
   }

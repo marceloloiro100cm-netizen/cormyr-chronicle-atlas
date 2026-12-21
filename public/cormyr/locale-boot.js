@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var LANGUAGES = ['pt', 'en', 'es', 'de'];
-  var VERSION = '20261215es';
+  var VERSION = '20261221coroa';
   var ARCHIVES = ['en', 'es'];
   function normalize(value) {
     if (typeof value !== 'string') return null;

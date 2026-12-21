@@ -28,9 +28,9 @@ describe('Nobreza pública — fases 1 e 2',()=>{
  it('carrega os auxiliares antes do inicializador assíncrono do Atlas',()=>{
   const html=archiveFile('index.html'),loader=archiveFile('gm-loader.js');
   expect(html).toContain('nobility-layout.css?v=20261127hist1');
-  expect(html.indexOf('nobility-format.js?v=20261215es')).toBeLessThan(html.indexOf('gm-loader.js?'));
-  expect(html).toContain('app.js?v=20261221map');
-  expect(loader).toContain("s.src='app.js?v=20261221map'");
+  expect(html.indexOf('nobility-format.js?v=20261221coroa')).toBeLessThan(html.indexOf('gm-loader.js?'));
+  expect(html).toContain('app.js?v=20261221coroa');
+  expect(loader).toContain("s.src='app.js?v=20261221coroa'");
   expect(()=>new Function(archiveFile('nobility-format.js'))).not.toThrow();
   expect(()=>new Function(archiveFile('app.js'))).not.toThrow();
  });

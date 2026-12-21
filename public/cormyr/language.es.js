@@ -579,7 +579,25 @@ window.CORMYR_LANGUAGE_ES = {
   "🎵 BARDO DA CORTE": "🎵 BARDO DE LA CORTE",
   "📋 Copiar citação": "📋 Copiar cita",
   "📜 Pergaminho": "📜 Pergamino",
-  "🔎 Buscar no reino": "🔎 Buscar en el reino"
+  "🔎 Buscar no reino": "🔎 Buscar en el reino",
+  "Em 1372 CV, depois que os Fendescama defenderam Suzail de vinte dragões, o povo aclamou Mephisto na praça da capital. O primeiro Phelles a ocupar o Trono do Dragão herdou dos Obarskyr um reino dividido. O Rei-Bardo reuniu os senhores, confirmou seus direitos e chamou os produtores de vinho à corte para acertar as regras do comércio.": "En 1372 CV, después de que los Fendescama defendieran Suzail de veinte dragones, el pueblo aclamó a Mephisto en la plaza de la capital. El primer Phelles que ocupó el Trono del Dragón heredó de los Obarskyr un reino dividido. El Rey Bardo reunió a los señores, confirmó sus derechos y convocó a los viticultores para acordar las reglas del comercio.",
+  "Olivier, a Rainha de Ferro, reformou o exército e levou a fronteira para o norte. Seu filho Meriadoc, o Rei de Fogo, voltou os olhos para o mar. Em 1518, pagou com a vida a retomada da Costa do Dragão.": "Olivier, la Reina de Hierro, reformó el ejército y extendió la frontera hacia el norte. Su hijo Meriadoc, el Rey de Fuego, dirigió la mirada al mar. En 1518 dio la vida para recuperar la Costa del Dragón.",
+  "Musgrave, o Rei-Aventureiro, sucedeu ao pai naquele ano. Venceu os partidários de Azoun VI Obarskyr na Guerra Civil de 1520. Hoje, as companhias de aventureiros voltam a ter lugar nos planos da Coroa, como nos dias de seu bisavô.": "Musgrave, el Rey Aventurero, sucedió a su padre aquel año. Derrotó a los partidarios de Azoun VI Obarskyr en la guerra civil de 1520. Hoy las compañías de aventureros vuelven a ocupar un lugar en los planes de la Corona, como en tiempos de su bisabuelo.",
+  "Feanor, companheiro de Mephisto nos Fendescama, criou a Coroa Real de Cormyr. O artefato está ligado à essência do reino. Mesmo após os ritos de sintonização, o peso desse vínculo limita o tempo que o soberano consegue usá-lo.": "Feanor, compañero de Mephisto en los Fendescama, creó la Corona Real de Cormyr. El artefacto está ligado a la esencia del reino. Incluso tras los ritos de sintonización, el peso de ese vínculo limita el tiempo que el soberano puede llevarlo.",
+  "Nas onze regiões, as grandes casas juram lealdade à Coroa e conservam autonomia para governar segundo os costumes locais. Em troca, respondem pelas estradas, guarnições, terras e rendas sob sua guarda. Os Phelles recompensam o serviço prestado com novos encargos e privilégios. A própria dinastia nasceu de uma concessão de terras a um cavaleiro.": "En las once regiones, las grandes casas juran lealtad a la Corona y conservan autonomía para gobernar según las costumbres locales. A cambio, responden por los caminos, las guarniciones, las tierras y las rentas a su cargo. Los Phelles premian el servicio con nuevas responsabilidades y privilegios. Su propia dinastía nació de una concesión de tierras a un caballero.",
+  "O exército permanente divide-se entre os comandos do Leste, do Oeste e das Terras Centrais. Para obter certificação real, cada unidade nobre precisa de um oficial formado na Academia Militar de Suzail.": "El ejército permanente se divide entre los mandos del Este, del Oeste y de las Tierras Centrales. Para obtener la certificación real, cada unidad noble necesita un oficial formado en la Academia Militar de Suzail.",
+  "De Suzail e Marsember, a Marinha Real protege o comércio no Dragonmere e na Costa do Dragão. Os Marinheiros Livres de Cormyr combatem a pirataria com autorização da Coroa.": "Desde Suzail y Marsember, la Armada Real protege el comercio en el Dragonmere y la Costa del Dragón. Los Marineros Libres de Cormyr combaten la piratería con autorización real.",
+  "Juramentados à Coroa, os magos cuidam da defesa arcana e da contraespionagem. No palácio, auxiliam a Guarda Real, força independente dos Dragões Púrpura que protege a família soberana.": "Los magos, bajo juramento a la Corona, se ocupan de la defensa arcana y del contraespionaje. En palacio ayudan a la Guardia Real, fuerza independiente de los Dragones Púrpura que protege a la familia real.",
+  "1387 CV": "1387 CV",
+  "Mephisto funda o Conclave da Rolha em Suzail.": "Mephisto funda el Cónclave del Corcho en Suzail.",
+  "Olivier sucede a Mephisto no Trono do Dragão.": "Olivier sucede a Mephisto en el Trono del Dragón.",
+  "1451 CV": "1451 CV",
+  "O Édito de Ferro reforma a formação dos oficiais.": "El Edicto de Hierro reforma la formación de oficiales.",
+  "1455–1460 CV": "1455–1460 CV",
+  "Olivier conduz a Marcha de Ferro nas Stonelands.": "Olivier dirige la Marcha de Hierro en las Stonelands.",
+  "1505 CV": "1505 CV",
+  "Olivier abdica em favor de Meriadoc.": "Olivier abdica en favor de Meriadoc.",
+  "Meriadoc retoma a Costa do Dragão e morre na batalha contra Garkel. Musgrave é coroado em 1518.": "Meriadoc recupera la Costa del Dragón y muere en la batalla contra Garkel. Musgrave es coronado en 1518."
  },
  "patterns": [
   [

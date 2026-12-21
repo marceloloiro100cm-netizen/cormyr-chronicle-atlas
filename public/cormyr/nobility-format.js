@@ -68,6 +68,7 @@
    if(!removedHouseHeading&&normalize(line)===normalize(house?.name||'')&&position<5){
     removedHouseHeading=true;position++;continue;
    }
+   if(/^(livro|libro|book)\s+[IVX]+\s+—/i.test(line))break;
    const matched=line.match(/^([^:]{2,45}):\s*(.+)$/);
    const label=matched?clean(matched[1]):'';
    const key=normalize(label);
@@ -98,7 +99,7 @@
   const plain=clean(value).replace(/[.!;,\s]+$/g,'').trim();
   return Boolean(plain)&&!absentMetadata.test(plain);
  }
- const numberedChapter=/^(?:[IVXLCDM]{1,8}\s*[.)]\s+|\d{1,2}[.)]\s+|(?:cap[ií]tulo|ato|parte|livro)\s+(?:[IVXLCDM\d]+|\w+))/i;
+ const numberedChapter=/^(?:[IVXLCDM]{1,8}\s*[.)]\s+|\d{1,2}[.)]\s+|(?:cap[ií]tulo|ato|parte|livro|libro|book)\s+(?:[IVXLCDM\d]+|\w+))/i;
  function historyDisplayModel(parsed){
   const source=parsed||{},body=Array.isArray(source.body)?source.body:[],
    preface=Array.isArray(source.preface)?source.preface:[],
