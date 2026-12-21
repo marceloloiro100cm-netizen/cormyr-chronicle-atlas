@@ -96,7 +96,7 @@ describe('Planejador de espionagem · espião → destino → objetivo → resum
   expect(map).toContain('markerEnd=');
   expect(map).toContain('Partida: ');
   expect(map).toContain('Destino: ');
-  expect(map).toContain('href="/maps/cormyr-regioes.webp"');
+  expect(map).toContain('href="/maps/cormyr-reino.webp?v=af98c84d"');
   expect(map).toContain('onSelect');
  });
 });

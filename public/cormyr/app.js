@@ -100,20 +100,20 @@ const state={view:'reino',kingdomTab:'coroa',region:'Crownlands',regionView:'hou
  }));
 
  // O Reino: mapa regional com áreas clicáveis, atalhos para as onze regiões e capítulos em abas.
- // As áreas são aproximadas em torno dos NOMES impressos no mapa (porcentagens da imagem 2400x1792);
+ // As áreas são aproximadas em torno dos NOMES impressos no mapa (porcentagens da imagem 1536x1146);
  // não representam fronteiras oficiais.
  const KINGDOM_MAP_SPOTS=[
-  {region:'Veilstone',label:'Veilstone',x:20.8,y:23.4,w:12.5,h:8.9},
-  {region:'Stonelands',label:'StoneLands',x:57.9,y:15.6,w:18.3,h:9.5},
-  {region:'Volkumburgh',label:'Volkumburgh',x:80.4,y:22.9,w:17.9,h:8.9},
-  {region:'Helmlands',label:'Helmlands',x:40.4,y:32.9,w:17.5,h:8.9},
-  {region:'Elfhold',label:'Elfhold',x:66.7,y:35.2,w:12.9,h:8.9},
-  {region:'Ferlin',label:'Ferlin',x:7.5,y:48.5,w:10.4,h:7.8},
-  {region:'Swordmark',label:'Swordmark',x:26.2,y:41.9,w:6.7,h:25.1},
-  {region:'Crownlands',label:'Crownlands',x:38.3,y:55.8,w:17.9,h:8.4},
-  {region:'Shieldmark',label:'Shieldmark',x:68.7,y:56.4,w:17.1,h:8.9},
-  {region:'Horselands',label:'Horselands',x:10,y:77,w:18.8,h:9.5},
-  {region:'Dragon Coast',label:'Costa do Dragão',x:46.7,y:89.3,w:26.7,h:7.3},
+  {region:'Veilstone',label:'Veilstone',x:20.31,y:23.12,w:15.76,h:9.77},
+  {region:'Stonelands',label:'StoneLands',x:57.88,y:14.31,w:19.21,h:10.99},
+  {region:'Volkumburgh',label:'Volkumburgh',x:80.14,y:23.65,w:18.68,h:8.81},
+  {region:'Helmlands',label:'Helmlands',x:39.97,y:32.90,w:18.42,h:9.77},
+  {region:'Elfhold',label:'Elfhold',x:66.60,y:35.08,w:13.54,h:10.03},
+  {region:'Ferlin',label:'Ferlin',x:6.84,y:47.99,w:11.59,h:9.08},
+  {region:'Swordmark',label:'Swordmark',x:25.78,y:41.71,w:9.11,h:22.86},
+  {region:'Crownlands',label:'Crownlands',x:37.76,y:55.41,w:19.14,h:9.16},
+  {region:'Shieldmark',label:'Shieldmark',x:67.90,y:55.67,w:18.68,h:10.12},
+  {region:'Horselands',label:'Horselands',x:9.64,y:76.09,w:19.79,h:10.91},
+  {region:'Dragon Coast',label:'Costa do Dragão',x:44.14,y:89.53,w:29.75,h:7.16},
  ];
  const regionHash=name=>'#regiao-'+normalize(name).replace(/\s+/g,'-');
  function renderKingdom(){
