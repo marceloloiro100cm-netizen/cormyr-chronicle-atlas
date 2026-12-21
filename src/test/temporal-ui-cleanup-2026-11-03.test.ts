@@ -35,7 +35,7 @@ describe('Hub temporal: limpeza visual sem mudar regras',()=>{
  it('redimensiona o mapa sem rolagem lateral ou instrução técnica visível',()=>{
   const map=source('src/components/house/espionage/cormyr-interactive-map.tsx');
   const css=source('src/components/house/espionage/cormyr-interactive-map.css');
-  expect(map).toContain('href="/maps/cormyr-regioes.webp"');
+  expect(map).toContain('href="/maps/cormyr-reino.webp?v=af98c84d"');
   expect(map).toContain('<div className="cormyr-map-scroll">');
   expect(map).toContain('<p className="cormyr-map-source" hidden aria-hidden="true">');
   expect(css).toContain('.cormyr-map-scroll{width:100%;min-width:0;overflow:hidden;');

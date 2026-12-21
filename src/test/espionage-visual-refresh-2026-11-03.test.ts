@@ -7,18 +7,27 @@ const source=(path:string)=>readFileSync(path,'utf8');
 
 describe('Espionagem · interface renovada e imagem do Narrador',()=>{
  it('inclui a imagem completa do mapa no próprio site, sem URL do Drive',()=>{
-  const file=statSync('public/maps/cormyr-regioes.webp');
+  const file=statSync('public/maps/cormyr-reino.webp');
   expect(file.size).toBeGreaterThan(200000);
   const map=source('src/components/house/espionage/cormyr-interactive-map.tsx');
-  expect(map).toContain('href="/maps/cormyr-regioes.webp"');
-  expect(map).toContain('viewBox="0 0 1443 1090"');
+  expect(map).toContain('href="/maps/cormyr-reino.webp?v=af98c84d"');
+  expect(map).toContain('viewBox="0 0 1536 1146"');
+  const archive=source('public/cormyr/index.html');
+  const image=map.match(/<image href="([^"]+)"/)?.[1];
+  expect(archive).toContain(`src="${image}"`);
+  expect(archive).toContain(`href="${image}" download=`);
+  expect(readFileSync('public/maps/cormyr-regioes.webp').equals(readFileSync('public/maps/cormyr-reino.webp'))).toBe(true);
   expect(map).not.toContain('drive.google.com');
   expect(Object.keys(REGIONAL_MAP_LABEL_HOTSPOTS).sort()).toEqual(Object.keys(REGIONS).sort());
   for(const spot of Object.values(REGIONAL_MAP_LABEL_HOTSPOTS)){
+   expect(spot.pinX).toBeGreaterThan(spot.x);
+   expect(spot.pinX).toBeLessThan(spot.x+spot.width);
+   expect(spot.pinY).toBeGreaterThan(spot.y);
+   expect(spot.pinY).toBeLessThan(spot.y+spot.height);
    expect(spot.x).toBeGreaterThanOrEqual(0);
    expect(spot.y).toBeGreaterThanOrEqual(0);
-   expect(spot.x+spot.width).toBeLessThanOrEqual(1443);
-   expect(spot.y+spot.height).toBeLessThanOrEqual(1090);
+   expect(spot.x+spot.width).toBeLessThanOrEqual(1536);
+   expect(spot.y+spot.height).toBeLessThanOrEqual(1146);
   }
  });
  it('oferece vagas totais sem seleção manual de rede e recarrega após criar',()=>{
