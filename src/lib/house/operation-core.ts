@@ -25,6 +25,7 @@ import {convertResources,confirmFortune,runTournament} from './fortune';
 import {reconcileHouseCalendar,calendarMonthIndex} from './calendar-consistency';
 import {legacyCostIssues,reconcileLegacyCosts} from './legacy-cost-reconciliation';
 import {validateResources} from './engine';
+import {settlePreexistingHoldings} from './preexisting-holdings';
 import {changeHoldingCondition,legacyEffectCandidates,legacyCatalogEffects} from './holding-accounting';
 import {historyAdjustments,memberBonusAdjustments,rollFoundation,
  rollHistoricalEvent,historicalFoundationYear} from './creation-history';
@@ -41,7 +42,7 @@ const narratorOnly=new Set<HouseAction>([
  'treasury_deposit','donate_glory','approve','advance','import','correct',
  'fortune','survivors','grant_unit_xp','vassal_approve','vassal_end',
  'vassal_loyalty','vassal_npcs','sync_calendar','return_to_draft',
- 'clear_pending',
+ 'clear_pending','holdings_ready',
 ]);
 const allowedOnReview=new Set<HouseAction>([
  'admin_edit','restore_legacy_effects','reconcile_legacy_costs',
@@ -470,6 +471,7 @@ export function applyHouseMilitaryOperation(
  */
 export const HOUSE_CREATION_ACTIONS=[
  'draft','admin_edit','condition','submit','fortune','restore_legacy_effects',
+ 'holdings_ready',
 ] as const;
 export type HouseCreationAction=typeof HOUSE_CREATION_ACTIONS[number];
 export type HouseCreationContext={admin:boolean;mayBuyAttributes:boolean;
@@ -552,6 +554,15 @@ export function applyHouseCreationOperation(
    rule:input.status==='destroyed'
     ?'Livro básico · perda permanente do investimento na posse destruída (sem restituição)'
     :'Livro básico · liberação da alocação por baixa auditada, sem reembolsar custos permanentes'};
+ }
+ if(action==='holdings_ready'){
+  if(!admin)throw Error('Somente o Narrador pode dar posses como prontas ou mudar sua localização.');
+  if(explanation.trim().length<10)
+   throw Error('Justifique a decisão sobre as posses (mínimo 10 caracteres).');
+  const {items}=z.object({items:z.array(z.object({id:z.string().min(1).max(128),
+   domainId:z.string().min(1).max(128)})).min(1).max(100)}).parse(args);
+  return {state:settlePreexistingHoldings(state,items),
+   rule:'Decisão do Narrador · posses preexistentes concluídas e localizadas, sem alterar custos'};
  }
  if(action==='submit'){
   if(state.phase!=='draft')throw Error('Criação já enviada.');

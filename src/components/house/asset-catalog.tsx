@@ -63,6 +63,10 @@ function CatalogAssetCard({item,state,catalog,canEdit,busy,onBuy,onCondition,spy
  const building=held.filter(h=>h.status==='building');
  const locations=locationsFor(item,state,owned);
  const acquired=locations.length>0||building.length>0;
+ const places=held.flatMap(h=>{
+  const domain=state.domains.find(d=>d.id===h.domainId);
+  return domain?[{id:h.id,text:held.length>1?h.name+' · '+domain.name:domain.name}]:[];
+ });
  const status=locations.length?locations.join(' · '):
   building.length?'Em construção: '+building.map(h=>h.name).join(' · '):'Não adquirido';
  const spyCopy=spyMode?spyCatalogExplanation(item.id):null;
@@ -88,6 +92,8 @@ function CatalogAssetCard({item,state,catalog,canEdit,busy,onBuy,onCondition,spy
   <h5>{spyCopy?'Para que serve':'Descrição'}</h5>
   <p>{description}</p>
   {spyCopy&&<p className="house-caption"><strong>Onde funciona:</strong> {spyCopy.reach}</p>}
+  {places.length>0&&<><h5>Localização</h5>
+   {places.map(place=><p key={place.id}>{place.text}</p>)}</>}
   <h5>Bônus, efeitos e habilidades</h5>
   {benefits.length?benefits.map((effect,i)=><p className="military-positive" key={i}>{effect}</p>):
    <p>Esta posse pode servir como pré-requisito de outras construções ou características.</p>}

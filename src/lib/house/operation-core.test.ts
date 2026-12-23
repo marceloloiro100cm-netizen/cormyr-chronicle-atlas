@@ -13,12 +13,12 @@ import {HOUSE_ACTIONS,applyHouseDomainOperation,applyHouseNonEconomicOperation,
 
 const ID='11111111-1111-4111-8111-111111111111';
 describe('núcleo puro de operações da Ficha',()=>{
- it('enumera todas as 55 ações do contrato sem conceder privilégios',()=>{
-  expect(HOUSE_ACTIONS).toHaveLength(56);
-  expect(new Set(HOUSE_ACTIONS).size).toBe(56);
+ it('enumera todas as 57 ações do contrato sem conceder privilégios',()=>{
+  expect(HOUSE_ACTIONS).toHaveLength(57);
+  expect(new Set(HOUSE_ACTIONS).size).toBe(57);
   for(const action of HOUSE_ACTIONS)expect(typeof action).toBe('string');
   for(const action of ['approve','correct','sync_calendar','vassal_approve',
-   'grant_unit_xp','admin_edit'] as const)
+   'grant_unit_xp','admin_edit','holdings_ready'] as const)
    expect(()=>requireHouseOperationRole(action,false)).toThrow(/Narrador/);
   expect(()=>requireHouseOperationRole('domain',false)).not.toThrow();
  });
@@ -159,7 +159,7 @@ describe('ações militares puras com validação de escopo',()=>{
 describe('criação e conciliação sem consultas externas',()=>{
  const ctx={admin:false,mayBuyAttributes:false,explanation:''};
  it('registra seis ações e recusa aprovação de atributos sem autorização',()=>{
-  expect(HOUSE_CREATION_ACTIONS).toHaveLength(6);
+  expect(HOUSE_CREATION_ACTIONS).toHaveLength(7);
   const state=newHouseState('house-a'),before=structuredClone(state);
   expect(()=>applyHouseCreationOperation(state,'draft',{
    base:{...state.base,wealth:5},identity:state.identity,
