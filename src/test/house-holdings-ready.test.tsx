@@ -5,7 +5,7 @@ import {HoldingsReadyEditor} from '@/components/house/holdings-ready-editor';
 import {HouseAssetCatalog} from '@/components/house/asset-catalog';
 import {CORE_CATALOG} from '@/lib/house/catalog';
 import {balances} from '@/lib/house/engine';
-import {applyHouseCreationOperation} from '@/lib/house/operation-core';
+import {applyHouseCreationOperation,requireHouseOperationPhase} from '@/lib/house/operation-core';
 import {newHouseState,type Holding,type HouseState} from '@/lib/house/types';
 
 const REASON='Casa nova com construções preexistentes.';
@@ -30,7 +30,7 @@ describe('Posses preexistentes',()=>{
  it('conclui as obras, localiza cada uma e conserva custos e mês',()=>{
   const before=house(),copy=structuredClone(before);
   const after=run(before,[{id:'torre',domainId:'busca'},{id:'salao',domainId:'nascente'},
-   {id:'anexo',domainId:'busca'}]);
+   {id:'anexo'}]);
   expect(after.holdings.map(h=>[h.id,h.status,h.domainId])).toEqual([
    ['torre','active','busca'],['salao','active','nascente'],['anexo','active','busca']]);
   expect(after.projects.every(p=>p.status==='completed')).toBe(true);
@@ -50,21 +50,40 @@ describe('Posses preexistentes',()=>{
   expect(()=>run(house(),[{id:'x',domainId:'busca'}])).toThrow(/Posse não encontrada/);
   expect(()=>run(house(),[{id:'torre',domainId:'x'}])).toThrow(/Domínio/);
   expect(()=>run(house(),[...torre,...torre])).toThrow(/repetida/);
-  expect(()=>run(house(),[{id:'anexo',domainId:'busca'}])).toThrow(/posse principal/);
+  expect(()=>run(house(),[{id:'anexo'}])).toThrow(/posse principal/);
+  expect(()=>run(house(),[...torre,{id:'anexo',domainId:'nascente'}])).toThrow(/acompanha/);
   expect(()=>run(house(),[])).toThrow();
+ });
+ it('assentamentos seguem o suporte e a mudança respeita as regras do domínio',()=>{
+  const base=house();
+  const vila=run({...base,holdings:[...base.holdings,
+   work('vila','pros-guild','Guilda',{category:'settlement',supportId:'salao',status:'active'})]},
+   [{id:'salao',domainId:'nascente'}]);
+  expect(vila.holdings[3]?.domainId).toBe('nascente');
+  const castelo={...base,holdings:[...base.holdings,work('castelo','castle','Castelo',{domainId:'nascente',status:'active'})]};
+  expect(()=>run(castelo,[{id:'salao',domainId:'nascente'}])).toThrow(/fortificação principal/);
+  const arma={...base,holdings:[work('arma','ram','Aríete',{category:'equipment',supportId:'unidade',status:'active'})]};
+  expect(()=>run(arma,[{id:'arma',domainId:'busca'}])).toThrow(/operadores/);
+  const ligada={...base,holdings:[work('inn','pros-trading-inn','Estalagem',{category:'settlement',militaryUnitId:'u',status:'active'})]};
+  expect(()=>run(ligada,[{id:'inn',domainId:'busca'}])).toThrow(/unidade vinculada/);
+ });
+ it('vale também para Casa em revisão',()=>{
+  expect(()=>requireHouseOperationPhase({...house(),phase:'review'},'holdings_ready')).not.toThrow();
  });
  it('formulário envia as obras marcadas com o domínio escolhido',()=>{
   const onSave=vi.fn().mockResolvedValue(true);
   const state=house();
-  render(<HoldingsReadyEditor state={{...state,holdings:state.holdings.slice(0,2)}} busy={false} onSave={onSave}/>);
-  fireEvent.change(screen.getByLabelText('Local de Torre'),{target:{value:'busca'}});
-  fireEvent.change(screen.getByLabelText('Local de Salão'),{target:{value:'nascente'}});
-  fireEvent.change(screen.getByLabelText('Motivo da decisão'),{target:{value:REASON}});
+  render(<HoldingsReadyEditor state={state} busy={false} onSave={onSave}/>);
+  expect(screen.queryByLabelText('Local de Anexo')).toBeNull();
+  expect(screen.getByLabelText('Local de Torre')).toBeDisabled();
   const save=screen.getByRole('button',{name:'Registrar posses',hidden:true});
   expect(save).toBeDisabled();
   fireEvent.click(screen.getByRole('button',{name:'Marcar todas as obras',hidden:true}));
+  fireEvent.change(screen.getByLabelText('Local de Torre'),{target:{value:'busca'}});
+  fireEvent.change(screen.getByLabelText('Local de Salão'),{target:{value:'nascente'}});
+  fireEvent.change(screen.getByLabelText('Motivo da decisão'),{target:{value:REASON}});
   fireEvent.click(save);
-  expect(onSave).toHaveBeenCalledWith([{id:'torre',domainId:'busca'},{id:'salao',domainId:'nascente'}],REASON);
+  expect(onSave).toHaveBeenCalledWith([{id:'torre',domainId:'busca'},{id:'salao',domainId:'nascente'},{id:'anexo'}],REASON);
  });
  it('o cartão pronto mostra a região e deixa de dizer que está em construção',()=>{
   const state=run(house(),[{id:'torre',domainId:'busca'}]);

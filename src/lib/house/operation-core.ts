@@ -48,7 +48,7 @@ const allowedOnReview=new Set<HouseAction>([
  'admin_edit','restore_legacy_effects','reconcile_legacy_costs',
  'treasury_deposit','donate_gold','donate_glory','spend_influence',
  'redeem_intrigue','crest_import','approve','correct',
- 'return_to_draft','clear_pending',
+ 'return_to_draft','clear_pending','holdings_ready',
 ]);
 
 /** Política de permissão, fase e sincronização independente de banco. */
@@ -560,7 +560,7 @@ export function applyHouseCreationOperation(
   if(explanation.trim().length<10)
    throw Error('Justifique a decisão sobre as posses (mínimo 10 caracteres).');
   const {items}=z.object({items:z.array(z.object({id:z.string().min(1).max(128),
-   domainId:z.string().min(1).max(128)})).min(1).max(100)}).parse(args);
+   domainId:z.string().min(1).max(128).optional()})).min(1).max(100)}).parse(args);
   return {state:settlePreexistingHoldings(state,items),
    rule:'Decisão do Narrador · posses preexistentes concluídas e localizadas, sem alterar custos'};
  }
