@@ -267,6 +267,31 @@
   outline: 3px solid var(--house-lustre);
   outline-offset: 2px;
 }
+/* Os cartões de posse são de pergaminho claro: dentro deles a tinta volta a ser escura,
+   mesmo quando a ficha usa o fundo escuro da Casa. */
+.house-hub[data-heraldry] .military-asset-card {
+  --background: #fffcf6;
+  --foreground: #342537;
+  --primary: #6d4a16;
+  --primary-foreground: #fffaf0;
+  --muted-foreground: #5b4d3e;
+  --border: #bead91;
+  --input: #8f7a59;
+  --ring: #5d3070;
+  --accent: #e8dcc4;
+  --accent-foreground: #342537;
+  color: var(--foreground);
+}
+.house-hub[data-heraldry] .house-content .military-asset-card :is(h3, h4, h5) {color: #503e56}
+.house-hub[data-heraldry] .house-content .military-asset-card .house-caption {color: #5b4d3e}
+.house-hub[data-heraldry] .house-content .military-asset-card .house-warning {color: #932b30}
+.house-hub[data-heraldry] .house-content .military-asset-card .military-asset-details small {color: #6b5a35}
+.house-hub[data-heraldry] .house-content .military-asset-card button:disabled {
+  color: #5b4d3e;
+  background: #e2d6c0;
+  border-color: #bead91;
+  opacity: 1;
+}
 @media(max-width:1100px) {
   .house-hub[data-heraldry] .house-layout {grid-template-columns: 1fr}
   .house-hub[data-heraldry] .house-sidebar {position: static; padding: 10px}

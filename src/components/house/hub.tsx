@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { ImageViewer } from '@/components/image-viewer';
 import { PrivateImage } from '@/components/campaign-content';
 import { AdminHouseEditor } from './admin-house-editor';
+import { HoldingsReadyEditor } from './holdings-ready-editor';
 import { HouseEconomyActions, AdminResourceCorrection, AdminLegacyCostReconciliation } from './resource-actions';
 import { loadHouseHub, loadHouseLedger, houseOperation, saveHouseRule } from '@/lib/house/house.functions';
 import { campaignMonth } from '@/lib/house/regions';
@@ -109,6 +110,8 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
       </details>}
       {section==='overview'&&<>{admin&&houseOperationsWritable&&<AdminHouseEditor key={version} state={state} busy={busy}
        onSave={(args,reason)=>run('admin_edit',args,reason)}/>}
+       {admin&&houseOperationsWritable&&<HoldingsReadyEditor key={'holdings-'+version} state={state} busy={busy}
+        onSave={(items,reason)=>run('holdings_ready',{items},reason)}/>}
        <div className="house-section-heading">
         <h3>{t('workspace.house.assets')}</h3>
         {canEdit&&<Button disabled={!monthly.allowed||busy} onClick={()=>setBuy(true)}><Plus size={16}/>Comprar posse</Button>}

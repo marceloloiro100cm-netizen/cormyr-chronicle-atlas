@@ -83,6 +83,7 @@ export const houseOperation=legacyServerFn<LegacyInput<z.ZodObject<{
         domain: "domain";
         domain_edit: "domain_edit";
         domain_delete: "domain_delete";
+        holdings_ready: "holdings_ready";
         court_remove: "court_remove";
         approve: "approve";
         advance: "advance";
