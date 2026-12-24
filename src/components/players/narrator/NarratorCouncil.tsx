@@ -1,10 +1,12 @@
 import {useTranslation} from '@/lib/i18n/context';
-import {useState,type ReactNode} from 'react';
+import {lazy,Suspense,useState,type ReactNode} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {NARRATION_GROUPS,narrationHouseIds} from '@/lib/mail-groups';
 import {HouseMark,Icon} from './narrator-ui';
 import {CreateHouseModal} from './CreateHouseModal';
 
+import type {FortuneRecord} from '@/lib/house/fortune-stewards'
+const FortuneBoard=lazy(()=>import('@/components/house/fortune-board').then(m=>({default:m.FortuneBoard})))
 type CouncilHouse={id:string;name:string;crest:string|null;lord_name:string|null;castle:string|null;region:string|null;operational?:boolean};
 type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|null};
 
@@ -13,13 +15,15 @@ type CouncilPlayer={id:string;name:string;active:boolean;roster_house_id:string|
  * com atalhos para as missivas e a ficha de cada uma, seguidas da
  * administração da Casa selecionada (conteúdo original do Conselho).
  */
-export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}:{
- houses:CouncilHouse[];players:CouncilPlayer[];
+export function NarratorCouncil({houses,players,records=[],members=[],onOpenMail,onOpenSheet,children}:{
+ records?:FortuneRecord[];members?:{house_id:string;player_id:string}[];houses:CouncilHouse[];players:CouncilPlayer[];
  onOpenMail:(houseId:string)=>void;onOpenSheet:(houseId:string)=>void;
  children:ReactNode;
 }){
  const {t}=useTranslation();
  const qc=useQueryClient();
+ const [fortuneOpen,openFortune]=useState(false)
+ const playerIds=houses.filter(h=>players.some(p=>p.active&&(p.roster_house_id===h.id||members.some(m=>m.house_id===h.id&&m.player_id===p.id)))).map(h=>h.id)
  const [createOpen,setCreateOpen]=useState(false);
  const [editHouseId,setEditHouseId]=useState<string|null>(null);
  const [createdNotice,setCreatedNotice]=useState('');
@@ -39,10 +43,14 @@ export function NarratorCouncil({houses,players,onOpenMail,onOpenSheet,children}
     <p className="nw-eyebrow">Segunda Temporada · Conselho</p>
     <h1 className="nw-title">{t('workspace.house.council')}</h1>
    </div>
+    <div className="luck-line" style={{display:'flex',flexWrap:'wrap',gap:8}}>
+    <button type="button" className="nw-btn" aria-expanded={fortuneOpen} onClick={()=>openFortune(v=>!v)}>{t(fortuneOpen?'luck.close':'luck.open')}</button>
     <button type="button" className="nw-btn nw-btn--primary" onClick={()=>{setEditHouseId(null);setCreateOpen(true);}}>
      + Nova Casa Nobre
     </button>
+    </div>
   </div>
+  {fortuneOpen&&<Suspense fallback={<p>{t('luck.loading')}</p>}><FortuneBoard groups={groups} records={records} playerIds={playerIds}/></Suspense>}
   {createdNotice&&<p role="status" style={{margin:'8px 0 0',padding:'8px 12px',borderRadius:'8px',background:'rgba(34,120,66,.12)',color:'#1b5e36',fontWeight:600}}>{createdNotice}</p>}
   <CreateHouseModal open={createOpen} editHouseId={editHouseId}
    onClose={()=>{setCreateOpen(false);setEditHouseId(null);}}

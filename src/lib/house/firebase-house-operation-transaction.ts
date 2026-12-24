@@ -1,3 +1,4 @@
+import {RESOURCE_KEYS} from './types';
 import {HEX64 as SHA} from '../../server/firebase/validators.mjs';
 /**
  * Itens 4a e 4b: gravação transacional das 55 ações da Ficha.
@@ -120,7 +121,9 @@ export function createFirebaseHouseOperation({
    }catch{fail('house_crest_path_invalid',400);}
   }
   // Gerado uma única vez por tentativa, fora do callback que o Firestore pode repetir.
-  const trustedDice=(HOUSE_DICE_ACTIONS.includes(action as HouseDiceAction)||
+  const automatic=action==='fortune'&&args['mode']==='automatic';
+  const randomResource=automatic?RESOURCE_KEYS[randomInt(0,RESOURCE_KEYS.length)]:undefined;
+  const trustedDice=automatic?Array.from({length:512},()=>randomInt(1,7)):(HOUSE_DICE_ACTIONS.includes(action as HouseDiceAction)||
     action==='action'&&args['type']==='Torneio')
    ?Array.from({length:100},()=>randomInt(1,7)):[];
   const trustedRaw=action==='purchase'
@@ -411,7 +414,7 @@ export function createFirebaseHouseOperation({
         })
        :HOUSE_CREATION_ACTIONS.includes(action as HouseCreationAction)
         ?applyHouseCreationOperation(state,action as HouseCreationAction,args,
-          {admin:narrator,mayBuyAttributes:narrator||
+          {admin:narrator,dice:trustedDice,randomResource,mayBuyAttributes:narrator||
            Array.isArray(access?.['attrHouseIds'])&&access['attrHouseIds'].includes(houseId),
            explanation})
        :HOUSE_MILITARY_ACTIONS.includes(action as HouseMilitaryAction)

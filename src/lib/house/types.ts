@@ -44,7 +44,12 @@ export type Unit = { id: string; name: string; types: string[]; training: string
 export type VassalSheet={region:string;motto?:string|undefined;lordName?:string|undefined;rolls:Record<Resource,number[]>;base:Resources;permanent:Resources;holdings:Holding[];domains:Domain[]};
 export type Vassal={sheet?:VassalSheet|undefined;id:string;houseId:string;name:string;status:'proposed'|'approved'|'ended';loyalty?:'loyal'|'neutral'|'rebellious'|'broken'|undefined;cost:number;influencePenalty:number;notes:string;approvedMonth?:number|undefined;npcIds?:string[]|undefined;approvalNote?:string|undefined;approvedBy?:string|undefined};
 export type CourtMember = { id: string; npcId?: string | undefined; name: string; role: string; notes: string; image?: string | undefined };
-export type Fortune = { month: number; mode: 'roll' | 'alternative'; dice: number[]; bonusDice: number[]; modifier: number; result: number; outcome: string; resource: Resource; changes: Partial<Resources>; source: string };
+export type FortuneDetail = {
+ status:number;vassalDice:number;influenceDice:number;kept:number[];
+ law:number;population:number;relief:number;sources:string[];temporary:number;math:number;holdings:number;stack:number[];
+ effects:{resource:Resource;base:number;die:number;adjustment:number;penalty:number;stack:number[]}[];
+};
+export type Fortune = { detail?:FortuneDetail; month: number; mode: 'roll' | 'alternative'; dice: number[]; bonusDice: number[]; modifier: number; result: number; outcome: string; resource: Resource; changes: Partial<Resources>; source: string };
 /** Narrator-authored missive impact: deductions consume allocation, gains increase event totals. */
 export type MailConsequence = {
  id: string; letterId: string; changes: Partial<Resources>; active: boolean; createdAt: string;
@@ -59,7 +64,7 @@ export type HouseState = {
   customImages?: CustomImages | undefined;
   method: 'budget' | 'roll' | 'import'; budget: number | null; base: Resources; permanent: Resources;
   regionalApplied: boolean; rolls: number[][]; domains: Domain[]; holdings: Holding[]; units: Unit[]; projects: Project[]; court: CourtMember[];
-  month: number; treasury: number; fortunes: Fortune[]; actions: { month: number; type: string; notes: string }[];
+  month: number; treasury: number; fortunes: Fortune[]; actions: { month: number; type: string; notes: string; temporaryLaw?:number; fortunePenalty?:number }[];
   pending: string[]; importSources: string[]; mailConsequences?: MailConsequence[] | undefined; vassals?:Vassal[]|undefined;
   creationHistory?: CreationHistory | undefined;
   creationBonuses?: { playerId: string; resource: Resource; die: number }[] | undefined;

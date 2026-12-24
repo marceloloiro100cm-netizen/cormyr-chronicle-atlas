@@ -354,3 +354,26 @@ describe('paridade das 57 operações e brasão com manifesto privado',()=>{
   expect(f.writes()).toBe(6);
  });
 });
+
+it('Sorte automática exige Narrador e aplica o resultado só uma vez por mês',async()=>{
+ const f=fixture(),args={mode:'automatic',month:day.year*12+day.month,status:3,administration:1,modifier:0,resource:'random'};
+ const run=(overrides={})=>f.service().execute('valid-token-123',f.input({action:'fortune',args,...overrides}));
+ await denied(()=>run(),'house_operation_forbidden',403);
+ f.docs.set(root('migrationDomainStage')+'/access/'+uid,{
+  userId:uid,active:true,requirePasswordChange:false,profile:'narrador',admin:true,memberHouseIds:[],editHouseIds:[],
+ });
+ for(const change of [{month:args.month-1},{changes:{wealth:6}},{testDice:[6,6,6]},{administration:4}]){
+  await denied(()=>run({args:{...args,...change}}),'house_rule_rejected',409);
+ }
+ expect(f.writes()).toBe(0);
+ expect((await run()).duplicate).toBe(false);
+ expect((await run()).duplicate).toBe(true);
+ await denied(()=>run({key:'33333333-3333-4333-8333-333333333333',version:1}),'house_rule_rejected',409);
+ expect(f.writes()).toBe(5);
+ const state=f.docs.get(f.economyPath)?.['state'] as ReturnType<typeof newHouseState>;
+ expect(state.fortunes).toHaveLength(1);
+ const result=state.fortunes[0]!;
+ expect(result.detail?.kept).toHaveLength(3);
+ expect(result.bonusDice).toHaveLength(1);
+ expect(state.permanent[result.resource]).toBe(result.changes[result.resource]);
+});
