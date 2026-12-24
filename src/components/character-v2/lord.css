@@ -1,0 +1,230 @@
+.lord-card,
+.lord-banner {
+  color: #302638;
+  background: #fffdf8;
+  border: 1px solid #dcd1bf;
+  border-radius: 14px;
+  padding: clamp(14px, 2vw, 28px);
+  margin: 16px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lord-banner,
+.lord-row,
+.lord-footer,
+.lord-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.lord-banner {
+  background: linear-gradient(105deg, #f7f2e8, #fffdfa);
+  border-left: 4px solid #ab8447;
+}
+.lord-banner h2,
+.lord-card h3 {
+  font:
+    normal clamp(1.45rem, 3vw, 2rem)/1.2 Georgia,
+    serif !important;
+  margin: 0 !important;
+  color: #40294e;
+}
+.lord-card small,
+.lord-banner small,
+.lord-details dt {
+  color: #695971;
+  font: 500 0.85rem/1.5 system-ui;
+}
+.lord-grid,
+.lord-details,
+.lord-meter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+.lord-details,
+.lord-meter {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+}
+.lord-details div {
+  border-left: 2px solid #cfb78e;
+  padding-left: 10px;
+  min-width: 0;
+}
+.lord-details dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 3px 0;
+  font-size: 0.95rem;
+}
+.lord-wide {
+  grid-column: 1/-1;
+}
+.lord-card label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.91rem;
+  min-width: 0;
+}
+.lord-card :is(select, textarea, input:not([type="checkbox"])) {
+  background: #fff;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: #302638;
+  border: 1px solid #bfb4c2;
+  border-radius: 7px;
+  padding: 10px;
+  min-height: 44px;
+  font: 400 1rem/1.4 system-ui;
+}
+.lord-card textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.lord-card label.lord-check {
+  display: flex;
+  align-items: center;
+}
+.lord-card fieldset,
+.lord-card section,
+.lord-grid > * {
+  min-width: 0;
+}
+.lord-meter {
+  background: #f6f1e9;
+  border-radius: 9px;
+  padding: 12px 16px;
+}
+.lord-meter b {
+  display: block;
+  color: #452d51;
+  font-size: 1.25rem;
+}
+.lord-steps {
+  justify-content: flex-start;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2d8cc;
+}
+.lord-steps button,
+.lord-card summary {
+  padding: 10px;
+  cursor: pointer;
+  color: #50375e;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 7px;
+}
+.lord-steps button:hover,
+.lord-card summary:hover {
+  background: #f5f0e9;
+}
+.lord-steps button[aria-current] {
+  background: #50375e;
+  color: white;
+}
+.lord-card .character-v2-pip {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+  border: 4px solid #fffdf8;
+  box-shadow: inset 0 0 0 1.5px #766083;
+}
+.lord-card .character-v2-pip.is-filled {
+  background: #624573;
+  box-shadow: none;
+}
+.lord-card .character-v2-pips {
+  gap: 0;
+}
+.lord-card .lord-rank {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee5d8;
+}
+.lord-card .lord-rank strong {
+  font-size: 0.92rem;
+}
+.lord-footer {
+  border-top: 1px solid #ded4c6;
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.lord-card [role="alert"] {
+  color: #902e2a;
+  padding: 10px 0;
+}
+.lord-card :focus-visible {
+  outline: 3px solid #956529;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .lord-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lord-steps button {
+    text-align: left;
+    font-size: 0.83rem;
+  }
+  .lord-meter {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lord-footer button {
+    flex: 1 1 auto;
+  }
+}
+.campaign-theme .lord-card fieldset {
+  border: 0;
+  padding: 0;
+}
+.lord-card .lord-check input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  accent-color: #50375e;
+}
+.lord-card .lord-check {
+  min-height: 44px;
+  gap: 10px;
+  cursor: pointer;
+}
+.lord-card {
+  scroll-margin-top: 90px;
+}
+.lord-card .lord-grid.lord-personal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lord-card .lord-meter {
+  font-size: 0.9rem;
+}
+.lord-card .lord-footer button,
+.lord-banner button {
+  min-height: 44px;
+  white-space: normal;
+  height: auto;
+}
+@media (max-width: 600px) {
+  .lord-card .lord-grid.lord-personal {
+    grid-template-columns: 1fr;
+  }
+  .lord-card .lord-steps button {
+    padding: 8px 4px;
+    min-height: 44px;
+  }
+  .lord-card .lord-meter {
+    padding: 10px;
+    gap: 8px;
+    font-size: 0.83rem;
+  }
+  .lord-card .lord-meter b {
+    font-size: 1.05rem;
+  }
+  .lord-card .lord-steps span {
+    display: none;
+  }
+}
