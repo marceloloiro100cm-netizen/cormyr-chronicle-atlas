@@ -1,3 +1,6 @@
+import {LordHeader} from '@/components/character-v2/lord-header'
+import {heraldicHouseKey} from '@/lib/house/heraldry'
+import {Plus} from 'lucide-react'
 import {useTranslation} from '@/lib/i18n/context';
 import type { ReactNode } from "react";
 import { isNarrativeNpc, isArchivedCourtNpc } from "@/lib/house/narrative-npc";
@@ -71,6 +74,8 @@ export function FichaTab({
   const structured=records.filter(r=>r.kind==="character"&&!isArchivedCourtNpc(r)).map(row=>({row,sheet:parseChronicleSheet(row.content)})).filter((x):x is {row:RecordRow;sheet:NonNullable<typeof x.sheet>}=>x.sheet!==null);
   const fichaCasa = records.find((r) => isFichaCasa(r.title, r.content));
   const imported = records.filter((r) => !isArchivedCourtNpc(r)&&isFichaPersonagem(r.title, r.content)&&!parseChronicleSheet(r.content));
+  const empty=!structured.length&&!imported.length;
+  const houseProps={houseName:current.name,crest:current.crest,privatePath:sheetData?.state.identity.crestPath}
   const npcs = records.filter(
     (r) =>
       r.kind === "character" && !isArchivedCourtNpc(r) && !isFichaPersonagem(r.title, r.content) && !portraitPath(r.content),
@@ -133,26 +138,26 @@ export function FichaTab({
       )}
       {view === "character" && (
         <>
-          <header className="lord-banner">
-            <div><small>{current.name}</small><h2>{t('lord.lord')}</h2>
-            {!creating&&!structured.length&&!imported.length&&<p>{t(canEdit?'lord.empty':'workspace.player.noCharacter')}</p>}</div>
-            {canEdit&&!creating&&!editingId&&<Button onClick={()=>setCreating(true)}>{t(structured.length||imported.length?'lord.another':'lord.new')}</Button>}
-          </header>
-          {canEdit&&creating&&<ChronicleCharacterEditor key={'create-'+current.id}
-            houseId={current.id} houseName={current.name} playerId={playerId}
+          {!creating&&empty&&<div className="house-hub lord-shell" data-heraldry={heraldicHouseKey(current.name)??'default'}>
+          <LordHeader {...houseProps} title={current.lord_name||t('lord.lord')} subtitle={t(canEdit?'lord.empty':'workspace.player.noCharacter')}
+           actions={canEdit&&<Button onClick={()=>setCreating(true)}><Plus/>{t('lord.new')}</Button>}/>
+          </div>}
+          {!creating&&!empty&&!editingId&&canEdit&&<div className="lord-row"><h2>{t('workspace.player.characters')}</h2><Button variant="outline" onClick={()=>setCreating(true)}><Plus/>{t('lord.another')}</Button></div>}
+          {canEdit&&creating&&<ChronicleCharacterEditor key={'create-'+current.id} suggestedName={empty?current.lord_name:null}
+            houseId={current.id} {...houseProps} playerId={playerId}
             canEdit={canEdit} statusCap={statusCap} onCancel={()=>setCreating(false)} onSave={()=>{setCreating(false);onSave();}}/>}
-          {[...structured,...imported.map(row=>({row,sheet:null}))].map(({row,sheet})=>{
+          {!creating&&[...structured,...imported.map(row=>({row,sheet:null}))].filter(({row})=>!editingId||editingId===row.id).map(({row,sheet})=>{
             const close=()=>setEditingId(null)
             const saved=()=>{close();onSave()}
             const editable=canEdit&&!creating&&(!editingId||editingId===row.id)
             return <div key={row.id} className="my-4">
               {ageLine(row.id)}
               {editable&&editingId===row.id?
-                sheet?<ChronicleCharacterEditor row={row} initial={sheet} houseId={current.id} houseName={current.name}
+                sheet?<ChronicleCharacterEditor row={row} initial={sheet} houseId={current.id} {...houseProps}
                   playerId={playerId} canEdit={canEdit} statusCap={statusCap} onCancel={close} onSave={saved}/>:
-                  <ImportedEditor row={row} onCancel={close} onSave={saved} cap={statusCap}/>:
+                  <div className="house-hub lord-shell" data-heraldry={heraldicHouseKey(current.name)??'default'}><LordHeader {...houseProps} title={row.title}/><ImportedEditor row={row} onCancel={close} onSave={saved} cap={statusCap}/></div>:
                 buildCharacterPlayerPreview(row,current.id)?
-                  <CharacterV2PlayerSheet record={row} houseId={current.id} canEdit={editable} onEdit={()=>setEditingId(row.id)}/>:
+                  <CharacterV2PlayerSheet {...houseProps} record={row} houseId={current.id} canEdit={editable} onEdit={()=>setEditingId(row.id)}/>:
                   <RecordEditor key={row.version} row={row} canEdit={editable} onSave={onSave}/>}
             </div>
           })}

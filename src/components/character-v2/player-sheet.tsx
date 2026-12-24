@@ -1,3 +1,7 @@
+import {LordHeader,LordStats} from './lord-header'
+import {LordGear} from './lord-gear'
+import {heraldicHouseKey} from '@/lib/house/heraldry'
+import {Download,Pencil} from 'lucide-react'
 import {LordDetails} from './lord-details'
 import {parseChronicleSheet,chronicleStats} from '@/lib/house/character-sheet'
 import {lordDetails} from '@/lib/character-v2/lord'
@@ -65,7 +69,8 @@ export function buildCharacterPlayerPreview(record:CharacterRecord,houseId:strin
  const saved=parseChronicleSheet(record.content)
  const stats:CharacterPreviewStat[]=STATS.map(key=>{
   if(saved&&key==='combatDefense')return {key,label:statLabels[key]!,value:chronicleStats(saved).combatDefense,reason:'Inclui escudo e penalidade de armadura.'}
-  if(saved&&key==='movement')return {key,label:statLabels[key]+' (m)',value:saved.movement,reason:'Movimento declarado.'}
+  if(saved&&key==='movement')return {key,label:statLabels[key]+' (m)',value:chronicleStats(saved).movement,reason:'Movimento da ficha.'}
+  if(saved&&key==='running'&&chronicleStats(saved).gear)return {key,label:'Corrida (m)',value:chronicleStats(saved).gear!.running,reason:'Corrida com equipamento.'}
   const required=STAT_DEPS[key];
   const missing=required?.filter(id=>!known.has(id))??[];
   // Movimento/Corrida exigem equipamento, Volume e benefícios homologados.
@@ -98,7 +103,8 @@ export function buildCharacterPlayerPreview(record:CharacterRecord,houseId:strin
  return{character,known,stats,allPending,specializations,traitNotes,
   sourceVersion:record.version};
 }
-export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
+export function CharacterV2PlayerSheet({record,houseId,houseName=houseId,crest,privatePath,canEdit=false,onEdit}:{
+ houseName?:string;crest?:string|null;privatePath?:string|null|undefined;
  record:CharacterRecord;houseId:string;canEdit?:boolean;onEdit?:()=>void;
 }){
  const [downloading,setDownloading]=useState(false);
@@ -119,8 +125,11 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
     pdf.setFont('helvetica',bold?'bold':'normal');
     pdf.setFontSize(bold?12:9);
     const lines=pdf.splitTextToSize(txt,174) as string[];
-    if(y+lines.length*5>280){pdf.addPage();y=20;}
-    pdf.text(lines,17,y);y+=lines.length*5+2;
+    for(const line of lines){
+     if(y+5>280){pdf.addPage();y=20;}
+     pdf.text(line,17,y);y+=5;
+    }
+    y+=2;
    };
    write(character.displayName,true);
    write(t('workspace.player.pdfVersion',{version:sourceVersion}));
@@ -144,18 +153,20 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
   }finally{setDownloading(false);}
  }
  return <>
- <section className="character-v2-preview" aria-label={'Nova apresentação da ficha de '+character.displayName}>
-  <header className="character-v2-header">
-   <h3 className="text-2xl font-semibold">{character.displayName}</h3>
+ <section className="house-hub lord-shell lord-read" data-heraldry={heraldicHouseKey(houseName)??'default'} aria-label={'Nova apresentação da ficha de '+character.displayName}>
+  <LordHeader houseName={houseName} crest={crest} privatePath={privatePath} title={character.displayName}
+  portrait={sheet?.portrait} subtitle={sheet?.role||character.role} actions={
    <div className="character-v2-action-bar">
-    <Button variant="outline" type="button" onClick={onEdit} disabled={!canEdit||!onEdit}>Editar ficha</Button>
+    <Button variant="outline" type="button" onClick={onEdit} disabled={!canEdit||!onEdit}><Pencil/>Editar ficha</Button>
     <Button variant="outline" type="button" onClick={()=>void download()} disabled={downloading}>
-     {downloading?'Preparando PDF…':'Baixar ficha'}
+     <Download/>{downloading?'Preparando PDF…':'Baixar ficha'}
     </Button>
    </div>
-  </header>
-  {sheet&&<LordDetails sheet={sheet}/>}
-  <section className="character-v2-section" aria-label="Indicadores derivados da ficha">
+  }/>
+  {sheet&&<LordStats sheet={sheet}/>}
+  <div className="lord-card character-v2-preview">
+  {sheet&&<><LordDetails sheet={sheet}/><LordGear sheet={sheet}/></>}
+  {!sheet&&<section className="character-v2-section" aria-label="Indicadores derivados da ficha">
    <h4>Indicadores</h4>
    <dl className="character-v2-stats">
     {stats.map(stat=><div key={stat.key} title={stat.key==='movement'||stat.key==='running'?t('workspace.player.requiresGear'):stat.reason}>
@@ -164,7 +175,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
     </div>)}
    </dl>
    <p className="text-xs">{t('workspace.character.base')}</p>
-  </section>
+  </section>}
   <section className="character-v2-section" aria-label="Graduações em bolinhas">
    <h4>Habilidades</h4>
    <div className="character-v2-skills">
@@ -202,7 +213,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
     </div>
    </div>)}
   </section>
- </section>
+ </div></section>
  {(record.visibility==='house'||record.visibility==='player'||record.visibility==='gm')&&
   <section className="character-v2-preview character-v2-wallet mt-4"
    aria-label={'Moedas e conversão de '+character.displayName}>

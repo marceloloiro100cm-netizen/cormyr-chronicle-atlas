@@ -1,3 +1,4 @@
+import { attackRoll, quality } from "./loadout";
 import { chronicleStats, type ChronicleSheet, type CharacterSkill } from "../house/character-sheet";
 import { AGE_RULES, SPECIALTY_REGISTRY, quoteCharacterCreation } from "./creation";
 import { CHARACTER_SKILL_IDS, CHARACTER_SKILL_LABELS, type CharacterSkillId } from "./schema";
@@ -36,6 +37,7 @@ export function lordBudget(s: ChronicleSheet, cap: number) {
 }
 export function lordDetails(s: ChronicleSheet) {
   const stats = chronicleStats(s);
+  const g = stats.gear;
   return [
     ["role", s.role],
     ["age", s.ageGroup && AGE_RULES[s.ageGroup]?.label],
@@ -44,9 +46,30 @@ export function lordDetails(s: ChronicleSheet) {
     ["workspace.player.xp", String(s.xpSpent)],
     ["health", (s.healthNow ?? stats.health) + " / " + stats.health],
     ["calm", (s.calmNow ?? stats.composure) + " / " + stats.composure],
-    ["shield", String(s.shield)],
-    ["penalty", String(s.armorPenalty)],
-    ["workspace.player.movement", s.movement + " m"],
+    [g ? "defensive" : "shield", String(g?.defense ?? s.shield)],
+    ["penalty", String(-(g?.worn.penalty ?? s.armorPenalty))],
+    ["workspace.player.movement", stats.movement + " m"],
+    ["armor", g && g.worn.name + " · VA " + g.worn.va],
+    ["bulk", g && String(g.bulk)],
+    ["run", g && g.running + " m"],
+    ["main", g && g.main.name + " · " + g.main.specialty + " · " + quality[s.kit!.mainQuality]],
+    ["secondary", g?.secondary && g.secondary.name + " · " + quality[s.kit!.secondaryQuality]],
+    [
+      "action",
+      g &&
+        (g.guard
+          ? "Defender"
+          : g.attack.weapon.name + " · " + attackRoll(g.attack) + " · Dano " + g.attack.damage),
+    ],
+    [
+      "stash",
+      s.kit?.possessions
+        .map(
+          (x) =>
+            x.quantity + " × " + x.name + (x.carried ? " · " + x.bulk * x.quantity + " vol." : ""),
+        )
+        .join("\n"),
+    ],
     ["legacy", s.skills.Briga !== 2 ? String(s.skills.Briga) : ""],
     [
       "special",

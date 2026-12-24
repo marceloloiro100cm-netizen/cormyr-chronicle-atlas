@@ -1,7 +1,9 @@
+import {resolveKit,type Kit} from '../character-v2/loadout';
 import {parseDate} from '@/lib/calendar/harptos';
 export const CHARACTER_SKILLS=['Agilidade','Atletismo','Briga','Conhecimento','Cura','Enganação','Furtividade','Guerra','Idioma','Ladinagem','Lidar com Animais','Luta','Percepção','Persuasão','Pontaria','Sobrevivência','Status','Vigor','Vontade'] as const;
 export type CharacterSkill=typeof CHARACTER_SKILLS[number];
 export type ChronicleSheet={
+ portrait?:string;kit?:Kit;
  ageGroup?:import('../character-v2/creation').AgeGroup;
  training?:import('../character-v2/creation').CreationSpecialty[];
  goal?:string;motive?:string;virtue?:string;vice?:string;story?:string;gearNotes?:string;condition?:string;
@@ -44,11 +46,13 @@ export function serializeChronicleSheet(sheet:ChronicleSheet):string{
 }
 export function chronicleStats(sheet:ChronicleSheet){
  const skills=sheet.skills;
+ const gear=sheet.kit&&!sheet.kit.manual?resolveKit(sheet):null;
+ const defense=skills.Agilidade+skills.Atletismo+skills['Percepção']+(gear?.defense??sheet.shield)-(gear?.worn.penalty??sheet.armorPenalty);
  return {
   intrigueDefense:skills['Percepção']+sheet.cunning+skills['Status'],
   composure:skills['Vontade']*3,
-  combatDefense:skills['Agilidade']+skills['Atletismo']+skills['Percepção']+sheet.shield-sheet.armorPenalty,
+  combatDefense:gear?Math.max(0,defense):defense,gear,
   health:skills['Vigor']*3,
-  movement:sheet.movement,
+  movement:gear?.movement??sheet.movement,
  };
 }
