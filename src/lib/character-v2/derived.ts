@@ -125,13 +125,13 @@ export function resolveCharacterDerived(character:CharacterV2,ctx:DerivedContext
  const moveBonus=Math.floor(runningBonus/2);
  const bulkMovement=Math.floor(eq.bulk/2);
  const moveLines=[
-  line('rule.movement','Movimento base',4,'rule'),
+  line('rule.movement','Movimento base',rank(valid,'athletics')===1&&runningBonus===0?3:4,'rule'),
   line('specialty.correr','+1 m a cada 2B de Correr',moveBonus,'specialty'),
   equipment('bulkMovement','−1 m a cada 2 de Volume',-bulkMovement),
   ...activeModifiers('movement',ctx,warnings),
  ];
- add('movement','4 + floor(Correr B / 2) − floor(Volume / 2) + modificadores',
-  ['specialty.correr','equipment.bulk'],moveLines,{min:0});
+ add('movement','Base + floor(Correr B / 2) − floor(Volume / 2) + modificadores',
+  ['skill.athletics','specialty.correr','equipment.bulk'],moveLines,{min:1});
  const multiplier=ctx.runningMultiplier?.approved===true?ctx.runningMultiplier.value:4;
  if(multiplier!==4&&multiplier!==5)throw new Error('Multiplicador de Corrida inválido.');
  add('running',String(multiplier)+' × Movimento − Volume + modificadores',

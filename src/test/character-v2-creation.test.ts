@@ -56,9 +56,11 @@ describe('Ficha V2 — lote 04: criação com custos do livro',()=>{
   expect(issues).toContain('duplicada');
   expect(issues).toContain('sem confirmação do livro');
  });
- it('faixas de idade com tabela OCR incompleta exigem regra explícita do Narrador',()=>{
+ it('usa as faixas avançadas da tabela 3-10 e preserva uma decisão explícita do Narrador',()=>{
   const a={...base(),ageGroup:'old' as const};
-  expect(quoteCharacterCreation(a).valid).toBe(false);
+  expect(quoteCharacterCreation(a)).toMatchObject({valid:true,initialDestiny:2,maxInitialBenefits:2});
+  expect(AGE_RULES.veryOld).toMatchObject({initialDestiny:1,maxInitialBenefits:1});
+  expect(AGE_RULES.venerable).toMatchObject({initialDestiny:0,maxInitialBenefits:0});
   const b={...a,narratorDestinyOverride:{
    initialDestiny:2,maxInitialBenefits:3,
    reason:'Decisão expressa de criação após consulta ao livro físico.'}};

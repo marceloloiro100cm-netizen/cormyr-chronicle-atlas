@@ -22,13 +22,11 @@ export const AGE_RULES:Record<AgeGroup,AgeRules>={
  young:{label:'Jovem',skillXp:180,specialtyXp:60,maxCreationSkill:5,initialDestiny:5,maxInitialBenefits:3},
  adult:{label:'Adulto',skillXp:210,specialtyXp:80,maxCreationSkill:7,initialDestiny:4,maxInitialBenefits:3},
  middle:{label:'Meia-idade',skillXp:240,specialtyXp:100,maxCreationSkill:6,initialDestiny:3,maxInitialBenefits:3},
- old:{label:'Velho',skillXp:270,specialtyXp:160,maxCreationSkill:5,initialDestiny:null,maxInitialBenefits:null},
- veryOld:{label:'Muito velho',skillXp:330,specialtyXp:200,maxCreationSkill:5,initialDestiny:null,maxInitialBenefits:null},
- venerable:{label:'Venerável',skillXp:360,specialtyXp:240,maxCreationSkill:5,initialDestiny:null,maxInitialBenefits:null},
+ old:{label:'Velho',skillXp:270,specialtyXp:160,maxCreationSkill:5,initialDestiny:2,maxInitialBenefits:2},
+ veryOld:{label:'Muito velho',skillXp:330,specialtyXp:200,maxCreationSkill:5,initialDestiny:1,maxInitialBenefits:1},
+ venerable:{label:'Venerável',skillXp:360,specialtyXp:240,maxCreationSkill:5,initialDestiny:0,maxInitialBenefits:0},
 };
-/* Números de Destino da tabela 3-10 da fonte OCR só são claros até meia-idade.
- * Não presumir 2/1/0 para idades avançadas; dependem de conferência do livro.
- */
+// Tabela 3-10 conferida na edição brasileira impressa, inclusive as três últimas linhas.
 export const SKILL_CREATION_COST:Readonly<Record<1|2|3|4|5|6|7,number>>={
  1:-50,2:0,3:10,4:40,5:70,6:100,7:130,
 };
@@ -49,7 +47,7 @@ const SPECIALTY_NAMES:Partial<Record<CharacterSkillId,readonly string[]>>={
  warfare:['Comandar','Estratégia','Tática'],
  thievery:['Arrombar','Furtar','Prestidigitação'],
  animalHandling:['Cavalgar','Conduzir','Encantar','Treinar'],
- fighting:['Armas de Contusão','Armas de Haste','Briga','Esgrima','Lâminas Curtas','Lâminas Longas','Lanças','Machados'],
+ fighting:['Armas de Contusão','Armas de Haste','Briga','Escudos','Esgrima','Lâminas Curtas','Lâminas Longas','Lanças','Machados'],
  awareness:['Empatia','Notar'],
  persuasion:['Barganha','Charme','Convencer','Incitar','Intimidar','Provocar','Seduzir'],
  marksmanship:['Arcos','Armas Arremessadas','Bestas','Fundas'],

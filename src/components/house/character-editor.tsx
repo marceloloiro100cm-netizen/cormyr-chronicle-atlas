@@ -1,3 +1,5 @@
+import { LordGear } from "@/components/character-v2/lord-gear";
+import { newKit } from "@/lib/character-v2/loadout";
 import { useTranslation } from "@/lib/i18n/context";
 import { useState, useRef } from "react";
 import { workspaceDb } from "@/lib/firebase-workspace/db";
@@ -21,12 +23,32 @@ import { CHARACTER_SKILL_IDS, CHARACTER_SKILL_LABELS } from "@/lib/character-v2/
 import { lordRanks, lordBudget, notes } from "@/lib/character-v2/lord";
 import { SkillPips, SpecialtyPips } from "@/components/character-v2/character-sheet-parts";
 import { LordDetails } from "@/components/character-v2/lord-details";
+import {
+  UserRound,
+  BookOpen,
+  Swords,
+  ScrollText,
+  Shield as ShieldIcon,
+  Sparkles,
+  ChevronRight,
+  ChevronLeft,
+  Save,
+  Feather,
+} from "lucide-react";
+import { LordHeader, LordStats } from "@/components/character-v2/lord-header";
+import { heraldicHouseKey } from "@/lib/house/heraldry";
+import { CustomImageUpload } from "./custom-image-upload";
+import { skillCreationCost } from "@/lib/character-v2/creation";
+const icons = [UserRound, Swords, BookOpen, Sparkles, ShieldIcon, ScrollText] as const;
 const steps = ["identity", "abilities", "special", "traits", "gear", "review"] as const;
 export function ChronicleCharacterEditor({
   row,
   initial,
   houseId,
   houseName,
+  crest,
+  privatePath,
+  suggestedName,
   playerId,
   canEdit,
   statusCap,
@@ -37,6 +59,9 @@ export function ChronicleCharacterEditor({
   initial?: ChronicleSheet;
   houseId: string;
   houseName: string;
+  crest?: string | null;
+  privatePath?: string | null | undefined;
+  suggestedName?: string | null | undefined;
   playerId?: string | undefined;
   canEdit: boolean;
   statusCap: number | null;
@@ -45,13 +70,20 @@ export function ChronicleCharacterEditor({
 }) {
   const { t } = useTranslation();
   const [sheet, setSheet] = useState<ChronicleSheet>(
-    () => initial ?? { ...blankChronicleSheet(), role: "Lorde / Herdeiro" },
+    () =>
+      initial ?? {
+        ...blankChronicleSheet(),
+        kit: newKit(),
+        name: suggestedName ?? "",
+        role: "Lorde / Herdeiro",
+      },
   );
   const [source] = useState(row);
   const [original] = useState(sheet);
   const [index, select] = useState(0);
-  const step = steps[index];
+  const step = steps[index]!;
   const top = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const creationId = useRef<string | null>(null);
   const l = (key: string) => t("lord." + key);
   const ranks = lordRanks(sheet);
@@ -123,7 +155,8 @@ export function ChronicleCharacterEditor({
   const go = (i: number) => {
     select(i);
     setMessage("");
-    top.current?.scrollIntoView?.({ block: "start" });
+    const target = (top.current?.clientWidth ?? 0) < 750 ? panel.current : top.current;
+    target?.scrollIntoView?.({ block: "start" });
   };
   const numeric = (
     key:
@@ -144,6 +177,7 @@ export function ChronicleCharacterEditor({
         type="number"
         min={0}
         max={max}
+        placeholder={max === undefined ? undefined : String(max)}
         value={sheet[key] ?? ""}
         onChange={(e) => {
           if (key === "destiny") setManualDestiny(true);
@@ -185,353 +219,417 @@ export function ChronicleCharacterEditor({
     if (allowed.filter((label) => sheet.flaws.includes("Defeito (" + label + ")")).length < count)
       checks.push(l("required") + " · " + count + " × " + allowed.join(" / "));
   }
-  const totals = budget && (
+  const totals = budget ? (
     <div className="lord-meter" aria-live="polite">
-      <div>
-        {l("budget")}
-        <b>{rules && rules.label}</b>
-      </div>
-      <div>
-        {l("abilities")}
-        <b>
-          {budget.spent} / {budget.skillBudget}
-        </b>
-      </div>
-      <div>
-        {l("special")}
-        <b>
-          {budget.specialtySpent} / {budget.specialtyBudget}
-        </b>
-      </div>
-      <div>
-        {l("start")}
-        <b>{budget.initialDestiny ?? "—"}</b>
-      </div>
-    </div>
-  );
-  return (
-    <article className="lord-card" ref={top}>
-      <small>
-        {houseName} ·{" "}
-        {source ? t("workspace.player.version", { version: source.version }) : l("another")}
-      </small>
-      <h3>{sheet.name || l("lord")}</h3>
-      <div className="lord-meter" aria-live="polite">
-        {[
-          [l("defense"), stats.combatDefense],
-          [l("intrigue"), stats.intrigueDefense],
-          [l("health"), stats.health],
-          [l("calm"), stats.composure],
-        ].map(([key, n]) => (
-          <div key={key}>
-            {key}
-            <b>{n}</b>
+      {(
+        [
+          ["abilities", budget.spent, budget.skillBudget],
+          ["special", budget.specialtySpent, budget.specialtyBudget],
+        ] as const
+      ).map(([key, spent, limit]) => (
+        <div key={key} data-over={spent > limit}>
+          <div>
+            <span>{l(key)}</span>
+            <b>
+              {spent} / {limit}
+            </b>
           </div>
-        ))}
-      </div>
-      <fieldset disabled={busy}>
-        <nav className="lord-steps" aria-label={l("lord")}>
-          {steps.map((x, i) => (
-            <button
-              type="button"
-              key={x}
-              aria-current={i === index ? "step" : undefined}
-              onClick={() => go(i)}
-            >
-              <span>{i + 1} · </span>
-              {l(x)}
-            </button>
-          ))}
-        </nav>
-        {step === "identity" && (
-          <>
-            <div className="lord-grid">
-              <label>
-                {l("name")}
-                <input
-                  required
-                  maxLength={160}
-                  value={sheet.name}
-                  onChange={(e) => set({ name: e.target.value })}
-                />
-              </label>
-              <label>
-                {l("role")}
-                <input
-                  maxLength={160}
-                  value={sheet.role}
-                  onChange={(e) => set({ role: e.target.value })}
-                />
-              </label>
-              <label>
-                {l("age")}
-                <select
-                  value={age ?? ""}
-                  onChange={(e) => {
-                    const a = e.target.value as AgeGroup;
-                    set({
-                      ageGroup: a,
-                      ...(!source &&
-                      !manualDestiny &&
-                      !sheet.spentDestiny &&
-                      (!sheet.destiny || sheet.destiny === rules?.initialDestiny)
-                        ? { destiny: AGE_RULES[a].initialDestiny ?? 0 }
-                        : {}),
-                    });
-                  }}
+          <progress max={limit} value={Math.min(limit, spent)} aria-label={l(key)} />
+          <small>
+            {Math.abs(limit - spent)} {l(spent > limit ? "deficit" : "available")}
+          </small>
+        </div>
+      ))}
+    </div>
+  ) : step !== "identity" ? (
+    <p className="house-notice">{l("ageHint")}</p>
+  ) : null;
+  return (
+    <article
+      className="house-hub lord-shell"
+      data-heraldry={heraldicHouseKey(houseName) ?? "default"}
+      ref={top}
+    >
+      <LordHeader
+        houseName={houseName}
+        crest={crest}
+        privatePath={privatePath}
+        portrait={sheet.portrait}
+        title={sheet.name || l("another")}
+        subtitle={[sheet.role, rules?.label, sheet.birthYear ? sheet.birthYear + " CV" : null]
+          .filter(Boolean)
+          .join(" · ")}
+        actions={
+          <CustomImageUpload
+            label={sheet.name || l("lord")}
+            hasImage={!!sheet.portrait}
+            busy={busy}
+            onSave={async (portrait) => {
+              set({ portrait });
+              return true;
+            }}
+          />
+        }
+      />
+      <LordStats sheet={sheet} />
+      <fieldset className="house-layout" disabled={busy}>
+        <aside className="house-sidebar">
+          <nav className="lord-steps" aria-label={l("lord")}>
+            {steps.map((x, i) => {
+              const Icon = icons[i]!;
+              return (
+                <Button
+                  variant="ghost"
+                  type="button"
+                  key={x}
+                  aria-current={i === index ? "page" : undefined}
+                  onClick={() => go(i)}
                 >
-                  <option disabled value="">
-                    {l("choose")}
-                  </option>
-                  {AGE_GROUPS.map((a) => (
-                    <option key={a} value={a}>
-                      {AGE_RULES[a].label}
+                  <Icon size={17} />
+                  {l(x)}
+                </Button>
+              );
+            })}
+          </nav>
+        </aside>
+        <div className="house-content lord-card" ref={panel}>
+          <div className="lord-row">
+            <h3>{l(step)}</h3>
+            <small>
+              {source
+                ? t("workspace.player.version", { version: source.version })
+                : String(index + 1).padStart(2, "0") + " / 06"}
+            </small>
+          </div>
+          {step === "identity" && (
+            <>
+              <div className="lord-grid lord-identity">
+                <label>
+                  {l("name")}
+                  <input
+                    required
+                    maxLength={160}
+                    value={sheet.name}
+                    onChange={(e) => set({ name: e.target.value })}
+                  />
+                </label>
+                <label>
+                  {l("role")}
+                  <input
+                    maxLength={160}
+                    value={sheet.role}
+                    onChange={(e) => set({ role: e.target.value })}
+                  />
+                </label>
+                <label>
+                  {l("age")}
+                  <select
+                    value={age ?? ""}
+                    onChange={(e) => {
+                      const a = e.target.value as AgeGroup;
+                      set({
+                        ageGroup: a,
+                        ...(!source &&
+                        !manualDestiny &&
+                        !sheet.spentDestiny &&
+                        (!sheet.destiny || sheet.destiny === rules?.initialDestiny)
+                          ? { destiny: AGE_RULES[a].initialDestiny ?? 0 }
+                          : {}),
+                      });
+                    }}
+                  >
+                    <option disabled value="">
+                      {l("choose")}
                     </option>
+                    {AGE_GROUPS.map((a) => (
+                      <option key={a} value={a}>
+                        {AGE_RULES[a].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("workspace.player.birth")}
+                  <input
+                    type="number"
+                    min={1}
+                    max={9999}
+                    value={sheet.birthYear ?? ""}
+                    onChange={(e) =>
+                      set({ birthYear: e.target.value === "" ? null : Number(e.target.value) })
+                    }
+                  />
+                </label>
+                <label>
+                  {t("workspace.player.date")}
+                  <input
+                    value={sheet.birthDate ?? ""}
+                    placeholder="1492-03-17"
+                    onChange={(e) => set({ birthDate: e.target.value })}
+                  />
+                </label>
+              </div>
+              {!source && playerId && (
+                <label className="lord-check">
+                  <input
+                    type="checkbox"
+                    checked={privateSheet}
+                    onChange={(e) => setPrivateSheet(e.target.checked)}
+                  />
+                  {l("private")}
+                </label>
+              )}
+              {totals}
+              <details className="lord-story">
+                <summary>
+                  <Feather size={17} />
+                  {l("personality")}
+                </summary>
+                <div className="lord-grid lord-personal">
+                  {notes.slice(0, 5).map((k) => (
+                    <label key={k} className={k === "story" ? "lord-wide" : ""}>
+                      {l(k)}
+                      {k === "story" ? (
+                        <textarea
+                          value={sheet[k] ?? ""}
+                          onChange={(e) => set({ [k]: e.target.value })}
+                        />
+                      ) : (
+                        <input
+                          value={sheet[k] ?? ""}
+                          onChange={(e) => set({ [k]: e.target.value })}
+                        />
+                      )}
+                    </label>
                   ))}
-                </select>
-              </label>
+                </div>
+              </details>
+            </>
+          )}
+          {step === "abilities" && (
+            <>
+              {totals}
+              <p className="lord-limits">
+                {l("limits")} · {statusCap === null ? l("pending") : l("cap") + " · " + statusCap}{" "}
+                {rules && " · " + rules.label + " ≤ " + rules.maxCreationSkill}
+              </p>
+              {sheet.skills.Briga !== 2 && (
+                <small>
+                  {l("legacy")} · {sheet.skills.Briga}
+                </small>
+              )}
+              <div className="lord-grid lord-abilities">
+                {CHARACTER_SKILL_IDS.map((id) => {
+                  const label = CHARACTER_SKILL_LABELS[id];
+                  return (
+                    <div className="lord-rank" key={id}>
+                      <div className="lord-row">
+                        <strong>{label}</strong>
+                        {budget &&
+                          ranks[id] <
+                            (id === "status"
+                              ? Math.min(7, statusCap ?? 2)
+                              : (rules?.maxCreationSkill ?? 7)) &&
+                          ranks[id] >= 1 && (
+                            <small title={l("nextRank")}>
+                              {ranks[id] + 1}D ·{" "}
+                              {skillCreationCost(ranks[id] + 1) -
+                                Math.max(0, skillCreationCost(ranks[id]))}{" "}
+                              XP
+                            </small>
+                          )}
+                      </div>
+                      <SkillPips
+                        skillId={id}
+                        max={source ? 10 : 7}
+                        value={ranks[id]}
+                        onValueChange={(v) =>
+                          set(
+                            id === "cunning"
+                              ? { cunning: v }
+                              : { skills: { ...sheet.skills, [label]: v } },
+                          )
+                        }
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          {step === "special" && (
+            <>
+              {totals}
+              {CHARACTER_SKILL_IDS.filter((id) => SPECIALTY_REGISTRY[id].length).map((id) => (
+                <details className="lord-training" key={id}>
+                  <summary>
+                    {CHARACTER_SKILL_LABELS[id]} · {ranks[id]}D{" "}
+                    {training.filter((x) => x.skillId === id).map((x) => " +" + x.bonusDice + "B")}
+                  </summary>
+                  {SPECIALTY_REGISTRY[id].map((item) => {
+                    const same = (x: (typeof training)[number]) =>
+                      x.skillId === id && x.specialtyId === item.id;
+                    return (
+                      <SpecialtyPips
+                        key={item.id}
+                        label={item.name}
+                        max={ranks[id]}
+                        bonusDice={training.find(same)?.bonusDice ?? 0}
+                        onValueChange={(n) => {
+                          const next = training.filter((x) => !same(x));
+                          if (n)
+                            next.push({
+                              skillId: id,
+                              specialtyId: item.id,
+                              bonusDice: n,
+                              verified: true,
+                            });
+                          set({ training: next });
+                        }}
+                      />
+                    );
+                  })}
+                </details>
+              ))}
               <label>
-                {t("workspace.player.birth")}
-                <input
-                  type="number"
-                  min={1}
-                  max={9999}
-                  value={sheet.birthYear ?? ""}
-                  onChange={(e) =>
-                    set({ birthYear: e.target.value === "" ? null : Number(e.target.value) })
-                  }
+                {l("recorded")}
+                <textarea
+                  value={sheet.specialties}
+                  onChange={(e) => set({ specialties: e.target.value })}
                 />
               </label>
-              <label>
-                {t("workspace.player.date")}
-                <input
-                  value={sheet.birthDate ?? ""}
-                  placeholder="1492-03-17"
-                  onChange={(e) => set({ birthDate: e.target.value })}
+              <small>{l("free")}</small>
+            </>
+          )}
+          {step === "traits" && (
+            <>
+              <div className="lord-grid">
+                {numeric("destiny", l("total"))}
+                {numeric("spentDestiny", l("spent"))}
+                {numeric("xpSpent", t("workspace.player.xp"))}
+              </div>
+              {rules && (
+                <p>
+                  {l("start")} · {rules.initialDestiny ?? l("remaining")} · {l("required")} ·{" "}
+                  {flaws}
+                </p>
+              )}
+              <div className="lord-grid">
+                <TraitCatalogPicker
+                  kind="benefit"
+                  value={sheet.qualities}
+                  onChange={(qualities) => set({ qualities })}
                 />
-              </label>
-            </div>
-            {!source && playerId && (
-              <label className="lord-check">
-                <input
-                  type="checkbox"
-                  checked={privateSheet}
-                  onChange={(e) => setPrivateSheet(e.target.checked)}
+                <TraitCatalogPicker
+                  kind="flaw"
+                  value={sheet.flaws}
+                  onChange={(flaws) => set({ flaws })}
                 />
-                {l("private")}
-              </label>
-            )}
-            {totals}
-            <div className="lord-grid lord-personal">
-              {notes.slice(0, 5).map((k) => (
-                <label key={k} className={k === "story" ? "lord-wide" : ""}>
-                  {l(k)}
-                  {k === "story" ? (
+              </div>
+              <small>{t("workspace.character.traits")}</small>
+            </>
+          )}
+          {step === "gear" && (
+            <>
+              <LordGear sheet={sheet} set={set} />
+              <div className="lord-grid">
+                {!stats.gear && (
+                  <>
+                    {numeric("shield", l("shield"))}
+                    {numeric("armorPenalty", l("penalty"))}
+                    {numeric("movement", t("workspace.player.movement"))}
+                  </>
+                )}
+                {numeric(
+                  "healthNow",
+                  l("health") + " · " + l("current") + " / " + stats.health,
+                  stats.health,
+                )}
+                {numeric(
+                  "calmNow",
+                  l("calm") + " · " + l("current") + " / " + stats.composure,
+                  stats.composure,
+                )}
+                {notes.slice(5).map((k) => (
+                  <label className="lord-wide" key={k}>
+                    {l(k)}
                     <textarea
                       value={sheet[k] ?? ""}
                       onChange={(e) => set({ [k]: e.target.value })}
                     />
-                  ) : (
-                    <input value={sheet[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />
-                  )}
-                </label>
-              ))}
-            </div>
-          </>
-        )}
-        {step === "abilities" && (
-          <>
-            {totals}
-            <p>
-              {statusCap === null ? l("pending") : l("cap") + " · " + statusCap}{" "}
-              {rules && " · " + rules.label + " ≤ " + rules.maxCreationSkill}
-            </p>
-            {sheet.skills.Briga !== 2 && (
-              <small>
-                {l("legacy")} · {sheet.skills.Briga}
-              </small>
-            )}
-            <div className="lord-grid">
-              {CHARACTER_SKILL_IDS.map((id) => {
-                const label = CHARACTER_SKILL_LABELS[id];
-                return (
-                  <div className="lord-rank" key={id}>
-                    <strong>{label}</strong>
-                    <SkillPips
-                      skillId={id}
-                      max={source ? 10 : 7}
-                      value={ranks[id]}
-                      onValueChange={(v) =>
-                        set(
-                          id === "cunning"
-                            ? { cunning: v }
-                            : { skills: { ...sheet.skills, [label]: v } },
-                        )
-                      }
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        )}
-        {step === "special" && (
-          <>
-            {totals}
-            {CHARACTER_SKILL_IDS.filter((id) => SPECIALTY_REGISTRY[id].length).map((id) => (
-              <details key={id}>
-                <summary>
-                  {CHARACTER_SKILL_LABELS[id]} · {ranks[id]}D{" "}
-                  {training.filter((x) => x.skillId === id).map((x) => " +" + x.bonusDice + "B")}
-                </summary>
-                {SPECIALTY_REGISTRY[id].map((item) => {
-                  const same = (x: (typeof training)[number]) =>
-                    x.skillId === id && x.specialtyId === item.id;
-                  return (
-                    <SpecialtyPips
-                      key={item.id}
-                      label={item.name}
-                      max={ranks[id]}
-                      bonusDice={training.find(same)?.bonusDice ?? 0}
-                      onValueChange={(n) => {
-                        const next = training.filter((x) => !same(x));
-                        if (n)
-                          next.push({
-                            skillId: id,
-                            specialtyId: item.id,
-                            bonusDice: n,
-                            verified: true,
-                          });
-                        set({ training: next });
-                      }}
-                    />
-                  );
-                })}
-              </details>
-            ))}
-            <label>
-              {l("recorded")}
-              <textarea
-                value={sheet.specialties}
-                onChange={(e) => set({ specialties: e.target.value })}
-              />
-            </label>
-            <small>{l("free")}</small>
-          </>
-        )}
-        {step === "traits" && (
-          <>
-            <div className="lord-grid">
-              {numeric("destiny", l("total"))}
-              {numeric("spentDestiny", l("spent"))}
-              {numeric("xpSpent", t("workspace.player.xp"))}
-            </div>
-            {rules && (
-              <p>
-                {l("start")} · {rules.initialDestiny ?? l("remaining")} · {l("required")} · {flaws}
-              </p>
-            )}
-            <div className="lord-grid">
-              <TraitCatalogPicker
-                kind="benefit"
-                value={sheet.qualities}
-                onChange={(qualities) => set({ qualities })}
-              />
-              <TraitCatalogPicker
-                kind="flaw"
-                value={sheet.flaws}
-                onChange={(flaws) => set({ flaws })}
-              />
-            </div>
-            <small>{t("workspace.character.traits")}</small>
-          </>
-        )}
-        {step === "gear" && (
-          <div className="lord-grid">
-            {numeric("shield", l("shield"))}
-            {numeric("armorPenalty", l("penalty"))}
-            {numeric("movement", t("workspace.player.movement"))}
-            {numeric(
-              "healthNow",
-              l("health") + " · " + l("current") + " / " + stats.health,
-              stats.health,
-            )}
-            {numeric(
-              "calmNow",
-              l("calm") + " · " + l("current") + " / " + stats.composure,
-              stats.composure,
-            )}
-            {notes.slice(5).map((k) => (
-              <label className="lord-wide" key={k}>
-                {l(k)}
-                <textarea value={sheet[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />
-              </label>
-            ))}
-          </div>
-        )}
-        {step === "review" && (
-          <>
-            {totals}
-            <LordDetails sheet={sheet} />
-            <div className="lord-grid">
-              {CHARACTER_SKILL_IDS.map((id) => (
-                <span key={id}>
-                  {CHARACTER_SKILL_LABELS[id]} · {ranks[id]}D
-                </span>
-              ))}
-            </div>
-            <p>{sheet.qualities}</p>
-            <p>{sheet.flaws}</p>
-          </>
-        )}
-        {step === "review" && checks.length > 0 && (
-          <aside className="character-v2-warnings">
-            <strong>{l("remaining")}</strong>
-            {checks.map((c, i) => (
-              <p key={i}>{c}</p>
-            ))}
-          </aside>
-        )}
-        {step !== "review" && step !== "identity" && budget && (
-          <div role="status">
-            {budget.violations.map((v, i) => (
-              <p key={i}>{v}</p>
-            ))}
-            {budget.reductions > 0 && <p>{l("permission")}</p>}
-          </div>
-        )}
-        {blocked && (
-          <p role="alert">{statusCap === null ? l("pending") : l("cap") + " · " + statusCap}</p>
-        )}
-        {message && <p role="alert">{message}</p>}
-        <div className="lord-footer">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              if (sheet === original || window.confirm(l("discard"))) onCancel();
-            }}
-          >
-            {l("cancel")}
-          </Button>
-          {index > 0 && (
-            <Button type="button" variant="outline" onClick={() => go(index - 1)}>
-              {l("back")}
-            </Button>
+                  </label>
+                ))}
+              </div>
+            </>
           )}
-          <Button
-            type="button"
-            variant={step === "review" ? "default" : "outline"}
-            disabled={busy || blocked}
-            onClick={() => (sheet.name.trim() ? void save() : setMessage(l("missing")))}
-          >
-            {t("workspace.player.save")}
-          </Button>
-          {step !== "review" && (
-            <Button type="button" onClick={() => go(index + 1)}>
-              {l("next")}
-            </Button>
+          {step === "review" && (
+            <>
+              {totals}
+              <LordDetails sheet={sheet} />
+              <LordGear sheet={sheet} />
+              <div className="lord-grid">
+                {CHARACTER_SKILL_IDS.map((id) => (
+                  <span key={id}>
+                    {CHARACTER_SKILL_LABELS[id]} · {ranks[id]}D
+                  </span>
+                ))}
+              </div>
+              <p>{sheet.qualities}</p>
+              <p>{sheet.flaws}</p>
+            </>
           )}
+          {step === "review" && checks.length > 0 && (
+            <aside className="character-v2-warnings">
+              <strong>{l("remaining")}</strong>
+              {checks.map((c, i) => (
+                <p key={i}>{c}</p>
+              ))}
+            </aside>
+          )}
+          {step !== "review" && step !== "identity" && budget && (
+            <div role="status">
+              {budget.violations.map((v, i) => (
+                <p key={i}>{v}</p>
+              ))}
+              {budget.reductions > 0 && <p>{l("permission")}</p>}
+            </div>
+          )}
+          {blocked && (
+            <p role="alert">{statusCap === null ? l("pending") : l("cap") + " · " + statusCap}</p>
+          )}
+          {message && <p role="alert">{message}</p>}
+          <div className="lord-footer">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                if (sheet === original || window.confirm(l("discard"))) onCancel();
+              }}
+            >
+              {l("cancel")}
+            </Button>
+            {index > 0 && (
+              <Button type="button" variant="outline" onClick={() => go(index - 1)}>
+                <ChevronLeft />
+                {l("back")}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant={step === "review" ? "default" : "outline"}
+              disabled={busy || blocked}
+              onClick={() => (sheet.name.trim() ? void save() : setMessage(l("missing")))}
+            >
+              <Save />
+              {t("workspace.player.save")}
+            </Button>
+            {step !== "review" && (
+              <Button type="button" onClick={() => go(index + 1)}>
+                {l("next")}
+                <ChevronRight />
+              </Button>
+            )}
+          </div>
         </div>
       </fieldset>
     </article>
