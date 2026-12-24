@@ -20,8 +20,8 @@ import {grantUnitXp,unitAllowedSkills} from './unit-progression';
 import {resourcesSchema} from './schemas';
 import {depositGold,donateGold,donateGlory,spendInfluence,
  redeemIntrigueBonus} from './resource-transactions';
-import {alternativeFortune} from './engine';
-import {convertResources,confirmFortune,runTournament} from './fortune';
+import {alternativeFortune,maxHouseStatus} from './engine';
+import {autoFortune,convertResources,confirmFortune,runTournament} from './fortune';
 import {reconcileHouseCalendar,calendarMonthIndex} from './calendar-consistency';
 import {legacyCostIssues,reconcileLegacyCosts} from './legacy-cost-reconciliation';
 import {validateResources} from './engine';
@@ -474,7 +474,7 @@ export const HOUSE_CREATION_ACTIONS=[
  'holdings_ready',
 ] as const;
 export type HouseCreationAction=typeof HOUSE_CREATION_ACTIONS[number];
-export type HouseCreationContext={admin:boolean;mayBuyAttributes:boolean;
+export type HouseCreationContext={dice?:number[];randomResource?:Resource|undefined;admin:boolean;mayBuyAttributes:boolean;
  explanation:string};
 export function applyHouseCreationOperation(
  state:HouseState,action:HouseCreationAction,args:Record<string,unknown>,
@@ -586,13 +586,23 @@ export function applyHouseCreationOperation(
   next.phase='review';
  }
  if(action==='fortune'){
+  if(!admin||state.phase!=='active')throw Error('A Sorte exige Narrador e Casa ativa.');
+  if(args['mode']==='automatic'){
+   const input=z.object({mode:z.literal('automatic'),math:z.number().int().min(0).max(10).default(0),month:z.number().int(),
+    status:z.number().int().min(1).max(10),administration:z.number().int().min(0).max(10),
+    modifier:z.number().int().min(-100).max(100),resource:z.union([z.enum(RESOURCE_KEYS),z.literal('random')]),
+    secondary:z.enum(RESOURCE_KEYS).optional()}).strict().parse(args);
+   return {state:autoFortune(state,input,ctx.dice??[],ctx.randomResource),rule:'Sorte da Casa · tabela 6-18 · cap. 11'};
+  }
   const input=z.object({status:z.number().int(),
    testDice:z.array(z.number().int()),bonusDice:z.array(z.number().int()),
-   modifier:z.number(),resource:z.enum(RESOURCE_KEYS),changes:resourcesSchema,
+   modifier:z.number().int(),resource:z.enum(RESOURCE_KEYS),changes:resourcesSchema,
    fortuneStackDice:z.array(z.number().int().min(1).max(6)).optional(),
-   resourceStackDice:z.record(z.enum(RESOURCE_KEYS),
+   resourceStackDice:z.partialRecord(z.enum(RESOURCE_KEYS),
     z.array(z.number().int().min(1).max(6))).optional(),
    justification:z.string().min(1)}).parse(args);
+  if(input.status>maxHouseStatus(balances(state).total.influence)||input.bonusDice.length>input.status)
+   throw Error('Confira o Status e a Administração.');
   return {state:confirmFortune(state,input),rule:'Livro básico · tabela 6-18'};
  }
  if(action==='restore_legacy_effects'){

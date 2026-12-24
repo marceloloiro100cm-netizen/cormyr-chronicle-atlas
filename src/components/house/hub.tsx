@@ -36,6 +36,7 @@ import { SpyRegionalTurnsPanel } from './espionage/spy-regional-turns-panel';
 import {SpyDefensePanel,SpyAgentManagement} from './espionage/spy-house-management';
 import {SpyPlayerDossiers} from './espionage/spy-dossier-panel';
 import { Vassals } from './vassals';
+import { FortuneResult } from './fortune-result';
 import { FortunePanel } from './fortune-panel';
 import { HouseCoverage } from './coverage';
 import { HouseCodex } from './codex';
@@ -52,7 +53,8 @@ export function NobleHouseHub(props:Props) {
   const load=useServerFn(loadHouseHub),fetchFull=useServerFn(loadHouseLedger),operation=useServerFn(houseOperation),qc=useQueryClient();
   // A Cloud request already has a deadline. Never multiply a stalled 18-second
   // request with React Query's automatic retries; offer explicit recovery.
-  const query=useQuery({queryKey:['noble-house',props.house.id],
+  const [part]=useUrlParam('parte','overview');
+  const query=useQuery({refetchInterval:part==='fortune'?25000:false,queryKey:['noble-house',props.house.id],
     queryFn:()=>load({data:{houseId:props.house.id}}),retry:false});
   const globalCalendar=useCampaignTime();
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(false);
@@ -69,7 +71,7 @@ export function NobleHouseHub(props:Props) {
     setMessage('Ficha em modo somente leitura.');
     setError(true);return false;
   }
-  if(isMonthSensitiveHouseAction(action)){const ready=houseMonthlyOperationReadiness(query.data.state,globalCalendar.isError?null:globalCalendar.data??null);if(!ready.allowed){setMessage(ready.message);setError(true);return false;}}lock.current=true;setBusy(true);setError(false);const payload=JSON.stringify({houseId:props.house.id,action,args,explanation});if(retry.current?.payload!==payload)retry.current={payload,key:crypto.randomUUID()};const key=retry.current.key;try{await operation({data:{houseId:props.house.id,version:query.data.version,key,action,args,explanation}});retry.current=null;await qc.invalidateQueries({queryKey:['noble-house',props.house.id]});setMessage('Salvo no site. Histórico preservado.');return true;}catch(e){setMessage(e instanceof Error?e.message:'Não foi possível salvar.');setError(true);return false;}finally{lock.current=false;setBusy(false);}},[query.data,operation,props.house.id,props.representationMode,qc,globalCalendar.data,globalCalendar.isError,houseOperationsWritable]);
+  if(isMonthSensitiveHouseAction(action)){const ready=houseMonthlyOperationReadiness(query.data.state,globalCalendar.isError?null:globalCalendar.data??null);if(!ready.allowed){setMessage(ready.message);setError(true);return false;}}lock.current=true;setBusy(true);setError(false);const payload=JSON.stringify({houseId:props.house.id,action,args,explanation});if(retry.current?.payload!==payload)retry.current={payload,key:crypto.randomUUID()};const key=retry.current.key;try{await operation({data:{houseId:props.house.id,version:query.data.version,key,action,args,explanation}});retry.current=null;await qc.invalidateQueries({queryKey:['noble-house',props.house.id]});if(action==='fortune'||action==='alternative'||action==='spend_influence')void qc.invalidateQueries({queryKey:['fortune-board']});setMessage('Salvo no site. Histórico preservado.');return true;}catch(e){setMessage(e instanceof Error?e.message:'Não foi possível salvar.');setError(true);return false;}finally{lock.current=false;setBusy(false);}},[query.data,operation,props.house.id,props.representationMode,qc,globalCalendar.data,globalCalendar.isError,houseOperationsWritable]);
   if(query.isPending)return <p role="status">Consultando a ficha da casa…</p>;
   if(query.error||!query.data)return <div role="alert"><p>{query.error?.message??'Ficha indisponível'}</p><Button type="button" onClick={()=>void query.refetch()}>Tentar novamente</Button></div>;
   return <HouseWorkspace key={props.house.id} {...props} canEdit={props.representationMode?false:props.canEdit} houseOperationsWritable={houseOperationsWritable} houseRulesWritable={houseRulesWritable} state={query.data.state} catalog={query.data.catalog} houses={query.data.houses} admin={query.data.admin&&!props.representationMode} canEditAttributes={query.data.canEditAttributes&&!props.representationMode} version={query.data.version} ledger={query.data.ledger} globalCalendar={globalCalendar.isError?null:globalCalendar.data??null} calendarError={globalCalendar.isError} fetchFullLedger={()=>fetchFull({data:{houseId:props.house.id}})} busy={busy} message={message} error={error} run={run}/>;
@@ -91,6 +93,7 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
   const active=state.holdings.filter(h=>h.status==='active'),projects=state.projects.filter(p=>p.status==='building');
   const drift=globalCalendar?calendarDrift(state.month,globalCalendar):null;
   const monthly=houseMonthlyOperationReadiness(state,globalCalendar);
+  const currentFortune=state.fortunes.find(f=>f.month===state.month);
   const monthlyCanEdit=canEdit&&monthly.allowed;
   const saveDraft=useCallback((args:Record<string,unknown>)=>run('draft',args),[run]);
   const heraldicHouse=heraldicHouseKey(house.name);
@@ -108,7 +111,7 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
           <Button disabled={busy}>Conciliar período da Casa</Button>
         </form>
       </details>}
-      {section==='overview'&&<>{admin&&houseOperationsWritable&&<AdminHouseEditor key={version} state={state} busy={busy}
+      {section==='overview'&&<>{currentFortune&&<section><h3>{t('luck.title')} · {campaignMonth(state.month)}</h3><FortuneResult value={currentFortune}/></section>}{admin&&houseOperationsWritable&&<AdminHouseEditor key={version} state={state} busy={busy}
        onSave={(args,reason)=>run('admin_edit',args,reason)}/>}
        {admin&&houseOperationsWritable&&<HoldingsReadyEditor key={'holdings-'+version} state={state} busy={busy}
         onSave={(items,reason)=>run('holdings_ready',{items},reason)}/>}
@@ -249,7 +252,7 @@ function HouseWorkspace({npcManager,representationMode,house,canEdit:playerCanEd
       {p.status==='building'&&<> · {t('workspace.house.estimate')} {campaignMonth(p.start+p.duration+p.modifier)}</>}</p>
      {projectTemporalNotice(p,state.month,drift?.current??state.month)==='due_for_review'&&
        <p className="house-caption" role="status">{t('workspace.house.due')}</p>}<details><summary>Dados e início</summary><p>{campaignMonth(p.start)} · dados: {p.dice.join(', ')||'Sem dados'} · modificador {p.modifier}</p></details></article>)}</>}
-      {section==='fortune'&&<FortunePanel state={state} admin={admin&&monthly.allowed} canEdit={monthlyCanEdit} busy={busy} run={run}/>}
+      {section==='fortune'&&<FortunePanel key={state.month} records={records} state={state} admin={admin&&houseOperationsWritable&&monthly.allowed} canEdit={monthlyCanEdit} busy={busy} run={run}/>}
       {admin&&section==='kingdom'&&<KingdomDashboard/>}
        {section==='rules'&&<><HouseCodex/>{admin&&firebaseWorkspaceClient()!==null&&<RuleEditor catalog={catalog} houseId={house.id} writable={houseRulesWritable}/>}</>}
        {admin&&section==='reconciliation'&&<HouseReconciliation houses={[house]} records={records} admin={admin}/>}
