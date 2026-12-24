@@ -19,7 +19,8 @@ import type { RecordRow } from "./shared";
 import type { Panel } from "./panel-data";
 import { RecordEditor } from "./records";
 import { FichaCasaForm } from "./ficha-form";
-import {CharacterV2PlayerSheet} from '@/components/character-v2/player-sheet';
+import {ImportedEditor} from '@/components/character-v2/imported-editor';
+import {CharacterV2PlayerSheet,buildCharacterPlayerPreview} from '@/components/character-v2/player-sheet';
 
 export function FichaTab({
   current,
@@ -46,7 +47,7 @@ export function FichaTab({
   const [creating,setCreating]=useState(false);
   const load=useServerFn(loadHouseHub);
   const {data:sheetData}=useQuery({queryKey:['noble-house',current.id],enabled:view==='character'&&canEdit,queryFn:()=>load({data:{houseId:current.id}})});
-  const statusCap=sheetData?maxHouseStatus(balances(sheetData.state).total.influence):10;
+  const statusCap=sheetData?maxHouseStatus(balances(sheetData.state).total.influence):null;
   const {data:ages}=useQuery({
    queryKey:['house-character-ages',current.id],
    enabled:view==='character',
@@ -67,9 +68,9 @@ export function FichaTab({
      :t('workspace.player.unconfirmedAge')} · {age.as_of_year} CV
    </p>;
   };
-  const structured=records.map(row=>({row,sheet:parseChronicleSheet(row.content)})).filter((x):x is {row:RecordRow;sheet:NonNullable<typeof x.sheet>}=>x.sheet!==null);
+  const structured=records.filter(r=>r.kind==="character"&&!isArchivedCourtNpc(r)).map(row=>({row,sheet:parseChronicleSheet(row.content)})).filter((x):x is {row:RecordRow;sheet:NonNullable<typeof x.sheet>}=>x.sheet!==null);
   const fichaCasa = records.find((r) => isFichaCasa(r.title, r.content));
-  const fichaLorde = records.find((r) => isFichaPersonagem(r.title, r.content)&&!parseChronicleSheet(r.content));
+  const imported = records.filter((r) => !isArchivedCourtNpc(r)&&isFichaPersonagem(r.title, r.content)&&!parseChronicleSheet(r.content));
   const npcs = records.filter(
     (r) =>
       r.kind === "character" && !isArchivedCourtNpc(r) && !isFichaPersonagem(r.title, r.content) && !portraitPath(r.content),
@@ -132,42 +133,30 @@ export function FichaTab({
       )}
       {view === "character" && (
         <>
-          <h2>{t('workspace.player.characters')}</h2>
-          {canEdit&&<div className="campaign-actions">
-            <Button type="button" variant="outline" onClick={()=>setCreating(v=>!v)}>
-              {creating?'Fechar criação':'Criar personagem'}
-            </Button>
-          </div>}
+          <header className="lord-banner">
+            <div><small>{current.name}</small><h2>{t('lord.lord')}</h2>
+            {!creating&&!structured.length&&!imported.length&&<p>{t(canEdit?'lord.empty':'workspace.player.noCharacter')}</p>}</div>
+            {canEdit&&!creating&&!editingId&&<Button onClick={()=>setCreating(true)}>{t(structured.length||imported.length?'lord.another':'lord.new')}</Button>}
+          </header>
           {canEdit&&creating&&<ChronicleCharacterEditor key={'create-'+current.id}
             houseId={current.id} houseName={current.name} playerId={playerId}
-            canEdit={canEdit} statusCap={statusCap} onSave={()=>{setCreating(false);onSave();}}/>}
-          {structured.map(({row,sheet})=><div key={row.id+'-'+row.version}>
-            {ageLine(row.id)}
-            <CharacterV2PlayerSheet record={row} houseId={current.id} canEdit={canEdit}
-              onEdit={()=>setEditingId(id=>id===row.id?null:row.id)}/>
-            {canEdit&&editingId===row.id&&<div className="character-v2-editor">
-              <ChronicleCharacterEditor key={'edit-'+row.id} row={row} initial={sheet}
-                houseId={current.id} houseName={current.name} playerId={playerId}
-                canEdit={canEdit} startEditing statusCap={statusCap}
-                onSave={()=>{setEditingId(null);onSave();}}/>
-            </div>}
-          </div>)}
-          {fichaLorde&&<h2>Ficha do Lorde</h2>}
-          {fichaLorde ? (
-            <>
-              {ageLine(fichaLorde.id)}
-              <CharacterV2PlayerSheet record={fichaLorde} houseId={current.id}
-                canEdit={canEdit} onEdit={()=>setEditingId(id=>id===fichaLorde.id?null:fichaLorde.id)}/>
-              {canEdit&&editingId===fichaLorde.id&&<div className="character-v2-editor">
-                <p className="text-sm">{t('workspace.character.edit')}</p>
-                <RecordEditor key={'edit-'+fichaLorde.id} row={fichaLorde}
-                  canEdit={canEdit} initiallyEditing onSave={()=>{setEditingId(null);onSave();}}/>
-              </div>}
-            </>
-          ) : (
-            structured.length===0&&<p className="campaign-empty">{t('workspace.player.noCharacter')}</p>
-          )}
-          <h2>Corte</h2>
+            canEdit={canEdit} statusCap={statusCap} onCancel={()=>setCreating(false)} onSave={()=>{setCreating(false);onSave();}}/>}
+          {[...structured,...imported.map(row=>({row,sheet:null}))].map(({row,sheet})=>{
+            const close=()=>setEditingId(null)
+            const saved=()=>{close();onSave()}
+            const editable=canEdit&&!creating&&(!editingId||editingId===row.id)
+            return <div key={row.id} className="my-4">
+              {ageLine(row.id)}
+              {editable&&editingId===row.id?
+                sheet?<ChronicleCharacterEditor row={row} initial={sheet} houseId={current.id} houseName={current.name}
+                  playerId={playerId} canEdit={canEdit} statusCap={statusCap} onCancel={close} onSave={saved}/>:
+                  <ImportedEditor row={row} onCancel={close} onSave={saved} cap={statusCap}/>:
+                buildCharacterPlayerPreview(row,current.id)?
+                  <CharacterV2PlayerSheet record={row} houseId={current.id} canEdit={editable} onEdit={()=>setEditingId(row.id)}/>:
+                  <RecordEditor key={row.version} row={row} canEdit={editable} onSave={onSave}/>}
+            </div>
+          })}
+          <details className="campaign-add"><summary>Corte ({npcs.length})</summary>
           {npcs.length === 0 && (
             <p className="campaign-empty">
               {t('workspace.player.emptyCourt')}
@@ -181,7 +170,7 @@ export function FichaTab({
               {canEdit && <RecordEditor row={r} canEdit={canEdit} onSave={onSave} />}
             </details>
           ))}
-
+          </details>
         </>
       )}
     </section>

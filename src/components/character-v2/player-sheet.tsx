@@ -1,3 +1,6 @@
+import {LordDetails} from './lord-details'
+import {parseChronicleSheet,chronicleStats} from '@/lib/house/character-sheet'
+import {lordDetails} from '@/lib/character-v2/lord'
 import {useTranslation} from '@/lib/i18n/context';
 import {parseFichaPersonagem} from '@/lib/ficha';
 import {readCharacterV2} from '@/lib/character-v2/read-adapter';
@@ -59,7 +62,10 @@ export function buildCharacterPlayerPreview(record:CharacterRecord,houseId:strin
   }
  }
  const derived=resolveCharacterDerived(character);
+ const saved=parseChronicleSheet(record.content)
  const stats:CharacterPreviewStat[]=STATS.map(key=>{
+  if(saved&&key==='combatDefense')return {key,label:statLabels[key]!,value:chronicleStats(saved).combatDefense,reason:'Inclui escudo e penalidade de armadura.'}
+  if(saved&&key==='movement')return {key,label:statLabels[key]+' (m)',value:saved.movement,reason:'Movimento declarado.'}
   const required=STAT_DEPS[key];
   const missing=required?.filter(id=>!known.has(id))??[];
   // Movimento/Corrida exigem equipamento, Volume e benefícios homologados.
@@ -100,6 +106,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
  const preview=buildCharacterPlayerPreview(record,houseId);
  if(!preview)return null;
  const {character,known,stats,specializations,traitNotes}=preview;
+ const sheet=parseChronicleSheet(record.content)
  const sourceVersion=preview.sourceVersion;
  async function download(){
   if(downloading)return;
@@ -119,6 +126,8 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
    write(t('workspace.player.pdfVersion',{version:sourceVersion}));
    write('Indicadores',true);
    stats.forEach(st=>write(st.label+': '+(st.value===null?'A conferir':st.value)));
+   if(sheet)lordDetails(sheet).forEach(([key,v])=>write(t(key.includes('.')?key:'lord.'+key)+': '+v))
+   specializations.forEach(x=>write(x.label+': '+x.value))
    write('Habilidades',true);
    CHARACTER_SKILL_IDS.forEach(id=>write(CHARACTER_SKILL_LABELS[id]+': '+(known.has(id)?character.skillRanks[id]:'A conferir')));
    write('Qualidades e defeitos',true);
@@ -145,6 +154,7 @@ export function CharacterV2PlayerSheet({record,houseId,canEdit=false,onEdit}:{
     </Button>
    </div>
   </header>
+  {sheet&&<LordDetails sheet={sheet}/>}
   <section className="character-v2-section" aria-label="Indicadores derivados da ficha">
    <h4>Indicadores</h4>
    <dl className="character-v2-stats">

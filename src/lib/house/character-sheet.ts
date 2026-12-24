@@ -2,6 +2,10 @@ import {parseDate} from '@/lib/calendar/harptos';
 export const CHARACTER_SKILLS=['Agilidade','Atletismo','Briga','Conhecimento','Cura','Enganação','Furtividade','Guerra','Idioma','Ladinagem','Lidar com Animais','Luta','Percepção','Persuasão','Pontaria','Sobrevivência','Status','Vigor','Vontade'] as const;
 export type CharacterSkill=typeof CHARACTER_SKILLS[number];
 export type ChronicleSheet={
+ ageGroup?:import('../character-v2/creation').AgeGroup;
+ training?:import('../character-v2/creation').CreationSpecialty[];
+ goal?:string;motive?:string;virtue?:string;vice?:string;story?:string;gearNotes?:string;condition?:string;
+ healthNow?:number|null;calmNow?:number|null;
  version:1;name:string;role:string;skills:Record<CharacterSkill,number>;
  birthYear?:number|null;birthDate?:string;
  cunning:number;shield:number;armorPenalty:number;movement:number;
@@ -19,7 +23,7 @@ export function parseChronicleSheet(content:string):ChronicleSheet|null{
   if(raw.version!==1||typeof raw.name!=='string'||!raw.skills)return null;
   const defaults=blankChronicleSheet();
   const skills=Object.fromEntries(CHARACTER_SKILLS.map(s=>[s,Number(raw.skills?.[s]??2)])) as ChronicleSheet['skills'];
-  return {...defaults,...raw,skills};
+  return {...defaults,...raw,skills:{...raw.skills,...skills}};
  }catch{return null;}
 }
 export function serializeChronicleSheet(sheet:ChronicleSheet):string{
