@@ -17,7 +17,7 @@ import type {EditorLetter,LetterState} from '@/lib/newspaper/letters';
 import {LETTERS_KEY,applyLetterDecision,uniqueLetters,type LetterPage as NewspaperLetterPage} from '@/lib/newspaper/letter-pages';
 import {
  copyCommissionImageToEdition,createNewspaperEdition,deleteNewspaperDraft,getHouseNames,getNewspaperCommissions,rejectNewspaperCommission,
- getNewspaperEditions,getNewspaperReceipts,getNewspaperRevisions,getNewspaperStaff,saveNewspaperStaff,
+ getNewspaperEditions,getNewspaperRevisions,getNewspaperStaff,saveNewspaperStaff,
  deleteNewspaperStaff,reorderNewspaperStaff,uploadStaffPhoto,saveNewspaperStaffWithPhoto,getStoryModels,saveStoryModel,deleteStoryModel,deleteNewspaperEdition,
  markNewspaperRead,markNewspaperUnread,updateNewspaperEdition,uploadNewspaperAsset,
  getNewspaperSettings,saveNewspaperSettings,getPublicHubDate,getPublicNewspaperReadCounts,getNewspaperLetters,reviewNewspaperLetter,reuploadEngravingImage,
@@ -46,25 +46,7 @@ import {
 } from '@/lib/newspaper/editing';
 import './newspaper.css';
 
-export function useUnreadNewspaperCount(userId:string,enabled=true){
- const editions=useQuery({queryKey:['campaign-newspapers',userId],
-  queryFn:getNewspaperEditions,enabled,refetchInterval:30_000});
- const receipts=useQuery({queryKey:['campaign-newspaper-reads',userId],
-  queryFn:getNewspaperReceipts,enabled,refetchInterval:30_000});
- const count=useMemo(()=>{
-  if(!editions.data||!receipts.data)return 0;
-  const mine=new Map(receipts.data.filter(r=>r.user_id===userId).map(r=>[r.newspaper_id,r]));
-  return editions.data.filter(e=>newspaperIsUnread(e,mine.get(e.id))).length;
- },[editions.data,receipts.data,userId]);
- return {count,editions,receipts};
-}
-
-/** Respostas (publicação ou recusa) que a Casa ainda não viu: alimenta o aviso na aba Jornal. */
-export function useUnseenCommissionAnswers(userId:string,enabled=true){
- const query=useQuery({queryKey:['campaign-newspaper-commissions',userId],
-  queryFn:getNewspaperCommissions,enabled,refetchInterval:30_000});
- return (query.data??[]).filter(c=>c.state!=='pending'&&!c.seen_at).length;
-}
+import {useUnreadNewspaperCount} from './newspaper-notifications';
 function cloneEditableEdition(edition:NewspaperEdition){
  return {...edition,blocks:safeNewspaperBlocks(edition.blocks)};
 }

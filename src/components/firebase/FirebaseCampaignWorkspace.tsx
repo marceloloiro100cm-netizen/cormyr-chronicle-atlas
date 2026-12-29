@@ -1,3 +1,4 @@
+import {CouncilTabBoundary} from '@/components/players/CouncilTabBoundary';
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {PlayersArea} from '@/components/players/players-workspace';
@@ -64,9 +65,11 @@ export default function FirebaseCampaignWorkspace({profile, memberHouseIds, onSi
     {profile==='jogador'&&relationsOpen&&
       <main className="min-h-screen bg-[#f8f2e7] px-3 py-5 sm:px-6">
         <div className="mx-auto max-w-6xl">
+          <CouncilTabBoundary>
           <Suspense fallback={<p role="status">Carregando Relações Diplomáticas…</p>}>
             <FirebaseRelationsAudiencePanel/>
           </Suspense>
+          </CouncilTabBoundary>
         </div>
       </main>}
     {profile==='narrador'&&narratorSection==='missivas'&&

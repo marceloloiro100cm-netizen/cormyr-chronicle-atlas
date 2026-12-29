@@ -163,3 +163,13 @@ it('Lote 25: correspondência cacheada é ocultada se o acesso histórico foi re
  // Public annual observances still render; no private cached letter is reused.
  expect(screen.getByRole('button',{name:/^1 de Hammer/})).toBeInTheDocument();
 });
+
+it('permite repetir a consulta da data antes de buscar as missivas do mês',async()=>{
+ mock.rpc.mockResolvedValueOnce({data:null,error:new Error('offline')});
+ mount();
+ expect(await screen.findByRole('alert')).toHaveTextContent('Calendário oficial indisponível');
+ expect(mock.rpc).not.toHaveBeenCalledWith('calendar_mail_events');
+ fireEvent.click(screen.getByRole('button',{name:'Tentar de novo'}));
+ expect(await screen.findByText('2ª désdia · Hammer · 1522 CV')).toBeVisible();
+ expect(await screen.findByRole('button',{name:/^2 de Hammer.*1 evento/})).toBeVisible();
+});

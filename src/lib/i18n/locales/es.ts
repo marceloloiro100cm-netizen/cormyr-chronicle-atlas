@@ -145,6 +145,8 @@ export const es = {
   workspace: {
     player: {
       alreadySent: "Envío ya registrado. No se envió otra copia.",
+      tabError: "No se pudo abrir esta pestaña. Puedes usar las demás o recargar la página.",
+      reload: "Recargar página",
       oneRecipient: "1 destinatario",
       manyRecipients: "{{count}} destinatarios",
       draftSaved: "Borrador guardado para {{recipients}}.",
