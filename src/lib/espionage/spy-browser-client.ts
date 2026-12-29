@@ -46,13 +46,8 @@ const spyMissionTimelineSchema=z.array(z.object({
  objective:z.enum(['house_resources','army','possessions']),
 }).strict()).max(5000);
 
-export async function readSpyHouseManagementBrowser(houseId:string):Promise<SpyManagement>{
- const result=await houseRpc('spy_house_management',houseId);
- const parsed=spyManagementSchema.safeParse(result);
- if(!parsed.success||parsed.data.houseId!==houseId)
-  throw new Error('Resposta do cadastro de agentes inconsistente.');
+async function readAvailableWealth(houseId:string){
  // Resource estimate is optional UI data and never grants purchase authority.
- // PostgreSQL checks actual Wealth atomically during purchase.
  let availableWealth:number|null=null;
  try{
   const sheet=await workspaceDb.from('noble_house_sheets')
@@ -62,11 +57,20 @@ export async function readSpyHouseManagementBrowser(houseId:string):Promise<SpyM
    if(Number.isSafeInteger(total))availableWealth=total;
   }
  }catch{/* The roster is valid even if an auxiliary balance read fails. */}
- // This UI reads PostgreSQL directly; map official catalog IDs to local
- // assets even before the idempotent SQL URL reconciliation is executed.
- // Assignments and per-house availability stay as supplied by the RPC.
- const timelines=spyMissionTimelineSchema.safeParse(
-  await houseRpc('spy_house_mission_timeline',houseId));
+ return availableWealth;
+}
+
+export async function readSpyHouseManagementBrowser(houseId:string):Promise<SpyManagement>{
+ const result=await houseRpc('spy_house_management',houseId);
+ const parsed=spyManagementSchema.safeParse(result);
+ if(!parsed.success||parsed.data.houseId!==houseId)
+  throw new Error('Resposta do cadastro de agentes inconsistente.');
+ // Both reads depend on the validated roster, but not on each other.
+ const [availableWealth,timelineRows]=await Promise.all([
+  readAvailableWealth(houseId),
+  houseRpc('spy_house_mission_timeline',houseId),
+ ]);
+ const timelines=spyMissionTimelineSchema.safeParse(timelineRows);
  if(!timelines.success)throw new Error('Cronograma de missões inconsistente.');
  const byOperation=new Map(timelines.data.map(t=>[t.operationId,t]));
  const operations=parsed.data.operations.map(op=>{

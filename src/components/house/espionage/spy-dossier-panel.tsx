@@ -53,7 +53,7 @@ function DossierView({dossier,narrator=false}:{dossier:SpyDossier;narrator?:bool
   <div className="spy-dossier-tabs" role="group" aria-label="Modalidade do dossiê">
    {SPY_INTELLIGENCE_OBJECTIVES.map(item=><Button asChild key={item.id}
     variant={tab===item.id?'default':'outline'}><a aria-current={tab===item.id?'page':undefined}
-    {...urlLinkProps({modalidade:item.id==='house_resources'?null:item.id})}>{item.id==='army'?<Swords size={16}/>:item.id==='possessions'?<Castle size={16}/>:<Shield size={16}/>}
+    {...urlLinkProps({dossie:dossier.id,modalidade:item.id==='house_resources'?null:item.id})}>{item.id==='army'?<Swords size={16}/>:item.id==='possessions'?<Castle size={16}/>:<Shield size={16}/>}
     {item.label}</a></Button>)}
   </div>
   <div className="spy-dossier-sheet-body">
@@ -119,14 +119,19 @@ function DossierCollection({dossiers,title,summary,onRefresh,refreshing=false}:{
  const time=useCampaignTime();
  const officialDate=time.data&&!time.isError?dateKey(time.data):null;
  const [sort,setSort]=useState<SpyDossierSort>('recent');
- const [page,setPage]=useState(1);
+ const resetSelection=()=>setUrlParams({dossie:null,modalidade:null},{replace:true});
  const regions=[...new Set(dossiers.map(d=>d.targetRegion??'').filter(Boolean))].sort();
  const visible=filterSpyDossiers(dossiers,{
   targetSearch:targetFilter,region:regionFilter,progress,sort,
   freshness,officialDate,
  });
- const paged=paginateSpyDossiers(visible,page,12);
- const chosen=paged.items.find(d=>d.id===selected)??paged.items[0];
+ // Resolve a direct link against every visible record before taking a page.
+ // Page changes select a real record so reload, Back and new tabs agree.
+ const pageSize=12;
+ const index=Math.max(0,visible.findIndex(d=>d.id===selected));
+ const chosen=visible[index];
+ const paged=paginateSpyDossiers(visible,1+Math.floor(index/pageSize),pageSize);
+ const openPage=(page:number)=>setSelected(visible[(page-1)*pageSize]?.id??'');
  return <section className="house-panel spy-dossier-panel" aria-label={title}>
   <div className="house-section-heading"><div>
    <p className="campaign-eyebrow">CORMYR · INTELIGÊNCIA</p>
@@ -135,18 +140,18 @@ function DossierCollection({dossiers,title,summary,onRefresh,refreshing=false}:{
   </div>{onRefresh&&<Button type="button" variant="outline" disabled={refreshing}
    onClick={onRefresh}><RefreshCw size={16}/>{refreshing?'Atualizando…':'Atualizar dossiês'}</Button>}</div>
   <div className="spy-dossier-filters">
-   <label>Casa-alvo<input value={targetFilter} onChange={e=>{setTargetFilter(e.target.value);setPage(1);}}
+   <label>Casa-alvo<input value={targetFilter} onChange={e=>{setTargetFilter(e.target.value);resetSelection();}}
     placeholder="Pesquisar casa nobre"/></label>
-   <label>Região<select value={regionFilter} onChange={e=>{setRegionFilter(e.target.value);setPage(1);}}>
+   <label>Região<select value={regionFilter} onChange={e=>{setRegionFilter(e.target.value);resetSelection();}}>
     <option value="">Todas</option>{regions.map(region=><option value={region} key={region}>{region}</option>)}
    </select></label>
-   <label>Recursos<select value={progress} onChange={e=>{setProgress(e.target.value as SpyDossierProgress);setPage(1);}}>
+   <label>Recursos<select value={progress} onChange={e=>{setProgress(e.target.value as SpyDossierProgress);resetSelection();}}>
     <option value="all">Todos</option>
     <option value="incomplete">Incompletos</option>
     <option value="complete">7/7 completos</option>
    </select></label>
    <label>Atualidade<select value={freshness}
-    onChange={e=>{setFreshness(e.target.value as SpyDossierFreshness);setPage(1);}}>
+    onChange={e=>{setFreshness(e.target.value as SpyDossierFreshness);resetSelection();}}>
     <option value="all">Todas</option>
     <option value="recent">Até 30 dias</option>
     <option value="stale">Mais de 30 dias</option>
@@ -154,7 +159,7 @@ function DossierCollection({dossiers,title,summary,onRefresh,refreshing=false}:{
   </div>
   <div className="spy-dossier-toolbar">
    <span role="status">{visible.length} dossiê(s) encontrado(s)</span>
-   <label>Ordenar<select value={sort} onChange={e=>{setSort(e.target.value as SpyDossierSort);setPage(1);}}>
+   <label>Ordenar<select value={sort} onChange={e=>{setSort(e.target.value as SpyDossierSort);resetSelection();}}>
     <option value="recent">Atualizados recentemente</option>
     <option value="target">Nome da Casa-alvo</option>
    </select></label>
@@ -165,10 +170,10 @@ function DossierCollection({dossiers,title,summary,onRefresh,refreshing=false}:{
   </div>
   {paged.totalPages>1&&<div className="spy-dossier-pages">
    <Button type="button" variant="outline" disabled={paged.page===1}
-    onClick={()=>setPage(p=>p-1)}>Anterior</Button>
+    onClick={()=>openPage(paged.page-1)}>Anterior</Button>
    <span>Página {paged.page} de {paged.totalPages}</span>
    <Button type="button" variant="outline" disabled={paged.page===paged.totalPages}
-    onClick={()=>setPage(p=>p+1)}>Próxima</Button>
+    onClick={()=>openPage(paged.page+1)}>Próxima</Button>
   </div>}
   {chosen&&<DossierView key={chosen.id} dossier={chosen}/>}</>:
    <p className="house-caption">Nenhum dossiê encontrado. As informações surgem após missões homologadas.</p>}

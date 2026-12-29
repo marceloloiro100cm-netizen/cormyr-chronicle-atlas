@@ -1,3 +1,4 @@
+import {CouncilTabBoundary} from './CouncilTabBoundary';
 import {useTranslation} from '@/lib/i18n/context';
 import './player-workspace.css';
 import { useNavigate } from '@tanstack/react-router';
@@ -25,7 +26,7 @@ import {MissivasArea} from '@/components/players/chancelaria/MissivasArea';
 import {yourTurnCount,type MailRow,type ReplyRow} from '@/components/players/chancelaria/chancelaria-model';
 import {CouncilOpening} from '@/components/firebase/CouncilOpening';
 import {firebaseWorkspaceClient} from '@/lib/firebase-workspace/state';
-import {NewspaperHub,useUnreadNewspaperCount,useUnseenCommissionAnswers} from '@/components/newspaper/NewspaperHub';
+import {useUnreadNewspaperCount,useUnseenCommissionAnswers} from '@/components/newspaper/newspaper-notifications';
 import { HouseIdentity } from '@/components/players/house-identity';
 import {HousePlaylistButton} from '@/components/players/house-playlist-button';
 import {PlayerWeekDashboard} from '@/components/players/PlayerWeekDashboard';
@@ -36,6 +37,7 @@ import {NarratorCouncil} from '@/components/players/narrator/NarratorCouncil';
 import {NESTED_URL_PARAMS,hrefWithParams,isPlainLeftClick,readUrlParam,setUrlParams,useUrlParam,useUrlSearch} from '@/lib/navigation/url-state';
 
 // Módulos pesados carregados sob demanda por aba/seção para acelerar a abertura do Conselho.
+const NewspaperHub=lazy(()=>import('@/components/newspaper/NewspaperHub').then(m=>({default:m.NewspaperHub})));
 const FichaTab=lazy(()=>import('@/components/players/ficha-tab').then(m=>({default:m.FichaTab})));
 /** Teia do Narrador em modo de consulta, só para a Redação do Editor-Chefe. */
 const RedacaoTeia=lazy(()=>import('@/components/relations/FirebaseNarratorRelations')
@@ -52,6 +54,8 @@ const SpyNarratorDossiers=lazy(()=>import('@/components/house/espionage/spy-doss
 const tabLoading=<p role="status" className="py-4 text-sm opacity-75">Carregando módulo…</p>;
 /** Abas que pertencem à Casa e aparecem como seções dela. */
 const HOUSE_TABS=['casa','ficha','galeria','documentos'];
+
+
 
 /**
  * Área interna original da segunda temporada (Conselho dos jogadores, do
@@ -198,10 +202,10 @@ function EditorialWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;on
   // um item do menu da Redação, acima de Configurações.
   // A Teia de Relações entra no mesmo menu, em modo de consulta: o servidor
   // só libera as leituras ao Editor-Chefe e recusa qualquer escrita.
-  return <NewspaperHub userId={expectedUserId} editor editorial onSignout={()=>{void signout();}}
+  return <Suspense fallback={tabLoading}><NewspaperHub userId={expectedUserId} editor editorial onSignout={()=>{void signout();}}
     missivas={<EditorMailReader userId={expectedUserId}/>}
     {...(firebaseWorkspaceClient()!==null?{teia:<Suspense fallback={<p role="status">Carregando Teia de Relações…</p>}>
-      <RedacaoTeia/></Suspense>}:{})}/>;
+      <RedacaoTeia/></Suspense>}:{})}/></Suspense>;
 }
 function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSignOut:PlayersAreaProps['onSignOut']}){
   const {t}=useTranslation();
@@ -229,7 +233,9 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
   useUrlSearch();
   const [message,setMessage]=useState(''),[representing,setRepresenting]=useState(false),[representedTheme,setRepresentedTheme]=useState<HeraldicHouse|null>(null);
   // Jogador e Narrador abrem na Casa: a Mesa do Conselho é o resumo da semana.
-  const tab=tabParam||'casa';
+  // Bookmarks for retired tabs (e.g. batalha) must still open a usable panel.
+  const tab=HOUSE_TABS.includes(tabParam)||tabParam==='calendario'||
+    (!data?.admin&&(tabParam==='missivas'||tabParam==='jornal'))?tabParam:'casa';
   const setTab=(id:string)=>setTabParam(id);
   const setHouse=(id:string)=>setHouseParam(id);
   const setSection=(id:string)=>setSectionParam(id);
@@ -307,6 +313,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
     {HOUSE_TABS.includes(tab)&&<nav className="campaign-subtabs" aria-label="Seções da Casa">{[['casa','Resumo'],['ficha','Ficha'],['galeria','Galeria'],['documentos','Documentos']].map(([id,label])=>
       <a key={id} {...tabLink({aba:id??'casa'},()=>setTab(id??'casa'))} aria-current={tab===id?'page':undefined}>{data.admin?label:id==='casa'?t('workspace.player.overview'):playerTabs[id??'casa']}</a>)}</nav>}
     <Suspense fallback={tabLoading}>
+    <CouncilTabBoundary key={tab}>
     {tab==='casa'&&current&&<>{!data.admin&&<PlayerWeekDashboard house={current} data={data} unreadMail={unread} mailStatus={firebaseMode&&mailbox.isError?'error':firebaseMode&&mailbox.isPending?'loading':'ready'} newspaperUnread={newspaperUnread} weekFestivals={weekFestivals.festivals} onOpenTab={(nextTab,extra)=>setUrlParams({aba:nextTab,...(extra??{})},{reset:NESTED_URL_PARAMS})}/>}<section className="player-house-story">
       {current.region&&<p className="campaign-eyebrow">{current.region}</p>}
       <h2>{current.name}</h2><CampaignContent content={narrativeText(current.details)}/>
@@ -318,6 +325,7 @@ function PlayersWorkspace({expectedUserId,onSignOut}:{expectedUserId:string;onSi
     {tab==='documentos'&&current&&<><h2>{t('workspace.player.houseDocuments')}</h2><RecordList rows={data.records.filter(r=>r.house_id===current.id&&r.kind==='document')} canEdit={canEdit} onSave={afterSave}/>{canEdit&&<RecordForm houseId={current.id} playerId={me?.id} admin={data.admin} onSave={afterSave} kind="document"/>}</>}
     {tab==='jornal'&&!data.admin&&<NewspaperHub userId={data.user.id} editor={false} {...(current?{houseId:current.id}:{})}/>}
     {tab==='missivas'&&!data.admin&&(mailPanel??<MissivasArea data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}} classic={<MissivasTab data={data} me={me} onSave={afterSave} onError={setMessage} onManage={id=>{sessionStorage.setItem('campaign-selected-house',id);setUrlParams({casa:id,aba:'ficha'},{reset:NESTED_URL_PARAMS});}}/>}/>)}
+    </CouncilTabBoundary>
     </Suspense>
     </>;
   if(data.admin&&representing)return <CampaignShell heraldry={representedTheme}><Suspense fallback={tabLoading}><PlayerRepresentation onHouseTheme={setRepresentedTheme} onReturn={()=>{clearRepresentationQueryCache(qc);setRepresentedTheme(null);setRepresenting(false);void refresh();}}/></Suspense></CampaignShell>;

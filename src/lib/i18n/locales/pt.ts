@@ -145,6 +145,8 @@ export const pt = {
   workspace: {
     player: {
       alreadySent: "Envio já registrado. Nenhuma nova cópia foi enviada.",
+      tabError: "Não foi possível abrir esta aba. Você pode acessar as outras ou recarregar a página.",
+      reload: "Recarregar página",
       oneRecipient: "1 destinatário",
       manyRecipients: "{{count}} destinatários",
       draftSaved: "Rascunho salvo para {{recipients}}.",

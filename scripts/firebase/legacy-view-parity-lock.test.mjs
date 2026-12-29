@@ -299,16 +299,17 @@ import assert from 'node:assert/strict';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const originals={
+  // Jornal sob demanda, recuperação da navegação e isolamento de falhas por aba.
   // Abas traduzidas, identificação do painel do jogador e idade em linguagem de jogo.
-  'src/components/players/players-workspace.tsx':'457d8b4deecfcf86d35738c333ade588569859c7',
+  'src/components/players/players-workspace.tsx':'a61d77038153ae8696133a1a7b4decda75603aac',
   'src/components/players/narrator-missives-hub.tsx':'d3236164e211f061adef7494d4d84f627895cce1',
   'src/components/players/missivas-tab.tsx':'6ab89a4437ad309d54de1955ec1341bb8e43945a',
   'src/components/newspaper/NewspaperEditorialDesk.tsx':'a478a8dd2c4d1279c9d99e8833d5c9b42f6fe391',
-  'src/components/newspaper/NewspaperHub.tsx':'95c2c12d42682d3d0f1ad944202e7a15e636d18f',
+  'src/components/newspaper/NewspaperHub.tsx':'108cca8ec8309a42d6926f958cbc9a6c0163fd8e',
   'src/components/newspaper/newspaper-editorial.css':'223969e2352b362f2278463dd0307c11304b0f2a',
   'src/components/newspaper/NewspaperCanvas.tsx':'80592e9d9fdc7a3ac154a3ef1ecb9b0376b96a86',
   'src/components/players/admin-panel.tsx':'40400b1b7c042d0cfdbf4a3c1de14cc33d28dc81',
-  'src/components/players/ficha-tab.tsx':'feb55c1d9527ac598e30c305e5962ab96847c0e1',
+  'src/components/players/ficha-tab.tsx':'c8ec3b4a89244285ee3cb3d43fc1f9e636743f9f',
   'src/components/calendar/narrator-calendar.tsx':'5912f4941bb45e13ddc9c307365119a55fafb652',
 };
 for(const [path,expected] of Object.entries(originals)){

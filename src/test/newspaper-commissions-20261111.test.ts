@@ -127,7 +127,8 @@ describe('Melhorias do Jornal: acervo editável, agendamento, atalhos e recursos
   expect(desk).toContain('/newspaper/brasao_folha.webp');
   const css=read('src/components/newspaper/newspaper.css');
   expect(css).toContain('/newspaper/fonts/UnifrakturMaguntia-Book.woff');
-  expect(css).toContain('/newspaper/fonts/Cinzel-Variable.woff');
+  expect(read('src/styles.css')).toContain('/newspaper/fonts/Cinzel-Variable.woff');
+  expect(css).not.toContain('fonts.googleapis.com');
   expect(css.split('\n')[0]).not.toContain('UnifrakturMaguntia');
  });
 });

@@ -145,6 +145,8 @@ export const de = {
   workspace: {
     player: {
       alreadySent: "Bereits erfasst. Es wurde keine weitere Kopie versandt.",
+      tabError: "Dieser Tab konnte nicht geöffnet werden. Du kannst die anderen Tabs nutzen oder die Seite neu laden.",
+      reload: "Seite neu laden",
       oneRecipient: "1 Empfänger",
       manyRecipients: "{{count}} Empfänger",
       draftSaved: "Entwurf für {{recipients}} gespeichert.",
