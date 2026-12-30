@@ -1,6 +1,6 @@
 {
- "versao": "1d93f6364b43",
- "bytes": 32634089,
+ "versao": "9150583a9f47",
+ "bytes": 32665551,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -1838,6 +1838,9 @@
   "css/fontes.css": {
    "bytes": 304876
   },
+  "css/hall.css": {
+   "bytes": 6618
+  },
   "css/kit.css": {
    "bytes": 22293
   },
@@ -1848,7 +1851,7 @@
    "bytes": 24203
   },
   "index.html": {
-   "bytes": 3280
+   "bytes": 3362
   },
   "js/assets-data.js": {
    "bytes": 142794
@@ -1860,7 +1863,7 @@
    "bytes": 47971
   },
   "js/campanha.js": {
-   "bytes": 91668
+   "bytes": 92930
   },
   "js/carregador.js": {
    "bytes": 1736
@@ -1872,13 +1875,13 @@
    "bytes": 16405
   },
   "js/conquistas.js": {
-   "bytes": 10050
+   "bytes": 10062
   },
   "js/conta-telas.js": {
-   "bytes": 14331
+   "bytes": 14448
   },
   "js/conta.js": {
-   "bytes": 18842
+   "bytes": 21533
   },
   "js/jogo.js": {
    "bytes": 2743
@@ -1913,8 +1916,11 @@
   "js/ui-guia.js": {
    "bytes": 7236
   },
+  "js/ui-hall.js": {
+   "bytes": 20662
+  },
   "js/ui-livro.js": {
-   "bytes": 16547
+   "bytes": 16565
   },
   "js/ui-mapa.js": {
    "bytes": 66018

@@ -260,10 +260,11 @@ env:
     value: "true"
     availability:
       - RUNTIME
-  # Classificação entre jogadores (apelido e números da vitória, com consentimento).
+  # Hall dos Comandantes: apelido e resultados de todos os que jogam, para contas do site.
+  # Ligado em 30/12/2026 a pedido do proprietário. Decisões de cada um, só com consentimento.
   # Pode ficar desligada com o jogo aberto; patente e conquistas não dependem dela.
   - variable: CORMYR_FIREBASE_GAME_RANKING_ENABLED
-    value: "false"
+    value: "true"
     availability:
       - RUNTIME
   # Abrir o jogo a quem NÃO tem acesso ao site. Decisão do proprietário em 30/12/2026:

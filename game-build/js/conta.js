@@ -150,6 +150,22 @@
   }
   /* { ok, itens: [{ posicao, apelido, geral, dif, meses, baixas, pontos, voce }], voce } */
   async function rank(campanha) { const r = await pedir('classificacao', { campanha: campanha || primeira() }); return r.ok ? Object.assign({ ok: true }, r.corpo) : Object.assign({ itens: [], voce: null }, r); }
+  /* O livro de uma campanha encerrada: o estado final das últimas seis, só neste aparelho */
+  const LIVROS = 'guerras-cormyrianas:livros', livros = () => { try { return JSON.parse(raiz.localStorage.getItem(LIVROS)) || []; } catch (e) { return []; } };
+  function guardarLivro(id, c) { let l = [{ id, c: copia(c) }].concat(livros().filter(x => x.id !== id)).slice(0, 6); while (l.length) { try { raiz.localStorage.setItem(LIVROS, JSON.stringify(l)); return; } catch (e) { l = l.slice(0, -1); } } }
+  const livro = id => (livros().find(x => x.id === id) || {}).c || null;
+  /* Hall dos Comandantes. Sempre devolve { ok, dados }: sem conta ou sem rede, "dados" traz só este aparelho, no mesmo formato e sem inventar número */
+  async function hall(campanha) {
+    campanha = campanha || primeira(); const r = await pedir('hall', { campanha }); return r.ok ? { ok: true, dados: r.corpo } : { ok: false, motivo: r.motivo, dados: hallLocal(campanha) };
+  }
+  function hallLocal(id) {
+    const c = Q.CAMPANHAS[id] || {}, m = memoria(), l = m.partidas.filter(p => p.resumo.campanha === id), D = (raiz.DADOS && raiz.DADOS.ID === id && raiz.DADOS.CARTAS) || {}, un = x => (x || []).map(u => (c.unicas || {})[u]).filter(Boolean), conta = {};
+    l.forEach(p => ['unicas', 'unicasPerdidas'].forEach((k, i) => (p.resumo[k] || []).forEach(u => { const o = conta[u] = conta[u] || { nome: (c.unicas || {})[u] || u, vivas: 0, perdidas: 0 }; o[i ? 'perdidas' : 'vivas']++; })));
+    return { campanha: id, nome: c.nome || id, generais: c.generais || {}, dificuldades: c.dificuldades || {}, amostraMinima: 3, primeiras: l.length ? 1 : 0,
+      jogadores: l.length ? [{ id: 'aqui', nome: null, voce: true, patente: { id: patente().id, nome: patente().nome }, conquistas: feitas().length, campanhas: l.length, vitorias: l.filter(p => p.resumo.venceu).length, emCurso: null, partidas: l.map(p => Object.assign({}, p.resumo, { em: p.em, pontos: null, conferida: true, unicas: un(p.resumo.unicas), unicasPerdidas: un(p.resumo.unicasPerdidas), decisoes: Object.fromEntries((p.resumo.decisoes || []).map(k => k.split('.'))) })) }] : [],
+      decisoes: Object.keys(D).filter(k => (D[k].opcoes || []).length > 1).map(k => ({ id: k, titulo: D[k].titulo, atos: (D[k].quando || {}).ato || [], arte: D[k].arte, total: 0, opcoes: D[k].opcoes.map((o, i, l) => ({ id: o.id || (o.marca && l.filter(x => x.marca === o.marca).length === 1 ? o.marca : `op${i + 1}`), nome: o.nome, n: null })) })),
+      unicas: Object.values(conta), conquistas: conquistas().map(q => ({ id: q.id, nome: q.nome, texto: q.ganha ? q.texto : q.dica, icone: q.icone, n: q.ganha ? 1 : 0, sua: !!q.ganha })) };
+  }
   /* Apaga tudo o que o jogo guardou desta pessoa no Atlas e o rastro dela neste aparelho. As campanhas salvas no aparelho ficam. */
   async function apagarTudo() {
     const conta = sessao().conta, r = await pedir('apagarTudo', { confirmacao: 'APAGAR' }); if (!r.ok) return r;
@@ -158,14 +174,14 @@
   const MOTIVOS = {
     'sem-conta': 'Entre com a sua conta para usar a nuvem.', 'fora-do-atlas': 'O login só existe no jogo aberto pelo Atlas de Cormyr.', network: 'Sem conexão. O jogo segue neste aparelho.', authentication_required: 'Sua sessão expirou. Entre de novo.', access_denied: 'Esta conta não tem mais acesso ao jogo.', too_many_requests: 'Muitos pedidos seguidos. Espere um pouco.',
     save_conflict: 'Outro aparelho salvou depois deste.', save_not_found: 'Não há nada salvo neste espaço.', save_too_large: 'Esta campanha ficou grande demais para a nuvem.', nickname_taken: 'Este apelido já tem dono.', nickname_reserved: 'Este apelido é reservado.', invalid_nickname: 'Use de 3 a 24 letras.', google_required: 'A classificação exige uma conta Google.',
-    impossible_result: 'O Atlas não reconheceu o resultado desta campanha.', ranking_disabled: 'A classificação está fechada.'
+    impossible_result: 'O Atlas não reconheceu o resultado desta campanha.', ranking_disabled: 'O Hall da comunidade está fechado.'
   };
   const motivo = k => MOTIVOS[k] || 'Não deu certo agora. Tente de novo em instantes.';
 
   raiz.CONTA = {
     estado, em, entrar, sair, atualizar, definirApelido, abrirPainel: () => { if (ponte) ponte.abrirConta(); }, voltarAoAtlas: () => { if (ponte) ponte.voltar(); }, motivo,
     partida, guardar, salvarNuvem, listar, vagas: listar, carregar, apagarVaga, resolver,
-    registrarFim, registrar: registrarFim, conquistas, patente, historico, rank, classificacao: rank, juntarLocais, apagarTudo,
+    registrarFim, registrar: registrarFim, conquistas, patente, historico, hall, guardarLivro, livro, rank, classificacao: rank, juntarLocais, apagarTudo,
     /* Diga como tirar o resumo do estado: CONTA.configurar({ resumo: c => C.resumoFinal(c) }) */
     configurar: o => { if (typeof o.resumo === 'function') resumoDe = o.resumo; }
   };

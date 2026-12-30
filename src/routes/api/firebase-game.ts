@@ -22,6 +22,7 @@ const ACTIONS:Readonly<Record<string,(s:GameAccountService,token:string,input:un
   encerrar:(s,t,i)=>s.finish(t,i),
   historico:(s,t)=>s.history(t),
   classificacao:(s,t,i)=>s.ranking(t,i),
+  hall:(s,t,i)=>s.hall(t,i),
   apagarTudo:(s,t,i)=>s.erase(t,i),
 };
 

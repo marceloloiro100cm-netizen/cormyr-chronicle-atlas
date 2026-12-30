@@ -10,7 +10,7 @@ export type GameSave={campanha:string;vaga:string;versao:number;salvoEm:string;a
   resumo:{geral:string;dif:string;meses:number;ano:number;lugares:number;lugaresTotal:number};
   anterior:{salvoEm:string;aparelho:string;versao:number}|null;
   nomes?:{campanha:string;geral:string;dificuldade:string}};
-export type GameProfile={apelido:string|null;publico:boolean;criadoEm:string;patente:GameRank;
+export type GameProfile={apelido:string|null;publico:boolean;hallOculto?:boolean;criadoEm:string;patente:GameRank;
   conta:{campanhas:number;vitoriasPorDif:Record<string,number>;geraisVencedores:string[]};
   conquistas:{id:string;em:string;campanha:string;nome?:string;texto?:string;icone?:string}[];salvos:GameSave[];classificacao:boolean;
   novo?:boolean;podeClassificar?:boolean};
@@ -28,6 +28,7 @@ export type GameAccountService={
   finish(token:string,input:Input):Promise<GameProfile&{repetida:boolean;novas:string[];partida:Record<string,unknown>}>;
   history(token:string):Promise<{partidas:Record<string,unknown>[]}>;
   ranking(token:string,input:Input):Promise<GameRanking>;
+  hall(token:string,input:Input):Promise<Record<string,unknown>>;
   erase(token:string,input:Input):Promise<{apagado:true}>;
 };
 export function createGameAccountService(options:{gate:GameGate;db:unknown;rankingEnabled?:boolean;

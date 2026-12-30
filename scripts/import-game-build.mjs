@@ -143,7 +143,7 @@ function openCampaigns(contents){
     const key=JSON.stringify(manifest.id);
     found.push({manifest,declared:read(`CONQUISTAS.CAMPANHAS[${key}]||null`),data:read(`(D=>({
       generais:D.GENERAIS,dificuldades:D.DIFICULDADES,unicas:D.UNICAS,lugares:D.NOS.length-1,conquistas:D.CONQUISTAS,
-      cartas:Object.values(D.CARTAS).map(c=>({titulo:c.titulo,opcoes:(c.opcoes||[]).map(o=>({nome:o.nome,marcas:[o.marca].concat(Object.values(o.sorteio||{}).map(x=>x&&x.marca)).filter(Boolean)}))}))
+      cartas:Object.entries(D.CARTAS).map(([id,c])=>({id,titulo:c.titulo,atos:(c.quando||{}).ato||[],arte:c.arte||null,opcoes:(c.opcoes||[]).map((o,i,l)=>({id:o.id||(o.marca&&l.filter(x=>x.marca===o.marca).length===1?o.marca:'op'+(i+1)),marca:o.marca||null,nome:o.nome,marcas:[o.marca].concat(Object.values(o.sorteio||{}).map(x=>x&&x.marca)).filter(Boolean)}))}))
     }))(CAMPANHAS.montar(${key}))`)});
   }
   if(!found.length)fail('Nenhuma campanha disponível em campanhas/indice.js.');
@@ -154,6 +154,9 @@ const names=object=>Object.fromEntries(Object.entries(object??{}).filter(([,v])=
 /** O que o conquistas.js da campanha declara vale mais; o que ele não diz sai dos dados do jogo. */
 function campaignContract({manifest,declared,data}){
   const marcas={},own=declared??{};
+  // Cartas com escolha, para o Hall dos Comandantes. A chave de cada decisão é "carta.opcao".
+  const decisoes=Object.fromEntries(data.cartas.filter(c=>c.opcoes.length>1).map(c=>[c.id,{titulo:c.titulo,atos:c.atos,arte:c.arte,
+    opcoes:c.opcoes.map(o=>({id:o.id,nome:String(o.nome).replace(/\.$/,''),...(o.marca?{marca:o.marca}:{})}))}]));
   for(const card of data.cartas)for(const option of card.opcoes)for(const mark of option.marcas)
     marcas[mark]??=`${card.titulo}: ${String(option.nome).replace(/\.$/,'')}`;
   const limits=own.limites??{};
@@ -161,7 +164,7 @@ function campaignContract({manifest,declared,data}){
     generais:{...names(data.generais),...own.generais},dificuldades:{...names(data.dificuldades),...own.dificuldades},
     limites:{vitoria:{...(declared?{}:DEFAULT_LIMITS.vitoria),...limits.vitoria},
       teto:{...DEFAULT_LIMITS.teto,lugares:data.lugares,lugaresTotal:data.lugares,...limits.teto}},
-    pontos:own.pontos??DEFAULT_POINTS,unicas:{...names(data.unicas),...own.unicas},marcas:{...marcas,...own.marcas},exclusivas:own.exclusivas??[]};
+    pontos:own.pontos??DEFAULT_POINTS,unicas:{...names(data.unicas),...own.unicas},marcas:{...marcas,...own.marcas},exclusivas:own.exclusivas??[],decisoes};
 }
 
 export function readContract(contents){
@@ -175,6 +178,10 @@ export function readContract(contents){
     for(const [kind,list] of Object.entries({geral:rest.generais,dificuldade:rest.dificuldades,marca:rest.marcas,'tropa única':rest.unicas}))
       for(const [key,text] of Object.entries(list))
         if(!/^[\w-]{1,40}$/.test(key)||typeof text!=='string'||!text||text.length>PHRASE_MAX)fail(`Campanha ${id}: ${kind} "${key}" sem frase ou com mais de ${PHRASE_MAX} letras.`);
+    for(const [card,d] of Object.entries(rest.decisoes)){
+      const keys=d.opcoes.map(o=>o.id);
+      if(!/^[\w-]{1,40}$/.test(card)||keys.some(k=>!/^[\w-]{1,40}$/.test(k))||new Set(keys).size!==keys.length)fail(`Campanha ${id}: carta ${card} com opção repetida ou id inválido.`);
+    }
     if(Object.keys(rest.marcas).length>MARKS_MAX)fail(`Campanha ${id}: mais de ${MARKS_MAX} marcas.`);
     for(const group of rest.exclusivas)for(const mark of group)if(!rest.marcas[mark])fail(`Campanha ${id}: marca sem frase, ${mark}`);
   }

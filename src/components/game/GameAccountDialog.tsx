@@ -18,6 +18,7 @@ export function GameAccountDialog({bridge,open,onOpenChange,onChanged}:{
   const [profile,setProfile]=useState<GameProfile|null>(null);
   const [nickname,setNickname]=useState('');
   const [listed,setListed]=useState(false);
+  const [hidden,setHidden]=useState(false);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [problem,setProblem]=useState('');
@@ -28,7 +29,7 @@ export function GameAccountDialog({bridge,open,onOpenChange,onChanged}:{
     setBusy(true);setMessage('');setProblem('');
     try{await action();}catch(e){setProblem(failure(e));}finally{setBusy(false);}
   }
-  const show=(p:GameProfile)=>{setProfile(p);setNickname(p.apelido??'');setListed(p.publico);};
+  const show=(p:GameProfile)=>{setProfile(p);setNickname(p.apelido??'');setListed(p.publico);setHidden(p.hallOculto===true);};
   useEffect(()=>{
     if(!open)return;
     setSure(false);setMessage('');
@@ -39,7 +40,7 @@ export function GameAccountDialog({bridge,open,onOpenChange,onChanged}:{
   const save=(event:FormEvent)=>{
     event.preventDefault();
     void run(async()=>{
-      show({...profile,...await bridge.profile('definirPerfil',{apelido:nickname,publico:listed})});
+      show({...profile,...await bridge.profile('definirPerfil',{apelido:nickname,publico:listed,hallOculto:hidden})});
       setMessage(g('saved'));onChanged();
     });
   };
@@ -71,12 +72,16 @@ export function GameAccountDialog({bridge,open,onOpenChange,onChanged}:{
               onChange={e=>setListed(e.target.checked)}/>
             <span>{g(profile.podeClassificar===false?'rankingNeedsGoogle':'showInRanking')}</span>
           </label>}
+          {profile.classificacao&&<label className="game-account-check">
+            <input type="checkbox" checked={hidden} onChange={e=>setHidden(e.target.checked)}/>
+            <span>{g('hideInHall')}</span>
+          </label>}
           <Button type="submit" disabled={busy}>{g(busy?'saving':'save')}</Button>
         </form>
       </>}
       {message&&<p role="status" className="game-account-ok">{message}</p>}
       {problem&&<p role="alert" className="game-account-problem">{problem}</p>}
-      <p className="game-account-note">{g('privacy')} {g('council')}</p>
+      <p className="game-account-note">{g('privacy')} {profile?.classificacao?g('hallPrivacy')+' ':''}{g('council')}</p>
       <div className="game-account-row">
         <Button type="button" variant="outline" onClick={()=>{onOpenChange(false);bridge.sair();}}>{g('signOut')}</Button>
         <small>{g('signOutHint')}</small>

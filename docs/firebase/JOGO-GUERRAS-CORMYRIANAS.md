@@ -9,7 +9,7 @@ As chaves ficam em `apphosting.yaml` e só o valor exato `"true"` liga.
 | Chave | O que faz | Valor |
 |---|---|---|
 | `CORMYR_FIREBASE_GAME_ENABLED` | Tudo: item do menu, página, arquivos e conta do jogador | `"true"` |
-| `CORMYR_FIREBASE_GAME_RANKING_ENABLED` | Classificação entre jogadores | `"false"` |
+| `CORMYR_FIREBASE_GAME_RANKING_ENABLED` | Hall dos Comandantes: resultados de todos os que jogam | `"true"` |
 | `CORMYR_FIREBASE_GAME_PUBLIC_ENABLED` | Abre o jogo a quem não tem acesso ao site | `"false"` |
 
 **Para tirar o jogo do ar:** troque o valor de `CORMYR_FIREBASE_GAME_ENABLED` para `"false"` e publique. O item some do menu, `/jogo` responde 503 e o resto do site não muda. Os salvos ficam guardados.
@@ -59,6 +59,15 @@ O repositório do site é público: quem o clona leva o jogo junto. O proprietá
 E-mail, nome e foto do Google nunca são gravados. A pessoa apaga tudo em "Sua conta". Para tirar alguém da classificação, ponha `rankBloqueado: true` no perfil dela.
 
 Salvos usam versão: se outro aparelho gravou depois, o servidor responde 409 e o jogador escolhe.
+
+## Hall dos Comandantes
+
+`POST /api/firebase-game` com `acao: hall` devolve os resultados de todas as contas ativas que já jogaram (`game-hall.mjs`). Não há coleção nova: lê `gameProfiles` e `history`, com um retrato de um minuto por instância.
+
+- **Aparece:** apelido, patente, conquistas e resultados. Sem apelido ou com `hallOculto`, a linha sai sem nome. Nunca saem uid, e-mail nem nome civil.
+- **Decisões de uma pessoa:** só com `publico: true`. As porcentagens somam a primeira campanha encerrada de cada um e só aparecem a partir de 3 comandantes.
+- **Registro antigo:** tem só marcas; a decisão conta quando toda opção daquela carta deixa marca própria. O resto fica em branco.
+- **Tirar alguém:** `rankBloqueado: true` no perfil. **Desligar o Hall:** a chave acima em `"false"`; o histórico pessoal continua.
 
 ## O que o servidor garante, e o que não
 

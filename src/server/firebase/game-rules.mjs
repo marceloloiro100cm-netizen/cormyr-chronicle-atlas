@@ -22,6 +22,14 @@ export function campaignOf(id,contract=GAME_CONTRACT){
   return contract.campanhas[id];
 }
 
+const DECISIONS=new WeakMap();
+/** Todas as decisões possíveis de uma campanha, "carta.opcao". */
+export function decisionKeys(campaign){
+  if(!DECISIONS.has(campaign))DECISIONS.set(campaign,Object.fromEntries(Object.entries(campaign.decisoes??{})
+    .flatMap(([card,d])=>d.opcoes.map(o=>[`${card}.${o.id}`,true]))));
+  return DECISIONS.get(campaign);
+}
+
 /** Resumo conferido: só os campos do contrato, com tipo, teto e coerência. */
 export function cleanSummary(input,contract=GAME_CONTRACT){
   if(!isObject(input))deny('invalid_summary');
@@ -38,12 +46,14 @@ export function cleanSummary(input,contract=GAME_CONTRACT){
     out[field]=value;
   }
   // Marca ou tropa que o servidor não conhece (jogo mais novo que o site) é ignorada.
-  const known={marcas:campaign.marcas,unicas:campaign.unicas??{},unicasPerdidas:campaign.unicas??{}};
+  const known={marcas:campaign.marcas,unicas:campaign.unicas??{},unicasPerdidas:campaign.unicas??{},decisoes:decisionKeys(campaign)};
   for(const field of contract.campos.lista){
     const list=input[field]??[];
     if(!Array.isArray(list)||list.length>200||list.some(x=>typeof x!=='string'))deny('invalid_summary');
     out[field]=[...new Set(list)].filter(x=>own(known[field],x)).sort();
   }
+  // Uma decisão por carta, e só uma.
+  if(out.decisoes){const seen=new Set();out.decisoes=out.decisoes.filter(k=>{const card=k.split('.')[0];return !seen.has(card)&&seen.add(card);});}
   const impossible=out.vitorias+out.derrotas>out.batalhas||out.batalhasAMao>out.batalhas||
     out.incursoes>out.vitorias||out.lugares>out.lugaresTotal||out.meses<1||
     out.unicas.some(x=>out.unicasPerdidas.includes(x))||

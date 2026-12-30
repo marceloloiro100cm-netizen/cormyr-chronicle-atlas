@@ -12,7 +12,7 @@
   const CAMPOS = {
     texto: ['campanha', 'geral', 'dif', 'motivo', 'titulo'],
     numero: ['versao', 'meses', 'ano', 'batalhas', 'vitorias', 'derrotas', 'batalhasAMao', 'baixas', 'recuperados', 'abatidos', 'incursoes', 'lugares', 'lugaresTotal', 'decretos', 'valas'],
-    lista: ['marcas', 'unicas', 'unicasPerdidas']
+    lista: ['marcas', 'decisoes', 'unicas', 'unicasPerdidas']
   };
 
   /* ---------- Patentes: a escada dos Dragões Púrpura ----------

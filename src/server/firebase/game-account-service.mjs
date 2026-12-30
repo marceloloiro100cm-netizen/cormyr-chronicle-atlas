@@ -11,9 +11,11 @@
  * gravado e falha se algum sair daqui.
  *
  * PRIVACIDADE: do token só se usa o uid. E-mail, nome e foto do Google nunca são
- * gravados nem devolvidos; a classificação mostra o apelido, e só com consentimento.
+ * gravados nem devolvidos. O Hall mostra apelido, patente e resultados a quem joga; decisões
+ * ligadas a uma pessoa, só com consentimento, e o apelido pode ser escondido (hallOculto).
  */
 import {createHash} from 'node:crypto';
+import {hallCache,readHall} from './game-hall.mjs';
 import {GAME_CONTRACT} from './game-contract.mjs';
 import {GameAccountError,RUN_ID,accountAfter,campaignOf,cleanNickname,cleanSummary,earnedAchievements,
   emptyAccount,gameCampaigns,leaderboardScore,nicknameKey,rankOf} from './game-rules.mjs';
@@ -52,7 +54,7 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
   const blank=()=>({schema:1,apelido:null,apelidoChave:null,publico:false,criadoEm:iso(),atualizadoEm:iso(),
     conta:emptyAccount(),conquistas:{},melhores:{},partidas:{},salvos:{},historico:0,limites:{}});
   const profileFrom=snap=>({...blank(),...(snap.exists?snap.data():{})});
-  const view=p=>({apelido:p.apelido,publico:p.publico===true,criadoEm:p.criadoEm,
+  const view=p=>({apelido:p.apelido,publico:p.publico===true,hallOculto:p.hallOculto===true,criadoEm:p.criadoEm,
     patente:rankOf(Object.keys(p.conquistas).length,p.conta,contract),conta:p.conta,
     conquistas:Object.entries(p.conquistas).map(([id,v])=>({id,em:v.em,campanha:v.campanha,...achievementText(id)}))
       .sort((a,b)=>a.em.localeCompare(b.em)),
@@ -102,7 +104,7 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
 
   async function setProfile(token,input){
     const {uid,mayRank:allowed}=await identify(token);
-    if(!isObject(input)||typeof input.publico!=='boolean')deny('invalid_request');
+    if(!isObject(input)||typeof input.publico!=='boolean'||!['boolean','undefined'].includes(typeof input.hallOculto))deny('invalid_request');
     const name=cleanNickname(input.apelido),key=nicknameKey(name);
     if(input.publico&&!allowed)deny('google_required',403);
     return db.runTransaction(async tx=>{
@@ -112,9 +114,10 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
       const p=profileFrom(snap),previous=p.apelidoChave;
       spend(p,p.apelido===name?null:'nomes');
       Object.assign(p,{apelido:name,apelidoChave:key,publico:input.publico});
+      if(input.hallOculto!==undefined)p.hallOculto=input.hallOculto;
       if(!taken.exists)tx.set(reservation,{uid,em:iso()});
       if(previous&&previous!==key)tx.delete(nicknames.doc(previous));
-      syncRanking(tx,uid,p);tx.set(ref,p);
+      syncRanking(tx,uid,p);tx.set(ref,p);hallCache.delete(db);
       return {podeClassificar:allowed,...view(p)};
     });
   }
@@ -235,7 +238,7 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
           baixas:summary.baixas,derrotas:summary.derrotas,pontos:points,em:at}};
         syncRanking(tx,uid,p);
       }
-      tx.set(ref,p);
+      tx.set(ref,p);hallCache.delete(db);
       return {repetida:false,novas:fresh,partida:publicRun(run,saved),...view(p)};
     });
   }
@@ -257,6 +260,14 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
     return readGameRanking(db,input?.campanha,{uid,contract,players:await gate.activePlayers()});
   }
 
+  /** Hall dos Comandantes: os resultados de todos os que jogaram, sem uid nem dado do Google. */
+  async function hall(token,input){
+    if(!rankingEnabled)deny('ranking_disabled',503);
+    const {uid}=await identify(token);
+    campaignOf(input?.campanha,contract);
+    return readHall(db,input.campanha,{uid,contract,players:await gate.activePlayers(),now:now()});
+  }
+
   /** Apaga tudo o que o jogo guardou desta pessoa. A conta de acesso ao Atlas não muda. */
   async function erase(token,input){
     const {uid}=await identify(token);
@@ -269,11 +280,11 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
     for(let i=0;i<targets.length;i+=400){
       const batch=db.batch();for(const target of targets.slice(i,i+400))batch.delete(target);await batch.commit();
     }
-    await ref.delete();
+    await ref.delete();hallCache.delete(db);
     return {apagado:true};
   }
 
-  return {profile,setProfile,save,load,removeSave,seen,finish,history,ranking,erase};
+  return {profile,setProfile,save,load,removeSave,seen,finish,history,ranking,hall,erase};
 }
 
 /**

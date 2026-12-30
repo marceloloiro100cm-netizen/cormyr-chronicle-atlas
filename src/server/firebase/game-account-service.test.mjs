@@ -40,7 +40,7 @@ test('desligado por padrão, e nunca funciona em emulador',()=>{
 test('ACESSO: só conta com ficha ativa no site; as outras são recusadas em toda ação e nada é criado',async()=>{
   const s=setup(),before=JSON.stringify([...s.documents]);
   const actions={profile:[],setProfile:[{apelido:'Intrusa',publico:true}],save:[saveInput()],load:[saveInput()],removeSave:[saveInput()],
-    seen:[{partida:RUN,resumo:summary()}],finish:[{partida:RUN,resumo:summary()}],history:[],ranking:[{campanha:'marcha-de-ferro'}],erase:[{confirmacao:'APAGAR'}]};
+    seen:[{partida:RUN,resumo:summary()}],finish:[{partida:RUN,resumo:summary()}],history:[],ranking:[{campanha:'marcha-de-ferro'}],hall:[{campanha:'marcha-de-ferro'}],erase:[{confirmacao:'APAGAR'}]};
   assert.deepEqual(Object.keys(actions).sort(),Object.keys(s.service).sort(),'ação nova precisa entrar neste teste');
   for(const [name,args] of Object.entries(actions)){
     for(const token of [undefined,'','curto','credencial-forjada9'])await rejects(s.service[name](token,...args),'authentication_required',401);
@@ -280,14 +280,14 @@ test('ISOLAMENTO: o serviço do jogo só toca nas três coleções dele e a camp
   const service=createGameAccountService({gate:{byIdToken:async()=>({uid:'ana',mayRank:true}),activePlayers:async()=>null},db:s.db,rankingEnabled:true,now:()=>s.clock.t});
   const alone={...s,service};
   await service.setProfile(t,{apelido:'Ana Marl',publico:true});await service.save(t,saveInput());await service.load(t,saveInput());
-  await witness(alone,t);await service.finish(t,{partida:RUN,resumo:summary()});await service.history(t);await service.ranking(t,{campanha:'marcha-de-ferro'});
+  await witness(alone,t);await service.finish(t,{partida:RUN,resumo:summary()});await service.history(t);await service.ranking(t,{campanha:'marcha-de-ferro'});await service.hall(t,{campanha:'marcha-de-ferro'});
   await service.removeSave(t,saveInput({versaoBase:1}));await service.erase(t,{confirmacao:'APAGAR'});
   assert.deepEqual([...new Set([...s.touched].map(x=>x.slice(2).split('/')[0]))].sort(),Object.values(GAME_COLLECTIONS).sort());
   assert.equal(campaign(),before);
-  for(const file of ['game-account-service.mjs','game-rules.mjs']){
+  for(const file of ['game-account-service.mjs','game-rules.mjs','game-hall.mjs']){
     const source=readFileSync(new URL('./'+file,import.meta.url),'utf8');
     const imports=[...source.matchAll(/from '([^']+)'/g)].map(m=>m[1]);
-    assert.ok(imports.every(i=>i==='node:crypto'||['./game-contract.mjs','./game-rules.mjs'].includes(i)),imports.join());
+    assert.ok(imports.every(i=>i==='node:crypto'||['./game-contract.mjs','./game-rules.mjs','./game-hall.mjs'].includes(i)),imports.join());
   }
   for(const file of ['game-account-service.mjs','game-rules.mjs','game-access-gate.mjs','game-files.mjs'])
     assert.doesNotMatch(readFileSync(new URL('./'+file,import.meta.url),'utf8'),/setCustomUserClaims|updateUser|createUser|deleteUser|createCustomToken/);

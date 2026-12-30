@@ -42,9 +42,11 @@
   const insignia = (id, t) => { const i = Q.PATENTES.findIndex(p => p.id === id) + 1, l = window.ASSETS.arquivos.find(f => f.startsWith(`insignias/patente-${i}-`)); return l ? h('img', { class: 'ct-ins', src: 'assets/' + l, alt: '', width: t, height: t }) : ic('medalha'); };
   const medalha = (q, ganha, t) => h('span', { class: `ct-med ${ganha ? 'ganha' : ''}`, style: { width: t + 'px', height: t + 'px', backgroundImage: `url(assets/insignias/medalha-${ganha ? q.secreta ? 'rara' : 'ganha' : 'trancada'}.svg)` } }, ic(document.getElementById('i-' + q.icone) ? q.icone : 'medalha')); // o desenho pode ser de uma campanha que não está aberta
 
+  TELAS.insignia = insignia; TELAS.medalha = medalha; // o Hall usa as mesmas
+
   /* ---------- Fim de campanha ---------- */
   const fins = {};
-  function registrar() { const c = JOGO.estado, id = CT.partida(c), r = resumo(c), k = id + JSON.stringify(r); return fins[k] || (fins[k] = CT.registrarFim(r, { partida: id })); }
+  function registrar() { const c = JOGO.estado, id = CT.partida(c), r = resumo(c), k = id + JSON.stringify(r); if (!fins[k]) CT.guardarLivro(id, c); return fins[k] || (fins[k] = CT.registrarFim(r, { partida: id })); }
   const fim = TELAS.fim, fimCartao = TELAS.fimCartao;
   TELAS.fim = () => { registrar(); return fim(); };
   TELAS.fimCartao = () => {
