@@ -33,4 +33,4 @@ export type GameAccountService={
 };
 export function createGameAccountService(options:{gate:GameGate;db:unknown;rankingEnabled?:boolean;
   now?:()=>number;contract?:unknown}):GameAccountService;
-export function readGameRanking(db:unknown,campaign:unknown,options?:{uid?:string|null;contract?:unknown;players?:Set<string>|null}):Promise<GameRanking>;
+export function readGameRanking(db:unknown,campaign:unknown,options?:{uid?:string|null;contract?:unknown;players?:{has(uid:string):boolean}|null}):Promise<GameRanking>;

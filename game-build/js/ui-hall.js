@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const { h, ic, num, botao, abrir, abas, aviso, plural } = UI, CT = window.CONTA;
-  const VAZIO = '—', n = v => (v === null || v === undefined ? VAZIO : num(v)), pct = (a, b) => (b ? `${Math.round(100 * a / b)}%` : VAZIO), DIA = t => new Date(t).toLocaleDateString('pt-BR'), SEM = 'Comandante sem apelido';
+  const VAZIO = '—', n = v => (v === null || v === undefined ? VAZIO : num(v)), pct = (a, b) => (b ? `${Math.round(100 * a / b)}%` : VAZIO), DIA = t => new Date(t).toLocaleDateString('pt-BR'), SEM = 'Comandante sem nome';
   const nome = p => (p.voce ? (p.nome ? `${p.nome} (você)` : 'Você') : p.nome || SEM), divisor = () => h('hr', { class: 'k-divisor' }), nota = t => h('p', { class: 'nota' }, t);
   const taxa = r => (r.batalhas ? r.vitorias / r.batalhas : null);
   /* Cada placar: valor da partida, sentido e quem pode entrar. Só vitórias se comparam; baixas não somam campanhas diferentes */
@@ -36,7 +36,7 @@
     function verGeral() {
       const e = CT.estado(), p = eu(), l = placar(H, 'honra'), x = l.find(y => y.p.voce), com = l.filter(y => y.v !== null), u = p && p.partidas[0], total = H.jogadores.reduce((t, q) => t + q.campanhas, 0), vit = H.jogadores.reduce((t, q) => t + q.vitorias, 0);
       return h('div', { class: 'hl-geral' },
-        papel('hl-eu', TELAS.insignia(e.patente.id, 112), h('h3', { class: 'k-titulo' }, e.patente.nome), h('p', {}, e.nome || 'Sua carreira'), divisor(), h('p', {}, `${plural(e.conta.campanhas, 'campanha concluída', 'campanhas concluídas')}, ${plural(p ? p.vitorias : 0, 'vitória', 'vitórias')}`), h('p', {}, plural(e.conquistas, 'conquista', 'conquistas')), botao({ texto: 'Ver minha carreira', cls: 'forte', acao: () => TELAS.conta() }), e.logado && !e.nome ? botao({ texto: 'Escolher apelido', acao: () => CT.abrirPainel() }) : null),
+        papel('hl-eu', TELAS.insignia(e.patente.id, 112), h('h3', { class: 'k-titulo' }, e.patente.nome), h('p', {}, (p && p.nome) || e.nome || 'Sua carreira'), divisor(), h('p', {}, `${plural(e.conta.campanhas, 'campanha concluída', 'campanhas concluídas')}, ${plural(p ? p.vitorias : 0, 'vitória', 'vitórias')}`), h('p', {}, plural(e.conquistas, 'conquista', 'conquistas')), botao({ texto: 'Ver minha carreira', cls: 'forte', acao: () => TELAS.conta() }), e.logado && !e.nome && !(p && p.nome) ? botao({ texto: 'Escolher apelido', acao: () => CT.abrirPainel() }) : null),
         h('div', { class: 'hl-col' },
           h('div', { class: 'hl-tres' }, papel('', ficha(x && x.v !== null ? `${x.pos}º de ${com.length}` : VAZIO, 'Sua posição')), papel('', ficha(x && x.v !== null ? num(x.v) : VAZIO, 'Melhor pontuação')), papel('', ficha(String(H.jogadores.length), 'Comandantes no Hall'))),
           papel('', h('h3', { class: 'k-titulo' }, 'Sua última campanha'), u ? [h('p', {}, `${H.nome}, ${difNome(u.dif)}, ${u.venceu ? 'vitória' : 'derrota'}`), h('div', { class: 'hl-nums' }, ficha(n(u.meses), 'Meses'), ficha(n(u.baixas), 'Baixas'), ficha(`${n(u.lugares)} de ${n(u.lugaresTotal)}`, 'Lugares'), ficha(pct(u.vitorias, u.batalhas), 'Batalhas vencidas'))] : p && p.emCurso ? h('p', {}, `Em marcha há ${plural(p.emCurso.meses, 'mês', 'meses')}, com ${p.emCurso.lugares} de ${p.emCurso.lugaresTotal} lugares tomados.`) : h('p', {}, 'Nenhuma campanha registrada ainda. A primeira que você terminar aparece aqui.'),

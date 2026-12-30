@@ -1,8 +1,9 @@
 /**
  * Hall dos Comandantes: os resultados de todos os que jogaram, para comparar.
  *
- * Lê só as coleções do jogo. Nunca devolve uid, e-mail nem nome civil: cada comandante sai
- * com um código sem volta e o apelido, se tiver escolhido um e não pedir para escondê-lo.
+ * Lê só as coleções do jogo. Nunca devolve uid nem e-mail: cada comandante sai com um
+ * código sem volta e o nome de jogador do cadastro do site (pedido do proprietário, 30/12/2026), ou
+ * o apelido se não houver; quem pedir (hallOculto) sai sem nome.
  * As decisões de uma pessoa só aparecem ligadas a ela com consentimento (publico); nas
  * porcentagens entram todas, somadas e sem nome. O que não foi registrado sai como null.
  */
@@ -69,7 +70,7 @@ export async function readHall(db,campaignId,{uid=null,contract,players=null,now
         for(const u of r.resumo[field]??[]){const x=units[u]??={vivas:0,perdidas:0};x[key]++;}
     }
     const wins=mine.filter(r=>r.resumo.venceu).length;
-    people.push({id:code(id),nome:p.hallOculto===true&&!self?null:p.apelido??null,...(self?{voce:true}:{}),
+    people.push({id:code(id),nome:p.hallOculto===true&&!self?null:players?.get(id)??p.apelido??null,...(self?{voce:true}:{}),
       patente:(({id:rank,nome})=>({id:rank,nome}))(rankOf(earned.length,p.conta??{campanhas:0,vitoriasPorDif:{}},contract)),
       conquistas:earned.length,campanhas:mine.length,vitorias:wins,
       emCurso:marching?{...marching.resumo,em:marching.salvoEm}:null,

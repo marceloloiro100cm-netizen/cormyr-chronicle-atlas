@@ -1,6 +1,6 @@
 {
- "versao": "9150583a9f47",
- "bytes": 32665551,
+ "versao": "cc0e33d36c20",
+ "bytes": 32665583,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -1917,7 +1917,7 @@
    "bytes": 7236
   },
   "js/ui-hall.js": {
-   "bytes": 20662
+   "bytes": 20694
   },
   "js/ui-livro.js": {
    "bytes": 16565

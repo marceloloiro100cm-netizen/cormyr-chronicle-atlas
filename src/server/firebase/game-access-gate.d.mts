@@ -5,7 +5,7 @@ export type GameGate={
   byCookie(cookie:string|undefined):Promise<GamePlayer>;
   /** Valor pronto para Set-Cookie. */
   openSession(token:string):Promise<string>;
-  activePlayers():Promise<Set<string>|null>;
+  activePlayers():Promise<Map<string,string|null>|null>;
 };
 export const GAME_COOKIE:string;
 export const GAME_COOKIE_PATH:string;

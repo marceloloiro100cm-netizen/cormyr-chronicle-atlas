@@ -13,6 +13,7 @@
  */
 import {createHash} from 'node:crypto';
 import {createFirebaseCloudReadonly,CloudAccessError} from './cloud-readonly-service.mjs';
+import {readWorkspaceTable} from './workspace-import.mjs';
 import {listCurrentAccountAccess} from './operational-account-access.mjs';
 import {GameAccountError} from './game-rules.mjs';
 
@@ -89,11 +90,20 @@ export function createGameGate({auth,db,snapshotId,enabled=false,publicEnabled=f
     return `${GAME_COOKIE}=${value}; Path=${GAME_COOKIE_PATH}; Max-Age=${GAME_COOKIE_SECONDS}; HttpOnly; Secure; SameSite=Strict`;
   }
 
-  /** Quem pode aparecer na classificação agora; null quando o jogo está aberto a todos. */
+  /**
+   * Quem pode aparecer no Hall agora, com o nome de jogador do cadastro do site (o mesmo que os
+   * jogadores já veem ao escolher o destinatário de uma missiva). null: jogo aberto a todos.
+   * Map uid -> nome; quem não está no cadastro (o Narrador) usa o nome da própria conta.
+   */
   async function activePlayers(){
     if(publicEnabled===true)return null;
-    const all=await listCurrentAccountAccess(db,snapshotId);
-    return new Set(all.filter(a=>a.active===true&&a.requirePasswordChange===false).map(a=>a.userId));
+    const [all,registry]=await Promise.all([listCurrentAccountAccess(db,snapshotId),
+      readWorkspaceTable(db,snapshotId,'campaign_players').catch(()=>[])]);// sem cadastro, o Hall abre sem nome
+    const name=v=>typeof v==='string'&&v.trim()&&!v.includes('@')?v.trim().slice(0,60):null;
+    return new Map(await Promise.all(all.filter(a=>a.active===true&&a.requirePasswordChange===false).map(async a=>{
+      const listed=name(a.name)??name(registry.find(p=>p.user_id===a.userId&&p.id===a.playerId)?.name);
+      return [a.userId,listed??name((await auth.getUser(a.userId).catch(()=>null))?.displayName)];
+    })));
   }
   return {publicEnabled:publicEnabled===true,byIdToken,byCookie,openSession,activePlayers};
 }

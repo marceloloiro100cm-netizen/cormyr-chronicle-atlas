@@ -64,7 +64,7 @@ Salvos usam versão: se outro aparelho gravou depois, o servidor responde 409 e 
 
 `POST /api/firebase-game` com `acao: hall` devolve os resultados de todas as contas ativas que já jogaram (`game-hall.mjs`). Não há coleção nova: lê `gameProfiles` e `history`, com um retrato de um minuto por instância.
 
-- **Aparece:** apelido, patente, conquistas e resultados. Sem apelido ou com `hallOculto`, a linha sai sem nome. Nunca saem uid, e-mail nem nome civil.
+- **Aparece:** nome de jogador do cadastro do site (ou da conta, para o Narrador; na falta, o apelido), patente, conquistas e resultados. Com `hallOculto`, a linha sai sem nome. Nunca saem uid nem e-mail.
 - **Decisões de uma pessoa:** só com `publico: true`. As porcentagens somam a primeira campanha encerrada de cada um e só aparecem a partir de 3 comandantes.
 - **Registro antigo:** tem só marcas; a decisão conta quando toda opção daquela carta deixa marca própria. O resto fica em branco.
 - **Tirar alguém:** `rankBloqueado: true` no perfil. **Desligar o Hall:** a chave acima em `"false"`; o histórico pessoal continua.

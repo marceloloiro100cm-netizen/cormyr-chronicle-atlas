@@ -4,6 +4,7 @@ import {createGameAccountService} from './game-account-service.mjs';
 import {decisionsOf} from './game-hall.mjs';
 import {GAME_CONTRACT} from './game-contract.mjs';
 import {createGameGate} from './game-access-gate.mjs';
+import {WORKSPACE_ROOT} from './workspace-import.mjs';
 import {SNAP,MINUTE,campaignSeed,fakeAuth,fakeFirestore} from './game-test-fixture.mjs';
 
 const ID='marcha-de-ferro',C=GAME_CONTRACT.campanhas[ID];
@@ -11,9 +12,10 @@ const run=(over={})=>({campanha:ID,versao:1,geral:'odila',dif:'veterano',venceu:
   batalhasAMao:5,baixas:420,recuperados:510,abatidos:2500,incursoes:5,lugares:13,lugaresTotal:13,marcas:[],unicas:['golem'],unicasPerdidas:['colher'],
   decretos:3,valas:2,titulo:null,...over});
 function setup(ranking=true){
-  const f=fakeFirestore(campaignSeed()),clock={t:Date.parse('2026-12-30T12:00:00Z')},auth=fakeAuth(clock),now=()=>clock.t;
+  const f=fakeFirestore(campaignSeed()),clock={t:Date.parse('2026-12-30T12:00:00Z')},names={},base=fakeAuth(clock),now=()=>clock.t;
+  const auth={...base,getUser:async uid=>({...await base.getUser(uid),displayName:names[uid]})};
   const gate=createGameGate({auth,db:f.db,snapshotId:SNAP,enabled:true,publicEnabled:false,env:{},now});
-  return {...f,clock,service:createGameAccountService({gate,db:f.db,rankingEnabled:ranking,now})};
+  return {...f,names,clock,service:createGameAccountService({gate,db:f.db,rankingEnabled:ranking,now})};
 }
 const T=u=>'credencial-'+u,hall=(s,u)=>s.service.hall(T(u),{campanha:ID});
 const end=(s,u,n,over)=>s.service.finish(T(u),{partida:`partida-${u}-${n}`,resumo:run(over)});
@@ -67,4 +69,15 @@ test('quem só começou aparece em marcha; conta sem acesso some; duas decisões
 test('segredo: conquista secreta não ganha não revela o nome',async()=>{
   const h=await hall(setup(),'ana'),secret=GAME_CONTRACT.conquistas.filter(a=>a.secreta);
   for(const a of secret)assert.ok(!JSON.stringify(h.conquistas).includes(a.nome));
+});
+test('nome: o do cadastro de jogadores do site; sem ele, o da conta; depois o apelido; e-mail nunca',async()=>{
+  const s=setup(),root=`${WORKSPACE_ROOT}/${SNAP}`,rows=[{id:'player-ana',user_id:'ana',name:'Ana do Cadastro'},{id:'antigo',user_id:'bia',name:'Linha Antiga'}];
+  s.documents.set(root,{status:'complete',private:true});s.documents.set(root+'/tables/campaign_players',{rowCount:2,columns:[]});
+  rows.forEach((row,i)=>s.documents.set(root+'/tables/campaign_players/rows/'+i,{row}));
+  for(const u of ['ana','bia','gm'])await end(s,u,1);
+  await s.service.setProfile(T('ana'),{apelido:'Dama Ana',publico:false});await s.service.setProfile(T('bia'),{apelido:'Dona Bia',publico:false});
+  s.names.gm='Mestre da Mesa';s.names.senha='alguem@example.test';await end(s,'senha',1);
+  assert.deepEqual((await hall(s,'ana')).jogadores.map(p=>p.nome).sort(),['Ana do Cadastro','Dona Bia','Mestre da Mesa',null].sort());
+  await s.service.setProfile(T('ana'),{apelido:'Dama Ana',publico:false,hallOculto:true});
+  assert.ok(!(await hall(s,'bia')).jogadores.some(p=>p.nome==='Ana do Cadastro'));
 });
