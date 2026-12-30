@@ -505,7 +505,7 @@ Released with the game under GPL-3.0-or-later. Author: the project (drawn by cod
 
 | File | Made by |
 |---|---|
-| marca/* (logo, emblem, favicons, social image) | `tools/arte/logo.py`, `tools/arte/logo/*.svg`, `tools/arte/logo-exporta.js`, `tools/arte/oficio.py` |
+| Antiga marca do dragão (arquivo histórico) | `tools/arte/logo.py`, `tools/arte/logo/*.svg`, `tools/arte/logo-exporta.js`, `tools/arte/oficio.py` |
 | insignias/patente-*.svg, insignias/medalha-*.svg | `tools/arte/insignias.py` |
 | art/cena-pedra-netherese.webp | `tools/arte/cenas3d/pedra-netherese.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
 | art/fragmento.webp | `tools/arte/cenas3d/fragmento.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
@@ -588,3 +588,7 @@ Recoloured, cropped and partly repainted. Script: `tools/arte/retratos.py`.
 
 ## Selos, assinatura e medalha da segunda versão
 `ui/selo-roxo.webp`, `ui/selo-rubro.webp`, `ui/selo-negro.webp`, `ui/selo-ouro.webp`, `ui/medalha.webp` e a assinatura da Rainha (desenhada em `js/ui-papel.js`): arte original deste projeto, feita por código em SVG. O selo leva as armas da casa Phelles, criação do autor da campanha.
+
+## Marca oficial de Guerras Cormyrianas
+
+Os dez SVG numerados de 01 a 10 em `marca/` são os originais do Kit de Marketing — Guerras Cormyrianas. Aplicações conforme o manual do projeto (ver docs/identidade-visual.md). Os ícones derivam de 03, o símbolo de 01 e a capa social de 10. Geração com `node tools/arte/logo-exporta.js`.

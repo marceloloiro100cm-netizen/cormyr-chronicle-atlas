@@ -61,7 +61,7 @@
     ponte: { pedaco: [830, 775, 92, 74] }, // onde a ponte de Hawkhar aparece no mapa
     cidadeLivre: {},
     contagem: { exercito: 0, pessoa: 'holt', nomeAMais: 1 }, // no fim, o nome a mais é o da cabo
-    captura: { primeiro: ['lan', 'mil'], ficam: 5 },
+    captura: { patrulha: true },
     ceu: { protecoes: [{ marca: 'bobinas', perda: 'perdaComBobinas', texto: 'comboioSalvo' }, { marca: 'cobre', perda: 'perdaComCobre', texto: 'comboioCobre' }], golpeMenor: { marca: 'bobinas', usos: 'eclipseUsosComBobinas' } },
     cerco: { maisPerda: 'sapadores', semAgua: 'escrito', porta: 6 }
   };

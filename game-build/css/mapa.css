@@ -53,8 +53,8 @@
 @media (min-width: 1000px) and (min-height: 521px) { .exs { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 26px; align-items: start; } .exs .ger { grid-template-columns: 1fr; gap: 10px; } .exs .ger-r.k-cartao { width: 100%; height: 190px; } .exs .ger-r .k-cartao-arte > img { object-position: 50% 8%; } .exs .ger-t { min-width: 0; } .troca { margin-top: 0; padding-top: 0; border-top: 0; } }
 
 /* ---------- Capa: só a marca do jogo ---------- */
-.k-marca { justify-self: center; margin: 0; } .k-marca img { display: block; width: auto; height: min(52vh, 460px); max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 14px rgba(8, 3, 14, .7)); }
-@media (max-aspect-ratio: 1/1) { .k-marca img { height: min(34vh, 330px); } } @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .k-marca img { height: 36vh; } }
+.k-marca { justify-self: center; margin: 0; } .k-marca img { display: block; width: auto; height: min(43vh, 410px); max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 14px rgba(8, 3, 14, .7)); }
+@media (max-aspect-ratio: 1/1) { .k-marca img { height: min(30vh, 300px); } } @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .k-marca img { height: 36vh; } }
 
 /* ---------- Escolha da campanha ---------- */
 .tela-mundo { grid-template-columns: minmax(330px, 400px) auto; justify-content: center; } .mundo-quadro { width: min(calc(100vw - 420px), calc((100vh - 28px) * 1.3405)); } .mundo-lado.k-painel { display: flex; flex-direction: column; gap: 11px; max-height: 100%; min-height: 0; max-width: none; padding: 20px 24px 22px; } .mundo-topo { flex: none; grid-template-columns: auto minmax(0, 1fr); } .mundo-marca { width: 100%; max-height: 62px; object-fit: contain; object-position: 0 50%; } .mundo-info { min-height: 0; overflow: hidden auto; gap: 8px; } .mundo-info h1 { font-size: 31px; line-height: 1.08; } .mundo-info .texto { font-size: 18px; line-height: 1.4; } .mundo-pe { flex: none; display: grid; gap: 6px; } .mundo-cont:empty { display: none; }

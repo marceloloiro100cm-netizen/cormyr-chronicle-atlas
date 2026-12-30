@@ -18,7 +18,7 @@
   }
   TELAS.brasas = brasas;
 
-  const logo = () => h('h1', { class: 'k-marca' }, h('img', { src: UI.arte('marca/logo-empilhado-ouro'), alt: A.logo, width: 1380, height: 1332, draggable: 'false' })); // só o nome do jogo: a campanha aparece na tela de escolha
+  const logo = () => h('h1', { class: 'k-marca' }, h('img', { src: UI.arte('marca/06_Logo_Vertical_Emblema'), alt: A.logo, width: 1024, height: 1024, draggable: 'false' })); // só o nome do jogo: a campanha aparece na tela de escolha
   TELAS.titulo = () => {
     const auto = JOGO.lerVaga('auto'), tem = auto || ['1', '2', '3'].some(v => JOGO.lerVaga(v)), cv = h('canvas', { class: 'brasas neve' });
     const nova = botao({ id: 'nova', texto: 'Nova campanha', cls: auto ? 'largo' : 'forte grande largo', acao: () => UI.transicao(() => TELAS.mundo()) });

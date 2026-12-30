@@ -550,7 +550,7 @@
   function motivoSeco(c, i) {
     const k = cartaAtual(c), o = k && k.opcoes[i]; if (!o) return 'Sem carta.'; const e = o.ef, ex = c.exercitos[0];
     for (const r of ['ouro', 'material', 'graca']) if (e[r] < 0 && c[r] < -e[r]) return `${-e[r] - c[r] === 1 ? 'Falta' : 'Faltam'} ${-e[r] - c[r]} de ${D.RECURSOS[r].nome}.`; if (o.exige && !temPredio(c, o.exige)) return `Exige ${ED[o.exige].nome}.`;
-    if (e.tropas) for (const t in e.tropas) if (e.tropas[t] < 0 && disponiveis(c, ex, t) < -e.tropas[t]) return `Precisa de ${-e.tropas[t]} ${U[t].nome}, sem esvaziar o exército.`;
+    if (e.tropas) for (const t in e.tropas) if (e.tropas[t] < 0 && disponiveis(c, ex, t) < -e.tropas[t]) return `Precisa de ${-e.tropas[t]} ${U[t].nome}. Disponíveis: ${disponiveis(c, ex, t)}. Pelo menos um soldado deve permanecer no exército.`;
     const un = o.unidadeUnica || e.unica; if (un && (c.unicas || {})[un]) return `${U[un].um} já passou por aqui.`;
     return null;
   }
@@ -740,7 +740,7 @@
   function pessoa(c, id) { const x = ((D.EPILOGOS.pessoas || {})[id] || []).find(p => (!p.se || temMarca(c, p.se)) && (p.no === undefined || c.nos[p.no].jaTomado)); return x ? (x.geral && x.geral[geralDe(c)]) || x.texto : null; }
   /* As paradas do fim, com as variantes desta campanha */
   function montagem(c) {
-    const b = c.est.baixas, n = Math.max(1, Math.ceil(b / (D.EPILOGOS.nomesPorNoite || 120))), v = { baixas: b === 1 ? '1 nome' : `${b.toLocaleString('pt-BR')} nomes`, noites: n === 1 ? 'uma noite' : `${n} noites` }, F = D.EPILOGOS.fim, atraso = !!F && indice(dataDe(c)) > indice(F), falta = NOS.some((x, i) => i && !c.nos[i].jaTomado);
+    const b = c.est.baixas, n = Math.max(1, Math.ceil(b / (D.EPILOGOS.nomesPorNoite || 120))), total = balanco(c).nomes, v = { memorial: total === 1 ? '1 nome' : `${total.toLocaleString('pt-BR')} nomes`, baixas: b === 1 ? '1 nome' : `${b.toLocaleString('pt-BR')} nomes`, noites: n === 1 ? 'uma noite' : `${n} noites` }, F = D.EPILOGOS.fim, atraso = !!F && indice(dataDe(c)) > indice(F), falta = NOS.some((x, i) => i && !c.nos[i].jaTomado);
     return (D.EPILOGOS.montagem || []).map((p, i) => ({ data: atraso && p.data.endsWith(` de ${F.ano}`) ? String(dataDe(c).ano) : p.data, pintura: pinturaDe(c, p), quem: p.quem, fala: p.fala, mapa: !!p.mapa, segundos: p.segundos, antes: !i && atraso ? D.lacunas(CAL.atraso, { ano: F.ano }) : null,
       texto: p.texto || p.geral ? D.lacunas(variante(c, p, { geral: (c.fim && c.fim.geral) || geralDe(c), zero: !b }) || '', v) + (falta && p.seFaltaLugar ? ' ' + p.seFaltaLugar : '') : null, pessoas: p.pessoas ? p.pessoas.map(([id]) => pessoa(c, id)).filter(Boolean) : null }));
   }
