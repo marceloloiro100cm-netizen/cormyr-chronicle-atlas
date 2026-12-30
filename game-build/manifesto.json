@@ -1,6 +1,6 @@
 {
- "versao": "f0ae14975425",
- "bytes": 32607341,
+ "versao": "11ef2be671f5",
+ "bytes": 32631632,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -1502,6 +1502,9 @@
   "assets/terrain/rochedo.webp": {
    "bytes": 4766
   },
+  "assets/tipos/apoio.webp": {
+   "bytes": 22304
+  },
   "assets/tipos/arqueiros.webp": {
    "bytes": 22540
   },
@@ -1818,7 +1821,7 @@
    "bytes": 15317
   },
   "campanhas/marcha-de-ferro/textos.js": {
-   "bytes": 92133
+   "bytes": 93885
   },
   "css/batalha.css": {
    "bytes": 3946
@@ -1842,7 +1845,7 @@
    "bytes": 22164
   },
   "css/mapa.css": {
-   "bytes": 23951
+   "bytes": 23936
   },
   "index.html": {
    "bytes": 3280
@@ -1914,7 +1917,7 @@
    "bytes": 16473
   },
   "js/ui-mapa.js": {
-   "bytes": 65548
+   "bytes": 65798
   },
   "js/ui-mundo.js": {
    "bytes": 6825

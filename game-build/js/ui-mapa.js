@@ -76,7 +76,7 @@
   function laco(t) {
     quadroId = requestAnimationFrame(laco); if (document.hidden) return; relogio = t;
     if (mira) { // 320 ms pelo relógio, em qualquer máquina
-      if (!viagem || viagem.para !== mira) viagem = { para: mira, de: { x: cam.x, y: cam.y, z: cam.z }, t0: t, ms: mira.ms || 320 }; const q = UI.reduzido() ? 1 : Math.min(1, (t - viagem.t0) / viagem.ms), k = viagem.para.reto ? q : 1 - Math.pow(1 - q, 3), a = viagem.de; cam.x = a.x + (mira.x - a.x) * k; cam.y = a.y + (mira.y - a.y) * k; cam.z = a.z + (mira.z - a.z) * k; if (q >= 1) mira = viagem = null; aplicar();
+      if (!viagem || viagem.para !== mira) viagem = { para: mira, de: { x: cam.x, y: cam.y, z: cam.z }, t0: mira.inicio ?? t, ms: mira.ms || 320 }; const q = UI.reduzido() ? 1 : Math.max(0, Math.min(1, (performance.now() - viagem.t0) / viagem.ms)), k = viagem.para.reto ? q : 1 - Math.pow(1 - q, 3), a = viagem.de; cam.x = a.x + (mira.x - a.x) * k; cam.y = a.y + (mira.y - a.y) * k; cam.z = a.z + (mira.z - a.z) * k; if (q >= 1) mira = viagem = null; aplicar();
     }
     ORDENS.quadro(t);
     if (t - ultimo > (UI.reduzido() ? 400 : 45)) { ultimo = t; desenharNevoa(UI.reduzido() ? 0 : t); }
@@ -256,11 +256,13 @@
   function andar(l) {
     l = l.filter(m => fichas[m.k]); if (!l.length) return Promise.resolve(); if (!ritmo) { const c = [...svg.querySelectorAll('.est')].map(p => p.getTotalLength()); ritmo = c.reduce((a, b) => a + b, 0) / Math.max(1, c.length) / 560; }
     l.forEach(m => { Object.assign(m, tracado(m.k, m.trilha, m.tipo, m.i, m.continua)); m.f.andando = true; m.f.el.classList.add('anda'); m.j = 1; }); const T = UI.reduzido() ? 1 : Math.max(480, Math.min(850, Math.max(...l.map(m => m.L / ritmo * (m.vinha || m.continua ? 1 : 1.15)))));
-    return new Promise(ok => { const ini = performance.now(), passo = () => { // o relógio, e não o quadro, manda: aba em segundo plano termina na hora
+    return new Promise(ok => { let quadro; const concluir = () => { cancelAnimationFrame(quadro); passo(); };
+      const ini = performance.now(), passo = () => { // o relógio, e não o quadro, manda: aba em segundo plano termina na hora
       const q = pulando || document.hidden ? 1 : Math.min(1, (performance.now() - ini) / T); let vivos = false;
       for (const m of l) { const d = m.L * perfil(q, !m.vinha, !m.continua); while (m.j < m.pts.length - 1 && m.ac[m.j] < d) m.j++; const u = Math.min(1, (d - m.ac[m.j - 1]) / (m.ac[m.j] - m.ac[m.j - 1] || 1)), a = m.pts[m.j - 1], b = m.pts[m.j]; vivos = vivos || m.f.el.isConnected; poe(m.f, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u); m.f.el.style.setProperty('--pulo', UI.reduzido() ? '0px' : (-Math.abs(Math.sin(performance.now() / 95)) * 5).toFixed(1) + 'px'); }
-      if (q < 1 && vivos) return requestAnimationFrame(passo); l.forEach(m => { m.f.andando = !!m.continua; if (!m.continua) { m.f.el.classList.remove('anda'); m.f.el.style.setProperty('--pulo', '0px'); } }); ok();
-    }; if (document.hidden) passo(); else requestAnimationFrame(passo); });
+      if (q < 1 && vivos) { quadro = requestAnimationFrame(passo); return; }
+      pausas.delete(concluir); l.forEach(m => { m.f.andando = !!m.continua; if (!m.continua) { m.f.el.classList.remove('anda'); m.f.el.style.setProperty('--pulo', '0px'); } }); ok();
+    }; pausas.add(concluir); if (document.hidden || pulando) passo(); else quadro = requestAnimationFrame(passo); });
   }
   /* Pausa que o jogador pode pular */
   let pulando = false; const pausas = new Set(), pausa = ms => pulando || !ms || UI.reduzido() ? Promise.resolve() : new Promise(ok => { const f = () => { clearTimeout(t); pausas.delete(f); ok(); }, t = setTimeout(f, ms); pausas.add(f); });
@@ -306,7 +308,7 @@
     const corta = (a, b) => { const r = [Math.max(a[0], b[0]), Math.min(a[1], b[1])]; return r[0] <= r[1] ? r : null; }, vis = [i, C.objetivo(c).no, ...C.viz(c, i).filter(v => c.nos[v].dono === 1), ...C.viz(c, i)].filter((v, q, l) => v !== undefined && l.indexOf(v) === q).map(caixa);
     const eixo = (e, borda, cheio, meio) => { let r = borda; const [este, ...outros] = vis.map(q => q[e]); for (const v of [este, cheio, ...outros]) { const n = corta(r, v); if (n) r = n; } return Math.max(r[0], Math.min(r[1], meio)); }, n = P(i);
     const x = mw <= L.w ? f.l + (L.w - mw) / 2 : eixo('x', [f.r - mw, f.l], [W - mw, 0], (f.l + f.r) / 2 - n.x * k), y = mh <= L.a ? f.t + (L.a - mh) / 2 : eixo('y', [f.b - mh, f.t], [H - mh, f.t], (f.t + f.b) / 2 - n.y * k), d = { z: k, x, y };
-    if (seco || UI.reduzido()) { mira = null; Object.assign(cam, d); aplicar(); } else mira = d;
+    if (seco || UI.reduzido()) { mira = null; Object.assign(cam, d); aplicar(); } else mira = { ...d, inicio: performance.now() };
   }
   function medir(primeira) { if (!janela) return; const L = limites(); if (primeira) centrar(est().exercitos[exSel].no, true, L.cheia); else { mira = null; cam.z = Math.min(L.max, Math.max(L.toda, cam.z)); prender(cam, L); aplicar(); } }
   function gestos() {
