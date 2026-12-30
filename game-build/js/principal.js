@@ -27,6 +27,7 @@
       const ok = grava(chave(v || 'auto'), JSON.stringify(Object.assign({}, c, { ficha: JOGO.ficha(c) }))); avisa('salvar', { campanha: D.ID, vaga: v || 'auto', estado: c, noNavegador: ok }); return ok; },
     apagarAuto() { const k = chave('auto'); delete memoria[k]; try { if (armazem) armazem.removeItem(k); } catch (e) { /* sem armazenamento */ } avisa('apagar', { campanha: D.ID, vaga: 'auto' }); },
     guardarPref() { grava(GERAL + 'pref', JSON.stringify(UI.pref)); },
+    avisar: avisa, // para as telas de outro motor contarem o que aconteceu
     ouvir(quando, f) { (ouvintes[quando] = ouvintes[quando] || []).push(f); },
     /* Para a conta: tudo o que está salvo neste aparelho, e como pôr de volta o que veio de outro */
     exportar: () => CP.lista().flatMap(m => VAGAS.map(v => ({ campanha: m.id, vaga: v, dados: cru(v, m.id) })).filter(x => x.dados)),

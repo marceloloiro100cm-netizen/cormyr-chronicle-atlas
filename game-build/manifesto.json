@@ -1,8 +1,9 @@
 {
- "versao": "cc0e33d36c20",
- "bytes": 32665583,
+ "versao": "39638d8558ee",
+ "bytes": 36891984,
  "campanhas": [
-  "marcha-de-ferro"
+  "marcha-de-ferro",
+  "guerra-dos-goblins"
  ],
  "arquivos": {
   "LICENSE": {
@@ -377,6 +378,15 @@
   "assets/audio/worg-rosnado.mp3": {
    "bytes": 8403
   },
+  "assets/casas/ambruar-emblema.webp": {
+   "bytes": 8074
+  },
+  "assets/casas/aunkspear-emblema.webp": {
+   "bytes": 12736
+  },
+  "assets/casas/axehand-emblema.webp": {
+   "bytes": 7498
+  },
   "assets/casas/braelbane-bandeira.webp": {
    "bytes": 127342
   },
@@ -392,6 +402,18 @@
   "assets/casas/braelbane-rosto.webp": {
    "bytes": 31574
   },
+  "assets/casas/brassfinger-emblema.webp": {
+   "bytes": 6616
+  },
+  "assets/casas/coroa-emblema.webp": {
+   "bytes": 6232
+  },
+  "assets/casas/darendaal-emblema.webp": {
+   "bytes": 9386
+  },
+  "assets/casas/darstan-emblema.webp": {
+   "bytes": 6784
+  },
   "assets/casas/downshield-bandeira.webp": {
    "bytes": 110228
   },
@@ -406,6 +428,18 @@
   },
   "assets/casas/downshield-rosto.webp": {
    "bytes": 31086
+  },
+  "assets/casas/dracohorn-emblema.webp": {
+   "bytes": 10794
+  },
+  "assets/casas/eldroon-emblema.webp": {
+   "bytes": 9706
+  },
+  "assets/casas/emmarask-emblema.webp": {
+   "bytes": 12176
+  },
+  "assets/casas/erdusking-emblema.webp": {
+   "bytes": 16760
   },
   "assets/casas/hammerfalling-bandeira.webp": {
    "bytes": 113442
@@ -451,6 +485,15 @@
   },
   "assets/casas/indesm-rosto.webp": {
    "bytes": 32308
+  },
+  "assets/casas/longbrooke-emblema.webp": {
+   "bytes": 10316
+  },
+  "assets/casas/loround-emblema.webp": {
+   "bytes": 6968
+  },
+  "assets/casas/marliir-emblema.webp": {
+   "bytes": 5816
   },
   "assets/casas/misrim-bandeira.webp": {
    "bytes": 121554
@@ -499,6 +542,15 @@
   },
   "assets/casas/sorndrake-rosto.webp": {
    "bytes": 37222
+  },
+  "assets/casas/staghunt-emblema.webp": {
+   "bytes": 12184
+  },
+  "assets/casas/stonetower-emblema.webp": {
+   "bytes": 10778
+  },
+  "assets/casas/wyrvar-emblema.webp": {
+   "bytes": 11348
   },
   "assets/fx/aura-luz.webp": {
    "bytes": 17322
@@ -1094,6 +1146,12 @@
   "assets/map/fortim.webp": {
    "bytes": 17896
   },
+  "assets/map/helmlands-1370-p.webp": {
+   "bytes": 622662
+  },
+  "assets/map/helmlands-1370.webp": {
+   "bytes": 2826590
+  },
   "assets/map/igreja-aldeia.webp": {
    "bytes": 7388
   },
@@ -1229,14 +1287,50 @@
   "assets/olivier/trono.webp": {
    "bytes": 203998
   },
+  "assets/portraits/conselheiro-sabio.webp": {
+   "bytes": 34800
+  },
+  "assets/portraits/frente-aldren.webp": {
+   "bytes": 11064
+  },
+  "assets/portraits/frente-corvin.webp": {
+   "bytes": 11008
+  },
+  "assets/portraits/frente-elminster.webp": {
+   "bytes": 8472
+  },
+  "assets/portraits/frente-helena.webp": {
+   "bytes": 11332
+  },
+  "assets/portraits/frente-myrmeen.webp": {
+   "bytes": 7144
+  },
+  "assets/portraits/frente-ulisses.webp": {
+   "bytes": 7974
+  },
   "assets/portraits/general-arquimago.webp": {
    "bytes": 27664
+  },
+  "assets/portraits/general-capitao-deserto.webp": {
+   "bytes": 25424
+  },
+  "assets/portraits/general-cavaleiro.webp": {
+   "bytes": 45956
   },
   "assets/portraits/general-espadachim-deserto.webp": {
    "bytes": 24478
   },
   "assets/portraits/general-marechal.webp": {
    "bytes": 31822
+  },
+  "assets/portraits/general-princesa.webp": {
+   "bytes": 35484
+  },
+  "assets/portraits/general-sacerdotisa.webp": {
+   "bytes": 36620
+  },
+  "assets/portraits/general-veterano.webp": {
+   "bytes": 25590
   },
   "assets/portraits/rei.webp": {
    "bytes": 30450
@@ -1799,11 +1893,44 @@
   "assets/units/zhent-soldado.webp": {
    "bytes": 46782
   },
+  "campanhas/guerra-dos-goblins/arte.js": {
+   "bytes": 7539
+  },
+  "campanhas/guerra-dos-goblins/ato1.js": {
+   "bytes": 31191
+  },
+  "campanhas/guerra-dos-goblins/ato2.js": {
+   "bytes": 29398
+  },
+  "campanhas/guerra-dos-goblins/ato3.js": {
+   "bytes": 18119
+  },
+  "campanhas/guerra-dos-goblins/ato4.js": {
+   "bytes": 13265
+  },
+  "campanhas/guerra-dos-goblins/ato5.js": {
+   "bytes": 14556
+  },
+  "campanhas/guerra-dos-goblins/conquistas.js": {
+   "bytes": 4338
+  },
+  "campanhas/guerra-dos-goblins/dados.js": {
+   "bytes": 30370
+  },
+  "campanhas/guerra-dos-goblins/finais.js": {
+   "bytes": 22315
+  },
+  "campanhas/guerra-dos-goblins/manifesto.js": {
+   "bytes": 1181
+  },
+  "campanhas/guerra-dos-goblins/mapa.js": {
+   "bytes": 36167
+  },
   "campanhas/indice.js": {
-   "bytes": 241
+   "bytes": 273
   },
   "campanhas/marcha-de-ferro/arte.js": {
-   "bytes": 17170
+   "bytes": 16357
   },
   "campanhas/marcha-de-ferro/conquistas.js": {
    "bytes": 9807
@@ -1812,7 +1939,7 @@
    "bytes": 13452
   },
   "campanhas/marcha-de-ferro/eventos.js": {
-   "bytes": 106337
+   "bytes": 106376
   },
   "campanhas/marcha-de-ferro/manifesto.js": {
    "bytes": 1298
@@ -1838,8 +1965,11 @@
   "css/fontes.css": {
    "bytes": 304876
   },
+  "css/frente.css": {
+   "bytes": 15943
+  },
   "css/hall.css": {
-   "bytes": 6618
+   "bytes": 11365
   },
   "css/kit.css": {
    "bytes": 22293
@@ -1851,10 +1981,10 @@
    "bytes": 24203
   },
   "index.html": {
-   "bytes": 3362
+   "bytes": 3485
   },
   "js/assets-data.js": {
-   "bytes": 142794
+   "bytes": 154970
   },
   "js/audio.js": {
    "bytes": 2370
@@ -1866,7 +1996,7 @@
    "bytes": 92930
   },
   "js/carregador.js": {
-   "bytes": 1736
+   "bytes": 1856
   },
   "js/comum-textos.js": {
    "bytes": 25828
@@ -1878,13 +2008,16 @@
    "bytes": 10062
   },
   "js/conta-telas.js": {
-   "bytes": 14448
+   "bytes": 10383
   },
   "js/conta.js": {
    "bytes": 21533
   },
+  "js/frente.js": {
+   "bytes": 65408
+  },
   "js/jogo.js": {
-   "bytes": 2743
+   "bytes": 2926
   },
   "js/mecanicas.js": {
    "bytes": 21418
@@ -1893,7 +2026,7 @@
    "bytes": 20773
   },
   "js/principal.js": {
-   "bytes": 15059
+   "bytes": 15135
   },
   "js/registro.js": {
    "bytes": 8295
@@ -1913,11 +2046,14 @@
   "js/ui-exercito.js": {
    "bytes": 18337
   },
+  "js/ui-frente.js": {
+   "bytes": 46618
+  },
   "js/ui-guia.js": {
    "bytes": 7236
   },
   "js/ui-hall.js": {
-   "bytes": 20694
+   "bytes": 23743
   },
   "js/ui-livro.js": {
    "bytes": 16565
@@ -1935,7 +2071,7 @@
    "bytes": 19507
   },
   "js/ui-titulo.js": {
-   "bytes": 17622
+   "bytes": 17656
   }
  }
 }

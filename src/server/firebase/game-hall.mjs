@@ -11,7 +11,8 @@ import {createHash} from 'node:crypto';
 import {rankOf} from './game-rules.mjs';
 
 export const HALL=Object.freeze({players:300,runs:50,cacheMs:60_000,
-  /** Porcentagem de decisão só com esta quantidade de comandantes; abaixo dela, só o total. */
+  /** Porcentagem de decisão só quando este tanto de comandantes terminou a campanha. A tela divide
+   * pelo total de quem terminou, e não só por quem chegou à carta (pedido do proprietário). */
   sample:3});
 const code=uid=>createHash('sha256').update('hall:'+uid).digest('hex').slice(0,16);
 
@@ -85,7 +86,7 @@ export async function readHall(db,campaignId,{uid=null,contract,players=null,now
     decisoes:Object.entries(campaign.decisoes??{}).map(([id,d])=>{
       const c=choices[id]??{},total=Object.values(c).reduce((a,b)=>a+b,0);
       return {id,titulo:d.titulo,atos:d.atos,arte:d.arte,total,
-        opcoes:d.opcoes.map(o=>({id:o.id,nome:o.nome,n:total>=HALL.sample?c[o.id]??0:null}))};
+        opcoes:d.opcoes.map(o=>({id:o.id,nome:o.nome,n:first>=HALL.sample?c[o.id]??0:null}))};
     }),
     unicas:Object.entries(units).map(([id,x])=>({nome:campaign.unicas?.[id]??id,id,...x})),
     conquistas:contract.conquistas.filter(a=>a.escopo==='comum'||a.escopo===campaignId).map(a=>{

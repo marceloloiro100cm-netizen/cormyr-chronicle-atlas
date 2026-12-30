@@ -11,10 +11,11 @@
     return CP.lista();
   }
   /* Traz os arquivos do pacote, na ordem da precedência, e faz dele a campanha da vez */
-  function carregar(id) {
+  function trazer(id) {
     const M = CP.manifestoDe(id); if (!M) return Promise.reject(new Error(`Campanha desconhecida: ${id}`)); if (M.situacao !== 'disponivel') return Promise.reject(new Error(`${M.nome} ainda não está pronta.`));
     if (!vindo[id]) vindo[id] = (async () => { if (!CP.carregada(id)) for (const a of M.arquivos) await script(M.pasta + '/' + a); })().catch(e => { delete vindo[id]; CP.esquecer(id); throw e; });
-    return vindo[id].then(() => JOGOS.usar(id));
+    return vindo[id];
   }
-  window.CARREGADOR = { script, manifestos, carregar };
+  const carregar = id => trazer(id).then(() => JOGOS.usar(id)); // trazer: só lê os arquivos; carregar: também faz dela a campanha da vez
+  window.CARREGADOR = { script, manifestos, trazer, carregar };
 })();

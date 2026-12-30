@@ -264,6 +264,158 @@ export const GAME_CONTRACT = {
      "valor": "implacavel"
     }
    ]
+  },
+  {
+   "id": "ultima-carroca",
+   "nome": "A Última Rodada",
+   "icone": "calice",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Erga a taverna de Brisa e, na véspera do fim, lembre-se dela.",
+   "texto": "Fizeram fila diante do quadro para apagar os próprios nomes. O seu, quem apagou foi ela.",
+   "todos": [
+    {
+     "campo": "venceu",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "taverna-arabel"
+    },
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "depois-taverna"
+    }
+   ]
+  },
+  {
+   "id": "nome-devolvido",
+   "nome": "O Nome Devolvido",
+   "icone": "pergaminho",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Há três delicadezas espalhadas pela guerra. Juntas, valem mais que uma espada.",
+   "texto": "Você largou a espada e leu em voz alta. Leu mal, porque a letra era antiga.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "final-nome"
+    }
+   ],
+   "secreta": true
+  },
+  {
+   "id": "artigo-quarto",
+   "nome": "O Artigo Quarto",
+   "icone": "justica",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Ganhe a confiança de quem não quis marchar.",
+   "texto": "Era sobre poços. Pareceu comprido. É que eles nunca tinham tido um.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "final-paz"
+    }
+   ]
+  },
+  {
+   "id": "cabo-mula",
+   "nome": "Cabo Mula",
+   "icone": "estabulo",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Não coma a escriturária.",
+   "texto": "Dois soldos, porque ela come por duas. Osric fez questão.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "mula-promovida"
+    }
+   ],
+   "secreta": true
+  },
+  {
+   "id": "trinta-e-um",
+   "nome": "Trinta e Um",
+   "icone": "livro",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Guarde uma lista, empreste uma pena e vá buscar os outros.",
+   "texto": "Nove voltaram, e cada um riscou o próprio nome com a mesma pena.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "riscou-nome"
+    },
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "cativos-livres"
+    }
+   ]
+  },
+  {
+   "id": "seis-bandeiras",
+   "nome": "Seis Bandeiras",
+   "icone": "bandeira",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Termine a guerra com seis exércitos em campo.",
+   "texto": "O povo não sabia para qual coluna olhar, e olhou para o cachorro.",
+   "todos": [
+    {
+     "campo": "venceu",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "legado-seis"
+    }
+   ]
+  },
+  {
+   "id": "nada-caiu",
+   "nome": "Nenhuma Pedra a Menos",
+   "icone": "muralha",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Vença com quase todos os lugares de pé.",
+   "texto": "Acordaram no mesmo reino em que tinham dormido.",
+   "todos": [
+    {
+     "campo": "venceu",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "lugares",
+     "op": ">=",
+     "valor": 19
+    }
+   ]
+  },
+  {
+   "id": "noite-comprida",
+   "nome": "A Noite Mais Comprida",
+   "icone": "gelo",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Vença A Guerra dos Goblins em Implacável.",
+   "texto": "Ninguém chegaria a todos a tempo. Você sabia, e escolheu mesmo assim.",
+   "todos": [
+    {
+     "campo": "venceu",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "dif",
+     "op": "=",
+     "valor": "implacavel"
+    }
+   ]
   }
  ],
  "patentes": [
@@ -1862,6 +2014,1721 @@ export const GAME_CONTRACT = {
       {
        "id": "op3",
        "nome": "Pagar a viagem de volta"
+      }
+     ]
+    }
+   }
+  },
+  "guerra-dos-goblins": {
+   "id": "guerra-dos-goblins",
+   "nome": "A Guerra dos Goblins",
+   "epoca": "Helmlands, 1370 a 1371",
+   "generais": {
+    "aldren": "Aldren Emmarask",
+    "helena": "Helena Marliir",
+    "ulisses": "Ulisses, o Desbravador",
+    "corvin": "Sor Corvin Dracohorn",
+    "myrmeen": "Myrmeen Lhal",
+    "elminster": "Elminster Aumar"
+   },
+   "dificuldades": {
+    "recruta": "Recruta",
+    "veterano": "Veterano",
+    "implacavel": "Implacável"
+   },
+   "limites": {
+    "vitoria": {
+     "meses": 3,
+     "vitorias": 2,
+     "lugares": 1,
+     "abatidos": 40
+    },
+    "teto": {
+     "versao": 999,
+     "meses": 60,
+     "ano": 1400,
+     "batalhas": 600,
+     "vitorias": 600,
+     "derrotas": 300,
+     "batalhasAMao": 600,
+     "baixas": 60000,
+     "recuperados": 60000,
+     "abatidos": 120000,
+     "incursoes": 600,
+     "decretos": 40,
+     "valas": 0,
+     "lugares": 24,
+     "lugaresTotal": 24
+    }
+   },
+   "pontos": {
+    "base": 1200,
+    "tempo": {
+     "rapido": 8,
+     "lento": 24,
+     "vale": 500
+    },
+    "nomes": {
+     "teto": 1500,
+     "vale": 500
+    },
+    "derrota": {
+     "cada": 40,
+     "teto": 200
+    },
+    "dificuldade": {
+     "recruta": 1,
+     "veterano": 1.5,
+     "implacavel": 2.2
+    }
+   },
+   "unicas": {},
+   "marcas": {
+    "nila-acampamento": "A Última Carroça: Ela fica conosco, no acampamento",
+    "nila-templo": "A Última Carroça: Entregá-la ao templo",
+    "nila-padeiro": "A Última Carroça: Procurar uma família na cidade",
+    "redspring-evacuada": "A Cidade Inacabada: Tirar as famílias daqui",
+    "lista-crag": "Os Homens de Crag: Examinar o corpo do mago",
+    "promessa-crag": "Os Homens de Crag: Deixar vinte homens e a promessa de voltar",
+    "campo-estudado": "O Campo Sem Pássaros: Proteger o estudo do campo",
+    "campo-colhido": "O Campo Sem Pássaros: Colher já o que ainda presta",
+    "palavra-axehand": "A Madeira de Wingaxe: Dar a palavra",
+    "requisitou-axehand": "A Madeira de Wingaxe: Requisitar a madeira em nome do rei",
+    "carrocas-ambruar": "Os Credores de Torrinville: Pagar à vista",
+    "divida-ambruar": "Os Credores de Torrinville: Assinar para pagar depois da guerra",
+    "sino-border": "O Posto Sem Nome: Dar um sino a eles",
+    "slingdyke-aberto": "A Torre que Ninguém Olha: Reabrir o forte",
+    "cavou-estalagem": "A Torre que Ninguém Olha: Cavar debaixo da placa",
+    "caderno-flores": "Coroas Demais: Pedir o caderno emprestado",
+    "calou-flores": "Coroas Demais: Pedir que ela não comente com ninguém",
+    "segredo-collinwood": "O Segundo Café: Guardar o segredo e ajudar",
+    "registrou-collinwood": "O Segundo Café: Ajudar, mas registrar a aldeia",
+    "tessaril-cedo": "A Ponte de Tessaril: Pedir licença para construir aqui",
+    "taverna-arabel": "A Última Carroça abriu as portas em Arabel",
+    "balcao-enfermaria": "Um Balcão: Dar as paredes à enfermaria",
+    "taverna-negada": "Um Balcão: Agora não é hora",
+    "mula-contas": "A Mula da Carroça: Que carregue os livros de contas",
+    "mula-panela": "A Mula da Carroça: A tropa está com fome",
+    "mula-solta": "A Mula da Carroça: Soltar a mula",
+    "enterrou-mortos": "Os Mortos dos Outros: Enterrar todos",
+    "queimou-mortos": "Os Mortos dos Outros: Queimar e seguir viagem",
+    "estacas": "Os Mortos dos Outros: As estacas",
+    "hask-vivo": "O Goblin que Pede Recibo: Dar o recibo e conversar",
+    "hask-morto": "O Goblin que Pede Recibo: Enforcá-lo",
+    "respondeu-cartas": "Quarenta e Dois Pedidos: Aceitar tudo e responder a cada um",
+    "emergencia": "O Selo do Rei: Fortificar Arabel",
+    "longbrooke-sairam": "O Juramento de Lastrest: Convencer a família a sair",
+    "ponte-caiu": "A Ponte de Yeoman: Passar todos e derrubar",
+    "pedagio-refugiados": "A Ponte de Yeoman: Mandar cobrar o pedágio de sempre",
+    "corvin-sem-irmaos": "A Corneta de Dhedluk: Levar Corvin agora, sem os irmãos",
+    "olhou-portal": "Os Cães de Wyvernwatch: Descer ao porão e olhar",
+    "portal-calcado": "Os Cães de Wyvernwatch: Pagar os magos para calçar a porta",
+    "pagou-desbravadores": "Os Cães de Wyvernwatch: Pagar o que a Coroa deve a eles",
+    "ulisses-livre": "O Cachorro na Porta: Que continue livre, como batedor",
+    "helena-contas": "O Livro de Helena: Deixá-la nas contas",
+    "pacto-tyrluk": "A Retaguarda: Assinar o pacto de defesa",
+    "collinwood-mudou": "As Portas Redondas: Oferecer escolta até Blisterfoot",
+    "potros-comprados": "Potros sem Marca: Comprar os melhores",
+    "potros-levados": "Potros sem Marca: Levar todos, em nome do rei",
+    "potros-soltos": "Potros sem Marca: Soltar todos para o sul",
+    "fez-lancas": "Espadas ou Panelas: Lanças",
+    "fez-panelas": "Espadas ou Panelas: Panelas",
+    "fez-arados": "Espadas ou Panelas: Arados, para quando isto acabar",
+    "farinha-do-vale": "O Vale Mói de Noite: Levar a farinha e não perguntar",
+    "deixou-flores": "O Nome na Árvore: Copiar as letras e deixar as flores",
+    "levou-pedra": "O Nome na Árvore: Levar a pedra",
+    "procura-carimbador": "A Menina Reconhece: Procurar esse carimbador",
+    "nila-esquece": "A Menina Reconhece: Dizer a ela que pode esquecer",
+    "nomes-talhados": "O Quadro da Última Carroça: Mandar talhar esses nomes na madeira",
+    "sargento-balcao": "O Quadro da Última Carroça: Pôr um sargento no balcão",
+    "nomes-giz": "O Quadro da Última Carroça: Deixar o giz como está",
+    "riscou-nome": "Um nome foi riscado da lista de Crag",
+    "interrogou-desertor": "Trinta e Um Nomes: Interrogá-lo sobre o acampamento",
+    "filhos-casa": "Os Filhos do Lenhador: Mandá-los para casa com escolta",
+    "filhos-tambor": "Os Filhos do Lenhador: Aceitá-los como tambores",
+    "octus-comedia": "O Alaúde: Pagar a comédia",
+    "octus-espiao": "O Alaúde: Pagar para que ouçam por aí",
+    "octus-expulso": "O Alaúde: Mandar embora",
+    "phelles-relatorio": "O Jovem Bardo: Trocar o que sabem",
+    "phelles-ajuda": "O Jovem Bardo: Pedir um favor pequeno",
+    "enforcou-desertores": "Três na Chuva: Cumprir a lei",
+    "desertores-carroca": "Três na Chuva: Mandá-los conduzir carroças de feridos",
+    "licenca": "Três na Chuva: Dar três dias de licença a cada um",
+    "mesmo-celeiro": "Os Portões Fechados: Todos comem do mesmo celeiro",
+    "primeiro-ordem": "Os Portões Fechados: Primeiro a ordem, depois o pão",
+    "disse-verdade": "Os Portões Fechados: Dizer na praça quantos dias de comida há",
+    "abriu-parede": "O Pão dos Nobres: Abrir a parede e pôr tudo na conta comum",
+    "acordo-parede": "O Pão dos Nobres: Conversar a portas fechadas",
+    "calou-parede": "O Pão dos Nobres: Fingir que a parede é velha",
+    "triagem-justa": "O Último Milagre: Os mais graves primeiro, sem olhar a farda",
+    "triagem-militar": "O Último Milagre: Quem pode voltar à muralha primeiro",
+    "contrabando": "O Último Milagre: Comprar de contrabandistas",
+    "nao-prometeu": "O que Você Prometeu: “Não prometo o que não depende de mim”",
+    "sentou-praca": "A Praça Quieta: Descer e sentar com eles",
+    "conselho-civil": "A Praça Quieta: Dar a eles um conselho com voto",
+    "esvaziou-praca": "A Praça Quieta: Mandar a guarda esvaziar a praça",
+    "oitenta-panelas": "Oitenta Panelas: Que toquem todas",
+    "sabe-nomes": "As Sete Sombras: Procurar os nomes nos arquivos",
+    "ferro-frio": "As Sete Sombras: Esquecer a magia e distribuir ferro frio",
+    "magos-sul": "As Sete Sombras: Mandar os magos para o sul, em segurança",
+    "elminster-comanda": "O Velho do Marco de Estrada: Oferecer a ele uma coluna",
+    "elminster-aconselha": "O Velho do Marco de Estrada: Pedir conselho",
+    "elminster-recusado": "O Velho do Marco de Estrada: Recusar, com respeito",
+    "perguntou-nome": "O Dragão sobre Arabel: Perguntar o nome dela",
+    "atirou-dragoa": "O Dragão sobre Arabel: Todos os arcos",
+    "abrigou-cidade": "O Dragão sobre Arabel: Pôr a cidade para dentro",
+    "nila-livro": "O que Nila Conta: Dar a ela um livro de verdade",
+    "bateu-portas": "O que Nila Conta: Mandar bater nessas portas",
+    "nila-brincar": "O que Nila Conta: Mandá-la brincar",
+    "pagou-ambruar": "O Cobrador no Cerco: Pagar agora",
+    "vendeu-estrada": "O Cobrador no Cerco: Assinar a estrada",
+    "cobrador-muralha": "O Cobrador no Cerco: Convidá-lo a esperar na muralha",
+    "lista-saida": "A Chave no Bolso: Fazer a lista de quem saiu",
+    "adegas": "A Chave no Bolso: Deixar voluntários nas adegas",
+    "myrmeen-comanda": "Os Homens que Restaram: Que Myrmeen os comande",
+    "milicia-casas": "Os Homens que Restaram: Que cada casa leve os seus",
+    "milicia-rei": "Os Homens que Restaram: Pedir oficiais ao rei",
+    "conferiu-listas": "A Legião que Não Marchou: Conferir as listas e trocar os prisioneiros",
+    "garantiu-retirada": "A Legião que Não Marchou: Oferecer retirada segura e comida",
+    "falou-consul": "A Porta entre Mundos: Entrar pela porta da frente e pedir audiência",
+    "estrada-oeste": "A Estrada Reaberta: A do oeste, por Eveningstar",
+    "estrada-norte": "A Estrada Reaberta: A do norte, por Castelo Crag",
+    "estrada-ponte": "A Estrada Reaberta: A ponte de Yeoman",
+    "conselho-publico": "O Conselho dos Estandartes: Abrir as portas e decidir diante do povo",
+    "comprou-casas": "O Conselho dos Estandartes: Pagar um pouco a cada um",
+    "adiou-casas": "O Conselho dos Estandartes: “Depois da guerra”",
+    "telhado-redspring": "O Telhado de Redspring: Dar a madeira e o dia",
+    "dia-redspring": "O Telhado de Redspring: Só o dia, sem madeira",
+    "peca-inteira": "A Peça Nova: Autorizar, com a cena",
+    "peca-cortada": "A Peça Nova: Autorizar, sem a cena",
+    "tambores-casa": "Os Dois Tambores: Levá-los pessoalmente ao pai",
+    "tambores-ficam": "Os Dois Tambores: Eles pedem para ficar. Que fiquem",
+    "guardou-pagina": "A Página Arrancada: Guardar a página",
+    "leu-pagina": "A Página Arrancada: Mandar ler em todas as praças",
+    "queimou-pagina": "A Página Arrancada: Queimar. Não é hora",
+    "quer-cacada": "O Último Estandarte: “Falta ela.” Caçar a dragoa",
+    "quer-legioes": "O Último Estandarte: “Falta falar com eles.” Terminar com Grodd",
+    "quer-cidade": "O Último Estandarte: “Falta Arabel.” Decidir tudo na cidade",
+    "quer-retirada": "O Último Estandarte: “Falta admitir.” Tirar todos das Helmlands",
+    "op-nome": "A Caçada: Largar a espada e ler a página em voz alta",
+    "op-paz": "Papel e Pão: Dar a eles as terras vazias do norte",
+    "op-cilada": "Papel e Pão: Cercar a toalha",
+    "retirou": "A Última Coluna: Não olhar para trás",
+    "virou-na-curva": "A Última Coluna: Parar a coluna. Não vamos embora",
+    "depois-dormir": "A Véspera: “Dormir uma semana”",
+    "depois-taverna": "Todos foram apagar o próprio nome do quadro",
+    "depois-naosei": "A Véspera: “Não sei. Nunca pensei que houvesse depois”",
+    "final-nome": "Final: O Nome Devolvido",
+    "final-paz": "Final: A Paz dos Inimigos",
+    "final-dragoa": "Final: Matador de Dragões",
+    "final-renascida": "Final: Cidade Renascida",
+    "final-escudo": "Final: Escudo de Cormyr",
+    "final-cinzas": "Final: Coroa de Cinzas",
+    "final-cilada": "Final: A Toalha de Mesa",
+    "final-fronteira": "Final: O Que Ficou de Pé",
+    "final-retirada": "Final: A Última Retirada",
+    "final-tempo": "Final: A Guerra que Ficou",
+    "final-perdida": "Final: Os Últimos de Arabel",
+    "legado-seis": "Seis colunas marcharam juntas",
+    "legado-povo": "O povo deu o seu nome a sete tavernas",
+    "legado-bandeiras": "Quatro casas penduraram o seu estandarte",
+    "cativos-livres": "Os presos de Grodd voltaram para casa",
+    "mula-promovida": "A mula virou cabo"
+   },
+   "exclusivas": [],
+   "decisoes": {
+    "carroca": {
+     "titulo": "A Última Carroça",
+     "atos": [],
+     "arte": "art/cena-comboio",
+     "opcoes": [
+      {
+       "id": "acampamento",
+       "nome": "Ela fica conosco, no acampamento",
+       "marca": "nila-acampamento"
+      },
+      {
+       "id": "templo",
+       "nome": "Entregá-la ao templo",
+       "marca": "nila-templo"
+      },
+      {
+       "id": "padeiro",
+       "nome": "Procurar uma família na cidade",
+       "marca": "nila-padeiro"
+      }
+     ]
+    },
+    "redspring": {
+     "titulo": "A Cidade Inacabada",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-linha",
+     "opcoes": [
+      {
+       "id": "defender",
+       "nome": "Esperar por eles na muralha"
+      },
+      {
+       "id": "evacuar",
+       "nome": "Tirar as famílias daqui",
+       "marca": "redspring-evacuada"
+      },
+      {
+       "id": "seguir",
+       "nome": "Seguir a coluna quando ela for embora"
+      }
+     ]
+    },
+    "crag": {
+     "titulo": "Os Homens de Crag",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-picos",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Subir e buscar os que faltam"
+      },
+      {
+       "id": "examinar",
+       "nome": "Examinar o corpo do mago",
+       "marca": "lista-crag"
+      },
+      {
+       "id": "reforcar",
+       "nome": "Deixar vinte homens e a promessa de voltar",
+       "marca": "promessa-crag"
+      }
+     ]
+    },
+    "bospir": {
+     "titulo": "O Campo Sem Pássaros",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-colheita",
+     "opcoes": [
+      {
+       "id": "estudar",
+       "nome": "Proteger o estudo do campo",
+       "marca": "campo-estudado"
+      },
+      {
+       "id": "colher",
+       "nome": "Colher já o que ainda presta",
+       "marca": "campo-colhido"
+      },
+      {
+       "id": "evacuar",
+       "nome": "Levar as famílias para Arabel"
+      }
+     ]
+    },
+    "wingaxe": {
+     "titulo": "A Madeira de Wingaxe",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "pacto",
+       "nome": "Dar a palavra",
+       "marca": "palavra-axehand"
+      },
+      {
+       "id": "milicia",
+       "nome": "Pagar e armar uma milícia"
+      },
+      {
+       "id": "requisitar",
+       "nome": "Requisitar a madeira em nome do rei",
+       "marca": "requisitou-axehand"
+      }
+     ]
+    },
+    "torrinville": {
+     "titulo": "Os Credores de Torrinville",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-cobrador",
+     "opcoes": [
+      {
+       "id": "pagar",
+       "nome": "Pagar à vista",
+       "marca": "carrocas-ambruar"
+      },
+      {
+       "id": "fiado",
+       "nome": "Assinar para pagar depois da guerra",
+       "marca": "divida-ambruar"
+      },
+      {
+       "id": "vinho",
+       "nome": "Recusar as carroças e aceitar o vinho"
+      }
+     ]
+    },
+    "border": {
+     "titulo": "O Posto Sem Nome",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-portao",
+     "opcoes": [
+      {
+       "id": "sino",
+       "nome": "Dar um sino a eles",
+       "marca": "sino-border"
+      },
+      {
+       "id": "vigia",
+       "nome": "Terminar a torre e pôr um vigia"
+      },
+      {
+       "id": "cacar",
+       "nome": "Emboscar quem ronda o posto"
+      }
+     ]
+    },
+    "slingdyke": {
+     "titulo": "A Torre que Ninguém Olha",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-ruina",
+     "opcoes": [
+      {
+       "id": "reabrir",
+       "nome": "Reabrir o forte",
+       "marca": "slingdyke-aberto"
+      },
+      {
+       "id": "cavar",
+       "nome": "Cavar debaixo da placa",
+       "marca": "cavou-estalagem"
+      },
+      {
+       "id": "respeitar",
+       "nome": "Respeitar a placa e deixar um vigia"
+      }
+     ]
+    },
+    "flores": {
+     "titulo": "Coroas Demais",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-copo",
+     "opcoes": [
+      {
+       "id": "caderno",
+       "nome": "Pedir o caderno emprestado",
+       "marca": "caderno-flores"
+      },
+      {
+       "id": "comprar",
+       "nome": "Encomendar mais uma, em branco"
+      },
+      {
+       "id": "sigilo",
+       "nome": "Pedir que ela não comente com ninguém",
+       "marca": "calou-flores"
+      }
+     ]
+    },
+    "blisterfoot": {
+     "titulo": "O Segundo Café",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-ovos",
+     "opcoes": [
+      {
+       "id": "segredo",
+       "nome": "Guardar o segredo e ajudar",
+       "marca": "segredo-collinwood"
+      },
+      {
+       "id": "registrar",
+       "nome": "Ajudar, mas registrar a aldeia",
+       "marca": "registrou-collinwood"
+      },
+      {
+       "id": "pao",
+       "nome": "Agradecer o café e pedir pão"
+      }
+     ]
+    },
+    "eveningstar1": {
+     "titulo": "A Ponte de Tessaril",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-poco",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Pedir licença para construir aqui",
+       "marca": "tessaril-cedo"
+      },
+      {
+       "id": "trabalhar",
+       "nome": "Pôr a tropa para descarregar",
+       "marca": "tessaril-cedo"
+      }
+     ]
+    },
+    "comandante": {
+     "titulo": "Quem Vai na Outra Estrada",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-portao",
+     "opcoes": [
+      {
+       "id": "aldren",
+       "nome": "Aldren Emmarask"
+      },
+      {
+       "id": "helena",
+       "nome": "Helena Marliir"
+      },
+      {
+       "id": "ulisses",
+       "nome": "Ulisses, o Desbravador"
+      }
+     ]
+    },
+    "taverna": {
+     "titulo": "Um Balcão",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-copo-raspada",
+     "opcoes": [
+      {
+       "id": "erguer",
+       "nome": "Mandar levantar a taverna",
+       "marca": "taverna-arabel"
+      },
+      {
+       "id": "enfermaria",
+       "nome": "Dar as paredes à enfermaria",
+       "marca": "balcao-enfermaria"
+      },
+      {
+       "id": "nao",
+       "nome": "Agora não é hora",
+       "marca": "taverna-negada"
+      }
+     ]
+    },
+    "mula": {
+     "titulo": "A Mula da Carroça",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-condessa",
+     "opcoes": [
+      {
+       "id": "contas",
+       "nome": "Que carregue os livros de contas",
+       "marca": "mula-contas"
+      },
+      {
+       "id": "panela",
+       "nome": "A tropa está com fome",
+       "marca": "mula-panela"
+      },
+      {
+       "id": "solta",
+       "nome": "Soltar a mula",
+       "marca": "mula-solta"
+      }
+     ]
+    },
+    "mortos": {
+     "titulo": "Os Mortos dos Outros",
+     "atos": [
+      1,
+      2
+     ],
+     "arte": "art/cena-vespera",
+     "opcoes": [
+      {
+       "id": "enterrar",
+       "nome": "Enterrar todos",
+       "marca": "enterrou-mortos"
+      },
+      {
+       "id": "queimar",
+       "nome": "Queimar e seguir viagem",
+       "marca": "queimou-mortos"
+      },
+      {
+       "id": "estacas",
+       "nome": "As estacas",
+       "marca": "estacas"
+      }
+     ]
+    },
+    "hask": {
+     "titulo": "O Goblin que Pede Recibo",
+     "atos": [
+      1,
+      2
+     ],
+     "arte": "art/cena-lanterna",
+     "opcoes": [
+      {
+       "id": "conversar",
+       "nome": "Dar o recibo e conversar",
+       "marca": "hask-vivo"
+      },
+      {
+       "id": "trocar",
+       "nome": "Trocá-lo por gente nossa",
+       "marca": "hask-vivo"
+      },
+      {
+       "id": "corda",
+       "nome": "Enforcá-lo",
+       "marca": "hask-morto"
+      }
+     ]
+    },
+    "padre": {
+     "titulo": "Quarenta e Dois Pedidos",
+     "atos": [
+      1
+     ],
+     "arte": "art/cena-caderno",
+     "opcoes": [
+      {
+       "id": "aceitar",
+       "nome": "Aceitar tudo e responder a cada um",
+       "marca": "respondeu-cartas"
+      },
+      {
+       "id": "dinheiro",
+       "nome": "Pedir que mandem em ouro"
+      }
+     ]
+    },
+    "selo-rei": {
+     "titulo": "O Selo do Rei",
+     "atos": [],
+     "arte": "art/cena-rei",
+     "opcoes": [
+      {
+       "id": "fortificar",
+       "nome": "Fortificar Arabel",
+       "marca": "emergencia"
+      },
+      {
+       "id": "evacuar",
+       "nome": "Preparar a retirada dos civis",
+       "marca": "emergencia"
+      },
+      {
+       "id": "origem",
+       "nome": "Perseguir a origem disso tudo",
+       "marca": "emergencia"
+      },
+      {
+       "id": "coalizao",
+       "nome": "Repartir as forças entre as casas",
+       "marca": "emergencia"
+      }
+     ]
+    },
+    "lastrest": {
+     "titulo": "O Juramento de Lastrest",
+     "atos": [
+      2
+     ],
+     "arte": "art/muralha-inverno",
+     "opcoes": [
+      {
+       "id": "defender",
+       "nome": "Dormir de botas com eles"
+      },
+      {
+       "id": "ajuda",
+       "nome": "Mandar gente e material"
+      },
+      {
+       "id": "evacuar",
+       "nome": "Convencer a família a sair",
+       "marca": "longbrooke-sairam"
+      }
+     ]
+    },
+    "yeoman": {
+     "titulo": "A Ponte de Yeoman",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-corda",
+     "opcoes": [
+      {
+       "id": "segurar",
+       "nome": "Segurar a ponte aberta"
+      },
+      {
+       "id": "derrubar",
+       "nome": "Passar todos e derrubar",
+       "marca": "ponte-caiu"
+      },
+      {
+       "id": "pedagio",
+       "nome": "Mandar cobrar o pedágio de sempre",
+       "marca": "pedagio-refugiados"
+      }
+     ]
+    },
+    "dhedluk": {
+     "titulo": "A Corneta de Dhedluk",
+     "atos": [
+      2
+     ],
+     "arte": "art/cavaleiro-moinho",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Entrar na mata com Corvin"
+      },
+      {
+       "id": "esperar",
+       "nome": "Ficar e guardar a vila"
+      },
+      {
+       "id": "chamar",
+       "nome": "Levar Corvin agora, sem os irmãos",
+       "marca": "corvin-sem-irmaos"
+      }
+     ]
+    },
+    "corvin-tarde": {
+     "titulo": "O Quarto Filho",
+     "atos": [],
+     "arte": "art/cena-pasto",
+     "opcoes": [
+      {
+       "id": "sim",
+       "nome": "Dar a ele uma coluna"
+      },
+      {
+       "id": "nao",
+       "nome": "Mandá-lo de volta para o pai"
+      }
+     ]
+    },
+    "wyvernwatch": {
+     "titulo": "Os Cães de Wyvernwatch",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-tunel",
+     "opcoes": [
+      {
+       "id": "entrar",
+       "nome": "Descer ao porão e olhar",
+       "marca": "olhou-portal"
+      },
+      {
+       "id": "selar",
+       "nome": "Pagar os magos para calçar a porta",
+       "marca": "portal-calcado"
+      },
+      {
+       "id": "pagar",
+       "nome": "Pagar o que a Coroa deve a eles",
+       "marca": "pagou-desbravadores"
+      }
+     ]
+    },
+    "ulisses-vem": {
+     "titulo": "O Cachorro na Porta",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-pasto",
+     "opcoes": [
+      {
+       "id": "sim",
+       "nome": "Precisamos"
+      },
+      {
+       "id": "nao",
+       "nome": "Que continue livre, como batedor",
+       "marca": "ulisses-livre"
+      }
+     ]
+    },
+    "aldren-vem": {
+     "titulo": "Licença para Descer",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-picos",
+     "opcoes": [
+      {
+       "id": "sim",
+       "nome": "Dar a ele uma coluna"
+      },
+      {
+       "id": "nao",
+       "nome": "Que volte e segure Crag"
+      }
+     ]
+    },
+    "helena-vem": {
+     "titulo": "O Livro de Helena",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-caderno",
+     "opcoes": [
+      {
+       "id": "sim",
+       "nome": "Dar a ela uma coluna e as carroças"
+      },
+      {
+       "id": "nao",
+       "nome": "Deixá-la nas contas",
+       "marca": "helena-contas"
+      }
+     ]
+    },
+    "tyrluk": {
+     "titulo": "A Retaguarda",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "pacto",
+       "nome": "Assinar o pacto de defesa",
+       "marca": "pacto-tyrluk"
+      },
+      {
+       "id": "pagar",
+       "nome": "Pagar pelas camas e pela cidade"
+      },
+      {
+       "id": "amigos",
+       "nome": "Ficar só com as camas"
+      }
+     ]
+    },
+    "collinwood": {
+     "titulo": "As Portas Redondas",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-colheita",
+     "opcoes": [
+      {
+       "id": "plano",
+       "nome": "Seguir o plano do mel"
+      },
+      {
+       "id": "mudar",
+       "nome": "Oferecer escolta até Blisterfoot",
+       "marca": "collinwood-mudou"
+      }
+     ]
+    },
+    "potros": {
+     "titulo": "Potros sem Marca",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-pasto",
+     "opcoes": [
+      {
+       "id": "comprar",
+       "nome": "Comprar os melhores",
+       "marca": "potros-comprados"
+      },
+      {
+       "id": "levar",
+       "nome": "Levar todos, em nome do rei",
+       "marca": "potros-levados"
+      },
+      {
+       "id": "soltar",
+       "nome": "Soltar todos para o sul",
+       "marca": "potros-soltos"
+      }
+     ]
+    },
+    "forjas": {
+     "titulo": "Espadas ou Panelas",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-sapador",
+     "opcoes": [
+      {
+       "id": "lancas",
+       "nome": "Lanças",
+       "marca": "fez-lancas"
+      },
+      {
+       "id": "panelas",
+       "nome": "Panelas",
+       "marca": "fez-panelas"
+      },
+      {
+       "id": "arado",
+       "nome": "Arados, para quando isto acabar",
+       "marca": "fez-arados"
+      }
+     ]
+    },
+    "moinhos": {
+     "titulo": "O Vale Mói de Noite",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-noite",
+     "opcoes": [
+      {
+       "id": "esperar",
+       "nome": "Passar a noite no telhado"
+      },
+      {
+       "id": "farinha",
+       "nome": "Levar a farinha e não perguntar",
+       "marca": "farinha-do-vale"
+      },
+      {
+       "id": "queimar",
+       "nome": "Queimar a farinha"
+      }
+     ]
+    },
+    "sequoias": {
+     "titulo": "O Nome na Árvore",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-carvalho",
+     "opcoes": [
+      {
+       "id": "copiar",
+       "nome": "Copiar as letras e deixar as flores",
+       "marca": "deixou-flores"
+      },
+      {
+       "id": "pedra",
+       "nome": "Levar a pedra",
+       "marca": "levou-pedra"
+      }
+     ]
+    },
+    "clareira": {
+     "titulo": "A Clareira Sem Nome",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-sapador",
+     "opcoes": [
+      {
+       "id": "apagar",
+       "nome": "Apagar o desenho"
+      },
+      {
+       "id": "copiar",
+       "nome": "Copiar e ir embora sem barulho"
+      }
+     ]
+    },
+    "nila2": {
+     "titulo": "A Menina Reconhece",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "procurar",
+       "nome": "Procurar esse carimbador",
+       "marca": "procura-carimbador"
+      },
+      {
+       "id": "esquecer",
+       "nome": "Dizer a ela que pode esquecer",
+       "marca": "nila-esquece"
+      }
+     ]
+    },
+    "taverna2": {
+     "titulo": "O Quadro da Última Carroça",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-copo",
+     "opcoes": [
+      {
+       "id": "talhar",
+       "nome": "Mandar talhar esses nomes na madeira",
+       "marca": "nomes-talhados"
+      },
+      {
+       "id": "recrutar",
+       "nome": "Pôr um sargento no balcão",
+       "marca": "sargento-balcao"
+      },
+      {
+       "id": "deixar",
+       "nome": "Deixar o giz como está",
+       "marca": "nomes-giz"
+      }
+     ]
+    },
+    "lista2": {
+     "titulo": "Trinta e Um Nomes",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-poco-holt",
+     "opcoes": [
+      {
+       "id": "riscar",
+       "nome": "Dar a ele a pena, para que se risque",
+       "marca": "riscou-nome"
+      },
+      {
+       "id": "interrogar",
+       "nome": "Interrogá-lo sobre o acampamento",
+       "marca": "interrogou-desertor"
+      }
+     ]
+    },
+    "filhos": {
+     "titulo": "Os Filhos do Lenhador",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-linha",
+     "opcoes": [
+      {
+       "id": "devolver",
+       "nome": "Mandá-los para casa com escolta",
+       "marca": "filhos-casa"
+      },
+      {
+       "id": "tambor",
+       "nome": "Aceitá-los como tambores",
+       "marca": "filhos-tambor"
+      }
+     ]
+    },
+    "octus": {
+     "titulo": "O Alaúde",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-persuasao",
+     "opcoes": [
+      {
+       "id": "comedia",
+       "nome": "Pagar a comédia",
+       "marca": "octus-comedia"
+      },
+      {
+       "id": "ouvidos",
+       "nome": "Pagar para que ouçam por aí",
+       "marca": "octus-espiao"
+      },
+      {
+       "id": "expulsar",
+       "nome": "Mandar embora",
+       "marca": "octus-expulso"
+      }
+     ]
+    },
+    "phelles": {
+     "titulo": "O Jovem Bardo",
+     "atos": [
+      2,
+      3
+     ],
+     "arte": "art/cena-noite",
+     "opcoes": [
+      {
+       "id": "relatorio",
+       "nome": "Trocar o que sabem",
+       "marca": "phelles-relatorio"
+      },
+      {
+       "id": "ajuda",
+       "nome": "Pedir um favor pequeno",
+       "marca": "phelles-ajuda"
+      },
+      {
+       "id": "dispensar",
+       "nome": "Desejar boa viagem"
+      }
+     ]
+    },
+    "desertor": {
+     "titulo": "Três na Chuva",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-corda",
+     "opcoes": [
+      {
+       "id": "corda",
+       "nome": "Cumprir a lei",
+       "marca": "enforcou-desertores"
+      },
+      {
+       "id": "carroca",
+       "nome": "Mandá-los conduzir carroças de feridos",
+       "marca": "desertores-carroca"
+      },
+      {
+       "id": "licenca",
+       "nome": "Dar três dias de licença a cada um",
+       "marca": "licenca"
+      }
+     ]
+    },
+    "portoes": {
+     "titulo": "Os Portões Fechados",
+     "atos": [],
+     "arte": "art/queda-da-cidade",
+     "opcoes": [
+      {
+       "id": "juntos",
+       "nome": "Todos comem do mesmo celeiro",
+       "marca": "mesmo-celeiro"
+      },
+      {
+       "id": "ordem",
+       "nome": "Primeiro a ordem, depois o pão",
+       "marca": "primeiro-ordem"
+      },
+      {
+       "id": "verdade",
+       "nome": "Dizer na praça quantos dias de comida há",
+       "marca": "disse-verdade"
+      }
+     ]
+    },
+    "nobres": {
+     "titulo": "O Pão dos Nobres",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "igualar",
+       "nome": "Abrir a parede e pôr tudo na conta comum",
+       "marca": "abriu-parede"
+      },
+      {
+       "id": "negociar",
+       "nome": "Conversar a portas fechadas",
+       "marca": "acordo-parede"
+      },
+      {
+       "id": "calar",
+       "nome": "Fingir que a parede é velha",
+       "marca": "calou-parede"
+      }
+     ]
+    },
+    "milagre": {
+     "titulo": "O Último Milagre",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-poco",
+     "opcoes": [
+      {
+       "id": "gravidade",
+       "nome": "Os mais graves primeiro, sem olhar a farda",
+       "marca": "triagem-justa"
+      },
+      {
+       "id": "soldados",
+       "nome": "Quem pode voltar à muralha primeiro",
+       "marca": "triagem-militar"
+      },
+      {
+       "id": "comprar",
+       "nome": "Comprar de contrabandistas",
+       "marca": "contrabando"
+      }
+     ]
+    },
+    "promessa": {
+     "titulo": "O que Você Prometeu",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-rei",
+     "opcoes": [
+      {
+       "id": "abrigo",
+       "nome": "“Haverá teto para todos em doze dias”"
+      },
+      {
+       "id": "pao",
+       "nome": "“Não vai faltar pão nestes doze dias”"
+      },
+      {
+       "id": "nada",
+       "nome": "“Não prometo o que não depende de mim”",
+       "marca": "nao-prometeu"
+      }
+     ]
+    },
+    "praca": {
+     "titulo": "A Praça Quieta",
+     "atos": [
+      3
+     ],
+     "arte": "art/retirada",
+     "opcoes": [
+      {
+       "id": "descer",
+       "nome": "Descer e sentar com eles",
+       "marca": "sentou-praca"
+      },
+      {
+       "id": "conselho",
+       "nome": "Dar a eles um conselho com voto",
+       "marca": "conselho-civil"
+      },
+      {
+       "id": "tropa",
+       "nome": "Mandar a guarda esvaziar a praça",
+       "marca": "esvaziou-praca"
+      }
+     ]
+    },
+    "panelas": {
+     "titulo": "Oitenta Panelas",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-vespera",
+     "opcoes": [
+      {
+       "id": "tocar",
+       "nome": "Que toquem todas",
+       "marca": "oitenta-panelas"
+      },
+      {
+       "id": "silencio",
+       "nome": "Mandar todos descerem"
+      }
+     ]
+    },
+    "sombras": {
+     "titulo": "As Sete Sombras",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-noite",
+     "opcoes": [
+      {
+       "id": "nomes",
+       "nome": "Procurar os nomes nos arquivos",
+       "marca": "sabe-nomes"
+      },
+      {
+       "id": "ferro",
+       "nome": "Esquecer a magia e distribuir ferro frio",
+       "marca": "ferro-frio"
+      },
+      {
+       "id": "esconder",
+       "nome": "Mandar os magos para o sul, em segurança",
+       "marca": "magos-sul"
+      }
+     ]
+    },
+    "velho": {
+     "titulo": "O Velho do Marco de Estrada",
+     "atos": [
+      3,
+      4
+     ],
+     "arte": "art/cena-lanterna",
+     "opcoes": [
+      {
+       "id": "coluna",
+       "nome": "Oferecer a ele uma coluna",
+       "marca": "elminster-comanda"
+      },
+      {
+       "id": "conselho",
+       "nome": "Pedir conselho",
+       "marca": "elminster-aconselha"
+      },
+      {
+       "id": "recusar",
+       "nome": "Recusar, com respeito",
+       "marca": "elminster-recusado"
+      }
+     ]
+    },
+    "dragao": {
+     "titulo": "O Dragão sobre Arabel",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-dragao",
+     "opcoes": [
+      {
+       "id": "responder",
+       "nome": "Perguntar o nome dela",
+       "marca": "perguntou-nome"
+      },
+      {
+       "id": "atirar",
+       "nome": "Todos os arcos",
+       "marca": "atirou-dragoa"
+      },
+      {
+       "id": "abrigar",
+       "nome": "Pôr a cidade para dentro",
+       "marca": "abrigou-cidade"
+      }
+     ]
+    },
+    "nila3": {
+     "titulo": "O que Nila Conta",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "livro",
+       "nome": "Dar a ela um livro de verdade",
+       "marca": "nila-livro"
+      },
+      {
+       "id": "bater",
+       "nome": "Mandar bater nessas portas",
+       "marca": "bateu-portas"
+      },
+      {
+       "id": "brincar",
+       "nome": "Mandá-la brincar",
+       "marca": "nila-brincar"
+      }
+     ]
+    },
+    "credor2": {
+     "titulo": "O Cobrador no Cerco",
+     "atos": [
+      3
+     ],
+     "arte": "art/cena-cobrador",
+     "opcoes": [
+      {
+       "id": "pagar",
+       "nome": "Pagar agora",
+       "marca": "pagou-ambruar"
+      },
+      {
+       "id": "estrada",
+       "nome": "Assinar a estrada",
+       "marca": "vendeu-estrada"
+      },
+      {
+       "id": "esperar",
+       "nome": "Convidá-lo a esperar na muralha",
+       "marca": "cobrador-muralha"
+      }
+     ]
+    },
+    "queda": {
+     "titulo": "A Chave no Bolso",
+     "atos": [
+      3,
+      4,
+      5
+     ],
+     "arte": "art/queda-da-cidade",
+     "opcoes": [
+      {
+       "id": "nomes",
+       "nome": "Fazer a lista de quem saiu",
+       "marca": "lista-saida"
+      },
+      {
+       "id": "voluntarios",
+       "nome": "Deixar voluntários nas adegas",
+       "marca": "adegas"
+      }
+     ]
+    },
+    "milicia": {
+     "titulo": "Os Homens que Restaram",
+     "atos": [],
+     "arte": "art/cena-linha",
+     "opcoes": [
+      {
+       "id": "comando",
+       "nome": "Que Myrmeen os comande",
+       "marca": "myrmeen-comanda"
+      },
+      {
+       "id": "casas",
+       "nome": "Que cada casa leve os seus",
+       "marca": "milicia-casas"
+      },
+      {
+       "id": "rei",
+       "nome": "Pedir oficiais ao rei",
+       "marca": "milicia-rei"
+      }
+     ]
+    },
+    "carpinteiros": {
+     "titulo": "A Chave de Myrmeen",
+     "atos": [
+      4
+     ],
+     "arte": "art/cena-portao",
+     "opcoes": [
+      {
+       "id": "sim",
+       "nome": "Dar a ela a milícia",
+       "marca": "myrmeen-comanda"
+      },
+      {
+       "id": "nao",
+       "nome": "Precisamos dela governando"
+      }
+     ]
+    },
+    "hask2": {
+     "titulo": "A Legião que Não Marchou",
+     "atos": [
+      4
+     ],
+     "arte": "art/cena-corda",
+     "opcoes": [
+      {
+       "id": "trocar",
+       "nome": "Conferir as listas e trocar os prisioneiros",
+       "marca": "conferiu-listas"
+      },
+      {
+       "id": "garantia",
+       "nome": "Oferecer retirada segura e comida",
+       "marca": "garantiu-retirada"
+      },
+      {
+       "id": "render",
+       "nome": "Exigir a rendição"
+      }
+     ]
+    },
+    "porta": {
+     "titulo": "A Porta entre Mundos",
+     "atos": [
+      4,
+      5
+     ],
+     "arte": "art/cena-tunel",
+     "opcoes": [
+      {
+       "id": "cativos",
+       "nome": "Entrar pelos presos"
+      },
+      {
+       "id": "foco",
+       "nome": "Entrar para quebrar o foco"
+      },
+      {
+       "id": "consul",
+       "nome": "Entrar pela porta da frente e pedir audiência",
+       "marca": "falou-consul"
+      }
+     ]
+    },
+    "corredor": {
+     "titulo": "A Estrada Reaberta",
+     "atos": [
+      4
+     ],
+     "arte": "art/cena-comboio",
+     "opcoes": [
+      {
+       "id": "oeste",
+       "nome": "A do oeste, por Eveningstar",
+       "marca": "estrada-oeste"
+      },
+      {
+       "id": "norte",
+       "nome": "A do norte, por Castelo Crag",
+       "marca": "estrada-norte"
+      },
+      {
+       "id": "ponte",
+       "nome": "A ponte de Yeoman",
+       "marca": "estrada-ponte"
+      }
+     ]
+    },
+    "estandartes": {
+     "titulo": "O Conselho dos Estandartes",
+     "atos": [
+      4
+     ],
+     "arte": "art/titulo-estandartes",
+     "opcoes": [
+      {
+       "id": "publico",
+       "nome": "Abrir as portas e decidir diante do povo",
+       "marca": "conselho-publico"
+      },
+      {
+       "id": "comprar",
+       "nome": "Pagar um pouco a cada um",
+       "marca": "comprou-casas"
+      },
+      {
+       "id": "depois",
+       "nome": "“Depois da guerra”",
+       "marca": "adiou-casas"
+      }
+     ]
+    },
+    "wyrvar": {
+     "titulo": "O Telhado de Redspring",
+     "atos": [
+      4
+     ],
+     "arte": "art/cena-colheita",
+     "opcoes": [
+      {
+       "id": "telhado",
+       "nome": "Dar a madeira e o dia",
+       "marca": "telhado-redspring"
+      },
+      {
+       "id": "muralha",
+       "nome": "Antes do telhado, a muralha"
+      },
+      {
+       "id": "bencao",
+       "nome": "Só o dia, sem madeira",
+       "marca": "dia-redspring"
+      }
+     ]
+    },
+    "comedia": {
+     "titulo": "A Peça Nova",
+     "atos": [
+      4
+     ],
+     "arte": "art/cena-persuasao",
+     "opcoes": [
+      {
+       "id": "licenca",
+       "nome": "Autorizar, com a cena",
+       "marca": "peca-inteira"
+      },
+      {
+       "id": "cortar",
+       "nome": "Autorizar, sem a cena",
+       "marca": "peca-cortada"
+      }
+     ]
+    },
+    "tambores": {
+     "titulo": "Os Dois Tambores",
+     "atos": [
+      4
+     ],
+     "arte": "art/cena-vespera",
+     "opcoes": [
+      {
+       "id": "casa",
+       "nome": "Levá-los pessoalmente ao pai",
+       "marca": "tambores-casa"
+      },
+      {
+       "id": "ficar",
+       "nome": "Eles pedem para ficar. Que fiquem",
+       "marca": "tambores-ficam"
+      }
+     ]
+    },
+    "arquivo": {
+     "titulo": "A Página Arrancada",
+     "atos": [
+      4,
+      5
+     ],
+     "arte": "art/cena-caderno",
+     "opcoes": [
+      {
+       "id": "guardar",
+       "nome": "Guardar a página",
+       "marca": "guardou-pagina"
+      },
+      {
+       "id": "publicar",
+       "nome": "Mandar ler em todas as praças",
+       "marca": "leu-pagina"
+      },
+      {
+       "id": "queimar",
+       "nome": "Queimar. Não é hora",
+       "marca": "queimou-pagina"
+      }
+     ]
+    },
+    "conselho-final": {
+     "titulo": "O Último Estandarte",
+     "atos": [],
+     "arte": "art/cena-rei",
+     "opcoes": [
+      {
+       "id": "cacada",
+       "nome": "“Falta ela.” Caçar a dragoa",
+       "marca": "quer-cacada"
+      },
+      {
+       "id": "legioes",
+       "nome": "“Falta falar com eles.” Terminar com Grodd",
+       "marca": "quer-legioes"
+      },
+      {
+       "id": "cidade",
+       "nome": "“Falta Arabel.” Decidir tudo na cidade",
+       "marca": "quer-cidade"
+      },
+      {
+       "id": "retirada",
+       "nome": "“Falta admitir.” Tirar todos das Helmlands",
+       "marca": "quer-retirada"
+      }
+     ]
+    },
+    "cacada": {
+     "titulo": "A Caçada",
+     "atos": [
+      5
+     ],
+     "arte": "art/cena-dragao",
+     "opcoes": [
+      {
+       "id": "nome",
+       "nome": "Largar a espada e ler a página em voz alta",
+       "marca": "op-nome"
+      },
+      {
+       "id": "lutar",
+       "nome": "Cumprir o que viemos fazer"
+      },
+      {
+       "id": "recuar",
+       "nome": "Hoje não"
+      }
+     ]
+    },
+    "tratado": {
+     "titulo": "Papel e Pão",
+     "atos": [
+      5
+     ],
+     "arte": "art/cena-corda",
+     "opcoes": [
+      {
+       "id": "terra",
+       "nome": "Dar a eles as terras vazias do norte",
+       "marca": "op-paz"
+      },
+      {
+       "id": "volta",
+       "nome": "Comida e passagem segura até a Porta",
+       "marca": "op-paz"
+      },
+      {
+       "id": "cilada",
+       "nome": "Cercar a toalha",
+       "marca": "op-cilada"
+      }
+     ]
+    },
+    "muralhas": {
+     "titulo": "A Última Noite na Muralha",
+     "atos": [
+      5
+     ],
+     "arte": "art/muralha-inverno",
+     "opcoes": [
+      {
+       "id": "lutar",
+       "nome": "Esperar por eles aqui"
+      },
+      {
+       "id": "depois",
+       "nome": "Ainda não estamos prontos"
+      }
+     ]
+    },
+    "ultima-coluna": {
+     "titulo": "A Última Coluna",
+     "atos": [],
+     "arte": "art/retirada",
+     "opcoes": [
+      {
+       "id": "seguir",
+       "nome": "Não olhar para trás",
+       "marca": "retirou"
+      },
+      {
+       "id": "ficar",
+       "nome": "Parar a coluna. Não vamos embora",
+       "marca": "virou-na-curva"
+      }
+     ]
+    },
+    "vespera": {
+     "titulo": "A Véspera",
+     "atos": [
+      5
+     ],
+     "arte": "art/cena-vespera",
+     "opcoes": [
+      {
+       "id": "casa",
+       "nome": "“Dormir uma semana”",
+       "marca": "depois-dormir"
+      },
+      {
+       "id": "taverna",
+       "nome": "“Apagar o meu nome do quadro da Brisa”",
+       "marca": "depois-taverna"
+      },
+      {
+       "id": "naosei",
+       "nome": "“Não sei. Nunca pensei que houvesse depois”",
+       "marca": "depois-naosei"
       }
      ]
     }
