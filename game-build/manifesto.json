@@ -1,6 +1,6 @@
 {
- "versao": "57d2c8692fb6",
- "bytes": 32632295,
+ "versao": "1d93f6364b43",
+ "bytes": 32634089,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -1821,10 +1821,10 @@
    "bytes": 15317
   },
   "campanhas/marcha-de-ferro/textos.js": {
-   "bytes": 93885
+   "bytes": 93761
   },
   "css/batalha.css": {
-   "bytes": 3946
+   "bytes": 4565
   },
   "css/conta.css": {
    "bytes": 4319
@@ -1833,7 +1833,7 @@
    "bytes": 68334
   },
   "css/firulas.css": {
-   "bytes": 40296
+   "bytes": 41245
   },
   "css/fontes.css": {
    "bytes": 304876
@@ -1845,7 +1845,7 @@
    "bytes": 22164
   },
   "css/mapa.css": {
-   "bytes": 23936
+   "bytes": 24203
   },
   "index.html": {
    "bytes": 3280
@@ -1896,7 +1896,7 @@
    "bytes": 8295
   },
   "js/ui-base.js": {
-   "bytes": 20097
+   "bytes": 20106
   },
   "js/ui-batalha.js": {
    "bytes": 71471
@@ -1914,7 +1914,7 @@
    "bytes": 7236
   },
   "js/ui-livro.js": {
-   "bytes": 16473
+   "bytes": 16547
   },
   "js/ui-mapa.js": {
    "bytes": 66018
