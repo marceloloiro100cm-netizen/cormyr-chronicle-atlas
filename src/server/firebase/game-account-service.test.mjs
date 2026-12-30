@@ -170,7 +170,16 @@ test('fim de campanha: o servidor calcula conquistas e patente e ignora as que o
   assert.ok(r.partida.pontos<5000);
   const again=await s.service.finish('credencial-ana',{partida:RUN,resumo:summary()});
   assert.equal(again.repetida,true);assert.equal(again.conta.campanhas,1);
-  assert.equal((await s.service.history('credencial-ana')).partidas.length,1);
+  const [run]=(await s.service.history('credencial-ana')).partidas;
+  assert.deepEqual([run.campanha,run.geral,run.dificuldade],['A Marcha de Ferro','Amaury Downshield','Veterano']);
+  assert.ok(run.escolhas.includes('Tobin Marl foi trabalhar na ponte'));assert.equal(r.conquistas.find(a=>a.id==='soldo-igual').nome,'Soldo Igual');
+});
+
+test('campanha fora do contrato continua legível: o histórico antigo não se perde',async()=>{
+  const s=setup();await s.service.save('credencial-ana',saveInput());await s.service.finish('credencial-ana',{partida:RUN,resumo:summary()});
+  const service=createGameAccountService({gate:s.gate,db:s.db,contract:{...GAME_CONTRACT,campanhas:{},conquistas:[]},now:()=>s.clock.t});
+  const p=await service.profile('credencial-ana'),[run]=(await service.history('credencial-ana')).partidas;
+  assert.equal(p.conquistas.length,5);assert.equal(p.salvos[0].nomes.campanha,'marcha-de-ferro');assert.equal(run.campanha,'marcha-de-ferro');assert.deepEqual(run.escolhas,[]);
 });
 
 test('recarregar e terminar melhor melhora a mesma partida; terminar pior não estraga',async()=>{

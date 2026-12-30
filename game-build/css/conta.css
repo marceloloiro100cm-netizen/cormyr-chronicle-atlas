@@ -4,15 +4,15 @@
 .ct-pat { display: grid; gap: 12px; justify-items: start; }
 .ct-pat > div, .ct-pat > dl { width: 100%; }
 .ct-grande b { display: block; font-size: 1.9em; line-height: 1.15; }
-.ct-grande small { opacity: .85; }
+.ct-grande small { font-size: 16px; }
 .ct-juntar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .ct-lista, .ct-novas, .ct-hist ul { list-style: none; margin: 0; padding: 0; }
 .ct-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
 .ct-lista li, .ct-novas li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid rgba(190, 150, 80, .45); border-radius: 6px; }
-.ct-lista li:not(.ganha) { opacity: .72; border-style: dashed; }
+.ct-lista li:not(.ganha) { border-style: dashed; color: #DCCBA4; }
 .ct-lista .k-ic, .ct-novas .k-ic { flex: none; width: 30px; height: 30px; }
 .ct-lista span, .ct-lista small, .ct-lista b, .ct-novas b, .ct-novas span { display: block; line-height: 1.4; }
-.ct-lista small { opacity: .8; margin-top: 4px; }
+.ct-lista small { margin-top: 4px; color: #DCCBA4; }
 .ct-hist { display: grid; gap: 8px; }
 .ct-hist summary { color: inherit; font-weight: 400; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; cursor: pointer; border: 1px solid rgba(190, 150, 80, .45); border-radius: 6px; }
 .ct-hist summary span { flex: 1; min-width: 0; }
@@ -32,3 +32,11 @@
 .ct-novas { display: grid; gap: 8px; }
 .ct-hist summary .k-ic, .ct-hist summary b, .ct-hist summary small, .ct-hist summary time { color: inherit; }
 @media (max-width: 560px) { .ct-lados { grid-template-columns: 1fr; } .ct .k-aba { padding-inline: 9px; font-size: .8em; } .ct-hist summary time { font-size: .85em; } }
+
+/* Insígnias e medalhas */
+.ct-pat > .ct-escada { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .ct-escada span:not(.tem) img { filter: grayscale(1) brightness(.62); } .ct-ins { display: block; flex: none; } .ct-med { position: relative; flex: none; display: grid; place-items: center; background: center / contain no-repeat; } .ct-med .k-ic { width: 40% !important; height: 40% !important; color: #8D8A9C; } .ct-med.ganha .k-ic { color: #4A1C92; } .ct-lista li { align-items: center; }
+.f-voce .ct-fim { margin-top: 8px; } .f-voce .ct-patente { justify-content: flex-start; font: 400 17px/1.25 var(--k-sans); color: #F1E4C4; } .f-voce .ct-patente b { color: #F6D98E; } .f-voce .f-medalhas { margin-top: 4px; } .f-voce .f-medalhas .ct-med { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); } .f-voce .f-medalhas .ct-med::before { content: none; } .f-voce .ct-elo { color: #F6D98E; font-size: 15px; min-height: 40px; }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .f-voce .f-medalhas, .f-voce .ct-elo { display: none; } .f-voce .ct-fim { margin-top: 2px; } .f-voce .ct-patente { font-size: 14px; } .f-voce .ct-ins { width: 28px; height: 28px; } }
+@media (max-height: 680px) and (min-width: 900px) { .f-voce .f-feitos.menores { display: none; } }
+.ct-lista .ct-med { display: grid; } .ct-lista .ct-med .k-ic { width: 40%; height: 40%; }
+.f-vitoria:has(.ct-patente)::before { height: 92%; background: linear-gradient(0deg, #17131F 30%, rgba(23, 19, 31, .86) 62%, transparent); } @media (max-width: 899px) { .f-vitoria:has(.ct-patente)::before { height: 300px; } }

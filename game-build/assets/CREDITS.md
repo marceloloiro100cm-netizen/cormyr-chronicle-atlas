@@ -18,7 +18,7 @@ Suggested in-game credit: *Art, sound and music adapted from The Battle for Wesn
 - Map markers, props, castles: cropped, enlarged 2x with xBRZ; forts and castles assembled from Wesnoth castle, village and scenery pieces.
 - `terrain/batalha-*.webp`: composed from Wesnoth terrain tiles and scenery, colour-graded, enlarged.
 - `map/mapa-pergaminho.webp`: place names, town marks and roads erased from the "Descent into Darkness" campaign map.
-- `art/cena-*.webp`: scenes for the campaign, recomposed from the listed sources (crop, colour grading, weather, lightning, added drawings such as the well, the copper masts, the rope and the handwritten list). Scripts: `tools/arte/cenas.py` and `tools/arte/camadas.js`.
+- `art/cena-*.webp`: scenes for the campaign, recomposed from the listed sources (crop, colour grading, weather, lightning, added drawings). Scripts: `tools/arte/cenas.py` and `tools/arte/camadas.js`. The dragon, the masts, both wells, the eggs, the rope and every handwritten sheet come from `tools/arte/pinturas.py`.
 - Portraits and art: cropped and resized. Effects: frames joined into strips.
 - Audio: volume adjusted, converted to MP3. Icons: black background removed, colour set to currentColor. Fonts: subset to Latin and converted to WOFF2 (Cinzel Decorative converted only, not subset, because of its reserved font name).
 
@@ -255,26 +255,20 @@ Names in the form (nick) are the nicknames recorded in the files; "unknown" is w
 | art/cena-copo.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
 | art/cena-copo-chuva.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
 | art/cena-copo-raspada.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
-| art/cena-corda.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
-| art/cena-dragao.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-fortaleza.webp | GPL-2.0-or-later | GNU GPL v2+ | (blarumyrran) | `data/campaigns/Liberty/images/story/`: Halstead.webp |
 | art/cena-grifo.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob); Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-mountains-04.webp + `data/core/images/portraits/monsters/`: gryphon.webp; relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-interior.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_06-Temple_in_the_Deep.webp |
 | art/cena-lanterna.webp | GPL-2.0-or-later | GNU GPL v2+ | (blarumyrran) | `data/campaigns/Descent_Into_Darkness/images/story/`: travel.webp |
 | art/cena-linha.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
-| art/cena-mastros.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-noite.webp | CC0-1.0 | CC0 | (Simon Berger);(dalas) | `data/campaigns/The_South_Guard/images/story/`: winter4.webp |
-| art/cena-ovos.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-pasto.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/story/`: landscape-mountains-04.webp |
 | art/cena-persuasao.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_07.webp |
 | art/cena-piada.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty); bera(Bora Orcal) | `data/core/images/story/`: landscape-plain.webp + `data/core/images/portraits/goblins/`: rouser-2.webp; relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-picos.webp | CC0-1.0 | CC0 | Krivec Ales;(dalas) | `data/campaigns/The_Deceivers_Gambit/images/story/`: mountains-wp.png |
-| art/cena-poco.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-portao.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_02-The_Fall.jpg |
 | art/cena-rei.webp | GPL-3.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/story/`: landscape-mountains-05.webp + `assets/portraits/vilao-senhor-orc.webp` (see its row); relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-ruina.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_04b-The_Midlands.webp |
 | art/cena-sapador.webp | GPL-2.0-or-later | GNU GPL v2+ | (Stefan) | `data/campaigns/Two_Brothers/images/story/`: Two_Brothers_M4P1_the_end.webp |
-| art/cena-tunel.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-vayle.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_09.webp |
 
 ### audio/
@@ -493,7 +487,6 @@ Cropped from the portraits above by `tools/arte/rostos.py`, over a plain purple 
 
 ## Arte do dono do projeto (Cormyr)
 - `olivier/*` e `casas/phelles-emblema.webp`: pinturas da Rainha Olivier Phelles, fornecidas pelo dono do projeto; direitos reservados.
-- `art/cena-poco-holt.webp`: pintura feita por este projeto (`tools/arte/pinturas.py`), sem imagem de terceiros; nome gravado com a fonte Cinzel (SIL OFL 1.1). GPL-3.0-or-later.
 - `art/cena-vespera.webp`: a mesma pintura do castelo dos Braelbane, escurecida para a noite; direitos reservados.
 - `casas/*` (retratos, castelos, bandeiras) e os mapas-base de `map/stonelands*.webp` e `map/cormyr*.webp`: arte da campanha de Cormyr, fornecida pelo dono do projeto. **Não** está sob a licença do Battle for Wesnoth; todos os direitos ficam com quem a forneceu.
 - Derivados dessa mesma arte, feitos neste projeto por `tools/arte/mapa-1455.py`, com os mesmos direitos reservados a quem forneceu os originais:
@@ -501,3 +494,97 @@ Cropped from the portraits above by `tools/arte/rostos.py`, over a plain purple 
   - `map/covil-vidro.webp`: o covil sem o dragão, com a areia virada em vidro.
   - `map/estandarte-phelles.webp`: o estandarte de Cormyr com o emblema da casa Phelles.
   - `map/estandarte-livre.webp`: o mesmo pano em cor crua, com uma torre desenhada por script, para Tilverton.
+
+## Segunda rodada: marca, pinturas em três dimensões, unidades únicas e insígnias
+
+Two kinds of file live here and are never mixed in one picture: (1) **our own drawings**, made by the scripts in this repository without any third-party image; (2) **adaptations of Battle for Wesnoth art**, at the commit cited above.
+
+### Our own drawings (no third-party image)
+
+Released with the game under GPL-3.0-or-later. Author: the project (drawn by code with Claude, for the owner of the Cormyr project). The only outside ingredient is the outline of the letters from Cinzel (SIL OFL 1.1), turned into paths, in the logo, in the word DEFENDE and in the social image.
+
+| File | Made by |
+|---|---|
+| marca/* (logo, emblem, favicons, social image) | `tools/arte/logo.py`, `tools/arte/logo/*.svg`, `tools/arte/logo-exporta.js`, `tools/arte/oficio.py` |
+| insignias/patente-*.svg, insignias/medalha-*.svg | `tools/arte/insignias.py` |
+| art/cena-pedra-netherese.webp | `tools/arte/cenas3d/pedra-netherese.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/fragmento.webp | `tools/arte/cenas3d/fragmento.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/fragmento-ceu.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image; the signs on the stone are invented) |
+| art/decreto-celeiros.webp | `tools/arte/cenas3d/decreto-celeiros.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/decreto-turno.webp | `tools/arte/cenas3d/decreto-turno.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/decreto-pedagio.webp | `tools/arte/cenas3d/decreto-pedagio.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/decreto-cisternas.webp | `tools/arte/cenas3d/decreto-cisternas.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/decreto-ronda.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image; engraved sky by `tools/arte/gravura.py`) |
+| art/decreto-mensageiros.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image; engraved sky by `tools/arte/gravura.py`) |
+| art/cena-golem.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image; worn word on the forehead set in Alegreya Sans, SIL OFL 1.1) |
+| art/cena-condessa.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-armaduras.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-opiniao.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-colher.webp | `tools/arte/cenas3d/colher.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+| art/cena-carvalho.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-oleg.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-dragao.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-mastros.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-poco-holt.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image; name carved with the font Cinzel, SIL OFL 1.1) |
+| art/cena-poco.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-ovos.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-corda.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| art/cena-tunel.webp | `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| portraits/u-golem-ferro.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image; word engraved with the font Alegreya Sans, SIL OFL 1.1) |
+| portraits/u-condessa.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| portraits/u-armaduras.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| portraits/u-opiniao.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| portraits/u-lampiao.webp | `tools/arte/pinturas_eventos.py` and `tools/arte/pinturas.py` (scene modelled and lit in Blender through code, then brush, ink and hatching in numpy; no third-party image) |
+| units/opiniao.webp | `tools/arte/cenas3d/figura-opiniao.glsl`, `tools/arte/cena3d.js`, `tools/arte/oficio.py` |
+
+### Unidades únicas: folhas de quadros adaptadas do Wesnoth
+
+Team colour and materials recoloured, small additions drawn pixel by pixel (ears and load of the mule, ribbon, stars, apron, lantern, washing paddle, light in the visor), frames joined, enlarged 2x with xBRZ. Script: `tools/arte/unidades.py`.
+
+| File | Licence for this file | Source licences | Authors | Source files |
+|---|---|---|---|---|
+| units/alquimista.webp | GPL-2.0-or-later | GNU GPL v2+ | (Maksiu), (dalas) | `data/campaigns/Heir_To_The_Throne/images/units/alchemist/`: alchemist.png, alchemist-throw1.png, alchemist-throw2.png, … 7 files, last alchemist-defend2.png |
+| units/armadura-animada.webp | GPL-2.0-or-later | GNU GPL v2+ | (doofus-01), Marcus Rosén(sleepwalker), Vincent Langner(Vyncyn) | `data/core/images/units/human-loyalists/`: siegetrooper.png, siegetrooper-attack-1.png, siegetrooper-attack-2.png, … 9 files, last siegetrooper-defend-2.png |
+| units/bilhete.webp | GPL-2.0-or-later | GNU GPL v2+ | (doofus-01), unknown | `data/core/images/units/dwarves/`: gryphon-rider-flying-1.png, gryphon-rider-flying-2.png, gryphon-rider-flying-3.png, … 8 files, last gryphon-rider-flying-8.png |
+| units/cachorro.webp | GPL-2.0-or-later | GNU GPL v2+ | (doofus-01), unknown | `data/core/images/units/monsters/`: direwolf.png, direwolf-idle-1.png, direwolf-idle-2.png, … 9 files, last direwolf-defend-2.png |
+| units/cavaleiro-dourado.webp | GPL-2.0-or-later | GNU GPL v2+ (project default, no per-file tag) | unknown (Wesnoth contributors) | `data/campaigns/Eastern_Invasion/images/units/terraent/`: terraent.png, terraent1.png, terraent2.png, … 9 files, last terraent-se-defend2.png |
+| units/colher.webp | GPL-2.0-or-later | GNU GPL v2+ | (doofus-01), Erkki Lonkainen(Eternal), Richard Kettering(Jetrel) | `data/core/images/units/ogres/`: ogre.png, ogre-attack1.png, ogre-attack2.png, … 7 files, last ogre-defend.png |
+| units/condessa.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/core/images/units/monsters/horse/`: horse.png, horse-attack1.png, horse-attack2.png, … 10 files, last horse-defend-2.png |
+| units/credores.webp | GPL-3.0-or-later | CC BY-SA 4.0, GNU GPL v2+ | (doofus-01), unknown | `data/core/images/units/orcs/`: warrior.png, warrior-breeze-1.png, warrior-breeze-2.png, … 15 files, last warrior-defend-2.png |
+| units/elemental-fogo.webp | GPL-2.0-or-later | GNU GPL v2+ | (Neoriceisgood), (doofus-01) | `data/core/images/units/monsters/fireghost/`: fireghost-s1.png, fireghost-s4.png, fireghost-s7.png, … 20 files, last fireghost-death6.png |
+| units/ente.webp | GPL-2.0-or-later | GNU GPL v2+ | (NeoRiceIsGood), (doofus-01), EEL(EELuminatus), Richard Kettering(Jetrel) | `data/core/images/units/woses/`: wose-ancient.png, wose-ancient-attack-1.png, wose-ancient-attack-2.png, … 19 files, last wose-ancient-die-fall-15.png |
+| units/genio.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/core/images/units/monsters/jinn/`: jinn.png, jinn-attack-1.png, jinn-attack-2.png, … 12 files, last jinn-defend2.png |
+| units/golem-ferro.webp | GPL-2.0-or-later | GNU GPL v2+ | (Eagle_11), (dalas) | `data/campaigns/Heir_To_The_Throne/images/units/mechanical/`: granite-golem.png, granite-golem-attack1.png, granite-golem-attack2.png, … 6 files, last granite-golem-attack5.png |
+| units/granadeiro-anao.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (dalas), (doofus-01) | `data/campaigns/The_Hammer_of_Thursagan/images/units/`: grenadier.png, grenadier-blade1.png, grenadier-blade2.png, … 16 files, last grenadier-defend2.png |
+| units/lampiao.webp | GPL-2.0-or-later | GNU GPL v2+ | (Zoomo), (doofus-01), Charles Dang(Vultraz) | `data/core/images/units/undead/`: soulless-drake.png, soulless-drake-attack.png, soulless-drake-defend.png, … 7 files, last soulless-drake-die-4.png |
+| units/lavadeiras.webp | GPL-2.0-or-later | GNU GPL v2+ (project default, no per-file tag) | unknown (Wesnoth contributors) | `data/campaigns/Eastern_Invasion/images/units/townsfolk/`: madame.png |
+| units/ninguem.webp | GPL-2.0-or-later | GNU GPL v2+ (project default, no per-file tag) | unknown (Wesnoth contributors) | `data/campaigns/Eastern_Invasion/images/units/terraent/`: terraent.png, terraent1.png, terraent2.png, … 9 files, last terraent-se-defend2.png |
+| units/penn.webp | GPL-3.0-or-later | CC BY-SA 4.0, GNU GPL v2+ | (doofus-01), Lari Nieminen(zookeeper), Richard Kettering(Jetrel), unknown | `data/core/images/units/human-loyalists/`: sergeant.png, sergeant-attack-sword-1.png, sergeant-attack-sword-2.png, … 7 files, last sergeant-defend-2.png |
+| units/roca.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/core/images/units/monsters/`: roc-soar1.png, roc-soar2.png, roc-soar3.png, … 10 files, last roc-defend2.png |
+| units/tum.webp | GPL-2.0-or-later | GNU GPL v2+ | (doofus-01), Phil Barber(thespaceinvader) | `data/core/images/units/trolls/`: troll-hero.png, troll-hero-attack-se-1.png, troll-hero-attack-se-2.png, … 9 files, last troll-hero-defend-2.png |
+| units/urso.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/core/images/units/monsters/bear/`: bear.png, bear-claws1.png, bear-claws2.png, … 15 files, last bear-defend2.png |
+
+### Unidades únicas: retratos adaptados do Wesnoth
+
+Recoloured, cropped and partly repainted. Script: `tools/arte/retratos.py`.
+
+| File | Licence for this file | Source licences | Authors | Source files |
+|---|---|---|---|---|
+| portraits/u-bilhete.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty) | `data/core/images/portraits/monsters/`: gryphon.webp |
+| portraits/u-cachorro.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/core/images/portraits/wolves/`: wolf-dark.webp; the worn blue ribbon was painted in this project by `tools/arte/pinturas_eventos.py` |
+| portraits/u-lavadeiras.webp | GPL-2.0-or-later | GNU GPL v2+ (project default, no per-file tag) | unknown (Wesnoth contributors) | `data/campaigns/Eastern_Invasion/images/units/townsfolk/`: madame.png; the battle figure `units/lavadeiras.webp`, enlarged by `tools/arte/pinturas_eventos.py` |
+| portraits/u-carvalho.webp | GPL-2.0-or-later | GNU GPL v2+ (project default, no per-file tag) | unknown (Wesnoth contributors) | `data/core/images/portraits/woses/`: ancient-wose.png |
+| portraits/u-colher.webp | GPL-2.0-or-later | GNU GPL v2+ | Justin Nichols(JustinOperable) | `data/core/images/portraits/monsters/`: ogre.webp; apron and ladle painted in this project by `tools/arte/pinturas_eventos.py` |
+| portraits/u-ninguem.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/portraits/humans/`: cavalier.webp |
+| portraits/u-oleg.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/core/images/portraits/monsters/`: bear-alt.webp |
+| portraits/u-penn.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/portraits/humans/`: sergeant.webp |
+| portraits/u-tum.webp | GPL-2.0-or-later | GNU GPL v2+ (project default, no per-file tag) | unknown (Wesnoth contributors) | `data/core/images/portraits/trolls/`: troll.png |
+
+### Estandartes de tipo de tropa (arte do dono do projeto)
+
+| File | Licence | Author |
+|---|---|---|
+| tipos/*.webp (17 banners) | **All rights reserved**, used with the owner's permission. Not covered by the GPL, not to be merged with GPL art in one picture | owner of the Cormyr project, sheet "Tipos de unidades militares"; cut out by `tools/arte/estandartes.py` |
+
+## Selos, assinatura e medalha da segunda versão
+`ui/selo-roxo.webp`, `ui/selo-rubro.webp`, `ui/selo-negro.webp`, `ui/selo-ouro.webp`, `ui/medalha.webp` e a assinatura da Rainha (desenhada em `js/ui-papel.js`): arte original deste projeto, feita por código em SVG. O selo leva as armas da casa Phelles, criação do autor da campanha.

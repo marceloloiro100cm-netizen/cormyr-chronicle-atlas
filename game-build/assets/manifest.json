@@ -1,0 +1,8139 @@
+{
+ "generated_from": {
+  "wesnoth": "6616e04fc0f25351c44fe3c43ac23dae18d5d753"
+ },
+ "files": [
+  {
+   "path": "assets/portraits/conselheiro-sabio.webp",
+   "bytes": 34800,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "conselheiro sabio"
+  },
+  {
+   "path": "assets/portraits/general-arquimago.webp",
+   "bytes": 27664,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "general arquimago"
+  },
+  {
+   "path": "assets/portraits/general-cavaleiro.webp",
+   "bytes": 45956,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Jason Lutes"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "general cavaleiro"
+  },
+  {
+   "path": "assets/portraits/general-marechal.webp",
+   "bytes": 31822,
+   "category": "portraits",
+   "width": 390,
+   "height": 390,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "general marechal"
+  },
+  {
+   "path": "assets/portraits/general-princesa.webp",
+   "bytes": 35484,
+   "category": "portraits",
+   "width": 383,
+   "height": 383,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "general princesa"
+  },
+  {
+   "path": "assets/portraits/general-sacerdotisa.webp",
+   "bytes": 36620,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "general sacerdotisa"
+  },
+  {
+   "path": "assets/portraits/general-veterano.webp",
+   "bytes": 25590,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "general veterano"
+  },
+  {
+   "path": "assets/portraits/rei.webp",
+   "bytes": 30450,
+   "category": "portraits",
+   "width": 385,
+   "height": 385,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "rei"
+  },
+  {
+   "path": "assets/portraits/u-alabardeiro.webp",
+   "bytes": 12038,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: alabardeiro"
+  },
+  {
+   "path": "assets/portraits/u-arqueiro.webp",
+   "bytes": 15010,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: arqueiro"
+  },
+  {
+   "path": "assets/portraits/u-arquidemonio.webp",
+   "bytes": 15772,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Christian Sirviö(Girgistian)",
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: arquidemonio"
+  },
+  {
+   "path": "assets/portraits/u-arquimago.webp",
+   "bytes": 11308,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: arquimago"
+  },
+  {
+   "path": "assets/portraits/u-batedor.webp",
+   "bytes": 13160,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: batedor"
+  },
+  {
+   "path": "assets/portraits/u-besteiro.webp",
+   "bytes": 11220,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: besteiro"
+  },
+  {
+   "path": "assets/portraits/u-cao-infernal.webp",
+   "bytes": 11230,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: cao infernal"
+  },
+  {
+   "path": "assets/portraits/u-carnical.webp",
+   "bytes": 11824,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Chris Wilson(Valkier)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: carnical"
+  },
+  {
+   "path": "assets/portraits/u-cavaleiro-branco.webp",
+   "bytes": 13820,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: cavaleiro branco"
+  },
+  {
+   "path": "assets/portraits/u-cavaleiro-morte.webp",
+   "bytes": 12060,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Christian Sirviö(Girgistian)",
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: cavaleiro morte"
+  },
+  {
+   "path": "assets/portraits/u-cavaleiro-ossos.webp",
+   "bytes": 17052,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: cavaleiro ossos"
+  },
+  {
+   "path": "assets/portraits/u-cavaleiro.webp",
+   "bytes": 14226,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: cavaleiro"
+  },
+  {
+   "path": "assets/portraits/u-chefe-lich-chifrudo.webp",
+   "bytes": 14796,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: chefe lich chifrudo"
+  },
+  {
+   "path": "assets/portraits/u-clerigo.webp",
+   "bytes": 16612,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: clerigo"
+  },
+  {
+   "path": "assets/portraits/u-dama-vampira.webp",
+   "bytes": 10796,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: dama vampira"
+  },
+  {
+   "path": "assets/portraits/u-diabrete.webp",
+   "bytes": 10082,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: diabrete"
+  },
+  {
+   "path": "assets/portraits/u-espadachim.webp",
+   "bytes": 10210,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: espadachim"
+  },
+  {
+   "path": "assets/portraits/u-espectro.webp",
+   "bytes": 24426,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: espectro"
+  },
+  {
+   "path": "assets/portraits/u-esqueleto-arqueiro.webp",
+   "bytes": 19970,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Chris Wilson(Valkier)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: esqueleto arqueiro"
+  },
+  {
+   "path": "assets/portraits/u-esqueleto.webp",
+   "bytes": 11352,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Chris Wilson(Valkier)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: esqueleto"
+  },
+  {
+   "path": "assets/portraits/u-golem-carne.webp",
+   "bytes": 11234,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: golem carne"
+  },
+  {
+   "path": "assets/portraits/u-guarda-real.webp",
+   "bytes": 15644,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: guarda real"
+  },
+  {
+   "path": "assets/portraits/u-infantaria-pesada.webp",
+   "bytes": 10992,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Alexander van Gessel(AI/AI0867)",
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: infantaria pesada"
+  },
+  {
+   "path": "assets/portraits/u-infernal.webp",
+   "bytes": 15044,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Christian Sirviö(Girgistian)",
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: infernal"
+  },
+  {
+   "path": "assets/portraits/u-lanceiro.webp",
+   "bytes": 10782,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: lanceiro"
+  },
+  {
+   "path": "assets/portraits/u-lich.webp",
+   "bytes": 21638,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: lich"
+  },
+  {
+   "path": "assets/portraits/u-mago.webp",
+   "bytes": 11440,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: mago"
+  },
+  {
+   "path": "assets/portraits/u-milicia.webp",
+   "bytes": 13444,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: milicia"
+  },
+  {
+   "path": "assets/portraits/u-morcego-infernal.webp",
+   "bytes": 5718,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "unknown"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: morcego infernal"
+  },
+  {
+   "path": "assets/portraits/u-necromante.webp",
+   "bytes": 13260,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "EEL(EELuminatus)",
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: necromante"
+  },
+  {
+   "path": "assets/portraits/u-ogro.webp",
+   "bytes": 13104,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Justin Nichols(JustinOperable)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: ogro"
+  },
+  {
+   "path": "assets/portraits/u-paladino.webp",
+   "bytes": 17470,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Jason Lutes"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: paladino"
+  },
+  {
+   "path": "assets/portraits/u-sumo-sacerdote.webp",
+   "bytes": 20888,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: sumo sacerdote"
+  },
+  {
+   "path": "assets/portraits/u-troll.webp",
+   "bytes": 13108,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: troll"
+  },
+  {
+   "path": "assets/portraits/vila-necromante.webp",
+   "bytes": 43810,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vila necromante"
+  },
+  {
+   "path": "assets/portraits/vila-rainha.webp",
+   "bytes": 26944,
+   "category": "portraits",
+   "width": 370,
+   "height": 370,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vila rainha"
+  },
+  {
+   "path": "assets/portraits/vilao-chifrudo.webp",
+   "bytes": 35200,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vilao chifrudo"
+  },
+  {
+   "path": "assets/portraits/vilao-demonio.webp",
+   "bytes": 37820,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Christian Sirviö(Girgistian)",
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vilao demonio"
+  },
+  {
+   "path": "assets/portraits/vilao-lich.webp",
+   "bytes": 73940,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vilao lich"
+  },
+  {
+   "path": "assets/audio/arco.mp3",
+   "bytes": 6522,
+   "category": "audio",
+   "duration": "00:00:00.73",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "arco"
+  },
+  {
+   "path": "assets/audio/bau.mp3",
+   "bytes": 4223,
+   "category": "audio",
+   "duration": "00:00:00.45",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Egoboo"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "bau"
+  },
+  {
+   "path": "assets/audio/besta.mp3",
+   "bytes": 4641,
+   "category": "audio",
+   "duration": "00:00:00.50",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "besta"
+  },
+  {
+   "path": "assets/audio/cavalo-dor.mp3",
+   "bytes": 7149,
+   "category": "audio",
+   "duration": "00:00:00.82",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cavalo dor"
+  },
+  {
+   "path": "assets/audio/cavalo-galope.mp3",
+   "bytes": 7776,
+   "category": "audio",
+   "duration": "00:00:00.91",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cavalo galope"
+  },
+  {
+   "path": "assets/audio/clique.mp3",
+   "bytes": 3805,
+   "category": "audio",
+   "duration": "00:00:00.42",
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Argentum Age"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "clique"
+  },
+  {
+   "path": "assets/audio/cura.mp3",
+   "bytes": 6940,
+   "category": "audio",
+   "duration": "00:00:00.79",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cura"
+  },
+  {
+   "path": "assets/audio/derrota.mp3",
+   "bytes": 85465,
+   "category": "audio",
+   "duration": "00:00:08.49",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Timothy Pinkham(TimothyP)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "derrota"
+  },
+  {
+   "path": "assets/audio/drake-dor.mp3",
+   "bytes": 8612,
+   "category": "audio",
+   "duration": "00:00:01.00",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "drake dor"
+  },
+  {
+   "path": "assets/audio/drake-morte.mp3",
+   "bytes": 18434,
+   "category": "audio",
+   "duration": "00:00:02.22",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "drake morte"
+  },
+  {
+   "path": "assets/audio/erro-golpe.mp3",
+   "bytes": 1715,
+   "category": "audio",
+   "duration": "00:00:00.14",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "erro golpe"
+  },
+  {
+   "path": "assets/audio/espada-1.mp3",
+   "bytes": 4014,
+   "category": "audio",
+   "duration": "00:00:00.44",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "espada 1"
+  },
+  {
+   "path": "assets/audio/esqueleto-golpe.mp3",
+   "bytes": 3596,
+   "category": "audio",
+   "duration": "00:00:00.39",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(chessmaty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "esqueleto golpe"
+  },
+  {
+   "path": "assets/audio/esqueleto-morte.mp3",
+   "bytes": 9030,
+   "category": "audio",
+   "duration": "00:00:01.07",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(chessmaty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "esqueleto morte"
+  },
+  {
+   "path": "assets/audio/explosao.mp3",
+   "bytes": 16762,
+   "category": "audio",
+   "duration": "00:00:02.01",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "explosao"
+  },
+  {
+   "path": "assets/audio/fanfarra.mp3",
+   "bytes": 16553,
+   "category": "audio",
+   "duration": "00:00:02.00",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "J.W. Bjerk(Eleazar)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "fanfarra"
+  },
+  {
+   "path": "assets/audio/fogo.mp3",
+   "bytes": 7567,
+   "category": "audio",
+   "duration": "00:00:00.88",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "fogo"
+  },
+  {
+   "path": "assets/audio/garras.mp3",
+   "bytes": 3596,
+   "category": "audio",
+   "duration": "00:00:00.37",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "garras"
+  },
+  {
+   "path": "assets/audio/humano-dor-1.mp3",
+   "bytes": 3805,
+   "category": "audio",
+   "duration": "00:00:00.40",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "humano dor 1"
+  },
+  {
+   "path": "assets/audio/humano-dor-2.mp3",
+   "bytes": 3596,
+   "category": "audio",
+   "duration": "00:00:00.38",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "humano dor 2"
+  },
+  {
+   "path": "assets/audio/humano-morte-1.mp3",
+   "bytes": 6940,
+   "category": "audio",
+   "duration": "00:00:00.79",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "humano morte 1"
+  },
+  {
+   "path": "assets/audio/humano-morte-2.mp3",
+   "bytes": 4641,
+   "category": "audio",
+   "duration": "00:00:00.52",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "humano morte 2"
+  },
+  {
+   "path": "assets/audio/lamento-espectro.mp3",
+   "bytes": 7358,
+   "category": "audio",
+   "duration": "00:00:00.85",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "J.W. Bjerk(Eleazar)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "lamento espectro"
+  },
+  {
+   "path": "assets/audio/lanca.mp3",
+   "bytes": 3387,
+   "category": "audio",
+   "duration": "00:00:00.34",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "lanca"
+  },
+  {
+   "path": "assets/audio/lobo-dor.mp3",
+   "bytes": 3387,
+   "category": "audio",
+   "duration": "00:00:00.35",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "lobo dor"
+  },
+  {
+   "path": "assets/audio/maca.mp3",
+   "bytes": 5686,
+   "category": "audio",
+   "duration": "00:00:00.63",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Leonardo Magno Sampaio(leorock116)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "maca"
+  },
+  {
+   "path": "assets/audio/machado.mp3",
+   "bytes": 2551,
+   "category": "audio",
+   "duration": "00:00:00.25",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "machado"
+  },
+  {
+   "path": "assets/audio/magia-negra.mp3",
+   "bytes": 8821,
+   "category": "audio",
+   "duration": "00:00:01.04",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "magia negra"
+  },
+  {
+   "path": "assets/audio/magia-sagrada.mp3",
+   "bytes": 13209,
+   "category": "audio",
+   "duration": "00:00:01.58",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "magia sagrada"
+  },
+  {
+   "path": "assets/audio/missil-magico.mp3",
+   "bytes": 6731,
+   "category": "audio",
+   "duration": "00:00:00.77",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "missil magico"
+  },
+  {
+   "path": "assets/audio/mordida.mp3",
+   "bytes": 6104,
+   "category": "audio",
+   "duration": "00:00:00.69",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "mordida"
+  },
+  {
+   "path": "assets/audio/musica-batalha.mp3",
+   "bytes": 741661,
+   "category": "audio",
+   "duration": "00:01:14.08",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Doug Kaufman(dkaufman)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "musica batalha"
+  },
+  {
+   "path": "assets/audio/musica-mapa.mp3",
+   "bytes": 517531,
+   "category": "audio",
+   "duration": "00:00:51.69",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Aleksi Aubry-Carlson(Aleksi)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "musica mapa"
+  },
+  {
+   "path": "assets/audio/ogro-dor.mp3",
+   "bytes": 4432,
+   "category": "audio",
+   "duration": "00:00:00.47",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Corey Woodworth(woodwizzle)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ogro dor"
+  },
+  {
+   "path": "assets/audio/ogro-morte.mp3",
+   "bytes": 5059,
+   "category": "audio",
+   "duration": "00:00:00.56",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Corey Woodworth(woodwizzle)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ogro morte"
+  },
+  {
+   "path": "assets/audio/ouro.mp3",
+   "bytes": 14254,
+   "category": "audio",
+   "duration": "00:00:01.70",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ouro"
+  },
+  {
+   "path": "assets/audio/raio.mp3",
+   "bytes": 28674,
+   "category": "audio",
+   "duration": "00:00:03.52",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "raio"
+  },
+  {
+   "path": "assets/audio/selecionar.mp3",
+   "bytes": 3805,
+   "category": "audio",
+   "duration": "00:00:00.42",
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Argentum Age"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "selecionar"
+  },
+  {
+   "path": "assets/audio/tambores-guerra.mp3",
+   "bytes": 151816,
+   "category": "audio",
+   "duration": "00:00:15.10",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "tambores guerra"
+  },
+  {
+   "path": "assets/audio/trompa-batalha.mp3",
+   "bytes": 26166,
+   "category": "audio",
+   "duration": "00:00:03.21",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "trompa batalha"
+  },
+  {
+   "path": "assets/audio/trompa-vitoria.mp3",
+   "bytes": 35988,
+   "category": "audio",
+   "duration": "00:00:04.42",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "trompa vitoria"
+  },
+  {
+   "path": "assets/audio/turno-sino.mp3",
+   "bytes": 16971,
+   "category": "audio",
+   "duration": "00:00:02.05",
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Argentum Age"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "turno sino"
+  },
+  {
+   "path": "assets/audio/vitoria.mp3",
+   "bytes": 55163,
+   "category": "audio",
+   "duration": "00:00:05.46",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Timothy Pinkham(TimothyP)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vitoria"
+  },
+  {
+   "path": "assets/units/abominacao.webp",
+   "bytes": 42262,
+   "category": "units",
+   "width": 1152,
+   "height": 288,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "John Mercer(Stern)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Abominação",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 144,
+   "frames": 9,
+   "anims": {
+    "idle": 1,
+    "attack": 6,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/alabardeiro.webp",
+   "bytes": 37670,
+   "category": "units",
+   "width": 1568,
+   "height": 296,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Alabardeiro",
+   "faction": "cruzada",
+   "frameW": 196,
+   "frameH": 148,
+   "frames": 9,
+   "anims": {
+    "idle": 1,
+    "attack": 4,
+    "pierce": 3,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/arqueiro.webp",
+   "bytes": 43860,
+   "category": "units",
+   "width": 1152,
+   "height": 228,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Richard Kettering(Jetrel)",
+    "Samuel Wilson(megane)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Arqueiro",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 114,
+   "frames": 14,
+   "anims": {
+    "idle": 3,
+    "ranged": 5,
+    "attack": 4,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/arquidemonio.webp",
+   "bytes": 84840,
+   "category": "units",
+   "width": 1376,
+   "height": 376,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Aaron Redfern(A-Red)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Arquidemônio",
+   "faction": "horda",
+   "frameW": 172,
+   "frameH": 188,
+   "frames": 13,
+   "anims": {
+    "idle": 1,
+    "attack": 6,
+    "ranged": 4,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/arquimago.webp",
+   "bytes": 60344,
+   "category": "units",
+   "width": 1152,
+   "height": 256,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Zoomo)",
+    "(doofus-01)",
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Arquimago",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 128,
+   "frames": 16,
+   "anims": {
+    "idle": 11,
+    "magic": 2,
+    "attack": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/batedor.webp",
+   "bytes": 48284,
+   "category": "units",
+   "width": 1152,
+   "height": 272,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Batedor a cavalo",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 136,
+   "frames": 12,
+   "anims": {
+    "idle": 4,
+    "attack": 6,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/besteiro.webp",
+   "bytes": 22572,
+   "category": "units",
+   "width": 1120,
+   "height": 122,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Lari Nieminen(zookeeper)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Besteiro",
+   "faction": "cruzada",
+   "frameW": 140,
+   "frameH": 122,
+   "frames": 8,
+   "anims": {
+    "idle": 1,
+    "ranged": 3,
+    "attack": 4,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/cao-infernal.webp",
+   "bytes": 42194,
+   "category": "units",
+   "width": 1152,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Cão Infernal",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 112,
+   "frames": 9,
+   "anims": {
+    "idle": 5,
+    "move": 2,
+    "attack": 2,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/carnical.webp",
+   "bytes": 33408,
+   "category": "units",
+   "width": 1088,
+   "height": 232,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Carniçal",
+   "faction": "horda",
+   "frameW": 136,
+   "frameH": 116,
+   "frames": 12,
+   "anims": {
+    "idle": 6,
+    "attack": 4,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/cavaleiro-branco.webp",
+   "bytes": 49786,
+   "category": "units",
+   "width": 1056,
+   "height": 340,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Cavaleiro Branco",
+   "faction": "cruzada",
+   "frameW": 132,
+   "frameH": 170,
+   "frames": 9,
+   "anims": {
+    "idle": 7,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/cavaleiro-morte.webp",
+   "bytes": 41806,
+   "category": "units",
+   "width": 1184,
+   "height": 308,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Cavaleiro da Morte",
+   "faction": "horda",
+   "frameW": 148,
+   "frameH": 154,
+   "frames": 11,
+   "anims": {
+    "idle": 1,
+    "attack": 6,
+    "lead": 2,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/cavaleiro-ossos.webp",
+   "bytes": 64786,
+   "category": "units",
+   "width": 1568,
+   "height": 316,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "facing": "right",
+   "description": "Cavaleiro de Ossos",
+   "faction": "horda",
+   "frameW": 196,
+   "frameH": 158,
+   "frames": 15,
+   "anims": {
+    "idle": 6,
+    "move": 2,
+    "attack": 2,
+    "charge": 4,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/cavaleiro.webp",
+   "bytes": 163672,
+   "category": "units",
+   "width": 1920,
+   "height": 940,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Cavaleiro",
+   "faction": "cruzada",
+   "frameW": 240,
+   "frameH": 188,
+   "frames": 35,
+   "anims": {
+    "idle": 7,
+    "move": 8,
+    "attack": 13,
+    "defend": 2,
+    "death": 5
+   }
+  },
+  {
+   "path": "assets/units/chefe-dragao-esqueleto.webp",
+   "bytes": 118340,
+   "category": "units",
+   "width": 1824,
+   "height": 308,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Zerovirus)",
+    "(doofus-01)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Dragão Esquelético (chefe)",
+   "faction": "horda",
+   "frameW": 304,
+   "frameH": 308,
+   "frames": 6,
+   "anims": {
+    "idle": 4,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/chefe-lich-chifrudo.webp",
+   "bytes": 67150,
+   "category": "units",
+   "width": 1120,
+   "height": 312,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    " dalas (animations) — see The_Rise_Of_Wesnoth/ART_LICENSE.txt",
+    "sleepwalker (idle)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Senhor Chifrudo (chefe)",
+   "faction": "horda",
+   "frameW": 140,
+   "frameH": 156,
+   "frames": 11,
+   "anims": {
+    "idle": 4,
+    "magic": 3,
+    "attack": 2,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/clerigo.webp",
+   "bytes": 49272,
+   "category": "units",
+   "width": 1152,
+   "height": 402,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Clérigo",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 134,
+   "frames": 18,
+   "anims": {
+    "idle": 4,
+    "magic": 3,
+    "attack": 6,
+    "defend": 1,
+    "death": 4
+   }
+  },
+  {
+   "path": "assets/units/comandante-dama.webp",
+   "bytes": 45894,
+   "category": "units",
+   "width": 1344,
+   "height": 248,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Comandante (generala)",
+   "faction": "cruzada",
+   "frameW": 168,
+   "frameH": 124,
+   "frames": 14,
+   "anims": {
+    "idle": 1,
+    "attack": 9,
+    "lead": 2,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/comandante.webp",
+   "bytes": 68828,
+   "category": "units",
+   "width": 1152,
+   "height": 420,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Maximiliano Buis(redeth)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Comandante (general)",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 140,
+   "frames": 19,
+   "anims": {
+    "idle": 1,
+    "attack": 5,
+    "lead": 1,
+    "defend": 2,
+    "death": 10
+   }
+  },
+  {
+   "path": "assets/units/dama-vampira.webp",
+   "bytes": 23318,
+   "category": "units",
+   "width": 864,
+   "height": 96,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(blarumyrran)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Dama Vampira",
+   "faction": "horda",
+   "frameW": 108,
+   "frameH": 96,
+   "frames": 8,
+   "anims": {
+    "idle": 1,
+    "attack": 4,
+    "magic": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/demonio.webp",
+   "bytes": 23404,
+   "category": "units",
+   "width": 1040,
+   "height": 136,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Demônio da Lâmina",
+   "faction": "horda",
+   "frameW": 208,
+   "frameH": 136,
+   "frames": 5,
+   "anims": {
+    "idle": 1,
+    "attack": 3,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/diabrete.webp",
+   "bytes": 11454,
+   "category": "units",
+   "width": 620,
+   "height": 120,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "facing": "right",
+   "description": "Diabrete",
+   "faction": "horda",
+   "frameW": 124,
+   "frameH": 120,
+   "frames": 5,
+   "anims": {
+    "idle": 1,
+    "attack": 2,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/espadachim.webp",
+   "bytes": 41800,
+   "category": "units",
+   "width": 1536,
+   "height": 236,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Espadachim",
+   "faction": "cruzada",
+   "frameW": 192,
+   "frameH": 118,
+   "frames": 14,
+   "anims": {
+    "idle": 4,
+    "attack": 8,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/espectro.webp",
+   "bytes": 101290,
+   "category": "units",
+   "width": 2880,
+   "height": 726,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Espectro",
+   "faction": "horda",
+   "frameW": 360,
+   "frameH": 242,
+   "frames": 18,
+   "anims": {
+    "idle": 4,
+    "attack": 12,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/esqueleto-arqueiro.webp",
+   "bytes": 67574,
+   "category": "units",
+   "width": 1152,
+   "height": 376,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "David Limbrock(Kwandulin)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Esqueleto Arqueiro",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 94,
+   "frames": 28,
+   "anims": {
+    "idle": 8,
+    "ranged": 5,
+    "defend": 1,
+    "death": 13
+   }
+  },
+  {
+   "path": "assets/units/esqueleto.webp",
+   "bytes": 67220,
+   "category": "units",
+   "width": 1024,
+   "height": 568,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Esqueleto",
+   "faction": "horda",
+   "frameW": 128,
+   "frameH": 142,
+   "frames": 28,
+   "anims": {
+    "idle": 8,
+    "attack": 10,
+    "defend": 2,
+    "death": 7
+   }
+  },
+  {
+   "path": "assets/units/gargula.webp",
+   "bytes": 25966,
+   "category": "units",
+   "width": 672,
+   "height": 112,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Zoomo)",
+    "(doofus-01)",
+    "Charles Dang(Vultraz)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Gárgula",
+   "faction": "horda",
+   "frameW": 96,
+   "frameH": 112,
+   "frames": 7,
+   "anims": {
+    "idle": 1,
+    "attack": 3,
+    "defend": 1,
+    "death": 4
+   }
+  },
+  {
+   "path": "assets/units/golem-carne.webp",
+   "bytes": 21326,
+   "category": "units",
+   "width": 720,
+   "height": 130,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Golem de Carne",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 130,
+   "frames": 5,
+   "anims": {
+    "idle": 1,
+    "attack": 3,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/guarda-real.webp",
+   "bytes": 29406,
+   "category": "units",
+   "width": 1152,
+   "height": 134,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Guarda Real",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 134,
+   "frames": 8,
+   "anims": {
+    "idle": 1,
+    "attack": 5,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/infantaria-pesada.webp",
+   "bytes": 30704,
+   "category": "units",
+   "width": 1152,
+   "height": 252,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Marcus Rosén(sleepwalker)",
+    "Vincent Langner(Vyncyn)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Infantaria Pesada",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 126,
+   "frames": 9,
+   "anims": {
+    "idle": 1,
+    "attack": 6,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/infernal.webp",
+   "bytes": 72590,
+   "category": "units",
+   "width": 1312,
+   "height": 372,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Neoriceisgood)",
+    "(doofus-01)",
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Infernal",
+   "faction": "horda",
+   "frameW": 164,
+   "frameH": 186,
+   "frames": 12,
+   "anims": {
+    "idle": 1,
+    "attack": 6,
+    "ranged": 3,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/lanceiro.webp",
+   "bytes": 30982,
+   "category": "units",
+   "width": 960,
+   "height": 200,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Adrian Sheehy(Major)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Lanceiro",
+   "faction": "cruzada",
+   "frameW": 120,
+   "frameH": 100,
+   "frames": 15,
+   "anims": {
+    "idle": 4,
+    "attack": 4,
+    "ranged": 3,
+    "defend": 1,
+    "death": 4
+   }
+  },
+  {
+   "path": "assets/units/lich.webp",
+   "bytes": 25490,
+   "category": "units",
+   "width": 756,
+   "height": 118,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Iris Morelle(Iris)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Lich",
+   "faction": "horda",
+   "frameW": 108,
+   "frameH": 118,
+   "frames": 7,
+   "anims": {
+    "idle": 1,
+    "magic": 3,
+    "attack": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/mago.webp",
+   "bytes": 20058,
+   "category": "units",
+   "width": 864,
+   "height": 112,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Charles Dang(vultraz)",
+    "Maximiliano Buis(Redeth)",
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Mago",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 112,
+   "frames": 6,
+   "anims": {
+    "idle": 1,
+    "magic": 2,
+    "attack": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/milicia.webp",
+   "bytes": 34030,
+   "category": "units",
+   "width": 1152,
+   "height": 348,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "J.W. Bjerk(Eleazar)",
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Milícia",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 116,
+   "frames": 17,
+   "anims": {
+    "idle": 1,
+    "attack": 5,
+    "defend": 1,
+    "death": 10
+   }
+  },
+  {
+   "path": "assets/units/morcego-infernal.webp",
+   "bytes": 8896,
+   "category": "units",
+   "width": 540,
+   "height": 108,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "facing": "right",
+   "description": "Morcego Infernal",
+   "faction": "horda",
+   "frameW": 108,
+   "frameH": 108,
+   "frames": 5,
+   "anims": {
+    "idle": 5,
+    "attack": 5
+   }
+  },
+  {
+   "path": "assets/units/necromante.webp",
+   "bytes": 30688,
+   "category": "units",
+   "width": 1008,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Necromante",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 128,
+   "frames": 7,
+   "anims": {
+    "idle": 1,
+    "magic": 3,
+    "attack": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/ogro.webp",
+   "bytes": 27124,
+   "category": "units",
+   "width": 812,
+   "height": 136,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Erkki Lonkainen(Eternal)",
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Ogro",
+   "faction": "horda",
+   "frameW": 116,
+   "frameH": 136,
+   "frames": 7,
+   "anims": {
+    "idle": 1,
+    "attack": 5,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/paladino.webp",
+   "bytes": 99930,
+   "category": "units",
+   "width": 1536,
+   "height": 552,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one image)",
+   "facing": "right",
+   "description": "Paladino",
+   "faction": "cruzada",
+   "frameW": 192,
+   "frameH": 184,
+   "frames": 17,
+   "anims": {
+    "idle": 4,
+    "attack": 11,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/sumo-sacerdote.webp",
+   "bytes": 38110,
+   "category": "units",
+   "width": 1152,
+   "height": 276,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Lari Nieminen(zookeeper)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Sumo-sacerdote",
+   "faction": "cruzada",
+   "frameW": 144,
+   "frameH": 138,
+   "frames": 9,
+   "anims": {
+    "idle": 1,
+    "magic": 3,
+    "attack": 4,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/troll.webp",
+   "bytes": 24354,
+   "category": "units",
+   "width": 864,
+   "height": 142,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Troll de Guerra",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 142,
+   "frames": 6,
+   "anims": {
+    "idle": 1,
+    "attack": 4,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/units.json",
+   "bytes": 37903,
+   "category": "units"
+  },
+  {
+   "path": "assets/fx/aura-luz.webp",
+   "bytes": 17322,
+   "category": "fx",
+   "width": 225,
+   "height": 225,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 225,
+   "frameH": 225,
+   "facing": null,
+   "description": "aura luz"
+  },
+  {
+   "path": "assets/fx/aura-sombria.webp",
+   "bytes": 17980,
+   "category": "fx",
+   "width": 225,
+   "height": 225,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 225,
+   "frameH": 225,
+   "facing": null,
+   "description": "aura sombria"
+  },
+  {
+   "path": "assets/fx/bola-de-fogo.webp",
+   "bytes": 4788,
+   "category": "fx",
+   "width": 100,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 100,
+   "frameH": 100,
+   "facing": "up",
+   "description": "bola de fogo"
+  },
+  {
+   "path": "assets/fx/cura.webp",
+   "bytes": 26708,
+   "category": "fx",
+   "width": 576,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 8,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": null,
+   "description": "cura"
+  },
+  {
+   "path": "assets/fx/explosao-fogo.webp",
+   "bytes": 65714,
+   "category": "fx",
+   "width": 1600,
+   "height": 150,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 16,
+   "frameW": 100,
+   "frameH": 150,
+   "facing": null,
+   "description": "explosao fogo"
+  },
+  {
+   "path": "assets/fx/flecha-fogo.webp",
+   "bytes": 690,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "flecha fogo"
+  },
+  {
+   "path": "assets/fx/flecha-osso.webp",
+   "bytes": 272,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "flecha osso"
+  },
+  {
+   "path": "assets/fx/flecha.webp",
+   "bytes": 318,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "flecha"
+  },
+  {
+   "path": "assets/fx/fogueira-loop.webp",
+   "bytes": 23254,
+   "category": "fx",
+   "width": 576,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 8,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": null,
+   "description": "fogueira loop"
+  },
+  {
+   "path": "assets/fx/fx.json",
+   "bytes": 2762,
+   "category": "fx"
+  },
+  {
+   "path": "assets/fx/gelo-impacto.webp",
+   "bytes": 28196,
+   "category": "fx",
+   "width": 855,
+   "height": 95,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 9,
+   "frameW": 95,
+   "frameH": 95,
+   "facing": null,
+   "description": "gelo impacto"
+  },
+  {
+   "path": "assets/fx/halo-sagrado.webp",
+   "bytes": 12494,
+   "category": "fx",
+   "width": 600,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 6,
+   "frameW": 100,
+   "frameH": 100,
+   "facing": null,
+   "description": "halo sagrado"
+  },
+  {
+   "path": "assets/fx/labareda.webp",
+   "bytes": 38464,
+   "category": "fx",
+   "width": 800,
+   "height": 200,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 8,
+   "frameW": 100,
+   "frameH": 200,
+   "facing": null,
+   "description": "labareda"
+  },
+  {
+   "path": "assets/fx/lanca.webp",
+   "bytes": 308,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "lanca"
+  },
+  {
+   "path": "assets/fx/luz-sagrada.webp",
+   "bytes": 70188,
+   "category": "fx",
+   "width": 1050,
+   "height": 670,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 7,
+   "frameW": 150,
+   "frameH": 670,
+   "facing": null,
+   "description": "luz sagrada"
+  },
+  {
+   "path": "assets/fx/magia-negra.webp",
+   "bytes": 10668,
+   "category": "fx",
+   "width": 500,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 5,
+   "frameW": 100,
+   "frameH": 100,
+   "facing": null,
+   "description": "magia negra"
+  },
+  {
+   "path": "assets/fx/magia-sombria.webp",
+   "bytes": 8026,
+   "category": "fx",
+   "width": 432,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 6,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": null,
+   "description": "magia sombria"
+  },
+  {
+   "path": "assets/fx/missil-arcano-impacto.webp",
+   "bytes": 19578,
+   "category": "fx",
+   "width": 800,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 8,
+   "frameW": 100,
+   "frameH": 100,
+   "facing": null,
+   "description": "missil arcano impacto"
+  },
+  {
+   "path": "assets/fx/missil-arcano.webp",
+   "bytes": 2270,
+   "category": "fx",
+   "width": 100,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 100,
+   "frameH": 100,
+   "facing": "up",
+   "description": "missil arcano"
+  },
+  {
+   "path": "assets/fx/missil-gelo.webp",
+   "bytes": 1162,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "missil gelo"
+  },
+  {
+   "path": "assets/fx/missil-sombrio.webp",
+   "bytes": 1066,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "missil sombrio"
+  },
+  {
+   "path": "assets/fx/pedra.webp",
+   "bytes": 272,
+   "category": "fx",
+   "width": 72,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 1,
+   "frameW": 72,
+   "frameH": 72,
+   "facing": "up",
+   "description": "pedra"
+  },
+  {
+   "path": "assets/fx/raio-1.webp",
+   "bytes": 54194,
+   "category": "fx",
+   "width": 800,
+   "height": 360,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 4,
+   "frameW": 200,
+   "frameH": 360,
+   "facing": null,
+   "description": "raio 1"
+  },
+  {
+   "path": "assets/fx/raio-2.webp",
+   "bytes": 64276,
+   "category": "fx",
+   "width": 800,
+   "height": 360,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 4,
+   "frameW": 200,
+   "frameH": 360,
+   "facing": null,
+   "description": "raio 2"
+  },
+  {
+   "path": "assets/fx/teleporte.webp",
+   "bytes": 9208,
+   "category": "fx",
+   "width": 522,
+   "height": 58,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 9,
+   "frameW": 58,
+   "frameH": 58,
+   "facing": null,
+   "description": "teleporte"
+  },
+  {
+   "path": "assets/icons/acampamento.svg",
+   "bytes": 935,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "acampamento",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/ajuda.svg",
+   "bytes": 626,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "ajuda",
+   "authors": [
+    "sbed"
+   ]
+  },
+  {
+   "path": "assets/icons/alcance.svg",
+   "bytes": 675,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "alcance",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/anel-de-fogo.svg",
+   "bytes": 1518,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "anel de fogo",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/armadura.svg",
+   "bytes": 2684,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "armadura",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/arqueiros.svg",
+   "bytes": 854,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "arqueiros",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/artefato.svg",
+   "bytes": 3336,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "artefato",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/ataque.svg",
+   "bytes": 1295,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "ataque",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/atordoado.svg",
+   "bytes": 1252,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "atordoado",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/automatico.svg",
+   "bytes": 1296,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "automatico",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/avancar.svg",
+   "bytes": 402,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "avancar",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/bandeira.svg",
+   "bytes": 880,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "bandeira",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/bencao.svg",
+   "bytes": 1326,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "bencao",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/biblioteca.svg",
+   "bytes": 557,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "biblioteca",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/bola-de-fogo.svg",
+   "bytes": 4545,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "bola de fogo",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/bota.svg",
+   "bytes": 1468,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "bota",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/bussola.svg",
+   "bytes": 1509,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "bussola",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/calendario.svg",
+   "bytes": 929,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "calendario",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/calice.svg",
+   "bytes": 1827,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "calice",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/campo-de-tiro.svg",
+   "bytes": 1239,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "campo de tiro",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/cancelar.svg",
+   "bytes": 629,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "cancelar",
+   "authors": [
+    "sbed"
+   ]
+  },
+  {
+   "path": "assets/icons/carga.svg",
+   "bytes": 5604,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "carga",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/carregar.svg",
+   "bytes": 1222,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "carregar",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/castelo.svg",
+   "bytes": 912,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "castelo",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/cavalaria.svg",
+   "bytes": 1775,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "cavalaria",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/cavaleiro.svg",
+   "bytes": 1010,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "cavaleiro",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/caveira.svg",
+   "bytes": 701,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "caveira",
+   "authors": [
+    "sbed"
+   ]
+  },
+  {
+   "path": "assets/icons/cemiterio.svg",
+   "bytes": 2121,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "cemiterio",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/cerco.svg",
+   "bytes": 1518,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "cerco",
+   "authors": [
+    "heavenly-dog"
+   ]
+  },
+  {
+   "path": "assets/icons/chefe.svg",
+   "bytes": 3186,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "chefe",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/combate.svg",
+   "bytes": 1235,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "combate",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/comida.svg",
+   "bytes": 3738,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "comida",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/confirmar.svg",
+   "bytes": 264,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "confirmar",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/conselho.svg",
+   "bytes": 1796,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "conselho",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/contra-ataque.svg",
+   "bytes": 844,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "contra ataque",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/coroa.svg",
+   "bytes": 1590,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "coroa",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/cura.svg",
+   "bytes": 980,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "cura",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/dano.svg",
+   "bytes": 1044,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "dano",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/decreto.svg",
+   "bytes": 2593,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "decreto",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/defender.svg",
+   "bytes": 1827,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "defender",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/defesa.svg",
+   "bytes": 612,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "defesa",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/demonio.svg",
+   "bytes": 2363,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "demonio",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/diplomacia.svg",
+   "bytes": 2502,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "diplomacia",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/energia.svg",
+   "bytes": 571,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "energia",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/engrenagem.svg",
+   "bytes": 1632,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "engrenagem",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/erguer-mortos.svg",
+   "bytes": 1614,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "erguer mortos",
+   "authors": [
+    "skoll"
+   ]
+  },
+  {
+   "path": "assets/icons/escrever.svg",
+   "bytes": 2064,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "escrever",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/escudo-magico.svg",
+   "bytes": 1248,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "escudo magico",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/escudo-quebrado.svg",
+   "bytes": 1253,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "escudo quebrado",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/esperar.svg",
+   "bytes": 620,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "esperar",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/espiar.svg",
+   "bytes": 3570,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "espiar",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/estabulo.svg",
+   "bytes": 601,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "estabulo",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/estandarte.svg",
+   "bytes": 288,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "estandarte",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/exercito.svg",
+   "bytes": 1405,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "exercito",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/experiencia.svg",
+   "bytes": 537,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "experiencia",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/fazenda.svg",
+   "bytes": 1013,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "fazenda",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/fe.svg",
+   "bytes": 865,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "fe",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/ferro.svg",
+   "bytes": 605,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "ferro",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/flanquear.svg",
+   "bytes": 2332,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "flanquear",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/forja.svg",
+   "bytes": 470,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "forja",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/gelo.svg",
+   "bytes": 2380,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "gelo",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/general.svg",
+   "bytes": 1318,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "general",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/grimorio.svg",
+   "bytes": 2400,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "grimorio",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/hospital.svg",
+   "bytes": 355,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "hospital",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/igreja.svg",
+   "bytes": 1380,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "igreja",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/infantaria.svg",
+   "bytes": 959,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "infantaria",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/influencia.svg",
+   "bytes": 2126,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "influencia",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/informacao.svg",
+   "bytes": 670,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "informacao",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/iniciativa.svg",
+   "bytes": 529,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "iniciativa",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/jogar.svg",
+   "bytes": 291,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "jogar",
+   "authors": [
+    "guard13007"
+   ]
+  },
+  {
+   "path": "assets/icons/joia.svg",
+   "bytes": 481,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "joia",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/justica.svg",
+   "bytes": 1167,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "justica",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/livro.svg",
+   "bytes": 1152,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "livro",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/logistica.svg",
+   "bytes": 2454,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "logistica",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/luz-sagrada.svg",
+   "bytes": 1841,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "luz sagrada",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/madeira.svg",
+   "bytes": 6108,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "madeira",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/magia.svg",
+   "bytes": 1254,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "magia",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/magos.svg",
+   "bytes": 2258,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "magos",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/mana.svg",
+   "bytes": 1333,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "mana",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/mapa.svg",
+   "bytes": 2125,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "mapa",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/marcador.svg",
+   "bytes": 427,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "marcador",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/mascara-demonio.svg",
+   "bytes": 2321,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "mascara demonio",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/materiais.svg",
+   "bytes": 643,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "materiais",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/medalha.svg",
+   "bytes": 893,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "medalha",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/medo.svg",
+   "bytes": 1329,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "medo",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/mercado.svg",
+   "bytes": 838,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "mercado",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/meteoro.svg",
+   "bytes": 1052,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "meteoro",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/mina.svg",
+   "bytes": 1019,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "mina",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/moral.svg",
+   "bytes": 1051,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "moral",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/municao.svg",
+   "bytes": 1499,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "municao",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/muralha.svg",
+   "bytes": 587,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "muralha",
+   "authors": [
+    "heavenly-dog"
+   ]
+  },
+  {
+   "path": "assets/icons/nivel.svg",
+   "bytes": 300,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "nivel",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/objetivo.svg",
+   "bytes": 753,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "objetivo",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/oficina.svg",
+   "bytes": 1611,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "oficina",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/ouro.svg",
+   "bytes": 1056,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "ouro",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/pergaminho.svg",
+   "bytes": 1948,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "pergaminho",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/pocao.svg",
+   "bytes": 1993,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "pocao",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/portal.svg",
+   "bytes": 1902,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "portal",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/portao.svg",
+   "bytes": 1342,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "portao",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/prestigio.svg",
+   "bytes": 5732,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "prestigio",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/proximo.svg",
+   "bytes": 357,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "proximo",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/quartel.svg",
+   "bytes": 290,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "quartel",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/raio.svg",
+   "bytes": 1706,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "raio",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/recrutas.svg",
+   "bytes": 893,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "recrutas",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/ressurreicao.svg",
+   "bytes": 811,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "ressurreicao",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/retirada.svg",
+   "bytes": 463,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "retirada",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/ruinas.svg",
+   "bytes": 1047,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "ruinas",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/salvar.svg",
+   "bytes": 1232,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "salvar",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/sangramento.svg",
+   "bytes": 947,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "sangramento",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/som-desligado.svg",
+   "bytes": 982,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "som desligado",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/som-ligado.svg",
+   "bytes": 927,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "som ligado",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/sorte.svg",
+   "bytes": 1298,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "sorte",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/sprite.svg",
+   "bytes": 173439,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "sprite"
+  },
+  {
+   "path": "assets/icons/suprimentos.svg",
+   "bytes": 3041,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "suprimentos",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/tempestade.svg",
+   "bytes": 866,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "tempestade",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/torre-de-mago.svg",
+   "bytes": 421,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "torre de mago",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/torre-maligna.svg",
+   "bytes": 1097,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "torre maligna",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/torre.svg",
+   "bytes": 666,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "torre",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/trofeu.svg",
+   "bytes": 2327,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "trofeu",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/velocidade.svg",
+   "bytes": 1461,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "velocidade",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/veneno.svg",
+   "bytes": 2469,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "veneno",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/icons/vida.svg",
+   "bytes": 311,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "vida",
+   "authors": [
+    "skoll"
+   ]
+  },
+  {
+   "path": "assets/icons/vila.svg",
+   "bytes": 837,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "vila",
+   "authors": [
+    "delapouite"
+   ]
+  },
+  {
+   "path": "assets/icons/voar.svg",
+   "bytes": 2243,
+   "category": "icons",
+   "licenses": [
+    "CC BY 3.0"
+   ],
+   "width": 512,
+   "height": 512,
+   "effective_license": "CC-BY-3.0",
+   "description": "voar",
+   "authors": [
+    "lorc"
+   ]
+  },
+  {
+   "path": "assets/map/acampamento.webp",
+   "bytes": 4678,
+   "category": "map",
+   "width": 120,
+   "height": 90,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "acampamento"
+  },
+  {
+   "path": "assets/map/altar-maligno.webp",
+   "bytes": 4270,
+   "category": "map",
+   "width": 110,
+   "height": 94,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(blarumyrran)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "altar maligno"
+  },
+  {
+   "path": "assets/map/bau-aberto.webp",
+   "bytes": 2910,
+   "category": "map",
+   "width": 98,
+   "height": 88,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "bau aberto"
+  },
+  {
+   "path": "assets/map/bau.webp",
+   "bytes": 2678,
+   "category": "map",
+   "width": 98,
+   "height": 64,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "bau"
+  },
+  {
+   "path": "assets/map/cabana.webp",
+   "bytes": 7946,
+   "category": "map",
+   "width": 144,
+   "height": 130,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cabana"
+  },
+  {
+   "path": "assets/map/castelo-ruina.webp",
+   "bytes": 54190,
+   "category": "map",
+   "width": 432,
+   "height": 514,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Ruined castle"
+  },
+  {
+   "path": "assets/map/cidade-2.webp",
+   "bytes": 6366,
+   "category": "map",
+   "width": 124,
+   "height": 134,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cidade 2"
+  },
+  {
+   "path": "assets/map/cidade-ruina.webp",
+   "bytes": 7512,
+   "category": "map",
+   "width": 142,
+   "height": 138,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(blarumyrran)",
+    "(doofus-01)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cidade ruina"
+  },
+  {
+   "path": "assets/map/cidade.webp",
+   "bytes": 6778,
+   "category": "map",
+   "width": 134,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cidade"
+  },
+  {
+   "path": "assets/map/covil-de-ossos.webp",
+   "bytes": 5890,
+   "category": "map",
+   "width": 104,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "covil de ossos"
+  },
+  {
+   "path": "assets/map/covil-orc.webp",
+   "bytes": 8642,
+   "category": "map",
+   "width": 162,
+   "height": 152,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "covil orc"
+  },
+  {
+   "path": "assets/map/estandarte-inimigo.webp",
+   "bytes": 3126,
+   "category": "map",
+   "width": 86,
+   "height": 88,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "estandarte inimigo"
+  },
+  {
+   "path": "assets/map/farol-torre.webp",
+   "bytes": 4854,
+   "category": "map",
+   "width": 88,
+   "height": 132,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "farol torre"
+  },
+  {
+   "path": "assets/map/fortaleza-demoniaca.webp",
+   "bytes": 54232,
+   "category": "map",
+   "width": 470,
+   "height": 524,
+   "licenses": [
+    "GNU GPL v2+",
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "(blarumyrran)",
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Enemy fortress with lava keep"
+  },
+  {
+   "path": "assets/map/forte-1.webp",
+   "bytes": 12910,
+   "category": "map",
+   "width": 212,
+   "height": 248,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Player fort level 1: palisade + tent"
+  },
+  {
+   "path": "assets/map/forte-2.webp",
+   "bytes": 50612,
+   "category": "map",
+   "width": 442,
+   "height": 520,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Player fort level 2: wooden fortress"
+  },
+  {
+   "path": "assets/map/forte-3.webp",
+   "bytes": 57644,
+   "category": "map",
+   "width": 432,
+   "height": 514,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Player fort level 3: stone castle"
+  },
+  {
+   "path": "assets/map/fortim-demoniaco.webp",
+   "bytes": 19216,
+   "category": "map",
+   "width": 266,
+   "height": 358,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Small enemy keep with fire"
+  },
+  {
+   "path": "assets/map/fortim-ruina.webp",
+   "bytes": 19040,
+   "category": "map",
+   "width": 244,
+   "height": 292,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Small ruined keep"
+  },
+  {
+   "path": "assets/map/fortim.webp",
+   "bytes": 17896,
+   "category": "map",
+   "width": 224,
+   "height": 272,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "Small stone keep"
+  },
+  {
+   "path": "assets/map/igreja-aldeia.webp",
+   "bytes": 7388,
+   "category": "map",
+   "width": 130,
+   "height": 142,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "igreja aldeia"
+  },
+  {
+   "path": "assets/map/mausoleu-maldito.webp",
+   "bytes": 7058,
+   "category": "map",
+   "width": 154,
+   "height": 186,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "mausoleu maldito"
+  },
+  {
+   "path": "assets/map/mina.webp",
+   "bytes": 9134,
+   "category": "map",
+   "width": 126,
+   "height": 132,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "mina"
+  },
+  {
+   "path": "assets/map/moinho-abandonado.webp",
+   "bytes": 6896,
+   "category": "map",
+   "width": 120,
+   "height": 124,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "moinho abandonado"
+  },
+  {
+   "path": "assets/map/moinho.webp",
+   "bytes": 6478,
+   "category": "map",
+   "width": 134,
+   "height": 136,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "moinho"
+  },
+  {
+   "path": "assets/map/monolito.webp",
+   "bytes": 5428,
+   "category": "map",
+   "width": 114,
+   "height": 124,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "monolito"
+  },
+  {
+   "path": "assets/map/oficina.webp",
+   "bytes": 6758,
+   "category": "map",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "oficina"
+  },
+  {
+   "path": "assets/map/ouro-pilha.webp",
+   "bytes": 8206,
+   "category": "map",
+   "width": 128,
+   "height": 106,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ouro pilha"
+  },
+  {
+   "path": "assets/map/placa.webp",
+   "bytes": 4072,
+   "category": "map",
+   "width": 90,
+   "height": 96,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "placa"
+  },
+  {
+   "path": "assets/map/ruinas.webp",
+   "bytes": 8264,
+   "category": "map",
+   "width": 114,
+   "height": 94,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ruinas"
+  },
+  {
+   "path": "assets/map/templo-rachado.webp",
+   "bytes": 5666,
+   "category": "map",
+   "width": 124,
+   "height": 140,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "templo rachado"
+  },
+  {
+   "path": "assets/map/templo.webp",
+   "bytes": 5606,
+   "category": "map",
+   "width": 124,
+   "height": 140,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "templo"
+  },
+  {
+   "path": "assets/map/tenda-de-guerra.webp",
+   "bytes": 7720,
+   "category": "map",
+   "width": 132,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "tenda de guerra"
+  },
+  {
+   "path": "assets/map/tenda-mercado.webp",
+   "bytes": 6240,
+   "category": "map",
+   "width": 126,
+   "height": 104,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "tenda mercado"
+  },
+  {
+   "path": "assets/map/torre-redonda.webp",
+   "bytes": 6566,
+   "category": "map",
+   "width": 128,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "torre redonda"
+  },
+  {
+   "path": "assets/map/vila-2.webp",
+   "bytes": 8290,
+   "category": "map",
+   "width": 166,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vila 2"
+  },
+  {
+   "path": "assets/map/vila-queimada-2.webp",
+   "bytes": 8028,
+   "category": "map",
+   "width": 142,
+   "height": 126,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vila queimada 2"
+  },
+  {
+   "path": "assets/map/vila-queimada.webp",
+   "bytes": 7886,
+   "category": "map",
+   "width": 138,
+   "height": 106,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vila queimada"
+  },
+  {
+   "path": "assets/map/vila.webp",
+   "bytes": 6518,
+   "category": "map",
+   "width": 128,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vila"
+  },
+  {
+   "path": "assets/terrain/altar.webp",
+   "bytes": 4530,
+   "category": "terrain",
+   "width": 110,
+   "height": 92,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "altar",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/arvore-grande.webp",
+   "bytes": 20966,
+   "category": "terrain",
+   "width": 136,
+   "height": 232,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "arvore grande",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/arvore-morta.webp",
+   "bytes": 19556,
+   "category": "terrain",
+   "width": 128,
+   "height": 226,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "arvore morta",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/barril.webp",
+   "bytes": 1856,
+   "category": "terrain",
+   "width": 74,
+   "height": 72,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "barril",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/batalha-campo.webp",
+   "bytes": 164794,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha campo",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/batalha-fortaleza.webp",
+   "bytes": 176418,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha fortaleza",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/batalha-neve.webp",
+   "bytes": 119280,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha neve",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/batalha-terra-maldita.webp",
+   "bytes": 169384,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha terra maldita",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/braseiro.webp",
+   "bytes": 5610,
+   "category": "terrain",
+   "width": 102,
+   "height": 120,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "braseiro",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/cairn.webp",
+   "bytes": 5068,
+   "category": "terrain",
+   "width": 116,
+   "height": 114,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cairn",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/caixao.webp",
+   "bytes": 5364,
+   "category": "terrain",
+   "width": 130,
+   "height": 92,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "caixao",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/caixote.webp",
+   "bytes": 4132,
+   "category": "terrain",
+   "width": 116,
+   "height": 94,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "caixote",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/carvalho-morto.webp",
+   "bytes": 16256,
+   "category": "terrain",
+   "width": 138,
+   "height": 230,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "carvalho morto",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/circulo-magico.webp",
+   "bytes": 47478,
+   "category": "terrain",
+   "width": 294,
+   "height": 308,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "circulo magico",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/entulho.webp",
+   "bytes": 10050,
+   "category": "terrain",
+   "width": 144,
+   "height": 132,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "entulho",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/estatua-dragao.webp",
+   "bytes": 7762,
+   "category": "terrain",
+   "width": 120,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "estatua dragao",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/floresta-neve.webp",
+   "bytes": 30670,
+   "category": "terrain",
+   "width": 198,
+   "height": 232,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "floresta neve",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/floresta-outono.webp",
+   "bytes": 25520,
+   "category": "terrain",
+   "width": 168,
+   "height": 206,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "floresta outono",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/floresta-pinheiro.webp",
+   "bytes": 28218,
+   "category": "terrain",
+   "width": 206,
+   "height": 248,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "floresta pinheiro",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/floresta-seca.webp",
+   "bytes": 16108,
+   "category": "terrain",
+   "width": 164,
+   "height": 186,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "floresta seca",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/floresta-verao.webp",
+   "bytes": 22048,
+   "category": "terrain",
+   "width": 168,
+   "height": 202,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "floresta verao",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/fogueira.webp",
+   "bytes": 9186,
+   "category": "terrain",
+   "width": 128,
+   "height": 134,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "fogueira",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/hex-areia.webp",
+   "bytes": 4504,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex areia",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-caverna.webp",
+   "bytes": 5620,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex caverna",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-colinas-secas.webp",
+   "bytes": 5392,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex colinas secas",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-colinas.webp",
+   "bytes": 5828,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex colinas",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-estrada.webp",
+   "bytes": 5844,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex estrada",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-folhas.webp",
+   "bytes": 5348,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex folhas",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-gelo.webp",
+   "bytes": 3398,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex gelo",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-grama-seca.webp",
+   "bytes": 5598,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex grama seca",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-grama.webp",
+   "bytes": 6310,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex grama",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-lama.webp",
+   "bytes": 4494,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex lama",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-lava.webp",
+   "bytes": 7452,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex lava",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-neve.webp",
+   "bytes": 3796,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex neve",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-palha.webp",
+   "bytes": 6140,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex palha",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-pantano.webp",
+   "bytes": 6220,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex pantano",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-pedra.webp",
+   "bytes": 4888,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex pedra",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-terra-escura.webp",
+   "bytes": 4460,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex terra escura",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/hex-terra.webp",
+   "bytes": 4522,
+   "category": "terrain",
+   "width": 144,
+   "height": 144,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "hex terra",
+   "kind": "hex tile (flat-top, 144x144; column step 108, row step 144, odd columns +72)"
+  },
+  {
+   "path": "assets/terrain/monolito.webp",
+   "bytes": 5644,
+   "category": "terrain",
+   "width": 138,
+   "height": 124,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "monolito",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/ossos.webp",
+   "bytes": 5164,
+   "category": "terrain",
+   "width": 102,
+   "height": 70,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ossos",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/palha.webp",
+   "bytes": 4522,
+   "category": "terrain",
+   "width": 110,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "palha",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/pedra-1.webp",
+   "bytes": 4378,
+   "category": "terrain",
+   "width": 116,
+   "height": 126,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "pedra 1",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/pedra-2.webp",
+   "bytes": 4122,
+   "category": "terrain",
+   "width": 122,
+   "height": 86,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "pedra 2",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/pedra-3.webp",
+   "bytes": 4628,
+   "category": "terrain",
+   "width": 108,
+   "height": 112,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "pedra 3",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/pilha-ossos.webp",
+   "bytes": 8090,
+   "category": "terrain",
+   "width": 122,
+   "height": 118,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "pilha ossos",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/ruina-muro.webp",
+   "bytes": 7924,
+   "category": "terrain",
+   "width": 112,
+   "height": 90,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ruina muro",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/runa-brilhante.webp",
+   "bytes": 10752,
+   "category": "terrain",
+   "width": 134,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "runa brilhante",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/fonts/alegreya-italic-var.woff2",
+   "bytes": 56216,
+   "category": "fonts",
+   "licenses": [
+    "OFL 1.1"
+   ],
+   "effective_license": "OFL-1.1"
+  },
+  {
+   "path": "assets/fonts/alegreya-sans-bold.woff2",
+   "bytes": 28936,
+   "category": "fonts",
+   "licenses": [
+    "OFL 1.1"
+   ],
+   "effective_license": "OFL-1.1"
+  },
+  {
+   "path": "assets/fonts/alegreya-sans-regular.woff2",
+   "bytes": 28916,
+   "category": "fonts",
+   "licenses": [
+    "OFL 1.1"
+   ],
+   "effective_license": "OFL-1.1"
+  },
+  {
+   "path": "assets/fonts/alegreya-var.woff2",
+   "bytes": 55220,
+   "category": "fonts",
+   "licenses": [
+    "OFL 1.1"
+   ],
+   "effective_license": "OFL-1.1"
+  },
+  {
+   "path": "assets/fonts/cinzel-decorative-bold.woff2",
+   "bytes": 22508,
+   "category": "fonts",
+   "licenses": [
+    "OFL 1.1"
+   ],
+   "effective_license": "OFL-1.1"
+  },
+  {
+   "path": "assets/fonts/cinzel-var.woff2",
+   "bytes": 36160,
+   "category": "fonts",
+   "licenses": [
+    "OFL 1.1"
+   ],
+   "effective_license": "OFL-1.1"
+  },
+  {
+   "path": "assets/art/cavaleiro-moinho.webp",
+   "bytes": 17140,
+   "category": "art",
+   "width": 700,
+   "height": 522,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Stefan)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cavaleiro moinho"
+  },
+  {
+   "path": "assets/art/guerreiro-solitario.webp",
+   "bytes": 40190,
+   "category": "art",
+   "width": 1280,
+   "height": 720,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "guerreiro solitario"
+  },
+  {
+   "path": "assets/art/mesa-madeira.webp",
+   "bytes": 400102,
+   "category": "art",
+   "width": 1600,
+   "height": 844,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "unknown"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "Wooden table, backdrop behind the parchment map"
+  },
+  {
+   "path": "assets/art/muralha-inverno.webp",
+   "bytes": 36756,
+   "category": "art",
+   "width": 1024,
+   "height": 385,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(scavenger)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "muralha inverno"
+  },
+  {
+   "path": "assets/art/queda-da-cidade.webp",
+   "bytes": 74782,
+   "category": "art",
+   "width": 1280,
+   "height": 720,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "queda da cidade"
+  },
+  {
+   "path": "assets/art/retirada.webp",
+   "bytes": 72432,
+   "category": "art",
+   "width": 1280,
+   "height": 720,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "retirada"
+  },
+  {
+   "path": "assets/art/titulo-estandartes.webp",
+   "bytes": 21486,
+   "category": "art",
+   "width": 700,
+   "height": 522,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Stefan)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "titulo estandartes"
+  },
+  {
+   "path": "assets/art/vilao-horda.webp",
+   "bytes": 87282,
+   "category": "art",
+   "width": 1280,
+   "height": 720,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "vilao horda"
+  },
+  {
+   "path": "assets/units/goblin.webp",
+   "bytes": 32714,
+   "category": "units",
+   "width": 1152,
+   "height": 270,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Ben Wenzel(artisticdude)",
+    "Erkki Lonkainen(Eternal)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Goblin Lanceiro",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 90,
+   "frames": 19,
+   "anims": {
+    "idle": 3,
+    "move": 9,
+    "attack": 3,
+    "defend": 1,
+    "death": 4
+   }
+  },
+  {
+   "path": "assets/units/goblin-worg.webp",
+   "bytes": 50842,
+   "category": "units",
+   "width": 1152,
+   "height": 276,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Cavaleiro de Worg",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 138,
+   "frames": 9,
+   "anims": {
+    "idle": 5,
+    "move": 2,
+    "attack": 3,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/orc-guerreiro.webp",
+   "bytes": 60106,
+   "category": "units",
+   "width": 1152,
+   "height": 408,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "EEL(EELuminatus)",
+    "Richard Kettering(Jetrel)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Orc Guerreiro",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 136,
+   "frames": 21,
+   "anims": {
+    "idle": 6,
+    "attack": 5,
+    "defend": 2,
+    "death": 8
+   }
+  },
+  {
+   "path": "assets/units/orc-veterano.webp",
+   "bytes": 56158,
+   "category": "units",
+   "width": 1312,
+   "height": 300,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Orc Veterano",
+   "faction": "horda",
+   "frameW": 164,
+   "frameH": 150,
+   "frames": 15,
+   "anims": {
+    "idle": 6,
+    "attack": 7,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/orc-arqueiro.webp",
+   "bytes": 47874,
+   "category": "units",
+   "width": 1088,
+   "height": 300,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "David Limbrock(Kwandulin)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Orc Arqueiro",
+   "faction": "horda",
+   "frameW": 136,
+   "frameH": 100,
+   "frames": 20,
+   "anims": {
+    "idle": 7,
+    "ranged": 5,
+    "attack": 6,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/orc-senhor.webp",
+   "bytes": 62242,
+   "category": "units",
+   "width": 1152,
+   "height": 288,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Senhor da Guerra Orc",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 144,
+   "frames": 13,
+   "anims": {
+    "idle": 1,
+    "attack": 5,
+    "lead": 2,
+    "ranged": 3,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/orc-assassino.webp",
+   "bytes": 74382,
+   "category": "units",
+   "width": 1600,
+   "height": 504,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Assassino Orc",
+   "faction": "horda",
+   "frameW": 200,
+   "frameH": 168,
+   "frames": 24,
+   "anims": {
+    "idle": 1,
+    "attack": 9,
+    "ranged": 9,
+    "defend": 5
+   }
+  },
+  {
+   "path": "assets/units/troll-guerreiro.webp",
+   "bytes": 37840,
+   "category": "units",
+   "width": 1664,
+   "height": 148,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "facing": "right",
+   "description": "Grande Troll",
+   "faction": "horda",
+   "frameW": 208,
+   "frameH": 148,
+   "frames": 8,
+   "anims": {
+    "idle": 1,
+    "attack": 5,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/troll-rochas.webp",
+   "bytes": 16812,
+   "category": "units",
+   "width": 792,
+   "height": 118,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Troll Lança-Rochas",
+   "faction": "horda",
+   "frameW": 132,
+   "frameH": 118,
+   "frames": 6,
+   "anims": {
+    "idle": 1,
+    "ranged": 2,
+    "attack": 3,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/ogro-ancestral.webp",
+   "bytes": 42600,
+   "category": "units",
+   "width": 1440,
+   "height": 184,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Ogro Ancestral",
+   "faction": "horda",
+   "frameW": 240,
+   "frameH": 184,
+   "frames": 6,
+   "anims": {
+    "idle": 1,
+    "attack": 3,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/wyvern.webp",
+   "bytes": 80992,
+   "category": "units",
+   "width": 2304,
+   "height": 612,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "facing": "right",
+   "description": "Wyvern",
+   "faction": "horda",
+   "frameW": 288,
+   "frameH": 204,
+   "frames": 19,
+   "anims": {
+    "idle": 7,
+    "move": 7,
+    "attack": 5,
+    "slam": 7,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/dragao-vermelho.webp",
+   "bytes": 668538,
+   "category": "units",
+   "width": 5190,
+   "height": 1440,
+   "licenses": [
+    "GNU GPL v2+",
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Erkki Lonkainen(Eternal)",
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Dragão Vermelho (chefe)",
+   "faction": "horda",
+   "frameW": 1038,
+   "frameH": 480,
+   "frames": 15,
+   "anims": {
+    "idle": 1,
+    "rest": 4,
+    "attack": 6,
+    "ranged": 10,
+    "defend": 2
+   },
+   "scale": 3
+  },
+  {
+   "path": "assets/units/zhent-mago.webp",
+   "bytes": 24600,
+   "category": "units",
+   "width": 1008,
+   "height": 120,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Mago Zhentarim",
+   "faction": "horda",
+   "frameW": 144,
+   "frameH": 120,
+   "frames": 7,
+   "anims": {
+    "idle": 1,
+    "magic": 3,
+    "attack": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/zhent-capanga.webp",
+   "bytes": 17228,
+   "category": "units",
+   "width": 728,
+   "height": 106,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Capanga Zhentarim",
+   "faction": "horda",
+   "frameW": 104,
+   "frameH": 106,
+   "frames": 7,
+   "anims": {
+    "idle": 1,
+    "attack": 3,
+    "ranged": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/zhent-soldado.webp",
+   "bytes": 46782,
+   "category": "units",
+   "width": 2336,
+   "height": 498,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(Zoomo)",
+    "(doofus-01)",
+    "Marcus Rosén(sleepwalker)",
+    "Vincent Langner(Vyncyn)"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Soldado Zhentarim",
+   "faction": "horda",
+   "frameW": 292,
+   "frameH": 166,
+   "frames": 18,
+   "anims": {
+    "idle": 1,
+    "attack": 15,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/meia-noite.webp",
+   "bytes": 82838,
+   "category": "units",
+   "width": 1120,
+   "height": 504,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(EELuminatus)",
+    "(Picka79)",
+    "(doofus-01)"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Homem da Meia-Noite",
+   "faction": "horda",
+   "frameW": 140,
+   "frameH": 126,
+   "frames": 28,
+   "anims": {
+    "idle": 8,
+    "attack": 10,
+    "defend": 2,
+    "death": 7
+   }
+  },
+  {
+   "path": "assets/units/meia-noite-cavaleiro.webp",
+   "bytes": 59454,
+   "category": "units",
+   "width": 1408,
+   "height": 390,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "facing": "right",
+   "description": "Cavaleiro da Meia-Noite",
+   "faction": "horda",
+   "frameW": 176,
+   "frameH": 130,
+   "frames": 18,
+   "anims": {
+    "idle": 8,
+    "move": 2,
+    "attack": 6,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/grifo.webp",
+   "bytes": 55340,
+   "category": "units",
+   "width": 1696,
+   "height": 192,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Cavaleiro de Grifo",
+   "faction": "cruzada",
+   "frameW": 212,
+   "frameH": 192,
+   "frames": 8,
+   "anims": {
+    "idle": 8,
+    "move": 8,
+    "attack": 8,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/anao.webp",
+   "bytes": 84954,
+   "category": "units",
+   "width": 928,
+   "height": 630,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "Marcus Rosén(sleepwalker)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Anão Couraçado",
+   "faction": "cruzada",
+   "frameW": 116,
+   "frameH": 126,
+   "frames": 35,
+   "anims": {
+    "idle": 7,
+    "move": 10,
+    "attack": 9,
+    "hammer": 7,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/dune-batedor.webp",
+   "bytes": 49150,
+   "category": "units",
+   "width": 1056,
+   "height": 318,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Batedor do Deserto",
+   "faction": "cruzada",
+   "frameW": 132,
+   "frameH": 106,
+   "frames": 19,
+   "anims": {
+    "idle": 5,
+    "attack": 7,
+    "ranged": 5,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/dune-capitao.webp",
+   "bytes": 16226,
+   "category": "units",
+   "width": 600,
+   "height": 122,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Capitão do Deserto",
+   "faction": "cruzada",
+   "frameW": 120,
+   "frameH": 122,
+   "frames": 5,
+   "anims": {
+    "idle": 1,
+    "attack": 4,
+    "lead": 2,
+    "defend": 1
+   }
+  },
+  {
+   "path": "assets/units/dune-catafracta.webp",
+   "bytes": 31974,
+   "category": "units",
+   "width": 912,
+   "height": 170,
+   "licenses": [
+    "CC BY-SA 4.0",
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-3.0-or-later (GPLv2+ and CC BY-SA 4.0 material combined in one file)",
+   "facing": "right",
+   "description": "Catafracta do Deserto",
+   "faction": "cruzada",
+   "frameW": 152,
+   "frameH": 170,
+   "frames": 6,
+   "anims": {
+    "idle": 1,
+    "attack": 4,
+    "ranged": 1,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/units/zhent-assassino.webp",
+   "bytes": 20016,
+   "category": "units",
+   "width": 832,
+   "height": 208,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(doofus-01)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "facing": "right",
+   "description": "Assassino Zhentarim",
+   "faction": "horda",
+   "frameW": 104,
+   "frameH": 104,
+   "frames": 9,
+   "anims": {
+    "idle": 1,
+    "attack": 4,
+    "ranged": 2,
+    "defend": 2
+   }
+  },
+  {
+   "path": "assets/terrain/batalha-ravinas.webp",
+   "bytes": 160356,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha ravinas",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/batalha-deserto.webp",
+   "bytes": 127718,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha deserto",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/batalha-ruinas.webp",
+   "bytes": 172854,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha ruinas",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/batalha-covil.webp",
+   "bytes": 198846,
+   "category": "terrain",
+   "width": 1600,
+   "height": 900,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "batalha covil",
+   "kind": "battle background"
+  },
+  {
+   "path": "assets/terrain/rochedo.webp",
+   "bytes": 4766,
+   "category": "terrain",
+   "width": 94,
+   "height": 100,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "rochedo",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/rochedo-2.webp",
+   "bytes": 8204,
+   "category": "terrain",
+   "width": 134,
+   "height": 136,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "rochedo 2",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/mesa-arenito.webp",
+   "bytes": 16002,
+   "category": "terrain",
+   "width": 192,
+   "height": 290,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "mesa arenito",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/rochedo-vulcanico.webp",
+   "bytes": 5448,
+   "category": "terrain",
+   "width": 112,
+   "height": 122,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "rochedo vulcanico",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/monolito-inclinado.webp",
+   "bytes": 5878,
+   "category": "terrain",
+   "width": 110,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "monolito inclinado",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/dolmen.webp",
+   "bytes": 8204,
+   "category": "terrain",
+   "width": 180,
+   "height": 174,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "dolmen",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/obelisco.webp",
+   "bytes": 5188,
+   "category": "terrain",
+   "width": 124,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "obelisco",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/ossada.webp",
+   "bytes": 4778,
+   "category": "terrain",
+   "width": 112,
+   "height": 80,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "ossada",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/cranio-chifres.webp",
+   "bytes": 3000,
+   "category": "terrain",
+   "width": 66,
+   "height": 63,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cranio chifres",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/arvore-cranio-dragao.webp",
+   "bytes": 8248,
+   "category": "terrain",
+   "width": 112,
+   "height": 122,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "arvore cranio dragao",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/cacto.webp",
+   "bytes": 3034,
+   "category": "terrain",
+   "width": 54,
+   "height": 81,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cacto",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/cacto-2.webp",
+   "bytes": 6042,
+   "category": "terrain",
+   "width": 96,
+   "height": 108,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cacto 2",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/arbusto-seco.webp",
+   "bytes": 3514,
+   "category": "terrain",
+   "width": 63,
+   "height": 81,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "arbusto seco",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/arbusto-seco-2.webp",
+   "bytes": 3138,
+   "category": "terrain",
+   "width": 75,
+   "height": 57,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "arbusto seco 2",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/coluna-quebrada.webp",
+   "bytes": 3230,
+   "category": "terrain",
+   "width": 86,
+   "height": 92,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "coluna quebrada",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/coluna-quebrada-2.webp",
+   "bytes": 2936,
+   "category": "terrain",
+   "width": 100,
+   "height": 102,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "coluna quebrada 2",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/muro-ruina.webp",
+   "bytes": 6720,
+   "category": "terrain",
+   "width": 200,
+   "height": 178,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "muro ruina",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/cristal-azul.webp",
+   "bytes": 7888,
+   "category": "terrain",
+   "width": 104,
+   "height": 142,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "cristal azul",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/terrain/palmeira.webp",
+   "bytes": 7708,
+   "category": "terrain",
+   "width": 112,
+   "height": 128,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "palmeira",
+   "kind": "prop"
+  },
+  {
+   "path": "assets/portraits/general-capitao-deserto.webp",
+   "bytes": 25424,
+   "category": "portraits",
+   "width": 393,
+   "height": 393,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "general capitao deserto"
+  },
+  {
+   "path": "assets/portraits/general-espadachim-deserto.webp",
+   "bytes": 24478,
+   "category": "portraits",
+   "width": 399,
+   "height": 399,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "general espadachim deserto"
+  },
+  {
+   "path": "assets/portraits/general-maga-chamas.webp",
+   "bytes": 37476,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "general maga chamas"
+  },
+  {
+   "path": "assets/portraits/general-falcoeira.webp",
+   "bytes": 28826,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "general falcoeira"
+  },
+  {
+   "path": "assets/portraits/vilao-senhor-orc.webp",
+   "bytes": 34478,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vilao senhor orc"
+  },
+  {
+   "path": "assets/portraits/vilao-dragao.webp",
+   "bytes": 30762,
+   "category": "portraits",
+   "width": 400,
+   "height": 400,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vilao dragao"
+  },
+  {
+   "path": "assets/portraits/vilao-zhentarim.webp",
+   "bytes": 19934,
+   "category": "portraits",
+   "width": 369,
+   "height": 369,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(scavenger)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "vilao zhentarim"
+  },
+  {
+   "path": "assets/portraits/u-goblin.webp",
+   "bytes": 8388,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)",
+    "bera(Bora Orcal)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: goblin"
+  },
+  {
+   "path": "assets/portraits/u-goblin-worg.webp",
+   "bytes": 11418,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: goblin worg"
+  },
+  {
+   "path": "assets/portraits/u-orc-guerreiro.webp",
+   "bytes": 12966,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: orc guerreiro"
+  },
+  {
+   "path": "assets/portraits/u-orc-veterano.webp",
+   "bytes": 10644,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: orc veterano"
+  },
+  {
+   "path": "assets/portraits/u-orc-arqueiro.webp",
+   "bytes": 10348,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: orc arqueiro"
+  },
+  {
+   "path": "assets/portraits/u-orc-senhor.webp",
+   "bytes": 13292,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: orc senhor"
+  },
+  {
+   "path": "assets/portraits/u-orc-assassino.webp",
+   "bytes": 9164,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: orc assassino"
+  },
+  {
+   "path": "assets/portraits/u-troll-guerreiro.webp",
+   "bytes": 13568,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: troll guerreiro"
+  },
+  {
+   "path": "assets/portraits/u-troll-rochas.webp",
+   "bytes": 13746,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: troll rochas"
+  },
+  {
+   "path": "assets/portraits/u-ogro-ancestral.webp",
+   "bytes": 13104,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Justin Nichols(JustinOperable)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: ogro ancestral"
+  },
+  {
+   "path": "assets/portraits/u-wyvern.webp",
+   "bytes": 11094,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: wyvern"
+  },
+  {
+   "path": "assets/portraits/u-dragao-vermelho.webp",
+   "bytes": 12522,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: dragao vermelho"
+  },
+  {
+   "path": "assets/portraits/u-zhent-mago.webp",
+   "bytes": 9016,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: zhent mago"
+  },
+  {
+   "path": "assets/portraits/u-zhent-capanga.webp",
+   "bytes": 9066,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: zhent capanga"
+  },
+  {
+   "path": "assets/portraits/u-zhent-assassino.webp",
+   "bytes": 6558,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: zhent assassino"
+  },
+  {
+   "path": "assets/portraits/u-zhent-soldado.webp",
+   "bytes": 11068,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: zhent soldado"
+  },
+  {
+   "path": "assets/portraits/u-meia-noite.webp",
+   "bytes": 15212,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Chris Wilson(Valkier)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: meia noite"
+  },
+  {
+   "path": "assets/portraits/u-meia-noite-cavaleiro.webp",
+   "bytes": 15316,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "(dalas)",
+    "unknown"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: meia noite cavaleiro"
+  },
+  {
+   "path": "assets/portraits/u-grifo.webp",
+   "bytes": 11532,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: grifo"
+  },
+  {
+   "path": "assets/portraits/u-anao.webp",
+   "bytes": 13224,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Phil Barber(thespaceinvader)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: anao"
+  },
+  {
+   "path": "assets/portraits/u-dune-batedor.webp",
+   "bytes": 11466,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: dune batedor"
+  },
+  {
+   "path": "assets/portraits/u-dune-capitao.webp",
+   "bytes": 11792,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "(doofus-01)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "unit portrait: dune capitao"
+  },
+  {
+   "path": "assets/portraits/u-dune-catafracta.webp",
+   "bytes": 12408,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: dune catafracta"
+  },
+  {
+   "path": "assets/portraits/u-comandante.webp",
+   "bytes": 13764,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Emilien Rotival(LordBob)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: comandante"
+  },
+  {
+   "path": "assets/portraits/u-comandante-dama.webp",
+   "bytes": 13230,
+   "category": "portraits",
+   "width": 224,
+   "height": 224,
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Kathrin Polikeit(Kitty)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "unit portrait: comandante dama"
+  },
+  {
+   "path": "assets/fx/sopro-dragao.webp",
+   "bytes": 37546,
+   "category": "fx",
+   "width": 1602,
+   "height": 147,
+   "licenses": [
+    "GNU GPL v2+ (project default, no per-file tag)"
+   ],
+   "authors": [
+    "unknown (Wesnoth contributors)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "frames": 6,
+   "frameW": 267,
+   "frameH": 147,
+   "facing": "right",
+   "description": "dragon fire breath, horizontal"
+  },
+  {
+   "path": "assets/audio/dragao-rugido.mp3",
+   "bytes": 36616,
+   "category": "audio",
+   "duration": "00:00:03.63",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)",
+    "Scott Klempner"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "dragao rugido"
+  },
+  {
+   "path": "assets/audio/dragao-fogo.mp3",
+   "bytes": 27474,
+   "category": "audio",
+   "duration": "00:00:02.72",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "dragao fogo"
+  },
+  {
+   "path": "assets/audio/dragao-dor.mp3",
+   "bytes": 12164,
+   "category": "audio",
+   "duration": "00:00:01.49",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "dragao dor"
+  },
+  {
+   "path": "assets/audio/dragao-cauda.mp3",
+   "bytes": 5268,
+   "category": "audio",
+   "duration": "00:00:00.63",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "dragao cauda"
+  },
+  {
+   "path": "assets/audio/grifo-grito.mp3",
+   "bytes": 22613,
+   "category": "audio",
+   "duration": "00:00:02.80",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "grifo grito"
+  },
+  {
+   "path": "assets/audio/grifo-dor.mp3",
+   "bytes": 7149,
+   "category": "audio",
+   "duration": "00:00:00.86",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "grifo dor"
+  },
+  {
+   "path": "assets/audio/grifo-morte.mp3",
+   "bytes": 16344,
+   "category": "audio",
+   "duration": "00:00:02.01",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "grifo morte"
+  },
+  {
+   "path": "assets/audio/worg-rosnado.mp3",
+   "bytes": 8403,
+   "category": "audio",
+   "duration": "00:00:01.02",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "worg rosnado"
+  },
+  {
+   "path": "assets/audio/worg-rosnado-2.mp3",
+   "bytes": 6522,
+   "category": "audio",
+   "duration": "00:00:00.78",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "worg rosnado 2"
+  },
+  {
+   "path": "assets/audio/worg-morte.mp3",
+   "bytes": 10075,
+   "category": "audio",
+   "duration": "00:00:01.23",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "worg morte"
+  },
+  {
+   "path": "assets/audio/orc-dor.mp3",
+   "bytes": 3178,
+   "category": "audio",
+   "duration": "00:00:00.37",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "orc dor"
+  },
+  {
+   "path": "assets/audio/orc-dor-2.mp3",
+   "bytes": 4432,
+   "category": "audio",
+   "duration": "00:00:00.52",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "orc dor 2"
+  },
+  {
+   "path": "assets/audio/orc-morte.mp3",
+   "bytes": 5477,
+   "category": "audio",
+   "duration": "00:00:00.65",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "orc morte"
+  },
+  {
+   "path": "assets/audio/orc-morte-2.mp3",
+   "bytes": 6522,
+   "category": "audio",
+   "duration": "00:00:00.78",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "orc morte 2"
+  },
+  {
+   "path": "assets/audio/goblin-dor.mp3",
+   "bytes": 2551,
+   "category": "audio",
+   "duration": "00:00:00.29",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "goblin dor"
+  },
+  {
+   "path": "assets/audio/goblin-morte.mp3",
+   "bytes": 6940,
+   "category": "audio",
+   "duration": "00:00:00.84",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "goblin morte"
+  },
+  {
+   "path": "assets/audio/troll-dor.mp3",
+   "bytes": 5895,
+   "category": "audio",
+   "duration": "00:00:00.71",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "troll dor"
+  },
+  {
+   "path": "assets/audio/troll-morte.mp3",
+   "bytes": 10910,
+   "category": "audio",
+   "duration": "00:00:01.33",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "troll morte"
+  },
+  {
+   "path": "assets/audio/anao-dor.mp3",
+   "bytes": 3596,
+   "category": "audio",
+   "duration": "00:00:00.42",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "anao dor"
+  },
+  {
+   "path": "assets/audio/anao-morte.mp3",
+   "bytes": 11328,
+   "category": "audio",
+   "duration": "00:00:01.38",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "anao morte"
+  },
+  {
+   "path": "assets/audio/asas.mp3",
+   "bytes": 5059,
+   "category": "audio",
+   "duration": "00:00:00.60",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)",
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "asas"
+  },
+  {
+   "path": "assets/audio/pedra-arremesso.mp3",
+   "bytes": 18225,
+   "category": "audio",
+   "duration": "00:00:02.25",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Richard Kettering(Jetrel)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "pedra arremesso"
+  },
+  {
+   "path": "assets/audio/trovao.mp3",
+   "bytes": 40795,
+   "category": "audio",
+   "duration": "00:00:05.07",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Lari Nieminen(zookeeper)",
+    "Scott Klempner"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "trovao"
+  },
+  {
+   "path": "assets/audio/rajada-vento.mp3",
+   "bytes": 10910,
+   "category": "audio",
+   "duration": "00:00:01.33",
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Lukasz Wawrowski(inferno8)"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "rajada vento"
+  },
+  {
+   "path": "assets/audio/vento-deserto.mp3",
+   "bytes": 168455,
+   "category": "audio",
+   "duration": "00:00:24.03",
+   "licenses": [
+    "CC BY-SA 4.0"
+   ],
+   "authors": [
+    "Alexandr Zhelanov"
+   ],
+   "effective_license": "CC-BY-SA-4.0",
+   "description": "vento deserto"
+  },
+  {
+   "path": "assets/audio/musica-deserto.mp3",
+   "bytes": 575784,
+   "category": "audio",
+   "duration": "00:00:57.55",
+   "licenses": [
+    "GNU GPL v2+"
+   ],
+   "authors": [
+    "Joseph G. Toscano(Zhaytee)"
+   ],
+   "effective_license": "GPL-2.0-or-later",
+   "description": "musica deserto"
+  }
+ ]
+}

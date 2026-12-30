@@ -8,10 +8,11 @@ export const GAME_QUOTAS:Readonly<{saveBytes:number;slots:readonly string[];lead
 export type GameRank={id:string;nome:string;pontos:number;proxima:{id:string;nome:string;pontos:number}|null};
 export type GameSave={campanha:string;vaga:string;versao:number;salvoEm:string;aparelho:string;bytes:number;partida:string;
   resumo:{geral:string;dif:string;meses:number;ano:number;lugares:number;lugaresTotal:number};
-  anterior:{salvoEm:string;aparelho:string;versao:number}|null};
+  anterior:{salvoEm:string;aparelho:string;versao:number}|null;
+  nomes?:{campanha:string;geral:string;dificuldade:string}};
 export type GameProfile={apelido:string|null;publico:boolean;criadoEm:string;patente:GameRank;
   conta:{campanhas:number;vitoriasPorDif:Record<string,number>;geraisVencedores:string[]};
-  conquistas:{id:string;em:string;campanha:string}[];salvos:GameSave[];classificacao:boolean;
+  conquistas:{id:string;em:string;campanha:string;nome?:string;texto?:string;icone?:string}[];salvos:GameSave[];classificacao:boolean;
   novo?:boolean;podeClassificar?:boolean};
 export type GameRankingRow={posicao:number;apelido:string;geral:string;dif:string;meses:number;baixas:number;
   derrotas:number;pontos:number;em:string;voce?:true};

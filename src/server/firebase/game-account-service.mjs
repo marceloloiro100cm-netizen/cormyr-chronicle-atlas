@@ -54,9 +54,15 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
   const profileFrom=snap=>({...blank(),...(snap.exists?snap.data():{})});
   const view=p=>({apelido:p.apelido,publico:p.publico===true,criadoEm:p.criadoEm,
     patente:rankOf(Object.keys(p.conquistas).length,p.conta,contract),conta:p.conta,
-    conquistas:Object.entries(p.conquistas).map(([id,v])=>({id,em:v.em,campanha:v.campanha}))
+    conquistas:Object.entries(p.conquistas).map(([id,v])=>({id,em:v.em,campanha:v.campanha,...achievementText(id)}))
       .sort((a,b)=>a.em.localeCompare(b.em)),
-    salvos:Object.values(p.salvos),classificacao:rankingEnabled});
+    salvos:Object.values(p.salvos).map(s=>({...s,nomes:namesOf(s.campanha,s.resumo)})),classificacao:rankingEnabled});
+  // Os nomes vão prontos do contrato: a tela do jogo mostra campanha nova sem conhecê-la,
+  // e uma campanha retirada continua legível no histórico, ao menos pelo id.
+  const achievementText=id=>{const a=contract.conquistas.find(x=>x.id===id);
+    return a?{nome:a.nome,texto:a.texto,icone:a.icone,escopo:a.escopo,secreta:a.secreta===true}:{};};
+  const namesOf=(id,r)=>{const c=contract.campanhas[id];
+    return {campanha:c?.nome??id,geral:c?.generais[r.geral]??r.geral,dificuldade:c?.dificuldades[r.dif]??r.dif};};
 
   /** Conta uma gravação nas cotas do jogador; roda dentro da transação. */
   function spend(profile,kind){
@@ -233,7 +239,11 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
       return {repetida:false,novas:fresh,partida:publicRun(run,saved),...view(p)};
     });
   }
-  const publicRun=(id,r)=>({id,em:r.em,pontos:r.pontos,conferida:r.conferida,conquistas:r.conquistas,resumo:r.resumo});
+  const publicRun=(id,r)=>{
+    const c=contract.campanhas[r.resumo.campanha],phrases=(ids,list)=>ids.map(x=>list?.[x]).filter(Boolean);
+    return {id,em:r.em,pontos:r.pontos,conferida:r.conferida,conquistas:r.conquistas,resumo:r.resumo,...namesOf(r.resumo.campanha,r.resumo),
+      escolhas:phrases(r.resumo.marcas,c?.marcas),unicas:phrases(r.resumo.unicas,c?.unicas),unicasPerdidas:phrases(r.resumo.unicasPerdidas,c?.unicas)};
+  };
 
   async function history(token){
     const {uid}=await identify(token);

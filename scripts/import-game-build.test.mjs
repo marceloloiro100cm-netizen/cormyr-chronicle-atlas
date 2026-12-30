@@ -1,47 +1,85 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {importGameBuild,readDeniedTerms,textProblems} from './import-game-build.mjs';
 
 const WEBP=Buffer.concat([Buffer.from('RIFF0000WEBP'),Buffer.alloc(64)]);
-const LAYER=new URL('./game-account/',import.meta.url);
-const INDEX='<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n</head><body>\n<script src="js/assets-data.js"></script>\n<script src="js/principal.js"></script>\n</body></html>';
+const INDEX='<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n</head><body>\n<script src="js/principal.js"></script>\n</body></html>';
+// Um jogo de mentira com a mesma forma do verdadeiro: registro, campanhas em pastas e conquistas em dados.
+const REGISTRO=`(function(r){const m={},p={};r.CAMPANHAS={indice:[],lendo:null,manifesto(x){m[x.id]=Object.assign({situacao:'disponivel',arquivos:[],pasta:r.CAMPANHAS.lendo},x);},
+ lista:()=>Object.values(m),parte(id,d){p[id]=Object.assign(p[id]||{},d);},montar:id=>Object.assign({ID:id,UNICAS:{},CONQUISTAS:[],CARTAS:{},DIFICULDADES:{facil:{nome:'Fácil'}}},p[id])};})(window);`;
+const CONQUISTAS=`window.CONQUISTAS={CAMPANHAS:{},COMUNS:[{id:'primeira',nome:'Primeira',texto:'Texto.',icone:'livro',escopo:'comum',todos:[{campo:'vitorias',op:'>=',valor:1}]}],
+ PATENTES:[{id:'a',nome:'A',pontos:0}],PONTOS_PATENTE:{conquista:10},CAMPOS:{texto:['geral','dif'],numero:['vitorias','lugares'],lista:['marcas','unicas','unicasPerdidas']},registrar(c){this.CAMPANHAS[c.id]=c;}};`;
+const campaign=(id,extra='')=>`CAMPANHAS.parte('${id}',{NOS:[{},{},{}],GENERAIS:{ana:{nome:'Ana Marl'}},UNICAS:{urso:{nome:'O Urso'}},CARTAS:{ponte:{titulo:'A Ponte',opcoes:[{nome:'Cruzar.',marca:'cruzou'},{nome:'Sortear',sorteio:{0.5:{marca:'caiu'}}}]}}${extra}});`;
 function setup(){
   const base=mkdtempSync(join(tmpdir(),'copia-jogo-')),game=join(base,'jogo'),site=join(base,'site');
-  for(const d of ['js','css','assets/art','assets/licenses','testes','tools','docs'])mkdirSync(join(game,d),{recursive:true});
-  mkdirSync(join(site,'src/server/firebase'),{recursive:true});cpSync(LAYER,join(site,'scripts/game-account'),{recursive:true});
-  const put=(path,data)=>writeFileSync(join(game,path),data);
+  for(const d of ['js','css','campanhas/velha','assets/art','assets/licenses','testes','tools','docs'])mkdirSync(join(game,d),{recursive:true});
+  mkdirSync(join(site,'src/server/firebase'),{recursive:true});
+  const put=(path,data)=>{mkdirSync(join(game,path,'..'),{recursive:true});writeFileSync(join(game,path),data);};
   put('index.html',INDEX);put('LICENSE','GPL. Contato: licencas@example.org');put('css/estilo.css','body{color:red}');
-  // Os ícones que as conquistas usam, no formato em que o jogo os guarda.
-  const icons=['recrutas','espiar','hospital','bandeira','conselho','muralha','livro','materiais','ouro','oficina','pergaminho','gelo'];
-  put('js/assets-data.js',`window.ASSETS={"arquivos": ["art/usada.webp","art/sobra.webp"],"simbolos":"${icons.map(i=>`<symbol id=\\"i-${i}\\"></symbol>`).join('')}"};`);
+  put('js/registro.js',REGISTRO);put('js/conquistas.js',CONQUISTAS);for(const f of ['comum','comum-textos','mundo','mecanicas','batalha','campanha','conta'])put(`js/${f}.js`,'/* nada */');
+  put('js/assets-data.js','window.ASSETS={"arquivos": ["art/usada.webp","art/sobra.webp"],"simbolos":"<symbol id=\\"i-livro\\"></symbol>"};');
   put('js/principal.js',"window.JOGO={capa:'art/usada'};");
+  put('campanhas/indice.js',"CAMPANHAS.indice.push('campanhas/velha');");
+  put('campanhas/velha/manifesto.js',"CAMPANHAS.manifesto({id:'velha',nome:'A Velha',anos:'1455',arquivos:['dados.js'],conta:'conquistas.js'});");
+  put('campanhas/velha/dados.js',campaign('velha'));
+  put('campanhas/velha/conquistas.js',"CONQUISTAS.registrar({id:'velha',generais:{ana:'Ana Marl, a Velha'},limites:{vitoria:{lugares:2},teto:{meses:99}},marcas:{cruzou:'A ponte foi cruzada'},exclusivas:[['cruzou','caiu']],conquistas:[{id:'da-velha',nome:'Da Velha',texto:'T.',icone:'livro',escopo:'velha',todos:[{campo:'marcas',op:'tem',valor:'cruzou'}]}]});");
   put('assets/CREDITS.md','Arte: autora@example.org');put('assets/licenses/CC.txt','texto');put('assets/art/usada.webp',WEBP);put('assets/art/sobra.webp',WEBP);
   put('testes/a.js','x');put('tools/b.js','x');put('docs/c.md','x');
-  return {game,site,base,put,run:o=>importGameBuild({from:game,siteRoot:site,...o}),done:()=>rmSync(base,{recursive:true,force:true})};
+  const contract=()=>{const t=readFileSync(join(site,'src/server/firebase/game-contract.mjs'),'utf8');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));};
+  return {game,site,base,put,contract,run:o=>importGameBuild({from:game,siteRoot:site,...o}),done:()=>rmSync(base,{recursive:true,force:true})};
 }
 const withSetup=(name,run)=>test(name,()=>{const s=setup();try{run(s);}finally{s.done();}});
 
-withSetup('copia só o que o navegador usa, com manifesto, contrato e camada da conta, e nunca para public/',s=>{
+withSetup('copia só o que o navegador usa, com manifesto e contrato, e nunca para public/',s=>{
   const r=s.run(),out=join(s.site,'game-build'),manifest=JSON.parse(readFileSync(join(out,'manifesto.json'),'utf8'));
-  assert.equal(r.layered,true);assert.equal(r.dropped,1);
-  assert.deepEqual(Object.keys(manifest.arquivos).filter(p=>!/conta|conquistas/.test(p)),
-    ['LICENSE','assets/CREDITS.md','assets/art/usada.webp','assets/licenses/CC.txt','css/estilo.css','index.html','js/assets-data.js','js/principal.js']);
+  assert.equal(r.dropped,1);
+  assert.deepEqual(Object.keys(manifest.arquivos).filter(p=>!p.startsWith('js/')),['LICENSE','assets/CREDITS.md','assets/art/usada.webp','assets/licenses/CC.txt',
+    'campanhas/indice.js','campanhas/velha/conquistas.js','campanhas/velha/dados.js','campanhas/velha/manifesto.js','css/estilo.css','index.html']);
   for(const absent of ['testes','tools','docs','assets/art/sobra.webp'])assert.equal(existsSync(join(out,absent)),false,absent);
-  assert.equal(existsSync(join(s.site,'public')),false);
-  const html=readFileSync(join(out,'index.html'),'utf8'),order=['js/principal.js','js/conquistas.js','campanhas/marcha-de-ferro/conquistas.js','js/conta.js','js/conta-telas.js'].map(p=>html.indexOf(p));
-  assert.ok(order.every((v,i)=>v>0&&(i===0||v>order[i-1])));
-  assert.match(readFileSync(join(s.site,'src/server/firebase/game-contract.mjs'),'utf8'),/export const GAME_CONTRACT = \{/);
+  assert.equal(existsSync(join(s.site,'public')),false);assert.equal(readFileSync(join(out,'index.html'),'utf8'),INDEX);
   assert.equal(s.run().version,r.version,'mesma origem, mesma versão');
 });
 
-withSetup('quando o jogo traz a própria conta, vale a dele',s=>{
-  for(const f of ['js/conquistas.js','js/conta.js'])cpSync(new URL(f,LAYER),join(s.game,f));
-  cpSync(new URL('campanhas',LAYER),join(s.game,'campanhas'),{recursive:true});
-  assert.equal(s.run().layered,false);
-  assert.equal(readFileSync(join(s.site,'game-build/index.html'),'utf8'),INDEX);
+withSetup('arte com nome montado em partes fica; a que ninguém cita sai',s=>{
+  for(const f of ['insignias/patente-1-a.webp','insignias/patente-2-b.webp','insignias/outra.webp'])s.put('assets/'+f,WEBP);
+  s.put('js/telas.js','const x=i=>`assets/insignias/patente-${i}-`;');
+  s.run();const has=f=>existsSync(join(s.site,'game-build/assets',f));
+  assert.deepEqual([has('insignias/patente-1-a.webp'),has('insignias/patente-2-b.webp'),has('insignias/outra.webp')],[true,true,false]);
+});
+
+withSetup('contrato: o conquistas.js da campanha vale mais, e o que falta nele sai dos dados do jogo',s=>{
+  s.run();const c=s.contract().campanhas.velha;
+  assert.deepEqual(c.generais,{ana:'Ana Marl, a Velha'});assert.deepEqual(c.dificuldades,{facil:'Fácil'});assert.deepEqual(c.unicas,{urso:'O Urso'});
+  assert.deepEqual(c.marcas,{cruzou:'A ponte foi cruzada',caiu:'A Ponte: Sortear'});
+  assert.deepEqual(c.limites.vitoria,{lugares:2});assert.equal(c.limites.teto.meses,99);assert.equal(c.limites.teto.lugares,2);
+});
+
+withSetup('campanha nova: só a pasta e uma linha no índice, sem conquistas.js e sem tocar no site',s=>{
+  s.run();const before=s.contract();
+  s.put('campanhas/indice.js',"CAMPANHAS.indice.push('campanhas/velha','campanhas/nova','campanhas/convite');");
+  s.put('campanhas/nova/manifesto.js',"CAMPANHAS.manifesto({id:'nova',nome:'A Nova',arquivos:['dados.js']});");
+  s.put('campanhas/nova/dados.js',campaign('nova',",CONQUISTAS:[{id:'da-nova',nome:'Da Nova',texto:'T.',icone:'livro',escopo:'nova',todos:[{campo:'unicas',op:'tem',valor:'urso'}]}]"));
+  s.put('campanhas/convite/manifesto.js',"CAMPANHAS.manifesto({id:'convite',nome:'Em breve',situacao:'em-breve',arquivos:['nao-existe.js']});");
+  const r=s.run(),after=s.contract();
+  assert.deepEqual(r.campaigns,['velha','nova']);assert.deepEqual(after.campanhas.velha,before.campanhas.velha);
+  assert.equal(after.campanhas.nova.nome,'A Nova');assert.equal(after.campanhas.nova.marcas.cruzou,'A Ponte: Cruzar');assert.ok(after.campanhas.nova.limites.vitoria.meses>0);
+  assert.ok(after.conquistas.some(a=>a.id==='da-nova'));
+  assert.ok(r.changes.includes('+ campanhas: 1 (nova)')&&r.changes.includes('+ conquistas: 1 (da-nova)'),r.changes.join('|'));
+  s.put('campanhas/indice.js',"CAMPANHAS.indice.push('campanhas/nova');");
+  assert.ok(s.run().changes.some(l=>/^ATENÇÃO, saiu de campanhas: velha$/.test(l)));
+});
+
+withSetup('erro nos dados da campanha para a cópia e diz onde',s=>{
+  const bad=(path,text,error)=>{const old=readFileSync(join(s.game,path));s.put(path,text);assert.throws(()=>s.run(),error);s.put(path,old);};
+  bad('campanhas/velha/dados.js','isto não é código(',/campanhas\/velha\/dados\.js/);
+  bad('campanhas/velha/manifesto.js',"CAMPANHAS.manifesto({id:'velha',arquivos:['sumiu.js']});",/Falta campanhas\/velha\/sumiu\.js/);
+  bad('campanhas/velha/conquistas.js',"CONQUISTAS.registrar({id:'velha',conquistas:[{id:'x',nome:'X',texto:'T',icone:'livro',escopo:'velha',todos:[{campo:'marcas',op:'tem',valor:'nao-ha'}]}]});",/nao-ha/);
+  bad('campanhas/velha/conquistas.js',"CONQUISTAS.registrar({id:'velha',marcas:{cruzou:'"+'a'.repeat(91)+"'},conquistas:[]});",/mais de 90 letras/);
+  bad('js/conquistas.js',CONQUISTAS.replace("icone:'livro'","icone:'sumido'"),/não tem o ícone sumido/);
+  rmSync(join(s.game,'js/conta.js'));assert.throws(()=>s.run(),/anterior à conta/);
 });
 
 withSetup('--check confere e não grava nada',s=>{

@@ -3359,5 +3359,1060 @@
    }
   },
   "scale": 3
+ },
+ "golem-ferro": {
+  "name": "Golem de Ferro",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/golem-ferro.webp",
+  "frameW": 216,
+  "frameH": 206,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   44,
+   62,
+   176,
+   196
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 120,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     1
+    ],
+    "ms": 160
+   }
+  }
+ },
+ "armadura-animada": {
+  "name": "Armadura Animada",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/armadura-animada.webp",
+  "frameW": 144,
+  "frameH": 138,
+  "cols": 8,
+  "count": 9,
+  "facing": "right",
+  "body": [
+   8,
+   14,
+   124,
+   118
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ms": 95,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     7,
+     8
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "ente": {
+  "name": "Ente Ancião",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/ente.webp",
+  "frameW": 188,
+  "frameH": 164,
+  "cols": 8,
+  "count": 19,
+  "facing": "right",
+  "body": [
+   32,
+   6,
+   152,
+   146
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2
+    ],
+    "ms": 200,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     3
+    ],
+    "ms": 160
+   },
+   "death": {
+    "frames": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "ms": 80
+   }
+  }
+ },
+ "urso": {
+  "name": "Urso-das-cavernas",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/urso.webp",
+  "frameW": 232,
+  "frameH": 172,
+  "cols": 8,
+  "count": 15,
+  "facing": "right",
+  "body": [
+   46,
+   20,
+   182,
+   138
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ms": 95,
+    "hit": 3
+   },
+   "bite": {
+    "frames": [
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     13,
+     14
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "genio": {
+  "name": "Gênio do Deserto",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/genio.webp",
+  "frameW": 168,
+  "frameH": 162,
+  "cols": 8,
+  "count": 12,
+  "facing": "right",
+  "body": [
+   32,
+   26,
+   144,
+   154
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "ms": 110,
+    "hit": 2
+   },
+   "ranged": {
+    "frames": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ms": 100,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     10,
+     11
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "elemental-fogo": {
+  "name": "Elemental do Fogo",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/elemental-fogo.webp",
+  "frameW": 128,
+  "frameH": 142,
+  "cols": 8,
+  "count": 20,
+  "facing": "right",
+  "body": [
+   8,
+   14,
+   112,
+   120
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ms": 90
+   },
+   "attack": {
+    "frames": [
+     10,
+     11,
+     10
+    ],
+    "ms": 130,
+    "hit": 1
+   },
+   "ranged": {
+    "frames": [
+     10,
+     12
+    ],
+    "ms": 160,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     13
+    ],
+    "ms": 140
+   },
+   "death": {
+    "frames": [
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "roca": {
+  "name": "Roca dos Picos",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/roca.webp",
+  "frameW": 276,
+  "frameH": 178,
+  "cols": 8,
+  "count": 10,
+  "facing": "right",
+  "body": [
+   44,
+   24,
+   234,
+   160
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 130
+   },
+   "attack": {
+    "frames": [
+     6,
+     7
+    ],
+    "ms": 180,
+    "hit": 0
+   },
+   "defend": {
+    "frames": [
+     8,
+     9
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "alquimista": {
+  "name": "Alquimista",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/alquimista.webp",
+  "frameW": 92,
+  "frameH": 90,
+  "cols": 7,
+  "count": 7,
+  "facing": "right",
+  "body": [
+   24,
+   2,
+   74,
+   84
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "ranged": {
+    "frames": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "ms": 120,
+    "hit": 2
+   },
+   "attack": {
+    "frames": [
+     1,
+     2
+    ],
+    "ms": 140,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     5,
+     6
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "granadeiro-anao": {
+  "name": "Granadeiro Anão",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/granadeiro-anao.webp",
+  "frameW": 144,
+  "frameH": 108,
+  "cols": 8,
+  "count": 16,
+  "facing": "right",
+  "body": [
+   40,
+   20,
+   102,
+   90
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "ms": 80,
+    "hit": 5
+   },
+   "ranged": {
+    "frames": [
+     10,
+     11,
+     12,
+     13
+    ],
+    "ms": 130,
+    "hit": 2
+   },
+   "defend": {
+    "frames": [
+     14,
+     15
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "cavaleiro-dourado": {
+  "name": "Cavaleiro da Lança de Ouro",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/cavaleiro-dourado.webp",
+  "frameW": 144,
+  "frameH": 170,
+  "cols": 8,
+  "count": 9,
+  "facing": "right",
+  "body": [
+   20,
+   10,
+   120,
+   166
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 170
+   },
+   "attack": {
+    "frames": [
+     5,
+     6,
+     6,
+     1
+    ],
+    "ms": 130,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     7,
+     8
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "colher": {
+  "name": "Mestre Colher",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/colher.webp",
+  "frameW": 116,
+  "frameH": 136,
+  "cols": 7,
+  "count": 7,
+  "facing": "right",
+  "body": [
+   18,
+   24,
+   102,
+   122
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 110,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     6
+    ],
+    "ms": 150
+   }
+  }
+ },
+ "condessa": {
+  "name": "Condessa, a Mula",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/condessa.webp",
+  "frameW": 100,
+  "frameH": 114,
+  "cols": 8,
+  "count": 10,
+  "facing": "right",
+  "body": [
+   12,
+   24,
+   88,
+   108
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ms": 85,
+    "hit": 4
+   },
+   "defend": {
+    "frames": [
+     8,
+     9
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "bilhete": {
+  "name": "Bilhete, o Hipogrifo",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/bilhete.webp",
+  "frameW": 196,
+  "frameH": 188,
+  "cols": 8,
+  "count": 8,
+  "facing": "right",
+  "body": [
+   20,
+   26,
+   152,
+   164
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ms": 100
+   },
+   "move": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "ms": 70
+   },
+   "attack": {
+    "frames": [
+     5,
+     6,
+     7,
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "ms": 65,
+    "hit": 5
+   },
+   "defend": {
+    "frames": [
+     3,
+     4
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "credores": {
+  "name": "Credor de Drusk",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/credores.webp",
+  "frameW": 164,
+  "frameH": 150,
+  "cols": 8,
+  "count": 15,
+  "facing": "right",
+  "body": [
+   44,
+   16,
+   120,
+   122
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 200
+   },
+   "attack": {
+    "frames": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "ms": 85,
+    "hit": 5
+   },
+   "defend": {
+    "frames": [
+     13,
+     14
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "tum": {
+  "name": "Tum, o Condenado",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/tum.webp",
+  "frameW": 244,
+  "frameH": 194,
+  "cols": 8,
+  "count": 9,
+  "facing": "right",
+  "body": [
+   82,
+   30,
+   158,
+   146
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "ms": 100,
+    "hit": 4
+   },
+   "defend": {
+    "frames": [
+     7,
+     8
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "cachorro": {
+  "name": "Cachorro",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/cachorro.webp",
+  "frameW": 144,
+  "frameH": 114,
+  "cols": 8,
+  "count": 9,
+  "facing": "right",
+  "body": [
+   4,
+   8,
+   142,
+   108
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "ms": 200
+   },
+   "move": {
+    "frames": [
+     5,
+     0
+    ],
+    "ms": 120
+   },
+   "attack": {
+    "frames": [
+     5,
+     6,
+     0
+    ],
+    "ms": 140,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     7,
+     8
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "penn": {
+  "name": "Sargento Penn",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/penn.webp",
+  "frameW": 140,
+  "frameH": 122,
+  "cols": 7,
+  "count": 7,
+  "facing": "right",
+  "body": [
+   38,
+   6,
+   108,
+   108
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "ms": 110,
+    "hit": 2
+   },
+   "defend": {
+    "frames": [
+     5,
+     6
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "ninguem": {
+  "name": "Sor Ninguém",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/ninguem.webp",
+  "frameW": 144,
+  "frameH": 170,
+  "cols": 8,
+  "count": 9,
+  "facing": "right",
+  "body": [
+   20,
+   10,
+   120,
+   166
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 170
+   },
+   "attack": {
+    "frames": [
+     5,
+     6,
+     6,
+     1
+    ],
+    "ms": 130,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     7,
+     8
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "lampiao": {
+  "name": "Gárgula do Lampião",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/lampiao.webp",
+  "frameW": 96,
+  "frameH": 112,
+  "cols": 7,
+  "count": 7,
+  "facing": "right",
+  "body": [
+   2,
+   4,
+   84,
+   108
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     0,
+     1,
+     0
+    ],
+    "ms": 140,
+    "hit": 1
+   },
+   "defend": {
+    "frames": [
+     2
+    ],
+    "ms": 150
+   },
+   "death": {
+    "frames": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "ms": 130
+   }
+  }
+ },
+ "lavadeiras": {
+  "name": "Lavadeira do Cais",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/lavadeiras.webp",
+  "frameW": 156,
+  "frameH": 112,
+  "cols": 8,
+  "count": 8,
+  "facing": "right",
+  "body": [
+   46,
+   2,
+   116,
+   106
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "ms": 95,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     6,
+     7
+    ],
+    "ms": 120
+   }
+  }
+ },
+ "opiniao": {
+  "name": "Opinião",
+  "faction": "cruzada",
+  "unica": true,
+  "sheet": "units/opiniao.webp",
+  "frameW": 156,
+  "frameH": 144,
+  "cols": 4,
+  "count": 4,
+  "facing": "right",
+  "body": [
+   2,
+   42,
+   148,
+   142
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "ranged": {
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     3,
+     2,
+     1
+    ],
+    "ms": 110,
+    "hit": 2
+   },
+   "attack": {
+    "frames": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "ms": 110,
+    "hit": 2
+   },
+   "defend": {
+    "frames": [
+     0
+    ],
+    "ms": 160
+   }
+  }
  }
 }

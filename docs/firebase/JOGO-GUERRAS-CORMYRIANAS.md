@@ -28,13 +28,21 @@ Sair da conta em qualquer tela do site apaga o cookie do jogo.
 
 ## Atualizar o jogo
 
+Um comando, com o Node 24, na raiz do site:
+
 ```
-node scripts/import-game-build.mjs --from <pasta do repositório do jogo>
+npm run jogo -- <pasta do repositório do jogo>
 ```
 
-O script copia para `game-build/` só o que o navegador usa, deixa de fora arte sem uso, confere peso e conteúdo proibido e gera `src/server/firebase/game-contract.mjs` (conquistas, patentes e limites). Os dois entram no mesmo commit. `--check` só confere. `--deny <arquivo>` recebe uma lista de termos reservados, que não pode ficar no repositório.
+Ele copia para `game-build/` só o que o navegador usa, deixa de fora arte sem uso, confere peso e conteúdo proibido, gera `src/server/firebase/game-contract.mjs`, roda os testes que importam e diz o que mudou. Depois é só o commit dos dois. Com `--check` ele confere e não grava. `--deny <arquivo>` recebe uma lista de termos reservados, que não pode ficar no repositório.
 
-Enquanto o jogo não trouxer `js/conta.js`, o script acrescenta a camada de `scripts/game-account/`.
+Se aparecer `ATENÇÃO, saiu de...`, alguma campanha, general, escolha ou conquista sumiu. Salvos antigos podem depender dela: veja no guia do jogo quando subir a `versao` da campanha.
+
+### Campanha nova
+
+Nada muda no site. Basta a pasta em `campanhas/` do jogo e a linha em `campanhas/indice.js`, como explica `docs/COMO-CRIAR-CAMPANHA.md` de lá. O comando acima tira dos dados dela generais, dificuldades, escolhas, tropas únicas e conquistas, e o servidor passa a aceitar salvos, resultados e histórico.
+
+O `conquistas.js` da campanha é opcional. Ele serve para frases melhores no histórico, conquistas visíveis já no título e limites mais apertados contra resultado inventado. O que ele não diz sai dos dados da campanha.
 
 O repositório do site é público: quem o clona leva o jogo junto. O proprietário aceitou isso; o acesso protege o jogo hospedado aqui.
 

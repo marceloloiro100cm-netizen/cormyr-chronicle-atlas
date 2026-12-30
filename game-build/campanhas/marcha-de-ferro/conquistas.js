@@ -15,8 +15,11 @@
     },
     /* pontos = (base + tempo + nomes - derrotas) x dificuldade */
     pontos: { base: 1000, tempo: { rapido: 30, lento: 130, vale: 600 }, nomes: { teto: 1500, vale: 400 }, derrota: { cada: 40, teto: 200 }, dificuldade: { recruta: 1, veterano: 1.5, implacavel: 2.2 } },
-    /* Tropas únicas que podem aparecer em "unicas" e "unicasPerdidas": { id: nome } */
-    unicas: {},
+    /* Tropas únicas que podem aparecer no histórico: { id: nome } */
+    unicas: {
+      colher: 'Mestre Colher', lavadeiras: 'As Lavadeiras do Cais', carvalho: 'O Último Carvalho', golem: 'O Golem de Ferro', condessa: 'Condessa, a Mula', bilhete: 'Bilhete, o hipogrifo', credores: 'Os Credores de Drusk', tum: 'Tum, o Condenado',
+      cachorro: 'Cachorro, o worg', armaduras: 'A Companhia Vazia', penn: 'Sargento Penn', opiniao: 'Opinião, a catapulta', ninguem: 'Sor Ninguém', oleg: 'Tio Oleg', lampiao: 'A Gárgula do Lampião'
+    },
     /* Escolhas que ficam no histórico do jogador, com a frase que as descreve */
     marcas: {
       'tobin-casa': 'Tobin Marl foi mandado para casa', 'tobin-ponte': 'Tobin Marl foi trabalhar na ponte', 'tobin-perdao': 'Tobin Marl foi perdoado',
@@ -27,7 +30,19 @@
       soltos: 'Os escravos do túnel saíram livres', sapadores: 'Os escravos do túnel viraram sapadores, com soldo', ficaram: 'Os escravos do túnel ficaram na beira do lago',
       bobinas: 'As panelas viraram mastros', ficou: 'Todos os nomes foram ouvidos', escrito: 'O nome de Debor foi escrito', choveu: 'No lugar do nome, ficou escrito que choveu',
       assinou: 'A carta dos lordes foi assinada', entregou: 'A carta dos lordes foi entregue à Rainha', confiou: 'O sargento Garrick ficou com a barra do portão',
-      'cerca-roca': 'A roça teve razão', 'cerca-pasto': 'O pasto teve razão', 'cerca-juntos': 'Os dois levantaram a cerca', emenda: 'Os termos do rei foram aceitos, com uma emenda', enganou: 'A conversa com o rei foi só para ganhar tempo'
+      'cerca-roca': 'A roça teve razão', 'cerca-pasto': 'O pasto teve razão', 'cerca-juntos': 'Os dois levantaram a cerca', emenda: 'Os termos do rei foram aceitos, com uma emenda', enganou: 'A conversa com o rei foi só para ganhar tempo',
+      /* eventos da segunda versão */
+      'sela-fim': 'Tiraram a sela do hipogrifo à força', 'sela-segue': 'Alguém seguiu o hipogrifo da sela vazia', 'merrit-casa': 'Merrit Dunn voltou para Arabel', 'merrit-pedra': 'Merrit Dunn ficou de frente para o forte dela', 'sela-parou': 'O mapa do alforje foi usado, e Merrit ficou para trás', padeiro: 'O padeiro de Halfhap ficou com a sela',
+      'lugar-vayle': 'Vayle jantou à direita da Rainha', 'lugar-regard': 'Regard Warblade jantou à direita da Rainha', 'lugar-hassan': 'O Emir Hassan jantou à direita da Rainha', 'sobrinho-capitao': 'O sobrinho de Vayle comandou por nove dias', 'sobrinho-recruta': 'O sobrinho de Vayle começou nas latrinas',
+      'lavadeiras-soldo': 'As lavadeiras do cais ganharam soldo e placa', 'lavadeiras-placa': 'As lavadeiras do cais ganharam só a placa', 'lavadeiras-nao': 'Cada um lavou a própria roupa', 'lavadeiras-lanca': 'As lavadeiras receberam lanças e estandarte', 'lavadeiras-cais': 'As lavadeiras ficaram de guarda no cais',
+      juramento: 'O juramento do celeiro valeu para soldados e vilas', 'sopa-ruim': 'O cozinheiro foi mandado embora', 'duelo-sangue': 'O duelo parou no primeiro sangue', 'duelo-corda': 'Os dois do duelo foram amarrados um ao outro',
+      'carvalho-sul': 'O velho carvalho foi procurar uma floresta ao sul', lenhador: 'O velho carvalho virou dezesseis vigas da ponte', 'golem-sentado': 'O golem carregou até Hawkhar e sentou no cais', 'golem-repousa': 'O golem descansou e virou ferradura',
+      'mula-pasto': 'A mula ganhou o pasto da cozinha', 'credores-rei': 'Os credores foram cobrar no norte', 'tum-livre': 'Tum foi absolvido e devolveu as insígnias', 'cachorro-casa': 'O cachorro perdido voltou para o menino', 'cachorro-morto': 'O cachorro perdido não voltou',
+      'perrin-verdade': 'A mãe de Perrin Vale soube a verdade', 'perrin-cartas': 'As cartas de Perrin Vale continuaram chegando', 'perrin-general': 'O general escreveu à mãe de Perrin Vale', casaco: 'O casaco de Perrin chegou à cabo Holt', agna: 'Agna passou a responder às mães',
+      'espada-levou': 'A espada emprestada foi para a guerra', 'espada-vela': 'A espada ficou, com uma vela acesa', 'espada-coroa': 'A espada foi mandada à Rainha, e a caixa chegou vazia', jogo: 'A partida de tabuleiro com o rei começou', 'jogo-nao': 'O tabuleiro do rei foi devolvido', 'jogo-ganho': 'A dama foi entregue, e a partida, ganha', 'jogo-empate': 'A partida com o rei acabou empatada', 'jogo-aberto': 'A partida com o rei ficou aberta',
+      'bota-seca': 'A Coroa pagou a bota que não molha', catorze: 'Catorze casais ganharam terra', casados: 'Catorze casais marcharam na manhã seguinte', noivos: 'Catorze casamentos esperaram o fim da guerra', ottilie: 'A maga Ottilie foi ensinar em Hawkhar',
+      'pedra-carroca': 'A pedra que flutua seguiu na carroça', 'pedra-tilver': 'A pedra que flutua foi entregue a Lady Margareth', 'pedra-solta': 'A pedra que flutua foi solta no céu', 'pedra-caiu': 'A pedra caiu sobre Neidlig', 'pedra-monte': 'A pedra repousa sob um monte, em Startop Peak', 'pedra-arco': 'A pedra ficou ao pé do Arco Netherese',
+      'lampiao-aceso': 'O lampião da gárgula foi cheio e aceso', 'lampiao-feridos': 'A gárgula ficou de luz para os feridos'
     },
     /* De cada grupo, no máximo uma */
     exclusivas: [['tobin-casa', 'tobin-ponte', 'tobin-perdao'], ['bebeu', 'oferta', 'espiou'], ['recibo', 'bota', 'cobrador-preso'], ['lavoura', 'sozinhas', 'adiou'], ['ninhos', 'queimou'], ['soltos', 'sapadores', 'ficaram'], ['escrito', 'choveu'], ['assinou', 'entregou'], ['cerca-roca', 'cerca-pasto', 'cerca-juntos'], ['emenda', 'enganou']],

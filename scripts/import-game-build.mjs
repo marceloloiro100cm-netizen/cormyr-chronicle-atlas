@@ -1,9 +1,9 @@
 /**
  * Copia uma versão pronta das Guerras Cormyrianas para game-build/.
  *
- *   node scripts/import-game-build.mjs --from <pasta do jogo>
- *   node scripts/import-game-build.mjs --from <pasta> --check       (só confere, não grava)
- *   node scripts/import-game-build.mjs --from <pasta> --deny <arquivo fora do repositório>
+ *   npm run jogo -- <pasta do jogo>             copia, confere, testa e diz o que mudou
+ *   npm run jogo -- <pasta do jogo> --check     só confere e diz o que mudaria
+ *   npm run jogo -- <pasta> --deny <arquivo fora do repositório>
  *
  * O jogo é HTML, CSS e JS puros e vive no repositório público dele. Aqui entra só o que o
  * navegador usa, e FORA de public/: tudo o que está em public/ é entregue a qualquer
@@ -12,17 +12,18 @@
  * e-mail, link do Google Drive e caminho temporário. --deny recebe uma lista de termos
  * (um por linha) que não podem aparecer; por ser sigilosa, ela nunca entra no git.
  *
- * Arte que nenhum código do jogo cita fica de fora. Se o jogo ainda não traz a conta do
- * jogador (js/conta.js), o script acrescenta a de scripts/game-account/ e liga os arquivos
- * no index.html; quando o jogo trouxer a dele, vale a dele.
+ * Arte que nenhum código do jogo cita fica de fora.
  *
- * As conquistas, patentes e limites do jogo também saem daqui, como DADOS, para
- * src/server/firebase/game-contract.mjs: o servidor confere os resultados com a
- * mesma lista que o jogador vê, e ninguém copia nada à mão.
+ * Campanha nova não pede mudança no site. O script abre cada pasta de campanhas/indice.js
+ * com o registro do próprio jogo e tira dela generais, dificuldades, escolhas, tropas
+ * únicas e conquistas; o conquistas.js da campanha, se houver, melhora as frases e aperta
+ * os limites. Tudo vira DADO em src/server/firebase/game-contract.mjs, que o servidor usa
+ * para conferir resultado, dar conquista e escrever o histórico.
  */
 import {createHash} from 'node:crypto';
 import {chmodSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve,sep} from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 
@@ -105,22 +106,76 @@ export function textProblems(path,text,denied=[]){
 
 const ID=/^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
 const OPS=['=','!=','>=','<=','tem','naoTem'];
-/** Lê os dados de conquistas do jogo num ambiente vazio e devolve só JSON conferido.
- * O node:vm não é uma prisão: serve para código revisado do próprio projeto, nunca de terceiros. */
+/** Uma frase por escolha no histórico, e o mesmo teto de marcas do servidor. */
+const PHRASE_MAX=90,MARKS_MAX=200;
+/** O motor e o registro, na ordem em que o index.html do jogo os carrega. */
+const ENGINE=['registro','comum','comum-textos','mundo','mecanicas','batalha','campanha','conquistas'].map(n=>`js/${n}.js`);
+/** Sem conquistas.js, uma campanha vale com estes limites largos: nada impossível, nada fino. */
+const DEFAULT_LIMITS={vitoria:{meses:1,vitorias:1,abatidos:1},teto:{versao:999,meses:600,ano:9999,batalhas:600,vitorias:600,derrotas:300,
+  batalhasAMao:600,baixas:60000,recuperados:60000,abatidos:120000,incursoes:400,decretos:200,valas:99}};
+const DEFAULT_POINTS={base:1000,tempo:{rapido:30,lento:130,vale:600},nomes:{teto:1500,vale:400},derrota:{cada:40,teto:200},
+  dificuldade:{recruta:1,veterano:1.5,implacavel:2.2}};
+
+/**
+ * Abre as campanhas num ambiente vazio e devolve só JSON.
+ * O node:vm não é uma prisão: serve para código revisado do próprio projeto, nunca de terceiros.
+ */
+function openCampaigns(contents){
+  const run=(path)=>{
+    if(!contents.has(path))fail(`Falta ${path} na pasta do jogo.`);
+    try{vm.runInContext(contents.get(path).toString('utf8'),box,{timeout:5000,filename:path});}
+    catch(error){fail(`${path}: ${error?.message??'não abriu'}`);}
+  };
+  const box=vm.createContext(Object.create(null),{codeGeneration:{strings:false,wasm:false}});
+  vm.runInContext('globalThis.window=globalThis;globalThis.console={log(){},warn(){},error(){}};',box);
+  for(const path of [...ENGINE,'campanhas/indice.js'])run(path);
+  const read=code=>JSON.parse(vm.runInContext(`JSON.stringify(${code})`,box,{timeout:5000})??'null');
+  const found=[];
+  for(const folder of read('CAMPANHAS.indice')){
+    if(!/^campanhas\/[a-z0-9-]+$/.test(folder))fail(`Pasta de campanha fora do padrão: ${folder}`);
+    const before=read('CAMPANHAS.lista().map(m=>m.id)');
+    vm.runInContext(`CAMPANHAS.lendo=${JSON.stringify(folder)}`,box);run(folder+'/manifesto.js');vm.runInContext('CAMPANHAS.lendo=null',box);
+    const manifest=read('CAMPANHAS.lista()').find(m=>!before.includes(m.id));
+    if(!manifest||!ID.test(manifest.id))fail(`${folder}/manifesto.js não registrou uma campanha com id válido.`);
+    if(manifest.situacao!=='disponivel')continue;
+    for(const file of manifest.arquivos)run(`${folder}/${file}`);
+    if(manifest.conta)run(`${folder}/${manifest.conta}`);
+    const key=JSON.stringify(manifest.id);
+    found.push({manifest,declared:read(`CONQUISTAS.CAMPANHAS[${key}]||null`),data:read(`(D=>({
+      generais:D.GENERAIS,dificuldades:D.DIFICULDADES,unicas:D.UNICAS,lugares:D.NOS.length-1,conquistas:D.CONQUISTAS,
+      cartas:Object.values(D.CARTAS).map(c=>({titulo:c.titulo,opcoes:(c.opcoes||[]).map(o=>({nome:o.nome,marcas:[o.marca].concat(Object.values(o.sorteio||{}).map(x=>x&&x.marca)).filter(Boolean)}))}))
+    }))(CAMPANHAS.montar(${key}))`)});
+  }
+  if(!found.length)fail('Nenhuma campanha disponível em campanhas/indice.js.');
+  return {found,common:read('{c:CONQUISTAS.COMUNS,p:CONQUISTAS.PATENTES,q:CONQUISTAS.PONTOS_PATENTE,f:CONQUISTAS.CAMPOS}')};
+}
+
+const names=object=>Object.fromEntries(Object.entries(object??{}).filter(([,v])=>v).map(([id,v])=>[id,String(v.nome)]));
+/** O que o conquistas.js da campanha declara vale mais; o que ele não diz sai dos dados do jogo. */
+function campaignContract({manifest,declared,data}){
+  const marcas={},own=declared??{};
+  for(const card of data.cartas)for(const option of card.opcoes)for(const mark of option.marcas)
+    marcas[mark]??=`${card.titulo}: ${String(option.nome).replace(/\.$/,'')}`;
+  const limits=own.limites??{};
+  return {id:manifest.id,nome:own.nome??manifest.nome,epoca:own.epoca??manifest.anos??manifest.era??'',
+    generais:{...names(data.generais),...own.generais},dificuldades:{...names(data.dificuldades),...own.dificuldades},
+    limites:{vitoria:{...(declared?{}:DEFAULT_LIMITS.vitoria),...limits.vitoria},
+      teto:{...DEFAULT_LIMITS.teto,lugares:data.lugares,lugaresTotal:data.lugares,...limits.teto}},
+    pontos:own.pontos??DEFAULT_POINTS,unicas:{...names(data.unicas),...own.unicas},marcas:{...marcas,...own.marcas},exclusivas:own.exclusivas??[]};
+}
+
 export function readContract(contents){
-  if(!contents.has('js/conquistas.js'))fail('Falta js/conquistas.js na pasta do jogo.');
-  const packs=[...contents.keys()].filter(path=>/^campanhas\/[^/]+\/conquistas\.js$/.test(path)).sort();
-  if(!packs.length)fail('Nenhuma campanha tem conquistas.js.');
-  const sandbox=vm.createContext(Object.create(null),{codeGeneration:{strings:false,wasm:false}});
-  for(const file of ['js/conquistas.js',...packs])vm.runInContext(contents.get(file).toString('utf8'),sandbox,{timeout:1000,filename:file});
-  const raw=vm.runInContext('JSON.stringify({c:CONQUISTAS.COMUNS,p:CONQUISTAS.PATENTES,q:CONQUISTAS.PONTOS_PATENTE,f:CONQUISTAS.CAMPOS,g:CONQUISTAS.CAMPANHAS})',sandbox,{timeout:1000});
-  const {c,p,q,f,g}=JSON.parse(raw);
+  const {found,common:{c,p,q,f}}=openCampaigns(contents);
   const campanhas={},conquistas=[...c];
-  for(const [id,data] of Object.entries(g)){
-    if(!ID.test(id)||data.id!==id)fail(`Campanha com id inválido: ${id}`);
-    const {conquistas:own,...rest}=data;campanhas[id]=rest;conquistas.push(...own);
-    for(const key of ['nome','generais','dificuldades','limites','pontos','marcas','exclusivas'])
-      if(!rest[key])fail(`Campanha ${id} sem "${key}".`);
+  for(const item of found){
+    const id=item.manifest.id,rest=campanhas[id]=campaignContract(item),taken=new Set(conquistas.map(a=>a.id));
+    // A lista do conquistas.js primeiro; a de dados.js completa, sem repetir.
+    for(const a of [...(item.declared?.conquistas??[]),...item.data.conquistas.filter(a=>a.escopo===id)])
+      if(!taken.has(a.id)||(item.declared?.conquistas??[]).includes(a)){conquistas.push(a);taken.add(a.id);}
+    for(const [kind,list] of Object.entries({geral:rest.generais,dificuldade:rest.dificuldades,marca:rest.marcas,'tropa única':rest.unicas}))
+      for(const [key,text] of Object.entries(list))
+        if(!/^[\w-]{1,40}$/.test(key)||typeof text!=='string'||!text||text.length>PHRASE_MAX)fail(`Campanha ${id}: ${kind} "${key}" sem frase ou com mais de ${PHRASE_MAX} letras.`);
+    if(Object.keys(rest.marcas).length>MARKS_MAX)fail(`Campanha ${id}: mais de ${MARKS_MAX} marcas.`);
     for(const group of rest.exclusivas)for(const mark of group)if(!rest.marcas[mark])fail(`Campanha ${id}: marca sem frase, ${mark}`);
   }
   const fields=new Set([...Object.values(f).flat(),'venceu','campanhas','vitoriasPorDif','geraisVencedores']);
@@ -134,11 +189,13 @@ export function readContract(contents){
     for(const t of item.todos){
       if(!OPS.includes(t.op)||!fields.has(String(t.campo).split('.')[0])||!['string','number','boolean'].includes(typeof t.valor))
         fail(`Conquista ${item.id} com condição inválida.`);
-      if(t.campo==='marcas'&&item.escopo!=='comum'&&!campanhas[item.escopo].marcas[t.valor])
-        fail(`Conquista ${item.id} usa marca desconhecida: ${t.valor}`);
+      const known={marcas:'marcas',unicas:'unicas',unicasPerdidas:'unicas',geral:'generais',dif:'dificuldades'}[t.campo];
+      if(known&&item.escopo!=='comum'&&!campanhas[item.escopo][known][t.valor])
+        fail(`Conquista ${item.id} usa ${t.campo} que a campanha não tem: ${t.valor}`);
     }
-    if(!contents.get('js/assets-data.js')?.includes(`i-${item.icone}\\"`)&&!contents.has(`assets/${item.icone}.webp`))
-      fail(`Conquista ${item.id} sem o ícone ${item.icone}.`);
+    // Os desenhos comuns ficam em assets-data.js; os que só a campanha usa, no arte.js dela.
+    const drawn=['js/assets-data.js',...found.filter(x=>x.manifest.id===item.escopo).map(x=>x.manifest.pasta+'/arte.js')];
+    if(!drawn.some(path=>contents.get(path)?.includes(`i-${item.icone}\\"`)))fail(`Conquista ${item.id}: o jogo não tem o ícone ${item.icone} (js/assets-data.js ou arte.js da campanha).`);
   }
   return {campos:f,conquistas,patentes:p,pontosPatente:q,campanhas};
 }
@@ -147,30 +204,47 @@ export function contractModule(contract){
     `export const GAME_CONTRACT = ${JSON.stringify(contract,null,1)};\n`;
 }
 
-/** Camada da conta: arquivos novos do jogo, guardados aqui até entrarem no repositório dele. */
-const ACCOUNT_LAYER=['js/conquistas.js','campanhas/marcha-de-ferro/conquistas.js','js/conta.js','js/conta-telas.js','css/conta.css'];
-export function withAccountLayer(contents,layerRoot){
-  if(contents.has('js/conta.js'))return false;
-  for(const path of ACCOUNT_LAYER)contents.set(path,readFileSync(join(layerRoot,path)));
-  const html=contents.get('index.html').toString('utf8');
-  const scripts=ACCOUNT_LAYER.filter(p=>p.endsWith('.js')).map(p=>`<script src="${p}"></script>`).join('\n');
-  if(!html.includes('<script src="js/principal.js"></script>')||!html.includes('</head>'))
-    fail('index.html mudou: não sei onde ligar a conta do jogador.');
-  contents.set('index.html',Buffer.from(html
-    .replace('</head>','<link rel="stylesheet" href="css/conta.css">\n</head>')
-    .replace('<script src="js/principal.js"></script>',tag=>`${tag}\n${scripts}`)));
-  return true;
-}
 /**
- * Arte sem uso: nem o nome aparece no código. O jogo escreve os nomes inteiros, então a
- * busca é segura; casas ficam de fora dela, porque lá o nome é montado em partes.
+ * Arte sem uso: nem o nome aparece no código. Quando o código monta o nome em partes
+ * (`insignias/patente-${i}`), tudo o que começa daquele jeito fica.
  */
 export function unusedAssets(contents){
   const code=[...contents].filter(([path])=>/^(?:js|css|campanhas)\/|^index\.html$/.test(path)&&/\.(?:js|css|html)$/.test(path))
     // A lista geral de arquivos cita tudo e não prova uso.
-    .map(([,data])=>data.toString('utf8').replace(/"arquivos":\s*\[[^\]]*\]/,'')).join('\n');
-  return [...contents.keys()].filter(path=>path.startsWith('assets/')&&path!=='assets/CREDITS.md'&&
-    !/^assets\/(?:licenses|casas)\//.test(path)&&!code.includes(path.split('/').at(-1).replace(/\.[^.]+$/,'')));
+    .map(([,data])=>data.toString('utf8').replace(/"?arquivos"?:\s*\["[^\]]*\]|"arquivos":\s*\[[^\]]*\]/g,'')).join('\n');
+  const built=[...new Set([...code.matchAll(/([\w-]+\/[\w-]*)\$\{/g)].map(m=>m[1]))];
+  return [...contents.keys()].filter(path=>path.startsWith('assets/')&&path!=='assets/CREDITS.md'&&!path.startsWith('assets/licenses/')&&
+    !built.some(start=>path.startsWith('assets/'+start))&&!code.includes(path.split('/').at(-1).replace(/\.[^.]+$/,'')));
+}
+
+const canonical=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:1)):x);
+const oldContract=siteRoot=>{
+  const path=join(siteRoot,'src/server/firebase/game-contract.mjs');
+  if(!existsSync(path))return null;
+  const text=readFileSync(path,'utf8');
+  return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+};
+/** O que muda para o jogador e para o servidor, em poucas linhas. O que some merece atenção: há salvos antigos. */
+export function describeChanges(siteRoot,contract,contents){
+  const old=oldContract(siteRoot),lines=[],build=join(siteRoot,'game-build');
+  const compare=(label,before,after)=>{
+    const a=Object.keys(before??{}),b=Object.keys(after),added=b.filter(k=>!(k in (before??{}))),gone=a.filter(k=>!(k in after));
+    const changed=b.filter(k=>k in (before??{})&&canonical(before[k])!==canonical(after[k]));
+    if(added.length)lines.push(`+ ${label}: ${added.length} (${added.slice(0,6).join(', ')}${added.length>6?'…':''})`);
+    if(changed.length)lines.push(`~ ${label}: ${changed.length} (${changed.slice(0,6).join(', ')}${changed.length>6?'…':''})`);
+    if(gone.length)lines.push(`ATENÇÃO, saiu de ${label}: ${gone.join(', ')}`);
+  };
+  const byId=list=>Object.fromEntries((list??[]).map(a=>[a.id,a]));
+  compare('campanhas',Object.fromEntries(Object.keys(old?.campanhas??{}).map(k=>[k,1])),Object.fromEntries(Object.keys(contract.campanhas).map(k=>[k,1])));
+  compare('conquistas',byId(old?.conquistas),byId(contract.conquistas));compare('patentes',byId(old?.patentes),byId(contract.patentes));
+  for(const [id,c] of Object.entries(contract.campanhas))for(const key of ['generais','dificuldades','marcas','unicas','limites'])
+    compare(`${key} de ${id}`,old?.campanhas?.[id]?.[key],c[key]);
+  let added=0,changed=0;const listed=existsSync(join(build,'manifesto.json'))?Object.keys(JSON.parse(readFileSync(join(build,'manifesto.json'),'utf8')).arquivos):[];
+  for(const [path,data] of contents){
+    if(!existsSync(join(build,path)))added++;else if(!readFileSync(join(build,path)).equals(data))changed++;
+  }
+  lines.push(`arquivos: ${added} novos, ${changed} mudaram, ${listed.filter(p=>!contents.has(p)).length} saíram`);
+  return lines;
 }
 
 export function importGameBuild({from,siteRoot,check=false,denied=[],log=()=>{}}){
@@ -179,7 +253,7 @@ export function importGameBuild({from,siteRoot,check=false,denied=[],log=()=>{}}
   if((root+sep).startsWith(resolve(siteRoot)+sep))fail('A origem não pode ser o próprio site.');
   if(existsSync(join(siteRoot,'public/jogo')))fail('Apague public/jogo: ali o jogo ficaria aberto a qualquer visitante.');
   const contents=new Map(collect(root).map(({path})=>[path,readFileSync(join(root,path))]));
-  const layered=withAccountLayer(contents,join(siteRoot,'scripts/game-account'));
+  if(!contents.has('js/conta.js'))fail('Falta js/conta.js: este jogo é anterior à conta do jogador.');
   const dropped=unusedAssets(contents);for(const path of dropped)contents.delete(path);
   const files=[...contents].map(([path,data])=>({path,bytes:data.length})).sort((x,y)=>x.path<y.path?-1:1);
   const total=files.reduce((sum,f)=>sum+f.bytes,0),problems=[],hash=createHash('sha256');
@@ -199,7 +273,8 @@ export function importGameBuild({from,siteRoot,check=false,denied=[],log=()=>{}}
   if(problems.length)fail('A cópia foi recusada:\n- '+problems.slice(0,40).join('\n- ')+(problems.length>40?`\n- e mais ${problems.length-40}`:''));
   const version=hash.digest('hex').slice(0,12);
   const contract=readContract(contents);
-  const result={version,files:files.length,bytes:total,campaigns:Object.keys(contract.campanhas),layered,dropped:dropped.length};
+  const result={version,files:files.length,bytes:total,campaigns:Object.keys(contract.campanhas),dropped:dropped.length,
+    changes:describeChanges(siteRoot,contract,contents)};
   if(total>GAME_LIMITS.warnBytes)log(`Atenção: ${(total/1048576).toFixed(1)} MB, perto do limite.`);
   if(check)return result;
   // Grava ao lado e troca no fim: uma cópia interrompida nunca deixa meio jogo no ar.
@@ -224,15 +299,22 @@ export function readDeniedTerms(file,siteRoot){
     .filter(line=>line.length>=4&&!line.startsWith('#'));
 }
 
+/** A lista curta: cópia, contrato, conta, acesso e arquivos. Menos de meio minuto. */
+const TESTS=['scripts/import-game-build.test.mjs','src/server/firebase/game-account-service.test.mjs','src/server/firebase/game-files.test.mjs'];
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const args=process.argv.slice(2),value=name=>{const i=args.indexOf(name);return i>=0?args[i+1]:undefined;};
+  const args=process.argv.slice(2),deny=args.indexOf('--deny'),check=args.includes('--check');
+  const from=args.find((a,i)=>!a.startsWith('--')&&(deny<0||i!==deny+1));
   const siteRoot=resolve(dirname(fileURLToPath(import.meta.url)),'..');
   try{
-    const from=value('--from');
-    if(!from)fail('Uso: node scripts/import-game-build.mjs --from <pasta do jogo> [--check] [--deny <lista>]');
-    const denied=value('--deny')?readDeniedTerms(value('--deny'),siteRoot):[];
-    const r=importGameBuild({from,siteRoot,check:args.includes('--check'),denied,log:m=>console.log(m)});
-    console.log(`${args.includes('--check')?'Conferido':'Copiado'}: versão ${r.version}, ${r.files} arquivos, ${(r.bytes/1048576).toFixed(1)} MB, campanhas: ${r.campaigns.join(', ')}. `+
-      `Arte sem uso deixada de fora: ${r.dropped} arquivos.${r.layered?' Conta do jogador acrescentada pelo site.':''}`);
+    if(!from)fail('Uso: npm run jogo -- <pasta do jogo> [--check] [--deny <lista>]');
+    const r=importGameBuild({from,siteRoot,check,denied:deny>=0?readDeniedTerms(args[deny+1],siteRoot):[],log:m=>console.log(m)});
+    console.log(`${check?'Conferido, nada foi gravado':'Copiado'}: versão ${r.version}, ${r.files} arquivos, ${(r.bytes/1048576).toFixed(1)} MB, campanhas: ${r.campaigns.join(', ')}. Arte sem uso deixada de fora: ${r.dropped}.`);
+    console.log('O que mudou:\n  '+r.changes.join('\n  '));
+    if(!check){
+      const t=spawnSync(process.execPath,['--test','--test-reporter=dot',...TESTS],{cwd:siteRoot,encoding:'utf8'});
+      if(t.status!==0){console.error(t.stdout.slice(-3000));fail('Os testes falharam: não publique.');}
+      console.log('Testes: passaram. Falta conferir a diferença, fazer o commit de game-build/ e game-contract.mjs, e publicar.');
+    }
   }catch(error){console.error(error instanceof Error?error.message:'Falha na cópia.');process.exitCode=1;}
 }

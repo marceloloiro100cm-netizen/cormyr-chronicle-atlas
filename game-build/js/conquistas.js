@@ -41,6 +41,13 @@
 
   /* ---------- Campanhas ---------- */
   function registrar(c) { CAMPANHAS[c.id] = c; }
+  /* Campanha sem conquistas.js, ou com o que faltar nele: completa com os dados do jogo (D). Chamado quando a campanha abre. */
+  function completar(D) {
+    if (!D || !D.ID) return; const c = CAMPANHAS[D.ID] || (CAMPANHAS[D.ID] = { id: D.ID, nome: (D.MANIFESTO || {}).nome || D.ID, conquistas: [] }), nomes = o => { const r = {}; for (const k in o || {}) if (o[k]) r[k] = o[k].nome; return r; }, marcas = {};
+    for (const k in D.CARTAS || {}) (D.CARTAS[k].opcoes || []).forEach(o => [o.marca].concat(Object.values(o.sorteio || {}).map(s => s && s.marca)).filter(Boolean).forEach(m => { if (!marcas[m]) marcas[m] = `${D.CARTAS[k].titulo}: ${String(o.nome).replace(/\.$/, '')}`; }));
+    c.generais = Object.assign(nomes(D.GENERAIS), c.generais); c.dificuldades = Object.assign(nomes(D.DIFICULDADES), c.dificuldades); c.unicas = Object.assign(nomes(D.UNICAS), c.unicas); c.marcas = Object.assign(marcas, c.marcas);
+    (D.CONQUISTAS || []).forEach(q => { if (q.escopo === D.ID && !c.conquistas.some(x => x.id === q.id)) c.conquistas.push(q); });
+  }
   const lista = id => COMUNS.concat(id === undefined ? Object.values(CAMPANHAS).reduce((t, c) => t.concat(c.conquistas), []) : CAMPANHAS[id] ? CAMPANHAS[id].conquistas : []);
 
   /* ---------- Condições ---------- */
@@ -73,7 +80,7 @@
   function resumir(c, id) {
     const s = c.est || {}, n = v => Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0, f = c.fim || {}, nos = Array.isArray(c.nos) ? c.nos : [], ex = Array.isArray(c.exercitos) ? c.exercitos : [], o = {};
     CAMPOS.numero.forEach(k => { o[k] = n(s[k]); }); CAMPOS.lista.forEach(k => { o[k] = Array.isArray(c[k]) ? c[k].filter(x => typeof x === 'string') : []; });
-    return Object.assign(o, { campanha: id || c.campanha || 'marcha-de-ferro', versao: n(c.versao) || 1, geral: f.geral || (ex[0] && ex[0].general) || null, dif: c.dif || null, venceu: !!f.venceu, motivo: f.motivo || null, titulo: null, meses: n(c.dia), lugares: nos.filter((x, i) => i && x && x.jaTomado).length, lugaresTotal: Math.max(0, nos.length - 1) });
+    return Object.assign(o, { campanha: id || c.campanha || Object.keys(CAMPANHAS)[0] || null, versao: n(c.versao) || 1, geral: f.geral || (ex[0] && ex[0].general) || null, dif: c.dif || null, venceu: !!f.venceu, motivo: f.motivo || null, titulo: null, meses: n(c.dia), lugares: nos.filter((x, i) => i && x && x.jaTomado).length, lugaresTotal: Math.max(0, nos.length - 1) });
   }
 
   /* ---------- Comuns: valem em qualquer campanha ----------
@@ -88,6 +95,6 @@
     { id: 'nenhum-passo-atras', nome: 'Nenhum Passo Atrás', icone: 'muralha', escopo: 'comum', dica: 'Vença sem perder nenhuma batalha, acima da dificuldade Recruta.', texto: 'Uma guerra inteira sem uma derrota. Os veteranos dizem que foi sorte. Os recrutas pedem para tocar na sua lança.', todos: [VENCEU, { campo: 'derrotas', op: '=', valor: 0 }, { campo: 'dif', op: '!=', valor: 'recruta' }] }
   );
 
-  const API = { CAMPANHAS, COMUNS, PATENTES, PONTOS_PATENTE, CAMPOS, OPS, registrar, lista, vale, merece, conferir, progresso, contaDe, resumir, pontosDePatente, patente };
+  const API = { CAMPANHAS, COMUNS, PATENTES, PONTOS_PATENTE, CAMPOS, OPS, registrar, completar, lista, vale, merece, conferir, progresso, contaDe, resumir, pontosDePatente, patente };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.CONQUISTAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);

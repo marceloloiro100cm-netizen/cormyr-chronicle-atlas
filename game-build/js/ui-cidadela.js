@@ -1,7 +1,8 @@
 /* Cidadela 3x3 com linhas de adjacência. */
 (function () {
   'use strict';
-  const { h, ic, num, plural, botao, abrir, dicaHTML } = UI, D = DADOS, C = CAMPANHA, ED = D.EDIFICIOS;
+  const { h, ic, num, plural, botao, abrir, dicaHTML } = UI, D = DADOS, C = CAMPANHA;
+  let ED; JOGOS.aoTrocar(() => { ED = D.EDIFICIOS; });
   let pn = null, slot = null, id = null, patio, lado, rec;
   const centro = i => [(i % 3) * 100 / 3 + 100 / 6, Math.floor(i / 3) * 100 / 3 + 100 / 6];
   const pred = k => UI.arte('map/' + ED[k].arte);
@@ -47,9 +48,14 @@
       lado.append(h('div', { class: 'confirma' }, h('p', { class: adj ? 'ok' : '' }, m ? m : adj ? `Bônus neste terreno. ${textoAdj(id)}` : textoAdj(id) ? `Sem bônus aqui. ${textoAdj(id)}` : 'Este edifício não depende de vizinhos.'), botao({ id: 'construir', icone: 'oficina', texto: 'Construir', extra: h('span', { class: 'longo' }, ' ' + ED[id].nome), cls: 'forte', motivo: m, som: 'machado', acao: () => { C.construir(c, id, slot); id = null; slot = null; mudou(); } })));
     }
   }
+  /* A cidade tem gente: uma linha por mês, tirada do que já foi construído, da estação e do que o jogador decidiu; e o prato do dia */
+  function vida() {
+    const V = D.VIDA_HAWKHAR; if (!V) return null; const c = JOGO.estado, dt = C.dataDe(c), l = [].concat(...c.predios.filter(Boolean).map(p => (V.obras || {})[p.id] || []), (V.estacoes || {})[C.infoMes(dt).estacao] || [], Object.keys(V.marcas || {}).filter(m => C.temMarca(c, m)).map(m => V.marcas[m])), prato = (V.cozinha || {})[dt.mes];
+    return h('div', { class: 'vida' }, prato ? h('p', {}, h('b', {}, 'Hoje na cozinha: '), prato + '.') : null, l.length ? h('p', {}, l[(c.dia * 7) % l.length]) : null);
+  }
   TELAS.cidadela = () => {
     if (pn) return; slot = null; id = null; const c = JOGO.estado; patio = h('div', { class: 'patio' }); lado = h('div', { class: 'cid-lado' }); rec = h('div', { class: 'k-custos' });
-    if (!c.obra && !C.temPredio(c, 'forja') && c.guia >= 0) id = 'forja'; pintar();
-    pn = abrir({ titulo: D.txt('cidadela'), topo: rec, cls: 'enorme cidadela', corpo: [h('div', { class: 'patio-cx', style: { '--fundo': `url(${document.baseURI ? new URL(UI.arte(D.AMBIENTE.cidadela), document.baseURI).href : UI.arte(D.AMBIENTE.cidadela)})` } }, patio), lado], aoFechar: () => { pn = null; GUIA.atualizar(); } }); GUIA.atualizar();
+    if (!c.obra && ED.forja && !C.temPredio(c, 'forja') && c.guia >= 0) id = 'forja'; pintar();
+    pn = abrir({ titulo: D.txt('cidadela'), topo: rec, cls: 'enorme cidadela', corpo: [h('div', { class: 'patio-cx', style: { '--fundo': `url(${document.baseURI ? new URL(UI.arte(D.AMBIENTE.cidadela), document.baseURI).href : UI.arte(D.AMBIENTE.cidadela)})` } }, patio), lado, vida()].filter(Boolean), aoFechar: () => { pn = null; GUIA.atualizar(); } }); GUIA.atualizar();
   };
 })();

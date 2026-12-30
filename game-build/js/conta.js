@@ -103,7 +103,8 @@
   }
 
   /* ---------- Fim de campanha, conquistas e histórico ---------- */
-  const defs = ids => ids.map(id => Q.lista().find(q => q.id === id)).filter(Boolean);
+  /* Conquista de campanha que ainda não foi aberta aqui: o Atlas manda o nome e o texto dela */
+  const vindas = () => perfil ? perfil.conquistas.filter(q => q.nome) : [], defs = ids => ids.map(id => Q.lista().find(q => q.id === id) || vindas().find(q => q.id === id)).filter(Boolean);
   function noAparelho(id, resumo) {
     const m = memoria(), i = m.partidas.findIndex(p => p.id === id), nova = { id, resumo: copia(resumo), em: new Date(agora()).toISOString(), conquistas: [] };
     if (i < 0) m.partidas.unshift(nova); else if (resumo.venceu || !m.partidas[i].resumo.venceu) { nova.conquistas = m.partidas[i].conquistas; m.partidas[i] = nova; }
@@ -138,11 +139,13 @@
   /* Todas, com { id, ganha, em, nome, dica, texto, icone, secreta, escopo }. Secreta não ganha vem sem nome nem dica. */
   function conquistas(campanha) {
     const m = memoria(), quando = id => { const q = perfil ? perfil.conquistas.find(x => x.id === id) : m.conquistas[id]; return q ? q.em : null; };
-    return Q.lista(campanha).map(q => { const d = quando(q.id), o = { id: q.id, escopo: q.escopo, icone: q.icone, secreta: !!q.secreta, ganha: !!d, em: d }; return q.secreta && !d ? Object.assign(o, { nome: 'Conquista secreta', dica: 'A estrada conta quando chegar a hora.', texto: '', icone: 'pergaminho' }) : Object.assign(o, { nome: q.nome, dica: q.dica || '', texto: d ? q.texto : '' }); });
+    const daqui = Q.lista(campanha), outras = vindas().filter(q => (campanha === undefined || q.escopo === campanha) && !daqui.some(x => x.id === q.id));
+    return daqui.concat(outras).map(q => { const d = quando(q.id), o = { id: q.id, escopo: q.escopo, icone: q.icone, secreta: !!q.secreta, ganha: !!d, em: d }; return q.secreta && !d ? Object.assign(o, { nome: 'Conquista secreta', dica: 'A estrada conta quando chegar a hora.', texto: '', icone: 'pergaminho' }) : Object.assign(o, { nome: q.nome, dica: q.dica || '', texto: d ? q.texto : '' }); });
   }
   /* { ok, partidas: [{ id, em, campanha, resumo, conquistas, escolhas: [frases] }] }, da mais nova para a mais velha */
   async function historico() {
-    const frases = p => { const c = Q.CAMPANHAS[p.resumo.campanha]; return Object.assign({ escolhas: c ? p.resumo.marcas.map(m => c.marcas[m]).filter(Boolean) : [], campanha: c ? c.nome : p.resumo.campanha, geral: c ? c.generais[p.resumo.geral] : p.resumo.geral, dificuldade: c ? c.dificuldades[p.resumo.dif] : p.resumo.dif }, p); };
+    const nomesDe = (c, l) => (l || []).map(u => ((c && c.unicas) || {})[u]).filter(Boolean); // o Atlas já manda os nomes prontos; isto vale para o histórico deste aparelho
+    const frases = p => { const c = Q.CAMPANHAS[p.resumo.campanha]; return Object.assign({ escolhas: c ? p.resumo.marcas.map(m => c.marcas[m]).filter(Boolean) : [], unicas: nomesDe(c, p.resumo.unicas), unicasPerdidas: nomesDe(c, p.resumo.unicasPerdidas), campanha: c ? c.nome : p.resumo.campanha, geral: c ? c.generais[p.resumo.geral] : p.resumo.geral, dificuldade: c ? c.dificuldades[p.resumo.dif] : p.resumo.dif }, p); };
     if (!sessao().entrou) return { ok: true, partidas: memoria().partidas.map(frases) }; const r = await pedir('historico'); return r.ok ? { ok: true, partidas: r.corpo.partidas.map(frases) } : Object.assign({ partidas: [] }, r);
   }
   /* { ok, itens: [{ posicao, apelido, geral, dif, meses, baixas, pontos, voce }], voce } */
