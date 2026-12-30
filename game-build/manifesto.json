@@ -1,6 +1,6 @@
 {
- "versao": "11ef2be671f5",
- "bytes": 32631632,
+ "versao": "5c35ec19fc0d",
+ "bytes": 32631852,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -1917,7 +1917,7 @@
    "bytes": 16473
   },
   "js/ui-mapa.js": {
-   "bytes": 65798
+   "bytes": 66018
   },
   "js/ui-mundo.js": {
    "bytes": 6825
