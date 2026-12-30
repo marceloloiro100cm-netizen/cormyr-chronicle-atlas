@@ -9,19 +9,19 @@
 
 :root {
   /* noite: HUD, painéis sobre o mapa e a batalha */
-  --k-noite: #17131F; --k-noite-2: #2A2036; --k-noite-3: #3D3050;
+  --k-noite: #1E0F29; --k-noite-2: #2A1638; --k-noite-3: #3F2154;
   /* papel: tudo o que se lê */
   --k-papel: #F1DBB6; --k-papel-claro: #FAEBCB; --k-papel-escuro: #DDBF8C;
-  --k-tinta: #2B2118; --k-tinta-2: #5A4028;
+  --k-tinta: #221C16; --k-tinta-2: #5A4028;
   /* metais e casas */
-  --k-ouro: #C99A3F; --k-ouro-claro: #E8C36A; --k-ouro-palido: #F6E3B4; --k-cobre: #B5653A;
-  --k-roxo: #6B2FA0; --k-roxo-claro: #8242BD; --k-roxo-fundo: #3A1C5C; --k-lilas: #D3B4F0;
+  --k-ouro: #D4AF5A; --k-ouro-claro: #F2D583; --k-ouro-palido: #F5F1E8; --k-cobre: #9E782B;
+  --k-roxo: #4B1D7A; --k-roxo-claro: #8242BD; --k-roxo-fundo: #3A1C5C; --k-lilas: #D3B4F0;
   --k-horda: #A8392B; --k-horda-escura: #6E2119; --k-oliva: #4E5636;
   /* ganho e perda, um par para cada fundo */
   --k-ganho: #36591F; --k-perda: #8A2318; --k-ganho-noite: #B5D98F; --k-perda-noite: #F5A48C;
   /* tipografia */
   --k-titulo: Cinzel, "Times New Roman", serif; --k-letreiro: "Cinzel Decorative", Cinzel, serif;
-  --k-texto: Alegreya, Georgia, serif; --k-sans: "Alegreya Sans", "Segoe UI", sans-serif;
+  --k-texto: Alegreya, Georgia, serif; --k-sans: Inter, "Alegreya Sans", "Segoe UI", sans-serif;
   --k-t1: 14px; --k-t2: 16px; --k-t3: 18px; --k-t4: 22px; --k-t5: 28px; --k-t6: 38px;
   /* espaços */
   --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-5: 24px; --k-6: 32px; --k-7: 48px;
@@ -116,7 +116,7 @@
 .k-recurso { display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: center; box-sizing: border-box; min-height: 46px; padding: 3px 13px 3px 8px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .k-recurso:hover { background: rgba(232, 195, 106, .13); }
 .k-recurso .k-ic { grid-row: 1 / 3; width: 28px; height: 28px; color: var(--k-ouro-claro); filter: drop-shadow(0 1px 1px #000); }
-.k-recurso b { align-self: end; font: 700 19px/1 var(--k-sans); font-variant-numeric: tabular-nums; } .k-recurso small { align-self: start; font-size: 14px; line-height: 1.1; color: #CDBE9E; white-space: nowrap; }
+.k-recurso b { align-self: end; font: 700 19px/1 "JetBrains Mono", var(--k-sans); font-variant-numeric: tabular-nums; } .k-recurso small { align-self: start; font-size: 14px; line-height: 1.1; color: #CDBE9E; white-space: nowrap; }
 .k-espaco { flex: 1 1 auto; }
 
 /* ---------- Valores: custo, ganho e perda ---------- */

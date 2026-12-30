@@ -28,6 +28,7 @@
       'bebeu-vayle': 'O brinde de Vayle foi bebido', cobre: 'O filho de Marco levou o cobre', lavoura: 'Soldados ficaram morando com as famílias', sozinhas: 'As famílias receberam a terra e ficaram sós', adiou: 'As famílias voltaram para Arabel',
       agarrou: 'A mão da lanterna foi agarrada', ninhos: 'Os ninhos da colina foram poupados', queimou: 'Os ninhos baixos foram queimados', soltou: 'O grifo foi solto',
       soltos: 'Os escravos do túnel saíram livres', sapadores: 'Os escravos do túnel viraram sapadores, com soldo', ficaram: 'Os escravos do túnel ficaram na beira do lago',
+      'isca-tropa': 'A tropa soube da emboscada', 'isca-segredo': 'A ordem ficou em segredo', 'isca-reforco': 'A linha de Marco recebeu reforços',
       bobinas: 'As panelas viraram mastros', ficou: 'Todos os nomes foram ouvidos', escrito: 'O nome de Debor foi escrito', choveu: 'No lugar do nome, ficou escrito que choveu',
       assinou: 'A carta dos lordes foi assinada', entregou: 'A carta dos lordes foi entregue à Rainha', confiou: 'O sargento Garrick ficou com a barra do portão',
       'cerca-roca': 'A roça teve razão', 'cerca-pasto': 'O pasto teve razão', 'cerca-juntos': 'Os dois levantaram a cerca', emenda: 'Os termos do rei foram aceitos, com uma emenda', enganou: 'A conversa com o rei foi só para ganhar tempo',

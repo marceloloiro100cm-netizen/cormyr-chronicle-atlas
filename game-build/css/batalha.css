@@ -18,3 +18,17 @@
   .b-dir { bottom: 96px; } :has(> .b-acoes [data-id=comecar]) > .b-dir { bottom: 118px; } .b-info header h3 { font-size: 13px; } .b-info header .k-retrato { --t: 42px; } .b-com.k-painel { grid-template-columns: 40px minmax(0, 1fr); padding: 2px 8px 3px 3px; } .b-com .k-retrato { --t: 40px; } .b-com b { font-size: 13px; } .b-com small { font-size: 12.5px; } .b-info .nums { gap: 2px 6px; margin: 4px 0; font-size: 14px; }
   .b-balao.k-painel { position: absolute; top: auto; bottom: 0; right: calc(100% + 8px); width: 330px; grid-template-columns: auto minmax(0, 1fr); padding: 5px 14px 6px 7px; } .b-balao::after { display: none; } .b-balao .k-retrato { display: inline-block; --t: 50px; } .b-balao i { font-size: 15.5px; }
 }
+
+/* Preserve os controles da batalha quando a ordem de iniciativa é longa. */
+.b-fila { min-width: 0; max-width: 100%; overflow-x: auto; justify-content: safe center; }
+.b-info header h3 { overflow-wrap: anywhere; }
+@media (min-width: 900px) and (max-width: 1200px) {
+  .b-info header h3 { font-size: 15px; }
+}
+@media (min-width: 900px) and (max-width: 1100px) and (min-height: 521px) {
+  .b-fila .q-chip .k-retrato.mini { --t: 42px; }
+  .b-fila .q-chip.atual .k-retrato.mini { --t: 50px; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .b-info .nums { display: flex; flex-wrap: wrap; gap: 3px 6px; }
+}

@@ -96,7 +96,7 @@
       marcado = 0; if (!cx.isConnected) return; const l = [corpo, ...corpo.querySelectorAll('div, ul, ol, section, article')].find(e => e.scrollHeight - e.clientHeight > 16 && /auto|scroll/.test(getComputedStyle(e).overflowY)), falta = l ? l.scrollHeight - l.scrollTop - l.clientHeight : 0; s.classList.toggle('ver', falta > 16); if (!l) return;
       const a = l.getBoundingClientRect(), b = cx.getBoundingClientRect(), k = b.width / cx.offsetWidth || 1; s.style.left = (a.left - b.left) / k + l.clientWidth - 24 + 'px'; s.style.top = (a.bottom - b.top) / k + (l === cx ? l.scrollTop : 0) + 'px';
     }, pedir = () => { if (!marcado) marcado = requestAnimationFrame(medir); };
-    corpo.addEventListener('scroll', pedir, { capture: true, passive: true }); cx.addEventListener('click', pedir); if (window.ResizeObserver) { const o = new ResizeObserver(pedir); o.observe(corpo); [...corpo.children].forEach(f => o.observe(f)); } setTimeout(pedir, 260);
+    corpo.addEventListener('scroll', pedir, { capture: true, passive: true }); cx.addEventListener('click', pedir); if (window.ResizeObserver) { const o = new ResizeObserver(pedir); o.observe(corpo); [...corpo.children].forEach(f => o.observe(f)); } pedir(); setTimeout(pedir, 260);
   }
   /* Faz f assim que o último painel fechar */
   let livre = null; const quandoLivre = f => { livre = f; };

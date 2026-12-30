@@ -1,6 +1,6 @@
 {
- "versao": "d2116a362d24",
- "bytes": 32354305,
+ "versao": "1d93f6364b43",
+ "bytes": 32634089,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -9,7 +9,7 @@
    "bytes": 35802
   },
   "assets/CREDITS.md": {
-   "bytes": 99789
+   "bytes": 100126
   },
   "assets/art/cavaleiro-moinho.webp": {
    "bytes": 17140
@@ -1184,23 +1184,29 @@
   "assets/map/vila.webp": {
    "bytes": 6518
   },
+  "assets/marca/01_Simbolo_Lirio_Transparente_Dourado.svg": {
+   "bytes": 69958
+  },
+  "assets/marca/05_Logo_Horizontal_Transparente.svg": {
+   "bytes": 70799
+  },
+  "assets/marca/06_Logo_Vertical_Emblema.svg": {
+   "bytes": 71023
+  },
   "assets/marca/emblema.svg": {
    "bytes": 8656
   },
   "assets/marca/favicon-32.png": {
-   "bytes": 2279
+   "bytes": 2220
   },
   "assets/marca/favicon.ico": {
-   "bytes": 7055
+   "bytes": 7208
   },
   "assets/marca/icone-180.png": {
-   "bytes": 16654
+   "bytes": 33290
   },
-  "assets/marca/logo-empilhado-ouro.svg": {
-   "bytes": 26190
-  },
-  "assets/marca/nome-ouro.svg": {
-   "bytes": 16237
+  "assets/marca/social-1200x630.jpg": {
+   "bytes": 61965
   },
   "assets/olivier/conselho-largo.webp": {
    "bytes": 155590
@@ -1495,6 +1501,9 @@
   },
   "assets/terrain/rochedo.webp": {
    "bytes": 4766
+  },
+  "assets/tipos/apoio.webp": {
+   "bytes": 22304
   },
   "assets/tipos/arqueiros.webp": {
    "bytes": 22540
@@ -1797,25 +1806,25 @@
    "bytes": 17170
   },
   "campanhas/marcha-de-ferro/conquistas.js": {
-   "bytes": 9659
+   "bytes": 9807
   },
   "campanhas/marcha-de-ferro/dados.js": {
-   "bytes": 13472
+   "bytes": 13452
   },
   "campanhas/marcha-de-ferro/eventos.js": {
-   "bytes": 105403
+   "bytes": 106337
   },
   "campanhas/marcha-de-ferro/manifesto.js": {
-   "bytes": 1318
+   "bytes": 1298
   },
   "campanhas/marcha-de-ferro/mapa.js": {
    "bytes": 15317
   },
   "campanhas/marcha-de-ferro/textos.js": {
-   "bytes": 89737
+   "bytes": 93761
   },
   "css/batalha.css": {
-   "bytes": 3946
+   "bytes": 4565
   },
   "css/conta.css": {
    "bytes": 4319
@@ -1824,25 +1833,25 @@
    "bytes": 68334
   },
   "css/firulas.css": {
-   "bytes": 39853
+   "bytes": 41245
   },
   "css/fontes.css": {
    "bytes": 304876
   },
   "css/kit.css": {
-   "bytes": 22268
+   "bytes": 22293
   },
   "css/livro.css": {
    "bytes": 22164
   },
   "css/mapa.css": {
-   "bytes": 23951
+   "bytes": 24203
   },
   "index.html": {
-   "bytes": 3021
+   "bytes": 3280
   },
   "js/assets-data.js": {
-   "bytes": 142371
+   "bytes": 142794
   },
   "js/audio.js": {
    "bytes": 2370
@@ -1851,7 +1860,7 @@
    "bytes": 47971
   },
   "js/campanha.js": {
-   "bytes": 91499
+   "bytes": 91668
   },
   "js/carregador.js": {
    "bytes": 1736
@@ -1875,7 +1884,7 @@
    "bytes": 2743
   },
   "js/mecanicas.js": {
-   "bytes": 21268
+   "bytes": 21418
   },
   "js/mundo.js": {
    "bytes": 20773
@@ -1887,7 +1896,7 @@
    "bytes": 8295
   },
   "js/ui-base.js": {
-   "bytes": 20097
+   "bytes": 20106
   },
   "js/ui-batalha.js": {
    "bytes": 71471
@@ -1905,13 +1914,13 @@
    "bytes": 7236
   },
   "js/ui-livro.js": {
-   "bytes": 16473
+   "bytes": 16547
   },
   "js/ui-mapa.js": {
-   "bytes": 65388
+   "bytes": 66018
   },
   "js/ui-mundo.js": {
-   "bytes": 6803
+   "bytes": 6825
   },
   "js/ui-ordens.js": {
    "bytes": 20839
@@ -1920,7 +1929,7 @@
    "bytes": 19507
   },
   "js/ui-titulo.js": {
-   "bytes": 17617
+   "bytes": 17622
   }
  }
 }

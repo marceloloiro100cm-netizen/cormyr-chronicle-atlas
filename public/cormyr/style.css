@@ -716,7 +716,7 @@ html #view-nobreza .noble-story summary h2{font:500 23px Georgia,serif}
 .sidebar>.sidebar-note>strong{display:block;font:18px/1.35 var(--serif)}
 .sidebar>.sidebar-note p{margin:8px 0 0;line-height:1.5;font-size:12px}
 #game-nav-link{gap:8px}
-#game-nav-link::before{content:"";display:block;width:24px;height:24px;flex:0 0 24px;background:url("brand/guerras-cormyrianas-menu.svg") center/contain no-repeat}
+#game-nav-link::before{content:"";display:block;width:20px;height:20px;flex:0 0 20px;background:url("brand/guerras-cormyrianas-menu.svg") center/contain no-repeat}
 @media(min-width:901px) and (max-height:820px){
  .sidebar>.brand{min-height:104px;padding-block:10px}
  .sidebar>.nav{gap:2px;padding:12px 10px}

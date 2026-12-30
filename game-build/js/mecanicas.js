@@ -102,6 +102,11 @@
   MECANICAS.registrar('captura', X => {
     const { cfg } = X, P = cfg.primeiro || [];
     function capturar(c, n, ev) {
+      if (cfg.patrulha) {
+        if (!c.capturada) ev.push({ t: 'captura', n, patrulha: true });
+        c.capturada = true;
+        return;
+      }
       const l = c.exercitos[0].esq, de = P.concat(X.ORDEM.slice().reverse().filter(t => !P.includes(t))), tot = () => l.reduce((t, e) => t + e[1], 0); let falta = n;
       for (const t of de) { const q = Math.min(falta, X.quantos(l, t), Math.max(0, tot() - (cfg.ficam || 0))); if (q > 0) { X.somar(l, t, -q); falta -= q; } } c.capturada = true; ev.push({ t: 'captura', n: n - falta });
     }

@@ -151,3 +151,24 @@
 
 /* O selo no canto não cobre o título da escolha feita */
 .f-folha:has(> .f-carimbo) h2, .f-folha:has(> .f-carimbo) .k-sub { padding-right: 78px; }
+
+/* As opções com retrato e os nomes longos precisam caber na coluna disponível. */
+.f-vozes, .f-vt { grid-template-columns: minmax(0, 1fr); }
+.f-vt > *, .f-voz .k-custo { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.pre-lados .tropa-n { grid-template-columns: minmax(0, 1fr); }
+.pre-lados .tropas-n { min-width: 0; max-width: 100%; }
+.pre-lados .tropa-n small { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+
+@media (max-width: 740px) and (max-height: 520px) {
+  .segundo .dupla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .segundo .dupla .k-cartao { min-width: 0; --e: .18; padding-inline: 10px; }
+  .segundo .sobre-arte .k-placa { font-size: 13px; padding-inline: 15px; }
+  .f-terra.f-papel footer, .f-terra.f-papel footer > div { display: flex; gap: 4px; flex: 1 1 0; }
+  .f-terra.f-papel footer > div { flex: 2 1 0; min-width: 0; }
+  .f-terra.f-papel footer .k-botao { flex: 1 1 0; min-width: 0; padding-inline: 7px; white-space: normal; line-height: 1.05; }
+  .lv-pe [data-id=seguir] { min-width: 130px; padding-inline: 14px; }
+  .lv-arte .mini-mapa .mn-n { transform: translate(calc(var(--x) * -1%), 2px); white-space: normal; max-width: 45%; text-align: center; }
+}
+@media (max-width: 740px) and (max-height: 520px) {
+  .f-terra.f-papel footer .bt-t { white-space: normal; min-width: 0; max-width: 100%; text-wrap: balance; }
+}
