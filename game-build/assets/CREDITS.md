@@ -246,35 +246,35 @@ Names in the form (nick) are the nicknames recorded in the files; "unknown" is w
 | art/retirada.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_03-A_Harrowing_Escape.webp |
 | art/titulo-estandartes.webp | GPL-2.0-or-later | GNU GPL v2+ | (Stefan) | `data/campaigns/Two_Brothers/images/story/`: Two_Brothers_M2P1.webp |
 | art/vilao-horda.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_03.webp |
-| art/cena-caderno.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp |
+| art/cena-caderno.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink and horn only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font La Belle Aurore by Kimberly Geswein, SIL OFL 1.1) |
 | art/cena-campo.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-battlefield.webp |
 | art/cena-cisterna.webp | GPL-2.0-or-later | GNU GPL v2+ | (blarumyrran) | `data/campaigns/Descent_Into_Darkness/images/story/`: end.webp |
-| art/cena-cobrador.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty); bera(Bora Orcal) | `data/core/images/story/`: landscape-plain.webp + `data/core/images/portraits/goblins/`: rouser.webp |
+| art/cena-cobrador.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty); bera(Bora Orcal) | `data/core/images/story/`: landscape-plain.webp + `data/core/images/portraits/goblins/`: rouser.webp; relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-colheita.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_01.webp |
 | art/cena-comboio.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_02.webp |
-| art/cena-copo.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp |
-| art/cena-copo-chuva.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp |
-| art/cena-copo-raspada.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp |
-| art/cena-corda.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-plain.webp |
-| art/cena-dragao.webp | GPL-3.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-plain.webp + `assets/portraits/vilao-dragao-azul.webp` (see its row) |
+| art/cena-copo.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
+| art/cena-copo-chuva.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
+| art/cena-copo-raspada.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
+| art/cena-corda.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
+| art/cena-dragao.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-fortaleza.webp | GPL-2.0-or-later | GNU GPL v2+ | (blarumyrran) | `data/campaigns/Liberty/images/story/`: Halstead.webp |
-| art/cena-grifo.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob); Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-mountains-04.webp + `data/core/images/portraits/monsters/`: gryphon.webp |
+| art/cena-grifo.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob); Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-mountains-04.webp + `data/core/images/portraits/monsters/`: gryphon.webp; relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-interior.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_06-Temple_in_the_Deep.webp |
 | art/cena-lanterna.webp | GPL-2.0-or-later | GNU GPL v2+ | (blarumyrran) | `data/campaigns/Descent_Into_Darkness/images/story/`: travel.webp |
-| art/cena-linha.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp |
-| art/cena-mastros.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-plain.webp |
+| art/cena-linha.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (mathbrush) | `data/core/images/story/`: drake.webp (table, quill, ink only; the sheet, its drawing and its handwriting were made in this project by `tools/arte/pinturas.py`, with the font Cedarville Cursive by Kimberly Geswein, SIL OFL 1.1) |
+| art/cena-mastros.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-noite.webp | CC0-1.0 | CC0 | (Simon Berger);(dalas) | `data/campaigns/The_South_Guard/images/story/`: winter4.webp |
-| art/cena-ovos.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | (doofus-01) | `data/campaigns/Sceptre_of_Fire/images/story/`: cave-rails-glow.webp |
+| art/cena-ovos.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-pasto.webp | GPL-2.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/story/`: landscape-mountains-04.webp |
 | art/cena-persuasao.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_07.webp |
-| art/cena-piada.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty); bera(Bora Orcal) | `data/core/images/story/`: landscape-plain.webp + `data/core/images/portraits/goblins/`: rouser-2.webp |
+| art/cena-piada.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty); bera(Bora Orcal) | `data/core/images/story/`: landscape-plain.webp + `data/core/images/portraits/goblins/`: rouser-2.webp; relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-picos.webp | CC0-1.0 | CC0 | Krivec Ales;(dalas) | `data/campaigns/The_Deceivers_Gambit/images/story/`: mountains-wp.png |
-| art/cena-poco.webp | GPL-2.0-or-later | GNU GPL v2+ | Kathrin Polikeit(Kitty) | `data/core/images/story/`: landscape-plain.webp |
+| art/cena-poco.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-portao.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_02-The_Fall.jpg |
-| art/cena-rei.webp | GPL-3.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/story/`: landscape-mountains-05.webp + `assets/portraits/vilao-senhor-orc.webp` (see its row) |
+| art/cena-rei.webp | GPL-3.0-or-later | GNU GPL v2+ | Emilien Rotival(LordBob) | `data/core/images/story/`: landscape-mountains-05.webp + `assets/portraits/vilao-senhor-orc.webp` (see its row); relit, recoloured and repainted as one picture by `tools/arte/pinturas.py` |
 | art/cena-ruina.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_story_04b-The_Midlands.webp |
 | art/cena-sapador.webp | GPL-2.0-or-later | GNU GPL v2+ | (Stefan) | `data/campaigns/Two_Brothers/images/story/`: Two_Brothers_M4P1_the_end.webp |
-| art/cena-tunel.webp | GPL-3.0-or-later | CC BY-SA 4.0 | (doofus-01) | `data/campaigns/Sceptre_of_Fire/images/story/`: cave-rails-beam.webp + `assets/units/goblin.webp` (see its row) |
+| art/cena-tunel.webp | GPL-3.0-or-later | — | this project | `tools/arte/pinturas.py`: scene modelled and lit in Blender through code, then painted in numpy; no third-party image |
 | art/cena-vayle.webp | CC-BY-SA-4.0 | CC BY-SA 4.0 | Emilien Rotival(LordBob) | `data/campaigns/The_Rise_Of_Wesnoth/images/story/`: trow_intro_09.webp |
 
 ### audio/
@@ -493,7 +493,7 @@ Cropped from the portraits above by `tools/arte/rostos.py`, over a plain purple 
 
 ## Arte do dono do projeto (Cormyr)
 - `olivier/*` e `casas/phelles-emblema.webp`: pinturas da Rainha Olivier Phelles, fornecidas pelo dono do projeto; direitos reservados.
-- `art/cena-poco-holt.webp`: castelo dos Braelbane, pintura do dono do projeto, com um poço desenhado para o jogo; direitos reservados.
+- `art/cena-poco-holt.webp`: pintura feita por este projeto (`tools/arte/pinturas.py`), sem imagem de terceiros; nome gravado com a fonte Cinzel (SIL OFL 1.1). GPL-3.0-or-later.
 - `art/cena-vespera.webp`: a mesma pintura do castelo dos Braelbane, escurecida para a noite; direitos reservados.
 - `casas/*` (retratos, castelos, bandeiras) e os mapas-base de `map/stonelands*.webp` e `map/cormyr*.webp`: arte da campanha de Cormyr, fornecida pelo dono do projeto. **Não** está sob a licença do Battle for Wesnoth; todos os direitos ficam com quem a forneceu.
 - Derivados dessa mesma arte, feitos neste projeto por `tools/arte/mapa-1455.py`, com os mesmos direitos reservados a quem forneceu os originais:

@@ -1,6 +1,6 @@
 {
- "versao": "a3fb2d561f48",
- "bytes": 25240301,
+ "versao": "eca4e9e7d49a",
+ "bytes": 26596139,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -9,13 +9,13 @@
    "bytes": 35802
   },
   "assets/CREDITS.md": {
-   "bytes": 85640
+   "bytes": 87130
   },
   "assets/art/cavaleiro-moinho.webp": {
    "bytes": 17140
   },
   "assets/art/cena-caderno.webp": {
-   "bytes": 115038
+   "bytes": 186890
   },
   "assets/art/cena-campo.webp": {
    "bytes": 103604
@@ -24,7 +24,7 @@
    "bytes": 34062
   },
   "assets/art/cena-cobrador.webp": {
-   "bytes": 67726
+   "bytes": 127832
   },
   "assets/art/cena-colheita.webp": {
    "bytes": 164904
@@ -33,25 +33,25 @@
    "bytes": 99594
   },
   "assets/art/cena-copo-chuva.webp": {
-   "bytes": 83246
+   "bytes": 130690
   },
   "assets/art/cena-copo-raspada.webp": {
-   "bytes": 83116
+   "bytes": 131034
   },
   "assets/art/cena-copo.webp": {
-   "bytes": 82106
+   "bytes": 129808
   },
   "assets/art/cena-corda.webp": {
-   "bytes": 61074
+   "bytes": 280576
   },
   "assets/art/cena-dragao.webp": {
-   "bytes": 77064
+   "bytes": 205904
   },
   "assets/art/cena-fortaleza.webp": {
    "bytes": 67922
   },
   "assets/art/cena-grifo.webp": {
-   "bytes": 75230
+   "bytes": 137542
   },
   "assets/art/cena-interior.webp": {
    "bytes": 50738
@@ -60,16 +60,16 @@
    "bytes": 68026
   },
   "assets/art/cena-linha.webp": {
-   "bytes": 81494
+   "bytes": 129606
   },
   "assets/art/cena-mastros.webp": {
-   "bytes": 47250
+   "bytes": 117864
   },
   "assets/art/cena-noite.webp": {
    "bytes": 36120
   },
   "assets/art/cena-ovos.webp": {
-   "bytes": 46864
+   "bytes": 160372
   },
   "assets/art/cena-pasto.webp": {
    "bytes": 82398
@@ -78,22 +78,22 @@
    "bytes": 124840
   },
   "assets/art/cena-piada.webp": {
-   "bytes": 61112
+   "bytes": 134188
   },
   "assets/art/cena-picos.webp": {
    "bytes": 63558
   },
   "assets/art/cena-poco-holt.webp": {
-   "bytes": 245460
+   "bytes": 180130
   },
   "assets/art/cena-poco.webp": {
-   "bytes": 47476
+   "bytes": 232004
   },
   "assets/art/cena-portao.webp": {
    "bytes": 185548
   },
   "assets/art/cena-rei.webp": {
-   "bytes": 66524
+   "bytes": 139176
   },
   "assets/art/cena-ruina.webp": {
    "bytes": 108528
@@ -102,7 +102,7 @@
    "bytes": 51896
   },
   "assets/art/cena-tunel.webp": {
-   "bytes": 36266
+   "bytes": 204968
   },
   "assets/art/cena-vayle.webp": {
    "bytes": 151258
@@ -1482,13 +1482,13 @@
    "bytes": 5940
   },
   "css/batalha.css": {
-   "bytes": 3819
+   "bytes": 3946
   },
   "css/conta.css": {
    "bytes": 2711
   },
   "css/estilo.css": {
-   "bytes": 66562
+   "bytes": 67909
   },
   "css/fontes.css": {
    "bytes": 304876
@@ -1497,7 +1497,7 @@
    "bytes": 22268
   },
   "css/livro.css": {
-   "bytes": 21933
+   "bytes": 22164
   },
   "index.html": {
    "bytes": 2375
@@ -1530,16 +1530,16 @@
    "bytes": 104130
   },
   "js/dados.js": {
-   "bytes": 19634
+   "bytes": 19636
   },
   "js/principal.js": {
    "bytes": 8292
   },
   "js/ui-base.js": {
-   "bytes": 17661
+   "bytes": 17673
   },
   "js/ui-batalha.js": {
-   "bytes": 71676
+   "bytes": 71688
   },
   "js/ui-carta.js": {
    "bytes": 22400
@@ -1551,13 +1551,13 @@
    "bytes": 11825
   },
   "js/ui-guia.js": {
-   "bytes": 4041
+   "bytes": 5091
   },
   "js/ui-livro.js": {
    "bytes": 14440
   },
   "js/ui-mapa.js": {
-   "bytes": 48115
+   "bytes": 48144
   },
   "js/ui-mundo.js": {
    "bytes": 3570

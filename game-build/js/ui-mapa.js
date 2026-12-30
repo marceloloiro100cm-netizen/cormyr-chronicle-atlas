@@ -35,7 +35,7 @@
     svg = svgEl('svg', { viewBox: `0 0 ${MW} ${MH}`, class: 'riscos', width: MW, height: MH });
     const g = svgEl('g', { class: 'estradas' }); svg.append(g); D.ESTRADAS.forEach((e, i) => g.append(svgEl('path', { d: e[2], class: 'est-luz', 'data-e': i }), svgEl('path', { d: e[2], class: 'est', id: 'est' + i, 'data-e': i })));
     fog = h('canvas', { class: 'nevoa', width: NW, height: NH }); palco.append(fog, h('img', { class: 'pergaminho', src: UI.arte(MP.sombra), alt: '', draggable: 'false' }), svg);
-    const geo = r => palco.append(h('span', { class: `geo ${r.cls || ''}`, style: { left: r.x + '%', top: r.y + '%', fontSize: Math.max(13, r.tam * 1.15) + 'px', '--giro': (r.giro || 0) + 'deg' } }, r.texto)); MP.rotulos.forEach(geo);
+    const geo = r => palco.append(h('span', { class: `geo ${r.cls || ''}`, style: { left: r.x + '%', top: r.y + '%', fontSize: Math.max(15, r.tam * 1.15) + 'px', '--giro': (r.giro || 0) + 'deg' } }, r.texto)); MP.rotulos.forEach(geo);
     const rotas = svgEl('svg', { viewBox: `0 0 ${MW} ${MH}`, class: 'riscos rotas', width: MW, height: MH }); palco.append(rotas); svg.rotas = rotas;
     const fumaca = UI.arte(D.AMBIENTE.fumaca); fumos = D.NOS.map(n => { const f = h('img', { class: 'fumaca', src: fumaca, alt: '', draggable: 'false', style: { left: n.centro[0] + '%', top: n.centro[1] + n.area[1] * 0.88 + '%', width: n.area[0] * 1.92 + '%' } }); palco.append(f); return f; }); // fica abaixo de todas as placas
     nosEl = D.NOS.map((n, i) => { // a área clicável segue o desenho; placa e bandeira ficam presas ao ponto do rótulo
@@ -145,7 +145,7 @@
     if (sitia) pe.append(botao({ id: 'cavar', icone: 'oficina', texto: D.CERCO.botao.split(' ')[0], extra: h('span', { class: 'longo', style: { marginLeft: '-3px' } }, D.CERCO.botao.split(' ').slice(1).join(' ')), rotulo: D.CERCO.botao, motivo: ocupado ? 'Aguarde.' : mc, dicaTitulo: D.CERCO.botao, dica: `Passa um mês. A guarnição perde ${Math.round(C.perdaDaVala(c) * 100)}%, o rei não. Moral ${sinal(C.moralDaVala(c))}.`, som: 'pedra-arremesso', acao: () => JOGO.acoes.cavar() }));
     if (i === 0) pe.append(botao({ icone: 'castelo', texto: `Abrir ${D.NOS[0].nome}`, cls: ex.no === 0 ? 'forte' : '', acao: () => TELAS.cidadela() }));
     if (i !== ex.no || luta) pe.append(botao({ id: 'marchar', icone: luta ? 'combate' : 'bota', texto: mot ? 'Marchar' : `${luta ? 'Atacar' : 'Marchar'} (${C.meses(dias)})`, cls: 'forte', motivo: ocupado ? 'Aguarde.' : mot, dica: 'Traça a rota e avança até chegar ou algo acontecer.', som: 'cavalo-galope', acao: () => JOGO.acoes.marchar(exSel, i) }), botao({ icone: 'marcador', cls: 'redondo', rotulo: 'Só traçar a rota', dica: 'Define o destino sem passar o mês.', motivo: mot, acao: () => { C.definirRota(c, exSel, i); atualizar(); } }));
-    hudNo.append(...[cx, prev, pe].filter(Boolean));
+    hudNo.append(...[cx, prev, pe].filter(Boolean)); UI.avisarMais(hudNo, hudNo);
   }
   const ICO = { ouro: RC.ouro.icone, material: RC.material.icone, graca: RC.graca.icone, moral: RC.moral.icone };
   function pintarAvancos() {
