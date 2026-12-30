@@ -1,6 +1,6 @@
 {
- "versao": "5c35ec19fc0d",
- "bytes": 32631852,
+ "versao": "57d2c8692fb6",
+ "bytes": 32632295,
  "campanhas": [
   "marcha-de-ferro"
  ],
@@ -1833,7 +1833,7 @@
    "bytes": 68334
   },
   "css/firulas.css": {
-   "bytes": 39853
+   "bytes": 40296
   },
   "css/fontes.css": {
    "bytes": 304876

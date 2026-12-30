@@ -151,3 +151,10 @@
 
 /* O selo no canto não cobre o título da escolha feita */
 .f-folha:has(> .f-carimbo) h2, .f-folha:has(> .f-carimbo) .k-sub { padding-right: 78px; }
+
+/* As opções com retrato e os nomes longos precisam caber na coluna disponível. */
+.f-vozes, .f-vt { grid-template-columns: minmax(0, 1fr); }
+.f-vt > *, .f-voz .k-custo { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.pre-lados .tropa-n { grid-template-columns: minmax(0, 1fr); }
+.pre-lados .tropas-n { min-width: 0; max-width: 100%; }
+.pre-lados .tropa-n small { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
