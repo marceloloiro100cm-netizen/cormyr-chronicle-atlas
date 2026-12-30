@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FirebaseAccessRouteImport } from './routes/firebase-access'
+import { Route as GuerrasCormyrianasRouteImport } from './routes/guerras-cormyrianas'
 import { Route as JornalRouteImport } from './routes/jornal'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiFirebaseAccountsRouteImport } from './routes/api/firebase-accounts'
@@ -22,6 +23,8 @@ import { Route as ApiFirebaseCloudNewspaperRouteImport } from './routes/api/fire
 import { Route as ApiFirebaseCloudReadRouteImport } from './routes/api/firebase-cloud-read'
 import { Route as ApiFirebaseCloudRelationsRouteImport } from './routes/api/firebase-cloud-relations'
 import { Route as ApiFirebaseCloudTreasuryRouteImport } from './routes/api/firebase-cloud-treasury'
+import { Route as ApiFirebaseGameRouteImport } from './routes/api/firebase-game'
+import { Route as ApiFirebaseGameSessionRouteImport } from './routes/api/firebase-game-session'
 import { Route as ApiFirebaseHouseActivationRouteImport } from './routes/api/firebase-house-activation'
 import { Route as ApiFirebaseHouseCreateRouteImport } from './routes/api/firebase-house-create'
 import { Route as ApiFirebaseHouseOperationRouteImport } from './routes/api/firebase-house-operation'
@@ -37,9 +40,11 @@ import { Route as ApiFirebaseRegionalMailSyncRouteImport } from './routes/api/fi
 import { Route as ApiFirebaseRelationsTokenRouteImport } from './routes/api/firebase-relations-token'
 import { Route as ApiFirebaseTreasuryAuditRouteImport } from './routes/api/firebase-treasury-audit'
 import { Route as ApiFirebaseWorkspaceRouteImport } from './routes/api/firebase-workspace'
+import { Route as JogoSplatRouteImport } from './routes/jogo.$'
 import { Route as ApiPublicCalendarEventsRouteImport } from './routes/api/public/calendar-events'
 import { Route as ApiPublicCatalogRouteImport } from './routes/api/public/catalog'
 import { Route as ApiPublicGalleryImageRouteImport } from './routes/api/public/gallery-image'
+import { Route as ApiPublicGameStatusRouteImport } from './routes/api/public/game-status'
 import { Route as ApiPublicGmContentRouteImport } from './routes/api/public/gm-content'
 import { Route as ApiPublicHouseGalleryRouteImport } from './routes/api/public/house-gallery'
 import { Route as ApiPublicNewspaperRouteImport } from './routes/api/public/newspaper'
@@ -63,6 +68,11 @@ const AuthRoute = AuthRouteImport.update({
 const FirebaseAccessRoute = FirebaseAccessRouteImport.update({
   id: '/firebase-access',
   path: '/firebase-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuerrasCormyrianasRoute = GuerrasCormyrianasRouteImport.update({
+  id: '/guerras-cormyrianas',
+  path: '/guerras-cormyrianas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JornalRoute = JornalRouteImport.update({
@@ -120,6 +130,16 @@ const ApiFirebaseCloudTreasuryRoute =
     path: '/api/firebase-cloud-treasury',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiFirebaseGameRoute = ApiFirebaseGameRouteImport.update({
+  id: '/api/firebase-game',
+  path: '/api/firebase-game',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFirebaseGameSessionRoute = ApiFirebaseGameSessionRouteImport.update({
+  id: '/api/firebase-game-session',
+  path: '/api/firebase-game-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFirebaseHouseActivationRoute =
   ApiFirebaseHouseActivationRouteImport.update({
     id: '/api/firebase-house-activation',
@@ -204,6 +224,11 @@ const ApiFirebaseWorkspaceRoute = ApiFirebaseWorkspaceRouteImport.update({
   path: '/api/firebase-workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JogoSplatRoute = JogoSplatRouteImport.update({
+  id: '/jogo/$',
+  path: '/jogo/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCalendarEventsRoute = ApiPublicCalendarEventsRouteImport.update({
   id: '/api/public/calendar-events',
   path: '/api/public/calendar-events',
@@ -217,6 +242,11 @@ const ApiPublicCatalogRoute = ApiPublicCatalogRouteImport.update({
 const ApiPublicGalleryImageRoute = ApiPublicGalleryImageRouteImport.update({
   id: '/api/public/gallery-image',
   path: '/api/public/gallery-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGameStatusRoute = ApiPublicGameStatusRouteImport.update({
+  id: '/api/public/game-status',
+  path: '/api/public/game-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicGmContentRoute = ApiPublicGmContentRouteImport.update({
@@ -271,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
+  '/guerras-cormyrianas': typeof GuerrasCormyrianasRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
@@ -281,6 +312,8 @@ export interface FileRoutesByFullPath {
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
   '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
+  '/api/firebase-game': typeof ApiFirebaseGameRoute
+  '/api/firebase-game-session': typeof ApiFirebaseGameSessionRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
   '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
   '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
@@ -296,9 +329,11 @@ export interface FileRoutesByFullPath {
   '/api/firebase-relations-token': typeof ApiFirebaseRelationsTokenRoute
   '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
   '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
+  '/jogo/$': typeof JogoSplatRoute
   '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
   '/api/public/catalog': typeof ApiPublicCatalogRoute
   '/api/public/gallery-image': typeof ApiPublicGalleryImageRoute
+  '/api/public/game-status': typeof ApiPublicGameStatusRoute
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
@@ -313,6 +348,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
+  '/guerras-cormyrianas': typeof GuerrasCormyrianasRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
@@ -323,6 +359,8 @@ export interface FileRoutesByTo {
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
   '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
+  '/api/firebase-game': typeof ApiFirebaseGameRoute
+  '/api/firebase-game-session': typeof ApiFirebaseGameSessionRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
   '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
   '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
@@ -338,9 +376,11 @@ export interface FileRoutesByTo {
   '/api/firebase-relations-token': typeof ApiFirebaseRelationsTokenRoute
   '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
   '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
+  '/jogo/$': typeof JogoSplatRoute
   '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
   '/api/public/catalog': typeof ApiPublicCatalogRoute
   '/api/public/gallery-image': typeof ApiPublicGalleryImageRoute
+  '/api/public/game-status': typeof ApiPublicGameStatusRoute
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
@@ -356,6 +396,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/firebase-access': typeof FirebaseAccessRoute
+  '/guerras-cormyrianas': typeof GuerrasCormyrianasRoute
   '/jornal': typeof JornalRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/firebase-accounts': typeof ApiFirebaseAccountsRoute
@@ -366,6 +407,8 @@ export interface FileRoutesById {
   '/api/firebase-cloud-read': typeof ApiFirebaseCloudReadRoute
   '/api/firebase-cloud-relations': typeof ApiFirebaseCloudRelationsRoute
   '/api/firebase-cloud-treasury': typeof ApiFirebaseCloudTreasuryRoute
+  '/api/firebase-game': typeof ApiFirebaseGameRoute
+  '/api/firebase-game-session': typeof ApiFirebaseGameSessionRoute
   '/api/firebase-house-activation': typeof ApiFirebaseHouseActivationRoute
   '/api/firebase-house-create': typeof ApiFirebaseHouseCreateRoute
   '/api/firebase-house-operation': typeof ApiFirebaseHouseOperationRoute
@@ -381,9 +424,11 @@ export interface FileRoutesById {
   '/api/firebase-relations-token': typeof ApiFirebaseRelationsTokenRoute
   '/api/firebase-treasury-audit': typeof ApiFirebaseTreasuryAuditRoute
   '/api/firebase-workspace': typeof ApiFirebaseWorkspaceRoute
+  '/jogo/$': typeof JogoSplatRoute
   '/api/public/calendar-events': typeof ApiPublicCalendarEventsRoute
   '/api/public/catalog': typeof ApiPublicCatalogRoute
   '/api/public/gallery-image': typeof ApiPublicGalleryImageRoute
+  '/api/public/game-status': typeof ApiPublicGameStatusRoute
   '/api/public/gm-content': typeof ApiPublicGmContentRoute
   '/api/public/house-gallery': typeof ApiPublicHouseGalleryRoute
   '/api/public/newspaper': typeof ApiPublicNewspaperRoute
@@ -400,6 +445,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/firebase-access'
+    | '/guerras-cormyrianas'
     | '/jornal'
     | '/reset-password'
     | '/api/firebase-accounts'
@@ -410,6 +456,8 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-read'
     | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
+    | '/api/firebase-game'
+    | '/api/firebase-game-session'
     | '/api/firebase-house-activation'
     | '/api/firebase-house-create'
     | '/api/firebase-house-operation'
@@ -425,9 +473,11 @@ export interface FileRouteTypes {
     | '/api/firebase-relations-token'
     | '/api/firebase-treasury-audit'
     | '/api/firebase-workspace'
+    | '/jogo/$'
     | '/api/public/calendar-events'
     | '/api/public/catalog'
     | '/api/public/gallery-image'
+    | '/api/public/game-status'
     | '/api/public/gm-content'
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
@@ -442,6 +492,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/firebase-access'
+    | '/guerras-cormyrianas'
     | '/jornal'
     | '/reset-password'
     | '/api/firebase-accounts'
@@ -452,6 +503,8 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-read'
     | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
+    | '/api/firebase-game'
+    | '/api/firebase-game-session'
     | '/api/firebase-house-activation'
     | '/api/firebase-house-create'
     | '/api/firebase-house-operation'
@@ -467,9 +520,11 @@ export interface FileRouteTypes {
     | '/api/firebase-relations-token'
     | '/api/firebase-treasury-audit'
     | '/api/firebase-workspace'
+    | '/jogo/$'
     | '/api/public/calendar-events'
     | '/api/public/catalog'
     | '/api/public/gallery-image'
+    | '/api/public/game-status'
     | '/api/public/gm-content'
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
@@ -484,6 +539,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/firebase-access'
+    | '/guerras-cormyrianas'
     | '/jornal'
     | '/reset-password'
     | '/api/firebase-accounts'
@@ -494,6 +550,8 @@ export interface FileRouteTypes {
     | '/api/firebase-cloud-read'
     | '/api/firebase-cloud-relations'
     | '/api/firebase-cloud-treasury'
+    | '/api/firebase-game'
+    | '/api/firebase-game-session'
     | '/api/firebase-house-activation'
     | '/api/firebase-house-create'
     | '/api/firebase-house-operation'
@@ -509,9 +567,11 @@ export interface FileRouteTypes {
     | '/api/firebase-relations-token'
     | '/api/firebase-treasury-audit'
     | '/api/firebase-workspace'
+    | '/jogo/$'
     | '/api/public/calendar-events'
     | '/api/public/catalog'
     | '/api/public/gallery-image'
+    | '/api/public/game-status'
     | '/api/public/gm-content'
     | '/api/public/house-gallery'
     | '/api/public/newspaper'
@@ -527,6 +587,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   FirebaseAccessRoute: typeof FirebaseAccessRoute
+  GuerrasCormyrianasRoute: typeof GuerrasCormyrianasRoute
   JornalRoute: typeof JornalRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiFirebaseAccountsRoute: typeof ApiFirebaseAccountsRoute
@@ -537,6 +598,8 @@ export interface RootRouteChildren {
   ApiFirebaseCloudReadRoute: typeof ApiFirebaseCloudReadRoute
   ApiFirebaseCloudRelationsRoute: typeof ApiFirebaseCloudRelationsRoute
   ApiFirebaseCloudTreasuryRoute: typeof ApiFirebaseCloudTreasuryRoute
+  ApiFirebaseGameRoute: typeof ApiFirebaseGameRoute
+  ApiFirebaseGameSessionRoute: typeof ApiFirebaseGameSessionRoute
   ApiFirebaseHouseActivationRoute: typeof ApiFirebaseHouseActivationRoute
   ApiFirebaseHouseCreateRoute: typeof ApiFirebaseHouseCreateRoute
   ApiFirebaseHouseOperationRoute: typeof ApiFirebaseHouseOperationRoute
@@ -552,9 +615,11 @@ export interface RootRouteChildren {
   ApiFirebaseRelationsTokenRoute: typeof ApiFirebaseRelationsTokenRoute
   ApiFirebaseTreasuryAuditRoute: typeof ApiFirebaseTreasuryAuditRoute
   ApiFirebaseWorkspaceRoute: typeof ApiFirebaseWorkspaceRoute
+  JogoSplatRoute: typeof JogoSplatRoute
   ApiPublicCalendarEventsRoute: typeof ApiPublicCalendarEventsRoute
   ApiPublicCatalogRoute: typeof ApiPublicCatalogRoute
   ApiPublicGalleryImageRoute: typeof ApiPublicGalleryImageRoute
+  ApiPublicGameStatusRoute: typeof ApiPublicGameStatusRoute
   ApiPublicGmContentRoute: typeof ApiPublicGmContentRoute
   ApiPublicHouseGalleryRoute: typeof ApiPublicHouseGalleryRoute
   ApiPublicNewspaperRoute: typeof ApiPublicNewspaperRoute
@@ -587,6 +652,13 @@ declare module '@tanstack/react-router' {
       path: '/firebase-access'
       fullPath: '/firebase-access'
       preLoaderRoute: typeof FirebaseAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guerras-cormyrianas': {
+      id: '/guerras-cormyrianas'
+      path: '/guerras-cormyrianas'
+      fullPath: '/guerras-cormyrianas'
+      preLoaderRoute: typeof GuerrasCormyrianasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jornal': {
@@ -657,6 +729,20 @@ declare module '@tanstack/react-router' {
       path: '/api/firebase-cloud-treasury'
       fullPath: '/api/firebase-cloud-treasury'
       preLoaderRoute: typeof ApiFirebaseCloudTreasuryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-game': {
+      id: '/api/firebase-game'
+      path: '/api/firebase-game'
+      fullPath: '/api/firebase-game'
+      preLoaderRoute: typeof ApiFirebaseGameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/firebase-game-session': {
+      id: '/api/firebase-game-session'
+      path: '/api/firebase-game-session'
+      fullPath: '/api/firebase-game-session'
+      preLoaderRoute: typeof ApiFirebaseGameSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/firebase-house-activation': {
@@ -764,6 +850,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFirebaseWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jogo/$': {
+      id: '/jogo/$'
+      path: '/jogo/$'
+      fullPath: '/jogo/$'
+      preLoaderRoute: typeof JogoSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/calendar-events': {
       id: '/api/public/calendar-events'
       path: '/api/public/calendar-events'
@@ -783,6 +876,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/gallery-image'
       fullPath: '/api/public/gallery-image'
       preLoaderRoute: typeof ApiPublicGalleryImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/game-status': {
+      id: '/api/public/game-status'
+      path: '/api/public/game-status'
+      fullPath: '/api/public/game-status'
+      preLoaderRoute: typeof ApiPublicGameStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/gm-content': {
@@ -855,6 +955,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   FirebaseAccessRoute: FirebaseAccessRoute,
+  GuerrasCormyrianasRoute: GuerrasCormyrianasRoute,
   JornalRoute: JornalRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiFirebaseAccountsRoute: ApiFirebaseAccountsRoute,
@@ -865,6 +966,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFirebaseCloudReadRoute: ApiFirebaseCloudReadRoute,
   ApiFirebaseCloudRelationsRoute: ApiFirebaseCloudRelationsRoute,
   ApiFirebaseCloudTreasuryRoute: ApiFirebaseCloudTreasuryRoute,
+  ApiFirebaseGameRoute: ApiFirebaseGameRoute,
+  ApiFirebaseGameSessionRoute: ApiFirebaseGameSessionRoute,
   ApiFirebaseHouseActivationRoute: ApiFirebaseHouseActivationRoute,
   ApiFirebaseHouseCreateRoute: ApiFirebaseHouseCreateRoute,
   ApiFirebaseHouseOperationRoute: ApiFirebaseHouseOperationRoute,
@@ -881,9 +984,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFirebaseRelationsTokenRoute: ApiFirebaseRelationsTokenRoute,
   ApiFirebaseTreasuryAuditRoute: ApiFirebaseTreasuryAuditRoute,
   ApiFirebaseWorkspaceRoute: ApiFirebaseWorkspaceRoute,
+  JogoSplatRoute: JogoSplatRoute,
   ApiPublicCalendarEventsRoute: ApiPublicCalendarEventsRoute,
   ApiPublicCatalogRoute: ApiPublicCatalogRoute,
   ApiPublicGalleryImageRoute: ApiPublicGalleryImageRoute,
+  ApiPublicGameStatusRoute: ApiPublicGameStatusRoute,
   ApiPublicGmContentRoute: ApiPublicGmContentRoute,
   ApiPublicHouseGalleryRoute: ApiPublicHouseGalleryRoute,
   ApiPublicNewspaperRoute: ApiPublicNewspaperRoute,

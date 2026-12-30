@@ -24,6 +24,12 @@ export function isPublicReaderPage(pathname: string): boolean {
   return pathname === '/jornal';
 }
 
+/** Página do jogo Guerras Cormyrianas. Ela não autoriza nada: o servidor confere o
+ * acesso antes de entregar qualquer arquivo de /jogo ou dado da conta. */
+export function isGamePage(pathname: string): boolean {
+  return pathname === '/guerras-cormyrianas';
+}
+
 /** Legacy player bookmarks route to Firebase; never to the retired backend.
  * /auth is now a real Firebase-only login form and is NOT redirected.
  */
@@ -99,6 +105,11 @@ export function shouldBlockLegacyRequest(pathname: string, handlerType?: string)
        pathname === '/api/public/house-gallery' ||
        pathname === '/api/public/gallery-image' ||
        pathname === '/api/public/jobs/drive-sync' ||
+       // Guerras Cormyrianas: conta do jogo e entrada (mesma ficha de acesso ativa do
+       // Conselho, coleções próprias) e estado público só com ligado ou desligado.
+       pathname === '/api/firebase-game' ||
+       pathname === '/api/firebase-game-session' ||
+       pathname === '/api/public/game-status' ||
        pathname === '/api/firebase-cloud-treasury' ||
        pathname === '/api/firebase-cloud-construction') && handlerType !== 'serverFn') return false;
   return handlerType === 'serverFn' ||

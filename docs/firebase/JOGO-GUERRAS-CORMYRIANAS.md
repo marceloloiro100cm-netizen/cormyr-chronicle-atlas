@@ -1,0 +1,61 @@
+# Guerras Cormyrianas no Atlas
+
+O jogo aparece no menu, abaixo de "Notebook LM", e abre em `/guerras-cormyrianas`. Por decisão do proprietário (30/12/2026), só joga quem já tem acesso ativo ao site.
+
+## Ligar e desligar
+
+As chaves ficam em `apphosting.yaml` e só o valor exato `"true"` liga.
+
+| Chave | O que faz | Valor |
+|---|---|---|
+| `CORMYR_FIREBASE_GAME_ENABLED` | Tudo: item do menu, página, arquivos e conta do jogador | `"true"` |
+| `CORMYR_FIREBASE_GAME_RANKING_ENABLED` | Classificação entre jogadores | `"false"` |
+| `CORMYR_FIREBASE_GAME_PUBLIC_ENABLED` | Abre o jogo a quem não tem acesso ao site | `"false"` |
+
+**Para tirar o jogo do ar:** troque o valor de `CORMYR_FIREBASE_GAME_ENABLED` para `"false"` e publique. O item some do menu, `/jogo` responde 503 e o resto do site não muda. Os salvos ficam guardados.
+
+Não há segredo novo, índice novo, regra nova nem passo no Console do Firebase.
+
+## Quem entra
+
+1. Sem sessão, a página manda para `/auth?next=/guerras-cormyrianas`, a mesma tela de login do Conselho.
+2. `POST /api/firebase-game-session` confere o token com a mesma função do Conselho: conta não desativada, ficha de acesso ativa, senha já trocada. Só então entrega um cookie de sessão do Firebase, HttpOnly, Secure, SameSite=Strict, com `Path=/jogo` e uma hora de validade. A página renova o cookie a cada 20 minutos. Se a conta de serviço não puder criar esse tipo de cookie (`firebaseauth.users.createSession`), o servidor usa o token do login no lugar, com os mesmos limites, e avisa no log.
+3. Cada arquivo de `/jogo/` exige esse cookie. A decisão fica na memória por 5 segundos, porque uma tela pede centenas de arquivos: é o tempo máximo que uma conta desativada ainda recebe arquivos. A API da conta confere em toda chamada.
+4. Os arquivos saem com `Cache-Control: private, no-cache`: o CDN não guarda, e o navegador pergunta de novo antes de usar a cópia dele.
+5. Conta sem acesso vê uma recusa e nada é gravado. O login com o Google cria um usuário no Firebase Authentication, como já acontecia em `/auth`, sem permissão nenhuma.
+
+Sair da conta em qualquer tela do site apaga o cookie do jogo.
+
+## Atualizar o jogo
+
+```
+node scripts/import-game-build.mjs --from <pasta do repositório do jogo>
+```
+
+O script copia para `game-build/` só o que o navegador usa, deixa de fora arte sem uso, confere peso e conteúdo proibido e gera `src/server/firebase/game-contract.mjs` (conquistas, patentes e limites). Os dois entram no mesmo commit. `--check` só confere. `--deny <arquivo>` recebe uma lista de termos reservados, que não pode ficar no repositório.
+
+Enquanto o jogo não trouxer `js/conta.js`, o script acrescenta a camada de `scripts/game-account/`.
+
+O repositório do site é público: quem o clona leva o jogo junto. O proprietário aceitou isso; o acesso protege o jogo hospedado aqui.
+
+## Dados do jogador
+
+| Coleção | Conteúdo |
+|---|---|
+| `gameProfiles/{uid}` | apelido, consentimento, patente (calculada), conquistas, índice dos salvos |
+| `gameProfiles/{uid}/saves` | até 4 vagas por campanha, 200 KB cada, e 1 cópia anterior quando outro aparelho grava por cima |
+| `gameProfiles/{uid}/history` | uma linha por campanha terminada, até 500 |
+| `gameNicknames` | reserva do apelido |
+| `gameRankings` | classificação, só com a chave ligada, apelido e consentimento |
+
+E-mail, nome e foto do Google nunca são gravados. A pessoa apaga tudo em "Sua conta". Para tirar alguém da classificação, ponha `rankBloqueado: true` no perfil dela.
+
+Salvos usam versão: se outro aparelho gravou depois, o servidor responde 409 e o jogador escolhe.
+
+## O que o servidor garante, e o que não
+
+O navegador manda só o resumo da campanha. O servidor recusa números impossíveis e escolhas que se excluem, e calcula conquistas, patente e pontos. Para a classificação, ele também precisa ter visto a partida começar pelo menos 12 minutos antes.
+
+Isso não prova que a partida foi jogada: quem mexe no próprio navegador ainda pode inventar um resultado plausível. A classificação é diversão, sem prêmio.
+
+Pontos: (1000 + até 600 pela rapidez + até 400 por poucas baixas, menos 40 por derrota) vezes 1, 1,5 ou 2,2, conforme a dificuldade.

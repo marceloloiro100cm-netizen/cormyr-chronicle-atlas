@@ -55,7 +55,7 @@ export function isH3SwallowedErrorBody(body: string): boolean {
  */
 export function preventStaleWorkspaceHtml(request: Request, response: Response): Response {
   const pathname = new URL(request.url).pathname;
-  if (!['/firebase-access','/auth','/reset-password','/jornal'].includes(pathname) ||
+  if (!['/firebase-access','/auth','/reset-password','/jornal','/guerras-cormyrianas'].includes(pathname) ||
       (request.method !== 'GET' && request.method !== 'HEAD') ||
       !response.headers.get('content-type')?.toLowerCase().includes('text/html') ||
       response.status === 204 || response.status === 205 || response.status === 304) return response;

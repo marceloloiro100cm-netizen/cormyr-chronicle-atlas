@@ -1,0 +1,198 @@
+/* Kit de interface: molduras, placas, botões e texturas tirados das ilustrações das casas.
+   Carregar DEPOIS de estilo.css. Tudo tem prefixo k-. Demonstração: docs/kit-ui.html
+   Peças que escalam usam --e (escala da moldura) ou --h / --t (altura / tamanho).
+   Cortes (border-image-slice, em px da imagem: cima direita baixo esquerda):
+     moldura-cartao-lirio 441 340 373 340 | moldura-cartao-ginkgo 394 329 353 329 | moldura-painel 222 202
+     botao* e moldura-dica 46 82 fill | placa-nome 0 82 fill (altura livre, sem corte vertical)
+   Ladrilhos: pergaminho e couro-noite 512x512; faixa-hud repete em x; tapete-* repetem em y. */
+
+
+:root {
+  /* noite: HUD, painéis sobre o mapa e a batalha */
+  --k-noite: #17131F; --k-noite-2: #2A2036; --k-noite-3: #3D3050;
+  /* papel: tudo o que se lê */
+  --k-papel: #F1DBB6; --k-papel-claro: #FAEBCB; --k-papel-escuro: #DDBF8C;
+  --k-tinta: #2B2118; --k-tinta-2: #5A4028;
+  /* metais e casas */
+  --k-ouro: #C99A3F; --k-ouro-claro: #E8C36A; --k-ouro-palido: #F6E3B4; --k-cobre: #B5653A;
+  --k-roxo: #6B2FA0; --k-roxo-claro: #8242BD; --k-roxo-fundo: #3A1C5C; --k-lilas: #D3B4F0;
+  --k-horda: #A8392B; --k-horda-escura: #6E2119; --k-oliva: #4E5636;
+  /* ganho e perda, um par para cada fundo */
+  --k-ganho: #36591F; --k-perda: #8A2318; --k-ganho-noite: #B5D98F; --k-perda-noite: #F5A48C;
+  /* tipografia */
+  --k-titulo: Cinzel, "Times New Roman", serif; --k-letreiro: "Cinzel Decorative", Cinzel, serif;
+  --k-texto: Alegreya, Georgia, serif; --k-sans: "Alegreya Sans", "Segoe UI", sans-serif;
+  --k-t1: 14px; --k-t2: 16px; --k-t3: 18px; --k-t4: 22px; --k-t5: 28px; --k-t6: 38px;
+  /* espaços */
+  --k-1: 4px; --k-2: 8px; --k-3: 12px; --k-4: 16px; --k-5: 24px; --k-6: 32px; --k-7: 48px;
+  /* sombras */
+  --k-som-1: 0 2px 6px rgba(12, 6, 18, .45); --k-som-2: 0 10px 28px rgba(12, 6, 18, .55); --k-som-3: 0 24px 60px rgba(8, 3, 14, .7);
+  --k-hachura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1l2-2M0 6l6-6M5 7l2-2' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* ---------- Ícone e foco ---------- */
+.k-ic { width: 1.3em; height: 1.3em; flex: none; fill: currentColor; }
+:is(.k-botao, .k-aba, .k-opcao, .k-recurso, .k-carta-verso, .k-linha, .k-retrato, .k-cartao):focus-visible { outline: 3px solid #FFE9A8; outline-offset: 2px; box-shadow: 0 0 0 7px var(--k-tinta); }
+
+/* ---------- Painel (noite) e variação de papel ---------- */
+.k-painel { --e: .3; position: relative; box-sizing: border-box; padding: var(--k-5) var(--k-5); color: var(--k-ouro-palido); font: 400 var(--k-t2)/1.4 var(--k-sans);
+  background: url(../assets/ui/couro-noite.webp) 0 0 / 360px; border: 1px solid transparent; border-radius: calc(70px * var(--e));
+  border-image: url(../assets/ui/moldura-painel.webp) 222 202 / calc(222px * var(--e)) calc(202px * var(--e)) stretch; background-clip: border-box; background-origin: border-box; box-shadow: var(--k-som-2); }
+.k-painel.papel { color: var(--k-tinta); font-family: var(--k-texto); font-size: 17px; background-image: url(../assets/ui/pergaminho.webp); background-size: 420px; }
+.k-titulo { margin: 0; font: 700 var(--k-t4)/1.15 var(--k-titulo); color: var(--k-ouro-claro); text-wrap: balance; }
+:is(.k-cartao, .k-painel.papel) .k-titulo { color: var(--k-tinta); }
+.k-sub { margin: 0; font: 700 15px/1.3 var(--k-sans); color: var(--k-ouro-claro); }
+:is(.k-cartao, .k-painel.papel) .k-sub { color: var(--k-roxo); }
+
+/* ---------- Cartão de pergaminho ----------
+   lirio (padrão) ou ginkgo. --e: .36 até uns 380 px de largura, .5 médio, .75 a partir de 800 px. */
+.k-cartao { --e: .36; --m-t: 441; --m-l: 340; --m-b: 373; --borda: calc(40px * var(--e)); position: relative; box-sizing: border-box; isolation: isolate;
+  padding: calc(120px * var(--e)) calc(96px * var(--e)) calc(130px * var(--e)); color: var(--k-tinta); font: 400 17px/1.42 var(--k-texto);
+  background: url(../assets/ui/pergaminho.webp) 0 0 / 420px; border-radius: 3px; box-shadow: inset 0 0 calc(90px * var(--e)) rgba(140, 88, 30, .42), var(--k-som-2); }
+.k-cartao::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 1px solid transparent;
+  border-image: url(../assets/ui/moldura-cartao-lirio.webp) 441 340 373 340 / calc(441px * var(--e)) calc(340px * var(--e)) calc(373px * var(--e)) stretch; }
+.k-cartao.ginkgo::after { border-image: url(../assets/ui/moldura-cartao-ginkgo.webp) 394 329 353 329 / calc(394px * var(--e)) calc(329px * var(--e)) calc(353px * var(--e)) stretch; }
+.k-cartao.medio { --e: .5; } .k-cartao.grande { --e: .75; }
+/* figura no alto, por baixo da moldura, como nas ilustrações */
+.k-cartao-arte { position: relative; z-index: 0; height: var(--alt, 190px); margin: calc((120px * var(--e) - var(--borda)) * -1) calc((96px * var(--e) - var(--borda)) * -1) 0; overflow: hidden; border-radius: calc(56px * var(--e)) calc(56px * var(--e)) 0 0; border-bottom: 2px solid var(--k-tinta); box-shadow: 0 2px 0 var(--k-ouro), 0 4px 0 var(--k-tinta); }
+.k-cartao-arte > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 35%); }
+/* ilustração inteira, com a placa do nome embaixo */
+.k-cartao.ilustrado { display: grid; align-items: end; justify-items: center; padding-bottom: calc(66px * var(--e)); }
+.k-cartao.ilustrado > .k-cartao-arte { position: absolute; inset: var(--borda); height: auto; margin: 0; border: 0; border-radius: calc(56px * var(--e)); box-shadow: none; }
+.k-cartao.ilustrado > .k-placa { z-index: 4; }
+.k-cartao-rodape { position: relative; z-index: 4; display: flex; justify-content: center; margin-top: var(--k-4); }
+
+/* ---------- Placa de nome ---------- */
+.k-placa { --h: 48px; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--k-2); box-sizing: border-box; height: var(--h); max-width: 100%; padding: 0 calc(var(--h) * .72); white-space: nowrap;
+  color: var(--k-tinta); font: 700 calc(var(--h) * .38)/1 var(--k-titulo); border: 1px solid transparent; border-image: url(../assets/ui/placa-nome.webp) 0 82 fill / 0 calc(var(--h) * .612) stretch; filter: drop-shadow(0 3px 5px rgba(12, 6, 18, .4)); }
+
+/* ---------- Botões ---------- */
+.k-botao { --b: url(../assets/ui/botao.webp); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--k-2); box-sizing: border-box; min-height: 46px; min-width: 46px; margin: 0; padding: 11px 26px 12px; cursor: pointer; text-align: center; text-decoration: none;
+  color: var(--k-ouro-palido); font: 700 15px/1.15 var(--k-titulo); text-shadow: 0 1px 2px rgba(10, 4, 16, .85); background: none; border: 1px solid transparent; border-radius: 24px / 23px;
+  border-image: var(--b) 46 82 fill / 20px 36px stretch; filter: drop-shadow(0 2px 3px rgba(12, 6, 18, .45)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.k-botao .k-ic { color: var(--k-ouro-claro); }
+.k-botao:hover { --b: url(../assets/ui/botao-hover.webp); color: #FFF3D2; }
+.k-botao:active, .k-botao[aria-pressed="true"] { --b: url(../assets/ui/botao-ativo.webp); color: var(--k-ouro-claro); }
+.k-botao:active { transform: translateY(1px); filter: none; }
+.k-botao.primario { --b: url(../assets/ui/botao-primario.webp); color: #FFF1CC; }
+.k-botao.primario:hover { --b: url(../assets/ui/botao-primario-hover.webp); }
+.k-botao.primario:active { --b: url(../assets/ui/botao-primario-ativo.webp); }
+.k-botao:is(:disabled, [aria-disabled="true"]) { --b: url(../assets/ui/botao-inativo.webp); color: #C3BBB0; cursor: not-allowed; transform: none; filter: none; }
+.k-botao.primario:is(:disabled, [aria-disabled="true"]) { --b: url(../assets/ui/botao-primario-inativo.webp); }
+.k-botao:is(:disabled, [aria-disabled="true"]) .k-ic { color: inherit; }
+.k-botao.largo { width: 100%; } .k-botao.grande { min-height: 58px; padding: 14px 40px 15px; font-size: 19px; border-image-width: 25px 45px; border-radius: 30px / 29px; }
+.k-botao.icone { padding: 0; width: 52px; min-height: 46px; } .k-botao.icone .k-ic { width: 22px; height: 22px; }
+
+/* ---------- Retratos ---------- */
+.k-retrato { --t: 112px; position: relative; display: inline-block; flex: none; box-sizing: border-box; width: var(--t); height: var(--t); padding: 0; border: 0; background: none; }
+.k-retrato > img { position: absolute; inset: 17.5%; display: block; width: 65%; height: 65%; object-fit: cover; border-radius: 50%; background: var(--k-noite-2); }
+.k-retrato::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(../assets/ui/moldura-retrato-redonda.webp) center / 100% 100% no-repeat; }
+.k-retrato.aliado::after { background-image: url(../assets/ui/moldura-retrato-redonda-aliado.webp); }
+.k-retrato.horda::after { background-image: url(../assets/ui/moldura-retrato-redonda-horda.webp); }
+.k-retrato.quadrado > img { border-radius: 2px; }
+.k-retrato.quadrado::after { background-image: url(../assets/ui/moldura-retrato-quadrada.webp); }
+.k-retrato.quadrado.aliado::after { background-image: url(../assets/ui/moldura-retrato-quadrada-aliado.webp); }
+.k-retrato.quadrado.horda::after { background-image: url(../assets/ui/moldura-retrato-quadrada-horda.webp); }
+.k-retrato.mini { --t: 60px; } .k-retrato.mini > img { inset: 14%; width: 72%; height: 72%; border-radius: 3px; }
+.k-retrato.mini::after { background-image: url(../assets/ui/moldura-retrato-mini.webp); }
+.k-retrato.mini.aliado::after { background-image: url(../assets/ui/moldura-retrato-mini-aliado.webp); }
+.k-retrato.mini.horda::after { background-image: url(../assets/ui/moldura-retrato-mini-horda.webp); }
+.k-retrato.vez { filter: drop-shadow(0 0 7px #FFD978) drop-shadow(0 0 2px #FFE9A8); }
+.k-retrato .k-num { position: absolute; right: -3px; bottom: -3px; z-index: 2; min-width: 24px; padding: 2px 5px 3px; box-sizing: border-box; text-align: center; font: 700 14px/1.15 var(--k-sans); color: var(--k-ouro-palido); background: var(--k-noite); border: 1px solid var(--k-ouro); border-radius: 9px; }
+.k-fila { display: flex; gap: var(--k-3); align-items: center; padding: var(--k-2); margin: 0; list-style: none; overflow-x: auto; } .k-fila > li { flex: none; display: flex; }
+
+/* ---------- Dica (tooltip) ---------- */
+.k-dica { position: relative; box-sizing: border-box; width: max-content; max-width: min(320px, 92vw); padding: 17px 22px 18px; color: var(--k-ouro-palido); font: 400 16px/1.38 var(--k-sans); border: 1px solid transparent;
+  border-image: url(../assets/ui/moldura-dica.webp) 46 82 fill / 19px 34px stretch; filter: drop-shadow(0 8px 16px rgba(8, 3, 14, .6)); }
+.k-dica .k-titulo { font-size: 18px; } .k-dica p { margin: var(--k-1) 0 0; } .k-dica .k-nota { color: var(--k-ouro-claro); }
+.k-dica.seta::after { content: ""; position: absolute; left: var(--seta, 50%); bottom: -7px; width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg); background: var(--k-noite); border: solid #E9BE62; border-width: 0 3px 3px 0; box-shadow: 1.5px 1.5px 0 var(--k-tinta); }
+
+/* ---------- HUD ---------- */
+.k-hud { position: relative; z-index: 5; display: flex; align-items: center; gap: var(--k-2); box-sizing: border-box; min-height: 74px; padding: 4px var(--k-5) 16px; color: var(--k-ouro-palido); font: 400 var(--k-t2)/1.15 var(--k-sans); border: solid transparent; border-width: 0 0 8px;
+  background: url(../assets/ui/faixa-hud.webp) repeat-x 0 100% / 358px 70px border-box border-box, url(../assets/ui/couro-noite.webp) 0 0 / 360px padding-box padding-box; }
+.k-hud.cantos::before, .k-hud.cantos::after { content: ""; position: absolute; top: calc(100% - 9px); width: 128px; aspect-ratio: 323 / 386; pointer-events: none; background: url(../assets/ui/canto-ginkgo.webp) center / 100% 100% no-repeat; }
+.k-hud.cantos::after { right: 3px; } .k-hud.cantos::before { left: 3px; transform: scaleX(-1); }
+.k-recursos { display: flex; gap: var(--k-1); margin: 0; padding: 0; list-style: none; }
+.k-recurso { display: grid; grid-template-columns: auto auto; column-gap: 9px; align-items: center; box-sizing: border-box; min-height: 46px; padding: 3px 13px 3px 8px; color: inherit; font: inherit; text-align: left; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.k-recurso:hover { background: rgba(232, 195, 106, .13); }
+.k-recurso .k-ic { grid-row: 1 / 3; width: 28px; height: 28px; color: var(--k-ouro-claro); filter: drop-shadow(0 1px 1px #000); }
+.k-recurso b { align-self: end; font: 700 19px/1 var(--k-sans); font-variant-numeric: tabular-nums; } .k-recurso small { align-self: start; font-size: 14px; line-height: 1.1; color: #CDBE9E; white-space: nowrap; }
+.k-espaco { flex: 1 1 auto; }
+
+/* ---------- Valores: custo, ganho e perda ---------- */
+.k-custos { display: inline-flex; flex-wrap: wrap; gap: 3px 13px; align-items: center; }
+.k-custo { display: inline-flex; align-items: center; gap: 5px; font: 700 16px/1.2 var(--k-sans); font-variant-numeric: tabular-nums; white-space: nowrap; } .k-custo .k-ic { width: 18px; height: 18px; }
+.k-custo.ganho { color: var(--k-ganho); } .k-custo.perda { color: var(--k-perda); }
+:is(.k-dica, .k-hud, .k-painel:not(.papel)) .ganho { color: var(--k-ganho-noite); } :is(.k-dica, .k-hud, .k-painel:not(.papel)) .perda { color: var(--k-perda-noite); }
+
+/* ---------- Escolhas da carta de decreto ---------- */
+.k-opcoes { display: grid; gap: 0; margin: var(--k-3) 0 0; padding: 0; list-style: none; }
+.k-opcao { position: relative; display: grid; gap: 3px; box-sizing: border-box; width: 100%; min-height: 58px; padding: 9px 12px 10px 34px; text-align: left; cursor: pointer; color: var(--k-tinta); font: 700 18px/1.2 var(--k-texto); background: none; border: 0; border-top: 1px solid rgba(90, 64, 40, .45); border-radius: 0; }
+.k-opcoes > :last-child .k-opcao, .k-opcao:last-child { border-bottom: 1px solid rgba(90, 64, 40, .45); }
+.k-opcao::before { content: ""; position: absolute; left: 12px; top: 17px; width: 9px; height: 9px; transform: rotate(45deg); border: 2px solid var(--k-roxo); }
+.k-opcao:hover, .k-opcao[aria-checked="true"] { background: rgba(107, 47, 160, .12); } .k-opcao:hover::before, .k-opcao[aria-checked="true"]::before { background: var(--k-roxo); }
+.k-opcao:active { background: rgba(107, 47, 160, .22); } .k-opcao:focus-visible { z-index: 1; outline-color: var(--k-roxo); box-shadow: none; }
+.k-opcao:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; color: var(--k-tinta-2); background: rgba(90, 64, 40, .08); } .k-opcao:is(:disabled, [aria-disabled="true"])::before { border-color: var(--k-tinta-2); background: none; }
+.k-opcao small { font: 400 15px/1.25 var(--k-sans); color: var(--k-perda); }
+.k-carta-verso { display: block; aspect-ratio: 2 / 3; padding: 0; border: 0; border-radius: 9px; background: url(../assets/ui/verso-carta.webp) center / 100% 100%; box-shadow: 0 0 0 1px var(--k-tinta), var(--k-som-2); }
+
+/* ---------- Divisor ---------- */
+.k-divisor { display: block; width: min(100%, var(--l, 420px)); height: 16px; margin: var(--k-2) auto; border: 0; background: url(../assets/ui/divisor.svg) center / 100% auto no-repeat; }
+:is(.k-cartao, .papel) .k-divisor { background-image: url(../assets/ui/divisor-tinta.svg); }
+
+/* ---------- Selos ---------- */
+.k-selo { --t: 96px; display: inline-block; flex: none; width: var(--t); height: var(--t); background: url(../assets/ui/selo-em-breve.webp) center / contain no-repeat; }
+.k-selo.vitoria { background-image: url(../assets/ui/selo-vitoria.webp); } .k-selo.derrota { background-image: url(../assets/ui/selo-derrota.webp); }
+/* região sombreada do mapa: aplicar clip-path no próprio elemento */
+.k-velado { position: absolute; inset: 0; background: var(--k-hachura) 0 0 / 5px, rgba(33, 23, 46, .72); }
+
+/* ---------- Barras de PV e Vigor ---------- */
+.k-barra { --v: 1; --cor: var(--k-horda); position: relative; display: block; box-sizing: border-box; height: 24px; min-width: 72px; padding: 2px; background: #0F0B15; border: 2px solid var(--k-ouro); border-radius: 12px / 12px; box-shadow: 0 0 0 1.5px var(--k-tinta), inset 0 0 0 1px #000; }
+.k-barra > i { display: block; height: 100%; width: calc(var(--v) * 100%); border-radius: 8px; background: var(--k-hachura) 0 0 / 5px, var(--cor); background-blend-mode: soft-light; box-shadow: inset 0 2px 0 rgba(255, 240, 205, .38), inset 0 -3px 0 rgba(0, 0, 0, .28); transition: width .35s ease-out; }
+.k-barra > span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 var(--k-sans); color: #FFF6E0; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 2px #000; }
+.k-barra.vigor { --cor: #7A45B8; } .k-barra.obra { --cor: #A8752A; } .k-barra.fina { height: 12px; padding: 1px; } .k-barra.fina > i { border-radius: 5px; }
+
+/* ---------- Abas ---------- */
+.k-abas { display: flex; gap: 2px; margin: -8px -8px 0; padding: 8px 8px 11px; overflow-x: auto; background: url(../assets/ui/divisor.svg) center bottom / 100% 16px no-repeat; }
+.k-aba { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; box-sizing: border-box; min-height: 46px; padding: 0 24px; cursor: pointer; white-space: nowrap; color: #DCCBA4; font: 700 15px/1 var(--k-titulo); background: none; border: 1px solid transparent; border-radius: 23px; }
+.k-aba:hover { color: #FFF3D2; background: rgba(232, 195, 106, .12); } .k-aba:active { background: rgba(232, 195, 106, .2); }
+.k-aba[aria-selected="true"] { color: var(--k-tinta); background: none; border-image: url(../assets/ui/placa-nome.webp) 0 82 fill / 0 28px stretch; }
+.k-aba:is(:disabled, [aria-disabled="true"]) { color: #A0948A; cursor: not-allowed; background: none; }
+:is(.k-cartao, .papel) .k-aba:not([aria-selected="true"]) { color: var(--k-tinta-2); }
+
+/* ---------- Linha de tropa ---------- */
+.k-linha { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--k-3); align-items: center; box-sizing: border-box; min-height: 76px; padding: 8px 10px; border-bottom: 1px solid rgba(201, 154, 63, .35); }
+.k-linha:hover { background: rgba(232, 195, 106, .08); } .k-linha h4 { margin: 0; font: 700 17px/1.2 var(--k-titulo); color: var(--k-ouro-palido); } .k-linha p { margin: 0; font-size: 15px; color: #CDBE9E; }
+.k-qtd { display: inline-flex; align-items: center; gap: 4px; } .k-qtd output { min-width: 38px; text-align: center; font: 700 20px/1 var(--k-sans); font-variant-numeric: tabular-nums; }
+
+/* ---------- Tapetes nas laterais e estandarte ---------- */
+.k-tapete { position: absolute; top: 0; bottom: 0; z-index: 1; width: var(--l, 92px); pointer-events: none; background: url(../assets/ui/tapete-cormyr.webp) center top / 100% auto repeat-y; box-shadow: 0 0 0 2px var(--k-tinta), 0 0 26px rgba(8, 3, 14, .75); }
+.k-tapete.horda { background-image: url(../assets/ui/tapete-horda.webp); } .k-tapete.esq { left: 0; } .k-tapete.dir { right: 0; }
+@media (max-width: 899px) { .k-tapete { width: var(--l-menor, 34px); } }
+.k-estandarte { --l: 150px; position: relative; display: block; width: var(--l); margin: 0; padding-top: 9px; filter: drop-shadow(0 10px 14px rgba(8, 3, 14, .6)); }
+.k-estandarte::before { content: ""; position: absolute; left: -12px; right: -12px; top: 3px; z-index: 1; height: 11px; border-radius: 6px; background: linear-gradient(#F6DC96 0 25%, #C99A3F 25% 65%, #7C5520 65%); box-shadow: 0 0 0 1.5px var(--k-tinta); }
+.k-estandarte > img { display: block; width: 100%; height: auto; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 91%, 0 100%); }
+
+/* ---------- Logotipo (texto de verdade) ---------- */
+.k-logo { display: grid; justify-items: center; width: min(100%, var(--l, 860px)); margin: 0 auto; container-type: inline-size; text-align: center; }
+.k-logo > img { display: block; width: 84%; height: auto; }
+.k-logo > h1 { margin: 1.2cqw 0 0; font: 700 8.7cqw/1 var(--k-letreiro); white-space: nowrap; color: #F0CE78; text-shadow: 0 0 .5px var(--k-noite), .03em .03em 0 var(--k-noite), -.02em -.02em 0 var(--k-noite), .03em -.02em 0 var(--k-noite), -.02em .03em 0 var(--k-noite), 0 .1em .28em rgba(8, 3, 14, .75); }
+.k-logo.duas > h1 { font-size: 11.6cqw; line-height: .98; letter-spacing: .015em; } .k-logo.duas > h1 > span { display: block; } .k-logo.duas > p { margin-top: .6cqw; font-size: max(16px, 3.7cqw); }
+.k-logo > p { margin: 1.6cqw 0 0; font: 600 max(15px, 3cqw)/1.2 var(--k-titulo); color: #F6E8C8; text-shadow: 0 0 5px var(--k-noite), 0 1px 3px var(--k-noite), 0 0 10px var(--k-noite); }
+:is(.k-cartao, .papel) .k-logo > h1 { color: var(--k-roxo); text-shadow: none; } :is(.k-cartao, .papel) .k-logo > p { color: var(--k-tinta); text-shadow: none; }
+
+/* ---------- Cena: pintura ao fundo, fala sobre papel ---------- */
+.k-cena { position: relative; display: grid; align-content: end; justify-items: center; box-sizing: border-box; min-height: 100%; padding: var(--k-5); overflow: hidden; background: var(--k-noite); isolation: isolate; }
+.k-cena-fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 40%); }
+.k-cena::before { content: ""; position: absolute; inset: 0; z-index: -1; box-shadow: inset 0 -120px 130px -40px rgba(23, 19, 31, .9), inset 0 0 110px rgba(23, 19, 31, .7); }
+.k-fala { margin: 0; font: italic 500 clamp(20px, 2.2vw, 26px)/1.32 var(--k-texto); text-wrap: balance; } .k-fala::before { content: "\201C"; } .k-fala::after { content: "\201D"; }
+
+@media (max-width: 720px) {
+  .k-cartao.medio, .k-cartao.grande { --e: .4; }
+  .k-hud { padding-inline: var(--k-1) var(--k-2); gap: 0; } .k-recursos { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .k-recurso { min-width: 44px; padding: 3px 6px 3px 3px; column-gap: 4px; } .k-recurso .k-ic { grid-row: auto; width: 21px; height: 21px; } .k-recurso b { align-self: center; font-size: 17px; } .k-recurso small { display: none; }
+  .k-hud .k-botao { flex: none; max-width: 124px; padding-inline: 16px; font-size: 14px; text-wrap: balance; }
+  .k-hud.cantos::before, .k-hud.cantos::after { width: 78px; }
+  .k-linha { grid-template-columns: auto minmax(0, 1fr); } .k-linha > .k-qtd { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .k-barra > i { transition: none; } .k-botao:active { transform: none; } }

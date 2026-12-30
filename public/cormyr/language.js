@@ -48,6 +48,7 @@
     'Abrir em tela cheia':['Open full screen','Abrir en pantalla completa','Im Vollbild öffnen'],
     'Constituição de Cormyr':['Constitution of Cormyr','Constitución de Cormyr','Verfassung von Cormyr'],
     'Músicas':['Music','Música','Musik'],
+    'Guerras Cormyrianas':['Cormyrian Wars','Guerras Cormyrianas','Kriege von Cormyr'],
     'Eventos':['Events','Eventos','Ereignisse'],
     'Aventuras':['Adventures','Aventuras','Abenteuer'],
     'SEGUNDA TEMPORADA':['SECOND SEASON','SEGUNDA TEMPORADA','ZWEITE SAISON'],

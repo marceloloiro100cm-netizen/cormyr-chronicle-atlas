@@ -36,12 +36,16 @@ function Auth() {
  useEffect(()=>{const notice=takeLoginMessage();if(notice)setMessage(notice);},[]);
  const [busy,setBusy] = useState(false);
  // Depois do login, volta à tela da área interna que a pessoa tentou abrir
- // (link de outra guia ou enviado no grupo). Só aceita /firebase-access.
+ // (link de outra guia ou enviado no grupo). Só aceita /firebase-access e a
+ // página do jogo; as duas conferem o acesso de novo no servidor.
  const {next} = Route.useSearch();
  const insideSearch = next.startsWith('/firebase-access?')
   ? Object.fromEntries([...new URLSearchParams(next.slice('/firebase-access?'.length))].slice(0,20))
   : null;
- const goInside = () => insideSearch
+ const toGame = next === '/guerras-cormyrianas';
+ const goInside = () => toGame
+  ? navigate({to:'/guerras-cormyrianas',replace:true})
+  : insideSearch
   ? navigate({to:'/firebase-access',search:insideSearch as never})
   : navigate({to:'/firebase-access'});
 
@@ -76,7 +80,7 @@ function Auth() {
    signedIn = true;
    setPassword('');
    // Pré-carrega o chunk do Conselho em paralelo com a navegação para /firebase-access.
-   void import('@/components/firebase/FirebaseCampaignWorkspace');
+   if(!toGame)void import('@/components/firebase/FirebaseCampaignWorkspace');
    // The Firebase-only destination independently verifies UID, profile,
    // House scope and runtime; this page never grants a role or a House.
    await goInside();
@@ -95,7 +99,7 @@ function Auth() {
    if(!auth)throw Error('Firebase Auth indisponível');
    await auth.signInWithGoogleIdToken(credential,window.location.origin+'/auth');
    signedIn=true;
-   void import('@/components/firebase/FirebaseCampaignWorkspace');
+   if(!toGame)void import('@/components/firebase/FirebaseCampaignWorkspace');
    await goInside();
   }catch(e){
    if(signedIn)auth?.signOut();
@@ -115,7 +119,7 @@ function Auth() {
    const popupSession=await signInWithGooglePopup();
    auth.acceptExternalSession(popupSession);
    signedIn=true;
-   void import('@/components/firebase/FirebaseCampaignWorkspace');
+   if(!toGame)void import('@/components/firebase/FirebaseCampaignWorkspace');
    await goInside();
   }catch(e){
    if(signedIn)auth?.signOut();

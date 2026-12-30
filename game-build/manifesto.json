@@ -1,0 +1,1569 @@
+{
+ "versao": "a3fb2d561f48",
+ "bytes": 25240301,
+ "campanhas": [
+  "marcha-de-ferro"
+ ],
+ "arquivos": {
+  "LICENSE": {
+   "bytes": 35802
+  },
+  "assets/CREDITS.md": {
+   "bytes": 85640
+  },
+  "assets/art/cavaleiro-moinho.webp": {
+   "bytes": 17140
+  },
+  "assets/art/cena-caderno.webp": {
+   "bytes": 115038
+  },
+  "assets/art/cena-campo.webp": {
+   "bytes": 103604
+  },
+  "assets/art/cena-cisterna.webp": {
+   "bytes": 34062
+  },
+  "assets/art/cena-cobrador.webp": {
+   "bytes": 67726
+  },
+  "assets/art/cena-colheita.webp": {
+   "bytes": 164904
+  },
+  "assets/art/cena-comboio.webp": {
+   "bytes": 99594
+  },
+  "assets/art/cena-copo-chuva.webp": {
+   "bytes": 83246
+  },
+  "assets/art/cena-copo-raspada.webp": {
+   "bytes": 83116
+  },
+  "assets/art/cena-copo.webp": {
+   "bytes": 82106
+  },
+  "assets/art/cena-corda.webp": {
+   "bytes": 61074
+  },
+  "assets/art/cena-dragao.webp": {
+   "bytes": 77064
+  },
+  "assets/art/cena-fortaleza.webp": {
+   "bytes": 67922
+  },
+  "assets/art/cena-grifo.webp": {
+   "bytes": 75230
+  },
+  "assets/art/cena-interior.webp": {
+   "bytes": 50738
+  },
+  "assets/art/cena-lanterna.webp": {
+   "bytes": 68026
+  },
+  "assets/art/cena-linha.webp": {
+   "bytes": 81494
+  },
+  "assets/art/cena-mastros.webp": {
+   "bytes": 47250
+  },
+  "assets/art/cena-noite.webp": {
+   "bytes": 36120
+  },
+  "assets/art/cena-ovos.webp": {
+   "bytes": 46864
+  },
+  "assets/art/cena-pasto.webp": {
+   "bytes": 82398
+  },
+  "assets/art/cena-persuasao.webp": {
+   "bytes": 124840
+  },
+  "assets/art/cena-piada.webp": {
+   "bytes": 61112
+  },
+  "assets/art/cena-picos.webp": {
+   "bytes": 63558
+  },
+  "assets/art/cena-poco-holt.webp": {
+   "bytes": 245460
+  },
+  "assets/art/cena-poco.webp": {
+   "bytes": 47476
+  },
+  "assets/art/cena-portao.webp": {
+   "bytes": 185548
+  },
+  "assets/art/cena-rei.webp": {
+   "bytes": 66524
+  },
+  "assets/art/cena-ruina.webp": {
+   "bytes": 108528
+  },
+  "assets/art/cena-sapador.webp": {
+   "bytes": 51896
+  },
+  "assets/art/cena-tunel.webp": {
+   "bytes": 36266
+  },
+  "assets/art/cena-vayle.webp": {
+   "bytes": 151258
+  },
+  "assets/art/cena-vespera.webp": {
+   "bytes": 204154
+  },
+  "assets/art/guerreiro-solitario.webp": {
+   "bytes": 40190
+  },
+  "assets/art/muralha-inverno.webp": {
+   "bytes": 36756
+  },
+  "assets/art/queda-da-cidade.webp": {
+   "bytes": 74782
+  },
+  "assets/art/retirada.webp": {
+   "bytes": 72432
+  },
+  "assets/art/titulo-estandartes.webp": {
+   "bytes": 21486
+  },
+  "assets/audio/anao-dor.mp3": {
+   "bytes": 3596
+  },
+  "assets/audio/anao-morte.mp3": {
+   "bytes": 11328
+  },
+  "assets/audio/arco.mp3": {
+   "bytes": 6522
+  },
+  "assets/audio/asas.mp3": {
+   "bytes": 5059
+  },
+  "assets/audio/bau.mp3": {
+   "bytes": 4223
+  },
+  "assets/audio/besta.mp3": {
+   "bytes": 4641
+  },
+  "assets/audio/cavalo-dor.mp3": {
+   "bytes": 7149
+  },
+  "assets/audio/cavalo-galope.mp3": {
+   "bytes": 7776
+  },
+  "assets/audio/clique.mp3": {
+   "bytes": 3805
+  },
+  "assets/audio/cura.mp3": {
+   "bytes": 6940
+  },
+  "assets/audio/derrota.mp3": {
+   "bytes": 85465
+  },
+  "assets/audio/dragao-cauda.mp3": {
+   "bytes": 5268
+  },
+  "assets/audio/dragao-dor.mp3": {
+   "bytes": 12164
+  },
+  "assets/audio/dragao-rugido.mp3": {
+   "bytes": 36616
+  },
+  "assets/audio/drake-dor.mp3": {
+   "bytes": 8612
+  },
+  "assets/audio/drake-morte.mp3": {
+   "bytes": 18434
+  },
+  "assets/audio/erro-golpe.mp3": {
+   "bytes": 1715
+  },
+  "assets/audio/espada-1.mp3": {
+   "bytes": 4014
+  },
+  "assets/audio/esqueleto-golpe.mp3": {
+   "bytes": 3596
+  },
+  "assets/audio/explosao.mp3": {
+   "bytes": 16762
+  },
+  "assets/audio/fanfarra.mp3": {
+   "bytes": 16553
+  },
+  "assets/audio/fogo.mp3": {
+   "bytes": 7567
+  },
+  "assets/audio/garras.mp3": {
+   "bytes": 3596
+  },
+  "assets/audio/goblin-dor.mp3": {
+   "bytes": 2551
+  },
+  "assets/audio/goblin-morte.mp3": {
+   "bytes": 6940
+  },
+  "assets/audio/grifo-dor.mp3": {
+   "bytes": 7149
+  },
+  "assets/audio/grifo-morte.mp3": {
+   "bytes": 16344
+  },
+  "assets/audio/humano-dor-1.mp3": {
+   "bytes": 3805
+  },
+  "assets/audio/humano-dor-2.mp3": {
+   "bytes": 3596
+  },
+  "assets/audio/humano-morte-1.mp3": {
+   "bytes": 6940
+  },
+  "assets/audio/humano-morte-2.mp3": {
+   "bytes": 4641
+  },
+  "assets/audio/lamento-espectro.mp3": {
+   "bytes": 7358
+  },
+  "assets/audio/lanca.mp3": {
+   "bytes": 3387
+  },
+  "assets/audio/maca.mp3": {
+   "bytes": 5686
+  },
+  "assets/audio/machado.mp3": {
+   "bytes": 2551
+  },
+  "assets/audio/magia-negra.mp3": {
+   "bytes": 8821
+  },
+  "assets/audio/magia-sagrada.mp3": {
+   "bytes": 13209
+  },
+  "assets/audio/mordida.mp3": {
+   "bytes": 6104
+  },
+  "assets/audio/musica-batalha.mp3": {
+   "bytes": 741661
+  },
+  "assets/audio/musica-deserto.mp3": {
+   "bytes": 575784
+  },
+  "assets/audio/musica-mapa.mp3": {
+   "bytes": 517531
+  },
+  "assets/audio/ogro-dor.mp3": {
+   "bytes": 4432
+  },
+  "assets/audio/ogro-morte.mp3": {
+   "bytes": 5059
+  },
+  "assets/audio/orc-dor-2.mp3": {
+   "bytes": 4432
+  },
+  "assets/audio/orc-dor.mp3": {
+   "bytes": 3178
+  },
+  "assets/audio/orc-morte-2.mp3": {
+   "bytes": 6522
+  },
+  "assets/audio/orc-morte.mp3": {
+   "bytes": 5477
+  },
+  "assets/audio/ouro.mp3": {
+   "bytes": 14254
+  },
+  "assets/audio/pedra-arremesso.mp3": {
+   "bytes": 18225
+  },
+  "assets/audio/raio.mp3": {
+   "bytes": 28674
+  },
+  "assets/audio/rajada-vento.mp3": {
+   "bytes": 10910
+  },
+  "assets/audio/selecionar.mp3": {
+   "bytes": 3805
+  },
+  "assets/audio/tambores-guerra.mp3": {
+   "bytes": 151816
+  },
+  "assets/audio/troll-dor.mp3": {
+   "bytes": 5895
+  },
+  "assets/audio/troll-morte.mp3": {
+   "bytes": 10910
+  },
+  "assets/audio/trompa-batalha.mp3": {
+   "bytes": 26166
+  },
+  "assets/audio/trompa-vitoria.mp3": {
+   "bytes": 35988
+  },
+  "assets/audio/trovao.mp3": {
+   "bytes": 40795
+  },
+  "assets/audio/turno-sino.mp3": {
+   "bytes": 16971
+  },
+  "assets/audio/vento-deserto.mp3": {
+   "bytes": 168455
+  },
+  "assets/audio/vitoria.mp3": {
+   "bytes": 55163
+  },
+  "assets/audio/worg-morte.mp3": {
+   "bytes": 10075
+  },
+  "assets/audio/worg-rosnado-2.mp3": {
+   "bytes": 6522
+  },
+  "assets/audio/worg-rosnado.mp3": {
+   "bytes": 8403
+  },
+  "assets/casas/braelbane-bandeira.webp": {
+   "bytes": 127342
+  },
+  "assets/casas/braelbane-castelo.webp": {
+   "bytes": 413440
+  },
+  "assets/casas/braelbane-emblema.webp": {
+   "bytes": 27134
+  },
+  "assets/casas/braelbane-lorde.webp": {
+   "bytes": 259288
+  },
+  "assets/casas/braelbane-rosto.webp": {
+   "bytes": 31574
+  },
+  "assets/casas/downshield-bandeira.webp": {
+   "bytes": 110228
+  },
+  "assets/casas/downshield-castelo.webp": {
+   "bytes": 423818
+  },
+  "assets/casas/downshield-emblema.webp": {
+   "bytes": 23436
+  },
+  "assets/casas/downshield-lorde.webp": {
+   "bytes": 241670
+  },
+  "assets/casas/downshield-rosto.webp": {
+   "bytes": 31086
+  },
+  "assets/casas/hammerfalling-bandeira.webp": {
+   "bytes": 113442
+  },
+  "assets/casas/hammerfalling-castelo.webp": {
+   "bytes": 423020
+  },
+  "assets/casas/hammerfalling-emblema.webp": {
+   "bytes": 22732
+  },
+  "assets/casas/hammerfalling-lorde.webp": {
+   "bytes": 331112
+  },
+  "assets/casas/hammerfalling-rosto.webp": {
+   "bytes": 38368
+  },
+  "assets/casas/helstallion-bandeira.webp": {
+   "bytes": 115784
+  },
+  "assets/casas/helstallion-castelo.webp": {
+   "bytes": 430644
+  },
+  "assets/casas/helstallion-emblema.webp": {
+   "bytes": 24486
+  },
+  "assets/casas/helstallion-lorde.webp": {
+   "bytes": 260434
+  },
+  "assets/casas/helstallion-rosto.webp": {
+   "bytes": 32518
+  },
+  "assets/casas/indesm-bandeira.webp": {
+   "bytes": 119464
+  },
+  "assets/casas/indesm-castelo.webp": {
+   "bytes": 452906
+  },
+  "assets/casas/indesm-emblema.webp": {
+   "bytes": 22148
+  },
+  "assets/casas/indesm-lorde.webp": {
+   "bytes": 280104
+  },
+  "assets/casas/indesm-rosto.webp": {
+   "bytes": 32308
+  },
+  "assets/casas/misrim-bandeira.webp": {
+   "bytes": 121554
+  },
+  "assets/casas/misrim-castelo.webp": {
+   "bytes": 202086
+  },
+  "assets/casas/misrim-emblema.webp": {
+   "bytes": 28066
+  },
+  "assets/casas/misrim-lorde.webp": {
+   "bytes": 103706
+  },
+  "assets/casas/misrim-rosto.webp": {
+   "bytes": 15124
+  },
+  "assets/casas/phelles-emblema.webp": {
+   "bytes": 15014
+  },
+  "assets/casas/rowanmantle-bandeira.webp": {
+   "bytes": 120638
+  },
+  "assets/casas/rowanmantle-castelo.webp": {
+   "bytes": 449292
+  },
+  "assets/casas/rowanmantle-emblema.webp": {
+   "bytes": 23348
+  },
+  "assets/casas/rowanmantle-lorde.webp": {
+   "bytes": 251584
+  },
+  "assets/casas/rowanmantle-rosto.webp": {
+   "bytes": 26816
+  },
+  "assets/casas/sorndrake-bandeira.webp": {
+   "bytes": 137502
+  },
+  "assets/casas/sorndrake-castelo.webp": {
+   "bytes": 343860
+  },
+  "assets/casas/sorndrake-emblema.webp": {
+   "bytes": 29094
+  },
+  "assets/casas/sorndrake-lorde.webp": {
+   "bytes": 304742
+  },
+  "assets/casas/sorndrake-rosto.webp": {
+   "bytes": 37222
+  },
+  "assets/fx/aura-luz.webp": {
+   "bytes": 17322
+  },
+  "assets/fx/aura-sombria.webp": {
+   "bytes": 17980
+  },
+  "assets/fx/bola-de-fogo.webp": {
+   "bytes": 4788
+  },
+  "assets/fx/cura.webp": {
+   "bytes": 26708
+  },
+  "assets/fx/explosao-fogo.webp": {
+   "bytes": 65714
+  },
+  "assets/fx/flecha-fogo.webp": {
+   "bytes": 690
+  },
+  "assets/fx/flecha-osso.webp": {
+   "bytes": 272
+  },
+  "assets/fx/flecha.webp": {
+   "bytes": 318
+  },
+  "assets/fx/fogueira-loop.webp": {
+   "bytes": 23254
+  },
+  "assets/fx/fx.json": {
+   "bytes": 2762
+  },
+  "assets/fx/gelo-impacto.webp": {
+   "bytes": 28196
+  },
+  "assets/fx/halo-sagrado.webp": {
+   "bytes": 12494
+  },
+  "assets/fx/labareda.webp": {
+   "bytes": 38464
+  },
+  "assets/fx/lanca.webp": {
+   "bytes": 308
+  },
+  "assets/fx/luz-sagrada.webp": {
+   "bytes": 70188
+  },
+  "assets/fx/magia-negra.webp": {
+   "bytes": 10668
+  },
+  "assets/fx/magia-sombria.webp": {
+   "bytes": 8026
+  },
+  "assets/fx/missil-arcano-impacto.webp": {
+   "bytes": 19578
+  },
+  "assets/fx/missil-arcano.webp": {
+   "bytes": 2270
+  },
+  "assets/fx/missil-gelo.webp": {
+   "bytes": 1162
+  },
+  "assets/fx/missil-sombrio.webp": {
+   "bytes": 1066
+  },
+  "assets/fx/pedra.webp": {
+   "bytes": 272
+  },
+  "assets/fx/raio-1.webp": {
+   "bytes": 54194
+  },
+  "assets/fx/raio-2.webp": {
+   "bytes": 64276
+  },
+  "assets/fx/sopro-dragao.webp": {
+   "bytes": 37546
+  },
+  "assets/fx/teleporte.webp": {
+   "bytes": 9208
+  },
+  "assets/icons/acampamento.svg": {
+   "bytes": 935
+  },
+  "assets/icons/ajuda.svg": {
+   "bytes": 626
+  },
+  "assets/icons/alcance.svg": {
+   "bytes": 675
+  },
+  "assets/icons/anel-de-fogo.svg": {
+   "bytes": 1518
+  },
+  "assets/icons/armadura.svg": {
+   "bytes": 2684
+  },
+  "assets/icons/arqueiros.svg": {
+   "bytes": 854
+  },
+  "assets/icons/ataque.svg": {
+   "bytes": 1295
+  },
+  "assets/icons/atordoado.svg": {
+   "bytes": 1252
+  },
+  "assets/icons/automatico.svg": {
+   "bytes": 1296
+  },
+  "assets/icons/avancar.svg": {
+   "bytes": 402
+  },
+  "assets/icons/bandeira.svg": {
+   "bytes": 880
+  },
+  "assets/icons/bencao.svg": {
+   "bytes": 1326
+  },
+  "assets/icons/bola-de-fogo.svg": {
+   "bytes": 4545
+  },
+  "assets/icons/bota.svg": {
+   "bytes": 1468
+  },
+  "assets/icons/bussola.svg": {
+   "bytes": 1509
+  },
+  "assets/icons/calendario.svg": {
+   "bytes": 929
+  },
+  "assets/icons/campo-de-tiro.svg": {
+   "bytes": 1239
+  },
+  "assets/icons/cancelar.svg": {
+   "bytes": 629
+  },
+  "assets/icons/carga.svg": {
+   "bytes": 5604
+  },
+  "assets/icons/carregar.svg": {
+   "bytes": 1222
+  },
+  "assets/icons/castelo.svg": {
+   "bytes": 912
+  },
+  "assets/icons/cavalaria.svg": {
+   "bytes": 1775
+  },
+  "assets/icons/cavaleiro.svg": {
+   "bytes": 1010
+  },
+  "assets/icons/caveira.svg": {
+   "bytes": 701
+  },
+  "assets/icons/cerco.svg": {
+   "bytes": 1518
+  },
+  "assets/icons/chefe.svg": {
+   "bytes": 3186
+  },
+  "assets/icons/combate.svg": {
+   "bytes": 1235
+  },
+  "assets/icons/comida.svg": {
+   "bytes": 3738
+  },
+  "assets/icons/confirmar.svg": {
+   "bytes": 264
+  },
+  "assets/icons/conselho.svg": {
+   "bytes": 1796
+  },
+  "assets/icons/contra-ataque.svg": {
+   "bytes": 844
+  },
+  "assets/icons/coroa.svg": {
+   "bytes": 1590
+  },
+  "assets/icons/cura.svg": {
+   "bytes": 980
+  },
+  "assets/icons/dano.svg": {
+   "bytes": 1044
+  },
+  "assets/icons/decreto.svg": {
+   "bytes": 2593
+  },
+  "assets/icons/defender.svg": {
+   "bytes": 1827
+  },
+  "assets/icons/defesa.svg": {
+   "bytes": 612
+  },
+  "assets/icons/demonio.svg": {
+   "bytes": 2363
+  },
+  "assets/icons/energia.svg": {
+   "bytes": 571
+  },
+  "assets/icons/engrenagem.svg": {
+   "bytes": 1632
+  },
+  "assets/icons/erguer-mortos.svg": {
+   "bytes": 1614
+  },
+  "assets/icons/escrever.svg": {
+   "bytes": 2064
+  },
+  "assets/icons/escudo-magico.svg": {
+   "bytes": 1248
+  },
+  "assets/icons/escudo-quebrado.svg": {
+   "bytes": 1253
+  },
+  "assets/icons/esperar.svg": {
+   "bytes": 620
+  },
+  "assets/icons/espiar.svg": {
+   "bytes": 3570
+  },
+  "assets/icons/estabulo.svg": {
+   "bytes": 601
+  },
+  "assets/icons/estandarte.svg": {
+   "bytes": 288
+  },
+  "assets/icons/exercito.svg": {
+   "bytes": 1405
+  },
+  "assets/icons/experiencia.svg": {
+   "bytes": 537
+  },
+  "assets/icons/fe.svg": {
+   "bytes": 865
+  },
+  "assets/icons/ferro.svg": {
+   "bytes": 605
+  },
+  "assets/icons/flanquear.svg": {
+   "bytes": 2332
+  },
+  "assets/icons/forja.svg": {
+   "bytes": 470
+  },
+  "assets/icons/gelo.svg": {
+   "bytes": 2380
+  },
+  "assets/icons/general.svg": {
+   "bytes": 1318
+  },
+  "assets/icons/hospital.svg": {
+   "bytes": 355
+  },
+  "assets/icons/igreja.svg": {
+   "bytes": 1380
+  },
+  "assets/icons/infantaria.svg": {
+   "bytes": 959
+  },
+  "assets/icons/influencia.svg": {
+   "bytes": 2126
+  },
+  "assets/icons/informacao.svg": {
+   "bytes": 670
+  },
+  "assets/icons/iniciativa.svg": {
+   "bytes": 529
+  },
+  "assets/icons/jogar.svg": {
+   "bytes": 291
+  },
+  "assets/icons/justica.svg": {
+   "bytes": 1167
+  },
+  "assets/icons/livro.svg": {
+   "bytes": 1152
+  },
+  "assets/icons/logistica.svg": {
+   "bytes": 2454
+  },
+  "assets/icons/luz-sagrada.svg": {
+   "bytes": 1841
+  },
+  "assets/icons/madeira.svg": {
+   "bytes": 6108
+  },
+  "assets/icons/magia.svg": {
+   "bytes": 1254
+  },
+  "assets/icons/magos.svg": {
+   "bytes": 2258
+  },
+  "assets/icons/mana.svg": {
+   "bytes": 1333
+  },
+  "assets/icons/mapa.svg": {
+   "bytes": 2125
+  },
+  "assets/icons/marcador.svg": {
+   "bytes": 427
+  },
+  "assets/icons/materiais.svg": {
+   "bytes": 643
+  },
+  "assets/icons/medalha.svg": {
+   "bytes": 893
+  },
+  "assets/icons/medo.svg": {
+   "bytes": 1329
+  },
+  "assets/icons/mercado.svg": {
+   "bytes": 838
+  },
+  "assets/icons/meteoro.svg": {
+   "bytes": 1052
+  },
+  "assets/icons/mina.svg": {
+   "bytes": 1019
+  },
+  "assets/icons/moral.svg": {
+   "bytes": 1051
+  },
+  "assets/icons/municao.svg": {
+   "bytes": 1499
+  },
+  "assets/icons/muralha.svg": {
+   "bytes": 587
+  },
+  "assets/icons/nivel.svg": {
+   "bytes": 300
+  },
+  "assets/icons/objetivo.svg": {
+   "bytes": 753
+  },
+  "assets/icons/oficina.svg": {
+   "bytes": 1611
+  },
+  "assets/icons/ouro.svg": {
+   "bytes": 1056
+  },
+  "assets/icons/pergaminho.svg": {
+   "bytes": 1948
+  },
+  "assets/icons/portal.svg": {
+   "bytes": 1902
+  },
+  "assets/icons/portao.svg": {
+   "bytes": 1342
+  },
+  "assets/icons/proximo.svg": {
+   "bytes": 357
+  },
+  "assets/icons/quartel.svg": {
+   "bytes": 290
+  },
+  "assets/icons/raio.svg": {
+   "bytes": 1706
+  },
+  "assets/icons/recrutas.svg": {
+   "bytes": 893
+  },
+  "assets/icons/ressurreicao.svg": {
+   "bytes": 811
+  },
+  "assets/icons/retirada.svg": {
+   "bytes": 463
+  },
+  "assets/icons/ruinas.svg": {
+   "bytes": 1047
+  },
+  "assets/icons/salvar.svg": {
+   "bytes": 1232
+  },
+  "assets/icons/sangramento.svg": {
+   "bytes": 947
+  },
+  "assets/icons/som-ligado.svg": {
+   "bytes": 927
+  },
+  "assets/icons/sorte.svg": {
+   "bytes": 1298
+  },
+  "assets/icons/sprite.svg": {
+   "bytes": 173439
+  },
+  "assets/icons/tempestade.svg": {
+   "bytes": 866
+  },
+  "assets/icons/torre-de-mago.svg": {
+   "bytes": 421
+  },
+  "assets/icons/torre.svg": {
+   "bytes": 666
+  },
+  "assets/icons/velocidade.svg": {
+   "bytes": 1461
+  },
+  "assets/icons/veneno.svg": {
+   "bytes": 2469
+  },
+  "assets/icons/vida.svg": {
+   "bytes": 311
+  },
+  "assets/icons/vila.svg": {
+   "bytes": 837
+  },
+  "assets/icons/voar.svg": {
+   "bytes": 2243
+  },
+  "assets/licenses/GPL-2.0.txt": {
+   "bytes": 18011
+  },
+  "assets/licenses/GPL-3.0.txt": {
+   "bytes": 35802
+  },
+  "assets/licenses/OFL-alegreya.txt": {
+   "bytes": 4395
+  },
+  "assets/licenses/OFL-alegreyasans.txt": {
+   "bytes": 4405
+  },
+  "assets/licenses/OFL-cinzel.txt": {
+   "bytes": 4383
+  },
+  "assets/licenses/OFL-cinzeldecorative.txt": {
+   "bytes": 4393
+  },
+  "assets/licenses/game-icons-license.txt": {
+   "bytes": 1421
+  },
+  "assets/map/acampamento.webp": {
+   "bytes": 4678
+  },
+  "assets/map/altar-maligno.webp": {
+   "bytes": 4270
+  },
+  "assets/map/bau.webp": {
+   "bytes": 2678
+  },
+  "assets/map/cabana.webp": {
+   "bytes": 7946
+  },
+  "assets/map/castelo-ruina.webp": {
+   "bytes": 54190
+  },
+  "assets/map/cidade-2.webp": {
+   "bytes": 6366
+  },
+  "assets/map/cidade-ruina.webp": {
+   "bytes": 7512
+  },
+  "assets/map/cidade.webp": {
+   "bytes": 6778
+  },
+  "assets/map/cormyr-sombra.webp": {
+   "bytes": 264742
+  },
+  "assets/map/cormyr.webp": {
+   "bytes": 465462
+  },
+  "assets/map/covil-de-ossos.webp": {
+   "bytes": 5890
+  },
+  "assets/map/covil-vidro.webp": {
+   "bytes": 41092
+  },
+  "assets/map/estandarte-cormyr.webp": {
+   "bytes": 16838
+  },
+  "assets/map/estandarte-horda.webp": {
+   "bytes": 15224
+  },
+  "assets/map/estandarte-inimigo.webp": {
+   "bytes": 3126
+  },
+  "assets/map/estandarte-livre.webp": {
+   "bytes": 13658
+  },
+  "assets/map/estandarte-phelles.webp": {
+   "bytes": 17230
+  },
+  "assets/map/farol-torre.webp": {
+   "bytes": 4854
+  },
+  "assets/map/fortaleza-demoniaca.webp": {
+   "bytes": 54232
+  },
+  "assets/map/forte-3.webp": {
+   "bytes": 57644
+  },
+  "assets/map/fortim-ruina.webp": {
+   "bytes": 19040
+  },
+  "assets/map/fortim.webp": {
+   "bytes": 17896
+  },
+  "assets/map/igreja-aldeia.webp": {
+   "bytes": 7388
+  },
+  "assets/map/marco-black-crater.webp": {
+   "bytes": 21440
+  },
+  "assets/map/marco-covil-grinnsira.webp": {
+   "bytes": 23284
+  },
+  "assets/map/marco-gnoll-pass.webp": {
+   "bytes": 18112
+  },
+  "assets/map/marco-portal-netherese.webp": {
+   "bytes": 19284
+  },
+  "assets/map/marco-startop-peak.webp": {
+   "bytes": 19770
+  },
+  "assets/map/marco-wyvernwatch.webp": {
+   "bytes": 23066
+  },
+  "assets/map/mina.webp": {
+   "bytes": 9134
+  },
+  "assets/map/moinho-abandonado.webp": {
+   "bytes": 6896
+  },
+  "assets/map/moinho.webp": {
+   "bytes": 6478
+  },
+  "assets/map/monolito.webp": {
+   "bytes": 5428
+  },
+  "assets/map/ocupado.webp": {
+   "bytes": 63570
+  },
+  "assets/map/oficina.webp": {
+   "bytes": 6758
+  },
+  "assets/map/placa.webp": {
+   "bytes": 4072
+  },
+  "assets/map/ruinas.webp": {
+   "bytes": 8264
+  },
+  "assets/map/stonelands-1455.webp": {
+   "bytes": 819706
+  },
+  "assets/map/stonelands-sombra.webp": {
+   "bytes": 477272
+  },
+  "assets/map/stonelands.webp": {
+   "bytes": 1298002
+  },
+  "assets/map/templo.webp": {
+   "bytes": 5606
+  },
+  "assets/map/tenda-de-guerra.webp": {
+   "bytes": 7720
+  },
+  "assets/map/tenda-mercado.webp": {
+   "bytes": 6240
+  },
+  "assets/map/torre-redonda.webp": {
+   "bytes": 6566
+  },
+  "assets/map/vila-2.webp": {
+   "bytes": 8290
+  },
+  "assets/map/vila-queimada-2.webp": {
+   "bytes": 8028
+  },
+  "assets/map/vila-queimada.webp": {
+   "bytes": 7886
+  },
+  "assets/map/vila.webp": {
+   "bytes": 6518
+  },
+  "assets/olivier/conselho-largo.webp": {
+   "bytes": 155590
+  },
+  "assets/olivier/mapa.webp": {
+   "bytes": 254410
+  },
+  "assets/olivier/muralha-largo.webp": {
+   "bytes": 125250
+  },
+  "assets/olivier/neve.webp": {
+   "bytes": 199160
+  },
+  "assets/olivier/rosto-ira.webp": {
+   "bytes": 25164
+  },
+  "assets/olivier/rosto.webp": {
+   "bytes": 25978
+  },
+  "assets/olivier/trono.webp": {
+   "bytes": 203998
+  },
+  "assets/portraits/general-arquimago.webp": {
+   "bytes": 27664
+  },
+  "assets/portraits/general-espadachim-deserto.webp": {
+   "bytes": 24478
+  },
+  "assets/portraits/general-marechal.webp": {
+   "bytes": 31822
+  },
+  "assets/portraits/rei.webp": {
+   "bytes": 30450
+  },
+  "assets/portraits/rosto-arquimago.webp": {
+   "bytes": 7326
+  },
+  "assets/portraits/rosto-capitao-deserto.webp": {
+   "bytes": 8544
+  },
+  "assets/portraits/rosto-debor.webp": {
+   "bytes": 7152
+  },
+  "assets/portraits/rosto-erina.webp": {
+   "bytes": 11252
+  },
+  "assets/portraits/rosto-espadachim-deserto.webp": {
+   "bytes": 5472
+  },
+  "assets/portraits/rosto-garrick.webp": {
+   "bytes": 12294
+  },
+  "assets/portraits/rosto-harun.webp": {
+   "bytes": 11636
+  },
+  "assets/portraits/rosto-hild.webp": {
+   "bytes": 5530
+  },
+  "assets/portraits/rosto-holt.webp": {
+   "bytes": 11660
+  },
+  "assets/portraits/rosto-marechal.webp": {
+   "bytes": 11258
+  },
+  "assets/portraits/rosto-margareth.webp": {
+   "bytes": 9138
+  },
+  "assets/portraits/rosto-regard.webp": {
+   "bytes": 9328
+  },
+  "assets/portraits/rosto-rei-goblin.webp": {
+   "bytes": 12954
+  },
+  "assets/portraits/rosto-tobin.webp": {
+   "bytes": 12104
+  },
+  "assets/portraits/rosto-vayle.webp": {
+   "bytes": 14872
+  },
+  "assets/portraits/rosto-yurislav.webp": {
+   "bytes": 11750
+  },
+  "assets/portraits/rosto-zaynab.webp": {
+   "bytes": 11850
+  },
+  "assets/portraits/u-anao.webp": {
+   "bytes": 13224
+  },
+  "assets/portraits/u-arqueiro.webp": {
+   "bytes": 17426
+  },
+  "assets/portraits/u-arquimago.webp": {
+   "bytes": 11308
+  },
+  "assets/portraits/u-cavaleiro.webp": {
+   "bytes": 16336
+  },
+  "assets/portraits/u-clerigo.webp": {
+   "bytes": 16612
+  },
+  "assets/portraits/u-comandante-dama.webp": {
+   "bytes": 13230
+  },
+  "assets/portraits/u-comandante.webp": {
+   "bytes": 13764
+  },
+  "assets/portraits/u-dragao-azul.webp": {
+   "bytes": 14752
+  },
+  "assets/portraits/u-dragao-vermelho.webp": {
+   "bytes": 12522
+  },
+  "assets/portraits/u-goblin-worg.webp": {
+   "bytes": 11418
+  },
+  "assets/portraits/u-goblin.webp": {
+   "bytes": 8388
+  },
+  "assets/portraits/u-grifo.webp": {
+   "bytes": 13212
+  },
+  "assets/portraits/u-guarda-real.webp": {
+   "bytes": 17880
+  },
+  "assets/portraits/u-infantaria-pesada.webp": {
+   "bytes": 10992
+  },
+  "assets/portraits/u-lanceiro.webp": {
+   "bytes": 12398
+  },
+  "assets/portraits/u-milicia.webp": {
+   "bytes": 13444
+  },
+  "assets/portraits/u-ogro-ancestral.webp": {
+   "bytes": 13104
+  },
+  "assets/portraits/u-ogro.webp": {
+   "bytes": 13104
+  },
+  "assets/portraits/u-orc-arqueiro.webp": {
+   "bytes": 10348
+  },
+  "assets/portraits/u-orc-guerreiro.webp": {
+   "bytes": 12966
+  },
+  "assets/portraits/u-orc-senhor.webp": {
+   "bytes": 13292
+  },
+  "assets/portraits/u-orc-veterano.webp": {
+   "bytes": 10644
+  },
+  "assets/portraits/u-troll-guerreiro.webp": {
+   "bytes": 13568
+  },
+  "assets/portraits/u-troll.webp": {
+   "bytes": 13108
+  },
+  "assets/portraits/u-wyvern.webp": {
+   "bytes": 11094
+  },
+  "assets/portraits/u-zhent-mago.webp": {
+   "bytes": 9016
+  },
+  "assets/portraits/u-zhent-soldado.webp": {
+   "bytes": 11068
+  },
+  "assets/terrain/altar.webp": {
+   "bytes": 4530
+  },
+  "assets/terrain/arbusto-seco.webp": {
+   "bytes": 3514
+  },
+  "assets/terrain/arvore-morta.webp": {
+   "bytes": 19556
+  },
+  "assets/terrain/barril.webp": {
+   "bytes": 1856
+  },
+  "assets/terrain/batalha-campo.webp": {
+   "bytes": 164794
+  },
+  "assets/terrain/batalha-covil.webp": {
+   "bytes": 198846
+  },
+  "assets/terrain/batalha-deserto.webp": {
+   "bytes": 127718
+  },
+  "assets/terrain/batalha-fortaleza.webp": {
+   "bytes": 176418
+  },
+  "assets/terrain/batalha-neve.webp": {
+   "bytes": 119280
+  },
+  "assets/terrain/batalha-ravinas.webp": {
+   "bytes": 160356
+  },
+  "assets/terrain/batalha-ruinas.webp": {
+   "bytes": 172854
+  },
+  "assets/terrain/cacto-2.webp": {
+   "bytes": 6042
+  },
+  "assets/terrain/cacto.webp": {
+   "bytes": 3034
+  },
+  "assets/terrain/coluna-quebrada-2.webp": {
+   "bytes": 2936
+  },
+  "assets/terrain/coluna-quebrada.webp": {
+   "bytes": 3230
+  },
+  "assets/terrain/cranio-chifres.webp": {
+   "bytes": 3000
+  },
+  "assets/terrain/fogueira.webp": {
+   "bytes": 9186
+  },
+  "assets/terrain/mesa-arenito.webp": {
+   "bytes": 16002
+  },
+  "assets/terrain/monolito-inclinado.webp": {
+   "bytes": 5878
+  },
+  "assets/terrain/monolito.webp": {
+   "bytes": 5644
+  },
+  "assets/terrain/muro-ruina.webp": {
+   "bytes": 6720
+  },
+  "assets/terrain/ossada.webp": {
+   "bytes": 4778
+  },
+  "assets/terrain/ossos.webp": {
+   "bytes": 5164
+  },
+  "assets/terrain/palha.webp": {
+   "bytes": 4522
+  },
+  "assets/terrain/pedra-1.webp": {
+   "bytes": 4378
+  },
+  "assets/terrain/pedra-2.webp": {
+   "bytes": 4122
+  },
+  "assets/terrain/pedra-3.webp": {
+   "bytes": 4628
+  },
+  "assets/terrain/rochedo-2.webp": {
+   "bytes": 8204
+  },
+  "assets/terrain/rochedo-vulcanico.webp": {
+   "bytes": 5448
+  },
+  "assets/terrain/rochedo.webp": {
+   "bytes": 4766
+  },
+  "assets/ui/botao-ativo.webp": {
+   "bytes": 5490
+  },
+  "assets/ui/botao-hover.webp": {
+   "bytes": 6876
+  },
+  "assets/ui/botao-inativo.webp": {
+   "bytes": 4548
+  },
+  "assets/ui/botao-primario-ativo.webp": {
+   "bytes": 6156
+  },
+  "assets/ui/botao-primario-hover.webp": {
+   "bytes": 7894
+  },
+  "assets/ui/botao-primario-inativo.webp": {
+   "bytes": 4820
+  },
+  "assets/ui/botao-primario.webp": {
+   "bytes": 7324
+  },
+  "assets/ui/botao.webp": {
+   "bytes": 6088
+  },
+  "assets/ui/canto-ginkgo.webp": {
+   "bytes": 18960
+  },
+  "assets/ui/couro-noite.webp": {
+   "bytes": 27116
+  },
+  "assets/ui/divisor-tinta.svg": {
+   "bytes": 375
+  },
+  "assets/ui/divisor.svg": {
+   "bytes": 410
+  },
+  "assets/ui/faixa-hud.webp": {
+   "bytes": 3988
+  },
+  "assets/ui/moldura-cartao-ginkgo.webp": {
+   "bytes": 77954
+  },
+  "assets/ui/moldura-cartao-lirio.webp": {
+   "bytes": 86588
+  },
+  "assets/ui/moldura-dica.webp": {
+   "bytes": 7380
+  },
+  "assets/ui/moldura-painel.webp": {
+   "bytes": 26014
+  },
+  "assets/ui/moldura-retrato-mini-aliado.webp": {
+   "bytes": 2214
+  },
+  "assets/ui/moldura-retrato-mini-horda.webp": {
+   "bytes": 1892
+  },
+  "assets/ui/moldura-retrato-mini.webp": {
+   "bytes": 2106
+  },
+  "assets/ui/moldura-retrato-quadrada-aliado.webp": {
+   "bytes": 8578
+  },
+  "assets/ui/moldura-retrato-quadrada-horda.webp": {
+   "bytes": 6818
+  },
+  "assets/ui/moldura-retrato-quadrada.webp": {
+   "bytes": 7884
+  },
+  "assets/ui/moldura-retrato-redonda-aliado.webp": {
+   "bytes": 12890
+  },
+  "assets/ui/moldura-retrato-redonda-horda.webp": {
+   "bytes": 12304
+  },
+  "assets/ui/moldura-retrato-redonda.webp": {
+   "bytes": 12596
+  },
+  "assets/ui/ornamento-titulo.webp": {
+   "bytes": 25794
+  },
+  "assets/ui/pergaminho.webp": {
+   "bytes": 21412
+  },
+  "assets/ui/placa-nome.webp": {
+   "bytes": 10602
+  },
+  "assets/ui/selo-derrota.webp": {
+   "bytes": 12044
+  },
+  "assets/ui/selo-em-breve.webp": {
+   "bytes": 13744
+  },
+  "assets/ui/selo-vitoria.webp": {
+   "bytes": 15464
+  },
+  "assets/ui/tapete-cormyr.webp": {
+   "bytes": 31462
+  },
+  "assets/ui/tapete-horda.webp": {
+   "bytes": 10062
+  },
+  "assets/ui/verso-carta.webp": {
+   "bytes": 98312
+  },
+  "assets/units/anao.webp": {
+   "bytes": 84954
+  },
+  "assets/units/arqueiro.webp": {
+   "bytes": 43860
+  },
+  "assets/units/arquimago.webp": {
+   "bytes": 60344
+  },
+  "assets/units/batedor.webp": {
+   "bytes": 48284
+  },
+  "assets/units/cavaleiro.webp": {
+   "bytes": 163672
+  },
+  "assets/units/clerigo.webp": {
+   "bytes": 49272
+  },
+  "assets/units/comandante-dama.webp": {
+   "bytes": 45894
+  },
+  "assets/units/comandante.webp": {
+   "bytes": 68828
+  },
+  "assets/units/demonio.webp": {
+   "bytes": 23404
+  },
+  "assets/units/dragao-azul.webp": {
+   "bytes": 602118
+  },
+  "assets/units/dragao-vermelho.webp": {
+   "bytes": 668538
+  },
+  "assets/units/espadachim.webp": {
+   "bytes": 41800
+  },
+  "assets/units/espectro.webp": {
+   "bytes": 101784
+  },
+  "assets/units/esqueleto.webp": {
+   "bytes": 67220
+  },
+  "assets/units/gargula.webp": {
+   "bytes": 26008
+  },
+  "assets/units/goblin-worg.webp": {
+   "bytes": 50842
+  },
+  "assets/units/goblin.webp": {
+   "bytes": 32714
+  },
+  "assets/units/grifo.webp": {
+   "bytes": 55340
+  },
+  "assets/units/guarda-real.webp": {
+   "bytes": 29406
+  },
+  "assets/units/infantaria-pesada.webp": {
+   "bytes": 30704
+  },
+  "assets/units/lanceiro.webp": {
+   "bytes": 30982
+  },
+  "assets/units/mago.webp": {
+   "bytes": 20058
+  },
+  "assets/units/meia-noite.webp": {
+   "bytes": 82838
+  },
+  "assets/units/milicia.webp": {
+   "bytes": 34030
+  },
+  "assets/units/ogro-ancestral.webp": {
+   "bytes": 42600
+  },
+  "assets/units/ogro.webp": {
+   "bytes": 27276
+  },
+  "assets/units/orc-arqueiro.webp": {
+   "bytes": 47874
+  },
+  "assets/units/orc-guerreiro.webp": {
+   "bytes": 60106
+  },
+  "assets/units/orc-senhor.webp": {
+   "bytes": 62242
+  },
+  "assets/units/orc-veterano.webp": {
+   "bytes": 56158
+  },
+  "assets/units/troll-guerreiro.webp": {
+   "bytes": 37840
+  },
+  "assets/units/troll.webp": {
+   "bytes": 24290
+  },
+  "assets/units/units.json": {
+   "bytes": 38669
+  },
+  "assets/units/wyvern.webp": {
+   "bytes": 80992
+  },
+  "assets/units/zhent-mago.webp": {
+   "bytes": 24600
+  },
+  "assets/units/zhent-soldado.webp": {
+   "bytes": 46782
+  },
+  "campanhas/marcha-de-ferro/conquistas.js": {
+   "bytes": 5940
+  },
+  "css/batalha.css": {
+   "bytes": 3819
+  },
+  "css/conta.css": {
+   "bytes": 2711
+  },
+  "css/estilo.css": {
+   "bytes": 66562
+  },
+  "css/fontes.css": {
+   "bytes": 304876
+  },
+  "css/kit.css": {
+   "bytes": 22268
+  },
+  "css/livro.css": {
+   "bytes": 21933
+  },
+  "index.html": {
+   "bytes": 2375
+  },
+  "js/assets-data.js": {
+   "bytes": 152320
+  },
+  "js/audio.js": {
+   "bytes": 2370
+  },
+  "js/batalha.js": {
+   "bytes": 43862
+  },
+  "js/campanha.js": {
+   "bytes": 72514
+  },
+  "js/conquistas.js": {
+   "bytes": 8971
+  },
+  "js/conta-telas.js": {
+   "bytes": 11648
+  },
+  "js/conta.js": {
+   "bytes": 18218
+  },
+  "js/dados-mapa.js": {
+   "bytes": 41049
+  },
+  "js/dados-marcha.js": {
+   "bytes": 104130
+  },
+  "js/dados.js": {
+   "bytes": 19634
+  },
+  "js/principal.js": {
+   "bytes": 8292
+  },
+  "js/ui-base.js": {
+   "bytes": 17661
+  },
+  "js/ui-batalha.js": {
+   "bytes": 71676
+  },
+  "js/ui-carta.js": {
+   "bytes": 22400
+  },
+  "js/ui-cidadela.js": {
+   "bytes": 8425
+  },
+  "js/ui-exercito.js": {
+   "bytes": 11825
+  },
+  "js/ui-guia.js": {
+   "bytes": 4041
+  },
+  "js/ui-livro.js": {
+   "bytes": 14440
+  },
+  "js/ui-mapa.js": {
+   "bytes": 48115
+  },
+  "js/ui-mundo.js": {
+   "bytes": 3570
+  },
+  "js/ui-titulo.js": {
+   "bytes": 14481
+  }
+ }
+}

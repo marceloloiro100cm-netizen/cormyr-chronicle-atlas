@@ -9,6 +9,7 @@
  */
 import {createFirebaseRestAuth} from '@/integrations/auth/firebase-rest-auth';
 import {FIREBASE_PUBLIC_CONFIG} from '@/integrations/firebase/public-config';
+import {closeGameSession} from '@/lib/game/game-session';
 
 type Auth=ReturnType<typeof createFirebaseRestAuth>;
 export const FIREBASE_REFRESH_KEY='cormyr:firebase-cloud-pilot:refresh';
@@ -59,6 +60,8 @@ export function firebasePilotAuth():Auth|null{
     },
   });
   singleton=auth;
+  // Sair da conta, em qualquer tela, apaga também o cookie dos arquivos do jogo.
+  auth.subscribe(session=>{if(session===null)closeGameSession();});
   // Outra aba saiu ou entrou com outra conta: esta aba nunca continua com a
   // identidade antiga em memória.
   window.addEventListener('storage',event=>{

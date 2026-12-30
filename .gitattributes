@@ -18,3 +18,5 @@
 *.woff2 binary
 *.pdf binary
 *.xlsx binary
+# O jogo é conferido por sha256 (game-build/manifesto.json): o git guarda os bytes exatos.
+game-build/** -text

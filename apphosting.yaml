@@ -251,6 +251,27 @@ env:
     value: "true"
     availability:
       - RUNTIME
+  # 30/12/2026: o proprietário pediu a publicação do jogo Guerras Cormyrianas. Esta
+  # chave liga o item do menu, a página, os arquivos do jogo (/jogo) e a conta do
+  # jogador. Só entra quem já tem ficha de acesso ativa no site, conferida no servidor
+  # a cada pedido; jogar não dá acesso a nada do Conselho. Para desligar tudo: "false".
+  # Guia: docs/firebase/JOGO-GUERRAS-CORMYRIANAS.md
+  - variable: CORMYR_FIREBASE_GAME_ENABLED
+    value: "true"
+    availability:
+      - RUNTIME
+  # Classificação entre jogadores (apelido e números da vitória, com consentimento).
+  # Pode ficar desligada com o jogo aberto; patente e conquistas não dependem dela.
+  - variable: CORMYR_FIREBASE_GAME_RANKING_ENABLED
+    value: "false"
+    availability:
+      - RUNTIME
+  # Abrir o jogo a quem NÃO tem acesso ao site. Decisão do proprietário em 30/12/2026:
+  # por enquanto, não. Só mudar com a autorização dele.
+  - variable: CORMYR_FIREBASE_GAME_PUBLIC_ENABLED
+    value: "false"
+    availability:
+      - RUNTIME
   # Campanha ativa em produção: libera automaticamente as funções operacionais
   # (mantendo Firebase Auth, perfis e isolamento por Casa no servidor) sem
   # exigir o painel manual de 17 aprovações técnicas.

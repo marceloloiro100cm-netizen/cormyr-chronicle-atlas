@@ -1,0 +1,177 @@
+{
+ "explosao-fogo": {
+  "src": "fx/explosao-fogo.webp",
+  "frameW": 100,
+  "frameH": 150,
+  "count": 16,
+  "ms": 60
+ },
+ "raio-1": {
+  "src": "fx/raio-1.webp",
+  "frameW": 200,
+  "frameH": 360,
+  "count": 4,
+  "ms": 80
+ },
+ "raio-2": {
+  "src": "fx/raio-2.webp",
+  "frameW": 200,
+  "frameH": 360,
+  "count": 4,
+  "ms": 80
+ },
+ "luz-sagrada": {
+  "src": "fx/luz-sagrada.webp",
+  "frameW": 150,
+  "frameH": 670,
+  "count": 7,
+  "ms": 80
+ },
+ "halo-sagrado": {
+  "src": "fx/halo-sagrado.webp",
+  "frameW": 100,
+  "frameH": 100,
+  "count": 6,
+  "ms": 90
+ },
+ "cura": {
+  "src": "fx/cura.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 8,
+  "ms": 90
+ },
+ "magia-negra": {
+  "src": "fx/magia-negra.webp",
+  "frameW": 100,
+  "frameH": 100,
+  "count": 5,
+  "ms": 90
+ },
+ "magia-sombria": {
+  "src": "fx/magia-sombria.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 6,
+  "ms": 90
+ },
+ "labareda": {
+  "src": "fx/labareda.webp",
+  "frameW": 100,
+  "frameH": 200,
+  "count": 8,
+  "ms": 75
+ },
+ "gelo-impacto": {
+  "src": "fx/gelo-impacto.webp",
+  "frameW": 95,
+  "frameH": 95,
+  "count": 9,
+  "ms": 70
+ },
+ "teleporte": {
+  "src": "fx/teleporte.webp",
+  "frameW": 58,
+  "frameH": 58,
+  "count": 9,
+  "ms": 60
+ },
+ "missil-arcano-impacto": {
+  "src": "fx/missil-arcano-impacto.webp",
+  "frameW": 100,
+  "frameH": 100,
+  "count": 8,
+  "ms": 60
+ },
+ "fogueira-loop": {
+  "src": "fx/fogueira-loop.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 8,
+  "ms": 110
+ },
+ "flecha": {
+  "src": "fx/flecha.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "flecha-fogo": {
+  "src": "fx/flecha-fogo.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "flecha-osso": {
+  "src": "fx/flecha-osso.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "bola-de-fogo": {
+  "src": "fx/bola-de-fogo.webp",
+  "frameW": 100,
+  "frameH": 100,
+  "count": 1,
+  "ms": 0
+ },
+ "missil-arcano": {
+  "src": "fx/missil-arcano.webp",
+  "frameW": 100,
+  "frameH": 100,
+  "count": 1,
+  "ms": 0
+ },
+ "missil-sombrio": {
+  "src": "fx/missil-sombrio.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "lanca": {
+  "src": "fx/lanca.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "pedra": {
+  "src": "fx/pedra.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "missil-gelo": {
+  "src": "fx/missil-gelo.webp",
+  "frameW": 72,
+  "frameH": 72,
+  "count": 1,
+  "ms": 0
+ },
+ "aura-sombria": {
+  "src": "fx/aura-sombria.webp",
+  "frameW": 225,
+  "frameH": 225,
+  "count": 1,
+  "ms": 0
+ },
+ "aura-luz": {
+  "src": "fx/aura-luz.webp",
+  "frameW": 225,
+  "frameH": 225,
+  "count": 1,
+  "ms": 0
+ },
+ "sopro-dragao": {
+  "src": "fx/sopro-dragao.webp",
+  "frameW": 267,
+  "frameH": 147,
+  "count": 6,
+  "ms": 85
+ }
+}

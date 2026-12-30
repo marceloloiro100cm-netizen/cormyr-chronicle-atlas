@@ -2,6 +2,8 @@
 // Ordem dos plugins: TanStack Start, React, Tailwind, aliases do tsconfig e Nitro.
 // O alvo do Nitro é Node (node-server), usado pelo Firebase App Hosting / Cloud Run.
 // Se necessário, force com NITRO_PRESET=node-server no ambiente de build.
+import { cpSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -25,6 +27,14 @@ export default defineConfig({
     nitro({
       output: { dir: "dist" },
       traceDeps: ["firebase-admin"],
+      hooks: {
+        // Guerras Cormyrianas: o jogo vai para dentro do servidor, nunca para a pasta
+        // pública. Só a rota /jogo o entrega, depois de conferir o acesso.
+        compiled(nitro) {
+          if (existsSync("game-build"))
+            cpSync("game-build", join(nitro.options.output.serverDir, "game-build"), { recursive: true });
+        },
+      },
       routeRules: {
         "/cormyr/assets/**": {
           headers: {

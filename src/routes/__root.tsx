@@ -19,7 +19,7 @@ import { translate } from '@/lib/i18n/translate';
 import { requestLocale } from '@/lib/i18n/request-locale';
 import { SITE_META, contentLocale, localizedHead } from '@/lib/i18n/seo';
 
-import { CORMYR_ARCHIVE_ONLY, isFirebasePilotPage, isPublicReaderPage, shouldRedirectToFirebasePilot } from '@/lib/archive-only';
+import { CORMYR_ARCHIVE_ONLY, isFirebasePilotPage, isGamePage, isPublicReaderPage, shouldRedirectToFirebasePilot } from '@/lib/archive-only';
 
 
 /** Interface language from the root context; these screens may render above the I18nProvider. */
@@ -102,7 +102,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // The new Firebase-only pilot is independently guarded by Firebase
     // Admin access and a disabled-by-default server flag. Legacy game routes
     // remain in archive-only mode with no Supabase fallback.
-    const firebasePilotPath = isFirebasePilotPage(location.pathname) || isPublicReaderPage(location.pathname);
+    const firebasePilotPath = isFirebasePilotPage(location.pathname) ||
+      isPublicReaderPage(location.pathname) || isGamePage(location.pathname);
     if (CORMYR_ARCHIVE_ONLY && location.pathname !== '/' && !firebasePilotPath) {
       throw redirect({ to: '/' });
     }

@@ -19,6 +19,8 @@ for(const path of tracked){
  if(/(^|\/)\.env(?:\.[^/]*)?$/.test(path)&&path!=='.env.example')violations.push(path);
  if(/\.(?:pem|p12|pfx|private\.key)$/.test(path))violations.push(path);
 }
+// Tudo em public/ é entregue a qualquer visitante; o jogo só sai pela rota /jogo, com acesso conferido.
+for(const path of tracked)if(/^public\/(?:.*\/)?(?:jogo|game-build)\//.test(path))violations.push(path);
 const gm=readFileSync('src/routes/api/public/gm-content.ts','utf8');
 if(gm.includes('gm-content.json')||
    !(gm.includes('campaign_private_gm_content')||
