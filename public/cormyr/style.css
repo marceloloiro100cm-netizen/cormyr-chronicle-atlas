@@ -704,3 +704,36 @@ html #view-nobreza .noble-story summary h2{font:500 23px Georgia,serif}
   /* Texto curto justificado abre "rios" no celular. */
   .region-description,.politics,.region-full-text p,#noble-history p,.house-detail-grid>div>p,.house-data dd,.era-context,.hierarchy-help{text-align:left;hyphens:manual}
 }
+
+/* Menu público: símbolo oficial do jogo e navegação sem rolagem própria. */
+.sidebar{overflow:visible}
+.sidebar>.nav{display:flex;flex-direction:column;gap:3px;padding:18px 12px;flex:0 0 auto}
+.sidebar>.nav>.nav-label{margin:0 0 8px;padding:0 10px;line-height:1.5}
+.sidebar>.nav>a,.sidebar>.nav>button{min-height:44px;margin:0;padding:8px 10px;line-height:1.35;text-decoration:none}
+.sidebar>.brand{min-height:110px;padding-block:12px;flex-shrink:0}
+.sidebar>.sidebar-note{padding:16px 20px;flex-shrink:0}
+.sidebar>.sidebar-note .eyebrow{display:block;margin:0 0 4px;font-size:11px;line-height:1.4}
+.sidebar>.sidebar-note>strong{display:block;font:18px/1.35 var(--serif)}
+.sidebar>.sidebar-note p{margin:8px 0 0;line-height:1.5;font-size:12px}
+#game-nav-link{gap:8px}
+#game-nav-link::before{content:"";display:block;width:24px;height:24px;flex:0 0 24px;background:url("brand/guerras-cormyrianas-menu.svg") center/contain no-repeat}
+@media(min-width:901px) and (max-height:820px){
+ .sidebar>.brand{min-height:104px;padding-block:10px}
+ .sidebar>.nav{gap:2px;padding:12px 10px}
+ .sidebar>.nav>a,.sidebar>.nav>button{min-height:38px;padding-block:6px}
+ .sidebar>.sidebar-note{padding:12px 16px}
+ .sidebar>.sidebar-note>strong{font-size:17px}
+ .sidebar>.sidebar-note p{margin-top:6px}
+}
+/* Telas estreitas ou muito baixas: menu em linhas, com todos os links acessíveis. */
+@media(max-width:900px), (max-height:740px){
+ .sidebar{width:auto;position:static;display:block;border-right:0;overflow:visible}
+ .workspace{margin-left:0}
+ .sidebar>.brand{min-height:0;padding:10px 16px;justify-content:flex-start}
+ .sidebar>.brand .cormyr-signature{width:max-content;max-width:100%}
+ .sidebar>.brand .cormyr-signature-mark{width:54px;height:63px}
+ .sidebar>.brand .cormyr-signature-divider{height:63px}
+ .sidebar>.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:4px;padding:8px 12px 12px;overflow:visible;mask-image:none;-webkit-mask-image:none}
+ .sidebar>.nav>.nav-label,.sidebar>.sidebar-note{display:none}
+ .sidebar>.nav>a,.sidebar>.nav>button{width:100%;min-height:44px;margin:0;padding:8px 10px;overflow-wrap:anywhere}
+}
