@@ -63,3 +63,6 @@
 .fr-lugar.missao .fr-nome { background: #F2D583; color: #2A1638; border-color: #4B1D7A; box-shadow: 0 0 0 4px rgba(242, 213, 131, .55), 0 0 26px 8px rgba(242, 213, 131, .75); } .fr-lugar.missao .fr-nome b, .fr-lugar.missao .fr-nome .k-ic { color: #2A1638; } .fr-lugar.missao { z-index: 6; opacity: 1; }
 @media (max-width: 899px) and (orientation: portrait) { .fr-volta { bottom: 134px; width: calc(100vw - 24px); } }
 @media (max-height: 520px) and (orientation: landscape) { .fr-volta { left: 10px; bottom: auto; top: 64px; transform: none; padding: 6px 12px; max-width: calc(100vw - 270px); } }
+
+/* Troca de tropa entre a coluna e a guarnição, ou entre dois exércitos no mesmo lugar */
+.fr-tr-topo { display: flex; align-items: center; gap: 9px; } .fr-tr-topo > span:nth-child(2) { flex: 1; min-width: 0; } .fr-tr-topo .k-retrato.mini { --t: 40px; } .fr-com { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .fr-com { gap: 4px; } .fr-com small { font-size: 14px; } .fr-com .k-botao.mini { padding-inline: 11px; }

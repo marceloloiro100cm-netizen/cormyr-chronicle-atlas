@@ -1,6 +1,6 @@
 {
- "versao": "2bf09169d286",
- "bytes": 44723380,
+ "versao": "56dea90a2c0b",
+ "bytes": 44733799,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2428,7 +2428,7 @@
    "bytes": 4319
   },
   "css/estilo.css": {
-   "bytes": 68334
+   "bytes": 71609
   },
   "css/firulas.css": {
    "bytes": 41245
@@ -2437,7 +2437,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 17802
+   "bytes": 18244
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2485,7 +2485,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 108105
+   "bytes": 108199
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2506,7 +2506,7 @@
    "bytes": 24275
   },
   "js/ui-batalha.js": {
-   "bytes": 75067
+   "bytes": 75123
   },
   "js/ui-carta.js": {
    "bytes": 20975
@@ -2515,10 +2515,10 @@
    "bytes": 9173
   },
   "js/ui-exercito.js": {
-   "bytes": 18337
+   "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 62713
+   "bytes": 64493
   },
   "js/ui-guia.js": {
    "bytes": 7236
@@ -2530,7 +2530,7 @@
    "bytes": 16565
   },
   "js/ui-mapa.js": {
-   "bytes": 64571
+   "bytes": 64766
   },
   "js/ui-mesa.js": {
    "bytes": 5437

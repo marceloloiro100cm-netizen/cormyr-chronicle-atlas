@@ -58,6 +58,26 @@
       h('div', { class: 'tr-cab' }, cab(at), cab(para)), h('div', { class: 'tr-ls' }, tipos.map(linha)), motivo ? null : h('div', { class: 'tr-pe' }, tudo(para, at), h('small', { class: 'nota' }, 'O controle divide. Arrastar o retrato leva todos; com Shift, metade.'), tudo(at, para)), para === 'guarnicao' ? UI.dica(h('p', { class: 'nota' }, `Milícia do forte: ${C.milicia(c)} (gratuita, só defende).`), `Cresce ${C.miliciaPorLeva(c)} por leva.`) : null); return cx;
   };
 
+  /* ---------- Ficha do comandante ----------
+     A mesma nas duas aventuras: abre pelo retrato, no mapa e na batalha. o: { onde, esquadroes } */
+  TELAS.comandante = (id, o) => {
+    o = o || {}; const c = JOGO.estado, g = D.GENERAIS[id], tem = c && c.generais && c.generais[id], gs = tem || { nivel: 1, xp: 0, melhorias: [], vigor: null, ferido: 0 }, N = D.NIVEIS, md = tem ? C.mods(c, id) : g.passiva.mods, vm = tem ? C.vigorMax(c, id) : null, gg = { id, nivel: gs.nivel, mods: md }, B = BATALHA, casa = g.casa && UI.casa(g.casa, 'emblema');
+    /* o tutorial guarda o id da melhoria; a frente, o número da opção */
+    const escolhida = i => { const v = gs.melhorias[i], t = g.melhorias[i]; if (typeof v === 'number') return t[v] || null; return t.find(m => gs.melhorias.includes(m.id)) || null; };
+    const conta = (icone, v, nome, txt) => UI.dica(h('div', {}, h('dt', {}, ic(icone), nome), h('dd', {}, v)), txt), mais = n => (n > 0 ? '+' : '') + n, item = (icone, nome, texto, cls, selo) => h('li', { class: cls || '' }, h('span', { class: 'cmd-ic' }, ic(icone)), h('div', {}, h('b', {}, nome, selo || null), h('p', {}, texto)));
+    const nota = [gs.ferido ? `Ferido. Volta em ${C.meses(gs.ferido)}.` : null, o.onde || null].filter(Boolean).join(' ');
+    abrir({ titulo: g.nome, icone: 'general', cls: 'largo cmd-p', corpo: h('div', { class: 'cmd' },
+      h('div', { class: 'cmd-e' }, h('div', { class: 'k-cartao ginkgo ilustrado ger-r' }, h('div', { class: 'k-cartao-arte' }, h('img', { src: UI.retratoGeneral(id, 'lorde'), alt: '', style: { objectPosition: g.foco || '50% 0' } })), h('span', { class: 'k-placa' }, `Nível ${gs.nivel}`)), h('p', { class: 'cmd-tit' }, casa ? h('img', { src: casa, alt: '' }) : null, h('span', {}, g.titulo)), nota ? h('p', { class: 'cmd-onde' }, ic('marcador'), nota) : null, g.lema || (g.falas && g.falas.escolha) ? h('p', { class: 'k-fala' }, (g.lema || g.falas.escolha).replace(/^“|”$/g, '')) : null, h('p', { class: 'texto' }, g.sobre)),
+      h('div', { class: 'cmd-d' },
+        h('div', { class: 'cmd-barras' }, h('div', {}, h('small', {}, 'Experiência'), UI.barra(gs.nivel < N.max ? gs.xp : 1, gs.nivel < N.max ? N.xp[gs.nivel] : 1, 'obra', gs.nivel < N.max ? undefined : false), gs.nivel < N.max ? null : h('b', { class: 'cmd-max' }, 'Nível máximo')), vm ? h('div', {}, h('small', {}, 'Vigor'), UI.barra(Math.floor(gs.vigor), vm, 'vigor')) : null),
+        h('dl', { class: 'fichas cmd-n' }, conta('ataque', mais(gs.nivel - 1 + (md.atq || 0)), 'Ataque', 'Somado ao Ataque de toda a tropa dele. Cada nível dá +1.'), conta('defesa', mais(gs.nivel - 1 + (md.def || 0)), 'Defesa', 'Somada à Defesa de toda a tropa dele. Cada nível dá +1.'), conta('moral', mais(md.moral || 0), 'Moral', 'Moral de combate: chance de a tropa agir de novo.'), conta('exercito', o.esquadroes || String(N.vagas[gs.nivel - 1]), 'Esquadrões', 'Quantos tipos de tropa cabem no exército dele. Cresce com o nível.')),
+        h('h3', { class: 'k-titulo' }, 'Sempre ativa'), h('ul', { class: 'cmd-l' }, item(g.icone, g.passiva.nome, g.passiva.texto, 'passiva')),
+        h('h3', { class: 'k-titulo' }, 'Poderes em batalha'), h('ul', { class: 'cmd-l' }, g.poderes.map(p => item(D.PODERES[p].icone, D.PODERES[p].nome, B.textoPoder(gg, p), '', h('em', {}, `${D.PODERES[p].vigor} de Vigor`)))),
+        h('h3', { class: 'k-titulo' }, 'Melhorias'), h('p', { class: 'nota' }, 'A cada nível, você escolhe uma de duas.'), h('div', { class: 'cmd-m' }, g.melhorias.map((t, i) => { const q = escolhida(i); return h('section', { class: q ? 'feito' : '' }, h('small', {}, `Nível ${i + 2}`), h('ul', { class: 'cmd-l' }, t.map(m => item(m.icone, m.nome, m.texto, q ? (q === m ? 'sim' : 'nao') : '', q === m ? h('em', {}, 'escolhida') : null)))); })))) });
+  };
+  /* No retrato: no computador abre a ficha; no celular, onde o cartão é só o retrato, o primeiro toque escolhe o exército e o segundo abre */
+  TELAS.retratoAbre = (el, sel, id, o, escolher) => { const vai = e => { e.stopPropagation(); e.preventDefault(); const inf = el.parentElement && el.parentElement.querySelector('.ex-inf'); if (!sel && inf && !inf.offsetParent) return escolher(); SOM.tocar('selecionar', .4); TELAS.comandante(id, typeof o === 'function' ? o() : o); }; el.classList.add('abre-cmd'); el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', `Ficha de ${D.GENERAIS[id].nome}`); el.addEventListener('click', vai); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') vai(e); }); return el; };
+
   TELAS.exercitos = direto => {
     const c = JOGO.estado; let at = MAPA.exercito, para = null; const par = ORDENS.motivoTrocar(at) === null && c.exercitos.length > 1 && c.exercitos[at ? 0 : 1].no === c.exercitos[at].no ? (at ? 0 : 1) : null; const corpo = h('div', { class: 'exs' });
     const pintar = () => {
