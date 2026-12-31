@@ -1,6 +1,6 @@
 {
- "versao": "7336af7491ac",
- "bytes": 44846291,
+ "versao": "de08fb30eb49",
+ "bytes": 45913908,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -818,6 +818,72 @@
   },
   "assets/helmlands/leg.webp": {
    "bytes": 43322
+  },
+  "assets/helmlands/lei-abrigo-trabalho.webp": {
+   "bytes": 44966
+  },
+  "assets/helmlands/lei-capelaes.webp": {
+   "bytes": 53880
+  },
+  "assets/helmlands/lei-carta-norte.webp": {
+   "bytes": 56008
+  },
+  "assets/helmlands/lei-casa-comum.webp": {
+   "bytes": 50206
+  },
+  "assets/helmlands/lei-celeiro-povo.webp": {
+   "bytes": 54262
+  },
+  "assets/helmlands/lei-comboios.webp": {
+   "bytes": 48764
+  },
+  "assets/helmlands/lei-descanso.webp": {
+   "bytes": 63136
+  },
+  "assets/helmlands/lei-exercito-povo.webp": {
+   "bytes": 45722
+  },
+  "assets/helmlands/lei-fartas.webp": {
+   "bytes": 61034
+  },
+  "assets/helmlands/lei-guildas.webp": {
+   "bytes": 40710
+  },
+  "assets/helmlands/lei-igualitaria.webp": {
+   "bytes": 53484
+  },
+  "assets/helmlands/lei-intendencia.webp": {
+   "bytes": 44856
+  },
+  "assets/helmlands/lei-lampioes.webp": {
+   "bytes": 46440
+  },
+  "assets/helmlands/lei-legiao-norte.webp": {
+   "bytes": 44310
+  },
+  "assets/helmlands/lei-memoria.webp": {
+   "bytes": 42572
+  },
+  "assets/helmlands/lei-quintais.webp": {
+   "bytes": 63662
+  },
+  "assets/helmlands/lei-regencia.webp": {
+   "bytes": 32644
+  },
+  "assets/helmlands/lei-registro.webp": {
+   "bytes": 43860
+  },
+  "assets/helmlands/lei-servico.webp": {
+   "bytes": 48658
+  },
+  "assets/helmlands/lei-toque.webp": {
+   "bytes": 36566
+  },
+  "assets/helmlands/lei-triagem.webp": {
+   "bytes": 41814
+  },
+  "assets/helmlands/lei-vizinhos.webp": {
+   "bytes": 48066
   },
   "assets/helmlands/lenha.webp": {
    "bytes": 59984
@@ -2389,13 +2455,13 @@
    "bytes": 5445
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 32531
+   "bytes": 33364
   },
   "campanhas/guerra-dos-goblins/finais.js": {
    "bytes": 38082
   },
   "campanhas/guerra-dos-goblins/leis.js": {
-   "bytes": 30647
+   "bytes": 30785
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
    "bytes": 1302
@@ -2443,7 +2509,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 32721
+   "bytes": 32966
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2461,7 +2527,7 @@
    "bytes": 3523
   },
   "js/assets-data.js": {
-   "bytes": 165304
+   "bytes": 166052
   },
   "js/audio.js": {
    "bytes": 2370
@@ -2524,7 +2590,7 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 74996
+   "bytes": 75029
   },
   "js/ui-guia.js": {
    "bytes": 7236
