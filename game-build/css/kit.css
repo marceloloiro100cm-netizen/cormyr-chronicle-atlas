@@ -201,3 +201,10 @@
 x-u { cursor: help; font-weight: 700; text-decoration: underline dotted 1.5px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; }
 x-u:hover { text-decoration-style: solid; text-decoration-color: currentColor; }
 .k-dica .compara { width: 100%; border-collapse: collapse; } .k-dica .compara th { font: 700 13px/1.2 var(--k-sans); padding: 5px 0 4px 12px; text-align: right; vertical-align: bottom; color: var(--k-ouro-claro); max-width: 100px; } .k-dica .compara td + td { text-align: right; padding-left: 12px; white-space: nowrap; } .k-dica .compara td:last-child { font-weight: 700; }
+
+/* Ficha do lugar recolhida: só o alto e, se houver, a ordem de marcha */
+.seta-r { width: 11px; height: 11px; border: solid currentColor; border-width: 3px 0 0 3px; transform: translateY(3px) rotate(45deg); transition: transform .2s; } .recolhida .seta-r { transform: translateY(-3px) rotate(225deg); }
+.no-cx.recolhida { flex: none !important; } .no-cx.recolhida > :not(.no-topo, .no-ficha, .fr-marcha), .no-cx.recolhida .no-ficha > :not(.no-topo) { display: none !important; } .no-cx.recolhida .no-topo { min-height: 0; padding-block: 9px; } .no-cx.recolhida .no-emb { height: 44px; width: auto; }
+.no-topo .k-botao[data-id=recolher-lugar] { right: 50px; }
+@media (min-width: 900px) { .no-cx:not(.recolhida) .no-topo { min-height: 112px; } .no-cx:not(.recolhida) .no-topo h3.k-titulo { margin-right: 0; } } /* o nome fica abaixo dos botões */
+.no-cx.recolhida .no-topo > :is(.no-emb, .no-marco) { display: none; } .no-cx.recolhida .no-topo h3.k-titulo { margin-right: 90px; font-size: 17px; } .no-cx.recolhida .no-topo small { margin-right: 90px; }

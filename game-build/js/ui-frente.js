@@ -13,9 +13,12 @@
   /* ---------- Mapa ---------- */
   let raiz = null, palco, svg, marcas, mesa, painelL, cam = { x: 0, y: 0, z: .5 }, sel = null, exSel = null, aba = 'resumo', andando = false;
   const LARG = 2400, ALT = 1600, zMin = () => Math.max(innerWidth / LARG, innerHeight / ALT) * .98;
-  function aplicar() { cam.z = Math.max(zMin(), Math.min(1.7, cam.z)); const r = raiz.getBoundingClientRect(); cam.x = Math.min(60, Math.max(r.width - LARG * cam.z - 60, cam.x)); cam.y = Math.min(130, Math.max(r.height - ALT * cam.z - 60, cam.y)); palco.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`; palco.style.setProperty('--inv', Math.min(2.1, 1 / Math.pow(cam.z, .86))); raiz.classList.toggle('longe', cam.z < .62); }
+  function aplicar() { cam.z = Math.max(zMin(), Math.min(1.7, cam.z)); const r = raiz.getBoundingClientRect(); const f = MESA.livre(raiz), l = [f.r - LARG * cam.z - 20, f.l + 20], a = [f.b - ALT * cam.z - 20, f.t + 20]; /* qualquer ponto do mapa sai de trás das colunas */ cam.x = l[0] < l[1] ? Math.min(l[1], Math.max(l[0], cam.x)) : (l[0] + l[1]) / 2; cam.y = a[0] < a[1] ? Math.min(a[1], Math.max(a[0], cam.y)) : (a[0] + a[1]) / 2; palco.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`; palco.style.setProperty('--inv', Math.min(2.1, 1 / Math.pow(cam.z, .86))); raiz.classList.toggle('longe', cam.z < .62); }
   function zoom(f, px, py) { const z = cam.z; cam.z = Math.max(zMin(), Math.min(1.7, z * f)); const k = cam.z / z; cam.x = px - (px - cam.x) * k; cam.y = py - (py - cam.y) * k; aplicar(); }
-  function centrar(k, z) { const p = X.LUG[k], r = raiz.getBoundingClientRect(); if (z) cam.z = z; const largo = innerWidth > 900, cx = largo && sel ? (r.width - 336 + 230) / 2 : r.width / 2; palco.classList.add('suave'); cam.x = cx - p.x * cam.z; cam.y = r.height * (largo ? .52 : .4) - p.y * cam.z; aplicar(); setTimeout(() => palco && palco.classList.remove('suave'), 420); }
+  /* Depois de escolher um lugar: ele e os vizinhos saem de trás da ficha. Espera um instante, para o segundo clique de um clique duplo cair no mesmo lugar */
+  let espera = 0;
+  function mostrar(k) { clearTimeout(espera); espera = setTimeout(() => { if (!raiz || sel !== k || raiz.classList.contains('arrasta')) return; const f = MESA.livre(raiz), pt = n => [cam.x + X.LUG[n].x * cam.z, cam.y + X.LUG[n].y * cam.z], viz = X.VIZ[k].filter(v => !X.secreto(E(), v)).map(pt), eu = pt(k); viz.sort((a, b) => Math.hypot(a[0] - eu[0], a[1] - eu[1]) - Math.hypot(b[0] - eu[0], b[1] - eu[1])); const [dx, dy] = MESA.enquadrar(f, [eu, ...viz], innerWidth < 900 ? [62, 58] : [84, 66]); if (Math.abs(dx) + Math.abs(dy) < 4) return; palco.classList.add('suave'); cam.x += dx; cam.y += dy; aplicar(); setTimeout(() => palco && palco.classList.remove('suave'), 420); }, 300); }
+  function centrar(k, z) { const p = X.LUG[k], r = raiz.getBoundingClientRect(); if (z) cam.z = z; const f = MESA.livre(raiz); palco.classList.add('suave'); cam.x = (f.l + f.r) / 2 - p.x * cam.z; cam.y = (f.t + f.b) / 2 - p.y * cam.z; aplicar(); setTimeout(() => palco && palco.classList.remove('suave'), 420); }
   function gestos() {
     const pt = new Map(); let moveu = 0, dist = 0; const jan = raiz.querySelector('.fr-janela');
     jan.addEventListener('pointerdown', e => { pt.set(e.pointerId, [e.clientX, e.clientY]); moveu = 0; if (pt.size === 2) { const [a, b] = [...pt.values()]; dist = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
@@ -76,7 +79,7 @@
     })); MESA.apertar(mesa.exercitos, mesa.telas);
   }
   function escolherEx(id, centra) { SOM.tocar('selecionar', .5); exSel = id; const x = X.exDe(E(), id); sel = x.via ? null : x.em; aba = aba === 'obras' ? 'obras' : 'tropa'; pintar(); if (centra) centrar(x.via ? x.via.para : x.em); }
-  function tocarLugar(k) { SOM.tocar('selecionar', .4); if (sel !== k) aba = 'resumo'; sel = k; pintarMapa(); pintarPainel(); }
+  function tocarLugar(k) { SOM.tocar('selecionar', .4); if (sel !== k) aba = 'resumo'; sel = k; pintarMapa(); pintarPainel(); mostrar(k); }
   function ordenar(k) { const c = E(), x = exSel && X.exDe(c, exSel); if (!x) return UI.aviso('Escolha um exército primeiro.', 'informacao'); const m = X.motivoMarchar(c, x, k); if (m) { SOM.tocar('erro-golpe', .5); return UI.aviso(m, 'cancelar', 'mau'); } X.marchar(c, x.id, k); SOM.tocar('trompa-batalha', .35); sel = k; JOGO.salvar(); pintar(); }
 
   /* ---------- Painel do lugar ---------- */
