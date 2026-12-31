@@ -2389,7 +2389,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/carroca",
+     "arte": "helmlands/redspring",
      "opcoes": [
       {
        "id": "defender",
@@ -2411,7 +2411,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-picos",
+     "arte": "helmlands/crag",
      "opcoes": [
       {
        "id": "buscar",
@@ -2525,7 +2525,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-vespera",
+     "arte": "helmlands/slingdyke",
      "opcoes": [
       {
        "id": "reabrir",
@@ -2548,7 +2548,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/trigo",
+     "arte": "helmlands/flores",
      "opcoes": [
       {
        "id": "caderno",
@@ -2571,7 +2571,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/contrato",
+     "arte": "helmlands/blisterfoot",
      "opcoes": [
       {
        "id": "segredo",
@@ -2613,7 +2613,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/myrmeen",
+     "arte": "helmlands/comandante",
      "opcoes": [
       {
        "id": "aldren",
@@ -2683,7 +2683,7 @@ export const GAME_CONTRACT = {
       1,
       2
      ],
-     "arte": "art/cena-campo",
+     "arte": "helmlands/mortos",
      "opcoes": [
       {
        "id": "enterrar",
@@ -2732,7 +2732,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/conselho",
+     "arte": "helmlands/padre",
      "opcoes": [
       {
        "id": "aceitar",
@@ -2782,7 +2782,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-picos",
+     "arte": "helmlands/lastrest",
      "opcoes": [
       {
        "id": "defender",
@@ -2827,7 +2827,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/corvin",
+     "arte": "helmlands/dhedluk",
      "opcoes": [
       {
        "id": "buscar",
@@ -2864,7 +2864,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-tunel",
+     "arte": "helmlands/wyvernwatch",
      "opcoes": [
       {
        "id": "entrar",
@@ -2941,7 +2941,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/templo",
+     "arte": "helmlands/tyrluk",
      "opcoes": [
       {
        "id": "pacto",
@@ -2963,7 +2963,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/aldeia",
+     "arte": "helmlands/collinwood",
      "opcoes": [
       {
        "id": "plano",
@@ -2981,7 +2981,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-pasto",
+     "arte": "helmlands/potros",
      "opcoes": [
       {
        "id": "comprar",
@@ -3029,7 +3029,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cavaleiro-moinho",
+     "arte": "helmlands/moinhos",
      "opcoes": [
       {
        "id": "esperar",
@@ -3051,7 +3051,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-carvalho",
+     "arte": "helmlands/sequoias",
      "opcoes": [
       {
        "id": "copiar",
@@ -3087,7 +3087,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/nila",
+     "arte": "helmlands/nila-reconhece",
      "opcoes": [
       {
        "id": "procurar",
@@ -3130,7 +3130,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/ponte",
+     "arte": "helmlands/lista2",
      "opcoes": [
       {
        "id": "riscar",
@@ -3149,7 +3149,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/lenha",
+     "arte": "helmlands/filhos",
      "opcoes": [
       {
        "id": "devolver",
@@ -3193,7 +3193,7 @@ export const GAME_CONTRACT = {
       2,
       3
      ],
-     "arte": "helmlands/octus",
+     "arte": "helmlands/phelles",
      "opcoes": [
       {
        "id": "relatorio",
@@ -3216,7 +3216,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-corda",
+     "arte": "helmlands/desertor",
      "opcoes": [
       {
        "id": "corda",
@@ -3286,7 +3286,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/templo",
+     "arte": "helmlands/milagre",
      "opcoes": [
       {
        "id": "gravidade",
@@ -3310,7 +3310,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/arabel",
+     "arte": "helmlands/promessa",
      "opcoes": [
       {
        "id": "abrigo",
@@ -3332,7 +3332,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/arabel",
+     "arte": "helmlands/praca",
      "opcoes": [
       {
        "id": "descer",
@@ -3356,7 +3356,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/cerco",
+     "arte": "helmlands/panelas",
      "opcoes": [
       {
        "id": "tocar",
@@ -3447,7 +3447,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/nila",
+     "arte": "helmlands/nila-conta",
      "opcoes": [
       {
        "id": "livro",
@@ -3681,7 +3681,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "helmlands/tratado",
+     "arte": "helmlands/hask2",
      "opcoes": [
       {
        "id": "trocar",
@@ -3727,7 +3727,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "helmlands/carroca",
+     "arte": "helmlands/corredor",
      "opcoes": [
       {
        "id": "oeste",
@@ -3751,7 +3751,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "helmlands/conselho",
+     "arte": "helmlands/estandartes",
      "opcoes": [
       {
        "id": "publico",
@@ -3775,7 +3775,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "helmlands/retomada",
+     "arte": "helmlands/wyrvar",
      "opcoes": [
       {
        "id": "telhado",
@@ -3817,7 +3817,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-ruina",
+     "arte": "helmlands/tambores",
      "opcoes": [
       {
        "id": "casa",
@@ -3888,7 +3888,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "helmlands/nalavara",
+     "arte": "helmlands/cacada",
      "opcoes": [
       {
        "id": "nome",
@@ -3968,7 +3968,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "art/cena-vespera",
+     "arte": "helmlands/vespera",
      "opcoes": [
       {
        "id": "casa",
@@ -3996,7 +3996,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/ulisses",
+     "arte": "helmlands/doutrina-campo",
      "opcoes": [
       {
        "id": "elfica",
@@ -4023,7 +4023,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/aldren",
+     "arte": "helmlands/doutrina-quartel",
      "opcoes": [
       {
        "id": "pique",
@@ -4050,7 +4050,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/corvin",
+     "arte": "helmlands/doutrina-estabulo",
      "opcoes": [
       {
        "id": "torm",
@@ -4077,7 +4077,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/circulo",
+     "arte": "helmlands/doutrina-academia",
      "opcoes": [
       {
        "id": "trama",
@@ -4125,7 +4125,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/ogros",
+     "arte": "helmlands/ogros-quarta",
      "opcoes": [
       {
        "id": "fica",
@@ -4142,7 +4142,7 @@ export const GAME_CONTRACT = {
     "ogros-luto": {
      "titulo": "O Caldeirão Vazio",
      "atos": [],
-     "arte": "helmlands/ogros",
+     "arte": "helmlands/ogros-luto",
      "opcoes": [
       {
        "id": "devolver",
@@ -4162,7 +4162,7 @@ export const GAME_CONTRACT = {
       2,
       3
      ],
-     "arte": "helmlands/oficina",
+     "arte": "helmlands/oficina-1",
      "opcoes": [
       {
        "id": "descer",
@@ -4178,7 +4178,7 @@ export const GAME_CONTRACT = {
     "oficina-2": {
      "titulo": "A Sala das Chaves",
      "atos": [],
-     "arte": "helmlands/oficina",
+     "arte": "helmlands/oficina-2",
      "opcoes": [
       {
        "id": "ler",
@@ -4199,7 +4199,7 @@ export const GAME_CONTRACT = {
     "oficina-3": {
      "titulo": "O Zelador",
      "atos": [],
-     "arte": "helmlands/oficina",
+     "arte": "helmlands/oficina-3",
      "opcoes": [
       {
        "id": "lutar",
@@ -4215,7 +4215,7 @@ export const GAME_CONTRACT = {
     "oficina-4": {
      "titulo": "A Roda que Não Para",
      "atos": [],
-     "arte": "helmlands/oficina",
+     "arte": "helmlands/oficina-4",
      "opcoes": [
       {
        "id": "manter",
@@ -4241,7 +4241,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/oficina",
+     "arte": "helmlands/oficina-nomes",
      "opcoes": [
       {
        "id": "continuar",
@@ -4310,7 +4310,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/lad",
+     "arte": "helmlands/dedos-contrato",
      "opcoes": [
       {
        "id": "queimar",
@@ -4329,7 +4329,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "helmlands/drg",
+     "arte": "helmlands/ssarkhun-moinho",
      "opcoes": [
       {
        "id": "assinar",
@@ -4501,7 +4501,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "helmlands/conselho",
+     "arte": "helmlands/alusair",
      "opcoes": [
       {
        "id": "unir",
@@ -4517,7 +4517,7 @@ export const GAME_CONTRACT = {
     "resistencia": {
      "titulo": "O sinal da cisterna",
      "atos": [],
-     "arte": "helmlands/queda",
+     "arte": "helmlands/resistencia",
      "opcoes": [
       {
        "id": "armar",
@@ -4568,7 +4568,7 @@ export const GAME_CONTRACT = {
     "dissolucao": {
      "titulo": "O que Restou das Sombras",
      "atos": [],
-     "arte": "helmlands/sombras",
+     "arte": "helmlands/dissolucao",
      "opcoes": [
       {
        "id": "pedras",

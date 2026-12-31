@@ -592,3 +592,7 @@ Recoloured, cropped and partly repainted. Script: `tools/arte/retratos.py`.
 ## Marca oficial de Guerras Cormyrianas
 
 Os dez SVG numerados de 01 a 10 em `marca/` são os originais do Kit de Marketing — Guerras Cormyrianas. Aplicações conforme o manual do projeto (ver docs/identidade-visual.md). Os ícones derivam de 03, o símbolo de 01 e a capa social de 10. Geração com `node tools/arte/logo-exporta.js`.
+
+## Pinturas e figuras de A Guerra dos Goblins (arte do dono do projeto)
+
+As 93 imagens do pedido em `docs/campanhas/guerra-dos-goblins/ARTE-PEDIDOS.md`: cenas e finais em `helmlands/`, figuras `units/` e retratos `portraits/` dos sete Flagelos, `legionario`, `vinte-e-dois`, `xama-grodd`, `sombra-alada`, `arqueiro-longo`, `guardiao-trama` e `matilha`, os campos `terrain/batalha-floresta`, `batalha-grodd` e `batalha-muralha`, e `casas/darendaal-emblema`. Geradas com Gemini pelo dono do projeto, que as forneceu. Reduzidas, recortadas e retocadas por `tools/arte/figuras.py`. Mesmos termos da arte do dono do projeto: não cobertas pela GPL.

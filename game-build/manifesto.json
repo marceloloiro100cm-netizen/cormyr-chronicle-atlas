@@ -1,6 +1,6 @@
 {
- "versao": "8841c1e25bf1",
- "bytes": 39152985,
+ "versao": "7d33103dc4f8",
+ "bytes": 44335374,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -10,7 +10,7 @@
    "bytes": 35802
   },
   "assets/CREDITS.md": {
-   "bytes": 100126
+   "bytes": 100771
   },
   "assets/art/cavaleiro-moinho.webp": {
    "bytes": 17140
@@ -409,7 +409,7 @@
    "bytes": 6232
   },
   "assets/casas/darendaal-emblema.webp": {
-   "bytes": 9386
+   "bytes": 18256
   },
   "assets/casas/darstan-emblema.webp": {
    "bytes": 6784
@@ -636,17 +636,32 @@
   "assets/helmlands/aldren.webp": {
    "bytes": 31478
   },
+  "assets/helmlands/alusair.webp": {
+   "bytes": 41256
+  },
   "assets/helmlands/arabel.webp": {
    "bytes": 34992
   },
   "assets/helmlands/azoun.webp": {
-   "bytes": 25868
+   "bytes": 41112
+  },
+  "assets/helmlands/blisterfoot.webp": {
+   "bytes": 45370
   },
   "assets/helmlands/brisa.webp": {
    "bytes": 30768
   },
+  "assets/helmlands/cacada-volta.webp": {
+   "bytes": 25632
+  },
+  "assets/helmlands/cacada.webp": {
+   "bytes": 52486
+  },
   "assets/helmlands/carroca.webp": {
    "bytes": 28844
+  },
+  "assets/helmlands/carta-rei.webp": {
+   "bytes": 28576
   },
   "assets/helmlands/cerco.webp": {
    "bytes": 28480
@@ -654,20 +669,89 @@
   "assets/helmlands/circulo.webp": {
    "bytes": 41242
   },
+  "assets/helmlands/collinwood.webp": {
+   "bytes": 60568
+  },
+  "assets/helmlands/comandante.webp": {
+   "bytes": 49314
+  },
   "assets/helmlands/conselho.webp": {
-   "bytes": 30456
+   "bytes": 45382
   },
   "assets/helmlands/contrato.webp": {
    "bytes": 35822
   },
+  "assets/helmlands/corredor.webp": {
+   "bytes": 62656
+  },
   "assets/helmlands/corvin.webp": {
-   "bytes": 28322
+   "bytes": 43556
+  },
+  "assets/helmlands/crag.webp": {
+   "bytes": 51324
+  },
+  "assets/helmlands/dedos-contrato.webp": {
+   "bytes": 43128
+  },
+  "assets/helmlands/desertor.webp": {
+   "bytes": 46358
+  },
+  "assets/helmlands/dhedluk.webp": {
+   "bytes": 32810
+  },
+  "assets/helmlands/dissolucao.webp": {
+   "bytes": 36592
+  },
+  "assets/helmlands/doutrina-academia.webp": {
+   "bytes": 46002
+  },
+  "assets/helmlands/doutrina-campo.webp": {
+   "bytes": 46854
+  },
+  "assets/helmlands/doutrina-estabulo.webp": {
+   "bytes": 39614
+  },
+  "assets/helmlands/doutrina-quartel.webp": {
+   "bytes": 53800
   },
   "assets/helmlands/drg.webp": {
    "bytes": 39502
   },
   "assets/helmlands/elminster.webp": {
    "bytes": 28588
+  },
+  "assets/helmlands/estandartes.webp": {
+   "bytes": 50438
+  },
+  "assets/helmlands/filhos.webp": {
+   "bytes": 45984
+  },
+  "assets/helmlands/final-cilada.webp": {
+   "bytes": 36994
+  },
+  "assets/helmlands/final-cinzas.webp": {
+   "bytes": 42638
+  },
+  "assets/helmlands/final-dragoa.webp": {
+   "bytes": 54104
+  },
+  "assets/helmlands/final-fronteira.webp": {
+   "bytes": 63248
+  },
+  "assets/helmlands/final-nome.webp": {
+   "bytes": 51874
+  },
+  "assets/helmlands/final-paz.webp": {
+   "bytes": 60298
+  },
+  "assets/helmlands/final-perdida.webp": {
+   "bytes": 37974
+  },
+  "assets/helmlands/final-retirada.webp": {
+   "bytes": 43072
+  },
+  "assets/helmlands/final-tempo.webp": {
+   "bytes": 46582
   },
   "assets/helmlands/flagelo0.webp": {
    "bytes": 41986
@@ -690,6 +774,9 @@
   "assets/helmlands/flagelo6.webp": {
    "bytes": 34148
   },
+  "assets/helmlands/flores.webp": {
+   "bytes": 65780
+  },
   "assets/helmlands/forja.webp": {
    "bytes": 28146
   },
@@ -705,20 +792,41 @@
   "assets/helmlands/hask.webp": {
    "bytes": 20542
   },
+  "assets/helmlands/hask2.webp": {
+   "bytes": 28998
+  },
   "assets/helmlands/helena.webp": {
    "bytes": 27824
   },
   "assets/helmlands/lad.webp": {
    "bytes": 30720
   },
+  "assets/helmlands/lastrest.webp": {
+   "bytes": 42520
+  },
   "assets/helmlands/leg.webp": {
    "bytes": 43322
   },
   "assets/helmlands/lenha.webp": {
-   "bytes": 37748
+   "bytes": 59984
+  },
+  "assets/helmlands/lista2.webp": {
+   "bytes": 47776
   },
   "assets/helmlands/mat.webp": {
    "bytes": 45504
+  },
+  "assets/helmlands/milagre.webp": {
+   "bytes": 44366
+  },
+  "assets/helmlands/moinhos.webp": {
+   "bytes": 34228
+  },
+  "assets/helmlands/mortos.webp": {
+   "bytes": 39536
+  },
+  "assets/helmlands/mula2.webp": {
+   "bytes": 50286
   },
   "assets/helmlands/myrmeen.webp": {
    "bytes": 28424
@@ -726,35 +834,104 @@
   "assets/helmlands/nalavara.webp": {
    "bytes": 29662
   },
+  "assets/helmlands/nila-conta.webp": {
+   "bytes": 31708
+  },
+  "assets/helmlands/nila-reconhece.webp": {
+   "bytes": 49202
+  },
   "assets/helmlands/nila.webp": {
    "bytes": 30070
   },
   "assets/helmlands/octus.webp": {
    "bytes": 36708
   },
+  "assets/helmlands/oficina-1.webp": {
+   "bytes": 50170
+  },
+  "assets/helmlands/oficina-2.webp": {
+   "bytes": 47248
+  },
+  "assets/helmlands/oficina-3.webp": {
+   "bytes": 38174
+  },
+  "assets/helmlands/oficina-4.webp": {
+   "bytes": 52388
+  },
+  "assets/helmlands/oficina-nomes.webp": {
+   "bytes": 35984
+  },
   "assets/helmlands/oficina.webp": {
    "bytes": 41628
+  },
+  "assets/helmlands/ogros-luto.webp": {
+   "bytes": 47666
+  },
+  "assets/helmlands/ogros-quarta.webp": {
+   "bytes": 48724
   },
   "assets/helmlands/ogros.webp": {
    "bytes": 41506
   },
+  "assets/helmlands/padre.webp": {
+   "bytes": 35948
+  },
+  "assets/helmlands/panelas.webp": {
+   "bytes": 44514
+  },
   "assets/helmlands/pat.webp": {
    "bytes": 41806
+  },
+  "assets/helmlands/phelles.webp": {
+   "bytes": 46518
   },
   "assets/helmlands/ponte.webp": {
    "bytes": 32662
   },
+  "assets/helmlands/potros.webp": {
+   "bytes": 45730
+  },
+  "assets/helmlands/praca.webp": {
+   "bytes": 55938
+  },
+  "assets/helmlands/promessa.webp": {
+   "bytes": 54886
+  },
   "assets/helmlands/queda.webp": {
    "bytes": 30986
+  },
+  "assets/helmlands/redspring.webp": {
+   "bytes": 46922
+  },
+  "assets/helmlands/resistencia.webp": {
+   "bytes": 38054
   },
   "assets/helmlands/retomada.webp": {
    "bytes": 37282
   },
+  "assets/helmlands/sequoias.webp": {
+   "bytes": 58094
+  },
+  "assets/helmlands/sete-estradas.webp": {
+   "bytes": 52028
+  },
   "assets/helmlands/sino.webp": {
    "bytes": 30600
   },
+  "assets/helmlands/slingdyke.webp": {
+   "bytes": 29920
+  },
   "assets/helmlands/sombras.webp": {
    "bytes": 24036
+  },
+  "assets/helmlands/ssarkhun-moinho.webp": {
+   "bytes": 46498
+  },
+  "assets/helmlands/sumico.webp": {
+   "bytes": 31490
+  },
+  "assets/helmlands/tambores.webp": {
+   "bytes": 45332
   },
   "assets/helmlands/tanalasta.webp": {
    "bytes": 29316
@@ -771,8 +948,23 @@
   "assets/helmlands/trigo.webp": {
    "bytes": 34926
   },
+  "assets/helmlands/tyrluk.webp": {
+   "bytes": 45274
+  },
   "assets/helmlands/ulisses.webp": {
    "bytes": 19696
+  },
+  "assets/helmlands/vangerdahast.webp": {
+   "bytes": 46414
+  },
+  "assets/helmlands/vespera.webp": {
+   "bytes": 41650
+  },
+  "assets/helmlands/wyrvar.webp": {
+   "bytes": 47234
+  },
+  "assets/helmlands/wyvernwatch.webp": {
+   "bytes": 42100
   },
   "assets/icons/acampamento.svg": {
    "bytes": 935
@@ -1512,6 +1704,9 @@
   "assets/portraits/u-armaduras.webp": {
    "bytes": 34836
   },
+  "assets/portraits/u-arqueiro-longo.webp": {
+   "bytes": 18488
+  },
   "assets/portraits/u-arqueiro.webp": {
    "bytes": 17426
   },
@@ -1554,9 +1749,6 @@
   "assets/portraits/u-condessa.webp": {
    "bytes": 43498
   },
-  "assets/portraits/u-dama-vampira.webp": {
-   "bytes": 10796
-  },
   "assets/portraits/u-dragao-azul.webp": {
    "bytes": 14752
   },
@@ -1566,8 +1758,26 @@
   "assets/portraits/u-dune-catafracta.webp": {
    "bytes": 12408
   },
-  "assets/portraits/u-espectro.webp": {
-   "bytes": 24426
+  "assets/portraits/u-flagelo0.webp": {
+   "bytes": 23936
+  },
+  "assets/portraits/u-flagelo1.webp": {
+   "bytes": 13982
+  },
+  "assets/portraits/u-flagelo2.webp": {
+   "bytes": 20144
+  },
+  "assets/portraits/u-flagelo3.webp": {
+   "bytes": 25534
+  },
+  "assets/portraits/u-flagelo4.webp": {
+   "bytes": 21802
+  },
+  "assets/portraits/u-flagelo5.webp": {
+   "bytes": 26846
+  },
+  "assets/portraits/u-flagelo6.webp": {
+   "bytes": 13474
   },
   "assets/portraits/u-goblin-worg.webp": {
    "bytes": 11418
@@ -1584,11 +1794,11 @@
   "assets/portraits/u-guarda-real.webp": {
    "bytes": 17880
   },
+  "assets/portraits/u-guardiao-trama.webp": {
+   "bytes": 23732
+  },
   "assets/portraits/u-infantaria-pesada.webp": {
    "bytes": 10992
-  },
-  "assets/portraits/u-infernal.webp": {
-   "bytes": 15044
   },
   "assets/portraits/u-lampiao.webp": {
    "bytes": 49818
@@ -1596,20 +1806,17 @@
   "assets/portraits/u-lanceiro.webp": {
    "bytes": 12398
   },
+  "assets/portraits/u-legionario.webp": {
+   "bytes": 12312
+  },
   "assets/portraits/u-mago.webp": {
    "bytes": 11440
   },
-  "assets/portraits/u-meia-noite.webp": {
-   "bytes": 15212
+  "assets/portraits/u-matilha.webp": {
+   "bytes": 12514
   },
   "assets/portraits/u-milicia.webp": {
    "bytes": 13444
-  },
-  "assets/portraits/u-morcego-infernal.webp": {
-   "bytes": 5718
-  },
-  "assets/portraits/u-necromante.webp": {
-   "bytes": 13260
   },
   "assets/portraits/u-ninguem.webp": {
    "bytes": 29404
@@ -1641,6 +1848,9 @@
   "assets/portraits/u-penn.webp": {
    "bytes": 46468
   },
+  "assets/portraits/u-sombra-alada.webp": {
+   "bytes": 26626
+  },
   "assets/portraits/u-sumo-sacerdote.webp": {
    "bytes": 20888
   },
@@ -1653,8 +1863,14 @@
   "assets/portraits/u-tum.webp": {
    "bytes": 53868
   },
+  "assets/portraits/u-vinte-e-dois.webp": {
+   "bytes": 12172
+  },
   "assets/portraits/u-wyvern.webp": {
    "bytes": 11094
+  },
+  "assets/portraits/u-xama-grodd.webp": {
+   "bytes": 18148
   },
   "assets/portraits/u-zhent-assassino.webp": {
    "bytes": 6558
@@ -1686,8 +1902,17 @@
   "assets/terrain/batalha-deserto.webp": {
    "bytes": 127718
   },
+  "assets/terrain/batalha-floresta.webp": {
+   "bytes": 158424
+  },
   "assets/terrain/batalha-fortaleza.webp": {
    "bytes": 176418
+  },
+  "assets/terrain/batalha-grodd.webp": {
+   "bytes": 116872
+  },
+  "assets/terrain/batalha-muralha.webp": {
+   "bytes": 96690
   },
   "assets/terrain/batalha-neve.webp": {
    "bytes": 119280
@@ -1905,6 +2130,9 @@
   "assets/units/armadura-animada.webp": {
    "bytes": 38548
   },
+  "assets/units/arqueiro-longo.webp": {
+   "bytes": 61272
+  },
   "assets/units/arqueiro.webp": {
    "bytes": 43860
   },
@@ -1947,9 +2175,6 @@
   "assets/units/credores.webp": {
    "bytes": 55650
   },
-  "assets/units/dama-vampira.webp": {
-   "bytes": 23202
-  },
   "assets/units/demonio.webp": {
    "bytes": 23404
   },
@@ -1974,6 +2199,27 @@
   "assets/units/esqueleto.webp": {
    "bytes": 67220
   },
+  "assets/units/flagelo0.webp": {
+   "bytes": 180434
+  },
+  "assets/units/flagelo1.webp": {
+   "bytes": 144312
+  },
+  "assets/units/flagelo2.webp": {
+   "bytes": 157726
+  },
+  "assets/units/flagelo3.webp": {
+   "bytes": 220728
+  },
+  "assets/units/flagelo4.webp": {
+   "bytes": 194206
+  },
+  "assets/units/flagelo5.webp": {
+   "bytes": 214624
+  },
+  "assets/units/flagelo6.webp": {
+   "bytes": 131840
+  },
   "assets/units/gargula.webp": {
    "bytes": 26008
   },
@@ -1992,11 +2238,11 @@
   "assets/units/guarda-real.webp": {
    "bytes": 29406
   },
+  "assets/units/guardiao-trama.webp": {
+   "bytes": 91402
+  },
   "assets/units/infantaria-pesada.webp": {
    "bytes": 30704
-  },
-  "assets/units/infernal.webp": {
-   "bytes": 71458
   },
   "assets/units/lampiao.webp": {
    "bytes": 25980
@@ -2007,20 +2253,20 @@
   "assets/units/lavadeiras.webp": {
    "bytes": 19518
   },
+  "assets/units/legionario.webp": {
+   "bytes": 44654
+  },
   "assets/units/mago.webp": {
    "bytes": 20058
+  },
+  "assets/units/matilha.webp": {
+   "bytes": 81942
   },
   "assets/units/meia-noite.webp": {
    "bytes": 82838
   },
   "assets/units/milicia.webp": {
    "bytes": 34030
-  },
-  "assets/units/morcego-infernal.webp": {
-   "bytes": 8848
-  },
-  "assets/units/necromante.webp": {
-   "bytes": 30912
   },
   "assets/units/ninguem.webp": {
    "bytes": 44634
@@ -2055,6 +2301,9 @@
   "assets/units/roca.webp": {
    "bytes": 62234
   },
+  "assets/units/sombra-alada.webp": {
+   "bytes": 117164
+  },
   "assets/units/sumo-sacerdote.webp": {
    "bytes": 38110
   },
@@ -2068,13 +2317,19 @@
    "bytes": 33084
   },
   "assets/units/units.json": {
-   "bytes": 50942
+   "bytes": 59687
   },
   "assets/units/urso.webp": {
    "bytes": 84702
   },
+  "assets/units/vinte-e-dois.webp": {
+   "bytes": 46294
+  },
   "assets/units/wyvern.webp": {
    "bytes": 80992
+  },
+  "assets/units/xama-grodd.webp": {
+   "bytes": 74384
   },
   "assets/units/zhent-assassino.webp": {
    "bytes": 20016
@@ -2086,34 +2341,34 @@
    "bytes": 46782
   },
   "campanhas/guerra-dos-goblins/arte.js": {
-   "bytes": 14363
+   "bytes": 16370
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
-   "bytes": 33379
+   "bytes": 33396
   },
   "campanhas/guerra-dos-goblins/ato2.js": {
-   "bytes": 30537
+   "bytes": 30571
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 20849
+   "bytes": 20860
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
-   "bytes": 19856
+   "bytes": 19860
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 16653
+   "bytes": 16708
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
-   "bytes": 68299
+   "bytes": 68325
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
    "bytes": 5453
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 30867
+   "bytes": 33743
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 33978
+   "bytes": 34034
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
    "bytes": 1291
@@ -2179,7 +2434,7 @@
    "bytes": 3523
   },
   "js/assets-data.js": {
-   "bytes": 156265
+   "bytes": 158776
   },
   "js/audio.js": {
    "bytes": 2370
@@ -2197,7 +2452,7 @@
    "bytes": 26041
   },
   "js/comum.js": {
-   "bytes": 16589
+   "bytes": 16787
   },
   "js/conquistas.js": {
    "bytes": 10062
@@ -2209,7 +2464,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 88947
+   "bytes": 88963
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2242,7 +2497,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 57466
+   "bytes": 57498
   },
   "js/ui-guia.js": {
    "bytes": 7236

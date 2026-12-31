@@ -4414,5 +4414,775 @@
     "ms": 160
    }
   }
+ },
+ "flagelo0": {
+  "name": "Suzara Obarskyr",
+  "faction": "horda",
+  "sheet": "units/flagelo0.webp",
+  "frameW": 447,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   368,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "flagelo1": {
+  "name": "Ryndala Merendil",
+  "faction": "horda",
+  "sheet": "units/flagelo1.webp",
+  "frameW": 436,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   357,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "flagelo2": {
+  "name": "Boldovar Obarskyr",
+  "faction": "horda",
+  "sheet": "units/flagelo2.webp",
+  "frameW": 429,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   350,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "flagelo3": {
+  "name": "Melineth Turcassan",
+  "faction": "horda",
+  "sheet": "units/flagelo3.webp",
+  "frameW": 482,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   403,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "flagelo4": {
+  "name": "Luthax Naaril",
+  "faction": "horda",
+  "sheet": "units/flagelo4.webp",
+  "frameW": 476,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   397,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "flagelo5": {
+  "name": "Xanthon Cormaeril",
+  "faction": "horda",
+  "sheet": "units/flagelo5.webp",
+  "frameW": 453,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   374,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "flagelo6": {
+  "name": "Rowen Cormaeril",
+  "faction": "horda",
+  "sheet": "units/flagelo6.webp",
+  "frameW": 383,
+  "frameH": 338,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   79,
+   4,
+   304,
+   334
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "legionario": {
+  "name": "Legionário de Grodd",
+  "faction": "horda",
+  "sheet": "units/legionario.webp",
+  "frameW": 211,
+  "frameH": 238,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   55,
+   4,
+   156,
+   234
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "vinte-e-dois": {
+  "name": "Os Vinte e Dois",
+  "faction": "cruzada",
+  "sheet": "units/vinte-e-dois.webp",
+  "frameW": 225,
+  "frameH": 238,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   55,
+   4,
+   170,
+   234
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "xama-grodd": {
+  "name": "Xamã de Grodd",
+  "faction": "horda",
+  "sheet": "units/xama-grodd.webp",
+  "frameW": 324,
+  "frameH": 238,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   55,
+   4,
+   269,
+   234
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "sombra-alada": {
+  "name": "Sombra Alada",
+  "faction": "horda",
+  "sheet": "units/sombra-alada.webp",
+  "frameW": 329,
+  "frameH": 238,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   55,
+   4,
+   274,
+   234
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "arqueiro-longo": {
+  "name": "Arqueiro Longo",
+  "faction": "cruzada",
+  "sheet": "units/arqueiro-longo.webp",
+  "frameW": 240,
+  "frameH": 238,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   55,
+   4,
+   185,
+   234
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "guardiao-trama": {
+  "name": "Guardião da Trama",
+  "faction": "cruzada",
+  "sheet": "units/guardiao-trama.webp",
+  "frameW": 308,
+  "frameH": 238,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   55,
+   4,
+   253,
+   234
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
+ },
+ "matilha": {
+  "name": "A Matilha de Blip",
+  "faction": "cruzada",
+  "sheet": "units/matilha.webp",
+  "frameW": 330,
+  "frameH": 178,
+  "cols": 6,
+  "count": 6,
+  "facing": "right",
+  "body": [
+   41,
+   4,
+   289,
+   174
+  ],
+  "anims": {
+   "idle": {
+    "frames": [
+     0
+    ],
+    "ms": 1000
+   },
+   "attack": {
+    "frames": [
+     1,
+     1,
+     2,
+     3,
+     3,
+     4,
+     0
+    ],
+    "ms": 75,
+    "hit": 3
+   },
+   "ranged": {
+    "frames": [
+     1,
+     1,
+     4,
+     2,
+     4,
+     0
+    ],
+    "ms": 90,
+    "hit": 3
+   },
+   "defend": {
+    "frames": [
+     5
+    ],
+    "ms": 100
+   }
+  }
  }
 }
