@@ -1,4 +1,7 @@
+export type GameInvite={email:string;name:string|null;active:boolean;version:number};
 export type AccountService = {
+ listGameInvites(token:string):Promise<{items:GameInvite[]}>;
+ setGameInvite(token:string,input:Record<string,unknown>):Promise<GameInvite&{duplicate:boolean}>;
  submit(token:string,input:Record<string,unknown>):Promise<Record<string,unknown>>;
  list(token:string):Promise<Record<string,unknown>>;
  status(token:string):Promise<Record<string,unknown>>;

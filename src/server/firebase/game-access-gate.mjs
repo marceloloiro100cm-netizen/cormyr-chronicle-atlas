@@ -124,7 +124,7 @@ export function createGameGate({auth,db,snapshotId,enabled=false,publicEnabled=f
       const email=inviteEmail(doc.id);
       if(!email||doc.id!==email||doc.data().active!==true)return;
       const user=await auth.getUserByEmail(email).catch(()=>null);
-      if(eligible(user,email)&&!all.some(a=>a.userId===user.uid))players.set(user.uid,null);
+      if(eligible(user,email)&&!all.some(a=>a.userId===user.uid))players.set(user.uid,name(doc.data().name));
     }));
     return players;
   }

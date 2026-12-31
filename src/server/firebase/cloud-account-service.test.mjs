@@ -256,3 +256,32 @@ test('sobreposição indevida da identidade do Narrador impede gravação mesmo 
  assert.equal(f.users.get('new-account').disabled,true);
  assert.equal(f.documents.has(root+'/accountAccess/new-account'),false);
 });
+
+const convite={email:'Amiga@Example.test ',name:'Amiga',active:true,requestKey:'invite-request-01',expectedVersion:0};
+test('convite do jogo: só o Narrador grava, sem criar conta nem ficha, e pode bloquear depois',async()=>{
+ const f=fixture();
+ await assert.rejects(()=>f.service.setGameInvite('token-outsider',convite),x=>x.code==='narrator_required');
+ await assert.rejects(()=>f.service.listGameInvites('token-outsider'),x=>x.code==='narrator_required');
+ const saved=await f.service.setGameInvite('token-narrator',convite);
+ assert.deepEqual(saved,{email:'amiga@example.test',name:'Amiga',active:true,version:1,duplicate:false});
+ assert.equal(f.documents.get('gameInvites/amiga@example.test').active,true);
+ assert.equal(f.created(),0);
+ assert.equal([...f.documents.keys()].some(k=>k.includes('/accountAccess/')),false);
+ const trail=[...f.documents].filter(([k])=>k.includes('/accountAudits/'));
+ assert.equal(trail.length,1);assert.doesNotMatch(JSON.stringify(trail),/example\.test/);
+ assert.equal((await f.service.setGameInvite('token-narrator',convite)).duplicate,true);
+ await assert.rejects(()=>f.service.setGameInvite('token-narrator',{...convite,active:false}),x=>x.code==='request_key_conflict');
+ await assert.rejects(()=>f.service.setGameInvite('token-narrator',{...convite,requestKey:'invite-request-02'}),x=>x.code==='version_conflict');
+ const off=await f.service.setGameInvite('token-narrator',{...convite,active:false,requestKey:'invite-request-03',expectedVersion:1});
+ assert.equal(off.active,false);
+ assert.deepEqual((await f.service.listGameInvites('token-narrator')).items,[{email:'amiga@example.test',name:'Amiga',active:false,version:2}]);
+});
+test('convite do jogo: recusa e-mail inválido e quem já tem ficha no site; aceita convite antigo sem versão',async()=>{
+ const f=fixture(),bad=(p,code)=>assert.rejects(()=>f.service.setGameInvite('token-narrator',{...convite,...p}),x=>x.code===code);
+ await bad({email:'a/b@example.test'},'invalid_account_email');await bad({email:'sem-arroba'},'invalid_account_email');
+ await bad({name:'x@y.zz'},'invalid_account_request');await bad({active:'sim'},'invalid_account_request');
+ await bad({email:'outsider@example.test'},'email_already_registered');
+ f.documents.set('gameInvites/velha@example.test',{active:true});
+ assert.deepEqual((await f.service.listGameInvites('token-narrator')).items,[{email:'velha@example.test',name:null,active:true,version:0}]);
+ assert.equal((await f.service.setGameInvite('token-narrator',{...convite,email:'velha@example.test',active:false})).version,1);
+});

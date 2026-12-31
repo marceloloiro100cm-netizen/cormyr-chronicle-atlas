@@ -65,6 +65,20 @@ const pt = {
   limitsFailed: "Não foi possível salvar os limites.",
   saveLimits: "Salvar limites",
   discard: "Descartar alterações desta conta?",
+  invites: "Convites do jogo",
+  inviteTitle: "Só Guerras Cormyrianas",
+  inviteHint: "A pessoa entra com a conta Google deste e-mail e só joga. Não vê Casas, missivas nem nada da campanha. O nome aparece no Hall.",
+  inviteName: "Nome no Hall",
+  inviteAdd: "Convidar",
+  inviteOn: "Liberado",
+  inviteOff: "Bloqueado",
+  inviteBlock: "Bloquear",
+  inviteAllow: "Liberar",
+  inviteEmpty: "Nenhum convite ainda.",
+  inviteSaved: "Convite salvo. Envie o link do jogo para a pessoa.",
+  inviteFailed: "Não foi possível salvar. Confira o e-mail, atualize a lista e veja se a pessoa já tem conta no site.",
+  inviteLink: "Copiar link do jogo",
+  inviteCopied: "Link copiado.",
 };
 
 const en: typeof pt = {
@@ -132,6 +146,20 @@ const en: typeof pt = {
   limitsFailed: "Could not save limits.",
   saveLimits: "Save limits",
   discard: "Discard changes to this account?",
+  invites: "Game invitations",
+  inviteTitle: "Cormyrean Wars only",
+  inviteHint: "This person signs in with the Google account for this email and can only play. No access to Houses, letters or campaign content. The name appears in the Hall.",
+  inviteName: "Name in the Hall",
+  inviteAdd: "Invite",
+  inviteOn: "Allowed",
+  inviteOff: "Blocked",
+  inviteBlock: "Block",
+  inviteAllow: "Allow",
+  inviteEmpty: "No invitations yet.",
+  inviteSaved: "Invitation saved. Send them the game link.",
+  inviteFailed: "Could not save. Check the email, refresh the list and see whether this person already has a site account.",
+  inviteLink: "Copy game link",
+  inviteCopied: "Link copied.",
 };
 
 const es: typeof pt = {
@@ -199,6 +227,20 @@ const es: typeof pt = {
   limitsFailed: "No se pudieron guardar los límites.",
   saveLimits: "Guardar límites",
   discard: "¿Descartar los cambios de esta cuenta?",
+  invites: "Invitaciones al juego",
+  inviteTitle: "Solo Guerras Cormyrianas",
+  inviteHint: "La persona entra con la cuenta de Google de este correo y solo juega. No ve Casas, misivas ni nada de la campaña. El nombre aparece en el Salón.",
+  inviteName: "Nombre en el Salón",
+  inviteAdd: "Invitar",
+  inviteOn: "Permitido",
+  inviteOff: "Bloqueado",
+  inviteBlock: "Bloquear",
+  inviteAllow: "Permitir",
+  inviteEmpty: "Aún no hay invitaciones.",
+  inviteSaved: "Invitación guardada. Envíale el enlace del juego.",
+  inviteFailed: "No se pudo guardar. Revisa el correo, actualiza la lista y comprueba si la persona ya tiene cuenta en el sitio.",
+  inviteLink: "Copiar enlace del juego",
+  inviteCopied: "Enlace copiado.",
 };
 
 const de: typeof pt = {
@@ -266,6 +308,20 @@ const de: typeof pt = {
   limitsFailed: "Limits konnten nicht gespeichert werden.",
   saveLimits: "Limits speichern",
   discard: "Änderungen an diesem Konto verwerfen?",
+  invites: "Spieleinladungen",
+  inviteTitle: "Nur Cormyrische Kriege",
+  inviteHint: "Die Person meldet sich mit dem Google-Konto dieser E-Mail an und kann nur spielen. Kein Zugriff auf Häuser, Briefe oder Kampagneninhalte. Der Name erscheint in der Halle.",
+  inviteName: "Name in der Halle",
+  inviteAdd: "Einladen",
+  inviteOn: "Freigegeben",
+  inviteOff: "Gesperrt",
+  inviteBlock: "Sperren",
+  inviteAllow: "Freigeben",
+  inviteEmpty: "Noch keine Einladungen.",
+  inviteSaved: "Einladung gespeichert. Sende der Person den Spiel-Link.",
+  inviteFailed: "Speichern nicht möglich. E-Mail prüfen, Liste aktualisieren und nachsehen, ob die Person bereits ein Konto hat.",
+  inviteLink: "Spiel-Link kopieren",
+  inviteCopied: "Link kopiert.",
 };
 
 export const accountCopy = {pt,en,es,de} satisfies Record<SupportedLocale,typeof pt>;

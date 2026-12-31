@@ -1,5 +1,6 @@
 import {useTranslation} from '@/lib/i18n/context';
 import {accountCopy} from './account-copy';
+import {GameInvites} from './GameInvites';
 import {useEffect,useLayoutEffect,useMemo,useState,type FormEvent} from 'react';
 import {workspaceRequest} from '@/lib/firebase-workspace/client';
 import {ACTION_ECONOMY_FLAG,PRIORITY_LIMITS_KEY} from '@/server/firebase/mail-action-priority.mjs';
@@ -21,7 +22,7 @@ const sorted=(list:string[])=>[...list].sort();
 export function FirebaseAccountManager({houses}:{houses:House[]}){
   const {locale}=useTranslation();
   const t=accountCopy[locale];
-  const [limits,setLimits]=useState(false);
+  const [panel,setPanel]=useState<'people'|'invites'|'limits'>('people');
   const [houseQuery,setHouseQuery]=useState('');
   const [changed,setChanged]=useState(false);
   const [reset,setReset]=useState(0);
@@ -154,12 +155,14 @@ export function FirebaseAccountManager({houses}:{houses:House[]}){
     <header className="ac-bar">
       <h1 className="nw-title">{t.title}</h1>
       <div className="ac-switch">
-        <button type="button" aria-pressed={!limits} onClick={()=>setLimits(false)}>{t.people}</button>
-        <button type="button" aria-pressed={limits} onClick={()=>{setLimits(true);setShowPass(false);}}>{t.limits}</button>
+        <button type="button" aria-pressed={panel==='people'} onClick={()=>setPanel('people')}>{t.people}</button>
+        <button type="button" aria-pressed={panel==='invites'} onClick={()=>{setPanel('invites');setShowPass(false);}}>{t.invites}</button>
+        <button type="button" aria-pressed={panel==='limits'} onClick={()=>{setPanel('limits');setShowPass(false);}}>{t.limits}</button>
       </div>
     </header>
-    <div hidden={!limits}><MissiveActionSettings/></div>
-    <div hidden={limits}>
+    {panel==='invites'&&<GameInvites/>}
+    <div hidden={panel!=='limits'}><MissiveActionSettings/></div>
+    <div hidden={panel!=='people'}>
     <div className="ac-columns">
       <div className="ac-card">
         <div className="ac-bar">

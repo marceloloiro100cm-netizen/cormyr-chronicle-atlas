@@ -11,6 +11,8 @@ import {readHouseDoc,txReadHouseDoc} from './operational-houses.mjs';
 const ID=/^[^/\u0000-\u001f\u007f]{1,128}$/;
 const EMAIL=/^[^\s@]{1,100}@[^\s@]{1,150}\.[^\s@]{2,24}$/;
 const KEY=/^[a-zA-Z0-9_-]{8,128}$/;
+/** O Hall lê no máximo 100 convites (game-access-gate.mjs). */
+const INVITE_LIMIT=100;
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const error=(code,status=400)=>Object.assign(Error(code),{code,status});
 const deny=(code,status)=>{throw error(code,status);};
@@ -383,5 +385,61 @@ export function createFirebaseAccountService({
   }catch{deny('google_unlink_failed',503);}
  }
 
- return {submit,list,status,completePassword,googleStatus,prepareGoogleLink,unlinkGoogle};
+ /** Convites só para as Guerras Cormyrianas: gameInvites/<e-mail>, lido pelo portão do jogo
+  * (game-access-gate.mjs). Não criam conta nem ficha: a pessoa entra com o Google desse
+  * e-mail, joga e não recebe permissão nenhuma no Conselho. */
+ const invites=db.collection('gameInvites');
+ const publicInvite=(email,v)=>({email,name:typeof v?.name==='string'?v.name:null,
+  active:v?.active===true,version:Number.isSafeInteger(v?.version)?v.version:0});
+ async function listGameInvites(token){
+  await narrator(token);
+  const found=await invites.limit(INVITE_LIMIT+1).get();
+  return {items:found.docs.filter(d=>EMAIL.test(d.id)&&d.id===d.id.toLowerCase())
+   .map(d=>publicInvite(d.id,d.data()))};
+ }
+ async function setGameInvite(token,input){
+  const actorUid=await narrator(token);
+  const email=typeof input?.email==='string'?input.email.trim().toLowerCase():'';
+  const name=typeof input?.name==='string'?input.name.trim():'';
+  if(!EMAIL.test(email)||email.includes('/')||email.length>254)deny('invalid_account_email');
+  if(name.length<2||name.length>60||name.includes('@')||!truth(input.active)||
+     typeof input.requestKey!=='string'||!KEY.test(input.requestKey)||
+     !Number.isSafeInteger(input.expectedVersion)||input.expectedVersion<0)
+   deny('invalid_account_request');
+  // Quem já tem ficha no site joga por ela; um convite por cima não teria efeito.
+  if(input.active){
+   let user=null;
+   try{user=await auth.getUserByEmail(email);}catch(e){
+    if(e?.code!=='auth/user-not-found')deny('account_lookup_unavailable',503);
+   }
+   if(user&&await currentAccountAccess(db,snapshotId,user.uid))deny('email_already_registered',409);
+   const all=await invites.limit(INVITE_LIMIT+1).get();
+   if(!all.docs.some(d=>d.id===email)&&all.docs.length>=INVITE_LIMIT)deny('invite_limit_reached',409);
+  }
+  const ref=invites.doc(email),nowAt=now();
+  const auditRef=audit.doc(hash('game-invite:'+actorUid+':'+input.requestKey));
+  const fingerprint=hash(JSON.stringify([email,name,input.active,input.expectedVersion]));
+  return db.runTransaction(async tx=>{
+   const [live,archived,overlay,previous,done]=await Promise.all([tx.get(runtime),
+    tx.get(domain.collection('access').doc(actorUid)),tx.get(accounts.doc(actorUid)),
+    tx.get(ref),tx.get(auditRef)]);
+   const actorNow=archived.data();
+   if(!runtimeReady(live.data(),snapshotId))deny('account_runtime_not_ready',503);
+   if(overlay.exists||actorNow?.userId!==actorUid||actorNow.profile!=='narrador'||
+      actorNow.admin!==true||actorNow.active!==true)deny('narrator_required',403);
+   const old=previous.exists?previous.data():null;
+   if(done.exists){
+    if(done.data()?.fingerprint!==fingerprint)deny('request_key_conflict',409);
+    return {...publicInvite(email,old),duplicate:true};
+   }
+   if((Number.isSafeInteger(old?.version)?old.version:0)!==input.expectedVersion)deny('version_conflict',409);
+   const next={...(old??{}),name,active:input.active,version:input.expectedVersion+1,updatedAt:nowAt,updatedBy:actorUid};
+   tx.set(ref,next);
+   tx.create(auditRef,{actorUid,targetDigest:hash('game-invite:'+email),fingerprint,
+    action:input.active?'game_invite':'game_invite_off',version:next.version,at:nowAt});
+   return {...publicInvite(email,next),duplicate:false};
+  });
+ }
+
+ return {listGameInvites,setGameInvite,submit,list,status,completePassword,googleStatus,prepareGoogleLink,unlinkGoogle};
 }
