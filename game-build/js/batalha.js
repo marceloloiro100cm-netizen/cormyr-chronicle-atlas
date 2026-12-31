@@ -117,6 +117,7 @@
   /* ---------- Parede de Lanças: quem barra a passagem ----------
      Tropa montada (rápida e no chão) que encosta num esquadrão de lanças inimigo para ali, e dali só golpeia lanças. Quem voa passa por cima;
      quem anda devagar não é barrado. "barrada" responde se a regra vale para a tropa; "zona" dá as casas onde ela para. */
+  const longeDe = s => R.tiroLongo + (tem(s, 'longo') ? 2 : 0); // até onde o tiro sai inteiro
   const montada = t => !U[t].voa && U[t].vel >= R.velCarga;
   const muralha = (b, s) => (montada(s.tipo) ? b.esq.filter(z => z.n > 0 && z.lado !== s.lado && tem(z, 'parede')) : []);
   const zonaDe = (b, lado) => { const r = {}; for (const z of b.esq) if (z.n > 0 && z.lado === lado && tem(z, 'parede')) for (const p of vizinhos(z.x, z.y)) r[K(p.x, p.y)] = true; return r; };
@@ -173,7 +174,7 @@
     o = o || {}; const nS = o.n === undefined ? s.n : o.n, us = U[s.tipo], da = defDe(a, b), dif = s.atq - da, itens = [];
     let m = 1; const f = (rot, v) => { m *= v; itens.push([rot, v]); };
     f(`Ataque ${s.atq} contra Defesa ${da}`, Math.max(0.3, Math.min(2.5, 1 + 0.05 * dif)));
-    if (o.tiro) { if (distancia(s, a) > R.tiroLongo) f(`Tiro longo (mais de ${R.tiroLongo} casas)`, 0.5); if (tem(a, 'couraca') && !tem(s, 'labareda')) f(D.TRACOS.couraca.nome, 0.5); if (tem(a, 'ossos') && !tem(s, 'labareda')) f(D.TRACOS.ossos.nome, 0.75); } // o fogo dos magos passa pelo couro e pelo escudo
+    if (o.tiro) { if (distancia(s, a) > longeDe(s)) f(`Tiro longo (mais de ${longeDe(s)} casas)`, 0.5); const fura = tem(s, 'labareda') || tem(s, 'perfura'); if (tem(a, 'couraca') && !fura) f(D.TRACOS.couraca.nome, 0.5); if (tem(a, 'ossos') && !fura) f(D.TRACOS.ossos.nome, 0.75); } // o fogo dos magos passa pelo couro e pelo escudo
     else if (us.tiro) f('Atirador em corpo a corpo', 0.5);
     if (tem(s, 'investida') && o.passos > 0 && !(s.memoria && s.memoria.apeado)) f(`${D.TRACOS.investida.nome} (${o.passos} ${o.passos > 1 ? 'casas' : 'casa'})`, 1 + Math.min(0.4, 0.08 * o.passos));
     if (tem(s, 'enxame') && (a.atingido || o.atingido)) f(D.TRACOS.enxame.nome, 1.2);
@@ -266,7 +267,7 @@
   }
   function atirar(b, s, a, ev) {
     ev.push({ t: 'atirar', id: s.id, alvo: a.id });
-    const perto = tem(s, 'labareda') ? vivos(b, a.lado).filter(e => e !== a && aoLado(e, a)) : [], longe = distancia(s, a) > R.tiroLongo;
+    const perto = tem(s, 'labareda') ? vivos(b, a.lado).filter(e => e !== a && aoLado(e, a)) : [], longe = distancia(s, a) > longeDe(s);
     ferir(b, a, rolar(b, s, conta(b, s, a, { tiro: true }).mult), ev, { de: s.id, tiro: true });
     if (tem(s, 'labareda')) [a].concat(perto).forEach(e => { e.queimado = b.rodada; });
     if (a.n > 0 && tem(s, 'acido') && a.acido < 3) { a.acido++; ev.push({ t: 'efeito', id: a.id, ef: 'acido', v: a.acido }); }

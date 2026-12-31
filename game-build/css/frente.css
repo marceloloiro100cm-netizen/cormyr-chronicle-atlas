@@ -42,3 +42,5 @@
 @media (prefers-reduced-motion: reduce) { .fr-palco.suave { transition: none; } .fr-lugar.cerco::before { animation: none; } }
 .fr-pn .k-abas { flex: none; } .fr-pn > header, .fr-marcha { flex: none; } .fr-corpo { flex: 0 1 auto; } .fr-fim { display: grid; place-items: center; } .fr-fim .fim-cx { margin: 0; position: relative; }
 @media (max-width: 900px) { .fr-bts .k-botao.redondo { width: 40px; height: 40px; min-width: 0; min-height: 0; } .fr-carta .k-cartao-arte { max-height: 132px; } }
+
+.fr-cel { position: relative; } .fr-nivel { position: absolute; top: 3px; right: 5px; font: 700 .72rem/1 "Cinzel", serif; font-style: normal; color: #ffe9a8; background: rgba(40, 16, 60, .88); border: 1px solid rgba(240, 206, 130, .7); border-radius: 8px; padding: 3px 6px; }

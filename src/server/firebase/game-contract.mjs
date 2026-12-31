@@ -266,6 +266,62 @@ export const GAME_CONTRACT = {
    ]
   },
   {
+   "id": "quatro-tigelas",
+   "nome": "Quatro Tigelas",
+   "icone": "calice",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Há quem lute por um caldeirão. Chegue ao fim com eles de pé.",
+   "texto": "O último da fila come primeiro. Ninguém explicou a regra.",
+   "todos": [
+    {
+     "campo": "venceu",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "unicas",
+     "op": "tem",
+     "valor": "ogros"
+    }
+   ]
+  },
+  {
+   "id": "casa-fecha",
+   "nome": "A Casa Fecha às Seis",
+   "icone": "forja",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Desça uma escada que o rei proibiu e converse com quem a varre.",
+   "texto": "Ele perguntou se o mestre tinha jantado.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "zelador-paz"
+    }
+   ],
+   "secreta": true
+  },
+  {
+   "id": "clausula-nona",
+   "nome": "Cláusula Nona",
+   "icone": "raio",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Vença a guerra com um dragão na folha de pagamento.",
+   "texto": "Pagam em dia. Escrevem mal. Recomendo.",
+   "todos": [
+    {
+     "campo": "venceu",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "unicas",
+     "op": "tem",
+     "valor": "drg"
+    }
+   ]
+  },
+  {
    "id": "ultima-carroca",
    "nome": "A Última Rodada",
    "icone": "calice",
@@ -2082,7 +2138,16 @@ export const GAME_CONTRACT = {
      "implacavel": 2.2
     }
    },
-   "unicas": {},
+   "unicas": {
+    "ogros": "Brugg, Nanna e Toco",
+    "pat": "Patrulheiros de Maeve",
+    "lad": "Os Dedos Leves",
+    "drg": "Ssarkhun, o dragão azul",
+    "leg": "Os Vinte e Dois",
+    "mat": "A Matilha de Blip",
+    "gpo": "A Guarda do Segundo Portão",
+    "gan": "Os Quatro Ganchos"
+   },
    "marcas": {
     "nila-acampamento": "A Última Carroça: Ela fica conosco, no acampamento",
     "nila-templo": "A Última Carroça: Entregá-la ao templo",
@@ -2218,6 +2283,57 @@ export const GAME_CONTRACT = {
     "depois-dormir": "A Véspera: “Dormir uma semana”",
     "depois-taverna": "Todos foram apagar o próprio nome do quadro",
     "depois-naosei": "A Véspera: “Não sei. Nunca pensei que houvesse depois”",
+    "doutrina-elfica": "O Arco e a Besta: Seguir Ulisses: o arco longo",
+    "doutrina-besta": "O Arco e a Besta: Seguir Helena: a besta",
+    "doutrina-pique": "Onde Fincar o Pé: Seguir Aldren: os piques de Crag",
+    "doutrina-alabarda": "Onde Fincar o Pé: Seguir Corvin: a alabarda",
+    "doutrina-torm": "A Vela de Torm: Acender a vela: a Ordem de Torm",
+    "doutrina-ligeira": "A Vela de Torm: Seguir Corvin: menos ferro",
+    "doutrina-trama": "Meio Feitiço: Ouvir o velho: guardar a Trama",
+    "doutrina-tormenta": "Meio Feitiço: Ouvir a maga: soltar a tormenta",
+    "ogros-aliados": "Três Tigelas: Trazer um caldeirão dos Darstan",
+    "ogros-porteiros": "Três Tigelas: Pagar para que guardem as Quedas",
+    "quarta-tigela": "A Quarta Tigela: Há lugar",
+    "goblin-devolvido": "A Quarta Tigela: Devolvê-lo à próxima patrulha de Grodd",
+    "caldeirao-limpo": "O Caldeirão Vazio: Devolver limpo, como foi pedido",
+    "caldeirao-tropa": "O Caldeirão Vazio: Que a tropa coma nele",
+    "oficina-tapada": "O que o Decreto Esconde: Obedecer ao decreto",
+    "leu-vorik": "A Sala das Chaves: Ler o caderno até o fim",
+    "arrombou-vorik": "A Sala das Chaves: Arrombar",
+    "zelador-paz": "O zelador de Vorik soube que o mestre jantou",
+    "vorik-ligada": "A Roda que Não Para: Deixar a roda girando",
+    "vorik-entregue": "A Roda que Não Para: Entregar aos Magos de Guerra",
+    "vorik-quebrada": "A Roda que Não Para: Quebrar a roda",
+    "vorik-nomes": "Eles Têm Nomes: A guerra ainda não acabou",
+    "vorik-parou": "Eles Têm Nomes: Desligar a roda hoje",
+    "maeve-aliada": "O Cervo Branco: Proibir a caçada em nome da Coroa",
+    "maeve-paga": "O Cervo Branco: Pagar os patrulheiros, sem tocar nos Eldroon",
+    "cervo-morto": "O Cervo Branco: Dar o cervo aos Eldroon",
+    "perdoou-dedos": "Os Dedos Leves: Assinar o perdão",
+    "dedos-servico": "Os Dedos Leves: Um serviço só: os celeiros do inimigo",
+    "enforcou-dedos": "Os Dedos Leves: Cumprir a sentença",
+    "queimou-contrato": "Um Presente de Família: Deixar cair na lareira",
+    "devolveu-contrato": "Um Presente de Família: Devolver aos Ambruar",
+    "contrato-dragao": "Um Contrato com Unhas: Assinar com o dragão",
+    "ouviu-dragao": "Um Contrato com Unhas: Comprar só o que ele sabe",
+    "recusou-dragao": "Um Contrato com Unhas: Não fazemos negócio com dragões",
+    "dragao-pago": "A Cláusula Nona: Pagar a prorrogação",
+    "dragao-liberado": "A Cláusula Nona: Encerrar o contrato",
+    "legiao-aliada": "Os Vinte e Dois: Dar a eles um lugar na linha",
+    "legiao-planta": "Os Vinte e Dois: Dar a eles o campo sem pássaros",
+    "legiao-recusada": "Os Vinte e Dois: Fechar o portão",
+    "segundo-portao": "O Homem que Mediu: Dar a eles o segundo portão, para o resto da vida",
+    "catorze-cordas": "O Homem que Mediu: Catorze cordas",
+    "helena-leu": "Quem Comprou o Grão: No mercado, ao meio-dia",
+    "helena-calou": "Quem Comprou o Grão: Só para ele",
+    "achou-blip": "Onde Está Blip?: Pegar outra lanterna",
+    "deixou-blip": "Onde Está Blip?: A coluna não pode esperar",
+    "ganchos-juntos": "O Velho Dracohorn: “Pergunte a ele, senhor”",
+    "ganchos-casa": "O Velho Dracohorn: Mandar os cavaleiros para casa, e Corvin fica",
+    "padeiros-chaves": "A Audiência do Pão: “Quem acorda mais cedo”",
+    "duas-chaves": "A Audiência do Pão: Uma chave para cada lado",
+    "espelho-irta": "A Resposta: Trazer as crianças",
+    "espelho-falso": "A Resposta: Usar o espelho para dar uma ordem falsa",
     "final-nome": "Final: O Nome Devolvido",
     "final-paz": "Final: A Paz dos Inimigos",
     "final-dragoa": "Final: Matador de Dragões",
@@ -3849,6 +3965,515 @@ export const GAME_CONTRACT = {
        "id": "naosei",
        "nome": "“Não sei. Nunca pensei que houvesse depois”",
        "marca": "depois-naosei"
+      }
+     ]
+    },
+    "doutrina-campo": {
+     "titulo": "O Arco e a Besta",
+     "atos": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/ulisses",
+     "opcoes": [
+      {
+       "id": "elfica",
+       "nome": "Seguir Ulisses: o arco longo",
+       "marca": "doutrina-elfica"
+      },
+      {
+       "id": "besta",
+       "nome": "Seguir Helena: a besta",
+       "marca": "doutrina-besta"
+      },
+      {
+       "id": "tradicao",
+       "nome": "Manter o treino de sempre"
+      }
+     ]
+    },
+    "doutrina-quartel": {
+     "titulo": "Onde Fincar o Pé",
+     "atos": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/aldren",
+     "opcoes": [
+      {
+       "id": "pique",
+       "nome": "Seguir Aldren: os piques de Crag",
+       "marca": "doutrina-pique"
+      },
+      {
+       "id": "alabarda",
+       "nome": "Seguir Corvin: a alabarda",
+       "marca": "doutrina-alabarda"
+      },
+      {
+       "id": "tradicao",
+       "nome": "Manter o treino de sempre"
+      }
+     ]
+    },
+    "doutrina-estabulo": {
+     "titulo": "A Vela de Torm",
+     "atos": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/corvin",
+     "opcoes": [
+      {
+       "id": "torm",
+       "nome": "Acender a vela: a Ordem de Torm",
+       "marca": "doutrina-torm"
+      },
+      {
+       "id": "ligeira",
+       "nome": "Seguir Corvin: menos ferro",
+       "marca": "doutrina-ligeira"
+      },
+      {
+       "id": "tradicao",
+       "nome": "Manter o treino de sempre"
+      }
+     ]
+    },
+    "doutrina-academia": {
+     "titulo": "Meio Feitiço",
+     "atos": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/circulo",
+     "opcoes": [
+      {
+       "id": "trama",
+       "nome": "Ouvir o velho: guardar a Trama",
+       "marca": "doutrina-trama"
+      },
+      {
+       "id": "tormenta",
+       "nome": "Ouvir a maga: soltar a tormenta",
+       "marca": "doutrina-tormenta"
+      },
+      {
+       "id": "tradicao",
+       "nome": "Manter o treino de sempre"
+      }
+     ]
+    },
+    "ogros-pedido": {
+     "titulo": "Três Tigelas",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-vespera",
+     "opcoes": [
+      {
+       "id": "caldeirao",
+       "nome": "Trazer um caldeirão dos Darstan",
+       "marca": "ogros-aliados"
+      },
+      {
+       "id": "porteiros",
+       "nome": "Pagar para que guardem as Quedas",
+       "marca": "ogros-porteiros"
+      },
+      {
+       "id": "expulsar",
+       "nome": "Tirá-los da fortaleza"
+      }
+     ]
+    },
+    "ogros-quarta": {
+     "titulo": "A Quarta Tigela",
+     "atos": [
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/nila",
+     "opcoes": [
+      {
+       "id": "fica",
+       "nome": "Há lugar",
+       "marca": "quarta-tigela"
+      },
+      {
+       "id": "troca",
+       "nome": "Devolvê-lo à próxima patrulha de Grodd",
+       "marca": "goblin-devolvido"
+      }
+     ]
+    },
+    "ogros-luto": {
+     "titulo": "O Caldeirão Vazio",
+     "atos": [],
+     "arte": "art/cena-noite",
+     "opcoes": [
+      {
+       "id": "devolver",
+       "nome": "Devolver limpo, como foi pedido",
+       "marca": "caldeirao-limpo"
+      },
+      {
+       "id": "usar",
+       "nome": "Que a tropa coma nele",
+       "marca": "caldeirao-tropa"
+      }
+     ]
+    },
+    "oficina-1": {
+     "titulo": "O que o Decreto Esconde",
+     "atos": [
+      2,
+      3
+     ],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "descer",
+       "nome": "Descer"
+      },
+      {
+       "id": "tapar",
+       "nome": "Obedecer ao decreto",
+       "marca": "oficina-tapada"
+      }
+     ]
+    },
+    "oficina-2": {
+     "titulo": "A Sala das Chaves",
+     "atos": [],
+     "arte": "helmlands/forja",
+     "opcoes": [
+      {
+       "id": "ler",
+       "nome": "Ler o caderno até o fim",
+       "marca": "leu-vorik"
+      },
+      {
+       "id": "magia",
+       "nome": "Pedir à fechadura que se abra"
+      },
+      {
+       "id": "arrombar",
+       "nome": "Arrombar",
+       "marca": "arrombou-vorik"
+      }
+     ]
+    },
+    "oficina-3": {
+     "titulo": "O Zelador",
+     "atos": [],
+     "arte": "art/cena-interior",
+     "opcoes": [
+      {
+       "id": "lutar",
+       "nome": "Passar por ele"
+      },
+      {
+       "id": "contar",
+       "nome": "Contar a ele que o mestre morreu",
+       "marca": "zelador-paz"
+      }
+     ]
+    },
+    "oficina-4": {
+     "titulo": "A Roda que Não Para",
+     "atos": [],
+     "arte": "helmlands/forja",
+     "opcoes": [
+      {
+       "id": "manter",
+       "nome": "Deixar a roda girando",
+       "marca": "vorik-ligada"
+      },
+      {
+       "id": "entregar",
+       "nome": "Entregar aos Magos de Guerra",
+       "marca": "vorik-entregue"
+      },
+      {
+       "id": "quebrar",
+       "nome": "Quebrar a roda",
+       "marca": "vorik-quebrada"
+      }
+     ]
+    },
+    "oficina-nomes": {
+     "titulo": "Eles Têm Nomes",
+     "atos": [
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/forja",
+     "opcoes": [
+      {
+       "id": "continuar",
+       "nome": "A guerra ainda não acabou",
+       "marca": "vorik-nomes"
+      },
+      {
+       "id": "parar",
+       "nome": "Desligar a roda hoje",
+       "marca": "vorik-parou"
+      }
+     ]
+    },
+    "maeve": {
+     "titulo": "O Cervo Branco",
+     "atos": [
+      2
+     ],
+     "arte": "art/cena-carvalho",
+     "opcoes": [
+      {
+       "id": "proibir",
+       "nome": "Proibir a caçada em nome da Coroa",
+       "marca": "maeve-aliada"
+      },
+      {
+       "id": "pagar",
+       "nome": "Pagar os patrulheiros, sem tocar nos Eldroon",
+       "marca": "maeve-paga"
+      },
+      {
+       "id": "cacar",
+       "nome": "Dar o cervo aos Eldroon",
+       "marca": "cervo-morto"
+      }
+     ]
+    },
+    "dedos": {
+     "titulo": "Os Dedos Leves",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/conselho",
+     "opcoes": [
+      {
+       "id": "perdao",
+       "nome": "Assinar o perdão",
+       "marca": "perdoou-dedos"
+      },
+      {
+       "id": "servico",
+       "nome": "Um serviço só: os celeiros do inimigo",
+       "marca": "dedos-servico"
+      },
+      {
+       "id": "forca",
+       "nome": "Cumprir a sentença",
+       "marca": "enforcou-dedos"
+      }
+     ]
+    },
+    "dedos-contrato": {
+     "titulo": "Um Presente de Família",
+     "atos": [
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/contrato",
+     "opcoes": [
+      {
+       "id": "queimar",
+       "nome": "Deixar cair na lareira",
+       "marca": "queimou-contrato"
+      },
+      {
+       "id": "devolver",
+       "nome": "Devolver aos Ambruar",
+       "marca": "devolveu-contrato"
+      }
+     ]
+    },
+    "ssarkhun": {
+     "titulo": "Um Contrato com Unhas",
+     "atos": [
+      4
+     ],
+     "arte": "art/cavaleiro-moinho",
+     "opcoes": [
+      {
+       "id": "assinar",
+       "nome": "Assinar com o dragão",
+       "marca": "contrato-dragao"
+      },
+      {
+       "id": "informar",
+       "nome": "Comprar só o que ele sabe",
+       "marca": "ouviu-dragao"
+      },
+      {
+       "id": "recusar",
+       "nome": "Não fazemos negócio com dragões",
+       "marca": "recusou-dragao"
+      }
+     ]
+    },
+    "ssarkhun-conta": {
+     "titulo": "A Cláusula Nona",
+     "atos": [
+      5
+     ],
+     "arte": "art/cavaleiro-moinho",
+     "opcoes": [
+      {
+       "id": "pagar",
+       "nome": "Pagar a prorrogação",
+       "marca": "dragao-pago"
+      },
+      {
+       "id": "liberar",
+       "nome": "Encerrar o contrato",
+       "marca": "dragao-liberado"
+      },
+      {
+       "id": "tesouro",
+       "nome": "Lembrá-lo do tesouro de Nalavara",
+       "marca": "dragao-pago"
+      }
+     ]
+    },
+    "vinte-e-dois": {
+     "titulo": "Os Vinte e Dois",
+     "atos": [],
+     "arte": "helmlands/tratado",
+     "opcoes": [
+      {
+       "id": "fileiras",
+       "nome": "Dar a eles um lugar na linha",
+       "marca": "legiao-aliada"
+      },
+      {
+       "id": "terra",
+       "nome": "Dar a eles o campo sem pássaros",
+       "marca": "legiao-planta"
+      },
+      {
+       "id": "fechar",
+       "nome": "Fechar o portão",
+       "marca": "legiao-recusada"
+      }
+     ]
+    },
+    "missao-aldren-2": {
+     "titulo": "O Homem que Mediu",
+     "atos": [],
+     "arte": "helmlands/aldren",
+     "opcoes": [
+      {
+       "id": "portao",
+       "nome": "Dar a eles o segundo portão, para o resto da vida",
+       "marca": "segundo-portao"
+      },
+      {
+       "id": "lei",
+       "nome": "Catorze cordas",
+       "marca": "catorze-cordas"
+      }
+     ]
+    },
+    "missao-helena-2": {
+     "titulo": "Quem Comprou o Grão",
+     "atos": [],
+     "arte": "helmlands/helena",
+     "opcoes": [
+      {
+       "id": "mercado",
+       "nome": "No mercado, ao meio-dia",
+       "marca": "helena-leu"
+      },
+      {
+       "id": "silencio",
+       "nome": "Só para ele",
+       "marca": "helena-calou"
+      }
+     ]
+    },
+    "missao-ulisses-2": {
+     "titulo": "Onde Está Blip?",
+     "atos": [],
+     "arte": "helmlands/ulisses",
+     "opcoes": [
+      {
+       "id": "procurar",
+       "nome": "Pegar outra lanterna",
+       "marca": "achou-blip"
+      },
+      {
+       "id": "marchar",
+       "nome": "A coluna não pode esperar",
+       "marca": "deixou-blip"
+      }
+     ]
+    },
+    "missao-corvin-2": {
+     "titulo": "O Velho Dracohorn",
+     "atos": [],
+     "arte": "helmlands/corvin",
+     "opcoes": [
+      {
+       "id": "ficar",
+       "nome": "“Pergunte a ele, senhor”",
+       "marca": "ganchos-juntos"
+      },
+      {
+       "id": "casa",
+       "nome": "Mandar os cavaleiros para casa, e Corvin fica",
+       "marca": "ganchos-casa"
+      }
+     ]
+    },
+    "missao-myrmeen-2": {
+     "titulo": "A Audiência do Pão",
+     "atos": [],
+     "arte": "helmlands/azoun",
+     "opcoes": [
+      {
+       "id": "padeiros",
+       "nome": "“Quem acorda mais cedo”",
+       "marca": "padeiros-chaves"
+      },
+      {
+       "id": "meio",
+       "nome": "Uma chave para cada lado",
+       "marca": "duas-chaves"
+      }
+     ]
+    },
+    "missao-elminster-2": {
+     "titulo": "A Resposta",
+     "atos": [],
+     "arte": "helmlands/elminster",
+     "opcoes": [
+      {
+       "id": "confiar",
+       "nome": "Trazer as crianças",
+       "marca": "espelho-irta"
+      },
+      {
+       "id": "mentir",
+       "nome": "Usar o espelho para dar uma ordem falsa",
+       "marca": "espelho-falso"
       }
      ]
     }

@@ -1,6 +1,6 @@
 {
- "versao": "465e5367a3f4",
- "bytes": 37764089,
+ "versao": "fd861ec745d8",
+ "bytes": 38247854,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -1455,6 +1455,9 @@
   "assets/portraits/rosto-zaynab.webp": {
    "bytes": 11850
   },
+  "assets/portraits/u-alabardeiro.webp": {
+   "bytes": 12038
+  },
   "assets/portraits/u-anao.webp": {
    "bytes": 13224
   },
@@ -1467,6 +1470,12 @@
   "assets/portraits/u-arquimago.webp": {
    "bytes": 11308
   },
+  "assets/portraits/u-batedor.webp": {
+   "bytes": 13160
+  },
+  "assets/portraits/u-besteiro.webp": {
+   "bytes": 11220
+  },
   "assets/portraits/u-bilhete.webp": {
    "bytes": 39092
   },
@@ -1475,6 +1484,9 @@
   },
   "assets/portraits/u-carvalho.webp": {
    "bytes": 83824
+  },
+  "assets/portraits/u-cavaleiro-branco.webp": {
+   "bytes": 13820
   },
   "assets/portraits/u-cavaleiro.webp": {
    "bytes": 16336
@@ -1499,6 +1511,9 @@
   },
   "assets/portraits/u-dragao-vermelho.webp": {
    "bytes": 12522
+  },
+  "assets/portraits/u-dune-catafracta.webp": {
+   "bytes": 12408
   },
   "assets/portraits/u-goblin-worg.webp": {
    "bytes": 11418
@@ -1554,8 +1569,14 @@
   "assets/portraits/u-orc-veterano.webp": {
    "bytes": 10644
   },
+  "assets/portraits/u-paladino.webp": {
+   "bytes": 17470
+  },
   "assets/portraits/u-penn.webp": {
    "bytes": 46468
+  },
+  "assets/portraits/u-sumo-sacerdote.webp": {
+   "bytes": 20888
   },
   "assets/portraits/u-troll-guerreiro.webp": {
    "bytes": 13568
@@ -1568,6 +1589,9 @@
   },
   "assets/portraits/u-wyvern.webp": {
    "bytes": 11094
+  },
+  "assets/portraits/u-zhent-assassino.webp": {
+   "bytes": 6558
   },
   "assets/portraits/u-zhent-mago.webp": {
    "bytes": 9016
@@ -1803,6 +1827,9 @@
   "assets/ui/verso-carta.webp": {
    "bytes": 98312
   },
+  "assets/units/alabardeiro.webp": {
+   "bytes": 37670
+  },
   "assets/units/alquimista.webp": {
    "bytes": 14202
   },
@@ -1821,11 +1848,17 @@
   "assets/units/batedor.webp": {
    "bytes": 48284
   },
+  "assets/units/besteiro.webp": {
+   "bytes": 22572
+  },
   "assets/units/bilhete.webp": {
    "bytes": 48962
   },
   "assets/units/cachorro.webp": {
    "bytes": 43244
+  },
+  "assets/units/cavaleiro-branco.webp": {
+   "bytes": 49786
   },
   "assets/units/cavaleiro.webp": {
    "bytes": 163672
@@ -1856,6 +1889,9 @@
   },
   "assets/units/dragao-vermelho.webp": {
    "bytes": 668538
+  },
+  "assets/units/dune-catafracta.webp": {
+   "bytes": 31974
   },
   "assets/units/ente.webp": {
    "bytes": 137790
@@ -1932,11 +1968,17 @@
   "assets/units/orc-veterano.webp": {
    "bytes": 56158
   },
+  "assets/units/paladino.webp": {
+   "bytes": 99930
+  },
   "assets/units/penn.webp": {
    "bytes": 24110
   },
   "assets/units/roca.webp": {
    "bytes": 62234
+  },
+  "assets/units/sumo-sacerdote.webp": {
+   "bytes": 38110
   },
   "assets/units/troll-guerreiro.webp": {
    "bytes": 37840
@@ -1956,6 +1998,9 @@
   "assets/units/wyvern.webp": {
    "bytes": 80992
   },
+  "assets/units/zhent-assassino.webp": {
+   "bytes": 20016
+  },
   "assets/units/zhent-mago.webp": {
    "bytes": 24600
   },
@@ -1963,7 +2008,7 @@
    "bytes": 46782
   },
   "campanhas/guerra-dos-goblins/arte.js": {
-   "bytes": 7539
+   "bytes": 12296
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
    "bytes": 33021
@@ -1972,25 +2017,28 @@
    "bytes": 30546
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 20233
+   "bytes": 20284
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
-   "bytes": 19083
+   "bytes": 19707
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 16232
+   "bytes": 16430
+  },
+  "campanhas/guerra-dos-goblins/companhias.js": {
+   "bytes": 48985
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
-   "bytes": 4424
+   "bytes": 5453
   },
   "campanhas/guerra-dos-goblins/dados.js": {
    "bytes": 30859
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 23360
+   "bytes": 33036
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
-   "bytes": 1274
+   "bytes": 1291
   },
   "campanhas/guerra-dos-goblins/mapa.js": {
    "bytes": 36171
@@ -2035,7 +2083,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 15943
+   "bytes": 16220
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2059,7 +2107,7 @@
    "bytes": 2370
   },
   "js/batalha.js": {
-   "bytes": 49612
+   "bytes": 49731
   },
   "js/campanha.js": {
    "bytes": 92930
@@ -2083,7 +2131,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 68278
+   "bytes": 76050
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2116,7 +2164,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 46982
+   "bytes": 49622
   },
   "js/ui-guia.js": {
    "bytes": 7236

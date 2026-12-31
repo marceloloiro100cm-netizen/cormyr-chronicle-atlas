@@ -106,8 +106,8 @@ export function textProblems(path,text,denied=[]){
 
 const ID=/^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
 const OPS=['=','!=','>=','<=','tem','naoTem'];
-/** Uma frase por escolha no histórico, e o mesmo teto de marcas do servidor. */
-const PHRASE_MAX=90,MARKS_MAX=200;
+/** Uma frase por escolha no histórico. O teto aqui é do catálogo inteiro da campanha; o servidor segue aceitando até 200 marcas por partida. */
+const PHRASE_MAX=90,MARKS_MAX=400;
 /** O motor e o registro, na ordem em que o index.html do jogo os carrega. */
 const ENGINE=['registro','comum','comum-textos','mundo','mecanicas','batalha','campanha','conquistas'].map(n=>`js/${n}.js`);
 /** Sem conquistas.js, uma campanha vale com estes limites largos: nada impossível, nada fino. */
