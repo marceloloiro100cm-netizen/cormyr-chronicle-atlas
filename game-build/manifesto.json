@@ -1,6 +1,6 @@
 {
- "versao": "56dea90a2c0b",
- "bytes": 44733799,
+ "versao": "7336af7491ac",
+ "bytes": 44846291,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -10,7 +10,7 @@
    "bytes": 35802
   },
   "assets/CREDITS.md": {
-   "bytes": 100771
+   "bytes": 100967
   },
   "assets/art/cavaleiro-moinho.webp": {
    "bytes": 17140
@@ -368,6 +368,9 @@
   },
   "assets/audio/vitoria.mp3": {
    "bytes": 55163
+  },
+  "assets/audio/voz-nova-lei.mp3": {
+   "bytes": 40535
   },
   "assets/audio/worg-morte.mp3": {
    "bytes": 10075
@@ -2362,7 +2365,7 @@
    "bytes": 46782
   },
   "campanhas/guerra-dos-goblins/arte.js": {
-   "bytes": 15138
+   "bytes": 19568
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
    "bytes": 37202
@@ -2386,13 +2389,16 @@
    "bytes": 5445
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 35268
+   "bytes": 32531
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 37019
+   "bytes": 38082
+  },
+  "campanhas/guerra-dos-goblins/leis.js": {
+   "bytes": 30647
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
-   "bytes": 1291
+   "bytes": 1302
   },
   "campanhas/guerra-dos-goblins/mapa.js": {
    "bytes": 36173
@@ -2437,7 +2443,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 18244
+   "bytes": 32721
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2455,7 +2461,7 @@
    "bytes": 3523
   },
   "js/assets-data.js": {
-   "bytes": 160219
+   "bytes": 165304
   },
   "js/audio.js": {
    "bytes": 2370
@@ -2485,7 +2491,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 108199
+   "bytes": 116481
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2518,7 +2524,7 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 64493
+   "bytes": 74996
   },
   "js/ui-guia.js": {
    "bytes": 7236

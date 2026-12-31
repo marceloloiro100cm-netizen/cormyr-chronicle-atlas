@@ -2149,6 +2149,7 @@ export const GAME_CONTRACT = {
     "gan": "Os Quatro Ganchos"
    },
    "marcas": {
+    "semente-viuva": "O Porão da Viúva: Deixar os quatro sacos",
     "nila-acampamento": "A Última Carroça: Ela fica conosco, no acampamento",
     "nila-templo": "A Última Carroça: Entregá-la ao templo",
     "nila-padeiro": "A Última Carroça: Procurar uma família na cidade",
@@ -2365,6 +2366,197 @@ export const GAME_CONTRACT = {
    },
    "exclusivas": [],
    "decisoes": {
+    "lei-fila": {
+     "titulo": "O Lorde na Fila",
+     "atos": [],
+     "arte": "helmlands/promessa",
+     "opcoes": [
+      {
+       "id": "fila",
+       "nome": "A fila é a fila"
+      },
+      {
+       "id": "tigela",
+       "nome": "Dar a ele a sua tigela"
+      },
+      {
+       "id": "porta",
+       "nome": "Abrir uma porta lateral para as casas nobres"
+      }
+     ]
+    },
+    "lei-cheiro": {
+     "titulo": "O Cheiro do Quartel",
+     "atos": [],
+     "arte": "helmlands/praca",
+     "opcoes": [
+      {
+       "id": "grade",
+       "nome": "Mandar abrir a grade"
+      },
+      {
+       "id": "longe",
+       "nome": "Mudar a cozinha do quartel de lugar"
+      },
+      {
+       "id": "ordem",
+       "nome": "Mandar os soldados terminarem"
+      }
+     ]
+    },
+    "lei-porao": {
+     "titulo": "O Porão da Viúva",
+     "atos": [],
+     "arte": "helmlands/trigo",
+     "opcoes": [
+      {
+       "id": "quatro",
+       "nome": "Deixar os quatro sacos",
+       "marca": "semente-viuva"
+      },
+      {
+       "id": "tudo",
+       "nome": "Levar os sessenta"
+      },
+      {
+       "id": "pagar",
+       "nome": "Pagar pelos sacos"
+      }
+     ]
+    },
+    "lei-andaime": {
+     "titulo": "O Andaime",
+     "atos": [],
+     "arte": "helmlands/retomada",
+     "opcoes": [
+      {
+       "id": "dormir",
+       "nome": "Parar tudo por uma noite"
+      },
+      {
+       "id": "palha",
+       "nome": "Comprar mais palha"
+      },
+      {
+       "id": "seguir",
+       "nome": "A muralha não dorme"
+      }
+     ]
+    },
+    "lei-feira": {
+     "titulo": "O Preço da Vela",
+     "atos": [],
+     "arte": "helmlands/conselho",
+     "opcoes": [
+      {
+       "id": "vergonha",
+       "nome": "Ler os preços na praça, com os nomes"
+      },
+      {
+       "id": "imposto",
+       "nome": "Cobrar um imposto sobre as velas"
+      },
+      {
+       "id": "deixar",
+       "nome": "Preço é preço"
+      }
+     ]
+    },
+    "lei-voto": {
+     "titulo": "O Voto do Coveiro",
+     "atos": [],
+     "arte": "helmlands/conselho",
+     "opcoes": [
+      {
+       "id": "muralha",
+       "nome": "Pedra para a muralha"
+      },
+      {
+       "id": "camas",
+       "nome": "Camas para o hospital"
+      },
+      {
+       "id": "calar",
+       "nome": "O voto é dele"
+      }
+     ]
+    },
+    "lei-rua": {
+     "titulo": "A Rua Quieta",
+     "atos": [],
+     "arte": "helmlands/queda",
+     "opcoes": [
+      {
+       "id": "afrouxar",
+       "nome": "Mandar a guarda baixar as lanças"
+      },
+      {
+       "id": "fechar",
+       "nome": "Fechar os portões da cidade"
+      },
+      {
+       "id": "procurar",
+       "nome": "Ir buscar as famílias, uma por uma"
+      }
+     ]
+    },
+    "lei-filho": {
+     "titulo": "Um Homem por Casa",
+     "atos": [],
+     "arte": "helmlands/desertor",
+     "opcoes": [
+      {
+       "id": "pai",
+       "nome": "Alistar o pai"
+      },
+      {
+       "id": "filho",
+       "nome": "A lei diz um homem por casa"
+      },
+      {
+       "id": "ela",
+       "nome": "Oferecer o lugar a ela"
+      }
+     ]
+    },
+    "lei-volta": {
+     "titulo": "Os que Voltaram",
+     "atos": [],
+     "arte": "helmlands/lista2",
+     "opcoes": [
+      {
+       "id": "sentar",
+       "nome": "Fazer que sim com a cabeça"
+      },
+      {
+       "id": "frente",
+       "nome": "Pôr os que voltaram na primeira fila"
+      },
+      {
+       "id": "mesa",
+       "nome": "Cada um senta onde quiser"
+      }
+     ]
+    },
+    "lei-missa": {
+     "titulo": "A Missa dos Refugiados",
+     "atos": [],
+     "arte": "helmlands/milagre",
+     "opcoes": [
+      {
+       "id": "juntos",
+       "nome": "Rezar entre as camas"
+      },
+      {
+       "id": "armazem",
+       "nome": "Abrir mais um armazém"
+      },
+      {
+       "id": "turno",
+       "nome": "O templo é dos fiéis até o meio-dia"
+      }
+     ]
+    },
     "carroca": {
      "titulo": "A Última Carroça",
      "atos": [],

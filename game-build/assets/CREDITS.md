@@ -275,6 +275,7 @@ Names in the form (nick) are the nicknames recorded in the files; "unknown" is w
 
 | File | Licence for this file | Source licences | Authors | Source files |
 |---|---|---|---|---|
+| audio/voz-nova-lei.mp3 | Apache-2.0 (modelo) | Voz sintética feita para este jogo | Kokoro-82M v1.0 (hexgrad), voz `pm_alex`, via sherpa-onnx | Frase gerada, mais lenta e grave, com eco leve |
 | audio/arco.mp3 | GPL-2.0-or-later | GNU GPL v2+ | Lari Nieminen(zookeeper) | `data/core/sounds/`: bow.ogg |
 | audio/bau.mp3 | GPL-2.0-or-later | GNU GPL v2+ | Egoboo | `data/core/sounds/`: open-chest.wav |
 | audio/besta.mp3 | GPL-2.0-or-later | GNU GPL v2+ | Lari Nieminen(zookeeper) | `data/core/sounds/`: crossbow.ogg |
