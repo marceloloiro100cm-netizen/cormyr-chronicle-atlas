@@ -362,3 +362,16 @@ test('o avaliador do jogo e o do servidor dão a mesma resposta',{skip:!existsSy
   const theirs=JSON.parse(vm.runInContext('JSON.stringify(JSON.parse(casos).map(([r,a])=>{const q=CONQUISTAS.conferir(r,a);return [q,CONQUISTAS.patente(q.length,a).id];}))',box));
   accounts.forEach(([r,a],i)=>{const q=earnedAchievements(r,a);assert.deepEqual(theirs[i],[q,rankOf(q.length,a).id]);});
 });
+
+test('Goblins: recuperar escolhas do catálogo sem duplicar a partida nem promover ao ranking',async()=>{
+  const s=setup(),post=decisoes=>s.service.finish('credencial-ana',{partida:RUN,resumo:summary({
+    campanha:'guerra-dos-goblins',geral:'helena',ano:1371,meses:12,valas:0,marcas:[],decisoes
+  })});
+  const a=await post([]),b=await post(['arquivo.resumo','cacada.ouvir']);
+  assert.deepEqual(b.partida.resumo.decisoes,['arquivo.resumo','cacada.ouvir']);
+  assert.equal(b.partida.em,a.partida.em);
+  assert.equal(b.partida.conferida,false);
+  assert.deepEqual(b.conta,a.conta);
+  assert.equal((await post(b.partida.resumo.decisoes)).repetida,true);
+  assert.equal((await s.service.history('credencial-ana')).partidas.length,1);
+});

@@ -104,7 +104,21 @@
     REGIOES: [{ nome: 'Helmlands', fundo: ['batalha-campo'], furia: 0 }, { nome: 'Helmlands', fundo: ['batalha-campo'], furia: 0 }], NOS: [{ nome: 'Arabel', tipo: 'capital', regiao: 0 }, { nome: 'As Helmlands', tipo: 'ninho', chefe: 1, regiao: 1, guarnicao: [['ras', 1]] }], ESTRADAS: [[0, 1]],
     GEO: { largura: 2400, altura: 1600, nos: [[58, 52], [90, 18]].map(([x, y]) => ({ x, y, area: [4, 4], centro: [x, y], rotulo: 30 })), estradas: {}, terra: [], vizinhas: [], rotulos: [] }, MAPA: { imagem: ['map/helmlands-1370'], antes: ['map/helmlands-1370'], sombra: ['map/estandarte-livre'], alt: 'As Helmlands, em 1370' },
     /* As escolhas no formato que a conta, o Hall e o importador do site leem (o mesmo das outras campanhas) */
-    ajustar(D) { const um = t => (Array.isArray(t) ? um(t[t.length - 1]) : t && typeof t === 'object' ? t.texto : t) || '', eco = o => (o.sorteio ? 'Pode acontecer uma destas coisas: ' + o.sorteio.map(z => um(z.texto)).join(' Ou então: ') : um(o.texto)); for (const id in D.FRENTE.CARTAS) { const k = D.FRENTE.CARTAS[id], ops = k.opcoes || []; if (ops.length < 2 || k.repete || k.mudo) continue; const a = (k.quando || {}).ato; D.CARTAS[id] = { titulo: k.titulo, arte: k.arte, quando: { ato: a === undefined ? [] : [].concat(a) }, opcoes: ops.map((o, i) => ({ id: o.id || String(i), nome: typeof o.rotulo === 'string' ? o.rotulo : k.titulo, eco: eco(o), marca: [].concat((o.ef || {}).marca || []).filter(m => !/:/.test(m))[0] })) }; } },
+    ajustar(D) { const um = t => (Array.isArray(t) ? um(t[t.length - 1]) : t && typeof t === 'object' ? t.texto : t) || '', eco = o => (o.sorteio ? 'Pode acontecer uma destas coisas: ' + o.sorteio.map(z => um(z.texto)).join(' Ou então: ') : um(o.texto)); for (const id in D.FRENTE.CARTAS) { const k = D.FRENTE.CARTAS[id], ops = k.opcoes || []; if (ops.length < 2 || k.repete || k.mudo) continue; const a = (k.quando || {}).ato; D.CARTAS[id] = { titulo: k.titulo, arte: k.arte, quando: { ato: a === undefined ? [] : [].concat(a) }, opcoes: ops.map((o, i) => ({ id: o.id || String(i), nome: typeof o.rotulo === 'string' ? o.rotulo : k.titulo, eco: eco(o), marca: [].concat((o.ef || {}).marca || []).filter(m => !/:/.test(m))[0] })) }; }
+      // Variantes apresentadas pelo motor em função do estado de Arabel e dos arquivos.
+      const extras = {
+        arquivo: { resumo: 'Guardar as anotações no diário' },
+        cacada: { reparar: 'Restituir o memorial de Thatoryl', ouvir: 'Baixar as armas e perguntar seu nome' },
+        dragao: { perguntas: 'Enviar perguntas pelo mensageiro', rastro: 'Investigar a passagem', socorro: 'Preparar acolhimento', relato: 'Guardar o testemunho para Tanalasta' },
+        portoes: { racao: 'Repartir as provisões da retaguarda', ronda: 'Organizar rondas entre as tendas', balanco: 'Publicar o saldo da retaguarda' },
+        sino: { engano: 'Confirmar o engano e dispensar a reserva' }
+      };
+      for (const [k, opcoes] of Object.entries(extras)) {
+        const carta = D.CARTAS[k];
+        if (carta) for (const [id, nome] of Object.entries(opcoes))
+          if (!carta.opcoes.some(o => o.id === id)) carta.opcoes.push({ id, nome, eco: '' });
+      }
+    },
     AMBIENTE: { inimigo: 'Legiões de Grodd', titulo: 'Guerras Cormyrianas: A Guerra dos Goblins' }, CASAS: Object.fromEntries(Object.entries(FRENTE.CASAS).map(([k, v]) => [k, { nome: v.nome, lorde: '', sede: '', fala: '' }])),
     DIFICULDADES: { recruta: { texto: 'Colunas menores, mais recursos e prazos folgados. Para seguir a história.' }, veterano: { texto: 'Como foi escrita. Não dá para salvar tudo.' }, implacavel: { texto: 'Colunas maiores, prazos curtos e hospital cheio.' } }, ATOS: { 1: { nome: 'A Última Carroça', regiao: 1, chefe: 1 } }
   });

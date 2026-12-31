@@ -3935,6 +3935,18 @@ export const GAME_CONTRACT = {
        "id": "verdade",
        "nome": "Dizer na praça quantos dias de comida há",
        "marca": "disse-verdade"
+      },
+      {
+       "id": "racao",
+       "nome": "Repartir as provisões da retaguarda"
+      },
+      {
+       "id": "ronda",
+       "nome": "Organizar rondas entre as tendas"
+      },
+      {
+       "id": "balanco",
+       "nome": "Publicar o saldo da retaguarda"
       }
      ]
     },
@@ -4120,6 +4132,22 @@ export const GAME_CONTRACT = {
        "id": "abrigar",
        "nome": "Proteger os habitantes",
        "marca": "abrigou-cidade"
+      },
+      {
+       "id": "perguntas",
+       "nome": "Enviar perguntas pelo mensageiro"
+      },
+      {
+       "id": "rastro",
+       "nome": "Investigar a passagem"
+      },
+      {
+       "id": "socorro",
+       "nome": "Preparar acolhimento"
+      },
+      {
+       "id": "relato",
+       "nome": "Guardar o testemunho para Tanalasta"
       }
      ]
     },
@@ -4532,6 +4560,10 @@ export const GAME_CONTRACT = {
        "id": "queimar",
        "nome": "Queimar. Não é hora",
        "marca": "queimou-pagina"
+      },
+      {
+       "id": "resumo",
+       "nome": "Guardar as anotações no diário"
       }
      ]
     },
@@ -4581,6 +4613,14 @@ export const GAME_CONTRACT = {
       {
        "id": "recuar",
        "nome": "Hoje não"
+      },
+      {
+       "id": "reparar",
+       "nome": "Restituir o memorial de Thatoryl"
+      },
+      {
+       "id": "ouvir",
+       "nome": "Baixar as armas e perguntar seu nome"
       }
      ]
     },

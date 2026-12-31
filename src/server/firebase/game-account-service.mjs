@@ -214,7 +214,7 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
     if(typeof run!=='string'||!RUN_ID.test(run))deny('invalid_run');
     const summary=cleanSummary(input.resumo,contract),digest=sha(JSON.stringify(summary));
     const ref=profiles.doc(uid),record=ref.collection('history').doc(run);
-    return db.runTransaction(async tx=>{
+    const result=await db.runTransaction(async tx=>{
       const [snap,previous]=await Promise.all([tx.get(ref),tx.get(record)]);
       const p=profileFrom(snap),old=previous.exists?previous.data():null;
       if(old?.hash===digest)return {repetida:true,novas:[],partida:publicRun(run,old),...view(p)};
@@ -231,6 +231,13 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
       const better=!old||(summary.venceu&&!old.resumo.venceu)||points>old.pontos;
       const saved=better?{resumo:summary,pontos:points,conferida:witnessed,em:at,hash:digest,
         conquistas:[...new Set([...(old?.conquistas??[]),...fresh])]}:{...old,conquistas:[...new Set([...old.conquistas,...fresh])]};
+      // Reenvio após ampliar o catálogo: só acrescenta escolhas, sem alterar o resultado original.
+      if(old&&!better&&summary.decisoes?.length>(old.resumo.decisoes??[]).length&&
+        (old.resumo.decisoes??[]).every(key=>summary.decisoes.includes(key))&&
+        Object.keys(summary).every(key=>key==='decisoes'||JSON.stringify(summary[key])===JSON.stringify(old.resumo[key]))){
+        saved.resumo=summary;
+        saved.hash=digest;
+      }
       tx.set(record,saved);
       const best=p.melhores[summary.campanha];
       if(summary.venceu&&witnessed&&(!best||points>best.pontos)){
@@ -238,9 +245,11 @@ export function createGameAccountService({gate,db,rankingEnabled=false,now=()=>D
           baixas:summary.baixas,derrotas:summary.derrotas,pontos:points,em:at}};
         syncRanking(tx,uid,p);
       }
-      tx.set(ref,p);hallCache.delete(db);
+      tx.set(ref,p);
       return {repetida:false,novas:fresh,partida:publicRun(run,saved),...view(p)};
     });
+    hallCache.delete(db);
+    return result;
   }
   const publicRun=(id,r)=>{
     const c=contract.campanhas[r.resumo.campanha],phrases=(ids,list)=>ids.map(x=>list?.[x]).filter(Boolean);

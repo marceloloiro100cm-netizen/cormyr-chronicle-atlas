@@ -12,6 +12,7 @@
   const ouvintes = {}, avisa = (quando, x) => (ouvintes[quando] || []).forEach(f => { try { f(x); } catch (e) { console.error(e); } });
   const VAGAS = ['auto', '1', '2', '3'], cru = (v, id) => { try { return JSON.parse(le(chave(v, id)) || 'null'); } catch (e) { return null; } };
 
+  const finais = new WeakSet();
   const JOGO = window.JOGO = {
     estado: null, batalha: null,
     podeSalvar: () => !!armazem,
@@ -25,7 +26,17 @@
     outrasVagas: () => CP.lista().filter(m => m.id !== JOGOS.atual && m.situacao === 'disponivel').flatMap(m => VAGAS.map(v => ({ campanha: m.id, vaga: v, ficha: (cru(v, m.id) || {}).ficha })).filter(x => x.ficha)),
     salvar(v) { const c = JOGO.estado; if (!c || (c.fim && v && v !== 'auto')) return false; // o fim também fica no automático: recarregar volta a ele, e não à última batalha
       const ok = grava(chave(v || 'auto'), JSON.stringify(Object.assign({}, c, { ficha: JOGO.ficha(c) }))); avisa('salvar', { campanha: D.ID, vaga: v || 'auto', estado: c, noNavegador: ok }); return ok; },
-    apagarAuto() { const k = chave('auto'); delete memoria[k]; try { if (armazem) armazem.removeItem(k); } catch (e) { /* sem armazenamento */ } avisa('apagar', { campanha: D.ID, vaga: 'auto' }); },
+    concluir(c) {
+      if (!c.fim || finais.has(c)) return;
+      finais.add(c);
+      c.avisouFim = true;
+      JOGO.salvar();
+      avisa('fim', { campanha: D.ID, resumo: C.resumoFinal(c), conquistas: C.conquistas(c), estado: c });
+    },
+    apagarAuto() {
+      const final = cru('auto');
+      if (final?.fim && window.CONTA && !window.CONTA.confirmada?.(final.partida)) return;
+      const k = chave('auto'); delete memoria[k]; try { if (armazem) armazem.removeItem(k); } catch (e) { /* sem armazenamento */ } avisa('apagar', { campanha: D.ID, vaga: 'auto' }); },
     guardarPref() { grava(GERAL + 'pref', JSON.stringify(UI.pref)); },
     avisar: avisa, // para as telas de outro motor contarem o que aconteceu
     ouvir(quando, f) { (ouvintes[quando] = ouvintes[quando] || []).push(f); },
@@ -40,7 +51,7 @@
     /* Resolve o que estiver pendente, uma coisa por vez */
     seguir() {
       const c = JOGO.estado; if (!c) return; const p = C.pendencia(c);
-      if (p === 'fim') { if (!c.avisouFim) { c.avisouFim = true; JOGO.salvar(); avisa('fim', { campanha: D.ID, resumo: C.resumoFinal(c), conquistas: C.conquistas(c), estado: c }); } GUIA.esconder(); return UI.transicao(() => TELAS.fim()); } if (UI.topo()) { if (!UI.topo().fixo && p) UI.quandoLivre(() => { if (JOGO.estado === c && MAPA.ativo && !corrida) JOGO.seguir(); }); return; } // quem está recrutando ou lendo termina primeiro
+      if (p === 'fim') { JOGO.concluir(c); GUIA.esconder(); return UI.transicao(() => TELAS.fim()); } if (UI.topo()) { if (!UI.topo().fixo && p) UI.quandoLivre(() => { if (JOGO.estado === c && MAPA.ativo && !corrida) JOGO.seguir(); }); return; } // quem está recrutando ou lendo termina primeiro
       if (corrida) return;
       if (p === 'batalha') TELAS.preBatalha(); else if (p) TELAS[p](); else if (c.resumo) delete c.resumo; // a leva agora é um aviso que não para a marcha
       else if (!c.nota && D.TEXTOS.notaMapa) { c.nota = true; JOGO.salvar(); TELAS.falar(D.NARRADOR, D.txt('notaMapa')); }

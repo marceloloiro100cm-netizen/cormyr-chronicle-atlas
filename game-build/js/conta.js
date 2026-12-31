@@ -21,7 +21,7 @@
     if (dados) return dados; try { const d = JSON.parse(raiz.localStorage.getItem(CHAVE)); if (d && d.v === 1 && Array.isArray(d.partidas) && Array.isArray(d.fila) && d.conquistas && d.bases) dados = d; } catch (e) { /* sem armazenamento: vale até fechar */ }
     if (!dados) { dados = NOVA(); grava(); } return dados;
   }
-  function grava() { try { raiz.localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) { /* segue na memória */ } }
+  function grava() { try { raiz.localStorage.setItem(CHAVE, JSON.stringify(dados)); return true; } catch (e) { return false; } }
 
   /* ---------- Ponte e eventos ---------- */
   const ouvintes = {}, em = (ev, f) => { (ouvintes[ev] = ouvintes[ev] || []).push(f); return () => { ouvintes[ev] = ouvintes[ev].filter(x => x !== f); }; };
@@ -62,10 +62,11 @@
   const bases = () => { const m = memoria(), id = sessao().conta || '-'; return (m.bases[id] = m.bases[id] || {}); };
   const naNuvem = k => perfil && perfil.salvos.find(s => chave(s.campanha, s.vaga) === k), trocaSalvo = (k, s) => { if (perfil) perfil.salvos = perfil.salvos.filter(x => chave(x.campanha, x.vaga) !== k).concat(s || []); };
   /* O número da partida nasce com a campanha e viaja dentro do estado. Chame antes de gravar no aparelho. */
-  function partida(c) { if (!/^[A-Za-z0-9_-]{12,40}$/.test(c.partida || '')) c.partida = 'p' + sorteia(12); return c.partida; }
+  function partida(c) { if (!c.fim && !c.contaHall && sessao().entrou) c.contaHall = sessao().conta; if (!/^[A-Za-z0-9_-]{12,40}$/.test(c.partida || '')) c.partida = 'p' + sorteia(12); return c.partida; }
   /* op: { forcar: true } grava por cima do que está na nuvem; { urgente: true } na hora de fechar a página */
   async function salvarNuvem(vaga, c, op) {
     op = op || {}; if (!sessao().entrou) return { ok: false, motivo: 'sem-conta' }; if (!VAGAS.includes(vaga) || !c) return { ok: false, motivo: 'invalid_slot' };
+    if (c.contaHall && c.contaHall !== sessao().conta) return { ok: false, motivo: 'conta_original' };
     partida(c); const resumo = resumoDe(c), k = chave(resumo.campanha, vaga), la = naNuvem(k);
     const r = await pedir('salvar', { campanha: resumo.campanha, vaga, versaoBase: op.forcar && la ? la.versao : bases()[k] || 0, aparelho: memoria().aparelho, partida: c.partida, resumo, estado: JSON.stringify(c) }, { urgente: !!op.urgente });
     if (r.ok) { const s = r.corpo.salvo; bases()[k] = s.versao; grava(); trocaSalvo(k, s); avisa('salvo', s); return { ok: true, salvo: s }; }
@@ -93,9 +94,9 @@
     if (!perfil) { const r = await atualizar(); if (!r.ok) return Object.assign({ vagas: [] }, r); }
     return { ok: true, vagas: perfil.salvos.filter(s => !campanha || s.campanha === campanha).map(s => Object.assign({ situacao: bases()[chave(s.campanha, s.vaga)] === s.versao ? 'igual' : 'nuvem-nova', deste: s.aparelho === memoria().aparelho }, s)) };
   }
-  async function carregar(vaga, campanha, anterior) {
+  async function carregar(vaga, campanha, anterior, consulta) {
     campanha = campanha || primeira(); const r = await pedir('carregar', { campanha, vaga, anterior: !!anterior }); if (!r.ok) return r;
-    try { const c = JSON.parse(r.corpo.estado); if (!anterior) { bases()[chave(campanha, vaga)] = r.corpo.versao; grava(); } return { ok: true, estado: c, salvoEm: r.corpo.salvoEm, aparelho: r.corpo.aparelho }; } catch (e) { return { ok: false, motivo: 'invalid_save' }; }
+    try { const c = JSON.parse(r.corpo.estado); if (!anterior && !consulta) { bases()[chave(campanha, vaga)] = r.corpo.versao; grava(); } return { ok: true, estado: c, salvoEm: r.corpo.salvoEm, aparelho: r.corpo.aparelho }; } catch (e) { return { ok: false, motivo: 'invalid_save' }; }
   }
   async function apagarVaga(vaga, campanha) {
     const k = chave(campanha || primeira(), vaga), s = naNuvem(k); if (!s) return { ok: false, motivo: 'save_not_found' };
@@ -111,30 +112,80 @@
     m.partidas = m.partidas.slice(0, 60); const novas = Q.conferir(resumo, contaLocal()).filter(q => !m.conquistas[q]); novas.forEach(q => { m.conquistas[q] = { em: nova.em }; });
     const reg = m.partidas.find(p => p.id === id); reg.conquistas = reg.conquistas.concat(novas); grava(); return novas;
   }
-  async function enviar(item) { const r = await pedir('encerrar', { partida: item.id, resumo: item.resumo }); if (!r.ok) return r; const { novas, partida: p } = r.corpo; receber(r.corpo); return { ok: true, novas, pontos: p.pontos, conferida: p.conferida }; }
-  const PASSA = ['network', 'game_unavailable', 'game_disabled', 'too_many_requests', 'authentication_required', 'sem-conta']; // vale tentar depois
-  let enviando = null;
-  function enviarFila() {
-    return enviando || (enviando = (async () => {
-      const conta = sessao().conta, novas = [];
-      for (const item of memoria().fila.filter(i => i.conta === conta)) { const r = await enviar(item); if (!r.ok && PASSA.includes(r.motivo)) break; const m = memoria(); m.fila = m.fila.filter(i => i !== item); grava(); if (r.ok) novas.push(...r.novas); }
-      if (novas.length) avisa('conquista', defs(novas)); return novas;
-    })().finally(() => { enviando = null; }));
+  const PASSA = ['network', 'game_unavailable', 'game_disabled', 'too_many_requests', 'authentication_required', 'sem-conta'];
+  const ativos = new Map();
+  function enviar(item) {
+    if (ativos.has(item)) return ativos.get(item);
+    const tarefa = (async () => {
+      if (!item.conta || item.conta !== sessao().conta) return { ok: false, motivo: 'sem-conta' };
+      const r = await pedir('encerrar', { partida: item.id, resumo: item.resumo });
+      if (item.conta !== sessao().conta) return { ok: false, motivo: 'sem-conta' };
+      const p = r.corpo?.partida;
+      if (!r.ok || p?.id !== item.id || p.resumo?.campanha !== item.resumo.campanha || !Array.isArray(r.corpo.novas)) {
+        item.erro = r.motivo || 'resposta_invalida';
+        const salvo = grava(), pendente = PASSA.includes(item.erro);
+        if (pendente && !['authentication_required', 'sem-conta'].includes(item.erro)) {
+          item.tentativas = (item.tentativas || 0) + 1;
+          if (item.tentativas <= 4) setTimeout(() => {
+            if (memoria().fila.includes(item) && PASSA.includes(item.erro)) enviar(item);
+          }, 15000 * 2 ** item.tentativas);
+        }
+        return { ok: false, pendente, salvo, motivo: item.erro };
+      }
+      const m = memoria();
+      m.fila = m.fila.filter(i => i !== item);
+      grava();
+      receber(r.corpo);
+      if (r.corpo.novas.length) avisa('conquista', defs(r.corpo.novas));
+      avisa('registrada', item.id);
+      return { ok: true, enviado: true, novas: r.corpo.novas, pontos: p.pontos, conferida: p.conferida };
+    })().finally(() => ativos.delete(item));
+    ativos.set(item, tarefa);
+    return tarefa;
   }
-  /* Chame quando a campanha termina, com C.resumoFinal(c). A mesma partida conta uma vez.
-     Devolve { ok, novas: [conquistas], patente, subiu, enviado, pontos }. Sem conta, vale neste aparelho. */
-  async function registrarFim(resumo, op) {
-    const id = (op && op.partida) || resumo.partida || 'p' + sorteia(12), antes = patente().id, fecha = (novas, mais) => { if (novas.length) avisa('conquista', defs(novas)); return Object.assign({ ok: true, novas: defs(novas), patente: patente(), subiu: patente().id !== antes }, mais); };
-    if (!sessao().entrou) { const novas = noAparelho(id, resumo); avisa('mudou', estado()); return fecha(novas, { enviado: false }); }
-    const item = { conta: sessao().conta, id, resumo: copia(resumo) }, r = await enviar(item); if (r.ok) return fecha(r.novas, { enviado: true, pontos: r.pontos, conferida: r.conferida });
-    if (!PASSA.includes(r.motivo)) return { ok: false, motivo: r.motivo, novas: [], patente: patente(), subiu: false, enviado: false };
-    const m = memoria(); m.fila = m.fila.filter(i => i.id !== id).concat(item).slice(-20); grava(); // vai na próxima vez que houver rede
-    return { ok: true, novas: defs(Q.conferir(resumo, Q.contaDe([resumo])).filter(q => !feitas().includes(q))), patente: patente(), subiu: false, enviado: false, pendente: true };
+  async function enviarFila() {
+    const novas = [];
+    for (const item of memoria().fila.slice()) {
+      if (item.conta !== sessao().conta || (item.erro && !PASSA.includes(item.erro))) continue;
+      const r = await enviar(item);
+      if (r.ok) novas.push(...r.novas);
+      if (r.pendente) break;
+    }
+    return novas;
+  }
+  async function registrarFim(resumo, op = {}) {
+    const id = op.partida || resumo.partida || 'p' + sorteia(12), antes = patente().id;
+    const m = memoria(), conta = sessao().conta, c = op.estado;
+    if (c?.contaHall && !conta) {
+      if (!m.fila.some(i => i.id === id && i.conta === c.contaHall))
+        m.fila.push({ conta: c.contaHall, id, resumo: copia(resumo), estado: copia(c) });
+      return { ok: false, pendente: true, salvo: grava(), motivo: 'sem-conta' };
+    }
+    if (c?.contaHall && c.contaHall !== conta) return { ok: false, motivo: 'conta_original' };
+    if (!sessao().entrou) {
+      const novas = noAparelho(id, resumo);
+      if (novas.length) avisa('conquista', defs(novas));
+      avisa('mudou', estado());
+      return { ok: grava(), motivo: 'armazenamento', enviado: false, novas: defs(novas), patente: patente(), subiu: patente().id !== antes };
+    }
+    let item = m.fila.find(i => i.conta === conta && i.id === id);
+    if (!item) {
+      item = { conta, id, resumo: copia(resumo), estado: c && copia(c) };
+      m.fila.push(item);
+    }
+    if (!grava()) return { ok: false, motivo: 'armazenamento', salvo: false };
+    const r = await enviar(item);
+    return { ...r, novas: defs(r.novas || []), patente: patente(), subiu: patente().id !== antes };
+  }
+  function pendencias() {
+    return memoria().fila.filter(i => i.conta === sessao().conta).map(i => ({
+      id: i.id, estado: i.estado, erro: i.erro, resumo: i.resumo, tentar: () => enviar(i)
+    }));
   }
   /* Leva para a conta o que foi terminado neste aparelho sem login. Só com o sim do jogador: o aparelho pode ser de outra pessoa. */
   async function juntarLocais() {
     if (!sessao().entrou) return { ok: false, motivo: 'sem-conta' }; const m = memoria(), conta = sessao().conta;
-    m.fila = m.partidas.slice().reverse().map(p => ({ conta, id: p.id, resumo: p.resumo })).concat(m.fila).slice(-60); m.partidas = []; m.conquistas = {}; grava(); const novas = await enviarFila(); return { ok: true, novas: defs(novas), pendentes: memoria().fila.length };
+    m.fila = m.partidas.slice().reverse().map(p => ({ conta, id: p.id, resumo: p.resumo })).filter(x => !m.fila.some(i => i.id === x.id && i.conta === conta)).concat(m.fila); m.partidas = []; m.conquistas = {}; grava(); const novas = await enviarFila(); return { ok: true, novas: defs(novas), pendentes: memoria().fila.length };
   }
   /* Todas, com { id, ganha, em, nome, dica, texto, icone, secreta, escopo }. Secreta não ganha vem sem nome nem dica. */
   function conquistas(campanha) {
@@ -172,6 +223,9 @@
     const m = memoria(); m.fila = m.fila.filter(i => i.conta !== conta); delete m.bases[conta]; grava(); Object.keys(espera).forEach(k => { clearTimeout(espera[k].t); delete espera[k]; }); perfil = null; await atualizar(); return { ok: true };
   }
   const MOTIVOS = {
+    armazenamento: 'Sem espaço para guardar o resultado. Exporte antes de sair.',
+    conta_original: 'Entre na conta original desta partida.',
+    resposta_invalida: 'O Atlas não confirmou o identificador desta partida.',
     'sem-conta': 'Entre com a sua conta para usar a nuvem.', 'fora-do-atlas': 'O login só existe no jogo aberto pelo Atlas de Cormyr.', network: 'Sem conexão. O jogo segue neste aparelho.', authentication_required: 'Sua sessão expirou. Entre de novo.', access_denied: 'Esta conta não tem mais acesso ao jogo.', too_many_requests: 'Muitos pedidos seguidos. Espere um pouco.',
     save_conflict: 'Outro aparelho salvou depois deste.', save_not_found: 'Não há nada salvo neste espaço.', save_too_large: 'Esta campanha ficou grande demais para a nuvem.', nickname_taken: 'Este apelido já tem dono.', nickname_reserved: 'Este apelido é reservado.', invalid_nickname: 'Use de 3 a 24 letras.', google_required: 'A classificação exige uma conta Google.',
     impossible_result: 'O Atlas não reconheceu o resultado desta campanha.', ranking_disabled: 'O Hall da comunidade está fechado.'
@@ -181,13 +235,13 @@
   raiz.CONTA = {
     estado, em, entrar, sair, atualizar, definirApelido, abrirPainel: () => { if (ponte) ponte.abrirConta(); }, voltarAoAtlas: () => { if (ponte) ponte.voltar(); }, motivo,
     partida, guardar, salvarNuvem, listar, vagas: listar, carregar, apagarVaga, resolver,
-    registrarFim, registrar: registrarFim, conquistas, patente, historico, hall, guardarLivro, livro, rank, classificacao: rank, juntarLocais, apagarTudo,
+    finaisLocais: () => livros().map(x => x.c).filter(Boolean), pendencias, dono: () => sessao().conta, registrarFim, registrar: registrarFim, conquistas, patente, historico, hall, guardarLivro, livro, rank, classificacao: rank, juntarLocais, apagarTudo,
     /* Diga como tirar o resumo do estado: CONTA.configurar({ resumo: c => C.resumoFinal(c) }) */
     configurar: o => { if (typeof o.resumo === 'function') resumoDe = o.resumo; }
   };
 
   ponte = acharPonte(); if (!ponte) return;
   try { ponte.aoMudar(trocou); } catch (e) { ponte = null; return; }
-  raiz.addEventListener('visibilitychange', () => { if (raiz.document.visibilityState === 'hidden') despejar(); }, true); raiz.addEventListener('pagehide', despejar); raiz.addEventListener('online', () => { if (perfil) enviarFila(); });
+  raiz.addEventListener('visibilitychange', () => { if (raiz.document.visibilityState === 'hidden') despejar(); }, true); raiz.addEventListener('pagehide', despejar); raiz.addEventListener('online', () => { if (sessao().entrou) enviarFila(); });
   setTimeout(trocou, 0); // depois que a tela registrar os ouvintes
 })(typeof window !== 'undefined' ? window : globalThis);

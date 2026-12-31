@@ -1,6 +1,6 @@
 {
- "versao": "7346b14bf51d",
- "bytes": 46187407,
+ "versao": "880b0f164d02",
+ "bytes": 46195395,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2458,7 +2458,7 @@
    "bytes": 5650
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 33386
+   "bytes": 34357
   },
   "campanhas/guerra-dos-goblins/diplomacia.js": {
    "bytes": 13051
@@ -2557,10 +2557,10 @@
    "bytes": 10062
   },
   "js/conta-telas.js": {
-   "bytes": 10383
+   "bytes": 15246
   },
   "js/conta.js": {
-   "bytes": 21533
+   "bytes": 23359
   },
   "js/diplomacia.js": {
    "bytes": 22938
@@ -2578,7 +2578,7 @@
    "bytes": 20773
   },
   "js/principal.js": {
-   "bytes": 15135
+   "bytes": 15400
   },
   "js/registro.js": {
    "bytes": 8295
@@ -2605,13 +2605,13 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 79902
+   "bytes": 79796
   },
   "js/ui-guia.js": {
    "bytes": 7236
   },
   "js/ui-hall.js": {
-   "bytes": 23743
+   "bytes": 23912
   },
   "js/ui-indicadores.js": {
    "bytes": 3748

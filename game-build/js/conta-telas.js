@@ -45,14 +45,94 @@
   TELAS.insignia = insignia; TELAS.medalha = medalha; // o Hall usa as mesmas
 
   /* ---------- Fim de campanha ---------- */
-  const fins = {};
-  function registrar() { const c = JOGO.estado, id = CT.partida(c), r = resumo(c), k = id + JSON.stringify(r); if (!fins[k]) CT.guardarLivro(id, c); return fins[k] || (fins[k] = CT.registrarFim(r, { partida: id })); }
-  const fim = TELAS.fim, fimCartao = TELAS.fimCartao;
-  TELAS.fim = () => { registrar(); return fim(); };
+  const fins = new WeakMap(), confirmadas = new Set();
+  CT.confirmada = id => confirmadas.has(id);
+  CT.em('registrada', id => confirmadas.add(id));
+  function registrar(c, r, consentiu = false) {
+    if (!/^[A-Za-z0-9_-]{12,40}$/.test(c.partida || '')) return Promise.resolve({ ok: false, motivo: 'sem_id' });
+    if (CT.dono() && !c.contaHall && !consentiu) return Promise.resolve({ ok: false, motivo: 'confirmar' });
+    if (consentiu && !c.contaHall) {
+      c.contaHall = CT.dono();
+      if (JOGO.estado === c) JOGO.salvar();
+    }
+    if (c.contaHall && CT.dono() && c.contaHall !== CT.dono()) return Promise.resolve({ ok: false, motivo: 'conta_original' });
+    const tarefa = CT.registrarFim(r, { partida: c.partida, estado: c });
+    CT.guardarLivro(c.partida, c);
+    return tarefa;
+  }
+  JOGO.ouvir('fim', ({ estado: c, resumo: r }) => fins.set(c, registrar(c, r)));
+  function exportar(c) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(c)], { type: 'application/json' }));
+    a.download = 'campanha-' + c.partida + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  TELAS.statusHall = (lugar, c) => {
+    const caixa = h('section', { class: 'ct-fim', 'aria-live': 'polite' });
+    lugar.append(caixa);
+    const pintar = async tarefa => {
+      caixa.textContent = 'Registrando campanha…';
+      const r = await tarefa;
+      const confirmado = () => { caixa.textContent = 'Campanha registrada no Hall dos Comandantes.'; };
+      if (r.enviado || CT.confirmada(c.partida)) return confirmado();
+      if (r.ok) { caixa.textContent = 'Campanha registrada neste aparelho.'; return; }
+      caixa.textContent = r.salvo === false ? 'Falha ao salvar. Exporte o resultado antes de sair.' :
+        r.pendente ? 'Sincronização pendente. Resultado preservado neste aparelho.' :
+        r.motivo === 'confirmar' ? 'Final antigo. Confirme a conta antes de registrar.' :
+        r.motivo === 'sem_id' ? 'Identificador original ausente.' : CT.motivo(r.motivo) + ' (' + r.motivo + ')';
+      if (r.motivo !== 'sem_id') caixa.append(botao({ texto: r.motivo === 'confirmar' ? 'Confirmar conta' : 'Tentar novamente', acao: () => {
+        if (!c.contaHall && CT.dono() && !confirm('Registrar esta partida na conta atual (' + (CT.estado().nome || CT.dono()) + ')?')) return;
+        pintar(registrar(c, resumo(c), true));
+      } }));
+      caixa.append(botao({ texto: 'Exportar resultado', acao: () => exportar(c) }));
+      const soltar = CT.em('registrada', id => { if (!caixa.isConnected || id === c.partida) soltar(); if (id === c.partida) confirmado(); });
+    };
+    if (fins.has(c)) pintar(fins.get(c));
+  };
+  TELAS.recuperarHall = async () => {
+    const conta = CT.dono(), camp = JOGOS.atual;
+    if (!conta) return aviso('Entre na conta da partida para recuperar o resultado.');
+    const lista = h('div', {}), msg = h('p', { class: 'nota' }, 'Buscando resultados…');
+    const painel = abrir({ titulo: 'Recuperar partida', corpo: [msg, lista] });
+    const vistos = new Set();
+    function incluir(c, item) {
+      if (conta !== CT.dono() || camp !== JOGOS.atual || !painel.el.isConnected) return;
+      const id = item?.id || c?.partida;
+      if (!id || vistos.has(id) || (!item && (!c?.fim || c.campanha !== camp || (c.contaHall && c.contaHall !== conta)))) return;
+      vistos.add(id);
+      const linha = h('div', {}), status = h('p', { class: 'nota' }, item?.erro ? CT.motivo(item.erro) : '');
+      const r = item?.resumo || resumo(c);
+      const bot = botao({ texto: 'Registrar no Hall', acao: async () => {
+        if (conta !== CT.dono() || !confirm('Esta partida é sua? Registrar na conta ' + (CT.estado().nome || conta) + '?')) return;
+        bot.disabled = true;
+        const res = await (item ? item.tentar() : registrar(c, r, true));
+        status.textContent = res.enviado ? 'Registro confirmado.' : CT.motivo(res.motivo);
+        bot.disabled = !!res.enviado;
+      } });
+      linha.append(h('p', {}, r.campanha + ' · ' + r.geral + ' · ' + r.meses + ' meses · ' + (r.venceu ? 'Vitória' : 'Derrota') + ' · ' + id), status, bot);
+      if (c) linha.append(botao({ texto: 'Exportar resultado', acao: () => exportar(c) }));
+      lista.append(linha);
+    }
+    CT.pendencias().forEach(i => incluir(i.estado, i));
+    for (const v of ['auto','1','2','3']) incluir(JOGO.lerVaga(v));
+    for (const c of CT.finaisLocais()) if (c.campanha === camp) incluir(C.restaurar(c));
+    const salvos = await CT.listar(camp);
+    let falha = !salvos.ok;
+    for (const s of salvos.vagas) for (const anterior of s.anterior ? [false,true] : [false]) {
+      if (!painel.el.isConnected || conta !== CT.dono() || camp !== JOGOS.atual) return;
+      const x = await CT.carregar(s.vaga, camp, anterior, true);
+      if (!x.ok) falha = true;
+      else if (x.estado.fim) incluir(C.restaurar(x.estado));
+    }
+    msg.textContent = (vistos.size ? 'Confira a conta e o resultado antes de reenviar.' : 'Nenhum final recuperável na campanha aberta. Confira as outras campanhas e os salvos anteriores.') + (falha ? ' A busca na nuvem ficou incompleta.' : '');
+  };
+  const fimCartao = TELAS.fimCartao;
   TELAS.fimCartao = () => {
     fimCartao(); const voce = document.querySelector('.tela-fim .f-voce'), lugar = voce || document.querySelector('.tela-fim .carta-t'); if (!lugar) return; const cx = h('section', { class: 'ct-fim', 'aria-live': 'polite' }); if (voce) voce.append(cx); else lugar.insertBefore(cx, lugar.querySelector('dl.fichas'));
-    registrar().then(r => {
-      if (!cx.isConnected) return; if (!r.ok) return cx.append(h('p', { class: 'nota' }, CT.motivo(r.motivo)));
+    TELAS.statusHall(lugar, JOGO.estado);
+    fins.get(JOGO.estado)?.then(r => {
+      if (!cx.isConnected) return; if (!r.ok) return;
       if (voce) return cx.append(...[h('p', { class: 'ct-patente' }, insignia(r.patente.id, 44), h('span', {}, r.subiu ? 'Nova patente: ' : 'Sua patente: ', h('b', {}, r.patente.nome))), r.novas.length ? h('ul', { class: 'f-medalhas' }, r.novas.slice(0, 3).map((q, i) => h('li', { style: { '--n': i } }, medalha(q, true, 58), q.nome))) : null, r.novas.length > 3 ? h('button', { type: 'button', class: 'ct-elo', onclick: () => TELAS.conta('conquistas') }, `E mais ${plural(r.novas.length - 3, 'conquista', 'conquistas')}`) : null, r.pendente ? h('p', { class: 'nota' }, 'Sem conexão agora. O resultado vai para a sua conta quando a rede voltar.') : null].filter(Boolean));
       cx.append(...[h('p', { class: 'ct-patente' }, ic('medalha'), r.subiu ? 'Nova patente: ' : 'Sua patente: ', h('b', {}, r.patente.nome)), r.novas.length ? h('ul', { class: 'ct-novas' }, r.novas.map(q => h('li', {}, ic(q.icone), h('div', {}, h('b', {}, q.nome), h('span', {}, q.texto))))) : null, r.pendente ? h('p', { class: 'nota' }, 'Sem conexão agora. O resultado vai para a sua conta quando a rede voltar.') : null].filter(Boolean));
     });
