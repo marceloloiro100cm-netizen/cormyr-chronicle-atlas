@@ -13,6 +13,6 @@ CAMPANHAS.manifesto({
   dificuldade: 'veterano',
   situacao: 'disponivel', // volta a 'em-breve' na publicação enquanto não estiver aprovada
   convite: 'A Guerra dos Goblins, 1370 CV. Uma campanha longa, de mundo aberto, nas Helmlands.',
-  arquivos: ['mapa.js', 'dados.js', 'leis.js', 'ato1.js', 'ato2.js', 'ato3.js', 'ato4.js', 'ato5.js', 'companhias.js', 'finais.js', 'arte.js'],
+  arquivos: ['mapa.js', 'dados.js', 'leis.js', 'ato1.js', 'ato2.js', 'ato3.js', 'ato4.js', 'ato5.js', 'companhias.js', 'comandantes.js', 'finais.js', 'arte.js'],
   conta: 'conquistas.js'
 });
