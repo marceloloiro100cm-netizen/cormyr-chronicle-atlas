@@ -2096,7 +2096,7 @@ export const GAME_CONTRACT = {
     "vitoria": {
      "meses": 3,
      "vitorias": 2,
-     "lugares": 1,
+     "lugares": 0,
      "abatidos": 40
     },
     "teto": {
@@ -2300,6 +2300,8 @@ export const GAME_CONTRACT = {
     "op-nome": "A Caçada: Largar a espada e ler a página em voz alta",
     "op-paz": "Papel e Pão: Pedir a Azoun um arrendamento sob proteção real",
     "op-cilada": "Papel e Pão: Romper a trégua e emboscar os emissários",
+    "vigia-marcha": "Os Estandartes do Norte: Pôr batedores colados à coluna",
+    "op-muralhas": "A Cidade que Não Precisou Lutar: É isso. Podem dormir",
     "retirou": "A Última Coluna: Não olhar para trás",
     "virou-na-curva": "A Última Coluna: Parar a coluna. Não vamos embora",
     "depois-dormir": "A Véspera: “Dormir uma semana”",
@@ -4606,11 +4608,29 @@ export const GAME_CONTRACT = {
       }
      ]
     },
+    "marcha-norte": {
+     "titulo": "Os Estandartes do Norte",
+     "atos": [],
+     "arte": "helmlands/slingdyke",
+     "opcoes": [
+      {
+       "id": "escorar",
+       "nome": "Escorar as muralhas do caminho"
+      },
+      {
+       "id": "vigiar",
+       "nome": "Pôr batedores colados à coluna",
+       "marca": "vigia-marcha"
+      },
+      {
+       "id": "cidade",
+       "nome": "Guardar pão e gente em Arabel"
+      }
+     ]
+    },
     "muralhas": {
      "titulo": "A Última Noite na Muralha",
-     "atos": [
-      5
-     ],
+     "atos": [],
      "arte": "helmlands/arabel",
      "opcoes": [
       {
@@ -4620,6 +4640,53 @@ export const GAME_CONTRACT = {
       {
        "id": "depois",
        "nome": "Ainda não estamos prontos"
+      }
+     ]
+    },
+    "muralhas2": {
+     "titulo": "Eles Chegaram",
+     "atos": [],
+     "arte": "helmlands/arabel",
+     "opcoes": [
+      {
+       "id": "lutar",
+       "nome": "À muralha"
+      },
+      {
+       "id": "pedra",
+       "nome": "Deixar que gastem a força na pedra"
+      }
+     ]
+    },
+    "vitoria-estradas": {
+     "titulo": "A Vitória nas Estradas do Norte",
+     "atos": [],
+     "arte": "helmlands/azoun",
+     "opcoes": [
+      {
+       "id": "nomes",
+       "nome": "Ler na praça os nomes de quem lutou na estrada"
+      },
+      {
+       "id": "sopa",
+       "nome": "Mandar a sopa para a coluna que volta"
+      }
+     ]
+    },
+    "sem-marcha": {
+     "titulo": "A Cidade que Não Precisou Lutar",
+     "atos": [],
+     "arte": "helmlands/arabel",
+     "opcoes": [
+      {
+       "id": "isso",
+       "nome": "É isso. Podem dormir",
+       "marca": "op-muralhas"
+      },
+      {
+       "id": "guarda",
+       "nome": "Manter a guarda mais alguns dias",
+       "marca": "op-muralhas"
       }
      ]
     },

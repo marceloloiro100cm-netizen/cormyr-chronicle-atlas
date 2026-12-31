@@ -8,6 +8,10 @@ CAMPANHAS.parte('guerra-dos-goblins', { FRENTE: {
     { nome: 'A Milícia do Norte', pergunta: 'Quem ainda atende ao chamado?', vagas: 6, minimo: 20, maximo: 38, pressao: 4.2, inicio: 331, quando: { pistas: { dragoa: 2 }, diaAto: 26 }, entrada: ['milicia'], resumo: 'Nalavara conduz as legiões. A origem da guerra remonta aos primeiros anos de Cormyr.' },
     { nome: 'O Último Estandarte', pergunta: 'Como isto termina, e a que preço?', vagas: 6, maximo: 60, pressao: 4.6, inicio: 391, quando: { pistas: { grodd: 2 }, diaAto: 24 }, entrada: ['conselho-final'], resumo: 'Grodd está dividida. A guerra pode acabar de mais de um jeito.' }
   ],
+  /* A ofensiva final (marchaDoDia, em js/frente.js). valor: força antes da dificuldade e dos alívios */
+  OFENSIVA: { nome: 'A Primeira Legião', ato: 5, diaAto: 5, frente: 'passo', de: 'passo', tema: 'grodd', valor: 7500, espera: 4, cala: ['passo', 'porta'], /* a legião inteira está na estrada: essas frentes não mandam outra coluna */
+    alivio: [{ se: { marca: 'espelho-irta' }, pct: 12 }, { se: { marca: 'segundo-portao' }, pct: 8 }, { se: { marca: 'quer-cidade' }, pct: 12 }],
+    vencida: { marca: ['op-muralhas', 'op'], pressao: { passo: -95, porta: -95 }, frente: { passo: false }, esperanca: 15 } },
   FINAIS: {
     principais: [
       { id: 'nome', nome: 'O Nome Devolvido', arte: 'helmlands/final-nome', venceu: true, quando: { marca: 'op-nome', rota: ['vitoria','tempo'] }, texto: 'Ao ouvir o nome de Lorelei, Nalavara pousou a cabeça junto à pedra. Um a um, os tambores de Grodd cessaram. Pela primeira vez em meses, os oficiais puderam discutir se voltariam para casa.\n\nAzoun mandou gravar um nome no pé do trono, onde só quem se ajoelha consegue ler. Lorelei Alavara. Os nobres acharam estranho. “Quem vier me pedir justiça”, explicou Azoun, “vai saber que a minha casa também tem contas a prestar.”\n\nNalavara partiu viva. Por muitos anos, soldados velhos tiveram dificuldade em explicar por que essa era a parte de que mais se orgulhavam.' },
@@ -29,6 +33,7 @@ CAMPANHAS.parte('guerra-dos-goblins', { FRENTE: {
       { id: 'pedreiro', nome: 'Mestre de Obras', quando: { algum: [{ todas: ['obra:mercado', 'obra:hospital', 'obra:muralha'] }] }, texto: 'O exército foi embora. O que ele construiu ficou, e alguém sempre pergunta quem mandou fazer.' }, { id: 'verdade', nome: 'Palavra de General', quando: { marca: ['cumpriu:teto', 'cumpriu:pao'] }, texto: 'Você prometeu uma coisa, uma vez, e aconteceu. O padeiro conta isso a estranhos.' }
     ],
     ecos: [
+      { id: 'estradas-norte', titulo: 'A Muralha Limpa', quando: { marca: 'venceu-estradas' }, texto: 'Todo ano, no aniversário da batalha, os veteranos sobem a estrada do norte e almoçam no lugar onde a Primeira Legião parou. Voltam antes do escuro. Arabel deixa o portão aberto para eles.' },
       { id: 'dip-alianca', titulo: 'As Casas à Mesa', quando: { marca: 'dip-alianca' }, texto: 'As cartas daquela guerra enchem três baús em Arabel. Há contratos de trigo, recibos de remédio e uma discussão de onze páginas sobre um muro. As famílias das Helmlands ainda citam de memória quem respondeu primeiro.' },
       { id: 'dip-palavra', titulo: 'O Que Foi Prometido', quando: { marca: 'dip-palavra', semMarca: 'dip-calote' }, texto: 'Nos anos seguintes, quando alguém no norte queria encerrar uma negociação, dizia apenas: “Como na guerra.” Queria dizer que a carroça chegaria no dia marcado.' },
       { id: 'dip-calote', titulo: 'A Conta em Aberto', quando: { marca: 'dip-calote' }, texto: 'A dívida nunca foi paga. A família deixou de cobrar e passou a contar. A história chega a Suzail todo inverno, um pouco maior, e sempre com o seu nome no começo.' },

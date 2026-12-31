@@ -465,7 +465,7 @@
     else if (r.tipo === 'cura') curar(b, a, Math.round(falta(a) * Math.min(80, r.pct) / 100), ev, info);
     else if (r.tipo === 'brado') { l.brado = r.r; l.bradoV = r.moral; if (r.limpa) vivos(b, lado).forEach(s => limpar(s, r.limpa)); if (r.pct) vivos(b, lado).filter(s => falta(s) > 0 && !s.some).forEach(s => curar(b, s, Math.round(falta(s) * r.pct / 100), ev, info)); }
     else if (r.tipo === 'limpa') limpar(a);
-    else if (r.tipo === 'armadilha') { e.casas = casasPoder(b, id, ac.x, ac.y); const v = danoPoder(g, r, l); e.casas.forEach(p => { b.armadilhas = b.armadilhas.filter(z => z.x !== p.x || z.y !== p.y); b.armadilhas.push({ x: p.x, y: p.y, dano: v, lado }); }); }
+    else if (r.tipo === 'armadilha') armar(b, lado, ac, danoPoder(g, r, l), e);
     else if (r.tipo === 'porta') { const s = emAtual(b), de = { x: s.x, y: s.y }; s.x = ac.x; s.y = ac.y; ev.push({ t: 'surge', id: s.id, de, x: ac.x, y: ac.y }); }
     else if (r.tipo === 'dupla') { l.dupla = true; l.poderUsado = false; }
     else if (r.tipo === 'trama') l.trama = { magia: r.magia, desconto: r.desconto, r: r.r };
@@ -514,22 +514,32 @@
     if (p.alvo === 'aliado') return vivos(b, lado).filter(s => id === 'reserva' ? pvTotal(s) < s.n0 * U[s.tipo].pv : id === 'avanco' ? s.id !== b.atual : true).map(s => s.id);
     return [];
   }
-  /* Casas atingidas por um poder de área: a estrela pega 3 por 3; os fossos, três em coluna */
-  function casasPoder(b, id, x, y) {
+  /* Estacas: três casas em linha, de pé ou deitada. Casa tomada (tropa, obstáculo, estaca nossa) empurra a estaca nova para uma vizinha livre; as antigas ficam.
+     A ordem é fixa, para a prévia, a IA e o lançamento darem sempre a mesma resposta. Estaca do inimigo não conta: quem lança não sabe dela. */
+  function casasFosso(b, x, y, deitada) {
+    const dx = deitada ? 1 : 0, dy = deitada ? 0 : 1, a = emAtual(b), lado = a ? a.lado : 0, r = [], falta3 = [];
+    const livre = (p, q) => p >= 0 && q >= 0 && p < W && q < H && !ocupado(b, p, q) && !b.armadilhas.some(z => z.lado === lado && z.x === p && z.y === q) && !r.some(z => z.x === p && z.y === q), poe = (p, q) => livre(p, q) && r.push({ x: p, y: q });
+    [0, -1, 1].forEach(k => { if (!poe(x + dx * k, y + dy * k)) falta3.push(k); });
+    falta3.forEach(k => { const s = k || 1, cx = x + dx * k, cy = y + dy * k, perto = [[cx + dx * s, cy + dy * s], [cx + dy, cy + dx], [cx - dy, cy - dx], [cx - dx * s, cy - dy * s]].concat([[x - dx * s * 2, y - dy * s * 2], [x + dx * s * 2, y + dy * s * 2]]); perto.some(([p, q]) => poe(p, q)); });
+    return r;
+  }
+  /* Casas atingidas por um poder de área: a estrela pega 3 por 3; as estacas, três em linha */
+  function casasPoder(b, id, x, y, orientacao) {
     const r = D.PODERES[id].regra; if (r && r.tipo === 'porta') { const s = emAtual(b); return s && !ocupado(b, x, y) && distancia(s, { x, y }) <= r.casas ? [{ x, y }] : []; } if (r && r.tipo === 'invoca') return x < 3 && !ocupado(b, x, y) ? [{ x, y }] : [];
     if (id === 'estrela' || (r && r.forma === 'area')) return [{ x, y }].concat(vizinhos(x, y));
-    if (id === 'fosso') return [y, y - 1, y + 1].filter(q => q >= 0 && q < H && !ocupado(b, x, q)).map(q => ({ x, y: q }));
+    if (id === 'fosso') return casasFosso(b, x, y, orientacao === 'horizontal');
     return [{ x, y }];
   }
   function alvosChuva(b, a, n) {
     return [a].concat(vivos(b, a.lado).filter(e => e !== a).sort((p, q) => distancia(p, a) - distancia(q, a) || p.id - q.id).filter(e => distancia(e, a) <= 3)).slice(0, n);
   }
+  function armar(b, lado, ac, v, e) { e.casas = casasPoder(b, 'fosso', ac.x, ac.y, ac.orientacao); e.casas.forEach(p => b.armadilhas.push({ x: p.x, y: p.y, dano: v, lado })); }
   function usarPoder(b, lado, id, ac, ev) {
     if (motivoPoder(b, lado, id)) return false;
     const l = b.lados[lado], g = l.general, v = valorPoder(g, id), a = ac.alvo !== undefined ? b.esq[ac.alvo] : null, tipo = D.PODERES[id].alvo;
     if ((tipo === 'aliado' || tipo === 'inimigo') && (!a || !alvosPoder(b, lado, id).includes(a.id))) return false;
     if (tipo === 'casa' && (ac.x === undefined || ac.x < 0 || ac.y < 0 || ac.x >= W || ac.y >= H)) return false;
-    if (tipo === 'casa' && !casasPoder(b, id, ac.x, ac.y).length) return false;
+    if (tipo === 'casa' && !casasPoder(b, id, ac.x, ac.y, ac.orientacao).length) return false;
     g.vigor -= custoPoder(b, lado, id); if (l.dupla) l.dupla = false; else l.poderUsado = true; l.usos[id] = (l.usos[id] || 0) + 1;
     const e = { t: 'poder', lado, poder: id, alvo: a ? a.id : undefined, x: ac.x, y: ac.y, vigor: g.vigor }; ev.push(e);
     const info = { poder: id };
@@ -539,7 +549,7 @@
     else if (id === 'brado') l.brado = 3;
     else if (id === 'reserva') curar(b, a, v, ev, info);
     else if (id === 'presa') { a.ef.presa = { v, r: 2 }; ev.push({ t: 'efeito', id: a.id, ef: 'presa' }); }
-    else if (id === 'fosso') { e.casas = casasPoder(b, id, ac.x, ac.y); e.casas.forEach(p => { b.armadilhas = b.armadilhas.filter(z => z.x !== p.x || z.y !== p.y); b.armadilhas.push({ x: p.x, y: p.y, dano: v, lado }); }); }
+    else if (id === 'fosso') armar(b, lado, ac, v, e);
     else if (id === 'chuva') { const al = alvosChuva(b, a, 3 + somaMods(g, 'alvosChuva')); e.alvos = al.map(s => s.id); al.forEach(s => ferir(b, s, v, ev, info)); }
     else if (id === 'emboscada') b.emboscada = lado;
     else if (id === 'lanca') ferir(b, a, v, ev, info);
@@ -663,7 +673,8 @@
       else if (id === 'reserva') nossos.forEach(a => { const f = a.n0 * U[a.tipo].pv - pvTotal(a); if (f >= v * 0.75) add(id, Math.min(f, v) / U[a.tipo].pv * peso(a), { alvo: a.id }); });
       else if (id === 'brado') { if (b.rodada <= 4 && l.brado < 1) add(id, nossos.reduce((t, z) => t + mediaDano(z, 1), 0) / 30 * 65 * 0.08 * 2.2, {}); }
       else if (id === 'emboscada') { const f = inim.filter(z => !z.agiu && inicDe(b, z) > Math.min(...nossos.map(q => inicDe(b, q)))).reduce((t, z) => t + valor(z), 0); if (vI > vN * 0.6 && f > vI * 0.4) add(id, Math.min(f, vN) * 0.22, {}); }
-      else if (id === 'fosso') { const at = nossos.filter(z => U[z.tipo].tiro)[0] || s; inim.filter(e => !U[e.tipo].voa && !U[e.tipo].tiro && !e.agiu).forEach(e => { const r = alcance(b, e, 20); let best = null; for (const p of vizinhos(at.x, at.y)) { const q = r[K(p.x, p.y)]; if (q && (!best || q.d < best.d)) best = { d: q.d, p }; } if (best && best.d >= 2) { const c = caminho(r, best.p.x, best.p.y), p = c[1]; if (p && !b.armadilhas.some(z => z.x === p.x && z.y === p.y)) add(id, ganho(e, v) * 0.7 + valor(e) * 0.05, { x: p.x, y: p.y }); } }); }
+      else if (id === 'fosso') { const passos = [], at = nossos.filter(z => U[z.tipo].tiro)[0] || s; inim.filter(e => !U[e.tipo].voa && !U[e.tipo].tiro && !e.agiu).forEach(e => { const r = alcance(b, e, 20); let best = null; for (const p of vizinhos(at.x, at.y)) { const q = r[K(p.x, p.y)]; if (q && (!best || q.d < best.d)) best = { d: q.d, p }; } if (best && best.d >= 2) { const c = caminho(r, best.p.x, best.p.y), p = c[1]; if (p && !b.armadilhas.some(z => z.x === p.x && z.y === p.y)) passos.push([p, ganho(e, v) * 0.7 + valor(e) * 0.05]); } });
+        passos.forEach(([p, n]) => ['vertical', 'horizontal'].forEach(o => { const cs = casasPoder(b, id, p.x, p.y, o), pega = new Set(); let t = 0; passos.forEach(([q, m]) => { const k = K(q.x, q.y); if (!pega.has(k) && cs.some(z => z.x === q.x && z.y === q.y)) { pega.add(k); t += m; } }); add(id, Math.max(t, n), { x: p.x, y: p.y, orientacao: o }); })); }
       else if (id === 'avanco') { // vale a melhor ação repetida; guarda até o último esquadrão agir
         nossos.filter(z => z !== s).forEach(z => { if (!z.agiu && pend > 0) { return; } z.avanco = true; const m = melhorAtaque(b, z); z.avanco = false; if (m) add(id, m.nota * (z.agiu ? 1 : 0.15) * (1 + somaMods(g, 'avancoDano') / 100), { alvo: z.id }); });
       }

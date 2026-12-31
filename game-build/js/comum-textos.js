@@ -101,7 +101,7 @@
       brado: { nome: 'Pelo Trono do Dragão', texto: 'Todos os aliados ganham +1 de moral de combate por 3 rodadas.' },
       reserva: { nome: 'De Pé, os que Podem', texto: 'Reergue {reserva} PV de tropas caídas em um esquadrão. {usosReserva} por batalha.' },
       presa: { nome: 'Presa Marcada', texto: 'O alvo sofre +{presa}% de dano por 2 rodadas.' },
-      fosso: { nome: 'Areia Traiçoeira', texto: 'Arma uma fila de 3 casas com fossos cobertos de areia. O inimigo que pisar sofre {fosso} de dano e para ali.' },
+      fosso: { nome: 'Areia Traiçoeira', texto: 'Arma até 3 fossos cobertos de areia em linha, de pé ou deitada. Onde não couber, o fosso vai para a casa vizinha. Os antigos continuam no campo. O inimigo que pisar sofre {fosso} de dano e para ali.' },
       chuva: { nome: 'Chuva de Flechas', texto: 'Causa {chuva} de dano a até {alvosChuva} inimigos próximos.' },
       emboscada: { nome: 'Véu de Areia', texto: 'Só na 1ª rodada: a tempestade cega o campo e todos os inimigos agem por último.' },
       lanca: { nome: 'Lança Condutora', texto: 'Causa {lanca} de dano a um alvo.' },

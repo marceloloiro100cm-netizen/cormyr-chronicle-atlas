@@ -1,6 +1,6 @@
 {
- "versao": "e947d5193807",
- "bytes": 46139715,
+ "versao": "7346b14bf51d",
+ "bytes": 46187407,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2446,10 +2446,10 @@
    "bytes": 21714
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 20864
+   "bytes": 26484
   },
   "campanhas/guerra-dos-goblins/comandantes.js": {
-   "bytes": 35102
+   "bytes": 35211
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
    "bytes": 78069
@@ -2458,13 +2458,13 @@
    "bytes": 5650
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 33376
+   "bytes": 33386
   },
   "campanhas/guerra-dos-goblins/diplomacia.js": {
    "bytes": 13051
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 39792
+   "bytes": 40708
   },
   "campanhas/guerra-dos-goblins/leis.js": {
    "bytes": 45174
@@ -2515,7 +2515,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 44796
+   "bytes": 48607
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2530,7 +2530,7 @@
    "bytes": 24203
   },
   "index.html": {
-   "bytes": 3650
+   "bytes": 3695
   },
   "js/assets-data.js": {
    "bytes": 166052
@@ -2539,7 +2539,7 @@
    "bytes": 2370
   },
   "js/batalha.js": {
-   "bytes": 70228
+   "bytes": 71521
   },
   "js/campanha.js": {
    "bytes": 92930
@@ -2548,7 +2548,7 @@
    "bytes": 1856
   },
   "js/comum-textos.js": {
-   "bytes": 26274
+   "bytes": 26367
   },
   "js/comum.js": {
    "bytes": 16875
@@ -2566,7 +2566,7 @@
    "bytes": 22938
   },
   "js/frente.js": {
-   "bytes": 162855
+   "bytes": 180544
   },
   "js/jogo.js": {
    "bytes": 2940
@@ -2587,13 +2587,13 @@
    "bytes": 24275
   },
   "js/ui-batalha.js": {
-   "bytes": 78852
+   "bytes": 82502
   },
   "js/ui-carta.js": {
    "bytes": 21006
   },
   "js/ui-centrais.js": {
-   "bytes": 29457
+   "bytes": 39667
   },
   "js/ui-cidadela.js": {
    "bytes": 9173
@@ -2605,13 +2605,16 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 79404
+   "bytes": 79902
   },
   "js/ui-guia.js": {
    "bytes": 7236
   },
   "js/ui-hall.js": {
    "bytes": 23743
+  },
+  "js/ui-indicadores.js": {
+   "bytes": 3748
   },
   "js/ui-livro.js": {
    "bytes": 16565
