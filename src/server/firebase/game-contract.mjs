@@ -2155,6 +2155,7 @@ export const GAME_CONTRACT = {
     "redspring-evacuada": "A Cidade Inacabada: Tirar as famílias daqui",
     "lista-crag": "Os Homens de Crag: Examinar o corpo do mago",
     "promessa-crag": "Os Homens de Crag: Destacar até vinte soldados para a guarda e prometer voltar",
+    "cumpriu-crag": "A Promessa de Crag: Fazer uma ronda com eles",
     "campo-estudado": "O Campo Sem Pássaros: Proteger o estudo do campo",
     "campo-colhido": "O Campo Sem Pássaros: Colher já o que ainda presta",
     "palavra-axehand": "A Madeira de Wingaxe: Dar a palavra",
@@ -2426,6 +2427,23 @@ export const GAME_CONTRACT = {
        "id": "reforcar",
        "nome": "Destacar até vinte soldados para a guarda e prometer voltar",
        "marca": "promessa-crag"
+      }
+     ]
+    },
+    "crag-volta": {
+     "titulo": "A Promessa de Crag",
+     "atos": [],
+     "arte": "helmlands/crag",
+     "opcoes": [
+      {
+       "id": "voltar",
+       "nome": "Fazer uma ronda com eles",
+       "marca": "cumpriu-crag"
+      },
+      {
+       "id": "levar",
+       "nome": "Levar os vinte de volta à coluna",
+       "marca": "cumpriu-crag"
       }
      ]
     },
@@ -3468,9 +3486,7 @@ export const GAME_CONTRACT = {
     },
     "credor2": {
      "titulo": "O Pedágio dos Ambruar",
-     "atos": [
-      3
-     ],
+     "atos": [],
      "arte": "helmlands/contrato",
      "opcoes": [
       {
@@ -3888,7 +3904,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "helmlands/cacada",
+     "arte": "helmlands/cacada-volta",
      "opcoes": [
       {
        "id": "nome",

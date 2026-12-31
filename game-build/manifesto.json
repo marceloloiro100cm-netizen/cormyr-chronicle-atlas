@@ -1,6 +1,6 @@
 {
- "versao": "7d33103dc4f8",
- "bytes": 44335374,
+ "versao": "bd90b254d477",
+ "bytes": 44355956,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2341,46 +2341,46 @@
    "bytes": 46782
   },
   "campanhas/guerra-dos-goblins/arte.js": {
-   "bytes": 16370
+   "bytes": 15138
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
-   "bytes": 33396
+   "bytes": 34571
   },
   "campanhas/guerra-dos-goblins/ato2.js": {
-   "bytes": 30571
+   "bytes": 30572
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 20860
+   "bytes": 20935
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
-   "bytes": 19860
+   "bytes": 20470
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 16708
+   "bytes": 18654
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
-   "bytes": 68325
+   "bytes": 68512
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
    "bytes": 5453
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 33743
+   "bytes": 34088
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 34034
+   "bytes": 34994
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
    "bytes": 1291
   },
   "campanhas/guerra-dos-goblins/mapa.js": {
-   "bytes": 36171
+   "bytes": 36173
   },
   "campanhas/indice.js": {
    "bytes": 273
   },
   "campanhas/marcha-de-ferro/arte.js": {
-   "bytes": 16357
+   "bytes": 15125
   },
   "campanhas/marcha-de-ferro/conquistas.js": {
    "bytes": 9807
@@ -2416,7 +2416,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 14624
+   "bytes": 15779
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2434,7 +2434,7 @@
    "bytes": 3523
   },
   "js/assets-data.js": {
-   "bytes": 158776
+   "bytes": 160011
   },
   "js/audio.js": {
    "bytes": 2370
@@ -2464,7 +2464,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 88963
+   "bytes": 102164
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2497,7 +2497,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 57498
+   "bytes": 58802
   },
   "js/ui-guia.js": {
    "bytes": 7236
@@ -2524,7 +2524,7 @@
    "bytes": 19507
   },
   "js/ui-titulo.js": {
-   "bytes": 17656
+   "bytes": 18506
   }
  }
 }

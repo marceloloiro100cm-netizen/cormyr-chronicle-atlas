@@ -51,7 +51,7 @@ CAMPANHAS.parte('guerra-dos-goblins', { FRENTE: {
     potros: { acaso: 65, titulo: 'Potros sem Marca', arte: 'helmlands/potros', quem: 'Pastos de Bridlehold', quando: { ato: 2, diaAto: 5 }, em: 'bridlehold', prazo: 20, texto: 'Três criadores conduzem setenta potros até a cerca. Nenhum senhor veio reclamá-los. O capim está pela cintura e os orcs, a dois dias.\n\n“Domados não estão”, diz a mais velha. “Mas também não estão com medo. Qual dessas duas coisas quer mudar?”',
       opcoes: [
         { id: 'comprar', rotulo: 'Comprar os melhores', ef: { ouro: -140, tropas: { cav: 8 }, marca: 'potros-comprados' }, texto: 'Oito cavaleiros aceitaram domar os potros. Ao fim do primeiro dia, só um conseguia montar sem ajuda.' },
-        { id: 'levar', rotulo: 'Levar todos, em nome do rei', ef: { tropas: { cav: 12 }, legit: -5, casa: { mercadores: -5 }, marca: 'potros-levados' }, texto: 'A velha segurou a porteira aberta e contou cada um que passava. Contou em voz alta. Você ouviu até a curva.' }, // (semente)
+        { id: 'levar', rotulo: 'Levar todos, em nome do rei', ef: { tropas: { cav: 10 }, legit: -10, casa: { mercadores: -5 }, marca: 'potros-levados' }, texto: 'A velha segurou a porteira aberta e contou cada um que passava. Contou em voz alta. Você ouviu até a curva.' }, // (semente)
         { id: 'soltar', rotulo: 'Soltar todos para o sul', nota: 'Ninguém fica com eles.', ef: { esperanca: 5, marca: 'potros-soltos', casa: { grodd: 3 } }, texto: 'Setenta potros atravessaram Arabel de madrugada, pela rua principal. No dia seguinte a cidade inteira jurava que tinha sido sonho, e o mesmo.' }
       ],
       vencida: { ef: { pressao: { sequoias: 10 } }, texto: 'Os orcs das Sequoias agora têm cavalos. Alguns ainda estão aprendendo.' } },
