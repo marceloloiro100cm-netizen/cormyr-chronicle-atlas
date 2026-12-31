@@ -1,6 +1,6 @@
 {
- "versao": "bd90b254d477",
- "bytes": 44355956,
+ "versao": "8f61795f3d98",
+ "bytes": 44355972,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2488,7 +2488,7 @@
    "bytes": 73695
   },
   "js/ui-carta.js": {
-   "bytes": 20959
+   "bytes": 20975
   },
   "js/ui-cidadela.js": {
    "bytes": 9173
