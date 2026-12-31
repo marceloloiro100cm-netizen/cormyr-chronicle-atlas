@@ -66,7 +66,7 @@
       MESA.atalho({ id: 'leis', icone: 'decreto', texto: 'Leis', acao: telaLeis, dica: 'Leis de emergência. Atalho: L', selo: leis ? '!' : '' }), MESA.atalho({ id: 'casas', icone: 'estandarte', texto: 'Casas e pistas', acao: telaCasas, dica: 'Quem confia em você, e o que se descobriu. Atalho: C' })].filter(Boolean));
   }
   const NOMEP = { oficial: 'Quem comanda', arcana: 'O que come a magia', dragoa: 'Quem está por trás', grodd: 'O que Grodd quer' }, contaPistas = c => { const r = {}; c.pistas.forEach(p => { const t = NOMEP[F.PISTAS[p].de]; r[t] = (r[t] || 0) + 1; }); return r; };
-  const ordemTxt = (c, x) => x.preso ? `Ocupado por ${dias(x.preso)}` : x.via || x.rota.length ? `Para ${nomeL(x.rota.length ? x.rota[x.rota.length - 1] : x.via.para)}` : c.lugares[x.em].cerco ? 'Cercado' : `Guarda ${nomeL(x.em)}`;
+  const ordemTxt = (c, x) => X.posGrodd(x) ? `Em Grodd: ${X.distritos[X.posGrodd(x)][0]}` : x.preso ? `Ocupado por ${dias(x.preso)}` : x.via || x.rota.length ? `Para ${nomeL(x.rota.length ? x.rota[x.rota.length - 1] : x.via.para)}` : c.lugares[x.em].cerco ? 'Cercado' : `Guarda ${nomeL(x.em)}`;
   /* O exército escolhido abre o cartão inteiro, como no tutorial; os outros ficam em uma linha, porque aqui cabem seis */
   function pintarExs() {
     const c = E(); mesa.exercitos.replaceChildren(...c.exercitos.map(x => {
@@ -96,7 +96,7 @@
     return h('div', { class: 'fr-marcha' }, h('p', { class: p && p.perigo ? 'perda' : '' }, m || `${dias(p.dias)} de marcha.${p.dias > x.prov + 2 ? ' Falta provisão.' : ''}${p.perigo ? ` Inimigo em ${nomeL(p.perigo)}.` : ''}`), botao({ id: 'marchar', texto: `Marchar com ${n}`, icone: 'bota', cls: 'forte', motivo: m, acao: () => ordenar(k) }));
   }
   function resumo(c, k, p, l, x, aqui, v, hostis) {
-    const mis = Object.keys(c.abertas).filter(id => c.abertas[id].em.includes(k)), r = p.renda || {}; return [h('p', { class: 'fala' }, p.texto), ...mis.map(id => { const a = c.abertas[id], q = F.CARTAS[id]; return h('div', { class: 'fr-mis' }, ic('pergaminho'), h('div', {}, h('b', {}, q.titulo), h('small', {}, a.ate === null ? 'Espera por você.' : `Espera mais ${dias(a.ate - c.dia)}. Leve um exército até aqui.`))); }),
+    const mis = Object.keys(c.abertas).filter(id => c.abertas[id].em.includes(k)), r = p.renda || {}; return [h('p', { class: 'fala' }, p.texto), ...(k === 'arabel' ? X.promessas(c).map(q => h('p', { class: 'nota' }, `${q.nome}, ${q.falta ? 'faltam ' + dias(q.falta) : 'vence hoje'}. ${q.texto}`)) : []), ...mis.map(id => { const a = c.abertas[id], q = F.CARTAS[id]; return h('div', { class: 'fr-mis' }, ic('pergaminho'), h('div', {}, h('b', {}, q.titulo), h('small', {}, a.ate === null ? 'Espera por você.' : `Espera mais ${dias(a.ate - c.dia)}. Leve um exército até aqui.`))); }),
       hostis.length ? h('div', { class: 'fr-host' }, h('h4', {}, 'Coluna inimiga'), tropaEl(hostis[0].esq)) : null, l.dono === 1 ? h('div', { class: 'fr-host' }, h('h4', {}, 'Guarnição inimiga'), v ? tropaEl(l.guarn) : h('p', { class: 'nota' }, 'Ninguém nosso está perto para contar.')) : null,
       ...(c.fontes || []).filter(f => f.em === k).map(f => h('div', { class: 'fr-mis' }, ic(f.tropa ? 'recrutas' : 'comida'), h('div', {}, h('b', {}, f.nome), h('small', {}, !X.fonteViva(c, f) ? 'Parada enquanto o inimigo estiver aqui.' : f.tropa ? `${f.n} ${U[f.tropa].nome} em ${dias(X.fonteFalta(c, f))}.` : Object.keys(f.renda).map(q => `+${num(f.renda[q])} de ${F.RECURSOS[q].nome.toLowerCase()} por dia`).join(', ') + '.')))),
       l.evacuados ? h('p', {}, 'Evacuados · ' + num(l.evacuados)) : null,
@@ -139,16 +139,21 @@
   }
   function conselho(c) {
     const caixa=h('section',{class:'fr-pista'});
+    let quem; // a coluna escolhida na expedição de Grodd
     const redesenhar=()=>{
       const r=X.cronica(c),g=r.groddMapa,m=c.marcas;
       const titulo=t=>h('h3',{class:'k-titulo'},t);
-      const tropas=c.exercitos.find(y=>!y.via&&y.em==='porta'&&!y.preso);
+      const tropas=X.noLugar(c,'porta');
+      if(!tropas.some(x=>x.id===quem))quem=(tropas.find(x=>!x.preso)||tropas[0]||{}).id;
+      const coluna=tropas.find(x=>x.id===quem),pos=X.posGrodd(coluna);
       const painel=h('div',{},titulo('Conselho de guerra'),h('p',{},'Arabel · '+r.arabel+'   |   Grodd · '+r.grodd),
         Object.entries(r.destinos).map(([k,d])=>h('p',{},nomeL(k)+' · '+num(d.pessoas)+(d.volta?' de volta':' em '+d.destino+' ('+d.via+')'),!d.volta&&botao({texto:k==='arabel'&&m['caiu:arabel']&&!m.reconstruiu?'Reparar e receber moradores (45 materiais)':'Autorizar regresso',acao:()=>{
           if(!X.regresso(c,k))return UI.aviso('Conclua as decisões pendentes, libere a rota e assegure o controle do destino. Em Arabel, conclua a recuperação dos bairros e reserve material para as obras.');
           JOGO.salvar();pintar();redesenhar();
         }}))),
         Object.keys(c.generais).map(k=>h('p',{},D.GENERAIS[k].nome+' · '+r.comandos[k]+' · Lealdade '+sinal(c.laco[k]||0))));
+      const pr=X.promessas(c);
+      if(pr.length)painel.append(titulo('O que você prometeu'),...pr.map(p=>h('p',{},p.nome+' · '+(p.falta?'faltam '+dias(p.falta):'vence hoje')+'. '+p.texto)));
       if(m.profecia){
         painel.append(titulo('Os sete flagelos'));
         F.FLAGELOS.forEach(([nome,em,,recurso,n],i)=>{
@@ -158,23 +163,25 @@
       }
       if(m['achou:porta']){
         painel.append(titulo('Expedição de Grodd'));
-        const aviso=h('p',{role:'status'},r.grodd!=='em guerra'?'A fronteira foi fechada pelo desfecho da operação.':c.ato<4?'Disponível a partir do Ato IV.':tropas?'Cada deslocamento ocupa uma coluna por um dia. Os custos valem só na primeira visita.':'Posicione uma coluna livre na Porta de Grodd.');
+        const aviso=h('p',{role:'status'},r.grodd!=='em guerra'?'A fronteira foi fechada pelo desfecho da operação.':c.ato<4?'Disponível a partir do Ato IV.':!coluna?'Posicione uma coluna livre na Porta de Grodd.':coluna.preso?X.nome(coluna)+'. Posição: '+X.distritos[pos][0]+'. Ocupado por mais '+dias(coluna.preso)+'.':X.nome(coluna)+'. Posição: '+X.distritos[pos][0]+'. Cada passo leva um dia. Os custos valem só na primeira visita. Quem deixa a Porta volta a começar no Arco.');
         painel.append(aviso);
+        if(tropas.length>1)painel.append(h('div',{class:'fr-colunas'},tropas.map(x=>botao({texto:X.nome(x),cls:x.id===quem?'forte':'',rotulo:'Coluna de '+X.nome(x)+' em '+X.distritos[X.posGrodd(x)][0],acao:()=>{quem=x.id;redesenhar();}}))));
         const mapa=h('div',{class:'fr-distritos'});
-        const acao=(i,voto)=>{if(!X.ordemGrodd(c,i,voto)){aviso.textContent='Confira a rota, os recursos, o apoio da facção e a disponibilidade da coluna.';return;} JOGO.salvar(); pintar(); redesenhar();};
+        const depois=()=>{JOGO.salvar();pintar();if(X.pendencia(c)){UI.fecharTudo();JOGO.seguir();}else redesenhar();};
+        const acao=i=>{const falta=X.motivoGrodd(c,i,quem);if(falta||!X.ordemGrodd(c,i,quem)){aviso.textContent=falta||'A ordem não pôde ser cumprida.';return;} depois();};
         X.distritos.forEach(([nome,desc,rotas,ef],i)=>{
-          const aqui=g.pos===i,perto=X.distritos[g.pos][2].includes(i);
+          const aqui=!!coluna&&pos===i,perto=!!coluna&&X.distritos[pos][2].includes(i);
           const preco=Object.keys(ef).filter(k=>ef[k]<0).map(k=>-ef[k]+' de '+F.RECURSOS[k].nome).join(', ');
           const cel=h('div',{class:'fr-distrito'+(aqui?' aqui':'')},
             h('b',{},(i+1)+' · '+nome),h('p',{},'Passagens '+rotas.map(x=>x+1).join(' / ')),
             h('small',{},aqui?'Posição atual':g.visitados.includes(i)?'Visitado':preco||'Inexplorado'));
           if(aqui||perto)cel.append(h('p',{},desc));
-          if(perto&&tropas&&r.grodd==='em guerra'&&c.ato>=4)cel.append(botao({texto:'Avançar',acao:()=>acao(i)}));
+          if(perto&&r.grodd==='em guerra'&&c.ato>=4)cel.append(botao({texto:'Avançar',motivo:X.motivoGrodd(c,i,quem),acao:()=>acao(i)}));
           mapa.append(cel);
         });
         painel.append(mapa);
-        if(g.pos===7&&!m.sucessao)for(const v of ['civil','militar'])painel.append(botao({texto:v==='civil'?'Assembleia de Sana e Urm':'Guarda de Pake e Rord',acao:()=>acao(7,v)}));
-        if(m.sucessao)painel.append(h('p',{},m['sucessao-civil']?'Assembleia civil · confiança de Grodd +18':'Governo militar · frente da Porta encerrada'));
+        if(pos===7&&!m.sucessao&&r.grodd==='em guerra')painel.append(m['coroa-ferro']?botao({texto:'Reunir o conselho dos generais',motivo:coluna.preso?'A coluna está ocupada hoje.':null,acao:()=>{if(X.conselhoGrodd(c,quem))depois();}}):h('p',{},'Sem a Coroa de Ferro, os generais não se sentam à mesma mesa.'));
+        if(m.sucessao)painel.append(h('p',{},m['sucessao-civil']?'Assembleia civil de Sana e Urm.':m['sucessao-militar']?'Governo militar de Pake e Rord. A Porta está fechada por dentro.':'O conselho de Grodd ainda discute quem governa.'));
       }
       caixa.replaceChildren(painel);
     };

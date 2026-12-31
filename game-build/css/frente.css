@@ -53,3 +53,4 @@
 /* Números grandes cabem inteiros no alto e no cartão do exército */
 @media (min-width: 900px) { .frente .breve .fr-ex-n { gap: 6px; } .frente .breve .fr-ex-n i { font-size: 13px; gap: 1px; letter-spacing: -.2px; } .frente .breve .fr-ex-n .k-ic { width: 13px; height: 13px; } }
 @media (max-width: 480px) { .frente .k-recursos { justify-content: space-between; gap: 0; } .frente .k-recurso { padding: 2px 0; column-gap: 1px; } .frente .k-recurso b { font-size: 12.5px; letter-spacing: -.35px; } .frente .k-recurso .k-ic { width: 14px; height: 14px; } }
+.fr-colunas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }

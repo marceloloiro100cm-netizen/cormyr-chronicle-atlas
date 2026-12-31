@@ -2336,6 +2336,8 @@ export const GAME_CONTRACT = {
     "espelho-irta": "A Resposta: Trazer as crianças",
     "espelho-falso": "A Resposta: Usar o espelho para dar uma ordem falsa",
     "patrulhas-reais": "A ordem sem selo: Dar a Alusair o comando das patrulhas",
+    "mago-publico": "O que Vangerdahast Viu: Ler o relatório em praça pública",
+    "mago-restrito": "O que Vangerdahast Viu: Manter o relatório entre os magos e a Coroa",
     "rede-armada": "O sinal da cisterna: Enviar ferramentas e armas",
     "rede-abrigo": "O sinal da cisterna: Abrir uma rota de fuga",
     "templo-livre": "As ruas recuperadas: Desobstruir o caminho dos templos",
@@ -4527,6 +4529,23 @@ export const GAME_CONTRACT = {
       {
        "id": "casas",
        "nome": "Negociar com os senhores"
+      }
+     ]
+    },
+    "mago-relato": {
+     "titulo": "O que Vangerdahast Viu",
+     "atos": [],
+     "arte": "helmlands/vangerdahast",
+     "opcoes": [
+      {
+       "id": "publicar",
+       "nome": "Ler o relatório em praça pública",
+       "marca": "mago-publico"
+      },
+      {
+       "id": "guardar",
+       "nome": "Manter o relatório entre os magos e a Coroa",
+       "marca": "mago-restrito"
       }
      ]
     },

@@ -161,10 +161,9 @@
         const l=c.lugares[v], d=cronica(c).destinos[v];
         if(d&&l.dono===0&&!l.cerco&&!d.volta){l.pop+=d.pessoas;l.evacuados=0;d.volta=c.dia;anotar(c,d.pessoas+' moradores regressaram a '+LUG[v].nome+'.',v);}
       } else if(k==='miliciaCasas'){
-        const casas=new Set(IDS.filter(i=>c.lugares[i].dono===0 && LUG[i].casa && c.casas[LUG[i].casa]>=40).map(i=>LUG[i].casa));
-        const n=casas.size;
-        if(n)aplicar(c,{tropas:{lan:4*n,arq:2*n}},x,ev);
-        anotar(c,'Casas que atenderam à convocação: '+([...casas].map(h=>F.CASAS[h]?.nome||h).join(', ')||'nenhuma')+'.');
+        const q=contingentes(c);
+        aplicar(c,{...q.soma,tropas:q.tropas},x,ev);
+        anotar(c,q.casas.length?'Atenderam à convocação: '+q.casas.map(h=>F.CASAS[h].nome+' ('+q.texto(h)+')').join(', ')+'.':'Nenhuma casa atendeu à convocação.');
       } else if (k === 'evacua') lista(v).forEach(l => { const local = c.lugares[l];
         if (local.dono === 1 || c.marcas['evacuou:' + l]) return;
         if (local.evacuados !== undefined) return;
@@ -188,6 +187,13 @@
       else if (k === 'ato') { if (v > c.ato) virarAto(c, v, ev); } else if (k === 'fim') { if(c.ato<5)continue; c.fim = c.fim || { rota: v, dia: c.dia }; ev.push({ t: 'fim' }); } else if (k === 'diario') anotar(c, v); else throw new Error(`Efeito desconhecido: ${k}`);
     }
   }
+  /* O que cada casa manda à Milícia do Norte: quem confia em nós (40) e ainda tem terra livre. "mais" é o apoio que a própria escolha dá */
+  function contingentes(c, mais) {
+    const T = F.CONTINGENTES || {}, casas = Object.keys(T).filter(h => c.casas[h] + ((mais || {})[h] || 0) >= 40 && IDS.some(i => LUG[i].casa === h && c.lugares[i].dono === 0)), tropas = {}, soma = {};
+    for (const h of casas) { for (const t in T[h].tropas || {}) tropas[t] = (tropas[t] || 0) + T[h].tropas[t]; for (const r in T[h]) if (r !== 'tropas') soma[r] = (soma[r] || 0) + T[h][r]; }
+    const texto = h => Object.entries(T[h].tropas || {}).map(([t, n]) => `${n} ${n === 1 ? U[hoje(c, t)].um : U[hoje(c, t)].nome}`).concat(Object.keys(T[h]).filter(r => r !== 'tropas').map(r => `${T[h][r]} de ${F.RECURSOS[r].nome.toLowerCase()}`)).join(' e ');
+    return { casas, tropas, soma, texto };
+  }
   const baseViva = c => G.bases.find(b => c.lugares[b].dono === 0) || IDS.find(k => c.lugares[k].dono === 0 && c.lugares[k].gere) || IDS.find(k => c.lugares[k].dono === 0 && LUG[k].pop) || null;
   function receber(c, x, em, t, n, ev) { t = hoje(c, t); if (n < 0) { if (x) somar(x.esq, t, -Math.min(-n, Math.max(0, quantos(x.esq, t) - (x.esq.length === 1 ? 1 : 0)))); return; } if (x && (quantos(x.esq, t) || x.esq.length < esquadroes(c, x))) somar(x.esq, t, n); else { const l = c.lugares[em].dono === 0 ? em : baseViva(c); if (l) somar(c.lugares[l].guarn, t, n); } ev.push({ t: 'tropa', tipo: t, n }); }
   function anotar(c, texto, em) { c.diario.push({ dia: c.dia + c.salto, texto, em }); if (c.diario.length > 400) c.diario.shift(); }
@@ -197,7 +203,9 @@
   // Os fatos são gravados nas marcas. O resumo também atende aos salvamentos anteriores.
   function cronica(c) {
     const m=c.marcas, a=c.lugares.arabel;
-    const r=c.cronica || (c.cronica={destinos:{},comandos:{},groddMapa:{pos:0,visitados:[0]}});
+    const r=c.cronica || (c.cronica={destinos:{},comandos:{},groddMapa:{visitados:[0]}});
+    /* Partidas antigas guardavam uma posição só para toda a frente: ela passa a quem está na Porta */
+    if(r.groddMapa.pos!==undefined){const y=c.exercitos.find(x=>!x.via&&x.em==='porta');if(y&&r.groddMapa.pos)y.grodd=r.groddMapa.pos;delete r.groddMapa.pos;}
     r.nalavara=m['op-nome']?'reconciliada':m['op-dragoa']?'morta':m['perguntou-nome']?'identificada':'ativa';
     r.grodd=m['op-paz']?'tratado':m['op-cilada']?'emboscada':m['op-nome']?'retirada':'em guerra';
     r.arabel=a.dono===1?'ocupada':a.cerco?'cercada':m.reconstruiu?'reconstruída':m['retomou:arabel']?'retomada':'livre';
@@ -225,7 +233,11 @@
     if (id==='chave') return a.dono===0 && !m['op-reconquista'];
     if (['queda','resistencia'].includes(id)) return a.dono===1;
     if (['bairros','restauro','praca','milagre','faxina','promessa'].includes(id)) return a.dono===0;
-    if (id==='buscar-mago') return !!m['mago-sumiu']&&!m['mago-salvo'];
+    if (id==='buscar-mago') return !!m['mago-sumiu']&&!m['mago-salvo']&&!m['mago-expedicao']&&!m['mago-circulo'];
+    if (id==='mago-volta') return !!m['mago-expedicao']&&!m['mago-salvo'];
+    if (id==='mago-sinal') return !!m['mago-circulo']&&!m['mago-salvo'];
+    if (id==='mago-relato') return !!m['mago-salvo'];
+    if (id==='sucessao') return !m.sucessao&&!!m['coroa-ferro']&&!m['op-paz']&&!m['op-cilada']&&!m['op-nome'];
     if (id==='crag-volta') return c.lugares.crag.dono===0;
     if (id==='dissolucao') return !!m['op-nome']&&!!m.profecia;
     if (id.startsWith('flagelo')) return !m['venceu-'+id]&&!m['op-nome'];
@@ -292,27 +304,39 @@
     ['Câmara da Coroa','A Coroa de Ferro já não garante obediência. Ela ainda abre o salão dos generais.',[3,4,5,7],{marca:'coroa-ferro'}],
     ['Palácios do conselho','Os três corpos vistos nas Helmlands são divisões de campanha. Em Grodd, cada general conserva sua própria guarda.',[6],{}]
   ];
-  function ordemGrodd(c,i,voto){
-    if(!Number.isInteger(i)||!distritos[i]||c.ato<4||c.fim||pendencia(c))return false;
-    const r=cronica(c),g=r.groddMapa,m=c.marcas;
-    if(r.grodd!=='em guerra'||!m['achou:porta'])return false;
-    const x=c.exercitos.find(y=>!y.via&&!y.preso&&y.em==='porta');
-    if(!x)return false;
-    let ef={};
-    if(voto){
-      if(g.pos!==7||i!==7||m.sucessao||!m['coroa-ferro'])return false;
-      if(voto==='civil'&&(m['apoio-sana']||m['apoio-urm']))ef={casa:{grodd:18},marca:['sucessao','sucessao-civil']};
-      else if(voto==='militar'&&(m['apoio-pake']||m['apoio-rord']))ef={frente:{porta:false},marca:['sucessao','sucessao-militar']};
-      else return false;
-    }else{
-      if(!distritos[g.pos][2].includes(i))return false;
-      if(!g.visitados.includes(i))ef=distritos[i][3];
-      for(const k of ['ouro','material','comida'])if(c[k]+(ef[k]||0)<0)return false;
-      if(!g.visitados.includes(i))g.visitados.push(i);
-      g.pos=i;
-    }
-    aplicar(c,{...ef,preso:1},{ex:x,em:'porta'},[]);
-    anotar(c,voto?'Grodd escolheu um governo '+voto+'.':'Expedição de Grodd • '+distritos[i][0],'porta');
+  /* Cada coluna tem a sua posição em Grodd. Quem entra começa no Arco; quem sai da Porta perde o lugar. O que já se conquistou lá dentro vale para todos */
+  const naPorta=c=>noLugar(c,'porta');
+  const posGrodd=x=>x&&!x.via&&x.em==='porta'?x.grodd||0:0;
+  const expedicao=(c,id)=>{const l=naPorta(c),livre=l.filter(y=>!y.preso);return id===undefined?livre.sort((a,b)=>posGrodd(b)-posGrodd(a))[0]:livre.find(y=>y.id===id);};
+  function motivoGrodd(c,i,id){
+    if(!Number.isInteger(i)||!distritos[i]||c.fim||pendencia(c))return 'Resolva antes o que está na mesa.';
+    if(c.ato<4)return 'Disponível a partir do Ato IV.';
+    const r=cronica(c);
+    if(!c.marcas['achou:porta'])return 'Ninguém sabe onde fica a Porta.';
+    if(r.grodd!=='em guerra')return 'A fronteira foi fechada pelo desfecho da operação.';
+    const x=expedicao(c,id);
+    if(!x)return naPorta(c).length?'A coluna está ocupada hoje.':'Posicione uma coluna livre na Porta de Grodd.';
+    if(!distritos[posGrodd(x)][2].includes(i))return 'Não há passagem direta.';
+    const ef=r.groddMapa.visitados.includes(i)?{}:distritos[i][3];
+    for(const k of ['ouro','material','comida'])if(c[k]+(ef[k]||0)<0)return `Falta ${F.RECURSOS[k].nome.toLowerCase()}.`;
+    return null;
+  }
+  function ordemGrodd(c,i,id){
+    if(motivoGrodd(c,i,id))return false;
+    const g=cronica(c).groddMapa,x=expedicao(c,id),nova=!g.visitados.includes(i);
+    if(nova)g.visitados.push(i);
+    x.grodd=i;x.rota=[];
+    aplicar(c,{...(nova?distritos[i][3]:{}),preso:1},{ex:x,em:'porta'},[]);
+    anotar(c,'Expedição de Grodd, '+nome(x)+': '+distritos[i][0]+'.','porta');
+    conselhoGrodd(c,x.id);
+    return true;
+  }
+  /* O conselho dos generais se reúne quando a coluna chega aos palácios com a Coroa de Ferro */
+  function conselhoGrodd(c,id){
+    const x=exDe(c,id);
+    if(!x||posGrodd(x)!==7||!c.marcas['coroa-ferro']||!coerente(c,'sucessao')||c.fila.some(f=>f.carta==='sucessao'))return false;
+    c.vistas.sucessao=c.dia;
+    c.fila.push({carta:'sucessao',ex:x.id,em:'porta'});
     return true;
   }
 
@@ -352,7 +376,12 @@
     if (f.virada) { const A = F.ATOS[f.virada - 1], b = [A.resumo, f.dias ? `Passaram-se ${f.dias} dias.` : null].filter(Boolean).join(' '); return { id: 'ato', titulo: A.nome, arte: pintura(c, { arte: 'helmlands/arabel' }), quem: `Ato ${['', 'I', 'II', 'III', 'IV', 'V'][f.virada]}`, resposta: true, texto: [b, A.pergunta].concat(f.perdidos.map(i => `${CARTAS[i].titulo}. ${variante(c, CARTAS[i].vencida.texto)}`)).filter(Boolean).join('\n\n'), opcoes: [] }; }
     if (f.lida) return { id: f.lida.id, efeitos: f.lida.efeitos, titulo: f.lida.titulo, arte: f.lida.arte, resposta: true, texto: f.lida.texto, opcoes: [] };
     const k = CARTAS[f.carta], ex = f.x.ex || null;
-    return { id: f.carta, titulo: k.titulo, arte: pintura(c, k), quem: f.carta === 'portoes' && c.lugares.arabel.dono === 1 ? 'Quartel em retirada' : k.quem, em: f.em || null, ex: ex && ex.id, texto: variante(c, k.texto, ex), fala: k.fala ? variante(c, k.fala, ex) : null, opcoes: opcoesDe(c, f) };
+    return { id: f.carta, titulo: k.titulo, arte: pintura(c, k), quem: f.carta === 'portoes' && c.lugares.arabel.dono === 1 ? 'Quartel em retirada' : k.quem, em: f.em || null, ex: ex && ex.id, texto: [variante(c, k.texto, ex)].concat(falasDe(c, k, f)).join('\n\n'), fala: k.fala ? variante(c, k.fala, ex) : null, opcoes: opcoesDe(c, f) };
+  }
+  /* Falas de general numa carta: só de quem está no comando e em condição. Quem está no lugar fala; quem está longe escreve. No máximo três, para não virar ata */
+  function falasDe(c, k, f) {
+    const em = f.em || (c.lugares.arabel.dono === 0 ? 'arabel' : 'eveningstar');
+    return lista(k.falas).filter(q => (!q.g || vale(c, { general: q.g })) && vale(c, q.se, f.x.ex)).slice(0, 3).map(q => { const y = c.exercitos.find(z => z.general === q.g); return q.texto.replace('{disse}', y && (y.via || y.em !== em) ? 'escreveu' : 'disse'); });
   }
   const opcoesDe = (c, f) => { const l = lista(CARTAS[f.carta].opcoes).map((o, i) => ({ i, o })).filter(z => vale(c, z.o.se, f.x.ex)).map(z => ({ i: z.i, rotulo: variante(c, z.o.rotulo, f.x.ex), nota: z.o.nota, custo: custos(z.o), motivo: motivoOpcao(c, z.o, f.x.ex), efeitos: c.mostra ? consequencias(c, z.o, f.x) : null })); if (l.length && l.every(z => z.motivo)) l.push({ i: -1, rotulo: 'Dispensar o pedido sem assumir compromisso', custo: {}, motivo: null }); return l; };
   /* O que uma opção faz, em fichas: { icone, t, tom: ganho | perda | '', u: tropa }. "grupos" separa vitória, derrota e sorteio. As telas só mostram se o jogador pediu (c.mostra) */
@@ -366,7 +395,7 @@
       else if (k === 'casa') { for (const h in v) f('estandarte', `${S(v[h])} com ${F.CASAS[h].nome}`, v[h] > 0); }
       else if (k === 'tropas') { for (const t in v) { const p = hoje(c, t); f('recrutas', `${S(v[t])} ${T(p, v[t])}`, v[t] > 0, p); } }
       else if (k === 'guarn') { for (const l in v) if (c.lugares[l].dono !== 1) for (const t in v[l]) { const p = hoje(c, t); f('defesa', `${S(v[l][t])} ${T(p, v[l][t])} em ${L(l)}`, v[l][t] > 0, p); } }
-      else if (k === 'miliciaCasas') { const n = new Set(IDS.filter(i => c.lugares[i].dono === 0 && LUG[i].casa && c.casas[LUG[i].casa] + ((ef.casa || {})[LUG[i].casa] || 0) >= 40).map(i => LUG[i].casa)).size; if (n) { f('recrutas', `+${4 * n} ${U[hoje(c, 'lan')].nome}`, true, hoje(c, 'lan')); f('recrutas', `+${2 * n} ${U[hoje(c, 'arq')].nome}`, true, hoje(c, 'arq')); } }
+      else if (k === 'miliciaCasas') { const q = contingentes(c, ef.casa); if (!q.casas.length) f('estandarte', 'nenhuma casa atende'); else { f('estandarte', `${q.casas.length === 1 ? '1 casa atende' : q.casas.length + ' casas atendem'}: ${q.casas.map(h => F.CASAS[h].nome).join(', ')}`, true); r.push(...fichasDe(c, Object.assign({}, q.soma, { tropas: q.tropas }), x)); } }
       else if (k === 'companhia') lista(v).forEach(t => { if (!c.marcas['tem:' + t] && !c.marcas['perdeu:' + t]) f('medalha', U[t].companhia > 1 ? `${U[t].nome} (${U[t].companhia})` : U[t].nome, true, t); });
       else if (k === 'sai') lista(v).forEach(t => f('medalha', `${U[t].nome} vai embora`, false, t));
       else if (k === 'fonte') lista(v).forEach(z => { if (z.tropa) { const p = hoje(c, z.tropa); f('recrutas', `+${z.n} ${T(p, z.n)} a cada ${z.cada} dias, em ${L(z.em || em)}`, true, p); } for (const q in z.renda || {}) f(q === 'material' ? 'materiais' : q === 'arcano' ? 'magos' : q === 'remedio' ? 'hospital' : q, `${S(z.renda[q])} de ${F.RECURSOS[q].nome} por dia`, true); });
@@ -492,7 +521,7 @@
   }
   function recuar(c, x, expulso) {
     const m = saida(c, x, expulso); if (!m) { c.exercitos = c.exercitos.filter(y => y !== x); c.generais[x.general].ferido = G.diasFerido * 2; c.est.baixas += homens(x.esq); anotar(c, `Sem saída, o exército de ${nome(x)} se dispersou.`, x.em); return; }
-    x.via = null; x.rota = []; x.fadiga = lim(x.fadiga + 18, 0, 100); x.preso = Math.max(x.preso, Math.min(3, Math.ceil(m.n / 8))); x.em = m.k;
+    x.via = null; x.rota = []; x.fadiga = lim(x.fadiga + 18, 0, 100); x.preso = Math.max(x.preso, Math.min(3, Math.ceil(m.n / 8))); x.em = m.k; delete x.grodd;
   }
   function concluirBatalha(c, b) {
     const p = c.batalhas.shift(), ev = [], venceu = b.vencedor === 0, recuo = b.motivo === 'recuo', q = p.coluna && c.colunas.find(z => z.id === p.coluna), X = p.ex.map(i => exDe(c, i)).filter(Boolean), l = c.lugares[p.em]; c.est.batalhas++;
@@ -555,6 +584,19 @@
     for (const f of c.fontes || []) if (fonteViva(c, f)) for (const q in f.renda || {}) r[q] += f.renda[q];
     r.ouro *= c.casas.mercadores === undefined ? 1 : .8 + c.casas.mercadores / 250; const n = c.exercitos.reduce((t, x) => t + homens(x.esq), 0), g = IDS.reduce((t, k) => t + (c.lugares[k].dono === 0 ? homens(c.lugares[k].guarn) : 0), 0), gl = IDS.reduce((t, k) => t + (c.lugares[k].dono === 0 && li.has(k) ? homens(c.lugares[k].guarn) : 0), 0); const corte = (c.leis.racoes ? .8 : 1) * (c.leis.cozinhas ? .9 : 1); r.soldo = -(n + g * .5) / 5 / DEZENA; r.boca = -(n / 10 + gl / 20) * corte; r.guarda = -gl / 20 * corte; r.civis = -G.bases.reduce((t, b) => t + (c.lugares[b].dono === 0 && !c.lugares[b].cerco && c.ato >= 3 ? c.lugares[b].pop / G.civisPorRacao : 0), 0) * corte; return r;
   }
+  /* Promessa feita à cidade se mede dentro da cidade. Com Arabel cercada, a comida do resto do reino não conta: vale a reserva de cerco */
+  const NA_CIDADE = ['pao', 'teto'], NOME_PROMESSA = { pao: 'Pão para Arabel', teto: 'Teto em Arabel' };
+  function estadoPromessa(c, p) {
+    const a = c.lugares.arabel, falta = Math.max(0, p.ate - c.dia);
+    if (NA_CIDADE.includes(p.id) && a.dono !== 0) return { vai: false, perdida: true, falta, texto: 'Arabel não é mais nossa.' };
+    if (p.id === 'pao') {
+      if (a.cerco) return a.deposito > 0 ? { vai: true, falta, texto: `Arabel está cercada. A reserva dá para ${a.deposito} ${a.deposito === 1 ? 'dia' : 'dias'}.` } : { vai: false, perdida: true, falta, texto: 'Arabel está cercada e a reserva acabou. O que há fora dos muros não chega.' };
+      return { vai: c.comida >= 200, falta, texto: `Guardados: ${Math.floor(c.comida)} de comida. No último dia, são precisos 200.` };
+    }
+    if (p.id === 'teto') { const ok = !!c.leis.abrigos || a.obras.some(o => o && o.id === 'abrigo' && !o.dano); return { vai: ok, falta, texto: ok ? 'Há teto para as famílias. Basta manter Arabel até o prazo.' : 'Falta um abrigo de pé em Arabel, ou a lei Abrigos Públicos.' }; }
+    return { vai: !!p.cumpre && vale(c, p.cumpre), falta, texto: '' };
+  }
+  const promessas = c => c.promessas.map(p => Object.assign({ id: p.id, nome: NOME_PROMESSA[p.id] || 'Palavra dada' }, estadoPromessa(c, p)));
   function diaDeCasa(c, ev) {
     const e = economia(c); c.ouro = Math.max(0, c.ouro + e.ouro + e.soldo); c.material += e.material; c.remedio += e.remedio; c.arcano = Math.min(60, c.arcano + e.arcano); const li = ligados(c); c.comida += e.comida + e.civis + e.guarda;
     if (c.comida < 0) { c.comida = 0; c.fome = (c.fome || 0) + 1; if (c.ato >= 3) { c.esperanca = lim(c.esperanca - 2, 0, 100); c.insatisf = lim(c.insatisf + 3, 0, 100); if (c.fome % 3 === 0) G.bases.filter(b => !c.lugares[b].cerco && !c.lugares[b].dono).forEach(b => perderCivis(c, b, 1)); } if (c.fome === 1) ev.push({ t: 'fome' }); } else c.fome = 0;
@@ -579,7 +621,11 @@
       if (dez) { const r = recrutas(c, k), f = (.7 + c.esperanca / 160) * (c.leis.compulsorio ? 1.4 : c.leis.voluntarios ? 1.2 : 1) * (dif(c).recrutas || 1) * (cansaco(c) ? .8 : 1); for (const t in r) l.reserva[t] = Math.min(Math.ceil(r[t] * 2 * f), (l.reserva[t] || 0) + Math.round(r[t] * f)); } }
     if (dez) { ev.push({ t: 'leva' }); }
     for (const k in c.leis) { const d = LEIS[k] && LEIS[k].porDia; if (d) aplicar(c, d, {}, ev); } c.esperanca = lim(c.esperanca + (c.esperanca < 45 ? .15 : c.esperanca > 75 ? -.3 : c.esperanca > 60 ? -.1 : 0), 0, 100); c.insatisf = lim(c.insatisf + (c.insatisf > 25 ? -.25 : 0), 0, 100);
-    c.promessas = c.promessas.filter(p => { const ok = p.cumpre && vale(c,p.cumpre) && (!['pao','teto'].includes(p.id) || (c.dia>=p.ate && c.lugares.arabel.dono===0 && (p.id!=='teto'||c.leis.abrigos||temObra(c,'abrigo','arabel')))); if (ok) { aplicar(c, p.sim || {}, {}, ev); c.marcas['cumpriu:' + p.id] = c.dia; ev.push({ t: 'promessa', id: p.id, ok: true }); return false; } if (c.dia >= p.ate) { aplicar(c, p.nao || {}, {}, ev); c.marcas['quebrou:' + p.id] = c.dia; ev.push({ t: 'promessa', id: p.id, ok: false }); return false; } return true; });
+    c.promessas = c.promessas.filter(p => {
+      const e = estadoPromessa(c, p), venceu = c.dia >= p.ate, ok = NA_CIDADE.includes(p.id) ? venceu && e.vai : e.vai, falhou = e.perdida || venceu;
+      if (!ok && !falhou) return true;
+      aplicar(c, (ok ? p.sim : p.nao) || {}, {}, ev); c.marcas[(ok ? 'cumpriu:' : 'quebrou:') + p.id] = c.dia; if (NOME_PROMESSA[p.id]) anotar(c, `${NOME_PROMESSA[p.id]}: ${ok ? 'promessa cumprida' : 'promessa quebrada'}. ${e.texto}`, 'arabel'); ev.push({ t: 'promessa', id: p.id, ok }); return false;
+    });
   }
   function cercoDoDia(c, k, ev) {
     const l = c.lugares[k], q = c.colunas.find(z => z.id === l.cerco.coluna); if (!q || q.via || q.em !== k) { l.cerco = null; return; } l.cerco.dias++; l.muro -= Math.min(G.cercoMax, G.cercoBase + valorDe(q.esq) / G.cercoValor); const abastecida = l.deposito > 0;
@@ -601,7 +647,7 @@
     }
   }
   function chega(c, x, ev) { // true: a marcha para aqui
-    const k = x.em, l = c.lugares[k], q = colunasEm(c, k)[0]; c.marcas['esteve:' + k] = c.marcas['esteve:' + k] || c.dia; if (q) { batalha(c, { tipo: 'campo', em: k, coluna: q.id, ex: noLugar(c, k).map(y => y.id) }, ev); x.rota = []; return true; }
+    const k = x.em, l = c.lugares[k], q = colunasEm(c, k)[0]; delete x.grodd; c.marcas['esteve:' + k] = c.marcas['esteve:' + k] || c.dia; if (q) { batalha(c, { tipo: 'campo', em: k, coluna: q.id, ex: noLugar(c, k).map(y => y.id) }, ev); x.rota = []; return true; }
     if (l.dono === 1) { x.rota = []; if (!homens(l.guarn)) { libertar(c, k, ev); encontrar(c, x, ev); return true; } batalha(c, { tipo: 'assalto', em: k, ex: noLugar(c, k).map(y => y.id) }, ev); return true; }
     if (!x.rota.length) ev.push({ t: 'chegou', ex: x.id, em: k }); const n = c.fila.length; if (!x.rota.length || Object.keys(c.abertas).some(i => c.abertas[i].em.includes(k) && CARTAS[i].passa)) encontrar(c, x, ev); return c.fila.length > n;
   }
@@ -648,9 +694,10 @@
   }
   function fecho(c,p){
     const m=c.marcas,linhas=[];
-    if(m['sucessao-civil'])linhas.push('Sana e os intendentes assumiram a distribuição de água. A primeira assembleia reservou lugares para os moradores das galerias.');
-    if(m['sucessao-militar'])linhas.push('A guarda dos generais selou o arco por dentro. A Coroa de Ferro permaneceu em Grodd.');
-    if(m['mago-salvo'])linhas.push('Vangerdahast entregou a Tanalasta o registro da expedição. Entre as páginas havia pó de ferro das galerias.');
+    if(m['mago-publico'])linhas.push('O relatório de Vangerdahast foi lido em praça pública. Por um tempo, os nobres de Suzail perguntaram em voz alta o que mais o mago real sabia.');
+    else if(m['mago-restrito'])linhas.push('O relatório de Vangerdahast ficou no cofre de Tanalasta. Quem pede para lê-lo recebe um formulário e nenhuma resposta.');
+    else if(m['mago-salvo'])linhas.push('Vangerdahast entregou a Tanalasta o registro da expedição. Entre as páginas havia pó de ferro das galerias.');
+    else if(m['mago-sumiu'])linhas.push('Vangerdahast não tinha voltado quando a guerra terminou. Ninguém o declarou morto. Em Wyvernwatch, a guarda ainda troca a corda do arco a cada lua.');
     if(m.reconstruiu)linhas.push('Os cadernos da reconstrução de Arabel começam com os nomes das famílias que voltaram.');
     const n=Object.keys(m).filter(k=>k.startsWith('venceu-flagelo')).length, viva=!m['op-nome']&&!m['op-dragoa'], fugiu=['perdida','retirada'].includes(c.fim&&c.fim.rota);
     /* O que ficou da pergunta do rei no começo do ato V, e da dragoa */
@@ -675,7 +722,7 @@
     for (const k of IDS) { const l = c.lugares[k]; if (!l) { r.push('falta ' + k); continue; } if (l.guarn.some(e => !Number.isInteger(e[1]) || e[1] < 1)) r.push('guarnição quebrada em ' + k + JSON.stringify(l.guarn)); if (l.cerco && !c.colunas.some(q => q.id === l.cerco.coluna)) r.push('cerco sem inimigo em ' + k); if (l.obras.length !== (LUG[k].grade || 0)) r.push('grade errada em ' + k); } for (const k of ['esperanca', 'insatisf', 'legit']) if (!(c[k] >= 0 && c[k] <= 100)) r.push(k + ' fora da faixa'); return r;
   }
 
-  return { cansaco, vender, consequencias, cronica, regresso, distritos, ordemGrodd, LUG, VIZ, EST, IDS, novo, vale, aplicar, variante, valorDe, homens, vagas, emReserva, exDe, noLugar, colunasEm, esquadroes, mods, vigorMax, melhoriaPendente, escolherMelhoria, caminho, motivoMarchar, marchar, parar, previsao, passo, ligados, hostil, secreto, motivoFormar, formar, motivoTrocar, trocar, juntar, dissolver, lerCarta, decidir, vistos, visivel, defesa, milicia, cfgBatalha, simular, opcoesBatalha, evitar, concluirBatalha, sortida, muroMax, custoObra, motivoObra, vagasObra, construir, cancelarObra, custoMelhora, motivoMelhorar, melhorar, fonteViva, fonteFalta, tropaTotal, hoje, demolir, reparar, recrutas, motivoRecrutar, recrutar, motivoLei, decretar, revogar, economia, avancarDia, avancar, pendencia, dataDe, inverno, epilogo, sobrevivencia, pistasDe, restaurar, invariantes, compor, forcaColuna, nome };
+  return { cansaco, vender, consequencias, cronica, regresso, distritos, ordemGrodd, motivoGrodd, posGrodd, conselhoGrodd, promessas, contingentes, LUG, VIZ, EST, IDS, novo, vale, aplicar, variante, valorDe, homens, vagas, emReserva, exDe, noLugar, colunasEm, esquadroes, mods, vigorMax, melhoriaPendente, escolherMelhoria, caminho, motivoMarchar, marchar, parar, previsao, passo, ligados, hostil, secreto, motivoFormar, formar, motivoTrocar, trocar, juntar, dissolver, lerCarta, decidir, vistos, visivel, defesa, milicia, cfgBatalha, simular, opcoesBatalha, evitar, concluirBatalha, sortida, muroMax, custoObra, motivoObra, vagasObra, construir, cancelarObra, custoMelhora, motivoMelhorar, melhorar, fonteViva, fonteFalta, tropaTotal, hoje, demolir, reparar, recrutas, motivoRecrutar, recrutar, motivoLei, decretar, revogar, economia, avancarDia, avancar, pendencia, dataDe, inverno, epilogo, sobrevivencia, pistasDe, restaurar, invariantes, compor, forcaColuna, nome };
   }
   /* Faz o motor de frente responder ao que as telas comuns perguntam: título, escolha de general, salvamentos, conta, Hall e batalha.
      Os nomes são os do motor antigo (js/campanha.js) */

@@ -1,6 +1,6 @@
 {
- "versao": "8f61795f3d98",
- "bytes": 44355972,
+ "versao": "46e916ba6aa2",
+ "bytes": 44377521,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2344,31 +2344,31 @@
    "bytes": 15138
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
-   "bytes": 34571
+   "bytes": 35373
   },
   "campanhas/guerra-dos-goblins/ato2.js": {
-   "bytes": 30572
+   "bytes": 30747
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 20935
+   "bytes": 21432
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
-   "bytes": 20470
+   "bytes": 21306
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 18654
+   "bytes": 20763
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
-   "bytes": 68512
+   "bytes": 76854
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
    "bytes": 5453
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 34088
+   "bytes": 34970
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 34994
+   "bytes": 36753
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
    "bytes": 1291
@@ -2416,7 +2416,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 15779
+   "bytes": 15856
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2464,7 +2464,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 102164
+   "bytes": 106862
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2497,7 +2497,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 58802
+   "bytes": 60174
   },
   "js/ui-guia.js": {
    "bytes": 7236
