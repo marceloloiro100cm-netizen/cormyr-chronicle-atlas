@@ -2523,7 +2523,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/sino",
+     "arte": "helmlands/border",
      "opcoes": [
       {
        "id": "sino",
@@ -2678,7 +2678,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "helmlands/carroca",
+     "arte": "helmlands/mula",
      "opcoes": [
       {
        "id": "contas",
@@ -3443,7 +3443,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/nalavara",
+     "arte": "helmlands/dragao",
      "opcoes": [
       {
        "id": "responder",
@@ -4393,7 +4393,7 @@ export const GAME_CONTRACT = {
     "vinte-e-dois": {
      "titulo": "Os Vinte e Dois",
      "atos": [],
-     "arte": "helmlands/leg",
+     "arte": "helmlands/vinte-e-dois",
      "opcoes": [
       {
        "id": "fileiras",
