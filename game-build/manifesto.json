@@ -1,6 +1,6 @@
 {
- "versao": "40fa7236fdf9",
- "bytes": 46007972,
+ "versao": "e947d5193807",
+ "bytes": 46139715,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2434,40 +2434,43 @@
    "bytes": 26821
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
-   "bytes": 37202
+   "bytes": 37817
   },
   "campanhas/guerra-dos-goblins/ato2.js": {
-   "bytes": 30845
+   "bytes": 32104
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 21430
+   "bytes": 22299
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
-   "bytes": 21306
+   "bytes": 21714
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 20763
+   "bytes": 20864
   },
   "campanhas/guerra-dos-goblins/comandantes.js": {
-   "bytes": 35085
+   "bytes": 35102
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
-   "bytes": 76881
+   "bytes": 78069
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
-   "bytes": 5445
+   "bytes": 5650
   },
   "campanhas/guerra-dos-goblins/dados.js": {
    "bytes": 33376
   },
+  "campanhas/guerra-dos-goblins/diplomacia.js": {
+   "bytes": 13051
+  },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 38082
+   "bytes": 39792
   },
   "campanhas/guerra-dos-goblins/leis.js": {
-   "bytes": 30785
+   "bytes": 45174
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
-   "bytes": 1320
+   "bytes": 1337
   },
   "campanhas/guerra-dos-goblins/mapa.js": {
    "bytes": 36173
@@ -2512,7 +2515,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 32966
+   "bytes": 44796
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2527,7 +2530,7 @@
    "bytes": 24203
   },
   "index.html": {
-   "bytes": 3567
+   "bytes": 3650
   },
   "js/assets-data.js": {
    "bytes": 166052
@@ -2559,11 +2562,14 @@
   "js/conta.js": {
    "bytes": 21533
   },
+  "js/diplomacia.js": {
+   "bytes": 22938
+  },
   "js/frente.js": {
-   "bytes": 132432
+   "bytes": 162855
   },
   "js/jogo.js": {
-   "bytes": 2926
+   "bytes": 2940
   },
   "js/mecanicas.js": {
    "bytes": 21418
@@ -2586,6 +2592,9 @@
   "js/ui-carta.js": {
    "bytes": 21006
   },
+  "js/ui-centrais.js": {
+   "bytes": 29457
+  },
   "js/ui-cidadela.js": {
    "bytes": 9173
   },
@@ -2596,7 +2605,7 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 76235
+   "bytes": 79404
   },
   "js/ui-guia.js": {
    "bytes": 7236

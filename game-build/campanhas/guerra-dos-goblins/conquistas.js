@@ -6,12 +6,14 @@
   Q.registrar({
     id: ID, nome: 'A Guerra dos Goblins', epoca: 'Helmlands, 1370 a 1371',
     generais: { aldren: 'Aldren Emmarask', helena: 'Helena Marliir', ulisses: 'Ulisses, o Desbravador' }, dificuldades: { recruta: 'Recruta', veterano: 'Veterano', implacavel: 'Implacável' },
-    limites: { vitoria: { meses: 3, vitorias: 2, lugares: 1, abatidos: 40 }, teto: { versao: 999, meses: 60, ano: 1400, batalhas: 600, vitorias: 600, derrotas: 300, batalhasAMao: 600, baixas: 60000, recuperados: 60000, abatidos: 120000, incursoes: 600, lugares: 24, lugaresTotal: 24, decretos: 40, valas: 0 } },
+    limites: { vitoria: { meses: 3, vitorias: 2, lugares: 1, abatidos: 40 }, teto: { versao: 999, meses: 60, ano: 1400, batalhas: 600, vitorias: 600, derrotas: 300, batalhasAMao: 600, baixas: 60000, recuperados: 60000, abatidos: 120000, incursoes: 600, lugares: 24, lugaresTotal: 24, decretos: 60, valas: 0 } },
     pontos: { base: 1200, tempo: { rapido: 8, lento: 24, vale: 500 }, nomes: { teto: 1500, vale: 500 }, derrota: { cada: 40, teto: 200 }, dificuldade: { recruta: 1, veterano: 1.5, implacavel: 2.2 } },
     /* Marcas que não vêm da frase de uma opção: finais, legados e desdobramentos */
     marcas: {
       'final-nome': 'Final: O Nome Devolvido', 'final-paz': 'Final: A Paz dos Inimigos', 'final-dragoa': 'Final: Matador de Dragões', 'final-renascida': 'Final: Cidade Renascida', 'final-escudo': 'Final: Escudo de Cormyr', 'final-cinzas': 'Final: Coroa de Cinzas', 'final-cilada': 'Final: A Toalha de Mesa', 'final-fronteira': 'Final: O Que Ficou de Pé', 'final-retirada': 'Final: A Última Retirada', 'final-tempo': 'Final: A Guerra que Ficou', 'final-perdida': 'Final: Os Últimos de Arabel',
-      'legado-seis': 'Seis colunas permaneceram em campo', 'legado-povo': 'Sete tavernas receberam seu nome', 'legado-bandeiras': 'Quatro casas penduraram o seu estandarte', 'cativos-livres': 'Os presos de Grodd voltaram para casa', 'depois-taverna': 'Todos foram apagar o próprio nome do quadro', 'mula-promovida': 'A mula virou cabo', 'taverna-arabel': 'A Tábua de Carvalho abriu as portas', 'zelador-paz': 'O zelador de Vorik soube que o mestre jantou', 'riscou-nome': 'Um nome foi riscado da lista de Crag'
+      'legado-seis': 'Seis colunas permaneceram em campo', 'legado-povo': 'Sete tavernas receberam seu nome', 'legado-bandeiras': 'Quatro casas penduraram o seu estandarte', 'cativos-livres': 'Os presos de Grodd voltaram para casa', 'depois-taverna': 'Todos foram apagar o próprio nome do quadro', 'mula-promovida': 'A mula virou cabo', 'taverna-arabel': 'A Tábua de Carvalho abriu as portas', 'zelador-paz': 'O zelador de Vorik soube que o mestre jantou', 'riscou-nome': 'Um nome foi riscado da lista de Crag',
+      /* Nomes antigos: há partidas em andamento que ainda os levam ao Hall */
+      'achou-blip': 'Onde Está Blip?: Pegar outra lanterna', 'deixou-blip': 'Onde Está Blip?: A coluna não pode esperar'
     },
     /* Companhias que podem ou não surgir (companhias.js) */
     unicas: { ogros: 'Brugg, Nanna e Toco', pat: 'Patrulheiros de Maeve', lad: 'Os Dedos Leves', drg: 'Ssarkhun, o dragão azul', leg: 'Os Vinte e Dois', mat: 'A Matilha de Blip', gpo: 'A Guarda do Segundo Portão', gan: 'Os Quatro Ganchos' },

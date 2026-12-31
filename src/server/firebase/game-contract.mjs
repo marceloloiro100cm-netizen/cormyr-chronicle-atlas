@@ -2111,7 +2111,7 @@ export const GAME_CONTRACT = {
      "recuperados": 60000,
      "abatidos": 120000,
      "incursoes": 600,
-     "decretos": 40,
+     "decretos": 60,
      "valas": 0,
      "lugares": 24,
      "lugaresTotal": 24
@@ -2150,6 +2150,26 @@ export const GAME_CONTRACT = {
    },
    "marcas": {
     "semente-viuva": "O Porão da Viúva: Deixar os quatro sacos",
+    "audiencia-celeiro-povo": "As Duas Medidas: Auditar as medidas",
+    "conclusao-celeiro-povo": "A Última Chave: Abrir com testemunhas",
+    "audiencia-intendencia": "O Último Saco: Priorizar a guarnição",
+    "conclusao-intendencia": "O Recibo Rasgado: Indenizar a aldeia",
+    "audiencia-guildas": "O Martelo Parado: Quitar atrasados",
+    "conclusao-guildas": "O Mestre e o Aprendiz: Testar a peça",
+    "audiencia-servico": "O Sino da Décima Hora: Encurtar a jornada",
+    "conclusao-servico": "O Pátio Vazio: Anistiar os ausentes",
+    "audiencia-carta-norte": "A Carta de Suzail: Submeter os artigos ao rei",
+    "conclusao-carta-norte": "A Cadeira Vazia: Reabrir a votação",
+    "audiencia-regencia": "Dois Selos: Acatar a precedência real",
+    "conclusao-regencia": "O Último Decreto: Encerrar o mandato na paz",
+    "audiencia-casa-comum": "Os Novos Vizinhos: Mediar a disputa",
+    "conclusao-casa-comum": "O Quarto do Templo: Ampliar o quarto",
+    "audiencia-registro": "Os Nomes Riscados: Revisar os livros",
+    "conclusao-registro": "A Fila dos Ausentes: Conferir as listas",
+    "audiencia-exercito-povo": "O Sargento Eleito: Ouvir o sargento e manter a ordem",
+    "conclusao-exercito-povo": "As Lanças da Colheita: Pagar ceifeiros",
+    "audiencia-legiao-norte": "Um Só Estandarte: Permitir brasões sob a bandeira real",
+    "conclusao-legiao-norte": "A Lista de Dispensas: Preparar as dispensas",
     "nila-acampamento": "A Última Carroça: Ela fica conosco, no acampamento",
     "nila-templo": "A Última Carroça: Entregá-la ao templo",
     "nila-padeiro": "A Última Carroça: Procurar uma família na cidade",
@@ -2242,8 +2262,8 @@ export const GAME_CONTRACT = {
     "elminster-aconselha": "O Velho do Marco de Estrada: Pedir conselho",
     "elminster-recusado": "O Velho do Marco de Estrada: Recusar, com respeito",
     "perguntou-nome": "A Dragoa sobre Arabel: Perguntar o nome dela",
-    "atirou-dragoa": "A Dragoa sobre Arabel: Ordenar aos arqueiros que disparem",
-    "abrigou-cidade": "A Dragoa sobre Arabel: A Dragoa sobre Arabel",
+    "atirou-dragoa": "A Dragoa sobre Arabel: Ordenar uma salva aos arqueiros",
+    "abrigou-cidade": "A Dragoa sobre Arabel: Proteger os habitantes",
     "nila-livro": "O que Nila Conta: Dar a ela um livro de verdade",
     "bateu-portas": "O que Nila Conta: Mandar bater nessas portas",
     "nila-brincar": "O que Nila Conta: Mandá-la brincar",
@@ -2278,8 +2298,8 @@ export const GAME_CONTRACT = {
     "quer-cidade": "O Último Estandarte: “Falta Arabel.” Decidir tudo na cidade",
     "quer-retirada": "O Último Estandarte: “É hora de recuar.” Organizar a retirada das Helmlands",
     "op-nome": "A Caçada: Largar a espada e ler a página em voz alta",
-    "op-paz": "Papel e Pão: Dar a eles as terras vazias do norte",
-    "op-cilada": "Papel e Pão: Emboscar os emissários durante a negociação",
+    "op-paz": "Papel e Pão: Pedir a Azoun um arrendamento sob proteção real",
+    "op-cilada": "Papel e Pão: Romper a trégua e emboscar os emissários",
     "retirou": "A Última Coluna: Não olhar para trás",
     "virou-na-curva": "A Última Coluna: Parar a coluna. Não vamos embora",
     "depois-dormir": "A Véspera: “Dormir uma semana”",
@@ -2328,8 +2348,8 @@ export const GAME_CONTRACT = {
     "catorze-cordas": "O Homem que Mediu: Catorze cordas",
     "helena-leu": "Quem Comprou o Grão: No mercado, ao meio-dia",
     "helena-calou": "Quem Comprou o Grão: Só para ele",
-    "achou-blip": "Onde Está Blip?: Pegar outra lanterna",
-    "deixou-blip": "Onde Está Blip?: A coluna não pode esperar",
+    "busca-blip": "Onde Está Blip?: Pegar outra lanterna",
+    "marcha-sem-blip": "Onde Está Blip?: A coluna não pode esperar",
     "ganchos-juntos": "O Velho Dracohorn: “Pergunte a ele, senhor”",
     "ganchos-casa": "O Velho Dracohorn: Mandar os cavaleiros para casa, e Corvin fica",
     "padeiros-chaves": "A Audiência do Pão: “Quem acorda mais cedo”",
@@ -2362,7 +2382,9 @@ export const GAME_CONTRACT = {
     "legado-povo": "Sete tavernas receberam seu nome",
     "legado-bandeiras": "Quatro casas penduraram o seu estandarte",
     "cativos-livres": "Os presos de Grodd voltaram para casa",
-    "mula-promovida": "A mula virou cabo"
+    "mula-promovida": "A mula virou cabo",
+    "achou-blip": "Onde Está Blip?: Pegar outra lanterna",
+    "deixou-blip": "Onde Está Blip?: A coluna não pode esperar"
    },
    "exclusivas": [],
    "decisoes": {
@@ -2507,7 +2529,7 @@ export const GAME_CONTRACT = {
      "opcoes": [
       {
        "id": "pai",
-       "nome": "Alistar o pai"
+       "nome": "Isentar a família e corrigir a lista"
       },
       {
        "id": "filho",
@@ -2530,7 +2552,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "frente",
-       "nome": "Pôr os que voltaram na primeira fila"
+       "nome": "Exigir uma investigação antes da reintegração"
       },
       {
        "id": "mesa",
@@ -2554,6 +2576,446 @@ export const GAME_CONTRACT = {
       {
        "id": "turno",
        "nome": "O templo é dos fiéis até o meio-dia"
+      }
+     ]
+    },
+    "lei-celeiro-povo-1": {
+     "titulo": "As Duas Medidas",
+     "atos": [],
+     "arte": "helmlands/trigo",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Auditar as medidas",
+       "marca": "audiencia-celeiro-povo"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Manter o padeiro",
+       "marca": "audiencia-celeiro-povo"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Eleger guardiões",
+       "marca": "audiencia-celeiro-povo"
+      }
+     ]
+    },
+    "lei-celeiro-povo-2": {
+     "titulo": "A Última Chave",
+     "atos": [],
+     "arte": "helmlands/panelas",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Abrir com testemunhas",
+       "marca": "conclusao-celeiro-povo"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Aguardar a chave",
+       "marca": "conclusao-celeiro-povo"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Entregar ao quartel",
+       "marca": "conclusao-celeiro-povo"
+      }
+     ]
+    },
+    "lei-intendencia-1": {
+     "titulo": "O Último Saco",
+     "atos": [],
+     "arte": "helmlands/cerco",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Priorizar a guarnição",
+       "marca": "audiencia-intendencia"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Dividir a farinha",
+       "marca": "audiencia-intendencia"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Pagar batedores para procurar passagem",
+       "marca": "audiencia-intendencia"
+      }
+     ]
+    },
+    "lei-intendencia-2": {
+     "titulo": "O Recibo Rasgado",
+     "atos": [],
+     "arte": "helmlands/contrato",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Indenizar a aldeia",
+       "marca": "conclusao-intendencia"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Abrir inquérito",
+       "marca": "conclusao-intendencia"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Confirmar o confisco",
+       "marca": "conclusao-intendencia"
+      }
+     ]
+    },
+    "lei-guildas-1": {
+     "titulo": "O Martelo Parado",
+     "atos": [],
+     "arte": "helmlands/forja",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Quitar atrasados",
+       "marca": "audiencia-guildas"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Renegociar o contrato",
+       "marca": "audiencia-guildas"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Requisitar a oficina",
+       "marca": "audiencia-guildas"
+      }
+     ]
+    },
+    "lei-guildas-2": {
+     "titulo": "O Mestre e o Aprendiz",
+     "atos": [],
+     "arte": "helmlands/forja",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Testar a peça",
+       "marca": "conclusao-guildas"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Premiar o mestre",
+       "marca": "conclusao-guildas"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Gravar o nome do aprendiz",
+       "marca": "conclusao-guildas"
+      }
+     ]
+    },
+    "lei-servico-1": {
+     "titulo": "O Sino da Décima Hora",
+     "atos": [],
+     "arte": "helmlands/retomada",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Encurtar a jornada",
+       "marca": "audiencia-servico"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Manter o turno",
+       "marca": "audiencia-servico"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Pagar reforços",
+       "marca": "audiencia-servico"
+      }
+     ]
+    },
+    "lei-servico-2": {
+     "titulo": "O Pátio Vazio",
+     "atos": [],
+     "arte": "helmlands/praca",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Anistiar os ausentes",
+       "marca": "conclusao-servico"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Pagar voluntários",
+       "marca": "conclusao-servico"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Insistir na convocação",
+       "marca": "conclusao-servico"
+      }
+     ]
+    },
+    "lei-carta-norte-1": {
+     "titulo": "A Carta de Suzail",
+     "atos": [],
+     "arte": "helmlands/contrato",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Submeter os artigos ao rei",
+       "marca": "audiencia-carta-norte"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Rever os tributos",
+       "marca": "audiencia-carta-norte"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Manter o acordo provisório",
+       "marca": "audiencia-carta-norte"
+      }
+     ]
+    },
+    "lei-carta-norte-2": {
+     "titulo": "A Cadeira Vazia",
+     "atos": [],
+     "arte": "helmlands/conselho",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Reabrir a votação",
+       "marca": "conclusao-carta-norte"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Compensar a casa",
+       "marca": "conclusao-carta-norte"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Manter o voto",
+       "marca": "conclusao-carta-norte"
+      }
+     ]
+    },
+    "lei-regencia-1": {
+     "titulo": "Dois Selos",
+     "atos": [],
+     "arte": "helmlands/conselho",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Acatar a precedência real",
+       "marca": "audiencia-regencia"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Pedir revisão",
+       "marca": "audiencia-regencia"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Sustentar a ordem local",
+       "marca": "audiencia-regencia"
+      }
+     ]
+    },
+    "lei-regencia-2": {
+     "titulo": "O Último Decreto",
+     "atos": [],
+     "arte": "helmlands/contrato",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Encerrar o mandato na paz",
+       "marca": "conclusao-regencia"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Pedir prorrogação ao rei",
+       "marca": "conclusao-regencia"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Contestar o prazo",
+       "marca": "conclusao-regencia"
+      }
+     ]
+    },
+    "lei-casa-comum-1": {
+     "titulo": "Os Novos Vizinhos",
+     "atos": [],
+     "arte": "helmlands/praca",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Mediar a disputa",
+       "marca": "audiencia-casa-comum"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Preparar alojamentos",
+       "marca": "audiencia-casa-comum"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Autorizar apenas o uso temporário",
+       "marca": "audiencia-casa-comum"
+      }
+     ]
+    },
+    "lei-casa-comum-2": {
+     "titulo": "O Quarto do Templo",
+     "atos": [],
+     "arte": "helmlands/templo",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Ampliar o quarto",
+       "marca": "conclusao-casa-comum"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Alugar uma enfermaria",
+       "marca": "conclusao-casa-comum"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Racionar o atendimento",
+       "marca": "conclusao-casa-comum"
+      }
+     ]
+    },
+    "lei-registro-1": {
+     "titulo": "Os Nomes Riscados",
+     "atos": [],
+     "arte": "helmlands/lista2",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Revisar os livros",
+       "marca": "audiencia-registro"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Prestar socorro provisório",
+       "marca": "audiencia-registro"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Aceitar a rasura",
+       "marca": "audiencia-registro"
+      }
+     ]
+    },
+    "lei-registro-2": {
+     "titulo": "A Fila dos Ausentes",
+     "atos": [],
+     "arte": "helmlands/lista2",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Conferir as listas",
+       "marca": "conclusao-registro"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Reabrir o cadastro",
+       "marca": "conclusao-registro"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Manter a cobrança",
+       "marca": "conclusao-registro"
+      }
+     ]
+    },
+    "lei-exercito-povo-1": {
+     "titulo": "O Sargento Eleito",
+     "atos": [],
+     "arte": "helmlands/doutrina-quartel",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Ouvir o sargento e manter a ordem",
+       "marca": "audiencia-exercito-povo"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Redesenhar a operação",
+       "marca": "audiencia-exercito-povo"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Destituir o sargento",
+       "marca": "audiencia-exercito-povo"
+      }
+     ]
+    },
+    "lei-exercito-povo-2": {
+     "titulo": "As Lanças da Colheita",
+     "atos": [],
+     "arte": "helmlands/trigo",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Pagar ceifeiros",
+       "marca": "conclusao-exercito-povo"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Escalonar turnos",
+       "marca": "conclusao-exercito-povo"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Manter a força reunida",
+       "marca": "conclusao-exercito-povo"
+      }
+     ]
+    },
+    "lei-legiao-norte-1": {
+     "titulo": "Um Só Estandarte",
+     "atos": [],
+     "arte": "helmlands/doutrina-quartel",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Permitir brasões sob a bandeira real",
+       "marca": "audiencia-legiao-norte"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Exigir o estandarte único",
+       "marca": "audiencia-legiao-norte"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Negociar insígnias",
+       "marca": "audiencia-legiao-norte"
+      }
+     ]
+    },
+    "lei-legiao-norte-2": {
+     "titulo": "A Lista de Dispensas",
+     "atos": [],
+     "arte": "helmlands/lista2",
+     "opcoes": [
+      {
+       "id": "voto-0",
+       "nome": "Preparar as dispensas",
+       "marca": "conclusao-legiao-norte"
+      },
+      {
+       "id": "voto-1",
+       "nome": "Pedir incorporação à Coroa",
+       "marca": "conclusao-legiao-norte"
+      },
+      {
+       "id": "voto-2",
+       "nome": "Prorrogar contratos locais",
+       "marca": "conclusao-legiao-norte"
       }
      ]
     },
@@ -3649,12 +4111,12 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "atirar",
-       "nome": "Ordenar aos arqueiros que disparem",
+       "nome": "Ordenar uma salva aos arqueiros",
        "marca": "atirou-dragoa"
       },
       {
        "id": "abrigar",
-       "nome": "A Dragoa sobre Arabel",
+       "nome": "Proteger os habitantes",
        "marca": "abrigou-cidade"
       }
      ]
@@ -4129,7 +4591,7 @@ export const GAME_CONTRACT = {
      "opcoes": [
       {
        "id": "terra",
-       "nome": "Dar a eles as terras vazias do norte",
+       "nome": "Pedir a Azoun um arrendamento sob proteção real",
        "marca": "op-paz"
       },
       {
@@ -4139,7 +4601,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "cilada",
-       "nome": "Emboscar os emissários durante a negociação",
+       "nome": "Romper a trégua e emboscar os emissários",
        "marca": "op-cilada"
       }
      ]
@@ -4651,12 +5113,12 @@ export const GAME_CONTRACT = {
       {
        "id": "procurar",
        "nome": "Pegar outra lanterna",
-       "marca": "achou-blip"
+       "marca": "busca-blip"
       },
       {
        "id": "marchar",
        "nome": "A coluna não pode esperar",
-       "marca": "deixou-blip"
+       "marca": "marcha-sem-blip"
       }
      ]
     },

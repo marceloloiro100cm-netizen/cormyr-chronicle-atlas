@@ -201,7 +201,7 @@
   /* Ordens no mapa. "espera" em dias */
   const ORDENS = {
     comboio: { nome: 'Rede de Abastecimento', icone: 'suprimentos', texto: 'Um comboio alcança um exército nosso que não esteja cercado e enche as provisões dele.', custo: { comida: 60, ouro: 20 }, espera: 6, alvo: 'exercito' },
-    pao: { nome: 'Nenhum Homem Sem Pão', icone: 'calice', texto: 'Enche as provisões de todos os exércitos livres e põe 5 dias de reserva em cada lugar nosso cercado.', custo: { comida: 150, ouro: 40 }, espera: 15 },
+    pao: { nome: 'Nenhum Homem Sem Pão', icone: 'calice', texto: 'Enche as provisões de todos os exércitos livres e põe 5 unidades de reserva nos cercos com acesso por estrada aliada.', custo: { comida: 150, ouro: 40 }, espera: 15 },
     'marcha-forcada': { nome: 'Marcha Forçada', icone: 'bota', texto: 'Por 3 dias, o exército anda 1 ponto a mais por dia e ganha 10 de fadiga por dia.', custo: {}, espera: 10 },
     'ferro-frio': { nome: 'Ferro Frio', icone: 'ferro', texto: 'Na próxima batalha, a tropa dele leva ferro frio contra as criaturas de sombra. Só em lugar nosso.', custo: { material: 25 }, espera: 0 }
   };

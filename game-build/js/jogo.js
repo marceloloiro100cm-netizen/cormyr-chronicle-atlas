@@ -4,7 +4,7 @@
 (function (raiz) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, prontos = {};
-  if (node) for (const f of ['registro', 'comum', 'comum-textos', 'mundo', 'mecanicas', 'batalha', 'campanha', 'frente']) require('./' + f + '.js');
+  if (node) for (const f of ['registro', 'comum', 'comum-textos', 'mundo', 'mecanicas', 'batalha', 'campanha', 'diplomacia', 'frente']) require('./' + f + '.js');
   const CP = raiz.CAMPANHAS;
   /* Só no Node: lê o manifesto e os arquivos de uma pasta, a partir da raiz do projeto. Devolve o manifesto */
   function lerPasta(pasta, soManifesto) {
