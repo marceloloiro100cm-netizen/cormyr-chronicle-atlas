@@ -121,20 +121,34 @@
   const montada = t => !U[t].voa && U[t].vel >= R.velCarga;
   const muralha = (b, s) => (montada(s.tipo) ? b.esq.filter(z => z.n > 0 && z.lado !== s.lado && tem(z, 'parede')) : []);
   const zonaDe = (b, lado) => { const r = {}; for (const z of b.esq) if (z.n > 0 && z.lado === lado && tem(z, 'parede')) for (const p of vizinhos(z.x, z.y)) r[K(p.x, p.y)] = true; return r; };
-  /* Casas alcançáveis: { k: {d, ant} }. "limite" ignora a velocidade (uso da IA). */
+  /* ---------- Ataque de Oportunidade ----------
+     Quem anda no chão e sai de uma casa encostada num inimigo leva um golpe dele antes de sair. Vale para fugir e para passar na frente.
+     Cada esquadrão faz um por rodada. Atirador não faz, estátua não faz, e quem voa não sofre. */
+  const guardas = (b, s) => (U[s.tipo].voa ? NADA : b.esq.filter(z => z.n > 0 && z.lado !== s.lado && !z.op && !U[z.tipo].tiro && !dePedra(b, z)));
+  /* Os golpes que um caminho provoca, na ordem: [{ i: passo de onde sai, z }] */
+  function oportunidades(b, s, c) {
+    const r = [], ja = new Set(), g = c ? guardas(b, s) : NADA; if (!g.length) return r;
+    for (let i = 0; i < c.length - 1; i++) for (const z of g) if (!ja.has(z.id) && distancia(z, c[i]) === 1 && distancia(z, c[i + 1]) > 1) { ja.add(z.id); r.push({ i, z }); }
+    return r;
+  }
+  const conta1 = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; };
+  /* Casas alcançáveis: { k: {d, ant, op} }. "op" traz os inimigos que golpeiam no caminho; entre caminhos do mesmo tamanho, vale o que provoca menos. "limite" ignora a velocidade (uso da IA). */
   function alcance(b, s, limite) {
     const vel = limite || velDe(s), voa = !!U[s.tipo].voa, bloq = new Uint8Array(W * H);
     for (const o of b.obst) bloq[K(o.x, o.y)] = 1;
     for (const z of b.esq) if (z.n > 0 && z.id !== s.id) bloq[K(z.x, z.y)] = 1;
-    const ini = K(s.x, s.y), r = { [ini]: { d: 0, ant: -1 } }, fila = [ini], para = montada(s.tipo) ? zonaDe(b, 1 - s.lado) : NADA;
+    const ini = K(s.x, s.y), r = { [ini]: { d: 0, ant: -1 } }, fila = [ini], para = montada(s.tipo) ? zonaDe(b, 1 - s.lado) : NADA, vig = guardas(b, s), perto = vig.length ? new Uint32Array(W * H) : null, leva = perto && new Uint32Array(W * H);
+    if (perto) vig.forEach((z, i) => { for (const p of VIZ[K(z.x, z.y)]) perto[K(p.x, p.y)] |= 1 << i; });
     for (let i = 0; i < fila.length; i++) {
       const k = fila[i], d = r[k].d; if (d >= vel || (para[k] && k !== ini)) continue; // encostou nas lanças: dali não passa
       for (const p of VIZ[k]) {
-        const q = K(p.x, p.y); if (r[q] !== undefined || (!voa && (bloq[q] || (p.q1 >= 0 && bloq[p.q1] && bloq[p.q2])))) continue;
-        r[q] = { d: d + 1, ant: k }; fila.push(q);
+        const q = K(p.x, p.y), tem1 = r[q] !== undefined; if ((tem1 && !(perto && r[q].d === d + 1)) || (!voa && (bloq[q] || (p.q1 >= 0 && bloq[p.q1] && bloq[p.q2])))) continue;
+        const l = perto ? leva[k] | (perto[k] & ~perto[q]) : 0; if (tem1) { if (conta1(l) < conta1(leva[q])) { leva[q] = l; r[q].ant = k; } continue; }
+        if (perto) leva[q] = l; r[q] = { d: d + 1, ant: k }; fila.push(q);
       }
     }
     if (voa) for (const k in r) if (bloq[k]) r[k].bloq = true;
+    if (perto) for (const k in r) if (leva[k]) r[k].op = vig.filter((_, i) => leva[k] & (1 << i)).map(z => z.id);
     return r;
   }
   const livres = r => Object.keys(r).filter(k => !r[k].bloq).map(Number);
@@ -159,7 +173,7 @@
     r = r || alcance(b, s); const saida = [], lancas = muralha(b, s);
     for (const e of ini) {
       const casas = [];
-      for (const p of vizinhos(e.x, e.y)) { const q = r[K(p.x, p.y)]; if (q && !q.bloq && !presoEm(lancas, p, e)) casas.push({ x: p.x, y: p.y, d: q.d }); }
+      for (const p of vizinhos(e.x, e.y)) { const q = r[K(p.x, p.y)]; if (q && !q.bloq && !presoEm(lancas, p, e)) casas.push(q.op ? { x: p.x, y: p.y, d: q.d, op: q.op } : { x: p.x, y: p.y, d: q.d }); }
       if (casas.length) saida.push({ alvo: e.id, tiro: false, casas });
     }
     return saida;
@@ -181,6 +195,7 @@
     if (tem(s, 'enxame') && (a.atingido || o.atingido)) f(D.TRACOS.enxame.nome, 1.2);
     if (tem(s, 'frenesi') && nS <= s.n0 / 2) f(D.TRACOS.frenesi.nome, 1.25);
     if (b.rei !== null && b.rei !== s.id && U[s.tipo].tribo && b.esq[b.rei].n > 0 && b.esq[b.rei].lado === s.lado && (distancia(b.esq[b.rei], s) === 1 || b.rufo >= b.rodada)) f(D.TRACOS.tambores.nome, 1.2);
+    if (o.oport) f('Ataque de Oportunidade', R.oportunidade);
     if (o.parede && U[a.tipo].vel >= R.velCarga) f('Lanças contra investida', 1.5);
     else if (!o.parede && !o.tiro && tem(s, 'parede') && montada(a.tipo)) f('Lança contra montado', R.lancaMontada);
     if (s.avanco && !o.reacao) { const v = somaMods(b.lados[s.lado].general, 'avancoDano'); if (v) f(MEL.avancoDano, 1 + v / 100); }
@@ -214,14 +229,20 @@
     const v = [x, y].concat(tem(u, 'frenesi') && meioDe(u) >= x && meioDe(u) <= y ? [meioDe(u), Math.min(y, meioDe(u) + 1)] : []).filter(n => n > 0);
     return v.length ? Math[q](...v.map(n => faixa(u, n, f(n).mult)[q])) : 0;
   }
+  /* O que custa ir até a casa: os golpes de oportunidade do caminho, somados. null se ninguém golpeia */
+  function passagem(b, s, casa) {
+    const g = oportunidades(b, s, caminho(alcance(b, s), casa.x, casa.y)); if (!g.length) return null;
+    const p = { min: 0, max: 0, quem: g.map(q => q.z.id) }; for (const { z } of g) { const f = faixa(z, z.n, conta(b, z, s, { reacao: true, oport: true }).mult); p.min += f.min; p.max += f.max; }
+    p.bMin = baixas(s, p.min); p.bMax = baixas(s, p.max); return p;
+  }
   /* Previsão completa de um ataque. casa = {x,y,d} de onde o golpe sai (corpo a corpo). */
   function prever(b, s, a, casa) {
-    const tiro = !casa, passos = casa ? casa.d : 0, p = { tiro, passos, antes: null, ret: null };
+    const tiro = !casa, passos = casa ? casa.d : 0, p = { tiro, passos, antes: null, ret: null, passa: passos > 0 ? passagem(b, s, casa) : null };
     const pos = { x: s.x, y: s.y }; if (casa) { s.x = casa.x; s.y = casa.y; }
-    let nMin = s.n, nMax = s.n, usouRet = false;
+    let nMin = s.n, nMax = s.n, usouRet = false; if (p.passa) { nMin -= p.passa.bMax; nMax -= p.passa.bMin; } const j0 = p.passa ? p.passa.min : 0, j1 = p.passa ? p.passa.max : 0;
     if (!tiro && passos > 0 && tem(a, 'parede') && !a.ret) {
       const c = conta(b, a, s, { parede: true, reacao: true }), fx = faixa(a, a.n, c.mult);
-      p.antes = { min: fx.min, max: fx.max, bMin: baixas(s, fx.min), bMax: baixas(s, fx.max), itens: c.itens };
+      p.antes = { min: fx.min, max: fx.max, bMin: Math.max(0, baixas(s, j0 + fx.min) - baixas(s, j0)), bMax: Math.max(0, baixas(s, j1 + fx.max) - baixas(s, j1)), itens: c.itens };
       nMin -= p.antes.bMax; nMax -= p.antes.bMin; usouRet = true;
     }
     const cn = n => conta(b, s, a, { tiro, passos, n }), c = cn(s.n), lo = nMin > 0 ? extremo('min', s, nMin, nMax, cn) : 0, hi = extremo('max', s, nMin, nMax, cn);
@@ -286,7 +307,13 @@
       const a = b.armadilhas.find(z => z.lado !== s.lado && z.x === c[i].x && z.y === c[i].y);
       if (a) { fim = i; arm = a; break; }
     }
-    s.x = c[fim].x; s.y = c[fim].y; ev.push({ t: 'mover', id: s.id, caminho: c.slice(0, fim + 1), voo: voa });
+    let de = 0; const anda = ate => { if (ate > de) ev.push({ t: 'mover', id: s.id, caminho: c.slice(de, ate + 1), voo: voa }); de = ate; s.x = c[ate].x; s.y = c[ate].y; };
+    for (const { i, z } of oportunidades(b, s, c.slice(0, fim + 1))) {
+      if (z.n <= 0) continue; anda(i); z.op = true; ev.push({ t: 'atacar', id: z.id, alvo: s.id, reacao: true, oport: true });
+      ferir(b, s, rolar(b, z, conta(b, z, s, { reacao: true, oport: true }).mult), ev, { de: z.id, reacao: true, oport: true });
+      if (s.n <= 0) return -1; // caiu antes de sair
+    }
+    anda(fim);
     if (!arm) return fim;
     b.armadilhas.splice(b.armadilhas.indexOf(arm), 1);
     ev.push({ t: 'armadilha', id: s.id, x: arm.x, y: arm.y }); ferir(b, s, arm.dano, ev, { armadilha: true });
@@ -319,7 +346,7 @@
     if (b.rodada > R.rodadaMax) { const parado = l => b.lados[l].feriu < R.rodadaMax - 4, df = 1 - b.atacante; b.fase = 'fim'; b.vencedor = parado(0) ? 1 : parado(1) ? 0 : df; b.motivo = 'tempo'; /* quem só foge não vence */ b.atual = null; ev.push({ t: 'fim', vencedor: b.vencedor, motivo: 'tempo' }); return; }
     b.lados.forEach(l => { l.poderUsado = false; if (l.brado > 0) l.brado--; });
     for (const s of b.esq) {
-      s.agiu = s.esperou = s.extra = s.atingido = s.testou = false; s.ret = 0; if (dePedra(b, s)) s.agiu = true;
+      s.agiu = s.esperou = s.extra = s.atingido = s.testou = s.op = false; s.ret = 0; if (dePedra(b, s)) s.agiu = true;
       for (const k in s.ef) if (s.ef[k].r !== undefined && --s.ef[k].r <= 0) delete s.ef[k];
     }
     ev.push({ t: 'rodada', n: b.rodada, exaustao: b.rodada >= R.exaustaoRodada });
@@ -492,7 +519,8 @@
   function forcaTiro(b, lado) { return vivos(b, lado).filter(s => U[s.tipo].tiro).reduce((t, s) => t + mediaDano(s, 1), 0); }
   function notaGolpe(b, s, a, casa, ameacas) {
     const ox = s.x, oy = s.y, on = s.n; s.x = casa.x; s.y = casa.y; let nota = 0, usouRet = false;
-    if (casa.d > 0 && tem(a, 'parede') && !a.ret) { const d = mediaDano(a, conta(b, a, s, { parede: true, reacao: true }).mult); nota -= ganho(s, d); s.n = Math.max(0, s.n - baixas(s, d)); usouRet = true; }
+    for (const i of casa.op || NADA) { const z = b.esq[i], d = mediaDano(z, conta(b, z, s, { reacao: true, oport: true }).mult); nota -= ganho(s, d); s.n = Math.max(0, s.n - baixas(s, d)); if (!s.n) break; }
+    if (s.n > 0 && casa.d > 0 && tem(a, 'parede') && !a.ret) { const d = mediaDano(a, conta(b, a, s, { parede: true, reacao: true }).mult); nota -= ganho(s, d); s.n = Math.max(0, s.n - baixas(s, d)); usouRet = true; }
     if (s.n > 0) {
       const d = mediaDano(s, conta(b, s, a, { passos: casa.d }).mult); nota += ganho(a, d);
       if (tem(s, 'varredura')) for (const e of vivos(b, a.lado)) if (e !== a && distancia(e, a) === 1) nota += ganho(e, mediaDano(s, conta(b, s, e, { area: true }).mult));
@@ -584,7 +612,7 @@
     if (U[s.tipo].tiro) return null;
     const at = vivos(b, s.lado).filter(z => U[z.tipo].tiro); if (!at.length || at.some(z => distancia(z, s) <= 2)) return null;
     let best = null; for (const k of livres(r)) { const p = { x: k % W, y: Math.floor(k / W) }, d = Math.min(...at.map(z => distancia(z, p))) + 0.1 * Math.min(...inim.map(z => distancia(z, p))); if (!best || d < best.d) best = { d, p, k }; }
-    return best && r[best.k].d ? { t: 'mover', x: best.p.x, y: best.p.y } : null;
+    return best && r[best.k].d && !r[best.k].op ? { t: 'mover', x: best.p.x, y: best.p.y } : null;
   }
 
   /* ---------- Resolução automática e previsão ---------- */
@@ -604,7 +632,7 @@
     return { vitoria: vit / n, perdaMin: q(0.1), perdaMax: q(0.9), perdaMed: q(0.5), rodadas: rod / n, vigor: vigor / n };
   }
 
-  return { sorte, inteiro, K, vizinhos, distancia, aoLado, criar, arrumar, posicionar, iniciar, agir, decidir, resolver, autoTurno, simular, resumo, fila, atual: emAtual, vivos, pvTotal, valor, tem, moralDe, velDe, inicDe, defDe, ocupado, montada, zonaDe, protegidos, alcance, caminho, alvos, alvosCura, podeAtirar, revida, revidaria, prever, conta, valorPoder, textoPoder, motivoPoder, alvosPoder, casasPoder, alvosChuva, usosPoder };
+  return { sorte, inteiro, K, vizinhos, distancia, aoLado, criar, arrumar, posicionar, iniciar, agir, decidir, resolver, autoTurno, simular, resumo, fila, atual: emAtual, vivos, pvTotal, valor, tem, moralDe, velDe, inicDe, defDe, ocupado, montada, zonaDe, protegidos, alcance, caminho, alvos, alvosCura, podeAtirar, revida, revidaria, prever, passagem, oportunidades, conta, valorPoder, textoPoder, motivoPoder, alvosPoder, casasPoder, alvosChuva, usosPoder };
   }
   raiz.motorDeBatalha = motorDeBatalha; if (typeof module !== 'undefined' && module.exports) module.exports = motorDeBatalha;
 })(typeof window !== 'undefined' ? window : globalThis);

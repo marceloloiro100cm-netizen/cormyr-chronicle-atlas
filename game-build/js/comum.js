@@ -113,6 +113,7 @@
     tiroLongo: 6,
     velCarga: 6, // a partir daqui a tropa é rápida; se também não voa, é montada e as lanças a barram
     lancaMontada: 1.5, // dano das lanças contra montados, em qualquer golpe corpo a corpo
+    oportunidade: 0.5, // parte do dano no golpe de quem vê o inimigo sair do seu lado
     debandada: 0.5,
     esquadroesCampo: 12,
     uniao: { muitos: 5, poucos: 2, regiao: 2 },

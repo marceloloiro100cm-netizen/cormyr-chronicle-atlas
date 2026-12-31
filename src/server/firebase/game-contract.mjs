@@ -2170,8 +2170,8 @@ export const GAME_CONTRACT = {
     "segredo-collinwood": "O Segundo Café: Guardar o segredo e ajudar",
     "registrou-collinwood": "O Segundo Café: Ajudar, mas registrar a aldeia",
     "tessaril-cedo": "A Ponte de Tessaril: Pedir licença para construir aqui",
-    "taverna-arabel": "A Última Carroça abriu as portas em Arabel",
-    "balcao-enfermaria": "Um Balcão: Dar as paredes à enfermaria",
+    "taverna-arabel": "A Tábua de Carvalho abriu as portas",
+    "balcao-enfermaria": "Um Balcão: Usar o balcão numa enfermaria em Arabel",
     "taverna-negada": "Um Balcão: Agora não é hora",
     "mula-contas": "A Mula da Carroça: Que carregue os livros de contas",
     "mula-panela": "A Mula da Carroça: A tropa está com fome",
@@ -2205,9 +2205,9 @@ export const GAME_CONTRACT = {
     "levou-pedra": "O Nome na Pedra: Levar a pedra",
     "procura-carimbador": "A Menina Reconhece: Procurar esse carimbador",
     "nila-esquece": "A Menina Reconhece: Dizer a ela que pode esquecer",
-    "nomes-talhados": "O Quadro da Última Carroça: Mandar talhar esses nomes na madeira",
-    "sargento-balcao": "O Quadro da Última Carroça: Pôr um sargento no balcão",
-    "nomes-giz": "O Quadro da Última Carroça: Deixar o giz como está",
+    "nomes-talhados": "O Quadro da Tábua de Carvalho: Mandar talhar esses nomes na madeira",
+    "sargento-balcao": "O Quadro da Tábua de Carvalho: Pôr um sargento no balcão",
+    "nomes-giz": "O Quadro da Tábua de Carvalho: Deixar o giz como está",
     "riscou-nome": "Um nome foi riscado da lista de Crag",
     "interrogou-desertor": "Trinta e Um Nomes: Interrogá-lo sobre o acampamento",
     "filhos-casa": "Os Filhos do Lenhador: Mandá-los para casa com escolta",
@@ -2396,7 +2396,7 @@ export const GAME_CONTRACT = {
      "opcoes": [
       {
        "id": "defender",
-       "nome": "Esperar por eles na muralha"
+       "nome": "Esperar os goblins na muralha"
       },
       {
        "id": "evacuar",
@@ -2405,7 +2405,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "seguir",
-       "nome": "Seguir a coluna quando ela for embora"
+       "nome": "Seguir os goblins quando forem embora"
       }
      ]
     },
@@ -2658,12 +2658,17 @@ export const GAME_CONTRACT = {
      "opcoes": [
       {
        "id": "erguer",
-       "nome": "Mandar levantar a taverna",
+       "nome": "Reerguer a taverna em Redspring",
+       "marca": "taverna-arabel"
+      },
+      {
+       "id": "erguer-arabel",
+       "nome": "Erguer a taverna em Arabel",
        "marca": "taverna-arabel"
       },
       {
        "id": "enfermaria",
-       "nome": "Dar as paredes à enfermaria",
+       "nome": "Usar o balcão numa enfermaria em Arabel",
        "marca": "balcao-enfermaria"
       },
       {
@@ -3122,7 +3127,7 @@ export const GAME_CONTRACT = {
      ]
     },
     "taverna2": {
-     "titulo": "O Quadro da Última Carroça",
+     "titulo": "O Quadro da Tábua de Carvalho",
      "atos": [
       2
      ],
