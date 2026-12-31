@@ -196,3 +196,8 @@
   .k-linha { grid-template-columns: auto minmax(0, 1fr); } .k-linha > .k-qtd { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .k-barra > i { transition: none; } .k-botao:active { transform: none; } }
+
+/* Nome de tropa no meio do texto: passe o mouse (ou toque) e a ficha abre */
+x-u { cursor: help; font-weight: 700; text-decoration: underline dotted 1.5px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; }
+x-u:hover { text-decoration-style: solid; text-decoration-color: currentColor; }
+.k-dica .compara { width: 100%; border-collapse: collapse; } .k-dica .compara th { font: 700 13px/1.2 var(--k-sans); padding: 5px 0 4px 12px; text-align: right; vertical-align: bottom; color: var(--k-ouro-claro); max-width: 100px; } .k-dica .compara td + td { text-align: right; padding-left: 12px; white-space: nowrap; } .k-dica .compara td:last-child { font-weight: 700; }

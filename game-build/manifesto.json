@@ -1,6 +1,6 @@
 {
- "versao": "fd861ec745d8",
- "bytes": 38247854,
+ "versao": "994e1edc9337",
+ "bytes": 38253747,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2026,7 +2026,7 @@
    "bytes": 16430
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
-   "bytes": 48985
+   "bytes": 49140
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
    "bytes": 5453
@@ -2056,7 +2056,7 @@
    "bytes": 13452
   },
   "campanhas/marcha-de-ferro/eventos.js": {
-   "bytes": 106376
+   "bytes": 106427
   },
   "campanhas/marcha-de-ferro/manifesto.js": {
    "bytes": 1298
@@ -2089,7 +2089,7 @@
    "bytes": 11365
   },
   "css/kit.css": {
-   "bytes": 22293
+   "bytes": 23011
   },
   "css/livro.css": {
    "bytes": 22164
@@ -2116,7 +2116,7 @@
    "bytes": 1856
   },
   "js/comum-textos.js": {
-   "bytes": 25987
+   "bytes": 26041
   },
   "js/comum.js": {
    "bytes": 16589
@@ -2149,7 +2149,7 @@
    "bytes": 8295
   },
   "js/ui-base.js": {
-   "bytes": 20106
+   "bytes": 24275
   },
   "js/ui-batalha.js": {
    "bytes": 73695
@@ -2164,7 +2164,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 49622
+   "bytes": 50368
   },
   "js/ui-guia.js": {
    "bytes": 7236

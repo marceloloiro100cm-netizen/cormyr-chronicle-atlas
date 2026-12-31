@@ -38,7 +38,7 @@
       arq: { nome: 'Arqueiros', um: 'Arqueiro', papel: 'Tiro', nota: 'Quatro aljavas por pessoa, oitenta e quatro flechas. A octogésima quinta é sempre emprestada.' },
       gua: { nome: 'Anões de Machado', um: 'Anão de Machado', papel: 'Muralha', nota: 'Acendem o machado antes da briga e o cachimbo depois, na mesma chama.' },
       cur: { nome: 'Clérigos de Helm', um: 'Clérigo de Helm', papel: 'Apoio', nota: 'Fecham feridas, olhos e, quando podem, discussões.' },
-      cav: { nome: 'Purple Dragons', um: 'Purple Dragon', papel: 'Flanco', nota: 'Academia, nota mínima e nenhum parente no comando.' },
+      cav: { nome: 'Purple Dragons', um: 'Purple Dragon', apelidos: ['Dragões Púrpuras', 'Dragão Púrpura'], papel: 'Flanco', nota: 'Academia, nota mínima e nenhum parente no comando.' },
       pir: { nome: 'Magos de Guerra', um: 'Mago de Guerra', papel: 'Dano em área', nota: 'Pedem silêncio, giz e distância. O resto do acampamento só faz questão da distância.' },
       sen: { nome: 'Companheiras de Ferro', um: 'Companheira de Ferro', papel: 'Elite', nota: 'A Ordem de Ferro só aceita quem passa na prova de entrada, e a prova é uma caverna.' },
       gri: { nome: 'Cavaleiros de Grifo', um: 'Cavaleiro de Grifo', papel: 'Ataque aéreo', nota: 'O grifo aceita a sela, depois o arreio e por último o cavaleiro, quando aceita. Costuma levar um ano em cada etapa.' },

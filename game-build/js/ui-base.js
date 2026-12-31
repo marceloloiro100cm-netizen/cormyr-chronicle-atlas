@@ -151,11 +151,41 @@
   }
   /* Retrato com a contagem no canto */
   const contado = (t, n, cls) => { const r = retrato(t, cls); if (n !== null && n !== undefined) r.append(h('span', { class: 'k-num' }, typeof n === 'number' ? num(n) : n)); return r; };
+  /* Ficha de uma tropa. Se ela nasceu de outra (UNIDADES[id].vemDe), as duas aparecem lado a lado: verde melhorou, vermelho piorou */
   function fichaUnidade(t, extra) {
-    const u = DADOS.UNIDADES[t]; return dicaHTML(u.nome, u.papel, [['Ataque / Defesa', `${u.atq} / ${u.def}`], ['Dano', `${u.min} a ${u.max}`], ['PV', u.pv], ['Velocidade', u.vel], ['Iniciativa', u.inic], [u.lado ? 'Ameaça' : 'Custo', `${u.ouro}${u.lado ? '' : ' Ouro'}`]].concat(extra || []), u.tracos.map(k => `<b>${DADOS.TRACOS[k].nome}.</b> ${DADOS.TRACOS[k].texto}`).join('<br>'));
+    const D = DADOS, u = D.UNIDADES[t], v = u.vemDe && D.UNIDADES[u.vemDe], est = window.JOGO && JOGO.estado, virou = est && est.doutrina && est.doutrina[t];
+    const lin = [['Ataque', x => x.atq], ['Defesa', x => x.def], ['Dano', x => `${x.min} a ${x.max}`, x => x.min + x.max], ['Vida', x => x.pv], ['Velocidade', x => x.vel], ['Iniciativa', x => x.inic], [u.lado ? 'Ameaça' : u.companhia ? 'Valor' : 'Custo', x => `${x.ouro}${u.lado || u.companhia ? '' : ' de ouro'}`, x => -x.ouro]];
+    const cor = f => { const a = f(u), b = f(v); return a === b ? '' : a > b ? 'ganho' : 'perda'; };
+    const filhos = Object.keys(D.UNIDADES).filter(k => D.UNIDADES[k].vemDe === t).map(k => D.UNIDADES[k].nome), nota = u.tracos.map(k => `<b>${D.TRACOS[k].nome}.</b> ${D.TRACOS[k].texto}`);
+    if (virou && virou !== t) nota.push(`<b>Nesta guerra</b> já são ${D.UNIDADES[virou].nome}.`); else if (filhos.length && !virou) nota.push(`<b>Pode virar</b> ${filhos.join(' ou ')}.`); if (u.companhia) nota.push('<b>Companhia única.</b> Não se recruta. Se todos caírem, não volta.');
+    if (!v) return dicaHTML(u.nome, u.papel, lin.map(l => [l[0], l[1](u)]).concat(extra || []), nota.join('<br>'));
+    return dicaHTML(u.nome, u.papel, null, '') + `<table class="compara"><tr><th></th><th>${v.nome}</th><th>${u.nome}</th></tr>${lin.map(l => `<tr><td>${l[0]}</td><td>${l[1](v)}</td><td class="${cor(l[2] || l[1])}">${l[1](u)}</td></tr>`).join('')}${(extra || []).map(l => `<tr><td>${l[0]}</td><td></td><td>${l[1]}</td></tr>`).join('')}</table><p class="k-nota">${nota.join('<br>')}</p>`;
   }
 
-  function montar() { document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${A.simbolos}</svg>`); document.body.append(caixa); }
+  /* ---------- Nome de tropa escrito em qualquer texto abre a ficha ----------
+     Vale para tudo o que entra na tela, nas duas campanhas; quem escreve texto não precisa fazer nada. Só com inicial maiúscula, uma vez por trecho.
+     Ficam de fora: botões, o que já tem dica própria, chefes (a ficha estragaria a surpresa) e tropas cujo nome é palavra comum (nomeComum). */
+  let nomes = null, ache = null;
+  function nomesDeTropa() {
+    const U = DADOS.UNIDADES; nomes = new Map(); const curto = {}, poe = (n, t) => { if (n && !nomes.has(n)) nomes.set(n, t); };
+    for (const t in U) { const u = U[t]; if (u.chefe || u.nomeComum) continue; [u.nome, u.um].concat(u.apelidos || []).forEach(n => poe(n, t)); if (!u.unica) [u.nome, u.um].forEach(n => { const m = /^(\p{Lu}\p{L}{3,}) d[eao]s? /u.exec(n); if (m) (curto[m[1]] = curto[m[1]] || new Set()).add(t); }); }
+    for (const n in curto) if (curto[n].size === 1 && !Object.values(U).some(u => u.nome !== n && u.nome.startsWith(n + ' ') && !curto[n].has(Object.keys(U).find(k => U[k] === u)))) poe(n, [...curto[n]][0]); // "Paladinos" basta para "Paladinos de Torm"
+    ache = new RegExp(`(?<![\\p{L}])(${[...nomes.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
+  }
+  const FORA = '[data-dica], .k-botao, .k-dica, x-t, .geo, .placa, svg, canvas, script, style, textarea, input, select, h1, h2, h3, .k-num, .sem-ficha';
+  function marcarNomes(raiz) {
+    if (!ache) { if (!window.DADOS || !DADOS.UNIDADES) return; nomesDeTropa(); } if (raiz.nodeType === 3 ? !raiz.parentElement : raiz.nodeType !== 1) return;
+    const l = []; if (raiz.nodeType === 3) l.push(raiz); else { const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); while (w.nextNode()) l.push(w.currentNode); }
+    for (const n of l) {
+      const s = n.nodeValue; if (s.length < 4) continue; ache.lastIndex = 0; if (!ache.test(s) || !n.parentElement || n.parentElement.closest(FORA)) continue;
+      const cx = document.createElement('x-t'), viu = new Set(); let p = 0, m; ache.lastIndex = 0; // um invólucro só: em linha flexível, o texto continua sendo uma peça
+      while ((m = ache.exec(s))) { const t = nomes.get(m[1]); if (viu.has(t)) continue; viu.add(t); cx.append(s.slice(p, m.index)); const e = document.createElement('x-u'); e.textContent = m[1]; e.dataset.tropa = t; dica(e, () => fichaUnidade(t)); cx.append(e); p = m.index + m[1].length; }
+      cx.append(s.slice(p)); n.replaceWith(cx);
+    }
+  }
+  function vigiarNomes() { JOGOS.aoTrocar(() => { ache = null; }); const app = document.getElementById('app'); marcarNomes(app); new MutationObserver(l => { for (const r of l) for (const n of r.addedNodes) if (n.isConnected) marcarNomes(n); }).observe(app, { childList: true, subtree: true }); }
+
+  function montar() { document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${A.simbolos}</svg>`); document.body.append(caixa); vigiarNomes(); }
   /* Troca de tela com escurecimento */
   let telaAtual = null;
   function tela(nome, el, aoSair) { const app = document.getElementById('app'); if (telaAtual) { if (telaAtual.sair) telaAtual.sair(); telaAtual.el.remove(); } fecharTudo(); calar(); el.classList.add('tela', `tela-${nome}`); app.prepend(el); telaAtual = { nome, el, sair: aoSair }; prender(); app.dataset.tela = nome; }
