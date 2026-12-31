@@ -85,17 +85,16 @@
   /* ---------- HUD ---------- */
   let hudRec, hudDia, hudExs, hudObj, hudNo, hudAv, hudLado;
   function criarHud() {
-    hudRec = h('ul', { class: 'recursos k-recursos' }); hudDia = h('div', { class: 'dia' }); hudExs = h('div', { class: 'exercitos' }); hudObj = h('div', { class: 'objetivo-cx k-painel' }); hudNo = h('div', { class: 'no-cx k-painel' }); hudAv = h('div', { class: 'avancos' }); hudLado = h('nav', { class: 'atalhos', 'aria-label': 'Telas' });
-    const topo = h('header', { class: 'barra k-hud cantos' }, hudRec, h('span', { class: 'k-espaco' }), hudDia, h('div', { class: 'menu' },
+    const m = MESA.pecas(); hudRec = m.recursos; hudDia = m.data; hudExs = m.exercitos; hudObj = m.objetivo; hudNo = m.lugar; hudAv = m.avancos; hudLado = m.telas;
+    return MESA.colunas(Object.assign(m, { menu: [
       botao({ icone: 'livro', cls: 'redondo', rotulo: 'Diário', dica: 'O que aconteceu na campanha. Atalho: J', acao: () => TELAS.diario() }),
       botao({ icone: 'ajuda', cls: 'redondo', rotulo: 'Ajuda', dica: 'Como tudo funciona. Atalho: H', acao: () => TELAS.ajuda() }),
-      botao({ icone: 'engrenagem', cls: 'redondo', rotulo: 'Menu', dica: 'Salvar, carregar e ajustes. Atalho: Esc', acao: () => TELAS.menu() })));
-    return [topo, h('aside', { class: 'esq' }, hudExs, hudLado), h('aside', { class: 'dir' }, hudObj, hudNo, hudAv)];
+      botao({ icone: 'engrenagem', cls: 'redondo', rotulo: 'Menu', dica: 'Salvar, carregar e ajustes. Atalho: Esc', acao: () => TELAS.menu() })] }));
   }
   /* O que entrou ou saiu aparece por dois segundos junto do próprio contador, venha de onde vier */
   let visto = null; const mudou = {};
   function variou(k, v) { if (!visto || visto.c !== est()) visto = { c: est() }; const d = visto[k] === undefined ? 0 : v - visto[k], agora = performance.now(); visto[k] = v; if (d) { const m = mudou[k]; mudou[k] = { d: d + (m && agora - m.t0 < 700 ? m.d : 0), t0: agora }; } const m = mudou[k]; return m && m.d && agora - m.t0 < 2200 ? h('em', { class: `variou ${m.d < 0 ? 'menos' : ''}`, style: { animationDelay: `-${Math.round(agora - m.t0)}ms` } }, sinal(m.d)) : null; }
-  function recurso(id, icone, v, extra, dica) { return h('li', {}, UI.dica(h('button', { type: 'button', class: `k-recurso rec-${id}` }, ic(icone), h('b', { 'data-v': id }, num(v)), h('small', { class: 'ganho' }, extra), variou(id, v)), dica)); }
+  const recurso = (id, icone, v, extra, dica) => MESA.recurso({ id, icone, valor: v, extra, dica, depois: variou(id, v) });
   /* As faixas de moral e o que cada uma faz, direto das regras */
   const faixas = () => D.REGRAS.faixasMoral || [{ id: 'abatida', nome: 'Abatida', ate: 24, recr: -20, comb: -1 }, { id: 'firme', nome: 'Firme', ate: 74, recr: 0, comb: 0 }, { id: 'inspirada', nome: 'Inspirada', ate: 100, recr: 15, comb: 1 }];
   const efeitosDaFaixa = f => [f.ouro ? `${sinal(f.ouro)}% de Ouro` : null, f.recr ? `${sinal(f.recr)}% de recrutas` : null, f.comb ? `${sinal(f.comb)} em batalha` : null].filter(Boolean);
@@ -110,7 +109,7 @@
     const dt = C.dataDe(c), im = C.infoMes(dt), q = C.mesesAteLeva(c); raiz.classList.toggle('inverno', C.inverno(dt)); hudDia.replaceChildren(h('b', {}, im.nome), h('span', { class: 'pinos' }, D.CALENDARIO.meses.map((m, i) => h('i', { class: `${i + 1 < dt.mes ? 'foi' : i + 1 === dt.mes ? 'hoje' : ''} ${m.leva ? 'leva' : ''}` }))), h('small', {}, `Ano de ${dt.ano}`));
     UI.dica(hudDia, dicaHTML(C.nomeData(dt), im.texto, [['Estação', im.estacao], ['Próxima leva em', C.meses(q)], ['Meses de marcha', num(c.dia)]]));
     pintarExercitos(); if (leve === true) return; pintarObjetivo(); pintarNo(); pintarAvancos(); ORDENS.pintar();
-    const nav = (id, icone, texto, acao, dica, selo) => { const b = botao({ id, icone, texto, cls: 'atalho largo', dica, dicaTitulo: texto, acao }); if (selo) b.append(h('em', { class: 'selo' }, selo)); return b; };
+    const nav = (id, icone, texto, acao, dica, selo) => MESA.atalho({ id, icone, texto, acao, dica, selo });
     const temRec = Object.keys(c.reserva).some(t => c.reserva[t] > 0 && c.ouro >= D.UNIDADES[t].ouro), podeObra = !c.obra && Object.keys(D.EDIFICIOS).some(e => !D.EDIFICIOS[e].inicial && !C.motivoObra(c, e)), podeBen = c.bencaoDia !== c.dia && c.graca >= 2;
     const selos = JSON.stringify([est().exercitos.length, podeObra, c.obra && c.obra.dias, temRec, c.decreto && C.decretoAtivo(c).dias, Object.keys(D.DECRETOS).some(k => !C.motivoDecreto(c, k)), podeBen]); if (hudLado.selos !== selos) { hudLado.selos = selos; hudLado.replaceChildren(nav('cidadela', 'castelo', D.txt('cidadela'), () => TELAS.cidadela(), 'Obras e adjacências. Atalho: C', podeObra ? '!' : c.obra ? c.obra.dias + 'm' : ''), nav('recrutar', 'recrutas', 'Recrutar', () => TELAS.recrutar(), 'Reserva da leva. Atalho: R', temRec ? '!' : ''), nav('exercitos', 'exercito', 'Exércitos', () => TELAS.exercitos(), 'Esquadrões, generais e transferências. Atalho: E'), nav('decretos', 'pergaminho', 'Decretos', () => TELAS.decretos(), 'Uma ordem por vez, por alguns meses. Atalho: D', C.decretoAtivo(c) ? C.decretoAtivo(c).dias + 'm' : Object.keys(D.DECRETOS).some(k => !C.motivoDecreto(c, k)) ? '!' : ''), nav('bencaos', 'coroa', D.txt('bencaosTitulo'), () => TELAS.bencaos(), D.txt('bencaosDica'), podeBen ? '!' : '')); apertar(); }
   }
@@ -128,7 +127,7 @@
     hudExs.replaceChildren(...cards); apertar();
   }
   /* A coluna da esquerda nunca passa do pé da janela: aperta um passo de cada vez até caber */
-  function apertar() { const e = hudExs.parentElement; if (!e) return; e.classList.remove('aperta1', 'aperta2'); if (innerWidth < 900 || innerHeight <= 520) return; for (const k of ['aperta1', 'aperta2']) { if (hudLado.offsetTop + hudLado.offsetHeight <= e.clientHeight - 4 && hudExs.offsetTop + hudExs.offsetHeight <= hudLado.offsetTop) return; e.classList.add(k); } }
+  const apertar = () => MESA.apertar(hudExs, hudLado);
   /* ---------- Incursões: quando chega e como a luta deve acabar ---------- */
   const contas = {};
   function simular(p) { const c = est(), cfg = C.cfgBatalha(c, Object.assign({ semente: 700 + c.dia }, p)), k = JSON.stringify([p.tipo, p.no, cfg.lados]); return contas[k] || (contas[k] = BATALHA.simular(cfg, 12)); }
@@ -142,13 +141,13 @@
     const c = est(), x = c.incursoes.filter(q => q.esq.length).map(q => [C.etaIncursao(c, q), q]).sort((a, b) => a[0] - b[0])[0]; if (!x) return hudObj.querySelectorAll('.ameaca').forEach(e => e.remove());
     const f = forca(previsaoDa(x[1])[0].sim); hudObj.append(UI.dica(h('button', { type: 'button', class: 'ameaca ' + f[1], onclick: () => { selecionar(x[1].no); centrar(x[1].no); } }, ic('cerco'), h('span', {}, `Incursão chega em ${C.meses(x[0])}. `, h('b', {}, `Defesa: ${f[0].toLowerCase()}`))), dicaHTML('Incursão a caminho', `Está em ${D.NOS[x[1].no].nome} e vai a ${D.NOS[0].nome}. Dá para interceptá-la com um exército, ou esperar com tropa na guarnição.`)));
   }
-  function pintarObjetivo() { const c = est(), o = C.objetivo(c); hudObj.className = 'objetivo-cx k-painel' + (o.perigo ? ' perigo' : ''); hudObj.replaceChildren(h('p', { class: 'k-sub' }, o.perigo ? 'Perigo' : 'Próximo objetivo'), h('button', { type: 'button', class: 'objetivo', onclick: () => { if (o.no !== undefined) { selecionar(o.no); centrar(o.no); } } }, ic(o.perigo ? 'medo' : 'objetivo'), h('span', {}, o.texto))); if (!o.perigo || c.incursoes.length) pintarAmeaca(); }
+  function pintarObjetivo() { const c = est(), o = C.objetivo(c); MESA.objetivo(hudObj, { titulo: o.perigo ? 'Perigo' : 'Próximo objetivo', texto: o.texto, perigo: o.perigo, acao: () => { if (o.no !== undefined) { selecionar(o.no); centrar(o.no); } } }); if (!o.perigo || c.incursoes.length) pintarAmeaca(); }
   function forca(sim) { return sim.vitoria >= 0.95 && sim.perdaMed < 0.12 ? ['Fácil', 'bom'] : sim.vitoria >= 0.9 && sim.perdaMed < 0.35 ? ['Favorável', 'bom'] : sim.vitoria >= 0.7 ? ['Custosa', 'medio'] : sim.vitoria >= 0.35 ? ['Arriscada', 'ruim'] : ['Quase perdida', 'ruim']; }
   function pintarNo() {
     hudNo.replaceChildren(); hudNo.classList.toggle('ver', sel !== null); if (sel === null) { hudNo.append(h('p', { class: 'vazio-no' }, 'Escolha um lugar no mapa para ver quem o ocupa e dar a ordem.')); return; }
     const c = est(), i = sel, n = D.NOS[i], s = c.nos[i], v = C.visao(c, i), ex = c.exercitos[exSel] || c.exercitos[0], meu = s.dono === 0, inc = c.incursoes.filter(x => x.no === i), lar = i ? larDe(i) : n.casa;
     const cx = h('div', { class: 'no-ficha' }), itens = [];
-    itens.push(h('header', { class: `no-topo ${meu ? 'nosso' : 'deles'} ${lar ? '' : 'sem-casa'}`, style: { backgroundImage: `url(${lar ? UI.casa(lar, 'castelo') : UI.fundoDe(i)})` } }, h('i', { class: 'veuzinho' }), lar && UI.casa(lar, 'emblema') ? h('img', { class: 'no-emb', src: UI.casa(lar, 'emblema'), alt: `Casa ${D.CASAS[lar].nome}` }) : n.marco ? h('img', { class: 'no-marco', src: UI.arte('map/' + n.marco), alt: '' }) : null, h('div', {}, h('h3', { class: 'k-titulo' }, n.nome), h('small', {}, `${lar ? `Casa ${D.CASAS[lar].nome}` : n.tipoNome || D.TIPOS_NO[n.tipo]}, ${n.livre && meu ? 'cidade livre' : D.txt(meu ? 'noMeu' : 'noInimigo')}`)), botao({ id: 'fechar-lugar', icone: 'cancelar', cls: 'redondo mini-t', rotulo: 'Fechar', acao: () => selecionar(null) })), h('p', { class: 'fala' }, n.texto));
+    itens.push(MESA.cabecalho({ nome: n.nome, nosso: meu, fundo: lar ? UI.casa(lar, 'castelo') : UI.fundoDe(i), emblema: lar && UI.casa(lar, 'emblema'), casa: lar && `Casa ${D.CASAS[lar].nome}`, marco: n.marco && UI.arte('map/' + n.marco), sub: `${lar ? `Casa ${D.CASAS[lar].nome}` : n.tipoNome || D.TIPOS_NO[n.tipo]}, ${n.livre && meu ? 'cidade livre' : D.txt(meu ? 'noMeu' : 'noInimigo')}`, fechar: () => selecionar(null) }), h('p', { class: 'fala' }, n.texto));
     if (!meu) {
       if (!s.tropa.length) itens.push(h('p', { class: 'nota' }, 'Abandonado pela incursão. Basta chegar para retomar.'));
       else if (!v) itens.push(h('p', { class: 'nota' }, 'Os batedores ainda não chegam perto. Tome um lugar vizinho para ver a guarnição.'));

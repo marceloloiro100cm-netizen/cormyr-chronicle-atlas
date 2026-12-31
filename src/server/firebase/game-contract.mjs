@@ -2245,7 +2245,7 @@ export const GAME_CONTRACT = {
     "nila-livro": "O que Nila Conta: Dar a ela um livro de verdade",
     "bateu-portas": "O que Nila Conta: Mandar bater nessas portas",
     "nila-brincar": "O que Nila Conta: Mandá-la brincar",
-    "pagou-ambruar": "O Pedágio dos Ambruar: Pagar agora",
+    "pagou-ambruar": "O Pedágio dos Ambruar: Quitar a dívida sem juros",
     "vendeu-estrada": "O Pedágio dos Ambruar: Ceder aos Ambruar o pedágio por dez anos",
     "cobrador-muralha": "O Pedágio dos Ambruar: Adiar o pagamento e convocá-lo para a defesa",
     "lista-saida": "A Chave no Bolso: Fazer a lista de quem saiu",
@@ -2334,6 +2334,13 @@ export const GAME_CONTRACT = {
     "duas-chaves": "A Audiência do Pão: Uma chave para cada lado",
     "espelho-irta": "A Resposta: Trazer as crianças",
     "espelho-falso": "A Resposta: Usar o espelho para dar uma ordem falsa",
+    "patrulhas-reais": "A ordem sem selo: Dar a Alusair o comando das patrulhas",
+    "rede-armada": "O sinal da cisterna: Enviar ferramentas e armas",
+    "rede-abrigo": "O sinal da cisterna: Abrir uma rota de fuga",
+    "templo-livre": "As ruas recuperadas: Desobstruir o caminho dos templos",
+    "mercado-livre": "As ruas recuperadas: Recuperar o mercado",
+    "reconstruiu": "O regresso: Financiar os reparos e receber os refugiados",
+    "reparos-pendentes": "O regresso: Manter as famílias em segurança fora da cidade",
     "final-nome": "Final: O Nome Devolvido",
     "final-paz": "Final: A Paz dos Inimigos",
     "final-dragoa": "Final: Matador de Dragões",
@@ -2748,7 +2755,12 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "evacuar",
-       "nome": "Retirar os civis de Arabel",
+       "nome": "Escoltar os moradores pela estrada",
+       "marca": "emergencia"
+      },
+      {
+       "id": "portal",
+       "nome": "Abrir os portais reais para Suzail",
        "marca": "emergencia"
       },
       {
@@ -3460,6 +3472,11 @@ export const GAME_CONTRACT = {
      "arte": "helmlands/contrato",
      "opcoes": [
       {
+       "id": "principal",
+       "nome": "Quitar a dívida sem juros",
+       "marca": "pagou-ambruar"
+      },
+      {
        "id": "pagar",
        "nome": "Pagar agora",
        "marca": "pagou-ambruar"
@@ -4081,7 +4098,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-vespera",
+     "arte": "helmlands/ogros",
      "opcoes": [
       {
        "id": "caldeirao",
@@ -4106,7 +4123,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/nila",
+     "arte": "helmlands/ogros",
      "opcoes": [
       {
        "id": "fica",
@@ -4123,7 +4140,7 @@ export const GAME_CONTRACT = {
     "ogros-luto": {
      "titulo": "O Caldeirão Vazio",
      "atos": [],
-     "arte": "art/cena-noite",
+     "arte": "helmlands/ogros",
      "opcoes": [
       {
        "id": "devolver",
@@ -4143,7 +4160,7 @@ export const GAME_CONTRACT = {
       2,
       3
      ],
-     "arte": "art/cena-interior",
+     "arte": "helmlands/oficina",
      "opcoes": [
       {
        "id": "descer",
@@ -4159,7 +4176,7 @@ export const GAME_CONTRACT = {
     "oficina-2": {
      "titulo": "A Sala das Chaves",
      "atos": [],
-     "arte": "helmlands/forja",
+     "arte": "helmlands/oficina",
      "opcoes": [
       {
        "id": "ler",
@@ -4180,7 +4197,7 @@ export const GAME_CONTRACT = {
     "oficina-3": {
      "titulo": "O Zelador",
      "atos": [],
-     "arte": "art/cena-interior",
+     "arte": "helmlands/oficina",
      "opcoes": [
       {
        "id": "lutar",
@@ -4196,7 +4213,7 @@ export const GAME_CONTRACT = {
     "oficina-4": {
      "titulo": "A Roda que Não Para",
      "atos": [],
-     "arte": "helmlands/forja",
+     "arte": "helmlands/oficina",
      "opcoes": [
       {
        "id": "manter",
@@ -4222,7 +4239,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/forja",
+     "arte": "helmlands/oficina",
      "opcoes": [
       {
        "id": "continuar",
@@ -4241,7 +4258,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-carvalho",
+     "arte": "helmlands/pat",
      "opcoes": [
       {
        "id": "proibir",
@@ -4265,7 +4282,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "helmlands/conselho",
+     "arte": "helmlands/lad",
      "opcoes": [
       {
        "id": "perdao",
@@ -4291,7 +4308,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "helmlands/contrato",
+     "arte": "helmlands/lad",
      "opcoes": [
       {
        "id": "queimar",
@@ -4310,7 +4327,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cavaleiro-moinho",
+     "arte": "helmlands/drg",
      "opcoes": [
       {
        "id": "assinar",
@@ -4334,7 +4351,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "art/cavaleiro-moinho",
+     "arte": "helmlands/drg",
      "opcoes": [
       {
        "id": "pagar",
@@ -4356,7 +4373,7 @@ export const GAME_CONTRACT = {
     "vinte-e-dois": {
      "titulo": "Os Vinte e Dois",
      "atos": [],
-     "arte": "helmlands/tratado",
+     "arte": "helmlands/leg",
      "opcoes": [
       {
        "id": "fileiras",
@@ -4378,7 +4395,7 @@ export const GAME_CONTRACT = {
     "missao-aldren-2": {
      "titulo": "O Homem que Mediu",
      "atos": [],
-     "arte": "helmlands/aldren",
+     "arte": "helmlands/gpo",
      "opcoes": [
       {
        "id": "portao",
@@ -4412,7 +4429,7 @@ export const GAME_CONTRACT = {
     "missao-ulisses-2": {
      "titulo": "Onde Está Blip?",
      "atos": [],
-     "arte": "helmlands/ulisses",
+     "arte": "helmlands/mat",
      "opcoes": [
       {
        "id": "procurar",
@@ -4429,7 +4446,7 @@ export const GAME_CONTRACT = {
     "missao-corvin-2": {
      "titulo": "O Velho Dracohorn",
      "atos": [],
-     "arte": "helmlands/corvin",
+     "arte": "helmlands/gan",
      "opcoes": [
       {
        "id": "ficar",
@@ -4474,6 +4491,75 @@ export const GAME_CONTRACT = {
        "id": "mentir",
        "nome": "Usar o espelho para dar uma ordem falsa",
        "marca": "espelho-falso"
+      }
+     ]
+    },
+    "expedicao": {
+     "titulo": "A ordem sem selo",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/conselho",
+     "opcoes": [
+      {
+       "id": "unir",
+       "nome": "Dar a Alusair o comando das patrulhas",
+       "marca": "patrulhas-reais"
+      },
+      {
+       "id": "casas",
+       "nome": "Negociar com os senhores"
+      }
+     ]
+    },
+    "resistencia": {
+     "titulo": "O sinal da cisterna",
+     "atos": [],
+     "arte": "helmlands/queda",
+     "opcoes": [
+      {
+       "id": "armar",
+       "nome": "Enviar ferramentas e armas",
+       "marca": "rede-armada"
+      },
+      {
+       "id": "acolher",
+       "nome": "Abrir uma rota de fuga",
+       "marca": "rede-abrigo"
+      }
+     ]
+    },
+    "bairros": {
+     "titulo": "As ruas recuperadas",
+     "atos": [],
+     "arte": "helmlands/retomada",
+     "opcoes": [
+      {
+       "id": "templo",
+       "nome": "Desobstruir o caminho dos templos",
+       "marca": "templo-livre"
+      },
+      {
+       "id": "mercado",
+       "nome": "Recuperar o mercado",
+       "marca": "mercado-livre"
+      }
+     ]
+    },
+    "restauro": {
+     "titulo": "O regresso",
+     "atos": [],
+     "arte": "helmlands/retomada",
+     "opcoes": [
+      {
+       "id": "obras",
+       "nome": "Financiar os reparos e receber os refugiados",
+       "marca": "reconstruiu"
+      },
+      {
+       "id": "abrigos",
+       "nome": "Manter as famílias em segurança fora da cidade",
+       "marca": "reparos-pendentes"
       }
      ]
     }

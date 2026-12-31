@@ -38,15 +38,15 @@
     for (const f in F.FRENTES) c.frentes[f] = { pressao: F.FRENTES[f].comeca || 0, ativa: !F.FRENTES[f].desde || F.FRENTES[f].desde <= 1 };
     for (const k in CARTAS) if (CARTAS[k].acaso && sorte(c) * 100 >= CARTAS[k].acaso) c.vistas[k] = 0; // esta partida não terá este acontecimento
     const g = o.general && D.GENERAIS[o.general] ? o.general : Object.keys(D.GENERAIS)[0]; entrar(c, g, F.COMECO.lugar, D.GENERAIS[g].frente.esq); c.primeiro = g;
-    const m = D.GENERAIS[g].frente.comeco; if (m) aplicar(c, m, { ex: c.exercitos[0] }, []); (F.COMECO.fila || []).forEach(id => { c.vistas[id] = c.dia; c.fila.push({ carta: id }); }); abrirCartas(c, []); return c;
+    const m = D.GENERAIS[g].frente.comeco; if (m) aplicar(c, m, { ex: c.exercitos[0] }, []); (F.COMECO.fila || []).forEach(id => { c.vistas[id] = c.dia; c.fila.push({ carta: id }); }); abrirCartas(c, []); cronica(c); return c;
   }
   function entrar(c, g, em, esq) { // general novo com a sua tropa; sem vaga, fica na reserva
     c.generais[g] = c.generais[g] || { nivel: 1, xp: 0, melhorias: [], pendentes: 0, vigor: 0, ferido: 0 }; const q = c.generais[g]; q.vigor = vigorMax(c, g); q.fora = null; esq = esq.map(e => [hoje(c, e[0]), e[1]]);
     if (c.exercitos.length < vagas(c)) return exercito(c, g, em, esq.map(e => e.slice())); esq.forEach(e => somar(c.lugares[em].guarn, e[0], e[1])); return null;
   }
-  const exercito = (c, g, em, esq) => { const x = { id: c.prox++, general: g, em, via: null, rota: [], esq, prov: G.provisoes, moral: 60, fadiga: 0, preso: 0 }; c.exercitos.push(x); return x; };
+  const exercito = (c, g, em, esq) => { if(c.exercitos.length>=6 || c.exercitos.some(x=>x.general===g)) return null; const x = { id: c.prox++, general: g, em, via: null, rota: [], esq, prov: G.provisoes, moral: 60, fadiga: 0, preso: 0 }; c.exercitos.push(x); return x; };
   const exDe = (c, id) => c.exercitos.find(x => x.id === id) || null, noLugar = (c, id) => c.exercitos.filter(x => !x.via && x.em === id), colunasEm = (c, id) => c.colunas.filter(x => !x.via && x.em === id);
-  const vagas = c => Math.min(G.maxExercitos, atoDe(c).vagas + (c.vagaExtra || 0));
+  const vagas = c => Math.min(6, G.maxExercitos, atoDe(c).vagas + (c.vagaExtra || 0));
   const emReserva = c => Object.keys(c.generais).filter(g => !c.generais[g].fora && !c.exercitos.some(x => x.general === g));
 
   /* ---------- Generais ---------- */
@@ -119,7 +119,7 @@
       else if (k === 'cerco') ok = lista(v).some(l => !!c.lugares[l].cerco); else if (k === 'pistas') ok = Object.keys(v).every(t => pistasDe(c, t) >= v[t]);
       else if (k === 'casa') ok = Object.keys(v).every(h => c.casas[h] >= v[h]); else if (k === 'casaMenor') ok = Object.keys(v).every(h => c.casas[h] < v[h]);
       else if (k === 'lei') ok = lista(v).some(l => c.leis[l]); else if (k === 'semLei') ok = !lista(v).some(l => c.leis[l]);
-      else if (k === 'obra') ok = lista(v).some(o => temObra(c, ...o.split('@'))); else if (k === 'general') ok = lista(v).some(g => c.exercitos.some(y => y.general === g)); else if (k === 'comanda') ok = !!x && lista(v).includes(x.general); else if (k === 'semGeneral') ok = !lista(v).some(g => c.generais[g]);
+      else if (k === 'obra') ok = lista(v).some(o => temObra(c, ...o.split('@'))); else if (k === 'general') ok = lista(v).some(g => c.exercitos.some(y => y.general === g) && !c.generais[g].fora && !c.generais[g].ferido); else if (k === 'comanda') ok = !!x && lista(v).includes(x.general); else if (k === 'semGeneral') ok = !lista(v).some(g => c.generais[g]);
       else if (k === 'exercitoEm') ok = lista(v).some(l => noLugar(c, l).length); else if (k === 'exercitos') ok = c.exercitos.length >= v; else if (k === 'vaga') ok = (c.exercitos.length < vagas(c)) === v; else if (k === 'homens') ok = !!x && homens(x.esq) >= v; else if (k === 'forca') ok = !!x && valorDe(x.esq) >= v;
       else if (k === 'fonte') ok = lista(v).some(f => (c.fontes || []).some(z => z.id === f)); else if (k === 'laco') ok = Object.keys(v).every(g => ((c.laco || {})[g] || 0) >= v[g]); else if (k === 'viva') ok = lista(v).some(t => tropaTotal(c, t) > 0);
       else if (k === 'primeiro') ok = lista(v).includes(c.primeiro); else if (k === 'sobrevive') ok = sobrevivencia(c) >= v; else if (k === 'sobreviveMenos') ok = sobrevivencia(c) < v; else if (k === 'aliadas') ok = Object.keys(F.CASAS).filter(h => F.CASAS[h].nobre && c.casas[h] >= 65).length >= v;
@@ -145,7 +145,7 @@
       else if (k === 'pista') lista(v).forEach(p => { if (!F.PISTAS[p]) throw new Error(`Pista desconhecida: ${p}`); if (!c.pistas.includes(p)) { c.pistas.push(p); ev.push({ t: 'pista', id: p }); } });
       else if (k === 'tropas') for (const t in v) receber(c, alvo, em, t, v[t], ev); else if (k === 'guarn') { for (const l in v) if (c.lugares[l].dono !== 1) for (const t in v[l]) somar(c.lugares[l].guarn, hoje(c, t), v[l][t]); }
       /* companhia: tropa única, que não se recruta e não volta se cair. fonte: um lugar que manda tropa ou recurso enquanto for nosso */
-      else if (k === 'companhia') lista(v).forEach(t => { if (c.marcas['tem:' + t]) return; c.marcas['tem:' + t] = c.dia; const dono = U[t].chefia && c.exercitos.find(y => y.general === U[t].chefia); receber(c, alvo || dono || null, alvo || !dono ? em : dono.em, t, U[t].companhia, ev); anotar(c, `${U[t].nome} agora ${U[t].companhia > 1 ? 'lutam' : 'luta'} ao nosso lado.`, em); ev.push({ t: 'companhia', id: t }); });
+      else if (k === 'companhia') lista(v).forEach(t => { if (c.marcas['tem:' + t] || c.marcas['perdeu:'+t] || (t==='drg'&&c.marcas['dragao-liberado'])) return; c.marcas['tem:' + t] = c.dia; const dono = U[t].chefia && c.exercitos.find(y => y.general === U[t].chefia); receber(c, alvo || dono || null, alvo || !dono ? em : dono.em, t, U[t].companhia, ev); anotar(c, `${U[t].nome} agora ${U[t].companhia > 1 ? 'lutam' : 'luta'} ao nosso lado.`, em); ev.push({ t: 'companhia', id: t }); });
       else if (k === 'fonte') lista(v).forEach(f => { c.fontes = (c.fontes || []).filter(z => z.id !== f.id).concat(Object.assign({}, f, { tropa: f.tropa && hoje(c, f.tropa), em: f.em || em, desde: c.dia })); });
       else if (k === 'tiraFonte') { c.fontes = (c.fontes || []).filter(z => !lista(v).includes(z.id)); } else if (k === 'vira') { for (const t in v) converter(c, t, v[t]); }
       else if (k === 'sai') lista(v).forEach(t => { c.exercitos.forEach(x => { const n = quantos(x.esq, t); if (n) { somar(x.esq, t, -n); if (!x.esq.length) x.esq.push(['mil', 1]); } }); for (const l of IDS) if (c.lugares[l].dono !== 1) somar(c.lugares[l].guarn, t, -quantos(c.lugares[l].guarn, t)); delete c.marcas['tem:' + t]; c.marcas['partiu:' + t] = c.dia; });
@@ -156,11 +156,22 @@
       else if (k === 'moral') { if (alvo) alvo.moral = lim(alvo.moral + v, 0, 100); } else if (k === 'moralTodos') c.exercitos.forEach(y => { y.moral = lim(y.moral + v, 0, 100); }); else if (k === 'fadiga') { if (alvo) alvo.fadiga = lim(alvo.fadiga + v, 0, 100); }
       else if (k === 'xp') { if (alvo) ganharXp(c, alvo.general, v, ev); } else if (k === 'preso') { if (alvo) { alvo.preso = Math.max(alvo.preso, v); alvo.rota = []; } } else if (k === 'prov') { if (alvo) alvo.prov = Math.min(G.provisoes * 2, alvo.prov + v); }
       else if (k === 'gere') lista(v).forEach(l => { if (!c.lugares[l].gere) { c.lugares[l].gere = true; ev.push({ t: 'gere', em: l }); } }); else if (k === 'dono') for (const l in v) { if (v[l] === 0) libertar(c, l, ev); else { Object.assign(c.lugares[l], { dono: v[l], deposito: 0, cerco: null }); if (v[l] === 1) c.marcas['caiu:' + l] = c.dia; } }
-      else if (k === 'perdeCivis') for (const l in v) perderCivis(c, l, v[l]); else if (k === 'evacua') lista(v).forEach(l => { const local = c.lugares[l];
+      else if(k==='viaEvacuacao') continue; else if (k === 'perdeCivis') for (const l in v) perderCivis(c, l, v[l]); else if(k==='regresso'){
+        const l=c.lugares[v], d=cronica(c).destinos[v];
+        if(d&&l.dono===0&&!l.cerco&&!d.volta){l.pop+=d.pessoas;l.evacuados=0;d.volta=c.dia;anotar(c,d.pessoas+' moradores regressaram a '+LUG[v].nome+'.',v);}
+      } else if(k==='miliciaCasas'){
+        const casas=new Set(IDS.filter(i=>c.lugares[i].dono===0 && LUG[i].casa && c.casas[LUG[i].casa]>=40).map(i=>LUG[i].casa));
+        const n=casas.size;
+        if(n)aplicar(c,{tropas:{lan:4*n,arq:2*n}},x,ev);
+        anotar(c,'Casas que atenderam à convocação: '+([...casas].map(h=>F.CASAS[h]?.nome||h).join(', ')||'nenhuma')+'.');
+      } else if (k === 'evacua') lista(v).forEach(l => { const local = c.lugares[l];
         if (local.dono === 1 || c.marcas['evacuou:' + l]) return;
         if (local.evacuados !== undefined) return;
         local.evacuados = Math.round(local.pop * .85);
         local.pop -= local.evacuados;
+        const via=ef.viaEvacuacao||'estrada';
+        const destino=via==='portal'?'Suzail':l!=='eveningstar'&&c.lugares.eveningstar.dono===0&&!c.lugares.eveningstar.cerco?'Eveningstar':'Suzail';
+        cronica(c).destinos[l]={via,destino,pessoas:local.evacuados,dia:c.dia};
         c.marcas['evacuou:' + l] = c.dia;
         anotar(c, LUG[l].nome + ' — ' + local.evacuados + ' moradores retirados. Restam ' + local.pop + '.', l); }); else if (k === 'muro') for (const l in v) c.lugares[l].muro = Math.max(0, Math.min(muroMax(c, l), c.lugares[l].muro + v[l]));
       else if (k === 'pressao') for (const f in v) c.frentes[f].pressao = lim(c.frentes[f].pressao + v[f], 0, 99); else if (k === 'frente') for (const f in v) { c.frentes[f].ativa = v[f]; c.frentes[f].fechada = !v[f]; }
@@ -172,7 +183,7 @@
       else if (k === 'promessa') c.promessas.push(Object.assign({ id: v.id, ate: c.dia + v.dias }, { cumpre: v.cumpre, sim: v.sim, nao: v.nao })); else if (k === 'lei') { c.leis[v] = c.dia; } else if (k === 'semLei') lista(v).forEach(l => { delete c.leis[l]; });
       else if (k === 'obra') { const [o, l] = v.split('@'), i = vagasObra(c, l, o)[0]; if (i >= 0) c.lugares[l].obras[i] = { id: o }; } else if (k === 'vagaExtra') c.vagaExtra = (c.vagaExtra || 0) + v;
       else if (k === 'batalha') c.batalhas.push({ tipo: 'carta', em, ex: alvo ? [alvo.id] : [], esq: v.esq ? v.esq.map(e => e.slice()) : compor(c, v.valor * escala(c) * (1 - lista(v.alivio).reduce((t, a) => t + (vale(c, a.se, alvo) ? a.pct : 0), 0) / 100), v.tema || 'grodd'), nome: v.nome, sim: v.sim, nao: v.nao, final: v.final, semente: inteiro(c, 1, 1e9), carta: x.carta });
-      else if (k === 'ato') { if (v > c.ato) virarAto(c, v, ev); } else if (k === 'fim') { c.fim = c.fim || { rota: v, dia: c.dia }; ev.push({ t: 'fim' }); } else if (k === 'diario') anotar(c, v); else throw new Error(`Efeito desconhecido: ${k}`);
+      else if (k === 'ato') { if (v > c.ato) virarAto(c, v, ev); } else if (k === 'fim') { if(c.ato<5)continue; c.fim = c.fim || { rota: v, dia: c.dia }; ev.push({ t: 'fim' }); } else if (k === 'diario') anotar(c, v); else throw new Error(`Efeito desconhecido: ${k}`);
     }
   }
   const baseViva = c => G.bases.find(b => c.lugares[b].dono === 0) || IDS.find(k => c.lugares[k].dono === 0 && c.lugares[k].gere) || IDS.find(k => c.lugares[k].dono === 0 && LUG[k].pop) || null;
@@ -181,33 +192,177 @@
 
   /* ---------- Cartas ---------- */
   const variante = (c, t, x) => { if (typeof t === 'string') return t; if (Array.isArray(t)) { const v = t.find(q => typeof q === 'string' || vale(c, q.se, x)); return typeof v === 'string' ? v : v ? v.texto : ''; } return ''; };
+  // Os fatos são gravados nas marcas. O resumo também atende aos salvamentos anteriores.
+  function cronica(c) {
+    const m=c.marcas, a=c.lugares.arabel;
+    const r=c.cronica || (c.cronica={destinos:{},comandos:{},groddMapa:{pos:0,visitados:[0]}});
+    r.nalavara=m['op-nome']?'reconciliada':m['op-dragoa']?'morta':m['perguntou-nome']?'identificada':'ativa';
+    r.grodd=m['op-paz']?'tratado':m['op-cilada']?'emboscada':m['op-nome']?'retirada':'em guerra';
+    r.arabel=a.dono===1?'ocupada':a.cerco?'cercada':m.reconstruiu?'reconstruída':m['retomou:arabel']?'retomada':'livre';
+    for(const g of Object.keys(D.GENERAIS)){
+      const y=c.generais[g];
+      r.comandos[g]=!y?'ausente':y.fora?'afastado':y.ferido?'ferido':c.exercitos.some(x=>x.general===g)?'em campo':'reserva';
+    }
+    for(const k of IDS){
+      const l=c.lugares[k];
+      if(m['evacuou:'+k] && l.evacuados===undefined){l.evacuados=Math.round(l.pop*.85);l.pop-=l.evacuados;}
+      if(l.evacuados && !r.destinos[k]) r.destinos[k]={destino:'Suzail',pessoas:l.evacuados,via:'estrada'};
+    }
+    return r;
+  }
+  function coerente(c,id) {
+    const m=c.marcas, a=c.lugares.arabel;
+    if (!CARTAS[id]) return false;
+    if (/^(cacada|tratado|muralhas|ultima-coluna|desfecho|conselho-final|vespera)/.test(id) && c.ato<5) return false;
+    if (/^cacada/.test(id) && (m['op-nome']||m['op-dragoa']||m['deixou-dragoa'])) return false;
+    if (['tratado','hask2','porta','vinte-e-dois'].includes(id) && (m['op-paz']||m['op-cilada']||m['op-nome'])) return false;
+    if (['credor2','dedos-contrato'].includes(id)) return !!m['divida-ambruar'];
+    if (id==='desfecho') return !!m.op && !m['quer-retirada-pendente'];
+    if (id==='ultima-coluna') return !!m['quer-retirada'] && !m['virou-na-curva'];
+    if (id==='muralhas'||id==='muralhas2') return !m['op-muralhas'] && !m['caiu:arabel'] && a.dono===0;
+    if (id==='chave') return a.dono===0 && !m['op-reconquista'];
+    if (['queda','resistencia'].includes(id)) return a.dono===1;
+    if (['bairros','restauro','praca','milagre','faxina','promessa'].includes(id)) return a.dono===0;
+    if (id==='buscar-mago') return !!m['mago-sumiu']&&!m['mago-salvo'];
+    if (id.startsWith('flagelo')) return !m['venceu-'+id]&&!m['op-nome'];
+    if (id==='ssarkhun-conta') return !!tropaTotal(c,'drg')&&!m['dragao-liberado']&&!m['dragao-pago'];
+    if (id.startsWith('oficina-') && id!=='oficina-nomes' && (m['vorik-ligada']||m['vorik-entregue']||m['vorik-quebrada'])) return false;
+    if (id==='oficina-4') return !!m['zelador-caiu'];
+    if (id==='oficina-2') return !!m['oficina-desceu'];
+    if (id==='oficina-nomes') return (c.fontes||[]).some(f=>f.id==='vorik');
+    if (id.startsWith('missao-')) {
+      const g=id.split('-')[1], y=c.generais[g];
+      return !!y&&!y.fora&&!y.ferido&&c.exercitos.some(x=>x.general===g);
+    }
+    return true;
+  }
+  function filtrar(c) {
+    c.fila=c.fila.filter(f=>!f.carta || (coerente(c,f.carta) && (!f.ex || !!exDe(c,f.ex))));
+    for(const id of Object.keys(c.abertas)) if(!coerente(c,id)) delete c.abertas[id];
+  }
+  function regresso(c,k){
+    if(!IDS.includes(k)||c.fim||pendencia(c))return false;
+    const d=cronica(c).destinos[k],l=c.lugares[k];
+    if(!d||d.volta||l.dono!==0||l.cerco||!ligados(c).has(k)||colunasEm(c,k).length)return false;
+    if(k==='arabel'&&c.marcas['caiu:arabel']&&!c.marcas.reconstruiu){
+      if(!c.marcas['reparos-pendentes']||c.material<45)return false;
+      aplicar(c,{material:-45,muro:{arabel:35},marca:'reconstruiu',tira:'reparos-pendentes'},{},[]);
+    }
+    aplicar(c,{regresso:k},{},[]);
+    return !!d.volta;
+  }
+  function campanhasDoDia(c,ev) {
+    if(!F.FLAGELOS) return;
+    const m=c.marcas, r=cronica(c);
+    for(const d of Object.values(r.destinos))if(!d.volta&&d.destino==='Eveningstar'&&c.lugares.eveningstar.dono===1){
+      d.destino='Suzail';anotar(c,'A escolta levou '+d.pessoas+' refugiados de Eveningstar para Suzail.');
+    }
+    F.FLAGELOS.forEach(([nome,em,,recurso,n],i)=>{
+      const id='flagelo'+i;
+      if(!m.profecia||m['op-nome']||m['venceu-'+id]) return;
+      if(!m['inicio-'+id] && (c.abertas[id]||c.vistas[id])) m['inicio-'+id]=c.dia;
+      const d=c.dia-m['inicio-'+id];
+      if(d>0 && d%10===0 && c.lugares[em].dono===0){
+        aplicar(c,{[recurso]:-n},{},ev);
+        anotar(c,nome+' atingiu '+LUG[em].nome+'. Perda de '+n+' de '+(F.RECURSOS[recurso]?.nome || (recurso==='legit'?'legitimidade':'esperança')).toLowerCase()+'.',em);
+      }
+    });
+    for(const t in U) if(m['perdeu:'+t]&&!m['luto:'+t]){
+      m['luto:'+t]=c.dia;
+      const g=U[t].chefia;
+      if(g) aplicar(c,{laco:{[g]:-1}},{},ev);
+      anotar(c,'O conselho retirou da ordem de batalha o estandarte de '+U[t].nome+'.');
+    }
+    if(r.arabel==='ocupada' && m['rede-armada'] && c.dia%5===0){
+      const gu=c.lugares.arabel.guarn.find(e=>e[1]>1);
+      if(gu){gu[1]--;anotar(c,'A resistência interceptou uma patrulha no mercado.','arabel');}
+    }
+  }
+  const distritos=[
+    ['Arco de entrada','O caminho para o semiplano atravessa uma fenda na rocha.',[1,2],{}],
+    ['Cisternas de Sana','Sana quer água para as famílias. Entregar víveres garante passagem.',[0,3,4],{comida:-35,casa:{grodd:8},marca:'apoio-sana'}],
+    ['Quartéis de Rord','Rord aceita uma troca de mapas para preservar a guarda da cidade.',[0,4,5],{ouro:-25,pressao:{porta:-20},marca:'apoio-rord'}],
+    ['Oficinas dos cativos','Retire os prisioneiros pela galeria de serviço. Doze se oferecem para a milícia.',[1,6],{material:-15,tropas:{mil:12},marca:'resgate-grodd'}],
+    ['Galeria dos mercadores','Os carregadores de Urm exigem garantias para voltar ao mercado.',[1,2,6],{ouro:-30,casa:{grodd:6},marca:'apoio-urm'}],
+    ['Arsenal de Pake','Pake entrega a chave do tesouro em troca de aço para as patrulhas.',[2,6],{material:-25,marca:'apoio-pake'}],
+    ['Câmara da Coroa','A Coroa de Ferro já não garante obediência. Ela ainda abre o salão dos generais.',[3,4,5,7],{marca:'coroa-ferro'}],
+    ['Palácios do conselho','Os três corpos vistos nas Helmlands são divisões de campanha. Em Grodd, cada general conserva sua própria guarda.',[6],{}]
+  ];
+  function ordemGrodd(c,i,voto){
+    if(!Number.isInteger(i)||!distritos[i]||c.ato<4||c.fim||pendencia(c))return false;
+    const r=cronica(c),g=r.groddMapa,m=c.marcas;
+    if(r.grodd!=='em guerra'||!m['achou:porta'])return false;
+    const x=c.exercitos.find(y=>!y.via&&!y.preso&&y.em==='porta');
+    if(!x)return false;
+    let ef={};
+    if(voto){
+      if(g.pos!==7||i!==7||m.sucessao||!m['coroa-ferro'])return false;
+      if(voto==='civil'&&(m['apoio-sana']||m['apoio-urm']))ef={casa:{grodd:18},marca:['sucessao','sucessao-civil']};
+      else if(voto==='militar'&&(m['apoio-pake']||m['apoio-rord']))ef={frente:{porta:false},marca:['sucessao','sucessao-militar']};
+      else return false;
+    }else{
+      if(!distritos[g.pos][2].includes(i))return false;
+      if(!g.visitados.includes(i))ef=distritos[i][3];
+      for(const k of ['ouro','material','comida'])if(c[k]+(ef[k]||0)<0)return false;
+      if(!g.visitados.includes(i))g.visitados.push(i);
+      g.pos=i;
+    }
+    aplicar(c,{...ef,preso:1},{ex:x,em:'porta'},[]);
+    anotar(c,voto?'Grodd escolheu um governo '+voto+'.':'Expedição de Grodd • '+distritos[i][0],'porta');
+    return true;
+  }
+
   function abrirCartas(c, ev) {
-    c.agenda.filter(a => a.dia <= c.dia).forEach(a => { if (!c.vistas[a.carta] || CARTAS[a.carta].repete) por(c, a.carta, a.onde, ev); }); c.agenda = c.agenda.filter(a => a.dia > c.dia);
+    filtrar(c);
+    if(c.ato===5&&c.marcas.op&&!c.fim&&!c.marcas['quer-retirada-pendente']&&!c.vistas.desfecho&&!c.agenda.some(a=>a.carta==='desfecho')&&!c.fila.some(a=>a.carta==='desfecho')) c.agenda.push({carta:'desfecho',dia:c.dia+1});
+    for(const a of c.agenda.slice()){
+      if(a.dia>c.dia) continue;
+      if(a.carta==='desfecho' && c.ato<5) continue;
+      if(a.carta.startsWith('missao-')&&!coerente(c,a.carta)){
+        const g=c.generais[a.carta.split('-')[1]];
+        if(g&&!g.fora)continue;
+      }
+      c.agenda.splice(c.agenda.indexOf(a),1);
+      if(!coerente(c,a.carta)||c.abertas[a.carta]||c.fila.some(f=>f.carta===a.carta))continue;
+      if(!c.vistas[a.carta]||CARTAS[a.carta].repete)por(c,a.carta,a.onde,ev);
+    }
     let soltas = c.dia - c.ultimaCarta >= G.entreCartas ? 1 : 0;
-    for (const id in CARTAS) { const k = CARTAS[id]; if (c.vistas[id] !== undefined || c.abertas[id] || k.so || !k.quando || !vale(c, k.quando)) continue; if (k.em || k.ja) por(c, id, k.em, ev); else if (soltas) { soltas--; por(c, id, null, ev); } }
+    for (const id in CARTAS) { const k = CARTAS[id]; if (c.vistas[id] !== undefined || !coerente(c,id) || c.abertas[id] || k.so || !k.quando || !vale(c, k.quando)) continue; if (k.em || k.ja) por(c, id, k.em, ev); else if (soltas) { soltas--; por(c, id, null, ev); } }
   }
   function por(c, id, em, ev) {
     const k = CARTAS[id]; if (!k) throw new Error(`Carta desconhecida: ${id}`); em = em || k.em || null;
     if (em) { const l = lista(em); c.abertas[id] = { em: l, desde: c.dia, ate: k.prazo ? c.dia + Math.round(k.prazo * (dif(c).prazo || 1)) : null }; ev.push({ t: 'missao', id, em: l[0] }); const x = c.exercitos.find(y => !y.via && l.includes(y.em) && vale(c, k.chega, y)); if (x) encontrar(c, x, ev); } else { c.vistas[id] = c.dia; c.ultimaCarta = c.dia; c.fila.push({ carta: id }); ev.push({ t: 'carta', id }); }
   }
   /* Exército chega (ou já está) onde há um acontecimento aberto */
-  function encontrar(c, x, ev) { if (x.via || hostil(c, x.em)) return; for (const id in c.abertas) { const k = CARTAS[id]; if (c.abertas[id].em.includes(x.em) && vale(c, k.chega, x)) { delete c.abertas[id]; c.vistas[id] = c.dia; c.fila.push({ carta: id, ex: x.id, em: x.em }); ev.push({ t: 'carta', id }); } } }
-  function vencer(c, ev) { for (const id in c.abertas) { const a = c.abertas[id], k = CARTAS[id]; if (a.ate === null || c.dia < a.ate) continue; delete c.abertas[id]; c.vistas[id] = c.dia; if (k.vencida) { aplicar(c, k.vencida.ef || {}, { em: a.em[0] }, ev); c.marcas['tarde:' + id] = c.dia; if (k.vencida.texto) { anotar(c, variante(c, k.vencida.texto), a.em[0]); c.fila.push({ aviso: id }); } } ev.push({ t: 'vencida', id, em: a.em[0] }); } }
-  const daFila = c => { const f = c.fila[0]; return f && Object.assign({ x: f.ex ? { ex: exDe(c, f.ex), em: f.em, carta: f.carta } : { em: f.em, carta: f.carta } }, f); };
+  function encontrar(c, x, ev) { if (x.via || hostil(c, x.em)) return; for (const id in c.abertas) { const k = CARTAS[id]; if (coerente(c,id) && c.abertas[id].em.includes(x.em) && vale(c, k.chega, x)) { delete c.abertas[id]; c.vistas[id] = c.dia; c.fila.push({ carta: id, ex: x.id, em: x.em }); ev.push({ t: 'carta', id }); } } }
+  function vencer(c, ev) { for (const id in c.abertas) { const a = c.abertas[id], k = CARTAS[id]; if(!coerente(c,id)){delete c.abertas[id];continue;} if (a.ate === null || c.dia < a.ate) continue; delete c.abertas[id]; c.vistas[id] = c.dia; if (k.vencida) { aplicar(c, k.vencida.ef || {}, { em: a.em[0] }, ev); c.marcas['tarde:' + id] = c.dia; if (k.vencida.texto) { anotar(c, variante(c, k.vencida.texto), a.em[0]); c.fila.push({ aviso: id }); } } ev.push({ t: 'vencida', id, em: a.em[0] }); } }
+  const daFila = c => { filtrar(c); const f = c.fila[0]; return f && Object.assign({ x: f.ex ? { ex: exDe(c, f.ex), em: f.em, carta: f.carta } : { em: f.em, carta: f.carta } }, f); };
   /* O que está aberto na mesa agora */
   function pintura(c, k) {
     if (k.arte !== 'helmlands/arabel') return k.arte;
     const a = c.lugares.arabel;
     return 'helmlands/' + (a.dono === 1 ? 'queda' : a.cerco ? 'cerco' : c.marcas['retomou:arabel'] ? 'retomada' : 'arabel');
   }
+  const pareceres={
+    'doutrina-campo':'A besta exige menos treino. O arco longo permite mais disparos antes que a infantaria alcance a linha de tiro.',
+    'doutrina-quartel':'Os piques detêm uma carga em campo aberto. Nas ruas estreitas, os sargentos preferem a alabarda.',
+    'doutrina-estabulo':'Os templos oferecem instrução aos cavaleiros que jurarem servir a Torm. Os batedores pedem montarias leves para perseguir as colunas de Grodd.',
+    'doutrina-academia':'Os mestres propõem duas linhas de estudo. Uma turma aprende a conter um feitiço instável. A outra concentra a força do ataque no primeiro golpe.'
+  };
+  function porEscrito(c,id){
+    return pareceres[id]&&CARTAS[id].opcoes.some(o=>Object.keys(o.ef.laco||{}).some(g=>!c.generais[g]||c.generais[g].fora||c.generais[g].ferido));
+  }
   function lerCarta(c) {
     const f = daFila(c); if (!f) return null; if (f.aviso) { const k = CARTAS[f.aviso]; return { id: f.aviso, titulo: k.titulo, arte: pintura(c, k), aviso: true, texto: variante(c, k.vencida.texto), opcoes: [] }; }
     if (f.lida) return { id: f.lida.id, titulo: f.lida.titulo, arte: f.lida.arte, resposta: true, texto: f.lida.texto, opcoes: [] };
-    const k = CARTAS[f.carta], ex = f.x.ex || null; return { id: f.carta, titulo: k.titulo, arte: pintura(c, k), quem: f.carta === 'portoes' && c.lugares.arabel.dono === 1 ? 'Quartel em retirada' : k.quem, em: f.em || null, ex: ex && ex.id, texto: variante(c, k.texto, ex), fala: k.fala ? variante(c, k.fala, ex) : null, opcoes: opcoesDe(c, f) };
+    const k = CARTAS[f.carta], ex = f.x.ex || null;
+    if(porEscrito(c,f.carta))return {id:f.carta,titulo:k.titulo,quem:'Relatório dos instrutores',arte:'helmlands/contrato',texto:pareceres[f.carta],opcoes:opcoesDe(c,f).map(o=>({...o,rotulo:o.rotulo.replace(/^(Seguir|Ouvir) [^:]+: /,'Adotar ')}))};
+    return { id: f.carta, titulo: k.titulo, arte: pintura(c, k), quem: f.carta === 'portoes' && c.lugares.arabel.dono === 1 ? 'Quartel em retirada' : k.quem, em: f.em || null, ex: ex && ex.id, texto: variante(c, k.texto, ex), fala: k.fala ? variante(c, k.fala, ex) : null, opcoes: opcoesDe(c, f) };
   }
   const opcoesDe = (c, f) => { const l = lista(CARTAS[f.carta].opcoes).map((o, i) => ({ i, o })).filter(z => vale(c, z.o.se, f.x.ex)).map(z => ({ i: z.i, rotulo: variante(c, z.o.rotulo, f.x.ex), nota: z.o.nota, custo: custos(z.o), motivo: motivoOpcao(c, z.o, f.x.ex) })); if (l.length && l.every(z => z.motivo)) l.push({ i: -1, rotulo: 'Dispensar o pedido sem assumir compromisso', custo: {}, motivo: null }); return l; };
   const custos = o => { const r = {}; for (const k of ['ouro', 'material', 'comida', 'remedio', 'arcano']) if (o.ef && o.ef[k] < 0) r[k] = -o.ef[k]; if (o.ef && o.ef.preso) r.dias = o.ef.preso; return r; };
   function motivoOpcao(c, o, x) {
+    if(o.ef?.viaEvacuacao==='escolta' && !c.exercitos.some(y=>!y.via&&!y.preso&&y.em==='arabel'&&!c.lugares.arabel.cerco))return 'É preciso um exército livre em Arabel e uma saída sem cerco.';
     if (o.ef && o.ef.obra) {
       const [id, em] = o.ef.obra.split('@'), l = c.lugares[em];
       if (l.dono !== 0 || l.cerco) return 'A obra exige controle do lugar e acesso livre.';
@@ -218,7 +373,8 @@
   function decidir(c, i) {
     const f = daFila(c); if (!f) return null; const ev = []; if (f.aviso || f.lida) { c.fila.shift(); return { ev }; }
     const k = CARTAS[f.carta], ops = opcoesDe(c, f); if (!ops.length) { c.fila.shift(); aplicar(c, k.ef || {}, f.x, ev); return { ev }; }
-    const q = ops.find(z => z.i === i); if (!q || q.motivo) return null; if (i === -1) { c.fila.shift(); anotar(c, k.titulo + ' — pedido dispensado por falta de meios.'); return { ev }; } const o = k.opcoes[i]; c.fila.shift(); c.marcas[f.carta + ':' + (o.id || i)] = c.dia; const texto = o.texto ? variante(c, o.texto, f.x.ex) : null; if (o.sorteio) { let r = sorte(c) * 100; const s = o.sorteio.find(z => (r -= z.chance) < 0) || o.sorteio[o.sorteio.length - 1]; aplicar(c, o.ef || {}, f.x, ev); aplicar(c, s.ef || {}, f.x, ev); if (s.texto) c.fila.unshift({ lida: { id: f.carta, titulo: k.titulo, arte: s.arte || k.arte, texto: variante(c, s.texto, f.x.ex) } }); }
+    const q = ops.find(z => z.i === i); if (!q || q.motivo) return null; if (i === -1) { c.fila.shift(); anotar(c, k.titulo + ' — pedido dispensado por falta de meios.'); return { ev }; } const o = k.opcoes[i]; c.fila.shift();
+    if(o.ef?.viaEvacuacao==='escolta') f.x.ex=c.exercitos.find(y=>!y.via&&!y.preso&&y.em==='arabel'); c.marcas[f.carta + ':' + (o.id || i)] = c.dia; const texto = porEscrito(c,f.carta)?'O quartel confirmou a ordem. Os instrutores já começaram a treinar as companhias.':o.texto ? variante(c, o.texto, f.x.ex) : null; if (o.sorteio) { let r = sorte(c) * 100; const s = o.sorteio.find(z => (r -= z.chance) < 0) || o.sorteio[o.sorteio.length - 1]; aplicar(c, o.ef || {}, f.x, ev); aplicar(c, s.ef || {}, f.x, ev); if (s.texto) c.fila.unshift({ lida: { id: f.carta, titulo: k.titulo, arte: s.arte || k.arte, texto: variante(c, s.texto, f.x.ex) } }); }
     else { aplicar(c, o.ef || {}, f.x, ev); if (texto) c.fila.unshift({ lida: { id: f.carta, titulo: k.titulo, arte: o.arte || k.arte, texto } }); }
     anotar(c, `${k.titulo}: ${q.rotulo}`, f.em); return { ev, texto };
   }
@@ -383,7 +539,7 @@
       if (dez) { const r = recrutas(c, k), f = (.7 + c.esperanca / 160) * (c.leis.compulsorio ? 1.4 : c.leis.voluntarios ? 1.2 : 1) * (dif(c).recrutas || 1); for (const t in r) l.reserva[t] = Math.min(Math.ceil(r[t] * 2 * f), (l.reserva[t] || 0) + Math.round(r[t] * f)); } }
     if (dez) { ev.push({ t: 'leva' }); }
     for (const k in c.leis) { const d = LEIS[k] && LEIS[k].porDia; if (d) aplicar(c, d, {}, ev); } c.esperanca = lim(c.esperanca + (c.esperanca < 45 ? .15 : c.esperanca > 60 ? -.1 : 0), 0, 100); c.insatisf = lim(c.insatisf + (c.insatisf > 25 ? -.25 : 0), 0, 100);
-    c.promessas = c.promessas.filter(p => { const ok = p.cumpre && vale(c, p.cumpre); if (ok) { aplicar(c, p.sim || {}, {}, ev); c.marcas['cumpriu:' + p.id] = c.dia; ev.push({ t: 'promessa', id: p.id, ok: true }); return false; } if (c.dia >= p.ate) { aplicar(c, p.nao || {}, {}, ev); c.marcas['quebrou:' + p.id] = c.dia; ev.push({ t: 'promessa', id: p.id, ok: false }); return false; } return true; });
+    c.promessas = c.promessas.filter(p => { const ok = p.cumpre && vale(c,p.cumpre) && (!['pao','teto'].includes(p.id) || (c.dia>=p.ate && c.lugares.arabel.dono===0 && (p.id!=='teto'||c.leis.abrigos||temObra(c,'abrigo','arabel')))); if (ok) { aplicar(c, p.sim || {}, {}, ev); c.marcas['cumpriu:' + p.id] = c.dia; ev.push({ t: 'promessa', id: p.id, ok: true }); return false; } if (c.dia >= p.ate) { aplicar(c, p.nao || {}, {}, ev); c.marcas['quebrou:' + p.id] = c.dia; ev.push({ t: 'promessa', id: p.id, ok: false }); return false; } return true; });
   }
   function cercoDoDia(c, k, ev) {
     const l = c.lugares[k], q = c.colunas.find(z => z.id === l.cerco.coluna); if (!q || q.via || q.em !== k) { l.cerco = null; return; } l.cerco.dias++; l.muro -= Math.min(G.cercoMax, G.cercoBase + valorDe(q.esq) / G.cercoValor); const abastecida = l.deposito > 0;
@@ -415,14 +571,14 @@
       if (dias) anotar(c, 'Passaram-se ' + dias + ' dias entre as campanhas.');
     } c.marcas['ato' + n] = c.dia; ev.push({ t: 'ato', n }); anotar(c, `Ato ${n}: ${A.nome}.`); for (const id in c.abertas) if (!vale(c, { ato: CARTAS[id].atos || lista((CARTAS[id].quando || {}).ato || n) })) { const k = CARTAS[id]; delete c.abertas[id]; c.vistas[id] = c.dia; if (k.vencida) aplicar(c, k.vencida.ef || {}, { em: k.em }, ev); c.marcas['tarde:' + id] = c.dia; } if (A.ef) aplicar(c, A.ef, {}, ev); lista(A.entrada).forEach(i => { if (!c.vistas[i]) { c.vistas[i] = c.dia; c.fila.push({ carta: i }); } }); }
   function conferirAto(c, ev) { const A = F.ATOS[c.ato]; if (!A || c.fim || c.diaAto < (atoDe(c).minimo || 1)) return; if (vale(c, A.quando) || c.diaAto >= atoDe(c).maximo) virarAto(c, c.ato + 1, ev); }
-  function conferirFim(c, ev) { if (c.fim) return; if (!c.exercitos.length && !emReserva(c).some(g => IDS.some(k => c.lugares[k].dono === 0 && homens(c.lugares[k].guarn) > 9))) { exercito(c, c.primeiro, G.bases[0], [['mil', 1]]); c.fim = { rota: 'perdida', dia: c.dia }; ev.push({ t: 'fim' }); } /* resta o nome de quem comandou */ else if (c.ato === F.ATOS.length && c.diaAto > atoDe(c).maximo) { c.fim = { rota: 'tempo', dia: c.dia }; ev.push({ t: 'fim' }); } }
+  function conferirFim(c, ev) { if (c.fim) return; if (c.ato===5 && !c.exercitos.length && !emReserva(c).some(g => IDS.some(k => c.lugares[k].dono === 0 && homens(c.lugares[k].guarn) > 9))) { c.fim = { rota: 'perdida', dia: c.dia }; ev.push({ t: 'fim' }); } /* resta o nome de quem comandou */ else if (c.ato === F.ATOS.length && c.diaAto > atoDe(c).maximo) { c.fim = { rota: 'tempo', dia: c.dia }; ev.push({ t: 'fim' }); } }
   function avancarDia(c) {
-    if (pendencia(c)) return null; const ev = []; c.dia++; c.diaAto++; diaDosExercitos(c, ev); diaInimigo(c, ev); diaDeCasa(c, ev); diaDasFontes(c, ev); vencer(c, ev); conferirAto(c, ev); if (!c.fim) abrirCartas(c, ev); c.exercitos.forEach(x => encontrar(c, x, ev)); conferirFim(c, ev); return ev;
+    if (pendencia(c)) return null; const ev = []; c.dia++; c.diaAto++; diaDosExercitos(c, ev); diaInimigo(c, ev); diaDeCasa(c, ev); campanhasDoDia(c,ev); diaDasFontes(c, ev); vencer(c, ev); conferirAto(c, ev); if (!c.fim) abrirCartas(c, ev); c.exercitos.forEach(x => encontrar(c, x, ev)); conferirFim(c, ev); return ev;
   }
   /* Isto pede decisão e interrompe o avanço de vários dias */
   const PARA = ['batalha', 'carta', 'cerco', 'caiu', 'chegou', 'avistada', 'missao', 'obra', 'fome', 'semProvisao', 'ato', 'general', 'fim', 'pressao', 'companhia', 'perdeu'];
   function avancar(c, max) { const r = []; for (let i = 0; i < (max || 10); i++) { const ev = avancarDia(c); if (!ev) break; r.push(ev); if (pendencia(c) || ev.some(e => PARA.includes(e.t))) break; } return r; }
-  function pendencia(c) { return c.fim ? 'fim' : c.fila.length ? 'carta' : c.batalhas.length ? 'batalha' : melhoriaPendente(c) ? 'nivel' : null; }
+  function pendencia(c) { if(!c.fim)filtrar(c); return c.fim ? 'fim' : c.fila.length ? 'carta' : c.batalhas.length ? 'batalha' : melhoriaPendente(c) ? 'nivel' : null; }
 
   /* ---------- Calendário ---------- */
   function dataDe(c, dia) { const K = F.CALENDARIO; let d = (dia === undefined ? c.dia + c.salto : dia) - 1 + K.comeco, a = K.ano; const n = K.meses.length * 30; a += Math.floor(d / n); d = ((d % n) + n) % n; const m = Math.floor(d / 30); return { dia: d % 30 + 1, mes: m, ano: a, texto: `${d % 30 + 1} de ${K.meses[m].nome}, ${a}` }; }
@@ -438,18 +594,29 @@
     const n = IDS.reduce((s,k) => s + (c.lugares[k].evacuados || 0), 0);
     return cidade + (n ? ' Os registros da frente dão conta de ' + n + ' pessoas retiradas de suas casas.' : '');
   }
-  function epilogo(c) { const t = F.FINAIS, p = t.principais.find(f => vale(c, f.quando)) || t.principais[t.principais.length - 1]; return { id: p.id, nome: p.nome, arte: pintura(c, p), texto: variante(c, p.texto) + '\n\n' + memoria(c), venceu: !!p.venceu, legados: t.legados.filter(f => f.id !== p.id && vale(c, f.quando)).map(f => ({ id: f.id, nome: f.nome, texto: variante(c, f.texto) })), ecos: t.ecos.filter(e => vale(c, e.quando)).map(e => ({ id: e.id, titulo: e.titulo, texto: variante(c, e.texto) })), numeros: Object.assign({ dias: c.dia, sobrevivencia: sobrevivencia(c), lugares: IDS.filter(k => LUG[k].pop && c.lugares[k].dono === 0).length, total: IDS.filter(k => LUG[k].pop).length }, c.est) }; }
+  function fecho(c,p){
+    const m=c.marcas,linhas=[];
+    if(m['sucessao-civil'])linhas.push('Sana e os intendentes assumiram a distribuição de água. A primeira assembleia reservou lugares para os moradores das galerias.');
+    if(m['sucessao-militar'])linhas.push('A guarda dos generais selou o arco por dentro. A Coroa de Ferro permaneceu em Grodd.');
+    if(m['mago-salvo'])linhas.push('Vangerdahast entregou a Tanalasta o registro da expedição. Entre as páginas havia pó de ferro das galerias.');
+    if(m.reconstruiu)linhas.push('Os cadernos da reconstrução de Arabel começam com os nomes das famílias que voltaram.');
+    const n=Object.keys(m).filter(k=>k.startsWith('venceu-flagelo')).length;
+    if(n)linhas.push('Tanalasta registrou a derrota de '+n+(n===1?' flagelo.':' flagelos.'));
+    linhas.push((['escudo','renascida','fronteira'].includes(p.id)?'Crônica do reino':'Desfecho alternativo')+' · Azoun IV sobreviveu à campanha. Em 1372 CV, Garkel pôs fim à dinastia Obarskyr. A vitória da Fendescama em Suzail abriu caminho à coroação de Mephisto Phelles.');
+    return '\n\n'+linhas.join('\n\n');
+  }
+  function epilogo(c) { const t = F.FINAIS, p = t.principais.find(f => vale(c, f.quando)) || t.principais[t.principais.length - 1]; return { id: p.id, nome: p.nome, arte: pintura(c, p), texto: variante(c, p.texto) + '\n\n' + memoria(c) + fecho(c,p), venceu: !!p.venceu, legados: t.legados.filter(f => f.id !== p.id && vale(c, f.quando)).map(f => ({ id: f.id, nome: f.nome, texto: variante(c, f.texto) })), ecos: t.ecos.filter(e => vale(c, e.quando)).map(e => ({ id: e.id, titulo: e.titulo, texto: variante(c, e.texto) })), numeros: Object.assign({ dias: c.dia, sobrevivencia: sobrevivencia(c), lugares: IDS.filter(k => LUG[k].pop && c.lugares[k].dono === 0).length, total: IDS.filter(k => LUG[k].pop).length }, c.est) }; }
 
   /* ---------- Salvar ---------- */
-  function restaurar(c) { if (!c || c.campanha !== D.ID || c.pacote !== D.VERSAO || !c.lugares || !Array.isArray(c.exercitos)) return null; c.fontes = c.fontes || []; c.doutrina = c.doutrina || {}; c.laco = c.laco || {}; /* partidas de antes das companhias */ return invariantes(c).length ? null : c; }
+  function restaurar(c) { if (!c || c.campanha !== D.ID || c.pacote !== D.VERSAO || !c.lugares || !Array.isArray(c.exercitos)) return null; c.fontes = c.fontes || []; c.doutrina = c.doutrina || {}; c.laco = c.laco || {}; cronica(c); filtrar(c); /* partidas de antes das companhias */ return invariantes(c).length ? null : c; }
   /* O que nunca pode acontecer. Devolve a lista do que estiver errado */
   function invariantes(c) {
-    const r = []; for (const k of ['ouro', 'material', 'comida', 'remedio', 'arcano']) if (!(c[k] >= 0)) r.push(`${k} negativo`); if (c.exercitos.length > G.maxExercitos) r.push('exércitos demais'); if (new Set(c.exercitos.map(x => x.general)).size !== c.exercitos.length) r.push('general repetido');
+    const r = []; for (const k of ['ouro', 'material', 'comida', 'remedio', 'arcano']) if (!(c[k] >= 0)) r.push(`${k} negativo`); if (c.exercitos.length > Math.min(6,G.maxExercitos)) r.push('exércitos demais'); if (new Set(c.exercitos.map(x => x.general)).size !== c.exercitos.length) r.push('general repetido');
     c.exercitos.forEach(x => { if (!LUG[x.em]) r.push('exército em lugar nenhum'); if (x.esq.some(e => !U[e[0]] || !Number.isInteger(e[1]) || e[1] < 1)) r.push('tropa quebrada: ' + JSON.stringify(x.esq)); if (!x.esq.length) r.push('exército vazio'); }); c.colunas.forEach(x => { if (!x.esq.length || x.esq.some(e => !Number.isInteger(e[1]) || e[1] < 1)) r.push('coluna quebrada'); });
     for (const k of IDS) { const l = c.lugares[k]; if (!l) { r.push('falta ' + k); continue; } if (l.guarn.some(e => !Number.isInteger(e[1]) || e[1] < 1)) r.push('guarnição quebrada em ' + k + JSON.stringify(l.guarn)); if (l.cerco && !c.colunas.some(q => q.id === l.cerco.coluna)) r.push('cerco sem inimigo em ' + k); if (l.obras.length !== (LUG[k].grade || 0)) r.push('grade errada em ' + k); } for (const k of ['esperanca', 'insatisf', 'legit']) if (!(c[k] >= 0 && c[k] <= 100)) r.push(k + ' fora da faixa'); return r;
   }
 
-  return { LUG, VIZ, EST, IDS, novo, vale, aplicar, variante, valorDe, homens, vagas, emReserva, exDe, noLugar, colunasEm, esquadroes, mods, vigorMax, melhoriaPendente, escolherMelhoria, caminho, motivoMarchar, marchar, parar, previsao, passo, ligados, hostil, secreto, motivoFormar, formar, motivoTrocar, trocar, juntar, dissolver, lerCarta, decidir, vistos, visivel, defesa, milicia, cfgBatalha, simular, opcoesBatalha, evitar, concluirBatalha, sortida, muroMax, custoObra, motivoObra, vagasObra, construir, cancelarObra, custoMelhora, motivoMelhorar, melhorar, fonteViva, fonteFalta, tropaTotal, hoje, demolir, reparar, recrutas, motivoRecrutar, recrutar, motivoLei, decretar, revogar, economia, avancarDia, avancar, pendencia, dataDe, inverno, epilogo, sobrevivencia, pistasDe, restaurar, invariantes, compor, forcaColuna, nome };
+  return { cronica, regresso, distritos, ordemGrodd, LUG, VIZ, EST, IDS, novo, vale, aplicar, variante, valorDe, homens, vagas, emReserva, exDe, noLugar, colunasEm, esquadroes, mods, vigorMax, melhoriaPendente, escolherMelhoria, caminho, motivoMarchar, marchar, parar, previsao, passo, ligados, hostil, secreto, motivoFormar, formar, motivoTrocar, trocar, juntar, dissolver, lerCarta, decidir, vistos, visivel, defesa, milicia, cfgBatalha, simular, opcoesBatalha, evitar, concluirBatalha, sortida, muroMax, custoObra, motivoObra, vagasObra, construir, cancelarObra, custoMelhora, motivoMelhorar, melhorar, fonteViva, fonteFalta, tropaTotal, hoje, demolir, reparar, recrutas, motivoRecrutar, recrutar, motivoLei, decretar, revogar, economia, avancarDia, avancar, pendencia, dataDe, inverno, epilogo, sobrevivencia, pistasDe, restaurar, invariantes, compor, forcaColuna, nome };
   }
   /* Faz o motor de frente responder ao que as telas comuns perguntam: título, escolha de general, salvamentos, conta, Hall e batalha.
      Os nomes são os do motor antigo (js/campanha.js) */
