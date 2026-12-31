@@ -1,6 +1,6 @@
 {
- "versao": "8a2e2d2a58e2",
- "bytes": 44718343,
+ "versao": "2bf09169d286",
+ "bytes": 44723380,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -2437,7 +2437,7 @@
    "bytes": 304876
   },
   "css/frente.css": {
-   "bytes": 16128
+   "bytes": 17802
   },
   "css/hall.css": {
    "bytes": 11365
@@ -2485,7 +2485,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 106973
+   "bytes": 108105
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2518,7 +2518,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 60482
+   "bytes": 62713
   },
   "js/ui-guia.js": {
    "bytes": 7236
