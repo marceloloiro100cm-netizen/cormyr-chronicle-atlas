@@ -375,3 +375,30 @@ test('Goblins: recuperar escolhas do catálogo sem duplicar a partida nem promov
   assert.equal((await post(b.partida.resumo.decisoes)).repetida,true);
   assert.equal((await s.service.history('credencial-ana')).partidas.length,1);
 });
+
+test('convite privado exige Google verificado e libera apenas o jogo, inclusive cookie e Hall',async()=>{
+  const s=setup(),token='credencial-estranha',email='estranha@example.test',key='gameInvites/'+email;
+  const user={uid:'estranha',email,disabled:false,emailVerified:true,providerData:[{providerId:'google.com',email}]};
+  const original=s.auth.getUser;
+  s.auth.getUser=async uid=>uid===user.uid?user:original(uid);
+  s.auth.getUserByEmail=async address=>address===email?user:null;
+  s.documents.set(key,{active:true});
+  await rejects(s.service.profile(token),'access_denied',403);
+  const id=s.auth.users.get('estranha');
+  id.email_verified=true;
+  id.firebase.sign_in_provider='password';
+  await rejects(s.service.profile(token),'access_denied',403);
+  id.firebase.sign_in_provider='google.com';
+  assert.equal((await s.service.profile(token)).novo,true);
+  const cookie=(await s.gate.openSession(token)).split(';')[0].split('=')[1];
+  assert.equal((await s.gate.byCookie(cookie)).uid,user.uid);
+  assert.equal((await s.gate.activePlayers()).has(user.uid),true);
+  const council=createFirebaseCloudReadonly({auth:s.auth,db:s.db,snapshotId:SNAP,projectId:'cormyr',enabled:true,env:{}});
+  await rejects(council.session(token),'access_denied',403);
+  user.disabled=true;
+  await rejects(s.service.profile(token),'authentication_required',401);
+  user.disabled=false;
+  s.documents.get(key).active=false;
+  await rejects(s.service.profile(token),'access_denied',403);
+  assert.equal((await s.gate.activePlayers()).has(user.uid),false);
+});

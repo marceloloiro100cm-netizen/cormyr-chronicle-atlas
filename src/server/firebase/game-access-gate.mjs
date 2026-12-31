@@ -1,7 +1,7 @@
 /**
  * Portão das Guerras Cormyrianas: quem pode abrir o jogo.
  *
- * Por decisão do proprietário, por enquanto só joga quem já tem acesso ativo ao site. A
+ * Por decisão do proprietário, jogam contas ativas no site e convidados exclusivos do jogo. A
  * conferência é a do próprio Conselho (createFirebaseCloudReadonly().session): token
  * verificado com revogação, conta não desativada, ficha de acesso ativa e senha já trocada.
  * Nada é gravado: conta desconhecida é recusada sem criar perfil nem documento.
@@ -14,7 +14,7 @@
 import {createHash} from 'node:crypto';
 import {createFirebaseCloudReadonly,CloudAccessError} from './cloud-readonly-service.mjs';
 import {readWorkspaceTable} from './workspace-import.mjs';
-import {listCurrentAccountAccess} from './operational-account-access.mjs';
+import {currentAccountAccess,listCurrentAccountAccess} from './operational-account-access.mjs';
 import {GameAccountError} from './game-rules.mjs';
 
 /** __session é o único nome de cookie que toda a borda do Firebase deixa passar. */
@@ -33,6 +33,19 @@ export function createGameGate({auth,db,snapshotId,enabled=false,publicEnabled=f
     deny('game_disabled',503);
   if(!db||typeof auth?.verifyIdToken!=='function')deny('invalid_server_configuration',503);
 
+  // Convites privados criados pelo administrador no Firestore. Não são fichas do Conselho.
+  const inviteEmail=value=>typeof value==='string'&&/^[^/@\s]+@[^/@\s]+$/.test(value)?value.toLowerCase():null;
+  const eligible=(user,email)=>user?.disabled===false&&user.emailVerified===true&&
+    inviteEmail(user.email)===email&&user.providerData?.some(p=>p.providerId==='google.com'&&inviteEmail(p.email)===email);
+  async function invited(token){
+    const email=inviteEmail(token?.email);
+    if(!email||token.email_verified!==true||token.firebase?.sign_in_provider!=='google.com'||!SAFE_UID.test(token.uid))return false;
+    const invite=await db.collection('gameInvites').doc(email).get();
+    if(invite.data()?.active!==true)return false;
+    const user=await auth.getUser(token.uid);
+    return user.uid===token.uid&&eligible(user,email)&&!(await currentAccountAccess(db,snapshotId,token.uid));
+  }
+
   /** verify: como conferir a credencial (token do login ou cookie do jogo). */
   async function admit(credential,verify){
     if(typeof credential!=='string'||credential.length<10||credential.length>10_000)deny('authentication_required',401);
@@ -47,10 +60,12 @@ export function createGameGate({auth,db,snapshotId,enabled=false,publicEnabled=f
       }catch(error){
         if(error instanceof CloudAccessError){
           if(error.status===401)deny('authentication_required',401);
-          if(error.status===403)deny('access_denied',403);
-        }
-        // Falha de leitura nunca vira permissão nem recusa definitiva.
-        deny('game_unavailable',503);
+          if(error.status===403){
+            let allowed=false;
+            try{allowed=await invited(decoded);}catch{deny('game_unavailable',503);}
+            if(!allowed)deny('access_denied',403);
+          }else deny('game_unavailable',503);
+        }else deny('game_unavailable',503);
       }
     }
     const provider=decoded?.firebase?.sign_in_provider;
@@ -100,10 +115,18 @@ export function createGameGate({auth,db,snapshotId,enabled=false,publicEnabled=f
     const [all,registry]=await Promise.all([listCurrentAccountAccess(db,snapshotId),
       readWorkspaceTable(db,snapshotId,'campaign_players').catch(()=>[])]);// sem cadastro, o Hall abre sem nome
     const name=v=>typeof v==='string'&&v.trim()&&!v.includes('@')?v.trim().slice(0,60):null;
-    return new Map(await Promise.all(all.filter(a=>a.active===true&&a.requirePasswordChange===false).map(async a=>{
+    const players=new Map(await Promise.all(all.filter(a=>a.active===true&&a.requirePasswordChange===false).map(async a=>{
       const listed=name(a.name)??name(registry.find(p=>p.user_id===a.userId&&p.id===a.playerId)?.name);
       return [a.userId,listed??name((await auth.getUser(a.userId).catch(()=>null))?.displayName)];
     })));
+    const invites=await db.collection('gameInvites').limit(100).get();
+    await Promise.all(invites.docs.map(async doc=>{
+      const email=inviteEmail(doc.id);
+      if(!email||doc.id!==email||doc.data().active!==true)return;
+      const user=await auth.getUserByEmail(email).catch(()=>null);
+      if(eligible(user,email)&&!all.some(a=>a.userId===user.uid))players.set(user.uid,null);
+    }));
+    return players;
   }
   return {publicEnabled:publicEnabled===true,byIdToken,byCookie,openSession,activePlayers};
 }
