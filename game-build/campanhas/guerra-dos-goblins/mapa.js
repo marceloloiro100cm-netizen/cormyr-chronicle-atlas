@@ -19,7 +19,7 @@ CAMPANHAS.parte('guerra-dos-goblins', { FRENTE: { MAPA: {
     {"id":"passo","nome":"Passo dos Gnolls","x":2200,"y":290,"tipo":"passagem","grade":0,"casa":null},
     {"id":"wyvernwatch","nome":"Wyvernwatch","x":2220,"y":520,"tipo":"forte","grade":4,"casa":"coroa"},
     {"id":"wingaxe","nome":"Wingaxe","x":1820,"y":600,"tipo":"vila","grade":0,"casa":"axehand"},
-    {"id":"border","nome":"Border Outpost","x":1790,"y":790,"tipo":"torre","grade":1,"casa":"coroa"},
+    {"id":"border","nome":"Posto da Fronteira","x":1790,"y":790,"tipo":"torre","grade":1,"casa":"coroa"},
     {"id":"estalagem","nome":"Estalagem Queimada","x":1570,"y":510,"tipo":"ruina","grade":0,"casa":null},
     {"id":"bospir","nome":"Bospir","x":1880,"y":985,"tipo":"vila","grade":0,"casa":"darstan"},
     {"id":"yeoman","nome":"Yeoman Bridge","x":1830,"y":1210,"tipo":"ponte","grade":0,"casa":"stonetower"},

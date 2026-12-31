@@ -1,6 +1,6 @@
 {
- "versao": "39638d8558ee",
- "bytes": 36891984,
+ "versao": "465e5367a3f4",
+ "bytes": 37764089,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -629,6 +629,102 @@
   },
   "assets/fx/teleporte.webp": {
    "bytes": 9208
+  },
+  "assets/helmlands/aldeia.webp": {
+   "bytes": 45018
+  },
+  "assets/helmlands/aldren.webp": {
+   "bytes": 31478
+  },
+  "assets/helmlands/arabel.webp": {
+   "bytes": 34992
+  },
+  "assets/helmlands/azoun.webp": {
+   "bytes": 25868
+  },
+  "assets/helmlands/brisa.webp": {
+   "bytes": 30768
+  },
+  "assets/helmlands/carroca.webp": {
+   "bytes": 28844
+  },
+  "assets/helmlands/cerco.webp": {
+   "bytes": 28480
+  },
+  "assets/helmlands/circulo.webp": {
+   "bytes": 41242
+  },
+  "assets/helmlands/conselho.webp": {
+   "bytes": 30456
+  },
+  "assets/helmlands/contrato.webp": {
+   "bytes": 35822
+  },
+  "assets/helmlands/corvin.webp": {
+   "bytes": 28322
+  },
+  "assets/helmlands/elminster.webp": {
+   "bytes": 28588
+  },
+  "assets/helmlands/forja.webp": {
+   "bytes": 28146
+  },
+  "assets/helmlands/grodd.webp": {
+   "bytes": 31446
+  },
+  "assets/helmlands/hask.webp": {
+   "bytes": 20542
+  },
+  "assets/helmlands/helena.webp": {
+   "bytes": 27824
+  },
+  "assets/helmlands/lenha.webp": {
+   "bytes": 37748
+  },
+  "assets/helmlands/myrmeen.webp": {
+   "bytes": 28424
+  },
+  "assets/helmlands/nalavara.webp": {
+   "bytes": 29662
+  },
+  "assets/helmlands/nila.webp": {
+   "bytes": 30070
+  },
+  "assets/helmlands/octus.webp": {
+   "bytes": 36708
+  },
+  "assets/helmlands/ponte.webp": {
+   "bytes": 32662
+  },
+  "assets/helmlands/queda.webp": {
+   "bytes": 30986
+  },
+  "assets/helmlands/retomada.webp": {
+   "bytes": 37282
+  },
+  "assets/helmlands/sino.webp": {
+   "bytes": 30600
+  },
+  "assets/helmlands/sombras.webp": {
+   "bytes": 24036
+  },
+  "assets/helmlands/tanalasta.webp": {
+   "bytes": 29316
+  },
+  "assets/helmlands/templo.webp": {
+   "bytes": 32408
+  },
+  "assets/helmlands/tessaril.webp": {
+   "bytes": 27022
+  },
+  "assets/helmlands/tratado.webp": {
+   "bytes": 33494
+  },
+  "assets/helmlands/trigo.webp": {
+   "bytes": 34926
+  },
+  "assets/helmlands/ulisses.webp": {
+   "bytes": 19696
   },
   "assets/icons/acampamento.svg": {
    "bytes": 935
@@ -1290,29 +1386,8 @@
   "assets/portraits/conselheiro-sabio.webp": {
    "bytes": 34800
   },
-  "assets/portraits/frente-aldren.webp": {
-   "bytes": 11064
-  },
-  "assets/portraits/frente-corvin.webp": {
-   "bytes": 11008
-  },
-  "assets/portraits/frente-elminster.webp": {
-   "bytes": 8472
-  },
-  "assets/portraits/frente-helena.webp": {
-   "bytes": 11332
-  },
-  "assets/portraits/frente-myrmeen.webp": {
-   "bytes": 7144
-  },
-  "assets/portraits/frente-ulisses.webp": {
-   "bytes": 7974
-  },
   "assets/portraits/general-arquimago.webp": {
    "bytes": 27664
-  },
-  "assets/portraits/general-capitao-deserto.webp": {
-   "bytes": 25424
   },
   "assets/portraits/general-cavaleiro.webp": {
    "bytes": 45956
@@ -1323,14 +1398,8 @@
   "assets/portraits/general-marechal.webp": {
    "bytes": 31822
   },
-  "assets/portraits/general-princesa.webp": {
-   "bytes": 35484
-  },
   "assets/portraits/general-sacerdotisa.webp": {
    "bytes": 36620
-  },
-  "assets/portraits/general-veterano.webp": {
-   "bytes": 25590
   },
   "assets/portraits/rei.webp": {
    "bytes": 30450
@@ -1897,34 +1966,34 @@
    "bytes": 7539
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
-   "bytes": 31191
+   "bytes": 33021
   },
   "campanhas/guerra-dos-goblins/ato2.js": {
-   "bytes": 29398
+   "bytes": 30546
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 18119
+   "bytes": 20233
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
-   "bytes": 13265
+   "bytes": 19083
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 14556
+   "bytes": 16232
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
-   "bytes": 4338
+   "bytes": 4424
   },
   "campanhas/guerra-dos-goblins/dados.js": {
-   "bytes": 30370
+   "bytes": 30859
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 22315
+   "bytes": 23360
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
-   "bytes": 1181
+   "bytes": 1274
   },
   "campanhas/guerra-dos-goblins/mapa.js": {
-   "bytes": 36167
+   "bytes": 36171
   },
   "campanhas/indice.js": {
    "bytes": 273
@@ -1948,7 +2017,7 @@
    "bytes": 15317
   },
   "campanhas/marcha-de-ferro/textos.js": {
-   "bytes": 93761
+   "bytes": 93867
   },
   "css/batalha.css": {
    "bytes": 4565
@@ -1984,13 +2053,13 @@
    "bytes": 3485
   },
   "js/assets-data.js": {
-   "bytes": 154970
+   "bytes": 155840
   },
   "js/audio.js": {
    "bytes": 2370
   },
   "js/batalha.js": {
-   "bytes": 47971
+   "bytes": 49612
   },
   "js/campanha.js": {
    "bytes": 92930
@@ -1999,10 +2068,10 @@
    "bytes": 1856
   },
   "js/comum-textos.js": {
-   "bytes": 25828
+   "bytes": 25987
   },
   "js/comum.js": {
-   "bytes": 16405
+   "bytes": 16589
   },
   "js/conquistas.js": {
    "bytes": 10062
@@ -2014,7 +2083,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 65408
+   "bytes": 68278
   },
   "js/jogo.js": {
    "bytes": 2926
@@ -2035,7 +2104,7 @@
    "bytes": 20106
   },
   "js/ui-batalha.js": {
-   "bytes": 71471
+   "bytes": 73695
   },
   "js/ui-carta.js": {
    "bytes": 20959
@@ -2047,7 +2116,7 @@
    "bytes": 18337
   },
   "js/ui-frente.js": {
-   "bytes": 46618
+   "bytes": 46982
   },
   "js/ui-guia.js": {
    "bytes": 7236

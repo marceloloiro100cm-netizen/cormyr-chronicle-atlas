@@ -11,17 +11,17 @@
     /* Marcas que não vêm da frase de uma opção: finais, legados e desdobramentos */
     marcas: {
       'final-nome': 'Final: O Nome Devolvido', 'final-paz': 'Final: A Paz dos Inimigos', 'final-dragoa': 'Final: Matador de Dragões', 'final-renascida': 'Final: Cidade Renascida', 'final-escudo': 'Final: Escudo de Cormyr', 'final-cinzas': 'Final: Coroa de Cinzas', 'final-cilada': 'Final: A Toalha de Mesa', 'final-fronteira': 'Final: O Que Ficou de Pé', 'final-retirada': 'Final: A Última Retirada', 'final-tempo': 'Final: A Guerra que Ficou', 'final-perdida': 'Final: Os Últimos de Arabel',
-      'legado-seis': 'Seis colunas marcharam juntas', 'legado-povo': 'O povo deu o seu nome a sete tavernas', 'legado-bandeiras': 'Quatro casas penduraram o seu estandarte', 'cativos-livres': 'Os presos de Grodd voltaram para casa', 'depois-taverna': 'Todos foram apagar o próprio nome do quadro', 'mula-promovida': 'A mula virou cabo', 'taverna-arabel': 'A Última Carroça abriu as portas em Arabel', 'riscou-nome': 'Um nome foi riscado da lista de Crag'
+      'legado-seis': 'Seis colunas permaneceram em campo', 'legado-povo': 'Sete tavernas receberam seu nome', 'legado-bandeiras': 'Quatro casas penduraram o seu estandarte', 'cativos-livres': 'Os presos de Grodd voltaram para casa', 'depois-taverna': 'Todos foram apagar o próprio nome do quadro', 'mula-promovida': 'A mula virou cabo', 'taverna-arabel': 'A Última Carroça abriu as portas em Arabel', 'riscou-nome': 'Um nome foi riscado da lista de Crag'
     },
     conquistas: [
       q('ultima-carroca', 'A Última Rodada', 'calice', 'Erga a taverna de Brisa e, na véspera do fim, lembre-se dela.', 'Fizeram fila diante do quadro para apagar os próprios nomes. O seu, quem apagou foi ela.', [VENCEU, tem('taverna-arabel'), tem('depois-taverna')]),
-      q('nome-devolvido', 'O Nome Devolvido', 'pergaminho', 'Há três delicadezas espalhadas pela guerra. Juntas, valem mais que uma espada.', 'Você largou a espada e leu em voz alta. Leu mal, porque a letra era antiga.', [tem('final-nome')], { secreta: true }),
+      q('nome-devolvido', 'O Nome Devolvido', 'pergaminho', 'Uma oferenda, uma pergunta e uma página esquecida podem mudar o destino da dragoa.', 'Diante do rei, você leu em voz alta o nome que a Coroa tentou apagar.', [tem('final-nome')], { secreta: true }),
       q('artigo-quarto', 'O Artigo Quarto', 'justica', 'Ganhe a confiança de quem não quis marchar.', 'Era sobre poços. Pareceu comprido. É que eles nunca tinham tido um.', [tem('final-paz')]),
-      q('cabo-mula', 'Cabo Mula', 'estabulo', 'Não coma a escriturária.', 'Dois soldos, porque ela come por duas. Osric fez questão.', [tem('mula-promovida')], { secreta: true }),
+      q('cabo-mula', 'Cabo Mula', 'estabulo', 'Os livros de Osric precisam de transporte até no inverno.', 'Dois soldos, porque ela come por duas. Osric fez questão.', [tem('mula-promovida')], { secreta: true }),
       q('trinta-e-um', 'Trinta e Um', 'livro', 'Guarde uma lista, empreste uma pena e vá buscar os outros.', 'Nove voltaram, e cada um riscou o próprio nome com a mesma pena.', [tem('riscou-nome'), tem('cativos-livres')]),
-      q('seis-bandeiras', 'Seis Bandeiras', 'bandeira', 'Termine a guerra com seis exércitos em campo.', 'O povo não sabia para qual coluna olhar, e olhou para o cachorro.', [VENCEU, tem('legado-seis')]),
-      q('nada-caiu', 'Nenhuma Pedra a Menos', 'muralha', 'Vença com quase todos os lugares de pé.', 'Acordaram no mesmo reino em que tinham dormido.', [VENCEU, { campo: 'lugares', op: '>=', valor: 19 }]),
-      q('noite-comprida', 'A Noite Mais Comprida', 'gelo', 'Vença A Guerra dos Goblins em Implacável.', 'Ninguém chegaria a todos a tempo. Você sabia, e escolheu mesmo assim.', [VENCEU, { campo: 'dif', op: '=', valor: 'implacavel' }])
+      q('seis-bandeiras', 'Seis Bandeiras', 'bandeira', 'Termine a guerra com seis exércitos em campo.', 'Seis comandantes assinaram o último despacho da campanha.', [VENCEU, tem('legado-seis')]),
+      q('nada-caiu', 'Nenhuma Pedra a Menos', 'muralha', 'Vença mantendo pelo menos 19 localidades habitadas sob seu controle.', 'Mesmo durante a invasão, as comunidades do norte mantiveram os laços com Cormyr.', [VENCEU, { campo: 'lugares', op: '>=', valor: 19 }]),
+      q('noite-comprida', 'A Noite Mais Comprida', 'gelo', 'Vença a campanha na dificuldade Implacável.', 'Ninguém chegaria a todos a tempo. Você sabia, e escolheu mesmo assim.', [VENCEU, { campo: 'dif', op: '=', valor: 'implacavel' }])
     ]
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = Q;

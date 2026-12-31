@@ -114,14 +114,20 @@
   const ocupado = (b, x, y, exceto) => b.obst.some(o => o.x === x && o.y === y) || b.esq.some(s => s.n > 0 && s.id !== exceto && s.x === x && s.y === y);
   const encostado = (b, s) => { for (const e of b.esq) if (e.n > 0 && e.lado !== s.lado && distancia(s, e) === 1) return true; return false; };
 
+  /* ---------- Parede de Lanças: quem barra a passagem ----------
+     Tropa montada (rápida e no chão) que encosta num esquadrão de lanças inimigo para ali, e dali só golpeia lanças. Quem voa passa por cima;
+     quem anda devagar não é barrado. "barrada" responde se a regra vale para a tropa; "zona" dá as casas onde ela para. */
+  const montada = t => !U[t].voa && U[t].vel >= R.velCarga;
+  const muralha = (b, s) => (montada(s.tipo) ? b.esq.filter(z => z.n > 0 && z.lado !== s.lado && tem(z, 'parede')) : []);
+  const zonaDe = (b, lado) => { const r = {}; for (const z of b.esq) if (z.n > 0 && z.lado === lado && tem(z, 'parede')) for (const p of vizinhos(z.x, z.y)) r[K(p.x, p.y)] = true; return r; };
   /* Casas alcançáveis: { k: {d, ant} }. "limite" ignora a velocidade (uso da IA). */
   function alcance(b, s, limite) {
     const vel = limite || velDe(s), voa = !!U[s.tipo].voa, bloq = new Uint8Array(W * H);
     for (const o of b.obst) bloq[K(o.x, o.y)] = 1;
     for (const z of b.esq) if (z.n > 0 && z.id !== s.id) bloq[K(z.x, z.y)] = 1;
-    const ini = K(s.x, s.y), r = { [ini]: { d: 0, ant: -1 } }, fila = [ini];
+    const ini = K(s.x, s.y), r = { [ini]: { d: 0, ant: -1 } }, fila = [ini], para = montada(s.tipo) ? zonaDe(b, 1 - s.lado) : NADA;
     for (let i = 0; i < fila.length; i++) {
-      const k = fila[i], d = r[k].d; if (d >= vel) continue;
+      const k = fila[i], d = r[k].d; if (d >= vel || (para[k] && k !== ini)) continue; // encostou nas lanças: dali não passa
       for (const p of VIZ[k]) {
         const q = K(p.x, p.y); if (r[q] !== undefined || (!voa && (bloq[q] || (p.q1 >= 0 && bloq[p.q1] && bloq[p.q2])))) continue;
         r[q] = { d: d + 1, ant: k }; fila.push(q);
@@ -138,14 +144,21 @@
   }
   const podeAtirar = (b, s) => !!U[s.tipo].tiro && !encostado(b, s);
 
+  /* De uma casa encostada em lanças, a tropa montada só golpeia lanças */
+  const presoEm = (lancas, casa, a) => lancas.length > 0 && !tem(a, 'parede') && lancas.some(z => distancia(z, casa) === 1);
+  /* Inimigos que ela alcançaria se não fossem as lanças: a tela explica por que não dá */
+  function protegidos(b, s) {
+    if (podeAtirar(b, s) || !muralha(b, s).length) return []; const pode = new Set(alvos(b, s).map(a => a.alvo)), vel = velDe(s);
+    return vivos(b, 1 - s.lado).filter(e => !pode.has(e.id) && distancia(s, e) <= vel + 1).map(e => e.id);
+  }
   /* Alvos do esquadrão: [{alvo, tiro, casas:[{x,y,d}]}] */
   function alvos(b, s, r) {
     const ini = vivos(b, 1 - s.lado);
     if (podeAtirar(b, s)) return ini.map(e => ({ alvo: e.id, tiro: true, casas: [] }));
-    r = r || alcance(b, s); const saida = [];
+    r = r || alcance(b, s); const saida = [], lancas = muralha(b, s);
     for (const e of ini) {
       const casas = [];
-      for (const p of vizinhos(e.x, e.y)) { const q = r[K(p.x, p.y)]; if (q && !q.bloq) casas.push({ x: p.x, y: p.y, d: q.d }); }
+      for (const p of vizinhos(e.x, e.y)) { const q = r[K(p.x, p.y)]; if (q && !q.bloq && !presoEm(lancas, p, e)) casas.push({ x: p.x, y: p.y, d: q.d }); }
       if (casas.length) saida.push({ alvo: e.id, tiro: false, casas });
     }
     return saida;
@@ -167,6 +180,7 @@
     if (tem(s, 'frenesi') && nS <= s.n0 / 2) f(D.TRACOS.frenesi.nome, 1.25);
     if (b.rei !== null && b.rei !== s.id && U[s.tipo].tribo && b.esq[b.rei].n > 0 && b.esq[b.rei].lado === s.lado && (distancia(b.esq[b.rei], s) === 1 || b.rufo >= b.rodada)) f(D.TRACOS.tambores.nome, 1.2);
     if (o.parede && U[a.tipo].vel >= R.velCarga) f('Lanças contra investida', 1.5);
+    else if (!o.parede && !o.tiro && tem(s, 'parede') && montada(a.tipo)) f('Lança contra montado', R.lancaMontada);
     if (s.avanco && !o.reacao) { const v = somaMods(b.lados[s.lado].general, 'avancoDano'); if (v) f(MEL.avancoDano, 1 + v / 100); }
     if (b.emboscada === s.lado && b.rodada === 1) { const v = somaMods(b.lados[s.lado].general, 'emboscadaDano'); if (v) f(MEL.emboscadaDano, 1 + v / 100); }
     if (a.ef.muralha) f(D.PODERES.muralha.nome, 1 - a.ef.muralha.v / 100);
@@ -460,7 +474,7 @@
     const r = alcance(b, s), q = r[K(ac.x, ac.y)]; if (!q || q.bloq || ac.x < 0 || ac.x >= W) return null;
     if (ac.t === 'mover') { if (!q.d) return null; mover(b, s, r, ac.x, ac.y, ev); encerrar(b, s, ev); return ev; }
     if (ac.t === 'atacar') {
-      const a = b.esq[ac.alvo]; if (!a || a.n <= 0 || a.lado === s.lado || distancia(a, ac) !== 1) return null;
+      const a = b.esq[ac.alvo]; if (!a || a.n <= 0 || a.lado === s.lado || distancia(a, ac) !== 1 || presoEm(muralha(b, s), ac, a)) return null;
       const p = mover(b, s, r, ac.x, ac.y, ev); if (p >= 0 && s.n > 0) golpear(b, s, a, p, ev); encerrar(b, s, ev); return ev;
     }
     return null;
@@ -588,7 +602,7 @@
     return { vitoria: vit / n, perdaMin: q(0.1), perdaMax: q(0.9), perdaMed: q(0.5), rodadas: rod / n, vigor: vigor / n };
   }
 
-  return { sorte, inteiro, K, vizinhos, distancia, aoLado, criar, arrumar, posicionar, iniciar, agir, decidir, resolver, autoTurno, simular, resumo, fila, atual: emAtual, vivos, pvTotal, valor, tem, moralDe, velDe, inicDe, defDe, ocupado, alcance, caminho, alvos, alvosCura, podeAtirar, revida, revidaria, prever, conta, valorPoder, textoPoder, motivoPoder, alvosPoder, casasPoder, alvosChuva, usosPoder };
+  return { sorte, inteiro, K, vizinhos, distancia, aoLado, criar, arrumar, posicionar, iniciar, agir, decidir, resolver, autoTurno, simular, resumo, fila, atual: emAtual, vivos, pvTotal, valor, tem, moralDe, velDe, inicDe, defDe, ocupado, montada, zonaDe, protegidos, alcance, caminho, alvos, alvosCura, podeAtirar, revida, revidaria, prever, conta, valorPoder, textoPoder, motivoPoder, alvosPoder, casasPoder, alvosChuva, usosPoder };
   }
   raiz.motorDeBatalha = motorDeBatalha; if (typeof module !== 'undefined' && module.exports) module.exports = motorDeBatalha;
 })(typeof window !== 'undefined' ? window : globalThis);

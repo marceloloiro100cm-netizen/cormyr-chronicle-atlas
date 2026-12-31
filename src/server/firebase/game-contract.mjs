@@ -295,8 +295,8 @@ export const GAME_CONTRACT = {
    "nome": "O Nome Devolvido",
    "icone": "pergaminho",
    "escopo": "guerra-dos-goblins",
-   "dica": "Há três delicadezas espalhadas pela guerra. Juntas, valem mais que uma espada.",
-   "texto": "Você largou a espada e leu em voz alta. Leu mal, porque a letra era antiga.",
+   "dica": "Uma oferenda, uma pergunta e uma página esquecida podem mudar o destino da dragoa.",
+   "texto": "Diante do rei, você leu em voz alta o nome que a Coroa tentou apagar.",
    "todos": [
     {
      "campo": "marcas",
@@ -326,7 +326,7 @@ export const GAME_CONTRACT = {
    "nome": "Cabo Mula",
    "icone": "estabulo",
    "escopo": "guerra-dos-goblins",
-   "dica": "Não coma a escriturária.",
+   "dica": "Os livros de Osric precisam de transporte até no inverno.",
    "texto": "Dois soldos, porque ela come por duas. Osric fez questão.",
    "todos": [
     {
@@ -363,7 +363,7 @@ export const GAME_CONTRACT = {
    "icone": "bandeira",
    "escopo": "guerra-dos-goblins",
    "dica": "Termine a guerra com seis exércitos em campo.",
-   "texto": "O povo não sabia para qual coluna olhar, e olhou para o cachorro.",
+   "texto": "Seis comandantes assinaram o último despacho da campanha.",
    "todos": [
     {
      "campo": "venceu",
@@ -382,8 +382,8 @@ export const GAME_CONTRACT = {
    "nome": "Nenhuma Pedra a Menos",
    "icone": "muralha",
    "escopo": "guerra-dos-goblins",
-   "dica": "Vença com quase todos os lugares de pé.",
-   "texto": "Acordaram no mesmo reino em que tinham dormido.",
+   "dica": "Vença mantendo pelo menos 19 localidades habitadas sob seu controle.",
+   "texto": "Mesmo durante a invasão, as comunidades do norte mantiveram os laços com Cormyr.",
    "todos": [
     {
      "campo": "venceu",
@@ -402,7 +402,7 @@ export const GAME_CONTRACT = {
    "nome": "A Noite Mais Comprida",
    "icone": "gelo",
    "escopo": "guerra-dos-goblins",
-   "dica": "Vença A Guerra dos Goblins em Implacável.",
+   "dica": "Vença a campanha na dificuldade Implacável.",
    "texto": "Ninguém chegaria a todos a tempo. Você sabia, e escolheu mesmo assim.",
    "todos": [
     {
@@ -2089,7 +2089,7 @@ export const GAME_CONTRACT = {
     "nila-padeiro": "A Última Carroça: Procurar uma família na cidade",
     "redspring-evacuada": "A Cidade Inacabada: Tirar as famílias daqui",
     "lista-crag": "Os Homens de Crag: Examinar o corpo do mago",
-    "promessa-crag": "Os Homens de Crag: Deixar vinte homens e a promessa de voltar",
+    "promessa-crag": "Os Homens de Crag: Destacar até vinte soldados para a guarda e prometer voltar",
     "campo-estudado": "O Campo Sem Pássaros: Proteger o estudo do campo",
     "campo-colhido": "O Campo Sem Pássaros: Colher já o que ainda presta",
     "palavra-axehand": "A Madeira de Wingaxe: Dar a palavra",
@@ -2131,12 +2131,12 @@ export const GAME_CONTRACT = {
     "potros-comprados": "Potros sem Marca: Comprar os melhores",
     "potros-levados": "Potros sem Marca: Levar todos, em nome do rei",
     "potros-soltos": "Potros sem Marca: Soltar todos para o sul",
-    "fez-lancas": "Espadas ou Panelas: Lanças",
-    "fez-panelas": "Espadas ou Panelas: Panelas",
-    "fez-arados": "Espadas ou Panelas: Arados, para quando isto acabar",
+    "fez-lancas": "Lanças ou Panelas?: Lanças",
+    "fez-panelas": "Lanças ou Panelas?: Panelas",
+    "fez-arados": "Lanças ou Panelas?: Arados, para quando isto acabar",
     "farinha-do-vale": "O Vale Mói de Noite: Levar a farinha e não perguntar",
-    "deixou-flores": "O Nome na Árvore: Copiar as letras e deixar as flores",
-    "levou-pedra": "O Nome na Árvore: Levar a pedra",
+    "deixou-flores": "O Nome na Pedra: Copiar as letras e deixar as flores",
+    "levou-pedra": "O Nome na Pedra: Levar a pedra",
     "procura-carimbador": "A Menina Reconhece: Procurar esse carimbador",
     "nila-esquece": "A Menina Reconhece: Dizer a ela que pode esquecer",
     "nomes-talhados": "O Quadro da Última Carroça: Mandar talhar esses nomes na madeira",
@@ -2151,7 +2151,7 @@ export const GAME_CONTRACT = {
     "octus-expulso": "O Alaúde: Mandar embora",
     "phelles-relatorio": "O Jovem Bardo: Trocar o que sabem",
     "phelles-ajuda": "O Jovem Bardo: Pedir um favor pequeno",
-    "enforcou-desertores": "Três na Chuva: Cumprir a lei",
+    "enforcou-desertores": "Três na Chuva: Executar os três por deserção",
     "desertores-carroca": "Três na Chuva: Mandá-los conduzir carroças de feridos",
     "licenca": "Três na Chuva: Dar três dias de licença a cada um",
     "mesmo-celeiro": "Os Portões Fechados: Todos comem do mesmo celeiro",
@@ -2161,28 +2161,28 @@ export const GAME_CONTRACT = {
     "acordo-parede": "O Pão dos Nobres: Conversar a portas fechadas",
     "calou-parede": "O Pão dos Nobres: Fingir que a parede é velha",
     "triagem-justa": "O Último Milagre: Os mais graves primeiro, sem olhar a farda",
-    "triagem-militar": "O Último Milagre: Quem pode voltar à muralha primeiro",
+    "triagem-militar": "O Último Milagre: Dar prioridade a quem puder voltar logo à muralha",
     "contrabando": "O Último Milagre: Comprar de contrabandistas",
     "nao-prometeu": "O que Você Prometeu: “Não prometo o que não depende de mim”",
     "sentou-praca": "A Praça Quieta: Descer e sentar com eles",
     "conselho-civil": "A Praça Quieta: Dar a eles um conselho com voto",
     "esvaziou-praca": "A Praça Quieta: Mandar a guarda esvaziar a praça",
-    "oitenta-panelas": "Oitenta Panelas: Que toquem todas",
+    "oitenta-panelas": "Oitenta Panelas: Mandar as cozinheiras acompanhar o ritmo",
     "sabe-nomes": "As Sete Sombras: Procurar os nomes nos arquivos",
     "ferro-frio": "As Sete Sombras: Esquecer a magia e distribuir ferro frio",
     "magos-sul": "As Sete Sombras: Mandar os magos para o sul, em segurança",
     "elminster-comanda": "O Velho do Marco de Estrada: Oferecer a ele uma coluna",
     "elminster-aconselha": "O Velho do Marco de Estrada: Pedir conselho",
     "elminster-recusado": "O Velho do Marco de Estrada: Recusar, com respeito",
-    "perguntou-nome": "O Dragão sobre Arabel: Perguntar o nome dela",
-    "atirou-dragoa": "O Dragão sobre Arabel: Todos os arcos",
-    "abrigou-cidade": "O Dragão sobre Arabel: Pôr a cidade para dentro",
+    "perguntou-nome": "A Dragoa sobre Arabel: Perguntar o nome dela",
+    "atirou-dragoa": "A Dragoa sobre Arabel: Ordenar aos arqueiros que disparem",
+    "abrigou-cidade": "A Dragoa sobre Arabel: A Dragoa sobre Arabel",
     "nila-livro": "O que Nila Conta: Dar a ela um livro de verdade",
     "bateu-portas": "O que Nila Conta: Mandar bater nessas portas",
     "nila-brincar": "O que Nila Conta: Mandá-la brincar",
-    "pagou-ambruar": "O Cobrador no Cerco: Pagar agora",
-    "vendeu-estrada": "O Cobrador no Cerco: Assinar a estrada",
-    "cobrador-muralha": "O Cobrador no Cerco: Convidá-lo a esperar na muralha",
+    "pagou-ambruar": "O Pedágio dos Ambruar: Pagar agora",
+    "vendeu-estrada": "O Pedágio dos Ambruar: Ceder aos Ambruar o pedágio por dez anos",
+    "cobrador-muralha": "O Pedágio dos Ambruar: Adiar o pagamento e convocá-lo para a defesa",
     "lista-saida": "A Chave no Bolso: Fazer a lista de quem saiu",
     "adegas": "A Chave no Bolso: Deixar voluntários nas adegas",
     "myrmeen-comanda": "Os Homens que Restaram: Que Myrmeen os comande",
@@ -2207,12 +2207,12 @@ export const GAME_CONTRACT = {
     "leu-pagina": "A Página Arrancada: Mandar ler em todas as praças",
     "queimou-pagina": "A Página Arrancada: Queimar. Não é hora",
     "quer-cacada": "O Último Estandarte: “Falta ela.” Caçar a dragoa",
-    "quer-legioes": "O Último Estandarte: “Falta falar com eles.” Terminar com Grodd",
+    "quer-legioes": "O Último Estandarte: “Falta ouvi-los.” Negociar com as legiões de Grodd",
     "quer-cidade": "O Último Estandarte: “Falta Arabel.” Decidir tudo na cidade",
-    "quer-retirada": "O Último Estandarte: “Falta admitir.” Tirar todos das Helmlands",
+    "quer-retirada": "O Último Estandarte: “É hora de recuar.” Organizar a retirada das Helmlands",
     "op-nome": "A Caçada: Largar a espada e ler a página em voz alta",
     "op-paz": "Papel e Pão: Dar a eles as terras vazias do norte",
-    "op-cilada": "Papel e Pão: Cercar a toalha",
+    "op-cilada": "Papel e Pão: Emboscar os emissários durante a negociação",
     "retirou": "A Última Coluna: Não olhar para trás",
     "virou-na-curva": "A Última Coluna: Parar a coluna. Não vamos embora",
     "depois-dormir": "A Véspera: “Dormir uma semana”",
@@ -2229,8 +2229,8 @@ export const GAME_CONTRACT = {
     "final-retirada": "Final: A Última Retirada",
     "final-tempo": "Final: A Guerra que Ficou",
     "final-perdida": "Final: Os Últimos de Arabel",
-    "legado-seis": "Seis colunas marcharam juntas",
-    "legado-povo": "O povo deu o seu nome a sete tavernas",
+    "legado-seis": "Seis colunas permaneceram em campo",
+    "legado-povo": "Sete tavernas receberam seu nome",
     "legado-bandeiras": "Quatro casas penduraram o seu estandarte",
     "cativos-livres": "Os presos de Grodd voltaram para casa",
     "mula-promovida": "A mula virou cabo"
@@ -2240,7 +2240,7 @@ export const GAME_CONTRACT = {
     "carroca": {
      "titulo": "A Última Carroça",
      "atos": [],
-     "arte": "art/cena-comboio",
+     "arte": "helmlands/nila",
      "opcoes": [
       {
        "id": "acampamento",
@@ -2264,7 +2264,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-linha",
+     "arte": "art/cena-ruina",
      "opcoes": [
       {
        "id": "defender",
@@ -2299,7 +2299,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "reforcar",
-       "nome": "Deixar vinte homens e a promessa de voltar",
+       "nome": "Destacar até vinte soldados para a guarda e prometer voltar",
        "marca": "promessa-crag"
       }
      ]
@@ -2309,7 +2309,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-colheita",
+     "arte": "helmlands/trigo",
      "opcoes": [
       {
        "id": "estudar",
@@ -2323,7 +2323,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "evacuar",
-       "nome": "Levar as famílias para Arabel"
+       "nome": "Escoltar as famílias até um abrigo"
       }
      ]
     },
@@ -2332,7 +2332,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-interior",
+     "arte": "helmlands/lenha",
      "opcoes": [
       {
        "id": "pacto",
@@ -2355,7 +2355,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-cobrador",
+     "arte": "helmlands/contrato",
      "opcoes": [
       {
        "id": "pagar",
@@ -2378,7 +2378,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-portao",
+     "arte": "helmlands/sino",
      "opcoes": [
       {
        "id": "sino",
@@ -2400,7 +2400,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-ruina",
+     "arte": "art/cena-noite",
      "opcoes": [
       {
        "id": "reabrir",
@@ -2446,7 +2446,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-ovos",
+     "arte": "helmlands/contrato",
      "opcoes": [
       {
        "id": "segredo",
@@ -2469,7 +2469,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-poco",
+     "arte": "helmlands/tessaril",
      "opcoes": [
       {
        "id": "autorizar",
@@ -2484,11 +2484,11 @@ export const GAME_CONTRACT = {
      ]
     },
     "comandante": {
-     "titulo": "Quem Vai na Outra Estrada",
+     "titulo": "Quem Segue pela Outra Estrada?",
      "atos": [
       1
      ],
-     "arte": "art/cena-portao",
+     "arte": "helmlands/myrmeen",
      "opcoes": [
       {
        "id": "aldren",
@@ -2509,7 +2509,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-copo-raspada",
+     "arte": "helmlands/brisa",
      "opcoes": [
       {
        "id": "erguer",
@@ -2533,7 +2533,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-condessa",
+     "arte": "helmlands/carroca",
      "opcoes": [
       {
        "id": "contas",
@@ -2583,7 +2583,7 @@ export const GAME_CONTRACT = {
       1,
       2
      ],
-     "arte": "art/cena-lanterna",
+     "arte": "helmlands/hask",
      "opcoes": [
       {
        "id": "conversar",
@@ -2623,7 +2623,7 @@ export const GAME_CONTRACT = {
     "selo-rei": {
      "titulo": "O Selo do Rei",
      "atos": [],
-     "arte": "art/cena-rei",
+     "arte": "helmlands/azoun",
      "opcoes": [
       {
        "id": "fortificar",
@@ -2632,7 +2632,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "evacuar",
-       "nome": "Preparar a retirada dos civis",
+       "nome": "Retirar os civis de Arabel",
        "marca": "emergencia"
       },
       {
@@ -2652,7 +2652,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/muralha-inverno",
+     "arte": "art/cena-picos",
      "opcoes": [
       {
        "id": "defender",
@@ -2674,7 +2674,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-corda",
+     "arte": "helmlands/ponte",
      "opcoes": [
       {
        "id": "segurar",
@@ -2697,7 +2697,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cavaleiro-moinho",
+     "arte": "helmlands/corvin",
      "opcoes": [
       {
        "id": "buscar",
@@ -2717,7 +2717,7 @@ export const GAME_CONTRACT = {
     "corvin-tarde": {
      "titulo": "O Quarto Filho",
      "atos": [],
-     "arte": "art/cena-pasto",
+     "arte": "helmlands/corvin",
      "opcoes": [
       {
        "id": "sim",
@@ -2758,7 +2758,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-pasto",
+     "arte": "helmlands/ulisses",
      "opcoes": [
       {
        "id": "sim",
@@ -2776,7 +2776,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-picos",
+     "arte": "helmlands/aldren",
      "opcoes": [
       {
        "id": "sim",
@@ -2793,7 +2793,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-caderno",
+     "arte": "helmlands/helena",
      "opcoes": [
       {
        "id": "sim",
@@ -2811,7 +2811,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-interior",
+     "arte": "helmlands/templo",
      "opcoes": [
       {
        "id": "pacto",
@@ -2833,7 +2833,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-colheita",
+     "arte": "helmlands/aldeia",
      "opcoes": [
       {
        "id": "plano",
@@ -2871,11 +2871,11 @@ export const GAME_CONTRACT = {
      ]
     },
     "forjas": {
-     "titulo": "Espadas ou Panelas",
+     "titulo": "Lanças ou Panelas?",
      "atos": [
       2
      ],
-     "arte": "art/cena-sapador",
+     "arte": "helmlands/forja",
      "opcoes": [
       {
        "id": "lancas",
@@ -2899,7 +2899,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-noite",
+     "arte": "art/cavaleiro-moinho",
      "opcoes": [
       {
        "id": "esperar",
@@ -2917,7 +2917,7 @@ export const GAME_CONTRACT = {
      ]
     },
     "sequoias": {
-     "titulo": "O Nome na Árvore",
+     "titulo": "O Nome na Pedra",
      "atos": [
       2
      ],
@@ -2940,7 +2940,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-sapador",
+     "arte": "helmlands/circulo",
      "opcoes": [
       {
        "id": "apagar",
@@ -2957,7 +2957,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-interior",
+     "arte": "art/cena-caderno",
      "opcoes": [
       {
        "id": "procurar",
@@ -2976,7 +2976,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-copo",
+     "arte": "helmlands/brisa",
      "opcoes": [
       {
        "id": "talhar",
@@ -3000,11 +3000,11 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-poco-holt",
+     "arte": "art/cena-caderno",
      "opcoes": [
       {
        "id": "riscar",
-       "nome": "Dar a ele a pena, para que se risque",
+       "nome": "Dar a ele a pena para que risque o próprio nome",
        "marca": "riscou-nome"
       },
       {
@@ -3019,7 +3019,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-linha",
+     "arte": "art/titulo-estandartes",
      "opcoes": [
       {
        "id": "devolver",
@@ -3038,7 +3038,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-persuasao",
+     "arte": "helmlands/octus",
      "opcoes": [
       {
        "id": "comedia",
@@ -3090,7 +3090,7 @@ export const GAME_CONTRACT = {
      "opcoes": [
       {
        "id": "corda",
-       "nome": "Cumprir a lei",
+       "nome": "Executar os três por deserção",
        "marca": "enforcou-desertores"
       },
       {
@@ -3108,7 +3108,7 @@ export const GAME_CONTRACT = {
     "portoes": {
      "titulo": "Os Portões Fechados",
      "atos": [],
-     "arte": "art/queda-da-cidade",
+     "arte": "helmlands/arabel",
      "opcoes": [
       {
        "id": "juntos",
@@ -3132,7 +3132,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-interior",
+     "arte": "helmlands/conselho",
      "opcoes": [
       {
        "id": "igualar",
@@ -3156,7 +3156,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-poco",
+     "arte": "helmlands/templo",
      "opcoes": [
       {
        "id": "gravidade",
@@ -3165,7 +3165,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "soldados",
-       "nome": "Quem pode voltar à muralha primeiro",
+       "nome": "Dar prioridade a quem puder voltar logo à muralha",
        "marca": "triagem-militar"
       },
       {
@@ -3180,7 +3180,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-rei",
+     "arte": "helmlands/arabel",
      "opcoes": [
       {
        "id": "abrigo",
@@ -3202,7 +3202,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/retirada",
+     "arte": "helmlands/arabel",
      "opcoes": [
       {
        "id": "descer",
@@ -3230,7 +3230,7 @@ export const GAME_CONTRACT = {
      "opcoes": [
       {
        "id": "tocar",
-       "nome": "Que toquem todas",
+       "nome": "Mandar as cozinheiras acompanhar o ritmo",
        "marca": "oitenta-panelas"
       },
       {
@@ -3244,7 +3244,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-noite",
+     "arte": "helmlands/sombras",
      "opcoes": [
       {
        "id": "nomes",
@@ -3269,7 +3269,7 @@ export const GAME_CONTRACT = {
       3,
       4
      ],
-     "arte": "art/cena-lanterna",
+     "arte": "helmlands/elminster",
      "opcoes": [
       {
        "id": "coluna",
@@ -3289,11 +3289,11 @@ export const GAME_CONTRACT = {
      ]
     },
     "dragao": {
-     "titulo": "O Dragão sobre Arabel",
+     "titulo": "A Dragoa sobre Arabel",
      "atos": [
       3
      ],
-     "arte": "art/cena-dragao",
+     "arte": "helmlands/nalavara",
      "opcoes": [
       {
        "id": "responder",
@@ -3302,12 +3302,12 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "atirar",
-       "nome": "Todos os arcos",
+       "nome": "Ordenar aos arqueiros que disparem",
        "marca": "atirou-dragoa"
       },
       {
        "id": "abrigar",
-       "nome": "Pôr a cidade para dentro",
+       "nome": "A Dragoa sobre Arabel",
        "marca": "abrigou-cidade"
       }
      ]
@@ -3317,7 +3317,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-interior",
+     "arte": "art/cena-caderno",
      "opcoes": [
       {
        "id": "livro",
@@ -3337,11 +3337,11 @@ export const GAME_CONTRACT = {
      ]
     },
     "credor2": {
-     "titulo": "O Cobrador no Cerco",
+     "titulo": "O Pedágio dos Ambruar",
      "atos": [
       3
      ],
-     "arte": "art/cena-cobrador",
+     "arte": "helmlands/contrato",
      "opcoes": [
       {
        "id": "pagar",
@@ -3350,12 +3350,12 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "estrada",
-       "nome": "Assinar a estrada",
+       "nome": "Ceder aos Ambruar o pedágio por dez anos",
        "marca": "vendeu-estrada"
       },
       {
        "id": "esperar",
-       "nome": "Convidá-lo a esperar na muralha",
+       "nome": "Adiar o pagamento e convocá-lo para a defesa",
        "marca": "cobrador-muralha"
       }
      ]
@@ -3367,7 +3367,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "art/queda-da-cidade",
+     "arte": "helmlands/queda",
      "opcoes": [
       {
        "id": "nomes",
@@ -3381,10 +3381,130 @@ export const GAME_CONTRACT = {
       }
      ]
     },
+    "missao-aldren": {
+     "titulo": "O Segundo Portão",
+     "atos": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/aldren",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Autorizar a missão"
+      },
+      {
+       "id": "recusar",
+       "nome": "Manter a madeira nas oficinas"
+      }
+     ]
+    },
+    "missao-helena": {
+     "titulo": "O Peso do Selo",
+     "atos": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/helena",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Autorizar a missão"
+      },
+      {
+       "id": "recusar",
+       "nome": "Aceitar a perda e preservar o crédito"
+      }
+     ]
+    },
+    "missao-ulisses": {
+     "titulo": "A Trilha de Blip",
+     "atos": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/ulisses",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Autorizar a missão"
+      },
+      {
+       "id": "recusar",
+       "nome": "Recolher os batedores"
+      }
+     ]
+    },
+    "missao-corvin": {
+     "titulo": "A corneta de Dhedluk",
+     "atos": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/corvin",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Autorizar a missão"
+      },
+      {
+       "id": "recusar",
+       "nome": "Conservar os cavalos para os mensageiros"
+      }
+     ]
+    },
+    "missao-myrmeen": {
+     "titulo": "As Chaves dos Celeiros",
+     "atos": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/myrmeen",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Autorizar a missão"
+      },
+      {
+       "id": "recusar",
+       "nome": "Deixar as chaves com os proprietários"
+      }
+     ]
+    },
+    "missao-elminster": {
+     "titulo": "A Voz no Vidro",
+     "atos": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "arte": "helmlands/elminster",
+     "opcoes": [
+      {
+       "id": "autorizar",
+       "nome": "Autorizar a missão"
+      },
+      {
+       "id": "recusar",
+       "nome": "Selar o espelho sem escutar"
+      }
+     ]
+    },
     "milicia": {
      "titulo": "Os Homens que Restaram",
      "atos": [],
-     "arte": "art/cena-linha",
+     "arte": "helmlands/myrmeen",
      "opcoes": [
       {
        "id": "comando",
@@ -3408,7 +3528,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-portao",
+     "arte": "helmlands/myrmeen",
      "opcoes": [
       {
        "id": "sim",
@@ -3426,7 +3546,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-corda",
+     "arte": "helmlands/tratado",
      "opcoes": [
       {
        "id": "trocar",
@@ -3450,7 +3570,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "art/cena-tunel",
+     "arte": "helmlands/grodd",
      "opcoes": [
       {
        "id": "cativos",
@@ -3496,7 +3616,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/titulo-estandartes",
+     "arte": "helmlands/conselho",
      "opcoes": [
       {
        "id": "publico",
@@ -3543,7 +3663,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-persuasao",
+     "arte": "helmlands/octus",
      "opcoes": [
       {
        "id": "licenca",
@@ -3582,7 +3702,7 @@ export const GAME_CONTRACT = {
       4,
       5
      ],
-     "arte": "art/cena-caderno",
+     "arte": "helmlands/tanalasta",
      "opcoes": [
       {
        "id": "guardar",
@@ -3604,7 +3724,7 @@ export const GAME_CONTRACT = {
     "conselho-final": {
      "titulo": "O Último Estandarte",
      "atos": [],
-     "arte": "art/cena-rei",
+     "arte": "helmlands/azoun",
      "opcoes": [
       {
        "id": "cacada",
@@ -3613,7 +3733,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "legioes",
-       "nome": "“Falta falar com eles.” Terminar com Grodd",
+       "nome": "“Falta ouvi-los.” Negociar com as legiões de Grodd",
        "marca": "quer-legioes"
       },
       {
@@ -3623,7 +3743,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "retirada",
-       "nome": "“Falta admitir.” Tirar todos das Helmlands",
+       "nome": "“É hora de recuar.” Organizar a retirada das Helmlands",
        "marca": "quer-retirada"
       }
      ]
@@ -3633,7 +3753,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "art/cena-dragao",
+     "arte": "helmlands/nalavara",
      "opcoes": [
       {
        "id": "nome",
@@ -3655,7 +3775,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "art/cena-corda",
+     "arte": "helmlands/tratado",
      "opcoes": [
       {
        "id": "terra",
@@ -3669,7 +3789,7 @@ export const GAME_CONTRACT = {
       },
       {
        "id": "cilada",
-       "nome": "Cercar a toalha",
+       "nome": "Emboscar os emissários durante a negociação",
        "marca": "op-cilada"
       }
      ]
@@ -3679,7 +3799,7 @@ export const GAME_CONTRACT = {
      "atos": [
       5
      ],
-     "arte": "art/muralha-inverno",
+     "arte": "helmlands/arabel",
      "opcoes": [
       {
        "id": "lutar",
@@ -3694,7 +3814,7 @@ export const GAME_CONTRACT = {
     "ultima-coluna": {
      "titulo": "A Última Coluna",
      "atos": [],
-     "arte": "art/retirada",
+     "arte": "helmlands/ponte",
      "opcoes": [
       {
        "id": "seguir",

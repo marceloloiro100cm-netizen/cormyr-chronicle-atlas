@@ -10,7 +10,7 @@
   const BRAVO = { efeitos: ['raio-1', 'raio-2'], som: 'raio', estrondo: 'trovao', rugido: 'dragao-rugido', dor: 'dragao-dor' }, bravo = t => Object.assign({}, BRAVO, U[t].bravo), colosso = t => U[t].gigante && U[t].voa;
   const um = l => l[Math.floor(Math.random() * l.length)], SOM_T = { flecha: 'arco', acido: 'arco', luz: 'magia-sagrada', 'bola-de-fogo': 'fogo', 'missil-sombrio': 'magia-negra' };
   const EF = { muralha: ['defender', '#F6D27A'], veu: ['escudo-magico', '#9ED2FF'], presa: ['objetivo', '#FF9A6A'], nevoa: ['atordoado', '#E2C49A'], acido: ['escudo-quebrado', '#FFB08A'], pavor: ['medo', '#E3B6FF'], defende: ['defesa', '#FFF0C0'], esperou: ['esperar', '#D9CFE8'] };
-  let b, cfg, aoFim, raiz = null, cv, x, V, G, fundo, rodando = 0, vez = 0, auto = false, tocando = false, humano = false, alc = null, alv = [], cura = [], mira = null, foco = null, mirado = null, poder = null, trem = 0, forcaTrem = 1, fxs = [], nums = [], fila, painel, acoes, info, registro, cabeca, prev, arrasto = null, pendente = null, tabela, casasPod = [], acabou = false, tec = null;
+  let b, cfg, aoFim, raiz = null, cv, x, V, G, fundo, rodando = 0, vez = 0, auto = false, tocando = false, humano = false, alc = null, alv = [], guardados = [], cura = [], mira = null, foco = null, mirado = null, poder = null, trem = 0, forcaTrem = 1, fxs = [], nums = [], fila, painel, acoes, info, registro, cabeca, prev, arrasto = null, pendente = null, tabela, casasPod = [], acabou = false, tec = null;
   const T = () => { const v = UI.pref.velocidade || 1; return (UI.reduzido() ? 0.45 : 1) / v / (auto && v < 4 ? 1.35 : 1); }, dorme = ms => UI.espera(ms * T()), agora = () => performance.now(), vivo = () => !!(raiz && raiz.isConnected);
   const sprite = t => A.sprites[UI.folhaDe(t)], tremer = (ms, f) => { trem = agora() + ms; forcaTrem = f || 1; };
 
@@ -117,12 +117,21 @@
     if (!cam || cam.length < 2) return; x.save(); x.lineCap = x.lineJoin = 'round'; for (const [cor, w] of [['rgba(23,19,31,.75)', 0.16], ['#FFE08A', 0.08]]) { x.strokeStyle = cor; x.lineWidth = G.S * w; x.setLineDash(w < 0.1 ? [G.S * 0.2, G.S * 0.16] : []); x.lineDashOffset = -agora() / 30; x.beginPath(); cam.forEach((c, i) => { const p = ctr(c.x, c.y); if (i) x.lineTo(p.x, p.y); else x.moveTo(p.x, p.y); }); x.stroke(); } x.restore();
   }
   function obstaculo(o) { const l = D.PEDRAS[(UI.fundoDe(cfg.no, cfg.inverno) || '').replace(/^.*\/|\.\w+$/g, '')] || D.PEDRAS.padrao, src = UI.arte(['terrain/' + l[o.v % l.length], 'terrain/pedra-1']), im = UI.imagem(src), p = ctr(o.x, o.y), S = G.S * p.k; if (!im.complete || !im.naturalWidth) return; const e = S * 1.46 / Math.max(im.naturalWidth, im.naturalHeight * 0.75), w = im.naturalWidth * e, a = im.naturalHeight * e; x.fillStyle = 'rgba(10,6,10,.35)'; x.beginPath(); x.ellipse(p.x, p.y + p.h * 0.24, w * 0.42, S * 0.2, 0, 0, 7); x.fill(); x.drawImage(im, p.x - w / 2, p.y + p.h * 0.36 - a, w, a); }
+  /* Casas barradas pelas lanças. Na formação, as nossas, se houver montado do outro lado; na luta, as do inimigo de quem está agindo, ou as de quem está sob o cursor */
+  function lancas(s) {
+    const temMontado = l => b.esq.some(z => z.n > 0 && z.lado === l && B.montada(z.tipo)), f = foco && esqEm(foco); let lado = null, so = null;
+    if (b.fase === 'posicao') { if (temMontado(1)) lado = 0; } else if (tocando || !humano) return; else if (f && U[f.tipo].tracos.includes('parede') && temMontado(1 - f.lado)) { lado = f.lado; so = f; } else if (f && f.lado === 1 && B.montada(f.tipo)) lado = 0; else if (s && B.montada(s.tipo)) lado = 1;
+    if (lado === null) return; const z = Object.keys(so ? Object.fromEntries(B.vizinhos(so.x, so.y).map(p => [B.K(p.x, p.y), 1])) : B.zonaDe(b, lado)).map(k => ({ x: k % W, y: Math.floor(k / W) })); if (!z.length) return;
+    const g = regiao('lancas', b.rodada + '.' + b.fase + '.' + z.map(c => c.x + '.' + c.y).join(), z); mancha(g, lado ? 'rgba(150,30,30,.2)' : 'rgba(70,120,200,.2)', lado ? '#E0674A' : '#8FB8F2', 2);
+    x.save(); x.clip(g.cheio); x.lineWidth = 1.4; x.strokeStyle = lado ? 'rgba(255,150,120,.5)' : 'rgba(170,205,255,.5)'; x.beginPath(); for (let k = -G.a; k < G.w; k += Math.max(10, G.S * 0.24)) { x.moveTo(k, G.a); x.lineTo(k + G.a, 0); } x.stroke(); x.restore(); // hachura: não depende só da cor
+  }
   function desenhar(t) {
     x.setTransform(1, 0, 0, 1, 0, 0); if (!fundo && !pintarFundo()) { x.fillStyle = '#17131F'; x.fillRect(0, 0, cv.width, cv.height); return; }
     x.drawImage(tabela, 0, 0); x.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); if (trem > t && !UI.reduzido()) { const k = Math.min(1, (trem - t) / 160) * G.S * 0.085 * forcaTrem; x.translate(Math.sin(t / 9) * k, Math.cos(t / 11) * k); }
     const s = b.atual !== null ? b.esq[b.atual] : null, pul = 0.5 + 0.5 * Math.sin(t / 380);
     const casas = r => Object.keys(r).filter(k => r[k].d && !r[k].bloq).map(k => ({ x: k % W, y: Math.floor(k / W) }));
     if (b.fase === 'posicao') { const z = []; for (let y = 0; y < H; y++) z.push({ x: 0, y }, { x: 1, y }); mancha(regiao('inicio', '1', z), 'rgba(107,47,160,.3)', 'rgba(240,206,130,.95)', 2); if (foco && foco.x < 2) pinta(foco, 0.94, 'rgba(232,184,74,.38)', '#FFE7A8', 1.6); }
+    lancas(s);
     if (pendente !== null) pinta(b.esq[pendente], 0.94, 'rgba(255,216,107,.3)', '#FFF0B8', 2.4);
     b.armadilhas.forEach(a => { if (a.lado === 0) { pinta(a, 0.78, 'rgba(60,34,16,.55)', 'rgba(232,184,74,.7)', 1.2); const im = icone('flanquear', '#F0CE8C'), p = ctr(a.x, a.y); if (im) x.drawImage(im, p.x - G.S * 0.25, p.y - G.S * 0.25, G.S * 0.5, G.S * 0.5); } });
     if (humano && !tocando && s) {
@@ -143,6 +152,7 @@
     V.filter(v => U[v.s.tipo].gigante && !v.morto).forEach(g => { const p = px(g), d = dim(g.s.tipo, p.k); V.forEach(v => { if (v === g || v.morto || prof(v) >= prof(g)) return; const q = px(v); if (Math.abs(q.x - p.x) < d.w * 0.5 && q.y > p.y - d.h) desenharEsq(v, t, 0.5); }); }); // quem está atrás do gigante continua à vista
     setaGolpe(); V.forEach(desenharEfeitos); V.slice().sort((p, q) => (p === df) - (q === df) || prof(p) - prof(q)).forEach(desenharPlaca);
     if (queima && !tocando) etiqueta(px(V[queima.id]), dim(queima.tipo, px(V[queima.id]).k).h, queima.defende ? 'Sopro no próximo turno: em defesa' : 'Sopro no próximo turno: Defender', pul);
+    if (humano && !tocando && foco && !queima) { const e = esqEm(foco); if (e && guardados.includes(e.id)) etiqueta(px(V[e.id]), dim(e.tipo, px(V[e.id]).k).h, 'As lanças barram a passagem', pul); }
     if (tec && b.fase !== 'fim') { x.save(); x.setLineDash([G.S * 0.3, G.S * 0.16]); x.lineDashOffset = -t / 50; pinta(tec, 0.99, null, '#FFFFFF', 3); x.restore(); }
     fxs = fxs.filter(f => t - f.t0 < f.dur); fxs.forEach(f => { if (t < f.t0) return; const e = A.efeitos[f.n], im = UI.imagem(e.src); if (!im.complete || !im.naturalWidth) return; const k = f.voa ? 0 : Math.min(e.n - 1, Math.floor((t - f.t0) / f.dur * e.n)), z = f.esc * G.S * (f.p && f.p.k || 1) / 72, q = f.voa ? (t - f.t0) / f.dur : 0, p = f.voa ? { x: f.a.x + (f.b.x - f.a.x) * q, y: f.a.y + (f.b.y - f.a.y) * q - Math.sin(q * Math.PI) * f.arco } : f.p; x.save(); x.translate(p.x, p.y); if (f.brilho) x.globalCompositeOperation = 'lighter'; if (f.voa) x.rotate(Math.atan2(f.b.y - f.a.y - Math.cos(q * Math.PI) * Math.PI * f.arco, f.b.x - f.a.x) + Math.PI / 2); else if (f.giro !== undefined) x.rotate(f.giro); x.drawImage(im, k * e.w, 0, e.w, e.h, -e.w * z * (f.ax === undefined ? 0.5 : f.ax), -e.h * z * (f.ay === undefined ? 0.5 : f.ay), e.w * z, e.h * z); x.restore(); });
     nums = nums.filter(n => t - n.t0 < n.dur); nums.forEach(n => { const q = (t - n.t0) / n.dur; if (q < 0) return; const y = n.y - (UI.reduzido() ? 0.4 : Math.pow(q, 0.55)) * G.S * 0.8, k = q < 0.12 ? 0.6 + q / 0.12 * 0.5 : 1; x.globalAlpha = q > 0.72 ? (1 - q) / 0.28 : 1; x.font = `800 ${Math.max(13, G.S * n.tam * k)}px "Cinzel", serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = Math.max(3, G.S * 0.075); x.lineJoin = 'round'; x.strokeStyle = 'rgba(16,8,18,.92)'; x.strokeText(n.txt, n.x, y); x.fillStyle = n.cor; x.fillText(n.txt, n.x, y); if (n.sub) { x.font = `700 ${Math.max(13, G.S * 0.25)}px "Alegreya Sans", sans-serif`; x.strokeText(n.sub, n.x, y + G.S * n.tam * 0.85); x.fillStyle = '#FFE9C8'; x.fillText(n.sub, n.x, y + G.S * n.tam * 0.85); } x.globalAlpha = 1; });
@@ -276,7 +286,7 @@
 
   /* ---------- Vez do jogador ---------- */
   function preparar() { // calcula o que o esquadrão da vez pode fazer
-    casasPod = []; const s = b.esq[b.atual]; alc = B.alcance(b, s); alv = mira === 'cura' ? [] : B.alvos(b, s, alc); cura = B.alvosCura(b, s); mirado = null; mostrarPrevia(null); pintarPainel(); pintarAcoes(); pintarInfo(); guia();
+    casasPod = []; const s = b.esq[b.atual]; alc = B.alcance(b, s); alv = mira === 'cura' ? [] : B.alvos(b, s, alc); cura = B.alvosCura(b, s); guardados = mira === 'cura' ? [] : B.protegidos(b, s); mirado = null; mostrarPrevia(null); pintarPainel(); pintarAcoes(); pintarInfo(); guia();
   }
   async function correr() { // laço da batalha: inimigo e automático jogam sozinhos; na vez do jogador, para e espera
     const meu = ++vez; while (vivo() && meu === vez && b.fase === 'luta') {
@@ -326,8 +336,11 @@
 
   /* ---------- Dicas do primeiro combate ---------- */
   function guia() {
-    const c = JOGO.estado; if (!c || c.guia < 0 || c.est.batalhas > 0) return; const cel = q => ({ getBoundingClientRect: () => { const p = ctr(q.x, q.y), r = cv.getBoundingClientRect(); return { left: r.left + p.x - p.w / 2, right: r.left + p.x + p.w / 2, top: r.top + p.y - p.h, bottom: r.top + p.y + p.h / 2, width: p.w, height: p.h * 1.5 }; } }), tq = UI.toque;
-    if (b.fase === 'posicao') return GUIA.mostrar('b-pos', acoes.querySelector('[data-id=comecar]'), 'Lanceiros na frente, arqueiros atrás. Se a formação serve, comece.');
+    const c = JOGO.estado; if (!c) return; const cel = q => ({ getBoundingClientRect: () => { const p = ctr(q.x, q.y), r = cv.getBoundingClientRect(); return { left: r.left + p.x - p.w / 2, right: r.left + p.x + p.w / 2, top: r.top + p.y - p.h, bottom: r.top + p.y + p.h / 2, width: p.w, height: p.h * 1.5 }; } }), tq = UI.toque;
+    /* regra que muda o jeito de jogar: a dica vale uma vez em qualquer partida, mesmo antiga */
+    if (b.fase === 'luta' && b.atual !== null && B.montada(b.esq[b.atual].tipo) && guardados.length && !c.guiaLanca) { c.guiaLanca = true; return GUIA.mostrar('b-lanca', cel(b.esq[guardados[0]]), 'As lanças do inimigo barram a sua cavalaria nas casas riscadas. Dali, ela só golpeia as lanças. Contorne, abra o caminho com outra tropa ou mande quem voa.', { ok: 'Certo' }); }
+    if (c.guia < 0 || c.est.batalhas > 0) return;
+    if (b.fase === 'posicao') return GUIA.mostrar('b-pos', acoes.querySelector('[data-id=comecar]'), 'Lanceiros na frente, arqueiros atrás. As casas riscadas são as que as suas lanças barram à cavalaria inimiga. Se a formação serve, comece.');
     const s = b.esq[b.atual], g = b.lados[0].general; if (b.rodada >= 2 && g && !c.guiaPoder) { const i = D.GENERAIS[g.id].poderes.findIndex(p => !B.motivoPoder(b, 0, p)); if (i >= 0) { c.guiaPoder = true; return GUIA.mostrar('b-pod', painel.querySelector(`[data-id=poder-${i + 1}]`), 'O general age uma vez por rodada, na vez de um esquadrão seu. O poder não gasta o turno.', { ok: 'Certo' }); } }
     if (alv.length && !c.guiaAlvo) { c.guiaAlvo = true; return GUIA.mostrar('b-alvo', cel(b.esq[alv[0].alvo]), alv[0].tiro ? `${tq ? 'Toque' : 'Passe o mouse'} neste inimigo para ver dano, baixas e a conta inteira. ${tq ? 'Toque de novo' : 'Clique'} para atirar.` : `${tq ? 'Toque' : 'Passe o mouse'} no inimigo para ver a previsão. O lado escolhido define de onde a tropa ataca.`, { ok: 'Certo' }); }
     if (!alv.length && !c.guiaMover) { c.guiaMover = true; return GUIA.mostrar('b-mov', cel(s), 'Casas claras: onde este esquadrão chega. Avance, ou defenda e deixe que venham.', { ok: 'Certo' }); }
