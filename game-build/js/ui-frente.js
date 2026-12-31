@@ -118,7 +118,50 @@
   function telaLeis() {
     const c = E(), pode = X.vale(c, F.COMECO.leis), corpo = h('div', { class: 'fr-leis' }), pinta = () => corpo.replaceChildren(...(pode ? Object.keys(F.LEIS).map(id => { const l = F.LEIS[id], em = c.leis[id], m = em ? null : X.motivoLei(c, id); return h('article', { class: `k-linha ${em ? 'vigor' : ''}` }, h('div', {}, h('b', {}, l.nome), h('p', {}, l.texto), l.pede && !em ? h('small', {}, `Depois de ${[].concat(l.pede).map(z => F.LEIS[z].nome).join(' ou ')}`) : null, l.ef ? h('span', { class: 'k-custos' }, custos(Object.fromEntries(REC.filter(k => l.ef[k] < 0).map(k => [k, -l.ef[k]])))) : null), em ? botao({ texto: 'Revogar', cls: 'mini', motivo: c.dia - em < F.REGRAS.revogar ? 'Uma lei precisa de cinco dias antes de cair.' : null, acao: () => { X.revogar(c, id); JOGO.salvar(); pinta(); pintar(); } }) : botao({ texto: 'Assinar', cls: 'mini forte', motivo: m, som: 'trompa-batalha', acao: () => { X.decretar(c, id); JOGO.salvar(); pinta(); pintar(); } })); }) : [h('p', { class: 'texto' }, 'A Coroa ainda não autorizou leis de emergência. Isso muda quando a guerra ficar clara para o rei.')])); pinta(); abrir({ titulo: 'Leis de emergência', icone: 'decreto', cls: 'largo', corpo: [pode ? h('p', { class: 'nota' }, 'Uma lei a cada três dias. O que ela faz passa quando cai; o que ela lembra, não.') : null, corpo] });
   }
-  function telaCasas() { const c = E(); abrir({ titulo: 'Casas e pistas', icone: 'estandarte', moldura: 'papel', cls: 'largo', corpo: h('div', { class: 'fr-duas' }, h('section', {}, h('h3', { class: 'k-titulo' }, 'Quem confia em você'), Object.keys(F.CASAS).filter(k => k !== 'grodd' || c.casas.grodd > 0).sort((a, b) => c.casas[b] - c.casas[a]).map(k => h('div', { class: 'fr-l' }, h('span', {}, F.CASAS[k].nome), UI.barra(c.casas[k], 100, c.casas[k] < 30 ? 'vida' : 'vigor', false)))), h('section', {}, h('h3', { class: 'k-titulo' }, 'O que se descobriu'), c.pistas.length ? c.pistas.map(p => h('div', { class: 'fr-pista' }, h('small', {}, NOMEP[F.PISTAS[p].de]), h('b', {}, F.PISTAS[p].nome), h('p', {}, F.PISTAS[p].texto))) : h('p', { class: 'nota' }, 'Nada ainda. As estradas sabem.'))) }); }
+  function conselho(c) {
+    const caixa=h('section',{class:'fr-pista'});
+    const redesenhar=()=>{
+      const r=X.cronica(c),g=r.groddMapa,m=c.marcas;
+      const titulo=t=>h('h3',{class:'k-titulo'},t);
+      const tropas=c.exercitos.find(y=>!y.via&&y.em==='porta'&&!y.preso);
+      const painel=h('div',{},titulo('Conselho de guerra'),h('p',{},'Arabel · '+r.arabel+'   |   Grodd · '+r.grodd),
+        Object.entries(r.destinos).map(([k,d])=>h('p',{},nomeL(k)+' · '+num(d.pessoas)+(d.volta?' de volta':' em '+d.destino+' ('+d.via+')'),!d.volta&&botao({texto:k==='arabel'&&m['caiu:arabel']&&!m.reconstruiu?'Reparar e receber moradores (45 materiais)':'Autorizar regresso',acao:()=>{
+          if(!X.regresso(c,k))return UI.aviso('Conclua as decisões pendentes, libere a rota e assegure o controle do destino. Em Arabel, conclua a recuperação dos bairros e reserve material para as obras.');
+          JOGO.salvar();pintar();redesenhar();
+        }}))),
+        Object.keys(c.generais).map(k=>h('p',{},D.GENERAIS[k].nome+' · '+r.comandos[k]+' · Lealdade '+sinal(c.laco[k]||0))));
+      if(m.profecia){
+        painel.append(titulo('Os sete flagelos'));
+        F.FLAGELOS.forEach(([nome,em,,recurso,n],i)=>{
+          const id='flagelo'+i;
+          if(m['inicio-'+id]||c.abertas[id]) painel.append(h('p',{},nome+' · '+nomeL(em)+' · '+(m['venceu-'+id]?'derrotado':m['op-nome']?'disperso':'−'+n+' de '+(F.RECURSOS[recurso]?.nome||{legit:'legitimidade',esperanca:'esperança'}[recurso])+' a cada dez dias sob nosso controle')));
+        });
+      }
+      if(m['achou:porta']){
+        painel.append(titulo('Expedição de Grodd'));
+        const aviso=h('p',{role:'status'},r.grodd!=='em guerra'?'A fronteira foi fechada pelo desfecho da operação.':c.ato<4?'Disponível a partir do Ato IV.':tropas?'Cada deslocamento ocupa uma coluna por um dia. Os custos valem só na primeira visita.':'Posicione uma coluna livre na Porta de Grodd.');
+        painel.append(aviso);
+        const mapa=h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'6px'}});
+        const acao=(i,voto)=>{if(!X.ordemGrodd(c,i,voto)){aviso.textContent='Confira a rota, os recursos, o apoio da facção e a disponibilidade da coluna.';return;} JOGO.salvar(); pintar(); redesenhar();};
+        X.distritos.forEach(([nome,desc,rotas,ef],i)=>{
+          const aqui=g.pos===i,perto=X.distritos[g.pos][2].includes(i);
+          const preco=Object.keys(ef).filter(k=>ef[k]<0).map(k=>-ef[k]+' de '+F.RECURSOS[k].nome).join(', ');
+          const cel=h('div',{style:{border:'1px solid #846637',padding:'6px',background:aqui?'#b78d4438':'transparent'}},
+            h('b',{},(i+1)+' · '+nome),h('p',{},'Passagens '+rotas.map(x=>x+1).join(' / ')),
+            h('small',{},aqui?'Posição atual':g.visitados.includes(i)?'Visitado':preco||'Inexplorado'));
+          if(aqui||perto)cel.append(h('p',{},desc));
+          if(perto&&tropas&&r.grodd==='em guerra'&&c.ato>=4)cel.append(botao({texto:'Avançar',acao:()=>acao(i)}));
+          mapa.append(cel);
+        });
+        painel.append(mapa);
+        if(g.pos===7&&!m.sucessao)for(const v of ['civil','militar'])painel.append(botao({texto:v==='civil'?'Assembleia de Sana e Urm':'Guarda de Pake e Rord',acao:()=>acao(7,v)}));
+        if(m.sucessao)painel.append(h('p',{},m['sucessao-civil']?'Assembleia civil · confiança de Grodd +18':'Governo militar · frente da Porta encerrada'));
+      }
+      caixa.replaceChildren(painel);
+    };
+    redesenhar();return caixa;
+  }
+  function telaCasas() { const c = E(); abrir({ titulo: 'Casas e pistas', icone: 'estandarte', moldura: 'papel', cls: 'largo', corpo: h('div', { class: 'fr-duas' }, h('section', {}, h('h3', { class: 'k-titulo' }, 'Quem confia em você'), Object.keys(F.CASAS).filter(k => k !== 'grodd' || c.casas.grodd > 0).sort((a, b) => c.casas[b] - c.casas[a]).map(k => h('div', { class: 'fr-l' }, h('span', {}, F.CASAS[k].nome), UI.barra(c.casas[k], 100, c.casas[k] < 30 ? 'vida' : 'vigor', false)))), h('section', {}, conselho(c), h('h3', { class: 'k-titulo' }, 'O que se descobriu'), c.pistas.length ? c.pistas.map(p => h('div', { class: 'fr-pista' }, h('small', {}, NOMEP[F.PISTAS[p].de]), h('b', {}, F.PISTAS[p].nome), h('p', {}, F.PISTAS[p].texto))) : h('p', { class: 'nota' }, 'Nada ainda. As estradas sabem.'))) }); }
   function telaDiario() { const c = E(); abrir({ titulo: 'Diário da frente', icone: 'livro', moldura: 'papel', cls: 'medio', corpo: h('ol', { class: 'fr-diario' }, c.diario.slice().reverse().map(d => h('li', {}, h('small', {}, X.dataDe(c, d.dia).texto), h('span', {}, d.texto)))) }); }
 
   /* ---------- O tempo ---------- */
