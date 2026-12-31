@@ -1,6 +1,6 @@
 {
- "versao": "f8e526b15d19",
- "bytes": 38916312,
+ "versao": "77065ea39e9f",
+ "bytes": 39149117,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins"
@@ -1554,6 +1554,9 @@
   "assets/portraits/u-condessa.webp": {
    "bytes": 43498
   },
+  "assets/portraits/u-dama-vampira.webp": {
+   "bytes": 10796
+  },
   "assets/portraits/u-dragao-azul.webp": {
    "bytes": 14752
   },
@@ -1562,6 +1565,9 @@
   },
   "assets/portraits/u-dune-catafracta.webp": {
    "bytes": 12408
+  },
+  "assets/portraits/u-espectro.webp": {
+   "bytes": 24426
   },
   "assets/portraits/u-goblin-worg.webp": {
    "bytes": 11418
@@ -1581,6 +1587,9 @@
   "assets/portraits/u-infantaria-pesada.webp": {
    "bytes": 10992
   },
+  "assets/portraits/u-infernal.webp": {
+   "bytes": 15044
+  },
   "assets/portraits/u-lampiao.webp": {
    "bytes": 49818
   },
@@ -1590,8 +1599,17 @@
   "assets/portraits/u-mago.webp": {
    "bytes": 11440
   },
+  "assets/portraits/u-meia-noite.webp": {
+   "bytes": 15212
+  },
   "assets/portraits/u-milicia.webp": {
    "bytes": 13444
+  },
+  "assets/portraits/u-morcego-infernal.webp": {
+   "bytes": 5718
+  },
+  "assets/portraits/u-necromante.webp": {
+   "bytes": 13260
   },
   "assets/portraits/u-ninguem.webp": {
    "bytes": 29404
@@ -1929,6 +1947,9 @@
   "assets/units/credores.webp": {
    "bytes": 55650
   },
+  "assets/units/dama-vampira.webp": {
+   "bytes": 23202
+  },
   "assets/units/demonio.webp": {
    "bytes": 23404
   },
@@ -1974,6 +1995,9 @@
   "assets/units/infantaria-pesada.webp": {
    "bytes": 30704
   },
+  "assets/units/infernal.webp": {
+   "bytes": 71458
+  },
   "assets/units/lampiao.webp": {
    "bytes": 25980
   },
@@ -1991,6 +2015,12 @@
   },
   "assets/units/milicia.webp": {
    "bytes": 34030
+  },
+  "assets/units/morcego-infernal.webp": {
+   "bytes": 8848
+  },
+  "assets/units/necromante.webp": {
+   "bytes": 30912
   },
   "assets/units/ninguem.webp": {
    "bytes": 44634
@@ -2056,25 +2086,25 @@
    "bytes": 46782
   },
   "campanhas/guerra-dos-goblins/arte.js": {
-   "bytes": 12660
+   "bytes": 14363
   },
   "campanhas/guerra-dos-goblins/ato1.js": {
-   "bytes": 33371
+   "bytes": 33379
   },
   "campanhas/guerra-dos-goblins/ato2.js": {
-   "bytes": 30546
+   "bytes": 30537
   },
   "campanhas/guerra-dos-goblins/ato3.js": {
-   "bytes": 20852
+   "bytes": 20849
   },
   "campanhas/guerra-dos-goblins/ato4.js": {
    "bytes": 19856
   },
   "campanhas/guerra-dos-goblins/ato5.js": {
-   "bytes": 16615
+   "bytes": 16653
   },
   "campanhas/guerra-dos-goblins/companhias.js": {
-   "bytes": 58244
+   "bytes": 68299
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
    "bytes": 5453
@@ -2083,7 +2113,7 @@
    "bytes": 30867
   },
   "campanhas/guerra-dos-goblins/finais.js": {
-   "bytes": 33035
+   "bytes": 33978
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
    "bytes": 1291
@@ -2155,7 +2185,7 @@
    "bytes": 2370
   },
   "js/batalha.js": {
-   "bytes": 49731
+   "bytes": 50008
   },
   "js/campanha.js": {
    "bytes": 92930
@@ -2179,7 +2209,7 @@
    "bytes": 21533
   },
   "js/frente.js": {
-   "bytes": 88030
+   "bytes": 88947
   },
   "js/jogo.js": {
    "bytes": 2926

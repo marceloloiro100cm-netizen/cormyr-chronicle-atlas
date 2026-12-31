@@ -47,7 +47,7 @@
     };
     cfg.lados.forEach((l, i) => {
       const g = l.general ? Object.assign({ mods: {} }, l.general) : null;
-      b.lados.push({ general: g, vigorInicial: g ? g.vigor : 0, poderUsado: false, usos: {}, brado: 0, dano: 0, feriu: 0, moral: (l.moral || 0) + somaMods(g, 'moral') });
+      b.lados.push({ general: g, vigorInicial: g ? g.vigor : 0, poderUsado: false, usos: {}, brado: 0, dano: 0, feriu: 0, moral: (l.moral || 0) + somaMods(g, 'moral'), ferro: !!l.ferro });
       const nv = g ? g.nivel - 1 : 0;
       l.esq.filter(e => e[1] > 0).forEach(e => {
         const u = U[e[0]], ex = e[2] || {};
@@ -176,6 +176,7 @@
     f(`Ataque ${s.atq} contra Defesa ${da}`, Math.max(0.3, Math.min(2.5, 1 + 0.05 * dif)));
     if (o.tiro) { if (distancia(s, a) > longeDe(s)) f(`Tiro longo (mais de ${longeDe(s)} casas)`, 0.5); const fura = tem(s, 'labareda') || tem(s, 'perfura'); if (tem(a, 'couraca') && !fura) f(D.TRACOS.couraca.nome, 0.5); if (tem(a, 'ossos') && !fura) f(D.TRACOS.ossos.nome, 0.75); } // o fogo dos magos passa pelo couro e pelo escudo
     else if (us.tiro) f('Atirador em corpo a corpo', 0.5);
+    if (tem(a, 'sombrio')) { if (tem(s, 'labareda')) f(D.TRACOS.sombrio.nome + ': feitiço alimenta', 0.5); else if (b.lados[s.lado].ferro) f('Ferro frio', 1.35); else f(D.TRACOS.sombrio.nome, 0.8); } // só a campanha que tem o traço dá nome e texto a ele
     if (tem(s, 'investida') && o.passos > 0 && !(s.memoria && s.memoria.apeado)) f(`${D.TRACOS.investida.nome} (${o.passos} ${o.passos > 1 ? 'casas' : 'casa'})`, 1 + Math.min(0.4, 0.08 * o.passos));
     if (tem(s, 'enxame') && (a.atingido || o.atingido)) f(D.TRACOS.enxame.nome, 1.2);
     if (tem(s, 'frenesi') && nS <= s.n0 / 2) f(D.TRACOS.frenesi.nome, 1.25);

@@ -2341,6 +2341,8 @@ export const GAME_CONTRACT = {
     "mercado-livre": "As ruas recuperadas: Recuperar o mercado",
     "reconstruiu": "O regresso: Financiar os reparos e receber os refugiados",
     "reparos-pendentes": "O regresso: Manter as famílias em segurança fora da cidade",
+    "sete-pedras": "O que Restou das Sombras: Marcar cada lugar com uma pedra e um nome",
+    "sete-relvas": "O que Restou das Sombras: Deixar que a relva cubra",
     "final-nome": "Final: O Nome Devolvido",
     "final-paz": "Final: A Paz dos Inimigos",
     "final-dragoa": "Final: Matador de Dragões",
@@ -2387,7 +2389,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-ruina",
+     "arte": "helmlands/carroca",
      "opcoes": [
       {
        "id": "defender",
@@ -2523,7 +2525,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-noite",
+     "arte": "art/cena-vespera",
      "opcoes": [
       {
        "id": "reabrir",
@@ -2546,7 +2548,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-copo",
+     "arte": "helmlands/trigo",
      "opcoes": [
       {
        "id": "caderno",
@@ -2681,7 +2683,7 @@ export const GAME_CONTRACT = {
       1,
       2
      ],
-     "arte": "art/cena-vespera",
+     "arte": "art/cena-campo",
      "opcoes": [
       {
        "id": "enterrar",
@@ -2730,7 +2732,7 @@ export const GAME_CONTRACT = {
      "atos": [
       1
      ],
-     "arte": "art/cena-caderno",
+     "arte": "helmlands/conselho",
      "opcoes": [
       {
        "id": "aceitar",
@@ -3085,7 +3087,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-caderno",
+     "arte": "helmlands/nila",
      "opcoes": [
       {
        "id": "procurar",
@@ -3128,7 +3130,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/cena-caderno",
+     "arte": "helmlands/ponte",
      "opcoes": [
       {
        "id": "riscar",
@@ -3147,7 +3149,7 @@ export const GAME_CONTRACT = {
      "atos": [
       2
      ],
-     "arte": "art/titulo-estandartes",
+     "arte": "helmlands/lenha",
      "opcoes": [
       {
        "id": "devolver",
@@ -3191,7 +3193,7 @@ export const GAME_CONTRACT = {
       2,
       3
      ],
-     "arte": "art/cena-noite",
+     "arte": "helmlands/octus",
      "opcoes": [
       {
        "id": "relatorio",
@@ -3354,7 +3356,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-vespera",
+     "arte": "helmlands/cerco",
      "opcoes": [
       {
        "id": "tocar",
@@ -3445,7 +3447,7 @@ export const GAME_CONTRACT = {
      "atos": [
       3
      ],
-     "arte": "art/cena-caderno",
+     "arte": "helmlands/nila",
      "opcoes": [
       {
        "id": "livro",
@@ -3725,7 +3727,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-comboio",
+     "arte": "helmlands/carroca",
      "opcoes": [
       {
        "id": "oeste",
@@ -3773,7 +3775,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-colheita",
+     "arte": "helmlands/retomada",
      "opcoes": [
       {
        "id": "telhado",
@@ -3815,7 +3817,7 @@ export const GAME_CONTRACT = {
      "atos": [
       4
      ],
-     "arte": "art/cena-vespera",
+     "arte": "art/cena-ruina",
      "opcoes": [
       {
        "id": "casa",
@@ -4560,6 +4562,23 @@ export const GAME_CONTRACT = {
        "id": "abrigos",
        "nome": "Manter as famílias em segurança fora da cidade",
        "marca": "reparos-pendentes"
+      }
+     ]
+    },
+    "dissolucao": {
+     "titulo": "O que Restou das Sombras",
+     "atos": [],
+     "arte": "helmlands/sombras",
+     "opcoes": [
+      {
+       "id": "pedras",
+       "nome": "Marcar cada lugar com uma pedra e um nome",
+       "marca": "sete-pedras"
+      },
+      {
+       "id": "relva",
+       "nome": "Deixar que a relva cubra",
+       "marca": "sete-relvas"
       }
      ]
     }
