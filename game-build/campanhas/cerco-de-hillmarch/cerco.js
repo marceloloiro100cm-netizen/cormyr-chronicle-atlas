@@ -6,7 +6,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       const jobs = {
         well: ["Poços", 80, "+3.400 água"],
         cook: ["Cozinhas", 100, "Servir até 3.000 porções"],
-        search: ["Vasculhar imóveis", 80, "+450 alimentos"],
+        search: ["Vasculhar imóveis", 80, "+450 alimentos até a noite 4; +1.000 a partir da noite 5, por até 30 buscas"],
         coal: ["Recuperar carvão", 100, "+200 combustível"],
         demo: [
           "Desmontar casa vazia",
@@ -28,7 +28,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           "4 dias • 5 agentes • localizar 12.000 porções",
         ],
         a: ["Depósito da praça", 50, "4 dias • 9.000 porções"],
-        b: ["Depósito das forjas", 50, "5 dias • 8.000 porções"],
+        b: ["Depósito das forjas", 50, "5 dias • 10.000 porções"],
         garden: [
           "Cultivo protegido",
           150,
@@ -65,6 +65,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function fresh() {
         return {
           version: 1,
+          resultVersion: 5,
           day: 1,
           support: [42, 44, 48, 48, 48, 52, 50, 50],
           coercion: 0,
@@ -104,6 +105,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             "ammo",
             "heat",
             "a",
+            "garden",
           ],
           qty: {
             search: 30,
@@ -195,6 +197,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function upgrade(z) {
         const c = z.city;
         if (z.end && !z.resultVersion) z.resultVersion = z.finalReceipt?.versao ?? (c.revision22 ? 4 : z.schema === 3 ? 3 : 2);
+        if (!z.end) {
+          if (z.day > 1 && z.resultVersion !== 5) z.migratedFrom = z.resultVersion ?? (c.revision22 ? 4 : z.schema === 3 ? 3 : 2);
+          z.resultVersion = 5;
+        }
         if (!z.schema) {
           if (z.accord && !c.treaty)
             c.treaty = {
@@ -211,6 +217,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         z.schema = 3;
         c.cargo ??= [];
         c.cargoReceipts ??= [];
+        c.cargoCreated ??= [];
+        c.deferred ??= [];
         c.cargo.forEach(x => { x.key ??= "food"; });
         c.mined ??= Math.max(0, z.below - 500 * (z.deals || 0));
         c.bought ??= 500 * (z.deals || 0);
@@ -405,6 +413,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function incoming(origin, n, source, key = "food") {
         if (!Number.isSafeInteger(n) || n <= 0 || !Object.hasOwn(resource, key)) return;
         s.city.cargo.push({origin, n, source, key, day:s.day});
+        s.city.cargoCreated.push({origin, n, source, key, day:s.day});
         deliverCargo();
       }
       function cargoTotal(key) {
@@ -885,9 +894,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         const old = s,
           copy = JSON.parse(JSON.stringify(s)),
           opening = inventory(),
-          ledger = {};
+          ledger = {},
+          createdIndex = s.city.cargoCreated.length,
+          receiptIndex = s.city.cargoReceipts.length;
         for (const k in resource)
-          ledger[k] = { open: opening[k], in: 0, out: 0 };
+          ledger[k] = { open: opening[k], in: 0, out: 0, cargoOpen: cargoTotal(k) };
         s = new Proxy(copy, {
           set(o, k, v) {
             if (Object.hasOwn(ledger, k)) {
@@ -925,6 +936,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             let a = ledger[k];
             a.close = s[k];
             if (a.open + a.in - a.out !== a.close) throw Error(k);
+            a.cargoIn = sum(s.city.cargoCreated.slice(createdIndex).filter(x=>x.key===k).map(x=>x.n));
+            a.cargoOut = sum(s.city.cargoReceipts.slice(receiptIndex).filter(x=>x.key===k).map(x=>x.n));
+            a.cargoClose = cargoTotal(k);
+            if (a.cargoOpen + a.cargoIn - a.cargoOut !== a.cargoClose) throw Error("Carga inconsistente: " + k);
           }
           for (const k of ["food", "water", "fuel"]) {
             const field = k === "food" ? "stock" : k,
@@ -1552,9 +1567,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           if (meeting.stage === "garantias" && q.H38 === undefined)
             return "H38";
         }
-        // Reprograma cartas essenciais que perderam a data por uma crise.
-        const due = [1,2,11,18,20,21,22,29].find(day => day <= d && q[fixed[day]] === undefined);
-        if (due !== undefined) return fixed[due];
+        // Só adia cartas que realmente perderam a sua data durante a partida.
+        const delayed = s.city.deferred.find(id => q[id] === undefined);
+        if (delayed) return delayed;
+        if ([1,2,11,18,20,21,22,29].includes(d) && q[fixed[d]] === undefined) return fixed[d];
 
         if (s.progress.audit === 4 && q.H21 === undefined && pathTo(5, 2))
           return "H21";
@@ -1862,6 +1878,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           return;
         }
         s.done = s.day;
+        const scheduled = fixed[s.day];
+        if ([1,2,11,18,20,21,22,29].includes(s.day) && scheduled !== id && s.choices[scheduled] === undefined && !s.city.deferred.includes(scheduled)) s.city.deferred.push(scheduled);
+        s.city.deferred = s.city.deferred.filter(x => x !== id);
         if (id === "H09" && i) s.city.passRequest = s.day;
         if (id === "H36" && i < 2)
           s.city.parley = { day: s.day, stage: "proposta" };
@@ -2119,7 +2138,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         for (let k of ["search", "coal", "demo", "rubble"])
           if (t(k)) {
             s.qty[k]--;
-            if (k === "search") incoming(5, 450, k);
+            if (k === "search") incoming(5, d < 5 ? 450 : 1000, k);
             if (k === "coal") incoming(home.coal, 200, "carvão", "fuel");
             if (k === "demo") {
               const lot = s.city.lots.indexOf(false);
@@ -2157,7 +2176,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               ) {
                 report.push(jobs[k][0] + " • concluído");
                 if (k === "a" || k === "b")
-                  incoming(home[k], k === "a" ? 9000 : 8000, k);
+                  incoming(home[k], k === "a" ? 9000 : 10000, k);
               }
             } else if (k === "garden" && pay({ water: 150 })) {
               incoming(5, 750, "garden");
@@ -2665,8 +2684,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         ].includes(s.end);
         return {
           campanha: D.ID,
-          versao: s.resultVersion ?? 4,
+          versao: s.resultVersion ?? 5,
           cerco: {
+            migrada: !!s.migratedFrom,
             legado: consequences(),
             dias: Math.min(30, s.day),
             presentes: s.pop,
@@ -4014,7 +4034,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                     x.n <= 0 ||
                     !Number.isInteger(x.origin) ||
                     x.origin < 0 ||
-                    x.origin > 9,
+                    x.origin > 9 || (x.key != null && !Object.hasOwn(resource, x.key)),
                 ))) ||
             !c.buildings ||
             typeof c.buildings !== "object" ||
@@ -4436,7 +4456,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           title("Antes da noite") +
           (s.day <= 5 || s.food < s.pop * ration() * 3
             ? tip(
-                "A cozinha distribui o que já existe. A busca rende 450 porções. O cultivo leva cinco noites e a galeria exige reconhecimento. Compare o saldo antes de confirmar.",
+                "A cozinha distribui o que já existe. A busca rende 450 porções nas quatro primeiras noites e até 1.000 a partir da quinta, enquanto houver buscas disponíveis. A escala inicial inclui o cultivo protegido: cinco noites de obra e materiais. Compare racionamento, depósitos, comércio e cultivo antes de confirmar; nenhuma ordem é obrigatória.",
               )
             : "") +
           (s.city.cargo.length
