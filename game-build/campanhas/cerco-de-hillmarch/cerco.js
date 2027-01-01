@@ -68,6 +68,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           resultVersion: 5,
           day: 1,
           clockMinute: 0,
+          clockWork: {},
           support: [42, 44, 48, 48, 48, 52, 50, 50],
           coercion: 0,
           unrest: 0,
@@ -573,6 +574,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
 
       function migrate(z) {
         z.clockMinute = Number.isInteger(z.clockMinute) && z.clockMinute >= 0 && z.clockMinute < 1440 ? z.clockMinute : 0;
+        z.clockWork = Object.fromEntries(Object.entries(z.clockWork || {}).filter(([k,n]) =>
+          Object.hasOwn(jobs,k) && Number.isSafeInteger(n) && n >= 0 && n <= 600));
         z.horses ??= 2;
         z.coins ??= 12000;
         z.city ??= {
@@ -919,21 +922,43 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           occupied: sum(c.people),
         });
       }
-      // Relógio civil contínuo. O fechamento contábil diário permanece atômico:
-      // nenhuma produção fictícia é creditada entre duas resoluções.
+      // Motor original de turnos: tarefas produtivas acumulam uma jornada
+      // de dez horas. Os serviços essenciais mantêm a escala diária existente.
+      const timedJobs = new Set(["well","search","coal","demo","rubble","audit","a","b","garden","deep","trade","ammo","repair"]);
+      function shiftBounds() {
+        return has("TR03") ? [0,1440] : has("TR02") ? [360,1320] : [360,1080];
+      }
+      function projectedWork(from, to) {
+        const [begin,end] = shiftBounds();
+        const elapsed = Math.max(0,Math.min(to,end)-Math.max(from,begin));
+        const work = {...s.clockWork};
+        if (elapsed) for (const k of timedJobs)
+          if (working(k)) work[k] = Math.min(600,(work[k]||0)+elapsed);
+        return work;
+      }
+      function earnedWork(work) {
+        return new Set([...timedJobs].filter(k => (work[k]||0)>=600 && !lock(k)));
+      }
       function advanceClock(minutes) {
         if (!Number.isSafeInteger(minutes) || minutes <= 0 || s.end || s.p < 5 ||
             event() || (s.pop && used() > capacity())) return "blocked";
-        const elapsed = (s.clockMinute || 0) + minutes;
-        if (elapsed < 1440) { s.clockMinute = elapsed; return "tick"; }
-        if (!night(s.day)) return "blocked";
-        s.clockMinute = 0;
+        const from = s.clockMinute || 0, to = Math.min(1440,from+minutes), day = s.day;
+        const work = projectedWork(from,to);
+        if (to < 1440) {
+          if (s.resultVersion !== 6) { s.clockMigrated = day > 1; s.resultVersion = 6; }
+          s.clockWork=work; s.clockMinute=to; return "tick";
+        }
+        const earned = earnedWork(work);
+        if (!night(day,earned)) return "blocked";
+        if (s.resultVersion !== 6) { s.clockMigrated = day > 1; s.resultVersion = 6; }
+        for (const k of earned) work[k]=0;
+        s.clockWork=work; s.clockMinute=0;
         return "day";
       }
       function inventory() {
         return Object.fromEntries(Object.keys(resource).map((k) => [k, s[k]]));
       }
-      function night(expected = s.day) {
+      function night(expected = s.day, earned = null) {
         if (expected !== s.day || s.end || event() || (s.pop && used() > capacity()))
           return false;
         const old = s,
@@ -956,7 +981,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         });
         try {
           transport();
-          if (!resolveNight()) return false;
+          if (!resolveNight(earned)) return false;
           syncPeople(s);
           if (s.pop + s.dead + s.evac + pendingEvac() + (s.missing || 0) !== 3000)
             throw Error("Censo inconsistente");
@@ -2121,9 +2146,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           }
         }
       }
-      function resolveNight() {
-        // A escala e o conselho foram validados antes das transferências.
-        const t = (k) => working(k) && !(k === "deep" && s.pauseMine),
+      function resolveNight(earned = null) {
+        // No tempo contínuo, somente tarefas com jornada efetiva produzem.
+        const t = (k) => (earned && timedJobs.has(k) ? earned.has(k) && !lock(k) : working(k)) &&
+          !(k === "deep" && s.pauseMine),
           d = s.day,
           f = phase(),
           before = s.food,
@@ -2762,6 +2788,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           versao: s.resultVersion || 4,
           cerco: {
             legado: consequences(),
+            ...(s.resultVersion >= 6 ? { migrada: !!s.clockMigrated } : {}),
             dias: Math.min(30, s.day),
             presentes: s.pop,
             evacuados: s.evac,
@@ -2807,7 +2834,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
 
       const style =
         '\n*{box-sizing:border-box}:host{margin:0;background:#100f15;color:#f2e7d0;font:16px Georgia,serif;--gold:#e3bd76;--line:#584735;--ink:#181921}button,select{cursor:pointer;background:#26252d;color:#f6e6c9;border:1px solid var(--line);padding:11px 13px;font:inherit;border-radius:3px}button:hover,button.active,button:focus-visible{border-color:var(--gold);color:#ffdb96;background:#39302c}button:disabled{cursor:default;opacity:.57}button.gold{background:#e7c281;color:#281d12;font-weight:bold}small,.tag,header,nav,footer,.stats,.tools,.num,summary{font:13px system-ui,sans-serif}small{display:block;color:#c4bba9;line-height:1.55;margin-top:5px}.tag,summary{color:var(--gold);letter-spacing:2px;font-size:11px;text-transform:uppercase;font-weight:600}h1,h2,h3,p{margin:0 0 16px}h1,h2{font-weight:400;line-height:1.1}h2{font-size:30px;margin-top:10px}h3{font-size:19px;color:var(--gold)}p{line-height:1.55}header,footer,nav,.stats,.tools,.row{display:flex;align-items:center;gap:10px}header,footer{background:linear-gradient(105deg,#2e2033,#151722);padding:12px 20px;justify-content:space-between;border-bottom:1px solid var(--line)}header strong{display:block;font:25px Georgia;margin-top:3px}.stats{gap:19px;overflow:auto}.stats div{white-space:nowrap}.stats b{display:block;font-size:17px;color:#ffdfaa}.warn,.warn b{color:#ff9981}#app{display:grid;grid-template-rows:auto 1fr auto;height:100dvh}.main{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,30vw,476px);min-height:0}aside{overflow:auto;background:linear-gradient(125deg,#24222a,#15151b);border-left:1px solid var(--line);padding:22px;scrollbar-color:#796044 #16141b}section{position:relative;min-height:0;display:flex;flex-direction:column;background:#11141b}.view{overflow:auto;flex:1;min-height:0;display:flex;align-items:safe center;justify-content:safe center;background:radial-gradient(ellipse,#35333b,#0e1016)}.map{flex:none;position:relative;aspect-ratio:1.6;background:url(campanhas/cerco-de-hillmarch/mapa.webp) center/100% 100%;box-shadow:0 0 32px #000}.pin,.node{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:6px 9px;color:#ffe1a3;background:#11141be8;border:1px solid #ac8b58;box-shadow:0 2px 9px #000b;font:600 12px system-ui}.pin.active,.node.active{background:#edc989;color:#271e19}.pin em{display:none}.tools{padding:8px 12px;justify-content:space-between;flex-wrap:wrap}.tools button{padding:6px 10px}.row{justify-content:space-between}.card,details{display:block;width:100%;padding:14px;text-align:left;margin:9px 0;background:#171821d9;border:1px solid var(--line);line-height:1.35}.card b{color:var(--gold)}.card small{font-size:12px}.num{color:#f6d59e;float:right}summary{cursor:pointer}details p{margin:12px 0 0}footer{border-top:1px solid var(--line)}nav{flex-wrap:wrap;gap:5px}nav button{background:transparent;border-color:transparent}.ring{position:relative;aspect-ratio:1;flex:none;background:repeating-radial-gradient(circle,transparent 0 4.8%,#8b755233 5% 5.2%,transparent 5.4% 7.25%)}.node{width:5.2%;aspect-ratio:1;padding:0;border-radius:50%;font-size:12px}.node.sel{outline:2px solid white;outline-offset:3px}.branch{position:absolute;transform:translate(-50%,-50%);font-size:14px;color:var(--gold)}.center{position:absolute;inset:44%;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;font-size:26px;color:var(--gold)}.bar{height:5px;background:#464048;margin:8px 0}.bar i{background:#d2aa64;height:100%;display:block}.cover{height:100dvh;background:linear-gradient(90deg,#10121afc,#11131cd9 30%,#14121a11 85%),url(campanhas/cerco-de-hillmarch/mapa.webp) center/cover;display:flex;align-items:center;padding:8%;overflow:auto}.cover>div{max-width:450px;margin:auto 0}.cover h1{font-size:clamp(51px,6vw,103px);margin:22px 0;color:#ffe4ae}.cover p{font-size:20px;text-shadow:0 1px 5px black}.cover button{margin:6px 5px 0 0}.full{width:100%}.muted{color:#c8bba7}.scroll{overflow:auto}.seal{color:#f5c784;margin-bottom:16px}.lawline{position:absolute;left:50%;top:50%;height:1px;width:41%;background:#927651;transform-origin:left}#save{font-size:11px;color:#ccc1ae}\n@media(max-width:950px){header{flex-wrap:wrap;gap:8px}.stats{width:100%;gap:15px}.main{grid-template-columns:minmax(0,1fr) 330px}footer{flex-wrap:wrap}nav button{padding:8px}.pin span{display:none}.pin em{display:inline}.pin{padding:5px}aside{padding:15px}}\n@media(max-width:760px){#app{height:auto;min-height:100dvh;display:block}.main{display:block}header,footer{padding:9px 12px}header strong{font-size:18px}header .tag{font-size:9px}.stats b{font-size:14px}.stats{font-size:11px}.view{height:64vw;flex:none}.view.law{height:55dvh}aside{border:0;padding:18px;min-height:42dvh}footer{position:sticky;bottom:0;z-index:3;gap:5px}nav{flex-wrap:nowrap;overflow:auto;width:100%}nav button{white-space:nowrap}footer>.row{width:100%}footer .gold{padding:9px}.cover{background:linear-gradient(0deg,#10121afa,#11131cb0 70%,#11131c33),url(campanhas/cerco-de-hillmarch/mapa.webp) center/cover}.tools{font-size:11px}.tools button{padding:5px}.tools .tag{letter-spacing:1px}.cover p{font-size:17px}h2{font-size:25px}}\n.scene{position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;margin:10px 0 16px;border:1px solid #876a43;background:#111522}.scene img{display:block;max-width:none;max-height:none}.tiny{width:144px;max-width:100%}.brand{width:85%;max-height:80px;object-fit:contain;object-position:left;margin-bottom:28px}.road,.roads,.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.roads line{stroke-width:.28;opacity:.83}.live{stroke-dasharray:1 1;animation:flow 7s linear infinite}.closed{stroke-dasharray:2 2;stroke-width:.5!important}@keyframes flow{to{stroke-dashoffset:-20}}.map{isolation:isolate}.map.dark:before,.map.night:before{content:"";position:absolute;inset:0;background:#0b132975}.map.night:before{background:#070d23a6}.smoke,.work,.flame,.enemy,.ruin,.tower{position:absolute;z-index:1}.work,.flame,.ruin,.enemy,.smoke{pointer-events:none}.smoke{background:#cbc1ad88;left:72%;top:48%;width:3%;height:7%;border-radius:50%;filter:blur(7px);animation:smoke 3s infinite}.flame{left:68%;top:54%;font-size:30px;animation:smoke 1.3s infinite}.ruin{background:#291e1bc9;color:#f19371;border-radius:50%;font-size:19px;padding:1px 5px}.enemy{bottom:7%;left:7%;background:#4b1724ef;color:#ffd2a2;padding:5px}.work{color:#ffd796;background:#202532;padding:2px;transform:translateY(75%)}@keyframes smoke{to{transform:translateY(-75%);opacity:.12}}.snow{background:radial-gradient(1px 1px at 6% 20%,#fff,transparent),radial-gradient(1.6px 1.6px at 70% 60%,#fff,transparent);background-size:47px 60px;animation:fall 7s linear infinite}@keyframes fall{to{background-position:47px 120px}}.pin{z-index:2}.pin small{font-size:11px;margin:0;color:inherit}.tower{z-index:3;padding:6px;transform:translate(-50%,-50%);font-size:13px;background:#253334;color:#fbdb98}.danger{background:#692e27}.layers,.legend{display:flex;flex-wrap:wrap;padding:6px 10px;gap:4px;justify-content:center}.legend{font:12px system-ui;color:#dcc9ab}.layers button{padding:7px;font:13px system-ui}.center{z-index:2;background:#211e27}.center img{width:76%;max-height:65px;object-fit:contain}.lawline i{display:block;background:#f0c975;height:3px}.deep{width:100%}.caves{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.deep .scene{margin:0}.card input{display:block;width:100%;accent-color:#cfaa70}.stock p{font:14px system-ui}table{font:12px system-ui;width:100%;text-align:right}td:first-child,th:first-child{text-align:left}summary{letter-spacing:1px;line-height:1.5}aside{overflow-wrap:anywhere}nav,header,.stats{min-width:0}.stats{flex-wrap:wrap;gap:9px 17px}footer nav{flex-wrap:wrap;overflow:visible}footer button{font-size:14px}section{min-width:0}.view{overscroll-behavior:contain}.deep .caves button{padding:7px}.lawline{pointer-events:none}.card:disabled{opacity:.8}.cover{background-image:linear-gradient(90deg,#11121beb,#101322ba 36%,#1314190a),url(campanhas/cerco-de-hillmarch/mapa.webp)}@media(max-width:760px){.stats{gap:5px 12px}.layers button,nav button{font-size:12px;padding:8px 6px;min-height:34px}.pin small{display:none}.pin{min-width:28px;min-height:28px}.view{height:66vw}.legend{padding:2px 10px}.tools{padding:4px 10px}footer{position:sticky;z-index:8}footer nav{justify-content:center}footer>.row{gap:4px}aside{padding-bottom:25px}.tower{padding:4px;font-size:11px}.caves button{font-size:12px}.deep .scene{max-height:43vw}.deep .scene img{object-fit:cover}.tag{letter-spacing:1px}.card{font-size:16px}.card small{font-size:14px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n.camp,.queue{position:absolute;pointer-events:none;color:#ffd78c;background:#211822e6;padding:2px 6px}.queue{left:30%;top:72%;letter-spacing:4px}.large aside,.large aside button{font-size:20px}.large aside small{font-size:16px}.large .tag{font-size:13px}.view{cursor:grab}.view:active{cursor:grabbing}.view button{cursor:pointer}.pin.active small{color:#382315}.pin{font-size:13px}figure{background:#16141b}.card small:empty{display:none}.card{overflow-wrap:anywhere}button:focus-visible{outline:2px solid #ffdfa4;outline-offset:2px}@media(max-width:760px){.view{cursor:auto}.pin{font-size:12px}.stats{justify-content:space-between}.branch{font-size:12px}.view.law{min-height:320px}.large aside button{font-size:18px}}\n.walker{position:absolute;width:5px;height:5px;border-radius:50%;background:#f8e1a0;pointer-events:none;box-shadow:0 0 5px #eeb364;animation:walk 5s ease-in-out infinite alternate}\n@keyframes walk{to{transform:translate(13px,8px)}}.view{touch-action:pan-x pan-y}.row{flex-wrap:wrap}small{overflow-wrap:anywhere}\n@media(max-width:760px){.pin small{display:block;font-size:9px;line-height:1.1;max-width:54px;white-space:normal}.pin{padding:3px 4px}.view .map{min-width:460px}.view{justify-content:safe center}.layers button{flex:auto}#app{width:100%}.main,aside,.tools,section{max-width:100vw}.caves{background:#121219;gap:2px}.deep{min-width:100%}.deep .scene{max-height:34vw}.legend{font-size:11px}}\n';
-      const sharedVisual = "\n/* Hillmarch usa o kit oficial em vez de uma identidade paralela. */\n:host{color:var(--k-ouro-palido,#F1E4C4);font-family:var(--k-texto,Alegreya,serif);background:var(--k-noite,#1E0F29)}\n#app.hillmarch-shell{height:100dvh;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--k-noite)}\nheader.k-painel,footer.k-painel{--e:.18;position:relative;padding:10px 16px;gap:8px;border-radius:0;z-index:5;flex-wrap:wrap;font-family:var(--k-sans)}\nheader strong,h2,h3,.tag{font-family:var(--k-titulo,Cinzel,serif)}\nheader strong{font-size:clamp(17px,1.5vw,23px)}.tag{letter-spacing:.035em}\n.stats{flex:1;justify-content:center;overflow:visible;gap:6px 14px;width:auto}.stats div{font-size:12px}.stats b{font-size:16px}\n.clockbox{text-align:center;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 8px}.clockbox b{font:700 22px var(--k-titulo);color:var(--k-ouro-claro);font-variant-numeric:tabular-nums}.clockbox small{margin:0}.clockcontrols{grid-column:1/-1;display:flex;gap:3px;justify-content:center}\n.main{display:block;position:relative;min-height:0;overflow:hidden}.main>section{position:absolute;inset:0;background:var(--k-noite);display:flex;min-width:0}\n.view{container-type:size;flex:1;min-height:0;height:auto;display:flex;overflow:auto;scrollbar-width:none;background:#191323;touch-action:pan-x pan-y}.view::-webkit-scrollbar{display:none}\n.view .map{width:calc(min(100cqw,160cqh)*var(--zoom,1));min-width:0;aspect-ratio:1.6;max-width:none;flex:none;align-self:safe center;margin:auto;box-shadow:0 0 12px #000}\n.view.law .ring{width:min(86cqw,90cqh)!important;min-width:280px;margin:auto;flex:none}\n.layers,.tools,.legend{background:var(--k-noite-2,#2A1638);flex:none;gap:3px;padding:3px 8px;justify-content:center}.tools{justify-content:space-between}.legend{color:var(--k-ouro-palido)}\nbutton.k-botao{font-family:var(--k-titulo,Cinzel,serif);background:none;border:1px solid transparent;border-image:var(--b) 46 82 fill / 20px 36px stretch;border-radius:24px;color:var(--k-ouro-palido);text-shadow:0 1px 2px #211325;min-height:42px;padding:8px 18px}\nbutton.k-botao.forte{color:#FFF1CC}button.k-botao.active{--b:url(assets/ui/botao-ativo.webp);color:var(--k-ouro-claro)}button.k-botao:disabled{opacity:.55}\n.clockcontrols button.k-botao,.layers button.k-botao,.tools button.k-botao{font-size:12px;min-height:34px;padding:5px 12px;border-image-width:14px 22px}\nfooter nav{flex-wrap:wrap;justify-content:center;overflow:visible;width:auto;gap:3px}footer nav button.k-botao{min-height:40px;font-size:14px;padding:6px 15px}footer .row{width:auto}\naside.hillmarch-panel{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 30px));max-height:calc(100% - 28px);min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:18px 26px;color:var(--k-tinta,#221C16);font-family:var(--k-texto,Alegreya,serif);background:var(--k-papel,#F1DBB6) url(assets/ui/pergaminho.webp) center/420px;box-shadow:0 0 0 100vmax #100b1850,0 8px 28px #120d20b0;--e:.24}\naside.hillmarch-panel[hidden]{display:none!important}.panel-actions{display:flex;justify-content:flex-end;flex:none}.panel-content{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9E782B transparent;padding:2px 5px 8px}\naside.papel .k-titulo,aside.papel h2,aside.papel h3,aside.papel .tag,aside.papel small,aside.papel summary,aside.papel .num,aside.papel .card b{color:var(--k-tinta,#221C16);text-shadow:none}aside.papel .warn,aside.papel .warn b{color:#982E24}aside.papel p{font-size:18px;line-height:1.38;margin:8px 0 12px}aside.papel .scene{max-height:27vh;aspect-ratio:16/9;margin:8px auto 13px;width:min(100%,540px);border:2px solid #9E782B}\naside.papel .card:not(button),aside.papel details{background:#F4E3C3b0;border:1px solid #AE8953;color:var(--k-tinta);margin:5px 0;padding:9px}aside.papel button.card.k-botao{margin:4px 0;display:flex;flex-direction:column;text-align:left;align-items:flex-start;min-height:40px;line-height:1.2;color:var(--k-tinta);text-shadow:none;border-image:none;background:#F8E9CE;border:1px solid #A98754;border-radius:3px;font-family:var(--k-texto);font-size:16px}\naside.papel button.card.active{outline:2px solid #9E782B;background:#E3C48B}aside.papel button.card small{color:var(--k-tinta-2);text-shadow:none}aside.papel .k-opcao{display:grid;background:none;color:var(--k-tinta);font-family:var(--k-texto);font-size:18px;text-shadow:none;border:0;border-top:1px solid #9E782B;border-radius:0;padding:10px 12px 10px 34px;margin:0;min-height:44px}aside.papel .k-opcao:hover{background:#6b2fa016}aside.papel .k-opcao small{color:var(--k-tinta-2)}\n.cover{overflow:hidden;background:linear-gradient(90deg,#1E0F29ed,#1E0F29b0 40%,#1E0F291a),url(campanhas/cerco-de-hillmarch/mapa.webp) center/cover}.cover>div{max-width:min(540px,100%);padding:30px;background:var(--k-noite,#1E0F29) url(assets/ui/couro-noite.webp) center/360px;border:2px solid var(--k-ouro,#D4AF5A)}.cover h1{font:700 clamp(30px,4vw,58px)/1.08 var(--k-titulo);margin:12px 0}.cover p{font-family:var(--k-texto);font-size:19px}.cover .brand{margin-bottom:14px}\n.pin{font-family:var(--k-titulo);border-color:var(--k-ouro);background:#1E0F29db}.pin.active{color:#221C16;background:#E6C581}\n@media(max-width:760px){header.k-painel,footer.k-painel{padding:5px 8px}header strong{font-size:16px}.stats{order:3;flex-basis:100%;gap:2px 8px;justify-content:space-around}.stats b{font-size:13px}.stats div{font-size:10px}.clockbox b{font-size:17px}.clockbox small{font-size:10px}.clockcontrols button.k-botao{min-height:30px;padding:3px 8px}.layers button.k-botao,.tools button.k-botao,footer nav button.k-botao{min-height:32px;padding:4px 9px;font-size:11px}.layers{gap:2px}footer nav{width:100%}footer>.row{width:100%;justify-content:space-between}.view .map{min-width:0}.view.law{min-height:0;height:auto}.pin small{display:none}.pin{min-width:22px;min-height:22px;padding:3px}.tools .tag{font-size:10px}.cover{padding:4%;overflow:auto}.cover>div{padding:18px}.cover p{font-size:16px}aside.hillmarch-panel{width:calc(100% - 12px);max-height:calc(100% - 12px);padding:8px 13px}aside.papel p{font-size:16px}aside.papel .scene{max-height:19vh}aside.papel .k-opcao{font-size:16px;min-height:42px}}\n";
+      const sharedVisual = "\n/* Hillmarch usa o kit oficial em vez de uma identidade paralela. */\n:host{color:var(--k-ouro-palido,#F1E4C4);font-family:var(--k-texto,Alegreya,serif);background:var(--k-noite,#1E0F29)}\n#app.hillmarch-shell{height:100dvh;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--k-noite)}\nheader.k-painel,footer.k-painel{--e:.18;position:relative;padding:10px 16px;gap:8px;border-radius:0;z-index:5;flex-wrap:wrap;font-family:var(--k-sans)}\nheader strong,h2,h3,.tag{font-family:var(--k-titulo,Cinzel,serif)}\nheader strong{font-size:clamp(17px,1.5vw,23px)}.tag{letter-spacing:.035em}\n.stats{flex:1;justify-content:center;overflow:visible;gap:6px 14px;width:auto}.stats div{font-size:12px}.stats b{font-size:16px}\n.clockbox{text-align:center;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 8px}.clockbox b{font:700 22px var(--k-titulo);color:var(--k-ouro-claro);font-variant-numeric:tabular-nums}.clockbox small{margin:0}.clockcontrols{grid-column:1/-1;display:flex;gap:3px;justify-content:center}\n.main{display:block;position:relative;min-height:0;overflow:hidden}.main>section{position:absolute;inset:0;background:var(--k-noite);display:flex;min-width:0}\n.view{container-type:size;flex:1;min-height:0;height:auto;display:flex;overflow:auto;scrollbar-width:none;background:#191323;touch-action:pan-x pan-y}.view::-webkit-scrollbar{display:none}\n.view .map{width:calc(min(100cqw,160cqh)*var(--zoom,1));min-width:0;aspect-ratio:1.6;max-width:none;flex:none;align-self:safe center;margin:auto;box-shadow:0 0 12px #000}\n.view.law .ring{width:min(86cqw,90cqh)!important;min-width:280px;margin:auto;flex:none}\n.layers,.tools,.legend{background:var(--k-noite-2,#2A1638);flex:none;gap:3px;padding:3px 8px;justify-content:center}.tools{justify-content:space-between}.legend{color:var(--k-ouro-palido)}\nbutton.k-botao{font-family:var(--k-titulo,Cinzel,serif);background:none;border:1px solid transparent;border-image:var(--b) 46 82 fill / 20px 36px stretch;border-radius:24px;color:var(--k-ouro-palido);text-shadow:0 1px 2px #211325;min-height:42px;padding:8px 18px}\nbutton.k-botao.forte{color:#FFF1CC}button.k-botao.active{--b:url(assets/ui/botao-ativo.webp);color:var(--k-ouro-claro)}button.k-botao:disabled{opacity:.55}\n.clockcontrols button.k-botao,.layers button.k-botao,.tools button.k-botao{font-size:12px;min-height:34px;padding:5px 12px;border-image-width:14px 22px}\nfooter nav{flex-wrap:wrap;justify-content:center;overflow:visible;width:auto;gap:3px}footer nav button.k-botao{min-height:40px;font-size:14px;padding:6px 15px}footer .row{width:auto}\naside.hillmarch-panel{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 30px));max-height:calc(100% - 28px);min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:18px 26px;color:var(--k-tinta,#221C16);font-family:var(--k-texto,Alegreya,serif);background:var(--k-papel,#F1DBB6) url(assets/ui/pergaminho.webp) center/420px;box-shadow:0 0 0 100vmax #100b1850,0 8px 28px #120d20b0;--e:.24}\naside.hillmarch-panel[hidden]{display:none!important}.panel-actions{display:flex;justify-content:flex-end;flex:none}.panel-content{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9E782B transparent;padding:2px 5px 8px}\naside.papel .k-titulo,aside.papel h2,aside.papel h3,aside.papel .tag,aside.papel small,aside.papel summary,aside.papel .num,aside.papel .card b{color:var(--k-tinta,#221C16);text-shadow:none}aside.papel .warn,aside.papel .warn b{color:#982E24}aside.papel p{font-size:18px;line-height:1.38;margin:8px 0 12px}aside.papel .scene{max-height:27vh;aspect-ratio:16/9;margin:8px auto 13px;width:min(100%,540px);border:2px solid #9E782B}\naside.papel .card:not(button),aside.papel details{background:#F4E3C3b0;border:1px solid #AE8953;color:var(--k-tinta);margin:5px 0;padding:9px}aside.papel button.card.k-botao{margin:4px 0;display:flex;flex-direction:column;text-align:left;align-items:flex-start;min-height:40px;line-height:1.2;color:var(--k-tinta);text-shadow:none;border-image:none;background:#F8E9CE;border:1px solid #A98754;border-radius:3px;font-family:var(--k-texto);font-size:16px}\naside.papel button.card.active{outline:2px solid #9E782B;background:#E3C48B}aside.papel button.card small{color:var(--k-tinta-2);text-shadow:none}aside.papel .k-opcao{display:grid;background:none;color:var(--k-tinta);font-family:var(--k-texto);font-size:18px;text-shadow:none;border:0;border-top:1px solid #9E782B;border-radius:0;padding:10px 12px 10px 34px;margin:0;min-height:44px}aside.papel .k-opcao:hover{background:#6b2fa016}aside.papel .k-opcao small{color:var(--k-tinta-2)}\n.cover{overflow:hidden;background:linear-gradient(90deg,#1E0F29ed,#1E0F29b0 40%,#1E0F291a),url(campanhas/cerco-de-hillmarch/mapa.webp) center/cover}.cover>div{max-width:min(540px,100%);padding:30px;background:var(--k-noite,#1E0F29) url(assets/ui/couro-noite.webp) center/360px;border:2px solid var(--k-ouro,#D4AF5A)}.cover h1{font:700 clamp(30px,4vw,58px)/1.08 var(--k-titulo);margin:12px 0}.cover p{font-family:var(--k-texto);font-size:19px}.cover .brand{margin-bottom:14px}\n.pin{font-family:var(--k-titulo);border-color:var(--k-ouro);background:#1E0F29db}.pin.active{color:#221C16;background:#E6C581}\n@media(max-width:760px){header.k-painel,footer.k-painel{padding:5px 8px}header strong{font-size:16px}.stats{order:3;flex-basis:100%;gap:2px 8px;justify-content:space-around}.stats b{font-size:13px}.stats div{font-size:10px}.clockbox b{font-size:17px}.clockbox small{font-size:10px}.clockcontrols button.k-botao{min-height:30px;padding:3px 8px}.layers button.k-botao,.tools button.k-botao,footer nav button.k-botao{min-height:32px;padding:4px 9px;font-size:11px}.layers{gap:2px}footer nav{width:100%}footer>.row{width:100%;justify-content:space-between}.view .map{min-width:0}.view.law{min-height:0;height:auto}.pin small{display:none}.pin{min-width:22px;min-height:22px;padding:3px}.tools .tag{font-size:10px}.cover{padding:4%;overflow:auto}.cover>div{padding:18px}.cover p{font-size:16px}aside.hillmarch-panel{width:calc(100% - 12px);max-height:calc(100% - 12px);padding:8px 13px}aside.papel p{font-size:16px}aside.papel .scene{max-height:19vh}aside.papel .k-opcao{font-size:16px;min-height:42px}}\n\n/* Livro das Leis: diagrama e carta de detalhes sem sobreposição. */\n.main.is-law>section{right:clamp(320px,30vw,420px)}.main.is-law aside.law-card{left:auto;right:12px;top:12px;transform:none;width:calc(clamp(320px,30vw,420px) - 24px);max-height:calc(100% - 24px);box-shadow:0 4px 12px #170f28a0}.main.is-law .view{background:var(--k-noite-2)}.main.is-law .view .ring{width:min(96cqw,96cqh)!important}.main:not(.is-law) .view{background:linear-gradient(#1E0F2990,#1E0F2990),url(campanhas/cerco-de-hillmarch/mapa.webp) center/cover}.main:not(.is-law) .view .map{margin:auto}.map.fora-turno .walker{opacity:0}.clockcontrols button.k-botao.active{outline:1px solid #D4AF5A}.cover .cover-card{border-color:transparent}.panel-content [data-job-clock]{font-weight:700;color:var(--k-roxo)}aside.papel .k-opcao.active{background:#E3C48B}aside.papel .k-opcao.active::before{background:var(--k-roxo)}\n@media(max-width:760px){.main.is-law>section{right:0;bottom:42%}.main.is-law aside.law-card{top:auto;bottom:4px;right:4px;left:4px;width:auto;max-height:40%;padding:8px 12px}.main.is-law .view .ring{min-width:0;width:min(96cqw,96cqh)!important}.main.is-law .branch{font-size:9px}.main.is-law .node{font-size:10px}}\n";
       const folder = "campanhas/cerco-de-hillmarch/media/";
       const scenes = [
         "O sino de Lioncourt",
@@ -3830,7 +3857,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return (
           title("Como governar") +
           planningAdvice() + art("UI01", "Referência visual do mapa") +
-          "<p>Decida no conselho, distribua equipes e acompanhe o relógio. Pause ou acelere em 1×, 2× e 4×. O tempo para durante decisões obrigatórias e ao consultar o relatório. A produção e o consumo ainda são conciliados no fechamento diário. O socorro chega em Ches 11.</p><p>As linhas vermelhas marcam rotas bloqueadas. Selecione um bairro para ampliar abrigos ou transferir moradores. A reserva de Southgate exige investigação.</p>" +
+          "<p>Decida no conselho, distribua equipes e acompanhe o relógio. Pause ou acelere em 1×, 2× e 4×. O tempo para durante decisões obrigatórias e ao consultar o relatório. A escala normal vai das 06h às 18h; leis alteram o turno. Cada atividade produtiva acumula dez horas de trabalho, com progresso preservado. Entregas, consumo e demais efeitos ainda são conciliados no fechamento diário. O socorro chega em Ches 11.</p><p>As linhas vermelhas marcam rotas bloqueadas. Selecione um bairro para ampliar abrigos ou transferir moradores. A reserva de Southgate exige investigação.</p>" +
           art("UI02", "Referência visual do conselho") +
           "<p>Escolha um ramo do livro. Ouro indica uma lei em vigor. Você pode alternar entre os oito caminhos, com uma assinatura por dia. Uma reforma geralmente requer duas noites.</p>" +
           tip(
@@ -4109,6 +4136,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         )
           return false;
         if (
+          (v.city?.convoys != null && (!Array.isArray(v.city.convoys) || v.city.convoys.some(x=>!x || typeof x !== "object"))) ||
           v.pop + v.dead + v.evac + pendingEvac(v) + (v.missing || 0) !== 3000 ||
           !Array.isArray(v.active) ||
           !Array.isArray(v.known) ||
@@ -4119,6 +4147,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           !v.tasks.every((k) => Object.hasOwn(jobs, k))
         )
           return false;
+        if (v.clockMinute != null && (!Number.isSafeInteger(v.clockMinute) || v.clockMinute < 0 || v.clockMinute >= 1440)) return false;
+        if (v.clockWork != null && (typeof v.clockWork !== "object" || Array.isArray(v.clockWork) ||
+            Object.entries(v.clockWork).some(([k,n]) => !timedJobs.has(k) || !Number.isSafeInteger(n) || n<0 || n>600))) return false;
         if (v.end && !/^F(0[1-9]|1[0-4])$/.test(v.end)) return false;
         if (!Object.keys(v.choices || {}).every((k) => Object.hasOwn(cards, k)))
           return false;
@@ -4329,6 +4360,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         const time = root?.querySelector("[data-clock]");
         if (!time) return;
         time.textContent = clockText();
+        const minute=s.clockMinute||0, bounds=shiftBounds(), map=root.querySelector(".view .map");
+        map?.classList.toggle("night",minute<360||minute>=1080);
+        map?.classList.toggle("fora-turno",minute<bounds[0]||minute>=bounds[1]);
+        for (const el of root.querySelectorAll("[data-job-clock]"))
+          el.textContent = Math.min(100,Math.round((s.clockWork[el.dataset.jobClock]||0)/6))+"% da jornada";
         const status = root.querySelector("[data-clock-status]");
         if (status) status.textContent = event() ? "Conselho reunido" : clockSpeed === 0 ? "Pausado" :
           clockBlocked() ? "Tempo suspenso" : "Tempo correndo";
@@ -4370,7 +4406,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         '<button data-act="' +
         a +
         '" class="' +
-        c + (a.startsWith("choice:") ? " k-opcao" : " k-botao" + (c.includes("gold") ? " forte" : "")) +
+        c + ((a.startsWith("choice:") || c.includes("card")) ? " k-opcao" : " k-botao" + (c.includes("gold") ? " forte" : "")) +
         '" ' +
         (c.includes("active") ? 'aria-pressed="true" ' : "") +
         (off ? "disabled " : "") +
@@ -4508,7 +4544,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       }
       function cover() {
         root.innerHTML =
-          '<div class="cover"><div><img class="brand" src="assets/marca/05_Logo_Horizontal_Transparente.svg" alt="Guerras Cormyrianas">' +
+          '<div class="cover"><div class="k-painel cover-card"><img class="brand" src="assets/marca/05_Logo_Horizontal_Transparente.svg" alt="Guerras Cormyrianas">' +
           tag("Guerras Cormyrianas　 /　 Helmlands") +
           "<h1>O Cerco de<br>Hillmarch</h1><p>" +
           D.MANIFESTO.resumo +
@@ -4585,7 +4621,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             (active ? "✓ " : "＋ ") +
             name +
             tip(why || desc + count) +
-            (why ? "" : tip(demand(k))),
+            (why ? "" : tip(demand(k))) +
+          (timedJobs.has(k) ? '<small data-job-clock="' + k + '">' + Math.min(100,Math.round((s.clockWork[k]||0)/6)) + '% da jornada</small>' : ""),
           "card " + (active ? "active" : ""),
           !!why,
         );
@@ -4948,7 +4985,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         try {
           s = JSON.parse(JSON.stringify(old));
           try {
-            if (!night()) return title("Previsão indisponível") + tip("Resolva a questão do conselho e ajuste a escala.") + btn("back", "Rever ordens", "card");
+            if (!night(s.day,earnedWork(projectedWork(s.clockMinute||0,1440)))) return title("Previsão indisponível") + tip("Resolva a questão do conselho e ajuste a escala.") + btn("back", "Rever ordens", "card");
           } catch {
             return title("Previsão indisponível") + tip("A simulação não foi concluída. Nenhum saldo foi alterado.") + btn("back", "Rever ordens", "card");
           }
@@ -5142,7 +5179,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function render(keep = false) {
         let aside = root.querySelector("aside"),
           view = root.querySelector(".view"),
-          top = keep ? aside?.scrollTop || 0 : 0,
+          top = keep ? aside?.querySelector(".panel-content")?.scrollTop || 0 : 0,
           left = view?.scrollLeft || 0,
           y = view?.scrollTop || 0;
         let locked = s.p < 5 || !!s.end,
@@ -5180,7 +5217,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           '<div class="clockbox"><b data-clock>' + clockText() + '</b><small data-clock-status></small><div class="clockcontrols">' +
           [0,1,2,4].map(n => btn("clock:" + n, n ? n + "×" : "Pausa", clockSpeed === n ? "active" : "", locked)).join("") +
           '</div></div>' + btn("exit", "Reino") +
-          '</header><div class="main"><section>' +
+          '</header><div class="main ' + (tab === 2 && panelOpen && !preview ? "is-law" : "") + '"><section>' +
           layerTools() +
           '<div tabindex="0" class="view ' +
           (tab === 2 ? "law" : "") +
@@ -5211,7 +5248,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           " " +
           btn("plus", "+") +
           "</div></div></section><aside class=\"k-painel papel hillmarch-panel " +
-          (id && tab === 0 && !preview ? "carta-evento" : "painel-gestao") + '" ' +
+          (id && tab === 0 && !preview ? "carta-evento" : tab === 2 && !preview ? "law-card" : "painel-gestao") + '" ' +
           ((panelOpen || id || s.end || preview) ? "" : "hidden") + '>' +
           '<div class="panel-actions">' + (id && tab === 0 && !preview || s.end ? "" : btn("closepanel", "Fechar", "")) + '</div>' +
           '<div class="panel-content">' + panel() + '</div>' +
@@ -5241,7 +5278,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 "gold",
               )) +
           "</div></footer></div>";
-        root.querySelector("aside").scrollTop = top;
+        root.querySelector(".panel-content").scrollTop = top;
         let v = root.querySelector(".view");
         v.scrollLeft = left;
         v.scrollTop = y;
@@ -5258,12 +5295,12 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (a === "exit") return exit();
         unlock();
         if (a === "clock" && [0,1,2,4].includes(i) && !conflict && s.p === 5 && !s.end) {
-          clockSpeed = i; preview = false; panelOpen = !!event();
+          clockSpeed = i; preview = false; panelOpen = !!event(); if (tab === 2) { tab=0; zoom=1; }
           storeGame(); clockDirty = false; render(true); return;
         }
         if (a === "closepanel" && !s.end) {
           if (event()) { tab = 0; panelOpen = true; }
-          else panelOpen = false;
+          else { panelOpen = false; if (tab === 2) { tab=0; zoom=1; } }
           preview = false; render(true); return;
         }
         if (conflict) {
