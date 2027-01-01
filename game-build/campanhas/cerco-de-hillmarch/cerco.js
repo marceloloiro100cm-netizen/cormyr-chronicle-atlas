@@ -194,6 +194,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       ];
       function upgrade(z) {
         const c = z.city;
+        if (z.end && !z.resultVersion) z.resultVersion = z.finalReceipt?.versao ?? (c.revision22 ? 4 : z.schema === 3 ? 3 : 2);
         if (!z.schema) {
           if (z.accord && !c.treaty)
             c.treaty = {
@@ -209,6 +210,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         }
         z.schema = 3;
         c.cargo ??= [];
+        c.cargoReceipts ??= [];
+        c.cargo.forEach(x => { x.key ??= "food"; });
         c.mined ??= Math.max(0, z.below - 500 * (z.deals || 0));
         c.bought ??= 500 * (z.deals || 0);
         c.savedRations ??= 0;
@@ -367,23 +370,45 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (s.arcane) treat(0, 8, "arcane");
         return record;
       }
+      // Seleciona a maior capacidade residual e reparte remessas sem duplicação.
+      function widestPath(a, b) {
+        let low = 1, high = 300, best = null;
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          const path = pathTo(a, b, mid);
+          if (path) { best = path; low = mid + 1; }
+          else high = mid - 1;
+        }
+        return best;
+      }
       function deliverCargo() {
         const c = s.city;
         for (const x of c.cargo) {
-          const path = pathTo(x.origin, 5, 1);
-          const n = ship(path, x.n, 40);
-          if (!n) continue;
-          s.food += n;
-          s.found += n;
-          x.n -= n;
-          if (x.source === "deep") s.below += n;
-          if (x.source === "exchange") c.bought += n;
+          const key = x.key || "food";
+          while (x.n > 0) {
+            const path = widestPath(x.origin, 5);
+            const room = key === "water"
+              ? Math.max(0, 30000 + (ready("B23") ? 2000 : 0) - s.water)
+              : Infinity;
+            const n = ship(path, Math.min(x.n, room), 40);
+            if (!n) break;
+            s[key] += n;
+            if (key === "food") s.found += n;
+            x.n -= n;
+            if (x.source === "deep") s.below += n;
+            if (x.source === "exchange") c.bought += n;
+            c.cargoReceipts.push({day:s.day, origin:x.origin, key, source:x.source, n, path:[...path]});
+          }
         }
-        c.cargo = c.cargo.filter((x) => x.n > 0);
+        c.cargo = c.cargo.filter(x => x.n > 0);
       }
-      function incoming(origin, n, source) {
-        s.city.cargo.push({ origin, n, source, day: s.day });
+      function incoming(origin, n, source, key = "food") {
+        if (!Number.isSafeInteger(n) || n <= 0 || !Object.hasOwn(resource, key)) return;
+        s.city.cargo.push({origin, n, source, key, day:s.day});
         deliverCargo();
+      }
+      function cargoTotal(key) {
+        return sum(s.city.cargo.filter(x => (x.key || "food") === key).map(x => x.n));
       }
       function depart(n, deep) {
         const c = s.city;
@@ -468,15 +493,26 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             coverage: need ? (own + delivery) / need : 1,
             people: c.people[i],
           };
-          if (
-            s.promise &&
-            i === (s.promise.sector ?? 5) &&
-            key === (s.promise.metric ?? "food")
-          ) {
+          const servedHere = own + delivery;
+          const cohort = c.groups[i], allocations = cohort.map(() => 0);
+          if (key === "food" && c.people[i]) {
+            const priority = !s.fair && has("AL04") ? [0] :
+              !s.fair && has("AL05") ? [5, 4] : [];
+            let remaining = servedHere;
+            for (const g of priority) {
+              allocations[g] = Math.min(remaining, need * cohort[g] / c.people[i]);
+              remaining -= allocations[g];
+            }
+            const others = cohort.reduce((a,n,g) => a + (priority.includes(g) ? 0 : n), 0);
+            for (let g = 0; g < cohort.length; g++)
+              if (!priority.includes(g) && others) allocations[g] = remaining * cohort[g] / others;
+          } else if (c.people[i]) {
+            for (let g = 0; g < cohort.length; g++) allocations[g] = servedHere * cohort[g] / c.people[i];
+          }
+          c.service[i][key].allocations = allocations;
+          if (s.promise && i === (s.promise.sector ?? 5) && key === (s.promise.metric ?? "food")) {
             const g = s.promise.group === "Mineiros" ? 1 : 0,
-              n = c.groups[i][g],
-              servedHere = own + delivery;
-            const amount = c.people[i] ? (servedHere * n) / c.people[i] : 0;
+              n = cohort[g], amount = allocations[g];
             c.service[i][key].proof = {
               group: cohortNames[g],
               beneficiaries: n,
@@ -572,7 +608,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         const external = b === 9,
           deep = b === 7;
         const blocked = external
-          ? !s.truce || !has("EX04") || s.walls[4] <= 0
+          ? (!s.truce && !["contrassinado","retirada confirmada"].includes(s.city.treaty?.stage)) || !has("EX04") || s.walls[4] <= 0
           : deep
             ? s.collapse || s.discard || !has("EX01")
             : s.walls[gates[i]] <= 0 || (s.fire && b === 4);
@@ -712,7 +748,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           0,
           Math.min(
             Math.max(0, s.pop - s.sick - (s.escape ? Math.min(650, s.pop) : 0)),
-            1200 -
+            Math.min(1200, countGroups()[4] + countGroups()[5]) -
               s.city.draft -
               (s.missing || 0) -
               Math.ceil((s.dead + s.sick) * 0.25),
@@ -1383,7 +1419,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         s.unrest =
           s.anger >= 90 &&
           s.trust <= 25 &&
-          s.support.reduce((a, n, i) => a + (n < 35 ? counts[i] : 0), 0) >= 1050
+          s.pop > 0 &&
+            s.support.reduce((a, n, i) => a + (n < 35 ? countGroups()[i] : 0), 0) >= Math.ceil(s.pop * 0.35)
             ? s.unrest + 1
             : 0;
         if (s.unrest < 2) delete s.ultimatum;
@@ -1499,6 +1536,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (s.done === s.day) return "";
         let q = s.choices,
           d = s.day;
+        if (d === 30 && q.S18 === undefined) return "S18";
         if (s.unrest >= 2 && !s.ultimatum && q.H41 === undefined) return "H41";
         if (s.collapse && !s.discard && q.S07 === undefined) return "S07";
         if (s.fire && q.H32 === undefined) return "H32";
@@ -1514,7 +1552,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           if (meeting.stage === "garantias" && q.H38 === undefined)
             return "H38";
         }
-        if ([1, 2, 11, 18, 20, 21, 22, 29, 30].includes(d)) return fixed[d];
+        // Reprograma cartas essenciais que perderam a data por uma crise.
+        const due = [1,2,11,18,20,21,22,29].find(day => day <= d && q[fixed[day]] === undefined);
+        if (due !== undefined) return fixed[due];
 
         if (s.progress.audit === 4 && q.H21 === undefined && pathTo(5, 2))
           return "H21";
@@ -1982,15 +2022,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           note("Quendolin devolveu o acordo selado.");
         }
         if (t && t.stage === "contrassinado" && d >= t.due && t.accepted < d) {
-          const path = pathTo(5, 8, 1);
-          if (
-            open &&
-            path &&
-            !s.surrender &&
-            countGroups()[7] >= 2 &&
-            s.pressure < 90
-          ) {
-            ship(path, 1);
+          const path = pathTo(5, 9, 2);
+          if (open && path && !s.surrender && countGroups()[7] >= 2 && s.pressure < 90) {
+            ship(path, 2);
             t.scouts = { day: d, route: path, agents: 2 };
             t.stage = "retirada confirmada";
             note("Dois batedores confirmaram a retirada pela Dragon Trail.");
@@ -2021,17 +2055,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           report = [];
 
         if (t("well") && !s.close) {
-          let n = Math.min(
-            [2, 3, 5].reduce(
-              (a, i) =>
-                a + (s.city.health[i] > 0 ? (i === 5 ? 1400 : 1000) : 0),
-              0,
-            ),
-            s.city.wells,
-            Math.max(0, 30000 + (ready("B23") ? 2000 : 0) - s.water),
-          );
-          s.city.wells -= n;
-          s.water += n;
+          for (const i of [5, 2, 3]) {
+            if (!s.city.health[i]) continue;
+            const n = Math.min(i === 5 ? 1400 : 1000, s.city.wells,
+              Math.max(0, 30000 + (ready("B23") ? 2000 : 0) - s.water - cargoTotal("water")));
+            s.city.wells -= n;
+            incoming(i, n, "poço", "water");
+          }
         }
         if (s.reopen === d) {
           s.collapse = false;
@@ -2090,17 +2120,17 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           if (t(k)) {
             s.qty[k]--;
             if (k === "search") incoming(5, 450, k);
-            if (k === "coal") s.fuel += 200;
+            if (k === "coal") incoming(home.coal, 200, "carvão", "fuel");
             if (k === "demo") {
               const lot = s.city.lots.indexOf(false);
               s.city.lots[lot] = true;
               s.city.demolished.push({ lot, day: d, law: "HA04" });
-              s.fuel += 350;
-              s.wood += 10;
+              incoming(home.demo, 350, "desmonte", "fuel");
+              incoming(home.demo, 10, "desmonte", "wood");
             }
             if (k === "rubble") {
-              s.stone += 15;
-              s.metal++;
+              incoming(home.rubble, 15, "entulho", "stone");
+              incoming(home.rubble, 1, "entulho", "metal");
             }
           }
         for (let k in days)
@@ -2470,7 +2500,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             s.end =
               s.coercion >= 6 && s.trust <= 25
                 ? "F03"
-                : s.deals >= 3 && has("EX03")
+                : s.city.bought >= 1500 && has("EX03")
                   ? "F10"
                   : wall() <= 25
                     ? "F13"
@@ -2530,7 +2560,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             combustível_confirmado: 350 * n,
             madeira_confirmada: 10 * n,
             porções_localizadas: s.progress.audit === 4 ? "12.000" : "nenhuma",
-            autonomia_comida: (s.food / (s.pop * ration())).toFixed(1),
+            autonomia_comida: s.pop ? (s.food / (s.pop * ration())).toFixed(1) : "não se aplica",
+            óbitos_frio: sum(s.city.losses.filter(x => x.reason === "frio").map(x => sum(x.parts))),
             curas_confirmadas: s.treated,
             comida_recuperada: s.found,
             promessas_cumpridas: s.kept,
@@ -2555,8 +2586,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               ? "Entre as figuras, reconhecem alguns dos ausentes."
               : "",
           )
-          .replace(/\{se pessoas isoladas:.*?confirmado.\}/, "")
-          .replace(/\{se houve mortes:.*?nomes.\}/, "")
+          .replace(/\{se pessoas isoladas:.*?confirmado.\}/, s.collapse && !pathTo(5, 7) ? "A passagem está bloqueada; o retorno dos trabalhadores precisa ser verificado." : "")
+          .replace(/\{se houve mortes:.*?nomes.\}/, v.óbitos_frio ? "O registro traz " + v.óbitos_frio + " nomes." : "")
           .replace(
             /\{se investigação confirmou trajetória histórica: (.*?)\}/,
             s.intel && s.progress.audit === 4 ? "$1" : "",
@@ -2634,7 +2665,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         ].includes(s.end);
         return {
           campanha: D.ID,
-          versao: 4,
+          versao: s.resultVersion ?? 4,
           cerco: {
             legado: consequences(),
             dias: Math.min(30, s.day),
@@ -3659,7 +3690,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return (
           title("Como governar") +
           art("UI01", "Referência visual do mapa") +
-          "<p>Decida a questão do conselho. Distribua o trabalho e confira a previsão antes de encerrar o dia. O socorro chega em Ches 11.</p><p>As linhas vermelhas marcam rotas bloqueadas. Selecione um bairro para ampliar abrigos ou transferir moradores. A reserva de Southgate exige investigação.</p>" +
+          "<p>Decida a questão do conselho. Distribua o trabalho e confira a previsão antes de encerrar o dia. O socorro chega em Ches 11.</p><p>As linhas vermelhas marcam rotas bloqueadas. Selecione um bairro para ampliar abrigos ou transferir moradores. A reserva de Southgate exige investigação.</p><p><b>Primeiras noites:</b> mantenha poços e cozinhas ativos; compare racionamento, busca, auditoria e cultivo protegido antes de investir toda a escala em defesa. Cultivo exige cinco noites de obra e materiais; depósitos são únicos. Antecipe combustível e mantenha uma margem de trabalhadores para perdas.</p>" +
           art("UI02", "Referência visual do conselho") +
           "<p>Escolha um ramo do livro. Ouro indica uma lei em vigor. Você pode alternar entre os oito caminhos, com uma assinatura por dia. Uma reforma geralmente requer duas noites.</p>" +
           tip(
@@ -4411,7 +4442,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           (s.city.cargo.length
             ? tip(
                 "Em trânsito • " +
-                  sum(s.city.cargo.map((x) => x.n)) +
+                  cargoTotal("food") +
                   " porções aguardando espaço nas vias.",
               )
             : "") +
@@ -4651,45 +4682,29 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         );
       }
       function forecast(old) {
-        const delta = s.food - old.food,
-          days = delta < 0 ? Math.floor(s.food / -delta) : null;
-        return (
-          tip(
-            "Pão • saldo da noite " +
-              (delta > 0 ? "+" : "") +
-              delta +
-              " • " +
-              s.food +
-              " porções restantes",
-          ) +
-          tip(
-            days == null
-              ? "Sem perda líquida hoje. Confira os depósitos de uso único."
-              : "Mantido esse saldo, há mais " +
-                  days +
-                  " noite(s) completas. Entregas únicas e obras alteram a previsão.",
-          ) +
-          tip(
-            "Em trânsito • " +
-              sum(s.city.cargo.map((x) => x.n)) +
-              " porções. Galerias • " +
-              s.city.mined +
-              " coletadas, " +
-              s.city.bought +
-              " compradas e recebidas.",
-          ) +
-          (days !== null && days < 4
-            ? tip(
-                "Risco de fome. Confira a auditoria, a busca, o racionamento e os comboios. Quatro noites seguidas com menos de 30% de pão ou água causam colapso.",
-              )
-            : "")
-        );
+        const delta = s.food - old.food;
+        const requirements = { food: Math.ceil(s.pop * ration()), water: s.pop,
+          fuel: Math.ceil([350,420,520][phase()] * (working("heat") ? (has("HA03") ? .7 : .8) : 1)) };
+        const rows = Object.entries(requirements).map(([key, need]) => {
+          const local = sum(s.city[key === "food" ? "stock" : key]);
+          const days = need ? Math.floor(s[key] / need) : 0;
+          return tip(resource[key] + " • livre " + s[key] + " • reservas locais " + local +
+            " • carga aguardando entrega " + cargoTotal(key) + " • " +
+            (need ? days + " noite(s) sem novas entregas (estoque central)" : "sem demanda"));
+        }).join("");
+        return tip("Pão • saldo desta noite " + (delta > 0 ? "+" : "") + delta +
+          " • não presume repetição de depósitos únicos.") + rows +
+          tip("Produção e entregas futuras dependem de equipes, materiais, leis e rotas. Confira o recibo de cada bairro.") +
+          tip("Galerias • " + s.city.mined + " coletadas, " + s.below + " recebidas, " +
+            s.city.bought + " compradas e recebidas.") +
+          (s.food < requirements.food * 3 ? tip("Risco de fome: reveja busca, ração, cultivo, auditoria e comboios antes de confirmar.") : "") +
+          tip("Colapso: quatro noites seguidas com menos de 30% da alimentação normal ou mais de 70% de sede.");
       }
       function report() {
         let old = s;
         try {
           s = JSON.parse(JSON.stringify(old));
-          night();
+          if (!night()) return title("Revise as ordens") + tip("Há uma decisão pendente ou a escala excede a capacidade.") + btn("back", "Rever ordens", "card");
           return (
             tag("Previsão • noite " + old.day) +
             title("Encerrar o dia?") +
@@ -4745,6 +4760,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             btn("commit", "Confirmar a noite", "gold full") +
             btn("back", "Rever ordens", "card")
           );
+        } catch (error) {
+          return title("Não foi possível prever a noite") + tip("A partida não avançou. Revise as ordens e tente novamente.") + btn("back", "Rever ordens", "card");
         } finally {
           s = old;
         }
@@ -5063,7 +5080,12 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.tasks = s.tasks.includes(k)
             ? s.tasks.filter((x) => x !== k)
             : [...s.tasks, k];
-        if (a === "commit" && night(s.day)) {
+        let resolved = false;
+        if (a === "commit") {
+          try { resolved = night(s.day); }
+          catch (error) { preview = false; note("A resolução falhou; nenhuma noite foi avançada. Revise as ordens e tente novamente."); }
+        }
+        if (resolved) {
           tab = 0;
           selected = -1;
           zoom = 1;
