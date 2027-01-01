@@ -617,9 +617,20 @@ test("R02 • portão fechado, trégua cancelada e destino lotado impedem saída
   assert.equal(s.evac, 0);
   s.city.shelter = 100;
   C.depart(100, false);
-  assert.equal(s.evac, 100);
+  assert.equal(s.evac, 0);
+  assert.equal(C.pendingEvac(), 100);
   assert.ok(s.city.loads[10] > 0);
   assert.equal(s.city.convoys[0].from, 2);
+  s.day++;
+  s.walls[4] = 0;
+  C.transport();
+  assert.equal(s.evac, 0);
+  assert.equal(C.pendingEvac(), 100);
+  s.day++;
+  s.walls[4] = 70;
+  C.transport();
+  assert.equal(s.evac, 100);
+  assert.equal(C.pendingEvac(), 0);
 });
 test("R03 • assinatura depende de garantias, confirmação e caminho aberto", () => {
   const s = open();
@@ -802,4 +813,15 @@ test("V2.3 • compra pendente não é entrega concluída do pacto", () => {
   C.transport();
   assert.equal(s.city.dealsDelivered, before + 1);
   assert.equal(s.city.bought, 500);
+});
+
+
+test("V2.3 • crise não apaga a audiência programada", () => {
+  const s = open();
+  s.day = 22; s.fire = true;
+  assert.equal(C.event(), "H32");
+  C.choose(1);
+  assert.ok(s.city.deferred.includes("H36"));
+  s.day++;
+  assert.equal(C.event(), "H36");
 });
