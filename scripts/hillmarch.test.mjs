@@ -399,3 +399,135 @@ test("reprodução das dez estratégias restantes até o Hall", () => {
     assert.equal(cleanSummary(C.resumoFinal()).cerco.final, end);
   }
 });
+
+test("A reserva isolada alimenta cem moradores apenas uma vez", () => {
+  const s = open();
+  C.choose(0);
+  C.relocate(2, 380, 5, "transferência");
+  s.walls[1] = s.walls[4] = 0;
+  s.tasks = [];
+  s.city.stock[2] = 200;
+  assert.ok(C.night());
+  assert.equal(s.city.stock[2], 100);
+  assert.equal(s.city.service[2].food.own, 100);
+  assert.equal(s.city.service[2].water.delivery, 0);
+  assert.equal(s.city.service[2].fuel.delivery, 0);
+});
+test("Cargas compartilham o limite e o bloqueio cancela a entrega", () => {
+  const s = open();
+  const path = C.pathTo(5, 2);
+  assert.equal(C.ship(path, 100), 100);
+  assert.equal(C.ship(path, 100), 50);
+  s.walls[1] = 0;
+  assert.equal(C.ship(path, 1), 0);
+});
+test("Estoque local e coortes persistem e saldos fecham", () => {
+  const s = open();
+  C.choose(0);
+  C.reserve(2);
+  assert.ok(C.night());
+  assert.equal(s.city.stock[2], 100);
+  for (const x of Object.values(s.city.balance[0].ledger))
+    assert.equal(x.open + x.in - x.out, x.close);
+  const copy = JSON.parse(JSON.stringify(s));
+  assert.ok(C.stateValid(copy));
+  copy.city.groups[2][0]++;
+  assert.equal(C.stateValid(copy), false);
+});
+test("Prioridade altera a distribuição sem criar alimentos", () => {
+  function allocate(k) {
+    const s = open();
+    s.active.push(k);
+    s.food = 100;
+    s.city.service = s.city.people.map(() => ({}));
+    assert.equal(C.distribute("food", 3000, true), 100);
+    return s.city.service[5].food.delivery;
+  }
+  assert.ok(allocate("AL04") > allocate("AL05"));
+});
+test("Sem tratamento nem fogo, as cartas não surgem por data ou falta de carvão", () => {
+  let s = open();
+  s.day = 14;
+  s.magic = 300;
+  s.fuel = 500;
+  s.sick = 0;
+  assert.notEqual(C.event(), "H24");
+  s.day = 25;
+  s.fuel = 0;
+  s.pressure = 55;
+  assert.notEqual(C.event(), "H32");
+  s.fire = true;
+  assert.equal(C.event(), "H32");
+});
+test("Eventos críticos verificam condições de guerra e da galeria", () => {
+  const s = open();
+  s.day = 15;
+  s.active.push("EX01");
+  s.choices.S01 = 1;
+  s.tasks.push("deep");
+  s.walls[2] = 40;
+  assert.equal(C.event(), "H25");
+  s.walls[2] = 0;
+  assert.equal(C.event(), "H35");
+  s.collapse = true;
+  assert.equal(C.event(), "S07");
+});
+test("Evacuação total registra zero lugares e mantém o censo", () => {
+  const s = open();
+  C.choose(0);
+  s.escape = true;
+  s.route = true;
+  s.active.push("EX01", "EX06");
+  s.progress.deep = 7;
+  s.choices.S03 = 0;
+  s.validate = 1;
+  s.tasks = ["deep", "cook"];
+  for (let i = 0; i < 8 && !s.end; i++) {
+    while (C.event()) {
+      let id = C.event();
+      for (let n of [2, 1, 0]) if (C.event() === id) C.choose(n);
+      assert.notEqual(id, C.event());
+    }
+    s.food = s.water = 10000;
+    s.tasks = s.pop <= 600 ? ["deep"] : ["deep", "cook"];
+    assert.ok(C.night());
+  }
+  assert.equal(s.end, "F08");
+  assert.equal(C.resumoFinal().lugares, 0);
+  assert.equal(s.city.snapshot.held, 0);
+  assert.equal(s.evac + s.dead, 3000);
+});
+test("Hall preserva o histórico e separa consentimento, versão e dificuldade", async () => {
+  const { readHall, hallCache } =
+    await import("../src/server/firebase/game-hall.mjs");
+  const db = {};
+  const run = (versao, dif, em) => ({
+    em,
+    resumo: { campanha: id, versao, dif, decisoes: ["H01.0"], venceu: false },
+  });
+  const runs = [
+    run(2, "veterano", "01"),
+    run(3, "normal", "02"),
+    run(3, "veterano", "03"),
+    run(3, "veterano", "04"),
+  ];
+  hallCache.set(db, {
+    at: 1,
+    data: Promise.resolve(
+      [true, false].map((publico, i) => ({
+        uid: String(i),
+        p: { publico },
+        runs,
+      })),
+    ),
+  });
+  const hall = await readHall(db, id, {
+    now: 2,
+    contract: GAME_CONTRACT,
+    uid: "0",
+  });
+  assert.equal(hall.primeiras, 1);
+  assert.equal(hall.jogadores.length, 2);
+  assert.equal(hall.jogadores[1].partidas.length, 4);
+  assert.equal(hall.jogadores[1].partidas[0].decisoes, null);
+});

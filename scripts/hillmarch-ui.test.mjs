@@ -53,10 +53,15 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     await w.CARREGADOR.manifestos();
     await w.CARREGADOR.carregar("marcha-de-ferro");
     const slots = new Map();
+    let failOnce = true;
     w.JOGO = {
       fichaAuto: () => null,
       exportar: () => Array.from(slots.values()),
       importar: ([x]) => {
+        if (failOnce) {
+          failOnce = false;
+          return 0;
+        }
         slots.set(x.campanha, JSON.parse(JSON.stringify(x)));
         return 1;
       },
@@ -80,18 +85,26 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     };
     let root = await open();
     const click = (a) => {
-      let el = root.querySelector('[data-act="' + a + '"]');
+      let el = root.querySelector('button[data-act="' + a + '"]');
       assert.ok(el && !el.disabled, a);
       el.click();
     };
     click("new");
+    assert.match(root.textContent, /Somente nesta sessão/);
     for (let n = 0; n < 6; n++) click("choice:0");
+    assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.revision, 6);
     click("tab:2");
     assert.equal(root.querySelectorAll(".node").length, 56);
     click("law:AL02");
     click("sign");
     click("tab:0");
     click("place:2");
+    assert.equal(root.querySelectorAll("polygon.zone").length, 9);
+    root
+      .querySelector('polygon[data-act="place:2"]')
+      .dispatchEvent(
+        new doc.defaultView.MouseEvent("click", { bubbles: true }),
+      );
     assert.match(root.querySelector("aside").textContent, /Southgate/);
     assert.ok(root.querySelector("aside img"));
     click("layer:6");
