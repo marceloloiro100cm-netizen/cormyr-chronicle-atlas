@@ -13,7 +13,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           100,
           "+350 combustível e 10 madeira • 1 lote",
         ],
-        rubble: ["Recolher entulho", 60, "+15 pedra e 1 metal"],
+        rubble: ["Recolher entulho", 60, "+15 pedra, 1 metal e 3 madeira no motor contínuo • fonte finita"],
         heal: ["Enfermaria", 100, "Até 40 tratamentos • 1 remédio cada"],
         repair: [
           "Reparar muralha",
@@ -2324,6 +2324,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             if (k === "rubble") {
               incoming(home.rubble, 15, "rubble", "stone");
               incoming(home.rubble, 1, "rubble", "metal");
+              // Madeira reaproveitada dos 30 lotes finitos de entulho, sem novo estoque inicial.
+              if(s.resultVersion>=7)incoming(home.rubble,3,"rubble","wood");
             }
           }
         for (let k in days)
@@ -3246,7 +3248,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function hush() {
         clearTimeout(returnTimer);
         clearTimeout(musicTimer);
-        clearTimeout(ambienceTimer);
+        clearTimeout(ambienceTimer);ambienceTimer=null;
         lastMoment = "";
         quietUntil = 0;
         audioEpoch++;
@@ -3348,13 +3350,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           audioCtx.currentTime,
           0.32,
         );
-        clearTimeout(ambienceTimer);
-        if (s.end || document.hidden || !controls.efeitos) return;
+        if (s.end || document.hidden || !controls.efeitos) {clearTimeout(ambienceTimer);ambienceTimer=null;return;}
+        if(ambienceTimer!=null)return;
         const id = s.day;
         ambienceTimer = setTimeout(
           () => {
-            if (!host?.isConnected || !audioCtx || s.end || s.day !== id)
-              return;
+            ambienceTimer=null;
+            if (!host?.isConnected || !audioCtx || s.end || document.hidden)return;
             const choices = s.fire
               ? ["fogo", "pedra-arremesso"]
               : s.breach
@@ -3365,6 +3367,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                     ? ["cavalo-galope", "trovao", "rajada-vento"]
                     : ["rajada-vento"];
             sound(choices[Math.floor(Math.random() * choices.length)]);
+            dynamics();
           },
           14000 + Math.random() * 22000,
         );
@@ -3589,7 +3592,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           marks +
           (s.fire
             ? '<i class="flame">🔥</i>'
-            : working("ammo")
+            : working("ammo") && (s.clockMinute||0)>=shiftBounds()[0] && (s.clockMinute||0)<shiftBounds()[1] && !s.clockDay?.completed.includes("ammo")
               ? '<i class="smoke"></i>'
               : "") +
           (layer === 4 || tab === 3 ? segmentButtons() : "") +
@@ -3610,7 +3613,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (i === 9) return route(10).status;
         const p = s.city.people[i];
         return [
-          s.city.projects[i] ? "Obra • " + s.city.projects[i] + " d" : site(i),
+          s.city.projects[i] ? "Obra • "+Math.ceil((s.city.projects[i]*600-(s.city.projectMinutes?.[i]||0))/60)+"h de trabalho" : site(i),
           p ? 100 - s.city.chill[i] + "%" : "—",
           pathTo(5, i) ? "Ligado" : "Isolado",
           s.city.ill[i] + " doentes",
@@ -3873,7 +3876,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return (
           "<details><summary>Noite " +
           b.day +
-          " • Estoques</summary><table><thead><tr><th>Recurso</th><th>Antes</th><th>+</th><th>−</th><th>Após</th></tr></thead><tbody>" +
+          (b.hourly?" • Fechamento diário":" • Estoques")+"</summary>"+(b.hourly?tip(b.hourly.hours+" horas conciliadas")+Object.entries(b.hourly.totals).map(([k,x])=>tip(resource[k]+" • "+x.open+" +"+x.in+" −"+x.out+(x.external?" • ordens "+(x.external>0?"+":"")+x.external:"")+" = "+x.close)).join(""):"")+"<table><thead><tr><th>Recurso</th><th>Antes</th><th>+</th><th>−</th><th>Após</th></tr></thead><tbody>" +
           Object.entries(b.ledger)
             .map(
               ([k, l]) =>
@@ -4006,6 +4009,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           advice.push("Ração reduzida (AL02) prolonga o estoque; avalie os efeitos sociais.");
         if (s.progress.audit < 4 && s.choices.H02 !== undefined)
           advice.push("Audite Southgate antes de depender do estoque oculto.");
+        if(s.wood<30)advice.push("Madeira crítica: recupere os entulhos e, se aprovar HA04, desmonte imóveis vazios. Reserve madeira para as muralhas.");
         if (s.progress.garden < 5)
           advice.push("Cultivo protegido: cinco noites de preparação e materiais; não é alimento imediato.");
         if (s.day >= 11 && s.progress.b < 5)
@@ -4320,6 +4324,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             Object.entries(v.clockWork).some(([k,n]) => !timedJobs.has(k) || !Number.isSafeInteger(n) || n<0 || n>600))) return false;
         if(v.clockStaff!=null&&(typeof v.clockStaff!=="object"||Array.isArray(v.clockStaff)||Object.entries(v.clockStaff).some(([k,n])=>!timedJobs.has(k)||!Number.isSafeInteger(n)||n<1||n>jobs[k][1]+20)))return false;
         if(v.clockEffort!=null&&(typeof v.clockEffort!=="object"||Array.isArray(v.clockEffort)||Object.entries(v.clockEffort).some(([k,n])=>!timedJobs.has(k)||!Number.isSafeInteger(n)||n<0||n>jobs[k][1]+20)))return false;
+        if(v.resultVersion>=7&&(v.clockMinute||0)>0&&!v.clockDay)return false;
         if(v.clockDay!=null){
           const x=v.clockDay;
           if(v.resultVersion!==7||x.day!==v.day||!Number.isInteger(x.hour)||x.hour!==Math.floor((v.clockMinute||0)/60)||!Array.isArray(x.completed)||x.completed.some(k=>!timedJobs.has(k))||!x.residue||Object.values(x.residue).some(n=>!Number.isInteger(n)||n<0||n>=24)||!Array.isArray(x.service)||x.service.length!==9||x.service.some(row=>!row||["food","water","fuel"].some(k=>!row[k]||["need","own","delivery"].some(n=>!Number.isSafeInteger(row[k][n])||row[k][n]<0)||row[k].own+row[k].delivery>row[k].need))||!x.care||!Number.isSafeInteger(x.care.total)||x.care.total<0||!Number.isSafeInteger(x.populationHours)||x.populationHours<0)return false;
@@ -4376,6 +4381,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 !Number.isInteger(b.left) ||
                 b.left < 0 ||
                 b.left > 7 ||
+                (b.minutes!=null&&(!Number.isSafeInteger(b.minutes)||b.minutes<0||b.minutes>=600)) ||
                 !Number.isInteger(b.team) ||
                 b.team < 0 ||
                 typeof b.on !== "boolean",
@@ -4401,7 +4407,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             !valid(c.water, 9) ||
             !valid(c.fuel, 9) ||
             !valid(c.ill, 9) || c.ill.some((n,i)=>n>c.people[i]) || sum(c.ill)!==v.sick ||
-            (c.flow!=null&&!valid(c.flow,streets.length)) ||
+            (c.flow!=null&&(!valid(c.flow,streets.length)||c.flow.some((n,i)=>Math.ceil(n/40)!==c.loads[i]))) ||
+            (c.projectMinutes!=null&&(typeof c.projectMinutes!=="object"||Array.isArray(c.projectMinutes)||Object.entries(c.projectMinutes).some(([i,n])=>!c.projects[i]||!Number.isInteger(n)||n<0||n>=600))) ||
             !valid(c.troops, 7) ||
             !Array.isArray(c.groups) ||
             c.groups.length !== 9 ||
@@ -4429,18 +4436,19 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return !JSON.stringify(v).includes("<");
       }
       function markerEffects() {
-        const c = s.city;
+        const c = s.city, minute=s.clockMinute||0, bounds=shiftBounds(), onShift=minute>=bounds[0]&&minute<bounds[1], assignments=workforcePlan().assignments;
         const camps = D.NOS.slice(0, 9)
           .map(({ x, y }, i) => {
-            const label = c.projects[i]
-              ? "⚒"
+            const works=Object.values(c.buildings).filter(b=>b.i===i&&b.left),complete=Object.values(c.buildings).filter(b=>b.i===i&&!b.left&&b.on);
+            const label = c.projects[i]||works.length
+              ? "⚒"+(works.length+(c.projects[i]?1:0))
               : beds[i] && !c.people[i]
                 ? "∅"
                 : c.people[i] > space(i)
                   ? "⚠"
                   : c.health[i] < 60
                     ? "◆"
-                    : "";
+                    : complete.length?"+"+complete.length:"";
             return label
               ? '<b class="camp" style="left:' +
                   x +
@@ -4453,7 +4461,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           })
           .join("");
         const workers = Object.entries(home)
-          .filter(([key]) => working(key))
+          .filter(([key]) => onShift&&working(key)&&!s.clockDay?.completed.includes(key)&&(workersFor(key)-(assignments[key]?.missing||0)>0))
           .map(
             ([key, i]) =>
               '<i class="walker" style="left:' +
@@ -4466,8 +4474,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return (
           camps +
           workers +
-          (working("cook")
-            ? '<div class="queue" aria-label="Distribuição em Southgate">•••••</div>'
+          (working("cook")&&s.pop>0
+            ? '<div class="queue" aria-label="Distribuição em Southgate">'+"•".repeat(Math.min(5,Math.ceil(s.pop/600)))+"</div>"
             : "")
         );
       }
@@ -4558,7 +4566,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (result === "blocked") { clockUI(); return; }
         clockDirty = true;
         if(result==="event"||result==="staff"){
-          tab=result==="event"?0:1;selected=-1;panelOpen=true;storeGame();clockDirty=false;render();return;
+          tab=result==="event"?0:1;selected=-1;panelOpen=true;storeGame();clockDirty=false;render();if(result==="event")sound("turno-sino");return;
         }
         if (result === "day") {
           selected = -1; tab = 0; panelOpen = !!event() || !!s.end;
@@ -4567,7 +4575,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           }
           storeGame(); clockDirty = false;
           if (saved && s.end && s.sync === "Pendente") sendResult();
-          render();
+          render();cue("commit");
         } else {
           if (Math.floor(oldMinute / 60) !== Math.floor(s.clockMinute / 60)) {
             storeGame(); clockDirty = false;
@@ -4810,7 +4818,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return btn(
           "job:" + k,
           '<span class="num">' +
-            cost +
+            (active?workersFor(k):cost) +
             " trab.</span>" +
             (active ? "✓ " : "＋ ") +
             name +
@@ -4952,6 +4960,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           return (
             tag("Escala diária") +
             title(selected < 0 ? "Trabalho" : D.NOS[selected].nome) +
+            tip("Turno "+String(shiftBounds()[0]/60).padStart(2,"0")+"h–"+String(shiftBounds()[1]/60).padStart(2,"0")+"h • equipes não se sobrepõem") +
+            (selected<0?'<details><summary>Distribuição por grupos</summary>'+Object.entries(workforcePlan().assignments).map(([key,x])=>tip((jobs[key]?.[0]||key)+" • "+x.row.map((n,i)=>n?cohortNames[i]+" "+n:"").filter(Boolean).join(" · ")+(x.missing?" • faltam "+x.missing:""))).join("")+"</details>":"") +
             (selected < 0 ? supply() : sectorPanel(selected)) +
             '<div class="row"><b class="' +
             (used() > capacity() ? "warn" : "") +
