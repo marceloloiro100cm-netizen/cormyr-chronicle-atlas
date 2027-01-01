@@ -52,6 +52,9 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     };
     await w.CARREGADOR.manifestos();
     await w.CARREGADOR.carregar("marcha-de-ferro");
+    let stepClock = null;
+    w.setInterval = (fn) => { stepClock = fn; return 1; };
+    w.clearInterval = () => { stepClock = null; };
     const slots = new Map();
     let failOnce = true;
     w.JOGO = {
@@ -109,6 +112,15 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     assert.match(root.textContent, /Somente nesta sessão/);
     for (let n = 0; n < 6; n++) click("choice:0");
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.revision, 6);
+    assert.ok(root.querySelector('link[href$="css/kit.css"]'));
+    assert.ok(root.querySelector(".hillmarch-shell"));
+    assert.ok(root.querySelector(".view .map"));
+    assert.equal(root.querySelector('[data-act="text"]'), null);
+    assert.equal(root.querySelector('[data-act="commit"]'), null);
+    assert.ok(root.querySelector('[data-act="clock:4"]'));
+    click("clock:0");
+    for (let n = 0; n < 20; n++) stepClock();
+    assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.clockMinute, 0);
     click("tab:2");
     assert.equal(root.querySelectorAll(".node").length, 56);
     assert.equal(root.querySelectorAll(".lawline").length, 0);
@@ -132,7 +144,9 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     click("back");
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.day, 1);
     click("preview");
-    click("commit");
+    click("clock:4");
+    for (let n = 0; n < 90; n++) stepClock();
+    assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.day, 2);
     click("exit");
     assert.equal(doc.querySelector("dialog"), null);
     root = await open();
@@ -161,8 +175,10 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     click("continue");
     click("choice:2");
     click("preview");
+    click("clock:4");
+    for (let n = 0; n < 89; n++) stepClock();
     failOnce = true;
-    click("commit");
+    stepClock();
     assert.equal(sends, 0);
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.end, "");
     click("retry");
