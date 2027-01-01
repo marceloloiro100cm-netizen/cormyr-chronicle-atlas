@@ -64,7 +64,7 @@ export async function readHall(db,campaignId,{uid=null,contract,players=null,now
     if(mine.length){
       // Uma pessoa, uma voz: a primeira campanha encerrada. Repetir não pesa na estatística.
       const eligible=campaignId==='cerco-de-hillmarch'
-        ? mine.find(r=>r.resumo.versao===4&&r.resumo.dif==='veterano'&&p.publico===true)
+        ? mine.find(r=>r.resumo.versao===5&&r.resumo.dif==='veterano'&&!r.resumo.cerco?.migrada&&p.publico===true)
         : mine[0];
       if(eligible){
       first++;
