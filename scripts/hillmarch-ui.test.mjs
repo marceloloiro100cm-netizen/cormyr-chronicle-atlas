@@ -110,7 +110,13 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     };
     click("new");
     assert.match(root.textContent, /Somente nesta sessão/);
-    for (let n = 0; n < 6; n++) click("choice:0");
+    assert.ok(root.querySelector('[data-act="confirmchoice"]').disabled);
+    const decide = (i) => { click("choice:" + i); click("confirmchoice"); };
+    click("choice:0");
+    assert.equal(root.querySelector('[data-act="choice:0"]').getAttribute("aria-checked"),"true");
+    assert.equal(slots.size,0);
+    click("confirmchoice");
+    for (let n = 1; n < 6; n++) decide(0);
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.revision, 6);
     assert.ok(root.querySelector('link[href$="css/kit.css"]'));
     assert.ok(root.querySelector(".hillmarch-shell"));
@@ -173,7 +179,7 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     };
     root = await open();
     click("continue");
-    click("choice:2");
+    decide(2);
     click("preview");
     click("clock:4");
     for (let n = 0; n < 89; n++) stepClock();
