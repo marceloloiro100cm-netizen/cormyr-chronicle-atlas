@@ -895,3 +895,14 @@ test("Motor V7: salvamento durante a jornada retoma sem duplicar a hora",()=>{
   assert.ok(C.stateValid(JSON.parse(JSON.stringify(s))));
   assert.equal(C.advanceClock(720),"day");assert.equal(s.city.lastHourly.rows.length,24);
 });
+
+test("Motor V7: rejeita salvamento sem recibos da jornada em curso",()=>{
+  const s=open();C.choose(0);C.advanceClock(60);
+  const copy=JSON.parse(JSON.stringify(s));delete copy.clockDay;
+  assert.equal(C.stateValid(copy),false);
+});
+test("Motor V7: entulho recupera madeira por lote finito e recibo",()=>{
+  const s=open();C.choose(0);s.tasks=["rubble"];const qty=s.qty.rubble,wood=s.wood;
+  C.advanceClock(960);assert.equal(s.qty.rubble,qty-1);assert.equal(s.wood,wood+3);
+  assert.ok(s.city.production.some(x=>x.source==="rubble"&&x.key==="wood"&&x.amount===3));
+});
