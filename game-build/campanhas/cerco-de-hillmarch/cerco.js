@@ -3363,7 +3363,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           .join("");
       }
       function layerTools() {
-        if (tab === 2 || s.p < 5) return "";
+        if (tab === 2 || s.p < 5 || (event() && tab===0)) return "";
         return (
           '<div class="layers">' +
           layers
@@ -3934,7 +3934,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         } else if (a === "depth") {
           depth = i;
         } else if (a === "tower") {
-          tab = 3;
+          clockSpeed = 0;
+          tab = 3; panelOpen = true;
           s.target = i;
         } else if (a === "sound") { tab = 5; panelOpen = true; }
         else if (a === "mute") {
@@ -4440,7 +4441,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (result === "blocked") { clockUI(); return; }
         clockDirty = true;
         if (result === "day") {
-          selected = -1; tab = 0; panelOpen = !!event() || !!s.end;
+          selected = -1; tab = 0; panelOpen = true; clockSpeed = 0; zoom = 1;
           if (s.end && window.CONTA) {
             s.sync = "Pendente"; s.finalReceipt = resumoFinal();
           }
@@ -4504,10 +4505,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       ];
       const navs = [
         "Conselho",
-        "Trabalho",
+        "Equipes",
         "Leis",
-        "Muralhas",
-        "Livro",
+        "Defesa",
+        "Diário",
         "Som",
         "Ajuda",
       ];
@@ -4566,7 +4567,130 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         kit.rel = "stylesheet";
         kit.href = document.querySelector('link[href$="css/kit.css"]')?.href || "css/kit.css";
         const visual = document.createElement("style");
-        visual.textContent = sharedVisual;
+        visual.textContent = sharedVisual + `
+/* Comando do cerco */
+#app.hillmarch-shell{--line:#88724d;--gold:#ecc98b;background:#11161b}
+#app :is(header,footer),#app :is(.layers,.legend,.tools){border-image:none;background:linear-gradient(105deg,#11161b,#1b2b39 50%,#11161b);color:#e2d5b7;border-radius:0}
+#app header,#app footer{padding:7px 16px;gap:10px;border-block:1px solid #776347}
+#app .stats{gap:7px 18px}
+#app .stats div{font:13px system-ui;color:#e1ded6}
+#app .stats .warn{color:#ffac90}
+#app .stats b{color:inherit}
+#app .layers{padding-top:5px}
+#app .legend{font:13px system-ui;color:#ccd6e1;padding-bottom:6px}
+#app button.k-botao,.cover button.k-botao{background:#1e3140;color:#f7e9c9;border-image:none;border:1px solid #847252;border-radius:7px;font:600 14px system-ui;padding:7px 13px;min-height:38px;letter-spacing:0;text-transform:none}
+#app :is(.clockcontrols,.layers,.tools,nav) button.k-botao{background:transparent;border:1px solid transparent;font-size:13px;min-height:32px;padding:5px 10px;min-width:32px}
+#app button.k-botao:is(:hover,:focus-visible,.active),.cover button.k-botao:hover{background:#344858;border-color:#c4a067;color:#fff2c6}
+#app button.gold.k-botao,.cover button.gold.k-botao{background:linear-gradient(#f6d99d,#c9a063);color:#211b12;border-color:#ffde9e;text-shadow:none;min-height:44px}
+#app button.gold:hover{filter:brightness(1.1)}
+#app footer nav{gap:4px}
+#app footer nav button.k-botao{display:flex;flex-direction:column;gap:4px;min-width:75px;padding:6px 10px}
+#app nav svg{width:23px;height:23px;color:#e4c387}
+#app footer .row{gap:16px}
+#save{font:12px system-ui;color:#d6d8dc}
+#app .main.side>section{right:clamp(350px,32vw,470px)}
+#app .main.side aside,#app .main.is-law aside{position:absolute;inset:0 0 0 auto;width:clamp(350px,32vw,470px);max-height:100%;transform:none;border:0;border-left:2px solid #ac8c53;border-radius:0;box-shadow:-5px 0 26px #05090e7a;padding:12px 14px}
+#app .main.is-law>section{right:clamp(350px,32vw,470px)}
+#app .panel-actions{justify-content:flex-start;margin-bottom:7px}
+#app .panel-actions:empty{margin:0}
+#app .panel-actions button{font-size:13px;min-height:34px}
+#app aside small{font:14px/1.42 system-ui;display:block;margin:4px 0}
+#app aside .tag{font:600 12px/1.45 system-ui;text-transform:uppercase;letter-spacing:.08em;color:#69461f}
+#app aside h2{font:700 27px/1.15 Georgia,serif;margin:7px 0}
+#app aside button.card:not([role=radio]){display:block;text-align:left;width:100%;background:#fff4d990;border:1px solid #aa8a58;border-radius:5px;padding:11px;margin:7px 0;font:600 16px/1.3 Georgia;color:#291d11}
+#app aside button.card:not([role=radio])::before{display:none}
+#app aside button.card:not([role=radio]):is(:hover,.active){background:#eac987;border-color:#704822}
+#app aside button.card:disabled{opacity:.75}
+#app .panel-content{overflow-wrap:anywhere}
+#app .main .view{flex:1;min-height:0}
+#app .main.is-law .view{background:radial-gradient(ellipse,#101b26a8,#081018cb 70%,#080f17fa),url(campanhas/cerco-de-hillmarch/media/ENV0.webp) center top/100% 500%}
+#app .main.is-law .ring{width:calc(min(96cqw,98cqh)*var(--z))!important;container-type:inline-size;background:repeating-radial-gradient(circle,#dcbd750f 0 1px,transparent 2px 11.2%),radial-gradient(circle,#c79b5730,transparent 56%)}
+#app .center{inset:42%;box-shadow:0 0 0 4px #17212d,0 0 0 5px #d9b677,0 0 35px #ffcb7f96;background:radial-gradient(#795b35,#121b25 72%);overflow:hidden}
+#app .center img{width:80%;max-height:none}
+#app .branch{white-space:nowrap;font:600 clamp(10px,2.45cqw,17px) Georgia;text-shadow:0 2px 3px black;color:#ffe3ab;letter-spacing:.025em}
+#app .node{display:grid;place-items:center;width:6.35%;min-height:0;min-width:0;border:1px solid #c4af81;background:radial-gradient(#3c5060,#111920);color:#fff3dc;box-shadow:0 0 0 2px #121921,0 0 12px #f4ddab45}
+#app .node svg{width:64%;height:64%}
+#app .node.sealed{background:#1b2631;color:#9faebb;border-color:#65798a;box-shadow:none}
+#app .node.harsh{border:2px solid #d57b52}
+#app .node.active{background:linear-gradient(#ffe2a2,#bc8d47);color:#2c2117}
+#app .node b{position:absolute;bottom:-12%;right:-12%;font:700 clamp(8px,1.9cqw,14px) system-ui;background:#101822;color:#ffe6a7;border-radius:50%;width:45%}
+#app .node:is(.sel,:hover,:focus-visible){outline:2px solid #ffebbc;outline-offset:2px;box-shadow:0 0 22px #ffd688;z-index:3}
+#app .law-index{width:100%;padding:8px;margin-top:6px;background:#192735;color:#fff2d9;border:1px solid #967749;font:14px system-ui}
+#app aside.law-card .scene{max-height:none;width:100%;margin:9px 0}
+.cover{overflow:auto;background:linear-gradient(90deg,#08101ced,#1424358a 60%,#070e1350),url(campanhas/cerco-de-hillmarch/media/ENV0.webp) center top/auto 500%}
+.cover .cover-card{background:#101a24de;border:1px solid #aa8753;margin:auto 7vw;box-shadow:0 12px 48px #0009}
+@media(prefers-reduced-motion:no-preference){#app .node,#app button.k-botao{transition:background-color .15s,box-shadow .2s}#app .node.sel{animation:seal .35s ease-out}@keyframes seal{from{box-shadow:0 0 42px #fff0bc}}}
+@media(max-width:1100px){
+#app header,#app footer{padding:5px 8px;gap:4px}
+#app .stats{gap:3px 10px}
+#app footer nav button.k-botao{min-width:0;padding:5px 7px}
+#app footer .row{gap:6px}
+#app .layers button.k-botao{padding:5px 6px}
+#app header strong{font-size:16px}
+}
+@media(max-width:860px){
+#app .main.side>section{right:0}
+#app .main.side aside{width:min(440px,100%)}
+#app .main.is-law>section{right:0;bottom:44%}
+#app .main.is-law aside{inset:auto 0 0;width:100%;height:44%;padding:7px 10px}
+#app .main.is-law .panel-actions{position:absolute;right:10px;z-index:2}
+#app .law-card .panel-content>.tag:first-child{padding-right:130px;min-height:34px}
+#app .law-card .scene{display:none}
+#app header .stats{order:5;flex:1 0 100%;justify-content:space-around}
+#app .stats div{font-size:11px}
+#app .stats b{font-size:13px}
+#app header .clockbox{display:flex;flex-wrap:wrap;justify-content:center}
+#app header .clockbox b{font-size:16px}
+#app footer{justify-content:center}
+#app footer nav{width:100%;justify-content:space-around;gap:0}
+#app footer .row{width:100%;justify-content:space-around}
+#app footer nav button.k-botao{font-size:11px;padding:4px 2px}
+#app footer nav svg{width:18px;height:18px}
+#app footer button.gold.k-botao{min-height:36px}
+}
+@media(max-width:600px){
+#app header strong{display:none}
+#app header .clockbox{display:grid;gap:0 4px}
+#app .clockcontrols button.k-botao{padding:4px}
+#app header .tag{max-width:90px;font:12px system-ui}
+#app .stats{gap:3px 7px}
+#app .layers{gap:1px;padding:3px}
+#app .layers button.k-botao{font-size:12px;padding:4px}
+#app .tools .tag{font:11px system-ui;letter-spacing:0}
+#app .tools button.k-botao{padding:4px}
+#app .main.is-law .ring{min-width:300px}
+#app .main.is-law .tools{padding:0 8px}
+#app .main.is-law .node{width:7%}
+#app aside.carta-evento h2{font-size:21px}
+}
+#app .ring>.branch:nth-of-type(4){transform:translate(-72%,-50%)}
+#app .ring>.branch:nth-of-type(8){transform:translate(-28%,-50%)}
+#app .law-card .panel-content{scroll-padding:6px}
+#app .law-card .panel-content>button.full{position:sticky;bottom:0;z-index:2;box-shadow:0 3px 12px #2a180b55}
+#app .main .panel-content .orders{padding-bottom:10px;border-bottom:1px solid #956a38;margin-bottom:12px}
+#app .main .panel-content .orders button small{color:#513b23}
+#app .main .panel-content .orders+p{margin-top:14px}
+#app .main .panel-content :is(.row,.stock){flex-wrap:wrap}
+#app .main .panel-content .row>*{max-width:100%}
+#app .main:not(.is-law) .view{background:linear-gradient(#0e1620cd,#0e1620cd),url(campanhas/cerco-de-hillmarch/mapa.webp) center/cover}
+@media(max-width:860px){
+#app .main.is-law .panel-actions{position:static}
+#app .main.is-law .panel-content>.tag:first-child{padding:0;min-height:0}
+#app .main.is-law .law-card .scene{display:block;float:right;width:32%;margin:7px 0 5px 8px}
+#app .law-card .panel-content>button.full{position:static}
+#app .main.is-law .node{min-width:20px}
+#app .main.is-law .ring{min-width:300px}
+#app footer nav button.k-botao{min-height:44px}
+}
+@media(max-height:510px){
+#app footer nav svg,#app header strong,#app header .tag,#app .legend{display:none}
+#app footer nav button.k-botao{min-height:30px}
+#app .main.is-law>section{right:46%;bottom:0}
+#app .main.is-law aside{inset:0 0 0 auto;width:46%;height:100%}
+#app .main.is-law .ring{min-width:300px}
+#app .stats{gap:3px 10px}
+}
+`;
         dom.append(css, kit, visual, root);
         document.body.append(host);
         host.oncancel = (e) => {
@@ -4576,12 +4700,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         host.onkeydown = (e) => {
           e.stopPropagation();
           if (e.code === "Space" && root.querySelector("[data-clock]") &&
-              !e.target?.matches?.("button,input,select,textarea")) {
+              !e.composedPath()[0]?.closest?.("button,input,select,textarea,summary")) {
             e.preventDefault(); act("clock:" + (clockSpeed ? 0 : 1));
           }
         };
         panControls();
         root.oninput = (e) => {
+          if (e.target.matches(".law-index")) return act("law:" + e.target.value);
           let key = e.target.dataset.mix;
           if (Object.hasOwn(controls, key)) {
             controls[key] = Number(e.target.value);
@@ -4619,7 +4744,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           tag("Guerras Cormyrianas　 /　 Helmlands") +
           "<h1>O Cerco de<br>Hillmarch</h1><p>" +
           D.MANIFESTO.resumo +
-          "</p><p>Sem novas fontes, os celeiros duram três dias. Verifique Southgate e prepare o cultivo ou a exploração antes que falte pão. A primeira colheita exige cinco noites de trabalho e água no sexto dia.</p>" +
+          "</p><p>Governe a cidade até a chegada do socorro. Primeiro, ouça as cinco mensagens do prólogo. Depois, distribua as equipes e confira a previsão da noite. O relógio começa pausado.</p>" +
           (restore
             ? btn(
                 "continue",
@@ -4650,9 +4775,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         zoom = 1;
         showNames = true;
         preview = false;
-        panelOpen = !!event() || !!s.end;
+        panelOpen = true;
         choiceId = ""; choiceIndex = -1;
-        clockSpeed = 1; clockDirty = false;
+        clockSpeed = 0; clockDirty = false;
         storeGame();
         startClock();
         if (saved && s.end && window.CONTA && s.sync === "Pendente")
@@ -4745,13 +4870,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           );
         }
         return (
-          tag("Conselho de Lioncourt") +
-          title("Antes da noite") +
-          (s.day <= 5 || s.food < s.pop * ration() * 3
-            ? tip(
-                "A cozinha distribui o que já existe. A busca normal rende 450 porções; a busca intensiva usa uma reserva finita adicional e mais trabalho. O cultivo leva cinco noites e a galeria exige reconhecimento. Compare o saldo antes de confirmar.",
-              )
-            : "") +
+          briefing() +
+
           (s.city.cargo.length
             ? tip(
                 "Em trânsito • " +
@@ -4829,7 +4949,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (tab === 1)
           return (
             tag("Escala diária") +
-            title(selected < 0 ? "Trabalho" : D.NOS[selected].nome) +
+            title(selected < 0 ? "Distribuir equipes" : D.NOS[selected].nome) +
+            (selected < 0 ? tip("Marque um serviço para enviar a equipe. Desmarque para liberar trabalhadores. A sugestão substitui a escala atual.") +
+              btn("recommend","Aplicar escala sugerida","card") : "") +
             (selected < 0 ? supply() : sectorPanel(selected)) +
             '<div class="row"><b class="' +
             (used() > capacity() ? "warn" : "") +
@@ -4838,7 +4960,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             " / " +
             capacity() +
             " trabalhadores</b>" +
-            btn("all", "Todos") +
+            (selected<0 ? "" : btn("all", "Todas as equipes")) +
             "</div>" +
             tip(
               "Madeira " +
@@ -4870,7 +4992,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               ? reason(law)
               : "Em desenvolvimento • apenas consulta";
           return (
-            tag("Livro das Leis • " + law + " • " + lawState(law)) +
+            tag("Livro das Leis · " + branches[Math.floor(Object.keys(laws).indexOf(law)/7)]) +
+            '<select class="law-index" aria-label="Localizar lei">'+branches.map((n,i)=>
+              '<optgroup label="'+n+'">'+Object.keys(laws).slice(i*7,i*7+7).map(k=>'<option value="'+k+'" '+(k===law?"selected":"")+'>'+safe(laws[k][0])+' · '+lawState(k)+'</option>').join("")+'</optgroup>').join("")+'</select>'+
+            art(["L01","L03","L05","L08","L10","L12","L14","L15"][Math.floor(Object.keys(laws).indexOf(law)/7)],name) +
+            tag(lawState(law) + (harsh.has(law) ? " · Medida extrema" : "") + " · " + (s.signed===s.day?"Decreto registrado":"1 decisão disponível")) +
             title(name) +
             "<p>" +
             detail
@@ -4879,13 +5005,14 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               .replaceAll("B21", "da enfermaria")
               .replaceAll("B19", "da cozinha")
               .replaceAll("; ", ". ") +
-            "</p><p>" +
+            "</p><p><b>Consequências</b> · " +
             cost
               .split(" Eventos:")[0]
               .replace("Custo/reação: ", "")
               .replaceAll("; ", ". ") +
             "</p>" +
-            (pre === "—" ? "" : tip("Antecedente • " + laws[pre][0])) +
+            (pre === "—" ? "" : btn("law:"+pre,"Antecedente · "+laws[pre][0],"card")) +
+            (s.active.filter(k=>k!==law && laws[k][1]===slot).map(k=>tip("Substitui "+laws[k][0])).join("")) +
             tip(
               why === "Condição ainda não atendida"
                 ? requirements[law]
@@ -4898,6 +5025,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               "gold full",
               !!why,
             ) +
+            tip("Ouro · em vigor. Marfim · disponível. Cinza · bloqueada. Contorno cobre · extrema. ↶ · encerrada.") +
             '<h3 style="margin-top:24px">Em vigor</h3>' +
             s.active
               .map((k) => btn("law:" + k, laws[k][0], "card active"))
@@ -5107,98 +5235,76 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s = old;
         }
       }
-      const fork = (j) => [0, -0.19, 0.19, -0.22, 0.22, -0.17, 0.17][j],
-        radius = (j) => [12, 20, 20, 29, 29, 38, 38][j];
-      function links() {
+      // Pictogramas em coordenadas de 24 unidades. A ordem acompanha dados.js.
+      const symbols = {
+        council:"M2 19h20M5 16 3 6l5 4 4-7 4 7 5-4-2 10Z",
+        work:"M4 21 17 5M7 3Q17 2 21 15L13 8Z",
+        book:"M12 6Q6 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14",
+        wall:"M3 21V4h4v4h3V4h4v4h3V4h4v17H3Zm6 0v-6a3 3 0 0 1 6 0v6",
+        log:"M5 4h14v17H5ZM8 4v17m3-12h5m-5 4h5",
+        sound:"M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q7 7 0 14",
+        help:"M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 9a3 3 0 1 1 4 3l-1 2m0 3v.3",
+        bread:"M2 15Q2 4 14 5q8 0 8 10l-2 3H4ZM7 7l2 5m3-6 2 5m3-5 2 4",
+        bowl:"M2 11h20q-3 12-15 8ZM7 7V4m5 3V2m5 5V4",
+        heart:"M12 21 3 12Q-1 1 12 6q13-5 9 6Z",
+        shield:"M12 2 3 6q0 12 9 16 9-4 9-16Z",
+        scale:"M12 2v19m-6 0h12M2 6h20M5 6l-4 9h8Zm14 0-4 9h8Z",
+        sun:"M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+        home:"M2 11 12 2l10 9M5 9v12h14V9",
+        flame:"M12 22Q1 20 6 9l3 4 3-11q16 16 0 20Z",
+        healing:"M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z",
+        star:"M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z",
+        cave:"M2 20 5 8l8-6 6 5 3 13h-6l-2-8h-4l-2 8Z",
+        scroll:"M5 3h14v14H6Q1 19 6 21h14M5 3v14m4-9h6m-6 4h4",
+        eye:"M1 12q11-16 22 0-11 16-22 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+        sword:"M5 19 20 4v5L9 19M3 13l8 8M3 21l4-4",
+        leaf:"M4 20 17 7M6 18Q-1 4 21 3q0 20-15 15Z",
+      };
+      const sigils = [
+        "bread bowl flame heart shield home scale", "sun work flame heart star sword shield",
+        "healing sword home shield heart leaf star", "home flame sun work cave shield sword",
+        "scale sword shield heart work scroll council", "council scroll shield log sword eye wall",
+        "sun heart scroll star sword eye shield", "cave leaf scale scroll bread home wall",
+      ].map(row => row.split(" "));
+      function icon(key) {
+        return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + symbols[key] + '"/></svg>';
+      }
+      function briefing() {
+        const short = ["well","cook","search"].filter(k => !working(k));
+        return '<div class="orders">' + tag("Dia " + s.day + " de 30 · Até o socorro") +
+          title("Ordens do dia") +
+          '<p>' + (short.length ? "Sem equipe em " + short.map(k=>jobs[k][0]).join(", ") + ". Confira a escala antes de retomar o tempo." :
+            "Os poços, as cozinhas e as buscas têm equipes. " + (s.progress.garden < 5 ? "Prepare o cultivo para repor o pão. Faltam " + (5-s.progress.garden) + " noites de trabalho." : "O cultivo está pronto. Confira a água disponível para a colheita.")) + '</p>' +
+          btn("tab:1", "1 · Distribuir equipes" + tip(used()+" de "+capacity()+" trabalhadores em serviço"), "card") +
+          btn("tab:2", "2 · Examinar as leis" + tip(s.signed===s.day ? "Decreto de hoje registrado" : "Opcional · uma decisão por dia"),"card") +
+          btn("preview","3 · Prever a noite"+tip("Confira os saldos antes de iniciar o relógio."),"card",used()>capacity()) + '</div>';
+      }
+      const harsh = new Set(["AL03","TR03","TR06","JU05","JU07","AU05","AU07"]);
+      function codex() {
         const keys = Object.keys(laws);
-        function point(k) {
-          const i = keys.indexOf(k),
-            a = (Math.floor(i / 7) * Math.PI) / 4 - Math.PI / 2 + fork(i % 7),
-            r = radius(i % 7);
-
-          return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r];
-        }
-        return (
-          '<svg class="roads" viewBox="0 0 100 100">' +
-          keys
-            .map((k) => {
-              const parent = laws[k][2];
-              if (!keys.includes(parent)) return "";
-              const [x, y] = point(parent),
-                [u, v] = point(k);
-              return (
-                '<line x1="' +
-                x +
-                '" y1="' +
-                y +
-                '" x2="' +
-                u +
-                '" y2="' +
-                v +
-                '" stroke="' +
-                (has(k) && has(parent) ? "#ffdb87" : "#8f8173") +
-                '"/>'
-              );
-            })
-            .join("") +
-          "</svg>"
-        );
+        const point = (i,j) => {
+          const a = i*Math.PI/4 - Math.PI/2, r = [14,22,22,30,30,38,38,46][j],
+            side = [0,-4.6,4.6,-6,6,-7,7,0][j];
+          return [50+r*Math.cos(a)-side*Math.sin(a),50+r*Math.sin(a)+side*Math.cos(a)];
+        };
+        const pos = ([x,y]) => 'left:'+x+'%;top:'+y+'%';
+        const lines = keys.map((k,index)=>{
+          const i=Math.floor(index/7), j=index%7, parent=keys.indexOf(laws[k][2]);
+          const [x,y]=point(i,j), [u,v]=parent>=0 ? point(Math.floor(parent/7),parent%7) : j ? point(i,0) : [50,50];
+          return '<line x1="'+u+'" y1="'+v+'" x2="'+x+'" y2="'+y+'" stroke="'+(k===law?"#fff6ce":has(k)?"#edbc6a":"#b0c6d6")+'" style="stroke-width:'+(parent >= 0 ? .39 : .16)+'" '+(parent<0&&j?'stroke-dasharray=".5 .6"':'')+'/>';
+        }).join("");
+        return '<div class="ring" style="--z:'+zoom+'"><svg class="roads" viewBox="0 0 100 100">'+lines+'</svg>'+
+          '<div class="center"><img src="'+folder+'brasao.webp" alt="Casa Evenhand"></div>'+
+          branches.map((name,i)=>'<div class="branch" style="'+pos(point(i,7))+'">'+name+'</div>'+
+            keys.slice(i*7,i*7+7).map((k,j)=>{
+              const desc=safe(laws[k][0]+" · "+lawState(k)), current=law===k;
+              const state=has(k)?"active":reason(k)?"sealed":"ready";
+              const mark=lawState(k)==="Suspensa"?"Ⅱ":has(k)?"✓":["Revogada","Substituída","Expirada"].includes(lawState(k))?"↶":harsh.has(k)?"!":"";
+              return '<button class="node '+state+(current?" sel":"")+(harsh.has(k)?" harsh":"")+'" data-act="law:'+k+'" aria-label="'+desc+'" title="'+desc+'" aria-pressed="'+current+'" style="'+pos(point(i,j))+'">'+icon(sigils[i][j])+(mark?'<b>'+mark+'</b>':'')+'</button>';
+            }).join("")).join("")+'</div>';
       }
       function map() {
-        if (tab === 2) {
-          let pos = (a, r) =>
-            "left:" +
-            (50 + Math.cos(a) * r) +
-            "%;top:" +
-            (50 + Math.sin(a) * r) +
-            "%";
-          return (
-            '<div class="ring" style="width:' +
-            Math.round(610 * zoom) +
-            'px"><div class="center"><img src="campanhas/cerco-de-hillmarch/media/brasao.webp" alt="Casa Evenhand"></div>' +
-            links() +
-            branches
-              .map((n, i) => {
-                let a = (i * Math.PI) / 4 - Math.PI / 2;
-                return (
-                  '<div class="branch" style="' +
-                  pos(a, 46) +
-                  '">' +
-                  n +
-                  " · " +
-                  Object.keys(laws)
-                    .slice(i * 7, i * 7 + 7)
-                    .filter(has).length +
-                  "/7" +
-                  "</div>" +
-                  Object.keys(laws)
-                    .slice(i * 7, i * 7 + 7)
-                    .map(
-                      (k, j) =>
-                        '<button data-act="law:' +
-                        k +
-                        '" aria-label="' +
-                        laws[k][0] +
-                        '" title="' +
-                        laws[k][0] +
-                        '" class="node ' +
-                        (has(k) ? "active " : "") +
-                        (law === k ? "sel" : "") +
-                        '" style="' +
-                        pos(a + fork(j), radius(j)) +
-                        ";opacity:" +
-                        (has(k) || !reason(k) ? 1 : 0.58) +
-                        '">' +
-                        (has(k) ? "✓" : j + 1) +
-                        "</button>",
-                    )
-                    .join("")
-                );
-              })
-              .join("") +
-            "</div>"
-          );
-        }
+        if (tab === 2 && !preview) return codex();
         if (layer === 6) return under();
         return (
           '<div class="map ' +
@@ -5255,7 +5361,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         ];
         root.innerHTML =
           '<div id="app" class="hillmarch-shell"><header class="k-painel"><div>' +
-          tag("Helmlands　/　" + date()) +
+          tag((s.p<5 ? "Helmlands" : "Dia "+s.day+" / 30") + " · " + date()) +
           '<strong>O Cerco de Hillmarch</strong></div><div class="stats">' +
           (s.p < 5
             ? ""
@@ -5274,17 +5380,17 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 .join("")) +
           "</div>" +
           '<div class="clockbox"><b data-clock>' + clockText() + '</b><small data-clock-status></small><div class="clockcontrols">' +
-          [0,1,2,4].map(n => btn("clock:" + n, n ? n + "×" : "Pausa", clockSpeed === n ? "active" : "", locked)).join("") +
+          [0,1,2,4].map(n => btn("clock:" + n, n ? n + "×" : "Pausa", clockSpeed === n ? "active" : "", locked || !!(n && (id || over)))).join("") +
           '</div></div>' + btn("exit", "Reino") +
-          '</header><div class="main ' + (tab === 2 && panelOpen && !preview ? "is-law" : "") + '"><section>' +
+          '</header><div class="main ' + (tab === 2 && panelOpen && !preview ? "is-law" : panelOpen && !(id && tab===0 && !preview) && !s.end ? "side" : "") + '"><section>' +
           layerTools() +
           '<div tabindex="0" class="view ' +
-          (tab === 2 ? "law" : "") +
+          (tab === 2 && !preview ? "law" : "") +
           '">' +
           map() +
           '</div><div class="tools">' +
           tag(
-            s.p < 5
+            tab===2 && !preview ? "Livro das Leis" : s.p < 5
               ? "Prólogo"
               : s.end
                 ? "Fim do cerco"
@@ -5294,33 +5400,33 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                   ["Frio severo", "Frio intenso", "Frio extremo"][phase()],
           ) +
           "<div>" +
-          btn(
+          (tab===2 ? "" : btn(
             "names",
             showNames ? "Ocultar nomes" : "Ver nomes",
             "",
             tab === 2,
-          ) +
+          )) +
           " " +
-          btn("minus", "−") +
+          btn("minus", "−", "", zoom<=0.75, "Diminuir zoom") +
           " " +
           btn("reset", Math.round(100 * zoom) + "%") +
           " " +
-          btn("plus", "+") +
+          btn("plus", "+", "", zoom>=3, "Aumentar zoom") +
           "</div></div></section><aside class=\"papel hillmarch-panel " +
           (id && tab === 0 && !preview ? "k-cartao carta decisao carta-evento" : tab === 2 && !preview ? "k-painel law-card" : "k-painel painel-gestao") + '" ' +
           ((panelOpen || id || s.end || preview) ? "" : "hidden") + '>' +
-          '<div class="panel-actions">' + (id && tab === 0 && !preview || s.end ? "" : btn("closepanel", "Fechar", "")) + '</div>' +
-          '<div class="panel-content">' + panel() + '</div>' +
+          '<div class="panel-actions">' + (id && tab === 0 && !preview || s.end ? "" : btn("closepanel", id ? "Voltar à decisão" : "Voltar ao mapa", "")) + '</div>' +
+          '<div class="panel-content" tabindex="0">' + panel() + '</div>' +
           (id && tab === 0 && !preview
-            ? '<div class="pe-carta">' + btn("confirmchoice","Confirmar", "gold", choiceIndex < 0 || !allowed(effects[id]?.[choiceIndex] || {})) + '</div>'
+            ? '<div class="pe-carta">' + btn("confirmchoice",choiceIndex < 0 ? "Escolha uma resposta" : "Confirmar decisão", "gold", choiceIndex < 0 || !allowed(effects[id]?.[choiceIndex] || {})) + '</div>'
             : "") +
           "</aside></div><footer class=\"k-painel\"><nav>" +
           navs
             .map((n, i) =>
               btn(
                 "tab:" + i,
-                n,
-                tab === i ? "active" : "",
+                icon(["council","work","book","wall","log","sound","help"][i]) + n,
+                tab === i && panelOpen && !preview ? "active" : "",
                 locked && i !== 0 && i !== 4 && i < 5,
               ),
             )
@@ -5332,11 +5438,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               ? "Salvo no aparelho"
               : "Somente nesta sessão") +
           "</span>" +
-          (locked
+          (locked || (id && tab===0)
             ? ""
             : btn(
-                id ? "tab:0" : over ? "all" : "preview",
-                id ? "Abrir conselho" : over ? "Rever escala" : "Previsão de recursos",
+                id ? "tab:0" : over ? "all" : preview ? "clock:1" : "preview",
+                id ? "Decisão pendente" : over ? "Rever escala" : preview ? "Iniciar tempo · 1×" : "Prever a noite",
                 "gold",
               )) +
           "</div></footer></div>";
@@ -5346,7 +5452,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         v.scrollTop = y;
         score();
         clockUI();
-        if (tab === 2 && !keep && law === "AL02") {
+        if (tab === 2 && !keep && zoom===1) {
           v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
           v.scrollTop = (v.scrollHeight - v.clientHeight) / 2;
         }
@@ -5356,11 +5462,14 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           i = Number(k);
         if (a === "exit") return exit();
         unlock();
+        if (a === "clock" && i && (event() || (s.pop && used()>capacity()))) return;
         if (a === "clock" && [0,1,2,4].includes(i) && !conflict && s.p === 5 && !s.end) {
-          clockSpeed = i; preview = false; panelOpen = !!event(); if (tab === 2) { tab=0; zoom=1; }
+          clockSpeed = i;
+          if (i) { preview = false; panelOpen = false; tab=0; zoom=1; }
           storeGame(); clockDirty = false; render(true); return;
         }
         if (a === "closepanel" && !s.end) {
+          if (tab===2) zoom=1;
           if (event()) { tab = 0; panelOpen = true; }
           else { panelOpen = false; if (tab === 2) { tab=0; zoom=1; } }
           preview = false; render(true); return;
@@ -5404,7 +5513,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           return;
         }
         preview = a === "preview";
-        if (preview) panelOpen = true;
+        if (preview) { panelOpen = true; clockSpeed = 0; zoom = 1; }
+        if (a === "tab" || a === "place" || a === "all") clockSpeed = 0;
         if (a === "tab" || a === "all") {
           panelOpen = true;
           if (i === 3) layer = 4;
@@ -5427,7 +5537,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                   0.75,
                   Math.min(3, zoom + (a === "plus" ? 0.25 : -0.25)),
                 );
-        if (a === "law") law = k;
+        if (a === "law" && Object.hasOwn(laws,k)) law = k;
+        if (a === "back" && tab===2) zoom=1;
         if (a === "choice") {
           const id = event();
           if (!id || !cards[id][2][i] || !allowed(effects[id]?.[i] || {})) return;
@@ -5439,11 +5550,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (a === "confirmchoice") {
           const id = event();
           if (!id || id !== choiceId || choiceIndex < 0 || !allowed(effects[id]?.[choiceIndex] || {})) return;
-          choose(choiceIndex); choiceId = ""; choiceIndex = -1; panelOpen = !!event() || !!s.end;
+          choose(choiceIndex); choiceId = ""; choiceIndex = -1; panelOpen = true; clockSpeed = 0;
           a = "choice";
         }
         if (a === "target") s.target = i;
-        if (a === "sign" && enabled.has(law)) sign(law);
+        if (a === "sign" && enabled.has(law) && !reason(law)) sign(law);
         if (a === "job" && !lock(k))
           s.tasks = s.tasks.includes(k)
             ? s.tasks.filter((x) => x !== k)
@@ -5472,6 +5583,16 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (a === "commit" && saved && s.sync === "Pendente" && s.end)
           sendResult();
         render(["job", "target", "plus", "minus", "names"].includes(a));
+        if (a==="sign" || a==="recommend") {
+          const message = document.createElement("div");
+          message.setAttribute("role","status");
+          message.className="tag";
+          message.textContent = a==="recommend" ? "Escala aplicada · "+used()+" de "+capacity()+" trabalhadores" :
+            laws[law][0]+" · "+lawState(law);
+          root.querySelector(".panel-content").prepend(message);
+        }
+        if (a==="law" || a==="job" || a==="tab")
+          root.querySelector('[data-act="'+cmd+'"]')?.focus({preventScroll:true});
         if (["reset", "plus", "minus", "place"].includes(a)) {
           const v = root.querySelector(".view"),
             n = D.NOS[selected] || { x: 50, y: 50 };

@@ -124,6 +124,9 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     assert.equal(root.querySelector('[data-act="text"]'), null);
     assert.equal(root.querySelector('[data-act="commit"]'), null);
     assert.ok(root.querySelector('[data-act="clock:4"]'));
+    assert.match(root.querySelector("aside").textContent, /Ordens do dia/);
+    assert.equal(root.querySelector("[data-clock-status]").textContent, "Pausado");
+    assert.equal(root.querySelectorAll("footer nav button svg").length, 7);
     click("clock:0");
     for (let n = 0; n < 20; n++) stepClock();
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.clockMinute, 0);
@@ -131,8 +134,17 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     assert.equal(root.querySelectorAll(".node").length, 56);
     assert.equal(root.querySelectorAll(".lawline").length, 0);
     assert.ok(root.querySelectorAll(".ring svg line").length > 0);
+    assert.equal(root.querySelectorAll(".branch").length, 8);
+    assert.equal(root.querySelectorAll(".law-index option").length, 56);
+    const index = root.querySelector(".law-index");
+    index.value = "AL03";
+    index.dispatchEvent(new w.Event("input", { bubbles: true }));
+    assert.equal(root.querySelector(".node.sel").dataset.act, "law:AL03");
+    assert.ok(root.querySelector('[data-act="sign"]').disabled);
     click("law:AL02");
     click("sign");
+    assert.match(root.querySelector('[role="status"]').textContent, /Ativa/);
+    assert.ok(root.querySelector('[data-act="sign"]').disabled);
     click("tab:0");
     click("place:2");
     assert.equal(root.querySelectorAll("polygon.zone").length, 9);
