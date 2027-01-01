@@ -531,3 +531,38 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
   assert.equal(hall.jogadores[1].partidas.length, 4);
   assert.equal(hall.jogadores[1].partidas[0].decisoes, null);
 });
+test("36 instalações cadastradas, enfermaria B21 cobrada uma vez e três noites de obra", () => {
+  const s = open();
+  assert.equal(new Set(C.catalog.map(([id]) => id)).size, 36);
+  s.tasks = [];
+  assert.equal(C.commission("B21", 6), true);
+  assert.equal(C.commission("B21", 6), false);
+  assert.deepEqual([s.wood, s.stone, s.metal], [85, 165, 105]);
+  for (let n = 2; n >= 0; n--) {
+    C.choose(2);
+    assert.ok(C.night());
+    assert.equal(s.city.buildings.B21.left, n);
+  }
+  assert.equal(C.used(), 30);
+  assert.equal(C.stateValid(s), true);
+});
+test("56 leis respeitam o bloqueio do conselho e não permitem segunda assinatura", () => {
+  assert.equal(Object.keys(D.CERCO.laws).length, 56);
+  for (const k of Object.keys(D.CERCO.laws)) {
+    const s = open(),
+      why = C.reason(k);
+    C.sign(k);
+    assert.equal(s.city.history.length, why ? 0 : 1, k);
+    if (!why) {
+      C.sign("EX01");
+      assert.equal(s.city.history.length, 1);
+    }
+  }
+});
+test("Textos das 85 cartas e 14 epílogos não deixam variáveis sem resolver", () => {
+  open();
+  const ids = Object.keys(D.CERCO.cards);
+  assert.equal(ids.length, 99);
+  for (const k of ids)
+    assert.doesNotMatch(C.narrative(k), /[{}]|undefined|NaN|Infinity/, k);
+});
