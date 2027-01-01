@@ -216,3 +216,29 @@
 
   raiz.MECANICAS = MECANICAS; if (typeof module !== 'undefined' && module.exports) module.exports = MECANICAS;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* Motor de Cerco: núcleo independente de cenário, sem dependência de interface. */
+(function (raiz) {
+  'use strict';
+  const MINUTES=1440,HOUR=60;
+  function advance(from,amount,handlers) {
+    if(!Number.isSafeInteger(from)||from<0||from>=MINUTES||!Number.isSafeInteger(amount)||amount<=0)throw Error('Intervalo inválido');
+    const stop=Math.min(MINUTES,from+amount);let cursor=from;
+    while(cursor<stop){const end=Math.min(stop,(Math.floor(cursor/HOUR)+1)*HOUR);handlers.work(cursor,end);cursor=end;if(cursor%HOUR===0)handlers.hour(cursor/HOUR-1);}
+    return cursor;
+  }
+  function rate(total,residue=0,parts=24){
+    if(!Number.isSafeInteger(total)||total<0||!Number.isSafeInteger(residue)||residue<0||residue>=parts)throw Error('Taxa inválida');
+    const n=total+residue;return {amount:Math.floor(n/parts),residue:n%parts};
+  }
+  function allocate(pool,requests){
+    const remaining=pool.map(n=>Math.max(0,Math.floor(n))),assignments={};
+    for(const {id,number,priority=[]} of requests){
+      const row=remaining.map(()=>0);let missing=Math.max(0,Math.floor(number));
+      for(const g of [...new Set([...priority,...remaining.keys()])]){if(!Number.isInteger(g)||g<0||g>=remaining.length)continue;const take=Math.min(missing,remaining[g]);remaining[g]-=take;row[g]+=take;missing-=take;if(!missing)break;}
+      assignments[id]={row,missing};
+    }return {remaining,assignments};
+  }
+  function commit(target,source){for(const k of Object.keys(target))if(!Object.hasOwn(source,k))delete target[k];Object.assign(target,source);}
+  raiz.MOTOR_CERCO=Object.freeze({MINUTES,HOUR,advance,rate,allocate,commit});
+})(typeof window!=='undefined'?window:globalThis);
