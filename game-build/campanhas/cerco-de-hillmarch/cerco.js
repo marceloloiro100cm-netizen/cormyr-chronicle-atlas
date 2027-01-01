@@ -338,12 +338,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function ship(path, amount, unit = 1) {
         if (!path) return 0;
         const c = s.city;
-        let n = Math.min(
-          amount,
-          ...path.map((i) => (route(i).cap - c.loads[i]) * unit),
-        );
+        const flow=s.resultVersion>=7&&c.flow;
+        let n = Math.min(amount,...path.map(i=>flow?(route(i).cap*40-flow[i])*unit/40:(route(i).cap-c.loads[i])*unit));
         n = Math.max(0, Math.floor(n));
-        for (let i of path) c.loads[i] += Math.ceil(n / unit);
+        for(let i of path){if(flow){flow[i]+=Math.ceil(n*40/unit);c.loads[i]=Math.ceil(flow[i]/40);}else c.loads[i]+=Math.ceil(n/unit);}
         return n;
       }
       function careForPatients(active, hour = null) {
@@ -693,7 +691,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function sendCargo(a, b, n, unit = 40) {
         let sent = 0;
         while (sent < n) {
-          const path = bestPath(a, b, Math.ceil((n - sent) / unit));
+          const loads=s.resultVersion>=7&&s.city.flow?s.city.flow.map(x=>x/40):s.city.loads;
+          const path=bestPath(a,b,Math.ceil((n-sent)/unit),loads)||pathTo(a,b,1/40,loads);
           const moved = ship(path, n - sent, unit);
           if (!moved) break;
           sent += moved;
@@ -799,7 +798,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           0,
           Math.min(
             Math.max(0, s.pop - s.sick - (s.escape ? Math.min(650, s.pop) : 0)),
-            1200 -
+            Math.min(1200,s.resultVersion>=7?countGroups()[4]+countGroups()[5]:1200) -
               s.city.draft -
               (s.missing || 0) -
               Math.ceil((s.dead + s.sick) * 0.25),
@@ -815,6 +814,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function transport(continuous = false) {
         const c = s.city;
         c.loads.fill(0);
+        if(c.flow)c.flow.fill(0);
         illness(s);
 
         if (c.tradeDue === s.day) {
@@ -1038,6 +1038,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.hope=clamp(s.hope+(deprived?-1:1));s.anger=clamp(s.anger+(deprived?1:-1));
         }
       }
+      // Guarda a última jornada em detalhe e as anteriores em totais.
+      function compactHours(rows){
+        const totals={};
+        for(const row of rows||[])for(const [key,x] of Object.entries(row.changes)){
+          const a=totals[key]??={open:x.open,in:0,out:0,external:0,close:x.open};
+          a.external+=x.open-a.close;a.in+=x.in;a.out+=x.out;a.close=x.close;
+        }
+        return {hours:rows?.length||0,totals};
+      }
       function hourlyTick(hour){
         const day=s.clockDay,before=inventory(),report=[],gross={};
         for(const k of Object.keys(resource))gross[k]={in:0,out:0};
@@ -1052,7 +1061,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         const delta={};
         for(const k of Object.keys(resource)){if(!Number.isFinite(s[k])||s[k]<0)throw Error("Saldo horário inválido: "+k);if(s[k]!==before[k])delta[k]=s[k]-before[k];}
         for(const k of Object.keys(resource))if(before[k]+gross[k].in-gross[k].out!==s[k])throw Error("Conciliação horária "+k);
-        if(Object.keys(delta).length)s.city.accounts.push({day:s.day,hour:hour+1,action:"ciclo horário",delta});
+        // As operações automáticas já constam no livro horário; contas guarda só ordens.
         day.hourlyLedger??=[];day.hourlyLedger.push({hour:hour+1,changes:Object.fromEntries(Object.keys(resource).filter(k=>gross[k].in||gross[k].out).map(k=>[k,{open:before[k],in:gross[k].in,out:gross[k].out,close:s[k]}]))});
         for(const line of report)note(line);
         return !event()&&(!s.pop||used()<=capacity());
@@ -1065,7 +1074,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         const old=s,copy=JSON.parse(JSON.stringify(s));s=copy;
         try{
           if(s.resultVersion!==7){s.clockMigrated=!!s.clockMigrated||s.day>1;s.resultVersion=7;}
-          s.clockDay??=newClockDay();if(s.clockDay.day!==s.day)s.clockDay=newClockDay();
+          if(!s.clockDay||s.clockDay.day!==s.day){s.clockDay=newClockDay();s.city.flow=s.city.loads.map(n=>n*40);}
+          s.city.flow??=s.city.loads.map(n=>n*40);
           const to=MOTOR_CERCO.advance(s.clockMinute||0,minutes,{work:accumulateClockWork,hour:hourlyTick});
           if(to<1440){s.clockMinute=to;const status=event()?"event":s.pop&&used()>capacity()?"staff":"tick";MOTOR_CERCO.commit(old,s);return status;}
           const earned=new Set(s.clockDay.completed);
@@ -1143,10 +1153,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             if (a.transfer < 0 || a.transfer > a.out)
               throw Error("Transferência inválida");
           }
+          if(continuous)s.city.lastHourly={day:expected,rows:s.clockDay.hourlyLedger};
           s.city.balance.push({
             day: expected,
             phase:continuous?"fechamento":"diária",
-            ...(continuous?{hourly:s.clockDay.hourlyLedger}:{}),
+            ...(continuous?{hourly:compactHours(s.clockDay.hourlyLedger)}:{}),
             ledger,
             local: s.city.service,
             loads: [...s.city.loads],
@@ -1336,7 +1347,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                       D.NOS[b.i].nome +
                       " • " +
                       (b.left
-                        ? b.left + " noites"
+                        ? Math.ceil((b.left*600-(b.minutes||0))/60) + " horas de trabalho restantes"
                         : ready(key)
                           ? "em operação"
                           : "parada"),
@@ -1406,6 +1417,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               (s.protect ? 4 : s.conserve || s.arcane ? 3 : 0),
           ),
           s.escape ? Math.max(180, labor()) : labor(),
+          s.resultVersion>=7 ? sum(workersPool()) : Infinity,
         );
       }
       function labor() {
@@ -1663,7 +1675,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.active.push(next);
           if (!s.known.includes(next)) s.known.push(next);
         }
-        s.city.history.push({ day: s.day, law: k, old, next });
+        s.city.history.push({ day: s.day, minute:s.clockMinute||0, law: k, old, next });
         s.decrees = (s.decrees || 0) + 1;
         s.signed = s.change[slot] = s.day;
         if (next === "AL03") s.until = s.day + 3;
@@ -3029,6 +3041,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return 1;
       }
       function district() {
+        if (s.p===5 && !s.end && selected>=0 && selected<=8 && (!s.city.health[selected] || (!s.city.people[selected]&&selected!==1&&selected!==7)))return 8;
+        if(selected===4&&((s.clockMinute||0)<shiftBounds()[0]||(s.clockMinute||0)>=shiftBounds()[1]||s.clockDay?.completed.includes("ammo")))return 8;
         if (selected === 9) return 8;
         if (selected < 0) return 5;
         if (selected === 4 && (s.fire || !working("ammo"))) return 8;
@@ -4386,7 +4400,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             !valid(c.stock, 9) ||
             !valid(c.water, 9) ||
             !valid(c.fuel, 9) ||
-            !valid(c.ill, 9) ||
+            !valid(c.ill, 9) || c.ill.some((n,i)=>n>c.people[i]) || sum(c.ill)!==v.sick ||
+            (c.flow!=null&&!valid(c.flow,streets.length)) ||
             !valid(c.troops, 7) ||
             !Array.isArray(c.groups) ||
             c.groups.length !== 9 ||
@@ -4529,7 +4544,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         map?.classList.toggle("night",minute<360||minute>=1080);
         map?.classList.toggle("fora-turno",minute<bounds[0]||minute>=bounds[1]);
         for (const el of root.querySelectorAll("[data-job-clock]"))
-          el.textContent = Math.min(100,Math.round((s.clockWork[el.dataset.jobClock]||0)/6))+"% da jornada";
+          el.textContent = s.clockDay?.completed.includes(el.dataset.jobClock)?"Ciclo concluído":Math.min(100,Math.round((s.clockWork[el.dataset.jobClock]||0)/6))+"% da jornada";
         const status = root.querySelector("[data-clock-status]");
         if (status) status.textContent = event() ? "Conselho reunido" : clockSpeed === 0 ? "Pausado" :
           clockBlocked() ? "Tempo suspenso" : "Tempo correndo";
@@ -5072,6 +5087,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             .join("") +
           "</details>" +
           "<details><summary>Contabilidade diária</summary>" +
+          (s.city.lastHourly?tip("Última jornada • "+s.city.lastHourly.rows.length+" ciclos horários conciliados")+s.city.lastHourly.rows.map(row=>tip(String(row.hour).padStart(2,"0")+"h • "+Object.entries(row.changes).map(([k,x])=>resource[k]+" "+x.open+" +"+x.in+" −"+x.out+" = "+x.close).join(" · "))).join(""):"") +
           [...s.city.balance].reverse().map(balance).join("") +
           "</details><details><summary>Cenas vividas</summary>" +
           Object.keys(s.choices)
