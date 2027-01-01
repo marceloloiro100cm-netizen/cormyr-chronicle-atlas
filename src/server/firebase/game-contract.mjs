@@ -472,6 +472,51 @@ export const GAME_CONTRACT = {
      "valor": "implacavel"
     }
    ]
+  },
+  {
+   "id": "hillmarch-socorro",
+   "nome": "Trinta noites",
+   "icone": "muralha",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Mantenha Hillmarch até a chegada do auxílio.",
+   "texto": "Mantenha Hillmarch até a chegada do auxílio.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "socorro"
+    }
+   ]
+  },
+  {
+   "id": "hillmarch-palavra",
+   "nome": "A palavra e o pão",
+   "icone": "conselho",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Cumpra uma promessa pública de distribuição.",
+   "texto": "Cumpra uma promessa pública de distribuição.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "palavra"
+    }
+   ]
+  },
+  {
+   "id": "hillmarch-f02",
+   "nome": "Dois estandartes",
+   "icone": "bandeira",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Conclua a aliança com Quendolin.",
+   "texto": "Conclua a aliança com Quendolin.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "F02"
+    }
+   ]
   }
  ],
  "patentes": [
@@ -5380,6 +5425,1696 @@ export const GAME_CONTRACT = {
        "id": "relva",
        "nome": "Deixar que a relva cubra",
        "marca": "sete-relvas"
+      }
+     ]
+    }
+   }
+  },
+  "cerco-de-hillmarch": {
+   "id": "cerco-de-hillmarch",
+   "nome": "O Cerco de Hillmarch",
+   "epoca": "Helmlands, 1520 CV",
+   "generais": {
+    "percival": "Percival Evenhand"
+   },
+   "dificuldades": {
+    "veterano": "Veterano"
+   },
+   "limites": {
+    "vitoria": {
+     "meses": 1
+    },
+    "teto": {
+     "versao": 999,
+     "meses": 1,
+     "ano": 1520,
+     "batalhas": 600,
+     "vitorias": 600,
+     "derrotas": 300,
+     "batalhasAMao": 600,
+     "baixas": 3000,
+     "recuperados": 3000,
+     "abatidos": 120000,
+     "incursoes": 400,
+     "decretos": 30,
+     "valas": 99,
+     "lugares": 9,
+     "lugaresTotal": 9
+    }
+   },
+   "pontos": {
+    "base": 1000,
+    "tempo": {
+     "rapido": 1,
+     "lento": 2,
+     "vale": 0
+    },
+    "nomes": {
+     "teto": 3000,
+     "vale": 1000
+    },
+    "derrota": {
+     "teto": 0,
+     "cada": 0
+    },
+    "dificuldade": {
+     "veterano": 1
+    }
+   },
+   "unicas": {},
+   "marcas": {
+    "F01": "O leão permanece de pé",
+    "F02": "A dança dos estandartes",
+    "F04": "O preço de um portão aberto",
+    "F05": "A coroa chega tarde",
+    "F07": "A cidade vazia",
+    "F09": "O pão das profundezas",
+    "F11": "A paz antes do amanhecer",
+    "F13": "A cidade sem muralhas",
+    "palavra": "Cumpriu a promessa da praça",
+    "socorro": "Resistiu até Ches 11"
+   },
+   "exclusivas": [
+    [
+     "F01",
+     "F02",
+     "F04",
+     "F05",
+     "F07",
+     "F09",
+     "F11",
+     "F13"
+    ]
+   ],
+   "decisoes": {
+    "P01": {
+     "titulo": "O corvo de Arabel",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Proclamar lealdade ao rei"
+      },
+      {
+       "id": "op2",
+       "nome": "Ouvir os comandantes"
+      },
+      {
+       "id": "op3",
+       "nome": "Buscar quem está fora das muralhas"
+      }
+     ]
+    },
+    "P02": {
+     "titulo": "Um dia de reinado",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Proteger primeiro os moradores"
+      },
+      {
+       "id": "op2",
+       "nome": "Preparar a defesa"
+      },
+      {
+       "id": "op3",
+       "nome": "Dividir responsabilidades"
+      }
+     ]
+    },
+    "P03": {
+     "titulo": "Os últimos comboios",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Acolher quem chegar"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar carregamentos"
+      },
+      {
+       "id": "op3",
+       "nome": "Organizar passagem limitada"
+      }
+     ]
+    },
+    "P04": {
+     "titulo": "Os portões se fecham",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Inspecionar os depósitos"
+      },
+      {
+       "id": "op2",
+       "nome": "Inspecionar as defesas"
+      },
+      {
+       "id": "op3",
+       "nome": "Inspecionar os bairros"
+      }
+     ]
+    },
+    "P05": {
+     "titulo": "Seis meses de inverno",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Abrir a carta"
+      },
+      {
+       "id": "op2",
+       "nome": "Rever a cidade"
+      }
+     ]
+    },
+    "H01": {
+     "titulo": "O rei conseguiu contato",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Anunciar a data ao povo"
+      },
+      {
+       "id": "op2",
+       "nome": "Anunciar apenas que o auxílio está a caminho"
+      },
+      {
+       "id": "op3",
+       "nome": "Restringir a notícia ao conselho"
+      }
+     ]
+    },
+    "H02": {
+     "titulo": "O celeiro de Southgate",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Abrir auditoria"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar restituição"
+      },
+      {
+       "id": "op3",
+       "nome": "Adiar e proteger o restante"
+      }
+     ]
+    },
+    "H03": {
+     "titulo": "O pão dos soldados",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Manter distribuição igual"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar defensores"
+      },
+      {
+       "id": "op3",
+       "nome": "Priorizar vulneráveis"
+      }
+     ]
+    },
+    "H04": {
+     "titulo": "O inverno mata",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Aquecer os bairros mais frios"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar cozinhas e postos"
+      },
+      {
+       "id": "op3",
+       "nome": "Dividir pelo consumo"
+      }
+     ]
+    },
+    "H05": {
+     "titulo": "A cidade queima sua própria história",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Desmontar lotes vazios"
+      },
+      {
+       "id": "op2",
+       "nome": "Concentrar moradores em abrigos"
+      },
+      {
+       "id": "op3",
+       "nome": "Preservar as casas"
+      }
+     ]
+    },
+    "H06": {
+     "titulo": "O preço do silêncio",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Manter comunicação oficial"
+      },
+      {
+       "id": "op2",
+       "nome": "Reservar componentes para defesa"
+      },
+      {
+       "id": "op3",
+       "nome": "Pausar comunicação"
+      }
+     ]
+    },
+    "H07": {
+     "titulo": "Desertores",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Investigar individualmente"
+      },
+      {
+       "id": "op2",
+       "nome": "Aplicar sanção coletiva"
+      },
+      {
+       "id": "op3",
+       "nome": "Oferecer retorno condicionado"
+      }
+     ]
+    },
+    "H08": {
+     "titulo": "Pão no campo inimigo",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Distribuir uma ração extraordinária"
+      },
+      {
+       "id": "op2",
+       "nome": "Explicar o plano de abastecimento"
+      },
+      {
+       "id": "op3",
+       "nome": "Restringir a notícia"
+      }
+     ]
+    },
+    "H09": {
+     "titulo": "A oferta",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Recusar a oferta"
+      },
+      {
+       "id": "op2",
+       "nome": "Exigir garantias de passagem"
+      },
+      {
+       "id": "op3",
+       "nome": "Preparar evacuação condicionada"
+      }
+     ]
+    },
+    "H10": {
+     "titulo": "Grande Revelação",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Permitir vigília"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter as restrições vigentes"
+      },
+      {
+       "id": "op3",
+       "nome": "Organizar refeição coletiva"
+      }
+     ]
+    },
+    "H11": {
+     "titulo": "Poços sob suspeita",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Inspecionar e separar água suspeita"
+      },
+      {
+       "id": "op2",
+       "nome": "Fechar temporariamente"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter sob vigilância"
+      }
+     ]
+    },
+    "H12": {
+     "titulo": "O turno que não termina",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Turno normal ou descanso"
+      },
+      {
+       "id": "op2",
+       "nome": "Autorizar turno estendido"
+      },
+      {
+       "id": "op3",
+       "nome": "Convocar voluntários"
+      }
+     ]
+    },
+    "H13": {
+     "titulo": "O filho do ferreiro",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Manter sob custódia e adiar"
+      },
+      {
+       "id": "op2",
+       "nome": "Julgar com defesa"
+      },
+      {
+       "id": "op3",
+       "nome": "Determinar julgamento de emergência"
+      }
+     ]
+    },
+    "H14": {
+     "titulo": "A doença",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Priorizar doentes civis elegíveis"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar feridos elegíveis"
+      },
+      {
+       "id": "op3",
+       "nome": "Repartir a capacidade"
+      }
+     ]
+    },
+    "H15": {
+     "titulo": "A enfermaria não tem leitos",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Adaptar enfermaria"
+      },
+      {
+       "id": "op2",
+       "nome": "Organizar quarentena assistida"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter a prioridade atual"
+      }
+     ]
+    },
+    "H16": {
+     "titulo": "A moeda que não alimenta",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Reservar cobre para trocas"
+      },
+      {
+       "id": "op2",
+       "nome": "Autorizar conversão industrial"
+      },
+      {
+       "id": "op3",
+       "nome": "Preservar tesouro e registrar crédito"
+      }
+     ]
+    },
+    "H17": {
+     "titulo": "As oficinas às escuras",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Reabrir oficina interna"
+      },
+      {
+       "id": "op2",
+       "nome": "Autorizar produção limitada"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter fechamento"
+      }
+     ]
+    },
+    "H18": {
+     "titulo": "Um funeral sem túmulo",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Permitir despedida supervisionada"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter destinação sanitária sem reunião"
+      },
+      {
+       "id": "op3",
+       "nome": "Organizar sepultamento se viável"
+      }
+     ]
+    },
+    "H19": {
+     "titulo": "A promessa da praça",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Aceitar meta proposta"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar meta menor"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar com transparência"
+      }
+     ]
+    },
+    "H20": {
+     "titulo": "Missiva do fronte norte",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Divulgar o resumo verificado"
+      },
+      {
+       "id": "op2",
+       "nome": "Buscar confirmação adicional"
+      },
+      {
+       "id": "op3",
+       "nome": "Guardar para o conselho"
+      }
+     ]
+    },
+    "H21": {
+     "titulo": "Os nomes de Southgate",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Julgar por responsabilidade individual"
+      },
+      {
+       "id": "op2",
+       "nome": "Requisitar bens identificados"
+      },
+      {
+       "id": "op3",
+       "nome": "Negociar restituição"
+      }
+     ]
+    },
+    "H22": {
+     "titulo": "Terrenos sem casas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Distribuir tecidos recuperados"
+      },
+      {
+       "id": "op2",
+       "nome": "Reservar materiais para defesa"
+      },
+      {
+       "id": "op3",
+       "nome": "Rever alojamentos"
+      }
+     ]
+    },
+    "H23": {
+     "titulo": "O sexto nome",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Absolver da deserção"
+      },
+      {
+       "id": "op2",
+       "nome": "Aplicar sanção proporcional"
+      },
+      {
+       "id": "op3",
+       "nome": "Adiar o julgamento"
+      }
+     ]
+    },
+    "H24": {
+     "titulo": "A mão do santo",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Manter turnos supervisionados"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar gravidade"
+      },
+      {
+       "id": "op3",
+       "nome": "Limitar temporariamente acesso"
+      }
+     ]
+    },
+    "H25": {
+     "titulo": "A mina em silêncio",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Inspecionar e reforçar"
+      },
+      {
+       "id": "op2",
+       "nome": "Suspender extração"
+      },
+      {
+       "id": "op3",
+       "nome": "Operar apenas áreas seguras"
+      }
+     ]
+    },
+    "H26": {
+     "titulo": "O mensageiro que não voltou",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Solicitar confirmação"
+      },
+      {
+       "id": "op2",
+       "nome": "Esperar a resposta"
+      },
+      {
+       "id": "op3",
+       "nome": "Informar a incerteza"
+      }
+     ]
+    },
+    "H27": {
+     "titulo": "A fome volta",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Rever ração"
+      },
+      {
+       "id": "op2",
+       "nome": "Buscar entrega negociada"
+      },
+      {
+       "id": "op3",
+       "nome": "Recuperar fonte conhecida"
+      }
+     ]
+    },
+    "H28": {
+     "titulo": "Entre a lei e a fé",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Garantir fiscalização e recurso"
+      },
+      {
+       "id": "op2",
+       "nome": "Concentrar autoridade"
+      },
+      {
+       "id": "op3",
+       "nome": "Separar atribuições"
+      }
+     ]
+    },
+    "H29": {
+     "titulo": "Relatório de moral",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Publicar o balanço"
+      },
+      {
+       "id": "op2",
+       "nome": "Ouvir os setores críticos"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter relatório interno"
+      }
+     ]
+    },
+    "H30": {
+     "titulo": "A última noite de descanso",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Rodar guarnições"
+      },
+      {
+       "id": "op2",
+       "nome": "Aumentar vigilância"
+      },
+      {
+       "id": "op3",
+       "nome": "Priorizar obras"
+      }
+     ]
+    },
+    "H31": {
+     "titulo": "O cerco se fecha",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Priorizar segmentos críticos"
+      },
+      {
+       "id": "op2",
+       "nome": "Preparar abrigos e brigadas"
+      },
+      {
+       "id": "op3",
+       "nome": "Buscar cessação de hostilidades"
+      }
+     ]
+    },
+    "H32": {
+     "titulo": "O bairro em chamas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Priorizar resgate"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar contenção"
+      },
+      {
+       "id": "op3",
+       "nome": "Preservar defesa e retirar moradores"
+      }
+     ]
+    },
+    "H33": {
+     "titulo": "Pedra sobre pedra",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Executar reparo diário"
+      },
+      {
+       "id": "op2",
+       "nome": "Programar reconstrução"
+      },
+      {
+       "id": "op3",
+       "nome": "Abandonar o setor e reorganizar"
+      }
+     ]
+    },
+    "H34": {
+     "titulo": "Os magos cansados",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Priorizar proteção"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar triagem e cuidado"
+      },
+      {
+       "id": "op3",
+       "nome": "Priorizar comunicação ou repouso"
+      }
+     ]
+    },
+    "H35": {
+     "titulo": "O portão da cidade baixa",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Transferir civis para área segura"
+      },
+      {
+       "id": "op2",
+       "nome": "Reorganizar defesa interna"
+      },
+      {
+       "id": "op3",
+       "nome": "Solicitar trégua para retirada"
+      }
+     ]
+    },
+    "H36": {
+     "titulo": "A bandeira branca",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Convocar Quendolin"
+      },
+      {
+       "id": "op2",
+       "nome": "Pedir mediação"
+      },
+      {
+       "id": "op3",
+       "nome": "Continuar resistência"
+      }
+     ]
+    },
+    "H37": {
+     "titulo": "A dança do cerco",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Oferecer aliança sob aprovação real"
+      },
+      {
+       "id": "op2",
+       "nome": "Exigir capitulação sem concessões"
+      },
+      {
+       "id": "op3",
+       "nome": "Negociar trégua humanitária"
+      }
+     ]
+    },
+    "H38": {
+     "titulo": "As condições do acordo",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Aceitar termos verificáveis"
+      },
+      {
+       "id": "op2",
+       "nome": "Apresentar contraproposta"
+      },
+      {
+       "id": "op3",
+       "nome": "Encerrar negociação"
+      }
+     ]
+    },
+    "H39": {
+     "titulo": "A última dezdia",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Rever abastecimento"
+      },
+      {
+       "id": "op2",
+       "nome": "Rever muralhas e guarnições"
+      },
+      {
+       "id": "op3",
+       "nome": "Rever negociações em aberto"
+      }
+     ]
+    },
+    "H40": {
+     "titulo": "O pão que prometemos",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Reconhecer resultado e reparar"
+      },
+      {
+       "id": "op2",
+       "nome": "Renegociar novo compromisso"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar nova promessa"
+      }
+     ]
+    },
+    "H41": {
+     "titulo": "O conselho partido",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Conceder audiência e meta verificável"
+      },
+      {
+       "id": "op2",
+       "nome": "Reformar governo"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter autoridade"
+      }
+     ]
+    },
+    "H42": {
+     "titulo": "As últimas reservas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Proteger subsistência"
+      },
+      {
+       "id": "op2",
+       "nome": "Proteger defesa"
+      },
+      {
+       "id": "op3",
+       "nome": "Dividir recursos e reduzir escopo"
+      }
+     ]
+    },
+    "H43": {
+     "titulo": "A notícia nas montanhas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Preparar recepção segura"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter defesa até amanhecer"
+      },
+      {
+       "id": "op3",
+       "nome": "Preparar assistência aos sobreviventes"
+      }
+     ]
+    },
+    "H44": {
+     "titulo": "O último portão",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Retirar civis para Lioncourt"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar capitulação com garantias"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter resistência"
+      }
+     ]
+    },
+    "H45": {
+     "titulo": "O julgamento que ficou",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Concluir audiência"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar anistia ou restituição"
+      },
+      {
+       "id": "op3",
+       "nome": "Transferir competência ou manter pendente"
+      }
+     ]
+    },
+    "H46": {
+     "titulo": "O sino de Lioncourt",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Ler o desfecho"
+      },
+      {
+       "id": "op2",
+       "nome": "Abrir Livro do Cerco"
+      },
+      {
+       "id": "op3",
+       "nome": "Ver comparação"
+      }
+     ]
+    },
+    "S01": {
+     "titulo": "As galerias esquecidas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Iniciar reconhecimento"
+      },
+      {
+       "id": "op2",
+       "nome": "Estudar registros primeiro"
+      },
+      {
+       "id": "op3",
+       "nome": "Lacrar o acesso"
+      }
+     ]
+    },
+    "S02": {
+     "titulo": "O ar das profundezas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Reforçar acesso"
+      },
+      {
+       "id": "op2",
+       "nome": "Estudar amostras"
+      },
+      {
+       "id": "op3",
+       "nome": "Pausar exploração"
+      }
+     ]
+    },
+    "S03": {
+     "titulo": "A colheita sem sol",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Avaliar alimento"
+      },
+      {
+       "id": "op2",
+       "nome": "Organizar coleta após validação"
+      },
+      {
+       "id": "op3",
+       "nome": "Descartar a fonte suspeita"
+      }
+     ]
+    },
+    "S04": {
+     "titulo": "O jardim abaixo da cidade",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Desenvolver cadeia sustentável"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter coleta limitada"
+      },
+      {
+       "id": "op3",
+       "nome": "Encerrar projeto"
+      }
+     ]
+    },
+    "S05": {
+     "titulo": "Ecos que não são nossos",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Buscar contato"
+      },
+      {
+       "id": "op2",
+       "nome": "Observar sem compromisso"
+      },
+      {
+       "id": "op3",
+       "nome": "Recuar"
+      }
+     ]
+    },
+    "S06": {
+     "titulo": "Um preço em cobre",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Aceitar contrato viável"
+      },
+      {
+       "id": "op2",
+       "nome": "Oferecer termos diferentes"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar"
+      }
+     ]
+    },
+    "S07": {
+     "titulo": "A galeria partida",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Priorizar resgate"
+      },
+      {
+       "id": "op2",
+       "nome": "Reabrir com segurança"
+      },
+      {
+       "id": "op3",
+       "nome": "Abandonar trecho"
+      }
+     ]
+    },
+    "S08": {
+     "titulo": "A estrada sem céu",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Confirmar caminho e destino"
+      },
+      {
+       "id": "op2",
+       "nome": "Planejar abastecimento"
+      },
+      {
+       "id": "op3",
+       "nome": "Planejar evacuação"
+      }
+     ]
+    },
+    "S09": {
+     "titulo": "As vozes de Castelo Crag",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Pedir trégua local"
+      },
+      {
+       "id": "op2",
+       "nome": "Pedir troca de mantimentos"
+      },
+      {
+       "id": "op3",
+       "nome": "Propor reunião política"
+      }
+     ]
+    },
+    "S10": {
+     "titulo": "Um pão por uma promessa",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Aceitar entregas contratadas"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar menos entregas"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar"
+      }
+     ]
+    },
+    "S11": {
+     "titulo": "A mãe e a herdeira",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Oferecer mediação perante a Coroa"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar retirada sem sucessão"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar concessões políticas"
+      }
+     ]
+    },
+    "S12": {
+     "titulo": "Uma paz sem vencedores",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Ratificar armistício"
+      },
+      {
+       "id": "op2",
+       "nome": "Pedir garantias adicionais"
+      },
+      {
+       "id": "op3",
+       "nome": "Rejeitar acordo"
+      }
+     ]
+    },
+    "S13": {
+     "titulo": "As portas do inimigo",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Oferecer acolhimento condicionado"
+      },
+      {
+       "id": "op2",
+       "nome": "Negociar retirada"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter distância"
+      }
+     ]
+    },
+    "S14": {
+     "titulo": "As cozinhas de Hillmarch",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Centralizar preparo"
+      },
+      {
+       "id": "op2",
+       "nome": "Adaptar cultivo protegido"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter distribuição atual"
+      }
+     ]
+    },
+    "S15": {
+     "titulo": "A fé tem limites",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Proteger abastecimento"
+      },
+      {
+       "id": "op2",
+       "nome": "Conservar comida"
+      },
+      {
+       "id": "op3",
+       "nome": "Ampliar triagem arcana"
+      }
+     ]
+    },
+    "S16": {
+     "titulo": "As portas para os inocentes",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Retirar vulneráveis primeiro"
+      },
+      {
+       "id": "op2",
+       "nome": "Abrir saída voluntária por capacidade"
+      },
+      {
+       "id": "op3",
+       "nome": "Adiar saída"
+      }
+     ]
+    },
+    "S17": {
+     "titulo": "A cidade em duas alturas",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Concentrar população em Lioncourt"
+      },
+      {
+       "id": "op2",
+       "nome": "Preservar bairros acessíveis"
+      },
+      {
+       "id": "op3",
+       "nome": "Evacuar por corredor confirmado"
+      }
+     ]
+    },
+    "S18": {
+     "titulo": "A última madrugada",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Garantir a última distribuição"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar cuidado e refúgio"
+      },
+      {
+       "id": "op3",
+       "nome": "Concluir a última escala de defesa"
+      }
+     ]
+    },
+    "L01": {
+     "titulo": "A balança do pão",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Redistribuir dentro da meta"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter prioridade e explicar"
+      },
+      {
+       "id": "op3",
+       "nome": "Buscar fonte complementar"
+      }
+     ]
+    },
+    "L02": {
+     "titulo": "A terceira noite de fome",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Voltar à última ração válida"
+      },
+      {
+       "id": "op2",
+       "nome": "Renovar explicitamente"
+      },
+      {
+       "id": "op3",
+       "nome": "Abrir plano de abastecimento"
+      }
+     ]
+    },
+    "L03": {
+     "titulo": "Um turno a mais",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Ordenar descanso"
+      },
+      {
+       "id": "op2",
+       "nome": "Realocar aptos"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter turno permitido"
+      }
+     ]
+    },
+    "L04": {
+     "titulo": "O pão dos voluntários",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Entregar a ração acordada"
+      },
+      {
+       "id": "op2",
+       "nome": "Propor nova meta"
+      },
+      {
+       "id": "op3",
+       "nome": "Reconhecer impossibilidade"
+      }
+     ]
+    },
+    "L05": {
+     "titulo": "A última cama",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Reformar triagem"
+      },
+      {
+       "id": "op2",
+       "nome": "Ampliar atendimento"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter prioridade"
+      }
+     ]
+    },
+    "L06": {
+     "titulo": "A porta da quarentena",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Suprir instalação"
+      },
+      {
+       "id": "op2",
+       "nome": "Rever capacidade e transferir"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter restrição e registrar carência"
+      }
+     ]
+    },
+    "L07": {
+     "titulo": "A mão e o juramento",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Garantir acesso imparcial"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter triagem clínica"
+      },
+      {
+       "id": "op3",
+       "nome": "Limitar acesso por segurança real"
+      }
+     ]
+    },
+    "L08": {
+     "titulo": "As portas sem nome",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Preservar memória do lote"
+      },
+      {
+       "id": "op2",
+       "nome": "Compensar/realocar conforme termos"
+      },
+      {
+       "id": "op3",
+       "nome": "Adiar reparação"
+      }
+     ]
+    },
+    "L09": {
+     "titulo": "A fogueira do ferreiro",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Redistribuir pela exposição"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar instalações críticas"
+      },
+      {
+       "id": "op3",
+       "nome": "Criar aquecimento coletivo"
+      }
+     ]
+    },
+    "L10": {
+     "titulo": "O nome na lista",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Reabrir revisão individual"
+      },
+      {
+       "id": "op2",
+       "nome": "Manter decisão após avaliação"
+      },
+      {
+       "id": "op3",
+       "nome": "Suspender sanção pendente"
+      }
+     ]
+    },
+    "L11": {
+     "titulo": "O preço da restituição",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Pagar obrigação"
+      },
+      {
+       "id": "op2",
+       "nome": "Renegociar"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar pagamento"
+      }
+     ]
+    },
+    "L12": {
+     "titulo": "A praça em silêncio",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Abrir audiência"
+      },
+      {
+       "id": "op2",
+       "nome": "Divulgar informações verificadas"
+      },
+      {
+       "id": "op3",
+       "nome": "Manter centralização"
+      }
+     ]
+    },
+    "L13": {
+     "titulo": "O conselho dividido",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Negociar compromisso parcial"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar demanda crítica"
+      },
+      {
+       "id": "op3",
+       "nome": "Recusar novos compromissos"
+      }
+     ]
+    },
+    "L14": {
+     "titulo": "O último componente",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Priorizar defesa"
+      },
+      {
+       "id": "op2",
+       "nome": "Priorizar cuidado"
+      },
+      {
+       "id": "op3",
+       "nome": "Conservar reserva"
+      }
+     ]
+    },
+    "L15": {
+     "titulo": "O preço de um pacto",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Cumprir termos"
+      },
+      {
+       "id": "op2",
+       "nome": "Renegociar"
+      },
+      {
+       "id": "op3",
+       "nome": "Cancelar conforme cláusula"
+      }
+     ]
+    },
+    "L16": {
+     "titulo": "A cidade ou o povo",
+     "atos": [],
+     "arte": null,
+     "opcoes": [
+      {
+       "id": "op1",
+       "nome": "Defender setor viável"
+      },
+      {
+       "id": "op2",
+       "nome": "Realocar para refúgio"
+      },
+      {
+       "id": "op3",
+       "nome": "Evacuar por passagem confirmada"
       }
      ]
     }

@@ -1,9 +1,10 @@
 {
- "versao": "880b0f164d02",
- "bytes": 46195395,
+ "versao": "f74c27df9956",
+ "bytes": 46813814,
  "campanhas": [
   "marcha-de-ferro",
-  "guerra-dos-goblins"
+  "guerra-dos-goblins",
+  "cerco-de-hillmarch"
  ],
  "arquivos": {
   "LICENSE": {
@@ -2430,6 +2431,21 @@
   "assets/units/zhent-soldado.webp": {
    "bytes": 46782
   },
+  "campanhas/cerco-de-hillmarch/cerco.js": {
+   "bytes": 30258
+  },
+  "campanhas/cerco-de-hillmarch/conquistas.js": {
+   "bytes": 1316
+  },
+  "campanhas/cerco-de-hillmarch/dados.js": {
+   "bytes": 92173
+  },
+  "campanhas/cerco-de-hillmarch/manifesto.js": {
+   "bytes": 629
+  },
+  "campanhas/cerco-de-hillmarch/mapa.webp": {
+   "bytes": 493562
+  },
   "campanhas/guerra-dos-goblins/arte.js": {
    "bytes": 26821
   },
@@ -2476,7 +2492,7 @@
    "bytes": 36173
   },
   "campanhas/indice.js": {
-   "bytes": 273
+   "bytes": 305
   },
   "campanhas/marcha-de-ferro/arte.js": {
    "bytes": 15125
@@ -2569,7 +2585,7 @@
    "bytes": 180544
   },
   "js/jogo.js": {
-   "bytes": 2940
+   "bytes": 3061
   },
   "js/mecanicas.js": {
    "bytes": 21418
@@ -2626,7 +2642,7 @@
    "bytes": 5437
   },
   "js/ui-mundo.js": {
-   "bytes": 6825
+   "bytes": 7153
   },
   "js/ui-ordens.js": {
    "bytes": 20839
