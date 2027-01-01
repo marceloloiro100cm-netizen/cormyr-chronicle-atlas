@@ -5483,6 +5483,12 @@ export const GAME_CONTRACT = {
    },
    "unicas": {},
    "marcas": {
+    "F03": "A cidade sobreviveu ao senhor",
+    "F06": "Justiça sem senhor",
+    "F08": "O reino por baixo da terra",
+    "F10": "Um pacto de cobre",
+    "F12": "O leão rompe as correntes",
+    "F14": "O preço das profundezas",
     "F01": "O leão permanece de pé",
     "F02": "A dança dos estandartes",
     "F04": "O preço de um portão aberto",
@@ -5496,6 +5502,12 @@ export const GAME_CONTRACT = {
    },
    "exclusivas": [
     [
+     "F03",
+     "F06",
+     "F08",
+     "F10",
+     "F12",
+     "F14",
      "F01",
      "F02",
      "F04",
