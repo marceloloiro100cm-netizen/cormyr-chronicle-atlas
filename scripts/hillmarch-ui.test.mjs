@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import vm from "node:vm";
+
+test("Helmlands → cerco → conselho → livro radial → noite → reino → continuar", async () => {
+  const dom = new JSDOM('<main id="app"></main><div id="avisos"></div>', {
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+    url: "https://atlas.example/jogo/",
+  });
+  const w = dom.window,
+    doc = w.document;
+  try {
+    w.matchMedia = () => ({ matches: false });
+    w.HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    w.HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    const run = (p) =>
+      vm.runInContext(
+        readFileSync(new URL("../game-build/" + p, import.meta.url), "utf8"),
+        dom.getInternalVMContext(),
+        { filename: p },
+      );
+    for (const n of [
+      "registro",
+      "comum",
+      "comum-textos",
+      "mundo",
+      "mecanicas",
+      "batalha",
+      "campanha",
+      "diplomacia",
+      "frente",
+      "jogo",
+      "conquistas",
+      "carregador",
+      "assets-data",
+      "ui-base",
+      "ui-titulo",
+      "ui-mundo",
+    ])
+      run("js/" + n + ".js");
+    run("campanhas/indice.js");
+    doc.head.append = (el) => {
+      run(el.getAttribute("src"));
+      el.onload();
+    };
+    await w.CARREGADOR.manifestos();
+    await w.CARREGADOR.carregar("marcha-de-ferro");
+    const slots = new Map();
+    w.JOGO = {
+      fichaAuto: () => null,
+      exportar: () => Array.from(slots.values()),
+      importar: ([x]) => {
+        slots.set(x.campanha, JSON.parse(JSON.stringify(x)));
+        return 1;
+      },
+    };
+    w.SOM = { tocar() {}, tema() {} };
+    w.UI.marcarTroca = () => {};
+    w.TELAS.mundo();
+    doc.querySelector('button[data-reg="helmlands"]').click();
+    const tab = doc.querySelector('[data-v="cerco-de-hillmarch"]');
+    assert.ok(tab);
+    tab.click();
+    assert.match(
+      doc.querySelector(".mundo-info").textContent,
+      /O Cerco de Hillmarch/,
+    );
+    const open = async () => {
+      await new Promise((r) => setTimeout(r, 350));
+      doc.querySelector('[data-id="entrar"]').click();
+      await new Promise((r) => setTimeout(r, 20));
+      return doc.querySelector("dialog div").shadowRoot;
+    };
+    let root = await open();
+    const click = (a) => {
+      let el = root.querySelector('[data-act="' + a + '"]');
+      assert.ok(el && !el.disabled, a);
+      el.click();
+    };
+    click("new");
+    for (let n = 0; n < 6; n++) click("choice:0");
+    click("tab:2");
+    assert.equal(root.querySelectorAll(".node").length, 56);
+    click("law:AL02");
+    click("sign");
+    click("tab:0");
+    click("place:2");
+    assert.match(root.querySelector("aside").textContent, /Southgate/);
+    assert.ok(root.querySelector("aside img"));
+    click("layer:6");
+    assert.ok(root.querySelector(".legend").textContent);
+    click("layer:0");
+    click("preview");
+    click("back");
+    assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.day, 1);
+    click("preview");
+    click("commit");
+    click("exit");
+    assert.equal(doc.querySelector("dialog"), null);
+    root = await open();
+    click("continue");
+    assert.match(
+      root.querySelector("aside").textContent,
+      /O celeiro de Southgate/,
+    );
+    assert.equal(slots.size, 1);
+    assert.equal(w.JOGOS.atual, "marcha-de-ferro");
+  } finally {
+    w.close();
+  }
+});

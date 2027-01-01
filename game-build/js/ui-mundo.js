@@ -24,6 +24,16 @@
       marcar('foco', i); palco.querySelectorAll('.reg-n').forEach(e => e.setAttribute('aria-pressed', e.dataset.reg === i)); };
     async function entrar() {
       if (saindo) return; saindo = true; const z = M.regioes[aberta]; palco.style.transformOrigin = `${z.x}% ${z.y}%`; SOM.tocar('trompa-batalha', 0.5); el.classList.add('zoom-m'); const id = vez.id, volta = () => { saindo = false; el.classList.remove('zoom-m'); };
+      if (vez.motor === 'cerco') {
+        try {
+          await CARREGADOR.trazer(id);
+          if (el.isConnected) JOGOS.abrir(id).C.iniciar();
+        } catch (e) {
+          console.error(e);
+          UI.aviso('Não foi possível abrir o cerco.', 'cancelar', 'mau');
+        } finally { volta(); }
+        return;
+      }
       try { await Promise.all([JOGO.escolher(id), UI.espera(UI.reduzido() ? 0 : 900)]); } catch (e) { console.error(e); volta(); return UI.aviso('Esta campanha não abriu. Tente de novo.', 'cancelar', 'mau'); }
       if (!el.isConnected) return; const nova = () => TELAS.nova(volta); if (viu[id]) nova(); else { viu[id] = true; TELAS.prologo(nova); }
     }

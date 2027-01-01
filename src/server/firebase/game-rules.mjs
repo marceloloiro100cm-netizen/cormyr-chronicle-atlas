@@ -45,6 +45,22 @@ export function cleanSummary(input,contract=GAME_CONTRACT){
     if(!Number.isSafeInteger(value)||value<0||value>(top[field]??0))deny('impossible_result',422);
     out[field]=value;
   }
+  if(out.campanha==='cerco-de-hillmarch'&&out.versao>=2){
+    const c=input.cerco;
+    if(!isObject(c)||!Array.isArray(c.leis)||c.leis.length>56||
+       !c.leis.every(l=>typeof l==='string'&&/^(AL|TR|SA|HA|JU|AU|FE|EX)0[1-7]$/.test(l)))deny('invalid_summary');
+    const siege={};
+    for(const [key,max] of Object.entries({dias:30,presentes:3000,evacuados:3000,ausentes:3000,integridade:100,cumpridas:30,rompidas:30})){
+      if(!Number.isSafeInteger(c[key])||c[key]<0||c[key]>max)deny('impossible_result',422);
+      siege[key]=c[key];
+    }
+    if(!siege.dias||siege.presentes+siege.evacuados+siege.ausentes+out.baixas!==3000||
+       !/^F(0[1-9]|1[0-4])$/.test(c.final)||typeof c.final!=='string'||
+       out.venceu!==['F01','F02','F03','F08','F09','F10','F11','F12','F13'].includes(c.final)||
+       (['F01','F03','F09','F10','F13'].includes(c.final)&&siege.dias!==30)||
+       (c.final==='F08'&&(!siege.evacuados||siege.presentes)))deny('impossible_result',422);
+    out.cerco={...siege,final:c.final,leis:[...new Set(c.leis)].sort()};
+  }
   // Marca ou tropa que o servidor não conhece (jogo mais novo que o site) é ignorada.
   const known={marcas:campaign.marcas,unicas:campaign.unicas??{},unicasPerdidas:campaign.unicas??{},decisoes:decisionKeys(campaign)};
   for(const field of contract.campos.lista){
@@ -52,6 +68,7 @@ export function cleanSummary(input,contract=GAME_CONTRACT){
     if(!Array.isArray(list)||list.length>200||list.some(x=>typeof x!=='string'))deny('invalid_summary');
     out[field]=[...new Set(list)].filter(x=>own(known[field],x)).sort();
   }
+  if(out.cerco&&(!out.marcas.includes(out.cerco.final)||out.marcas.filter(m=>/^F[0-9]{2}$/.test(m)).length!==1))deny('impossible_result',422);
   // Uma decisão por carta, e só uma.
   if(out.decisoes){const seen=new Set();out.decisoes=out.decisoes.filter(k=>{const card=k.split('.')[0];return !seen.has(card)&&seen.add(card);});}
   const impossible=out.vitorias+out.derrotas>out.batalhas||out.batalhasAMao>out.batalhas||

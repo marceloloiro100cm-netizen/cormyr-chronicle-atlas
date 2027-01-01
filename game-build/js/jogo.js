@@ -14,7 +14,9 @@
   }
   function abrir(id) {
     if (prontos[id]) return prontos[id]; if (node && !CP.carregada(id)) { const m = CP.manifestoDe(id); if (m) lerPasta(m.pasta); }
-    const D = CP.montar(id), B = raiz.motorDeBatalha(D), X = D.MANIFESTO.motor === 'frente' ? raiz.motorDeFrente(D, B) : null, C = X ? raiz.ponteDeFrente(D, X) : raiz.motorDeCampanha(D, B); return (prontos[id] = { id, D, B, C, X }); // X: o motor de mundo aberto, só para quem pede
+    const D = CP.montar(id);
+    if (D.MANIFESTO.motor === 'cerco') return (prontos[id] = { id, D, B: null, C: D.criarCerco(D), X: null });
+    const B = raiz.motorDeBatalha(D), X = D.MANIFESTO.motor === 'frente' ? raiz.motorDeFrente(D, B) : null, C = X ? raiz.ponteDeFrente(D, X) : raiz.motorDeCampanha(D, B); return (prontos[id] = { id, D, B, C, X }); // X: o motor de mundo aberto, só para quem pede
   }
   /* No navegador, DADOS, BATALHA e CAMPANHA são sempre os mesmos objetos; o conteúdo é que troca com a campanha.
      Quem guarda uma parte deles numa variável refaz a conta aqui: JOGOS.aoTrocar(() => { U = DADOS.UNIDADES; }) */
