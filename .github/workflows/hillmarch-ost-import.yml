@@ -48,7 +48,7 @@ jobs:
                   target.parent.mkdir(parents=True, exist_ok=True)
                   target.write_bytes(z.read(name))
           PY
-      - name: Rebuild canonical game manifest
+      - name: Rebuild canonical game manifest and verify separate OST budgets
         shell: bash
         run: |
           set -euo pipefail
