@@ -115,3 +115,9 @@ test('reports only approved build metadata for the exact expected revision',asyn
  assert.equal(audit.revisionServingConfirmed,false);
  assert.ok(!JSON.stringify(audit).includes('PRIVATE_TEXT'));
 });
+
+test('Guerras Cormyrianas releases trigger exact serving SHA verification',()=>{
+  const workflow=readFileSync('.github/workflows/firebase-apphosting-release-convergence.yml','utf8');
+  for(const path of ['game-build/**','src/server/firebase/game-*.mjs','src/routes/jogo/**','src/routes/guerras-cormyrianas.tsx','src/routes/api/firebase-game*.ts'])
+    assert.ok(workflow.includes("'"+path+"'"),path);
+});

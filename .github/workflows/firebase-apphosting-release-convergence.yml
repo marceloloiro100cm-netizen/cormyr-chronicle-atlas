@@ -10,6 +10,12 @@ on:
       - 'public/cormyr/index.html'
       - 'public/cormyr/style.css'
       - 'apphosting.yaml'
+      # Guerras Cormyrianas: pacote protegido e serviços de conta e Hall.
+      - 'game-build/**'
+      - 'src/server/firebase/game-*.mjs'
+      - 'src/routes/jogo/**'
+      - 'src/routes/guerras-cormyrianas.tsx'
+      - 'src/routes/api/firebase-game*.ts'
       - 'vite.config.ts'
       - 'src/server.ts'
       - 'src/lib/server/request-origin.ts'
