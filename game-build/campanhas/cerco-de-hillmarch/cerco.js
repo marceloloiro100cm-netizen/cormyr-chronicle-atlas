@@ -872,6 +872,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             c.level[i] = 1;
             c.health[i] = 100;
             delete c.projects[i];
+            if(c.projectMinutes)delete c.projectMinutes[i];
             note("Obra concluída em " + D.NOS[i].nome);
           }
         }
