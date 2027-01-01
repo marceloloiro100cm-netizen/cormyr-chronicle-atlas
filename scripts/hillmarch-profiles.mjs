@@ -68,6 +68,7 @@ const profiles = {
     "well cook audit deep a b heat repair coal garden ammo heal",
   ],
   Novato: ["", ""],
+  NovatoOrientado: ["AL02", ""],
   Recuperação: [
     "EX01 HA04",
     "well cook audit deep a b coal heat repair garden heal ammo demo",
@@ -114,6 +115,10 @@ for (const [name, [laws, priority]] of Object.entries(profiles)) {
                 H44: 2,
               }[card] ?? rnd(3));
         for (let j = 0; j < 3 && C.event(); j++) C.choose((i + j) % 3);
+      }
+      if (name === "NovatoOrientado") {
+        C.recommendWork();
+        if (!s.city.searchIntensive && s.city.searchReserve > 0) C.intensiveSearch();
       }
       if (priority) {
         s.tasks = [];

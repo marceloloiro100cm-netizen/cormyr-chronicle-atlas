@@ -746,3 +746,58 @@ test("254 opções • contrato, disponibilidade e bloqueio de débitos sem esto
   }
   assert.equal(options, 254);
 });
+
+test("V2.3 • sugestão econômica é optativa e busca adicional finita", () => {
+  const s = open();
+  assert.equal(s.resultVersion, 5);
+  assert.equal(s.city.searchReserve, 16500);
+  C.choose(0);
+  const food = s.food, fuel = s.fuel, day = s.day;
+  assert.equal(C.recommendWork(), true);
+  assert.ok(C.used() <= C.capacity());
+  assert.equal(s.food, food);
+  assert.equal(s.fuel, fuel);
+  assert.equal(s.day, day);
+  assert.equal(C.intensiveSearch(), true);
+  assert.ok(C.night());
+  assert.equal(s.city.searchReserve, 15950);
+  assert.equal(s.qty.search, 29);
+  assert.ok(s.city.production.some(x => x.source === "search" && x.amount === 1000));
+});
+test("V2.3 • caminho residual máximo, transporte repartido e recibos por recurso", () => {
+  const s = open();
+  s.city.loads[5] = 149;
+  assert.ok(!C.bestPath(5, 2, 100).includes(5));
+  const food = s.food;
+  C.incoming(2, 1500, "regressão");
+  assert.equal(s.food, food + 1500);
+  assert.ok(s.city.loads.every((n, i) => n <= C.route(i).cap));
+  const fuel = s.fuel;
+  s.city.loads.fill(0);
+  C.incoming(3, 200, "coal", "fuel");
+  assert.equal(s.fuel, fuel + 200);
+  assert.equal(s.food, food + 1500);
+  assert.ok(s.city.deliveries.some(x => x.key === "fuel" && x.amount === 200));
+});
+test("V2.3 • distribuição por coorte e população presente no cálculo de revolta", () => {
+  const s = open();
+  s.active.push("AL04");
+  assert.deepEqual(Array.from(C.foodReceipt([50, 50, 0, 0, 0, 0, 0, 0], 60)), [50,10,0,0,0,0,0,0]);
+  s.support = [0,100,100,100,100,100,100,100];
+  assert.equal(C.revoltPopulation(), 550);
+  const n = s.city.groups[5][0];
+  assert.ok(n > 0);
+  C.relocate(5, n, null, "evacuados");
+  assert.equal(C.revoltPopulation(), 550 - n);
+});
+test("V2.3 • compra pendente não é entrega concluída do pacto", () => {
+  const s = open();
+  const before = s.city.dealsDelivered;
+  C.incoming(7, 500, "exchange");
+  assert.equal(s.city.dealsDelivered, before);
+  assert.equal(s.city.bought, 0);
+  s.active.push("EX01");
+  C.transport();
+  assert.equal(s.city.dealsDelivered, before + 1);
+  assert.equal(s.city.bought, 500);
+});
