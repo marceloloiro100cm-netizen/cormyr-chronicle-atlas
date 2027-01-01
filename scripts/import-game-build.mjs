@@ -28,7 +28,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 
 export const GAME_LIMITS=Object.freeze({
-  totalBytes:45*1024*1024,hillmarchMediaBytes:10*1024*1024,warnBytes:35*1024*1024,fileBytes:3*1024*1024,
+  totalBytes:45*1024*1024,hillmarchMediaBytes:10*1024*1024,hillmarchOstBytes:40*1024*1024,warnBytes:35*1024*1024,fileBytes:3*1024*1024,
   textBytes:2*1024*1024,files:2000,
 });
 /** Só isto sai da pasta do jogo; documentos, testes e ferramentas ficam lá. */
@@ -268,7 +268,22 @@ export function importGameBuild({from,siteRoot,check=false,denied=[],log=()=>{}}
   // O pacote por demanda tem teto próprio. A verba do jogo base permanece em 45 MiB.
   const mediaBytes=files.filter(f=>/^campanhas\/cerco-de-hillmarch\/media\/[a-zA-Z0-9-]+\.(webp|mp3)$/.test(f.path)).reduce((a,f)=>a+f.bytes,0);
   if(mediaBytes>GAME_LIMITS.hillmarchMediaBytes)problems.push('Mídia de Hillmarch acima de 10 MiB');
-  if(total-mediaBytes>GAME_LIMITS.totalBytes)problems.push(`Peso demais: ${(total/1048576).toFixed(1)} MB (limite ${GAME_LIMITS.totalBytes/1048576} MB)`);
+  const ostRoot='campanhas/cerco-de-hillmarch/media/ost/';
+  const ostFiles=files.filter(f=>f.path.startsWith(ostRoot));
+  const ostBytes=ostFiles.reduce((a,f)=>a+f.bytes,0);
+  if(ostFiles.length){
+    const ids=Array.from({length:15},(_,n)=>String(n+1).padStart(2,'0'));
+    const expected=new Set(['index.json',...ids.map(id=>id+'.mp3')]);
+    if(ostFiles.length!==expected.size||ostFiles.some(f=>!expected.has(f.path.slice(ostRoot.length))))
+      problems.push('OST de Hillmarch incompleta ou com arquivo inesperado');
+    try{
+      const index=JSON.parse(contents.get(ostRoot+'index.json').toString('utf8'));
+      if(index.version!==1||JSON.stringify(index.tracks)!==JSON.stringify(ids))
+        problems.push('Índice da OST de Hillmarch inválido');
+    }catch{problems.push('Índice da OST de Hillmarch inválido');}
+  }
+  if(ostBytes>GAME_LIMITS.hillmarchOstBytes)problems.push('OST de Hillmarch acima de 40 MiB');
+  if(total-mediaBytes-ostBytes>GAME_LIMITS.totalBytes)problems.push(`Peso demais: ${(total/1048576).toFixed(1)} MB (limite ${GAME_LIMITS.totalBytes/1048576} MB)`);
   for(const {path,bytes} of files){
     const ext=path==='LICENSE'?'txt':extension(path),data=contents.get(path);
     hash.update(path).update('\0').update(data).update('\0');

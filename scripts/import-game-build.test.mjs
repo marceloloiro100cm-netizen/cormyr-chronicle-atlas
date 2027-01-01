@@ -123,3 +123,19 @@ withSetup('lista reservada: fica fora do repositório e barra o termo, com ou se
 test('e-mail só é aceito em licença e créditos',()=>{
   assert.deepEqual(textProblems('assets/CREDITS.md','a@example.org'),[]);assert.equal(textProblems('js/a.js','a@example.org').length,1);
 });
+
+withSetup('Hillmarch OST: pacote completo, separado e com limite próprio',s=>{
+  const root='campanhas/cerco-de-hillmarch/media/ost/';
+  const ids=Array.from({length:15},(_,n)=>String(n+1).padStart(2,'0'));
+  const mp3=Buffer.concat([Buffer.from('ID3'),Buffer.alloc(64)]);
+  s.put(root+'01.mp3',mp3);
+  assert.throws(()=>s.run(),/OST de Hillmarch incompleta/);
+  for(const id of ids)s.put(root+id+'.mp3',mp3);
+  s.put(root+'index.json',JSON.stringify({version:1,tracks:ids}));
+  assert.ok(s.run().files>15);
+  s.put(root+'index.json',JSON.stringify({version:1,tracks:ids.slice(1)}));
+  assert.throws(()=>s.run(),/Índice da OST/);
+  s.put(root+'index.json',JSON.stringify({version:1,tracks:ids}));
+  for(const id of ids)s.put(root+id+'.mp3',Buffer.concat([Buffer.from('ID3'),Buffer.alloc(3*1024*1024-3)]));
+  assert.throws(()=>s.run(),/OST de Hillmarch acima de 40 MiB/);
+});

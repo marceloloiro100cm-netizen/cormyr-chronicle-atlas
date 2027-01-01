@@ -850,3 +850,26 @@ test("Equipe designada às 17h não recebe produção de jornada completa", () =
   assert.equal(C.estado().clockWork.search,60);
   assert.equal(C.estado().city.production.filter(x=>x.source==="search").length,0);
 });
+
+test("OST: auxílio só após fim confirmado; derrota, sobrevivência amarga e emergência têm temas distintos", () => {
+  const s = open();
+  s.day = 30;
+  assert.notEqual(C.ostState(), 12);
+  s.day = 31;
+  assert.notEqual(C.ostState(), 12);
+  s.end = "F01";
+  assert.equal(C.ostState(), 12);
+  s.end = "F05";
+  assert.equal(C.ostState(), 14);
+  s.end = "F13";
+  assert.equal(C.ostState(), 13);
+  s.end = "F12";
+  assert.equal(C.ostState(), 15);
+  s.end = "";
+  s.day = 5;
+  s.breach = 1;
+  assert.equal(C.ostState(), 11);
+  s.breach = 0;
+  s.anger = 99;
+  assert.equal(C.ostState(), 8);
+});
