@@ -172,7 +172,9 @@
     for (const n in curto) if (curto[n].size === 1 && !Object.values(U).some(u => u.nome !== n && u.nome.startsWith(n + ' ') && !curto[n].has(Object.keys(U).find(k => U[k] === u)))) poe(n, [...curto[n]][0]); // "Paladinos" basta para "Paladinos de Torm"
     ache = new RegExp(`(?<![\\p{L}])(${[...nomes.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
   }
-  const FORA = '[data-dica], .k-botao, .k-dica, x-t, .geo, .placa, svg, canvas, script, style, textarea, input, select, h1, h2, h3, .k-num, .sem-ficha';
+  // Nomes de campanhas e navegação nunca são nomes de unidades.
+  // Dicas explícitas de unidades continuam funcionando onde foram declaradas.
+  const FORA = '[data-dica], .k-botao, .k-dica, x-t, .geo, .placa, svg, canvas, script, style, textarea, input, select, h1, h2, h3, .k-num, .sem-ficha, .tela-mundo, .tela-titulo, nav, button, [role="tablist"], [role="tab"]';
   function marcarNomes(raiz) {
     if (!ache) { if (!window.DADOS || !DADOS.UNIDADES) return; nomesDeTropa(); } if (raiz.nodeType === 3 ? !raiz.parentElement : raiz.nodeType !== 1) return;
     const l = []; if (raiz.nodeType === 3) l.push(raiz); else { const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); while (w.nextNode()) l.push(w.currentNode); }
