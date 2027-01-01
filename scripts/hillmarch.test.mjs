@@ -879,7 +879,19 @@ test("Motor compartilhado conserva demanda e não duplica pessoas",()=>{
 });
 test("Motor V7: cada hora possui conciliação de recursos",()=>{
   const s=open();C.choose(0);assert.equal(C.advanceClock(1440),"day");
-  const h=s.city.balance.at(-1).hourly;assert.equal(h.length,24);
+  const h=s.city.lastHourly.rows;assert.equal(h.length,24);assert.equal(s.city.balance.at(-1).hourly.hours,24);
   for(const row of h)for(const x of Object.values(row.changes))assert.equal(x.open+x.in-x.out,x.close);
   assert.ok(C.stateValid(s));
+});
+
+test("Motor V7: a velocidade não altera a economia e os saldos",()=>{
+  let s=open();C.choose(0);assert.equal(C.advanceClock(1440),"day");
+  const a=JSON.stringify(s);
+  s=open();C.choose(0);for(let i=0;i<24;i++)C.advanceClock(60);
+  assert.equal(JSON.stringify(s),a);
+});
+test("Motor V7: salvamento durante a jornada retoma sem duplicar a hora",()=>{
+  const s=open();C.choose(0);assert.equal(C.advanceClock(720),"tick");
+  assert.ok(C.stateValid(JSON.parse(JSON.stringify(s))));
+  assert.equal(C.advanceClock(720),"day");assert.equal(s.city.lastHourly.rows.length,24);
 });
