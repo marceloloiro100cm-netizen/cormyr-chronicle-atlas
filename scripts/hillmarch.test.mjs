@@ -530,6 +530,7 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
     run(5, "veterano", "06"),
     {...run(6, "veterano", "07"), resumo: {...run(6,"veterano","07").resumo, cerco:{migrada:true}}},
     run(6, "veterano", "08"),
+    run(7,"veterano","09"),
   ];
   hallCache.set(db, {
     at: 1,
@@ -548,7 +549,7 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
   });
   assert.equal(hall.primeiras, 1);
   assert.equal(hall.jogadores.length, 2);
-  assert.equal(hall.jogadores[1].partidas.length, 8);
+  assert.equal(hall.jogadores[1].partidas.length, 9);
   assert.equal(hall.jogadores[1].partidas[0].decisoes, null);
 });
 test("36 instalações cadastradas, enfermaria B21 cobrada uma vez e três noites de obra", () => {
@@ -839,7 +840,7 @@ test("Hillmarch em tempo contínuo: decisões, jornada acumulada e fechamento", 
   assert.equal(C.advanceClock(720),"day");
   assert.equal(C.estado().day,2);
   assert.equal(C.estado().clockWork.search,0);
-  assert.equal(C.estado().resultVersion,6);
+  assert.equal(C.estado().resultVersion,7);
 });
 test("Equipe designada às 17h não recebe produção de jornada completa", () => {
   const s=open(); C.choose(0);
@@ -849,4 +850,59 @@ test("Equipe designada às 17h não recebe produção de jornada completa", () =
   C.advanceClock(420);
   assert.equal(C.estado().clockWork.search,60);
   assert.equal(C.estado().city.production.filter(x=>x.source==="search").length,0);
+});
+
+test("Motor de Cerco V7: abastecimento horário e ciclo produtivo sem duplicação",()=>{
+  const s=open();C.choose(0);const food=s.food;
+  assert.equal(C.advanceClock(60),"tick");assert.ok(s.food<food);assert.equal(s.clockDay.hour,1);assert.ok(C.stateValid(s));
+  assert.equal(C.advanceClock(900),"tick");assert.ok(s.city.production.some(x=>x.source==="search"));
+  const n=s.qty.search;assert.equal(C.advanceClock(480),"day");assert.equal(s.qty.search,n);assert.equal(s.day,2);assert.ok(C.stateValid(s));assert.equal(s.clockDay,undefined);
+});
+test("Motor de Cerco V7: meia equipe não completa jornada integral",()=>{
+  const s=open();C.choose(0);assert.ok(C.adjustStaff("search",-40));const plan=C.workforcePlan();
+  assert.ok(Object.values(plan.assignments).every(x=>x.row.every(n=>n>=0)));
+  assert.equal(C.advanceClock(960),"tick");assert.ok(s.clockWork.search<600);assert.equal(s.city.production.filter(x=>x.source==="search").length,0);
+});
+
+test("Motor compartilhado interrompe o avanço na primeira hora solicitada",()=>{
+  const hours=[];
+  const end=context.MOTOR_CERCO.advance(0,1440,{work(){},hour(h){hours.push(h);return h<2;}});
+  assert.equal(end,180);assert.deepEqual(hours,[0,1,2]);
+});
+test("Motor compartilhado conserva demanda e não duplica pessoas",()=>{
+  let residue=0,total=0;
+  for(let h=0;h<24;h++){const r=context.MOTOR_CERCO.rate(350,residue);residue=r.residue;total+=r.amount;}
+  assert.equal(total,350);assert.equal(residue,0);
+  const p=context.MOTOR_CERCO.allocate([5,7],[{id:"a",number:8},{id:"b",number:6}]);
+  assert.equal(p.assignments.a.row[0]+p.assignments.b.row[0],5);
+  assert.equal(p.assignments.b.missing,2);
+});
+test("Motor V7: cada hora possui conciliação de recursos",()=>{
+  const s=open();C.choose(0);assert.equal(C.advanceClock(1440),"day");
+  const h=s.city.lastHourly.rows;assert.equal(h.length,24);assert.equal(s.city.balance.at(-1).hourly.hours,24);
+  for(const row of h)for(const x of Object.values(row.changes))assert.equal(x.open+x.in-x.out,x.close);
+  assert.ok(C.stateValid(s));
+});
+
+test("Motor V7: a velocidade não altera a economia e os saldos",()=>{
+  let s=open();C.choose(0);assert.equal(C.advanceClock(1440),"day");
+  const a=JSON.stringify(s);
+  s=open();C.choose(0);for(let i=0;i<24;i++)C.advanceClock(60);
+  assert.equal(JSON.stringify(s),a);
+});
+test("Motor V7: salvamento durante a jornada retoma sem duplicar a hora",()=>{
+  const s=open();C.choose(0);assert.equal(C.advanceClock(720),"tick");
+  assert.ok(C.stateValid(JSON.parse(JSON.stringify(s))));
+  assert.equal(C.advanceClock(720),"day");assert.equal(s.city.lastHourly.rows.length,24);
+});
+
+test("Motor V7: rejeita salvamento sem recibos da jornada em curso",()=>{
+  const s=open();C.choose(0);C.advanceClock(60);
+  const copy=JSON.parse(JSON.stringify(s));delete copy.clockDay;
+  assert.equal(C.stateValid(copy),false);
+});
+test("Motor V7: entulho recupera madeira por lote finito e recibo",()=>{
+  const s=open();C.choose(0);s.tasks=["rubble"];const qty=s.qty.rubble,wood=s.wood;
+  C.advanceClock(960);assert.equal(s.qty.rubble,qty-1);assert.equal(s.wood,wood+3);
+  assert.ok(s.city.production.some(x=>x.source==="rubble"&&x.key==="wood"&&x.amount===3));
 });

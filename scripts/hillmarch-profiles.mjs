@@ -135,15 +135,23 @@ for (const [name, [laws, priority]] of Object.entries(profiles)) {
         C.choose(2);
         if (C.event()) C.choose(1);
       }
-      assert.ok(C.night(), name + " " + d + " " + C.event());
-      const result = s.city.days.at(-1);
-      if (result?.day === d) {
-        if (result.served < 0.55) first.pao ??= d;
-        if (result.heat < 0.8) first.frio ??= d;
-        if (result.wall < 30) first.defesa ??= d;
+      let result, attempts=0;
+      do {
+        result=C.advanceClock(1440);
+        if(result==="event") {for(let j=0;j<3&&C.event();j++)C.choose(j);}
+        if(result==="staff")while(C.used()>C.capacity()&&s.tasks.length)s.tasks.pop();
+        assert.ok(++attempts<=30 && result!=="blocked",name+" "+d+" "+result+" "+C.event());
+      }while(result!=="day");
+      const daily = s.city.days.at(-1);
+      if (daily?.day === d) {
+        if (daily.served < 0.55) first.pao ??= d;
+        if (daily.heat < 0.8) first.frio ??= d;
+        if (daily.wall < 30) first.defesa ??= d;
       }
     }
     cleanSummary(C.resumoFinal());
+    assert.ok(C.stateValid(s),name+" save inválido");
+    assert.ok(Buffer.byteLength(JSON.stringify(s),"utf8")<=200000,name+" excede limite do salvamento");
     first.final = s.end;
     out[s.end] = (out[s.end] || 0) + 1;
     dead += s.dead;
