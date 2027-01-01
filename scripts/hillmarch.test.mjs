@@ -525,7 +525,9 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
     run(2, "veterano", "01"),
     run(4, "normal", "02"),
     run(4, "veterano", "03"),
-    run(4, "veterano", "04"),
+    run(5, "normal", "04"),
+    run(5, "veterano", "05"),
+    run(5, "veterano", "06"),
   ];
   hallCache.set(db, {
     at: 1,
@@ -544,7 +546,7 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
   });
   assert.equal(hall.primeiras, 1);
   assert.equal(hall.jogadores.length, 2);
-  assert.equal(hall.jogadores[1].partidas.length, 4);
+  assert.equal(hall.jogadores[1].partidas.length, 6);
   assert.equal(hall.jogadores[1].partidas[0].decisoes, null);
 });
 test("36 instalações cadastradas, enfermaria B21 cobrada uma vez e três noites de obra", () => {
