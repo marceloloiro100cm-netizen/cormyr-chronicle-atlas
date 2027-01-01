@@ -1,6 +1,6 @@
 CAMPANHAS.manifesto({
   id: "cerco-de-hillmarch",
-  versao: 4,
+  versao: 5,
   nome: "O Cerco de Hillmarch",
   regiao: "helmlands",
   era: "Cormyr, 1520 CV",
