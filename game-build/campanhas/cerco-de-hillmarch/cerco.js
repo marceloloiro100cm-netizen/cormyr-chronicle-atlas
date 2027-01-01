@@ -384,9 +384,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function deliverCargo() {
         const c = s.city;
         for (const x of c.cargo) {
-          const n = sendCargo(x.origin, 5, x.n);
-          if (!n) continue;
           const key = x.key || "food";
+          const room=key==="water"?Math.max(0,30000+(ready("B23")?2000:0)-s.water):Infinity;
+          const n=sendCargo(x.origin,5,Math.min(x.n,room));
+          if(!n)continue;
           s[key] += n;
           if (key === "food") s.found += n;
           x.n -= n;
@@ -1038,16 +1039,24 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         }
       }
       function hourlyTick(hour){
-        const day=s.clockDay,before=inventory(),report=[];
+        const day=s.clockDay,before=inventory(),report=[],gross={};
+        for(const k of Object.keys(resource))gross[k]={in:0,out:0};
+        const target=s;
+        s=new Proxy(target,{set(o,k,v){if(Object.hasOwn(gross,k)){if(!Number.isFinite(v)||v<0)throw Error("Saldo inválido "+k);const n=v-o[k];gross[k][n>=0?"in":"out"]+=Math.abs(n);}o[k]=v;return true;}});
+        try {
         const completed=[...timedJobs].filter(k=>(s.clockWork[k]||0)>=600&&!day.completed.includes(k)&&!lock(k)),t=k=>completed.includes(k);
-        wellCycle(t);productionCycle(t,s.day,report);tradeCycle(t,report);repairAndAmmo(t,report);
+        wellCycle(t,true);productionCycle(t,s.day,report);tradeCycle(t,report);repairAndAmmo(t,report);
         for(const k of completed){day.completed.push(k);s.clockWork[k]=0;s.clockEffort[k]=0;}
         if(!s.escape)deliverCargo();
         hourlyService(hour);day.hour=hour+1;
         const delta={};
         for(const k of Object.keys(resource)){if(!Number.isFinite(s[k])||s[k]<0)throw Error("Saldo horário inválido: "+k);if(s[k]!==before[k])delta[k]=s[k]-before[k];}
+        for(const k of Object.keys(resource))if(before[k]+gross[k].in-gross[k].out!==s[k])throw Error("Conciliação horária "+k);
         if(Object.keys(delta).length)s.city.accounts.push({day:s.day,hour:hour+1,action:"ciclo horário",delta});
+        day.hourlyLedger??=[];day.hourlyLedger.push({hour:hour+1,changes:Object.fromEntries(Object.keys(resource).filter(k=>gross[k].in||gross[k].out).map(k=>[k,{open:before[k],in:gross[k].in,out:gross[k].out,close:s[k]}]))});
         for(const line of report)note(line);
+        return !event()&&(!s.pop||used()<=capacity());
+        }finally{s=target;}
       }
       function advanceClock(minutes){
         if(!Number.isSafeInteger(minutes)||minutes<=0||s.end||s.p<5||event()||(s.pop&&used()>capacity()))return "blocked";
@@ -1058,7 +1067,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           if(s.resultVersion!==7){s.clockMigrated=!!s.clockMigrated||s.day>1;s.resultVersion=7;}
           s.clockDay??=newClockDay();if(s.clockDay.day!==s.day)s.clockDay=newClockDay();
           const to=MOTOR_CERCO.advance(s.clockMinute||0,minutes,{work:accumulateClockWork,hour:hourlyTick});
-          if(to<1440){s.clockMinute=to;MOTOR_CERCO.commit(old,s);return "tick";}
+          if(to<1440){s.clockMinute=to;const status=event()?"event":s.pop&&used()>capacity()?"staff":"tick";MOTOR_CERCO.commit(old,s);return status;}
           const earned=new Set(s.clockDay.completed);
           if(!night(s.day,earned,true))return "blocked";
           s.clockMinute=0;delete s.clockDay;MOTOR_CERCO.commit(old,s);return "day";
@@ -1068,7 +1077,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return Object.fromEntries(Object.keys(resource).map((k) => [k, s[k]]));
       }
       function night(expected = s.day, earned = null, continuous = false) {
-        if (expected !== s.day || s.end || event() || (s.pop && used() > capacity()))
+        if (expected !== s.day || s.end || (!continuous && (event() || (s.pop && used() > capacity()))))
           return false;
         const old = s,
           copy = JSON.parse(JSON.stringify(s)),
@@ -1137,6 +1146,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.city.balance.push({
             day: expected,
             phase:continuous?"fechamento":"diária",
+            ...(continuous?{hourly:s.clockDay.hourlyLedger}:{}),
             ledger,
             local: s.city.service,
             loads: [...s.city.loads],
@@ -2258,7 +2268,16 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           }
         }
       }
-      function wellCycle(t){
+      function wellCycle(t, continuous=false){
+        if(continuous){
+          if(!t("well")||s.close)return;
+          for(const i of [5,2,3]){
+            if(!s.city.health[i])continue;
+            const pending=sum(s.city.cargo.filter(x=>x.key==="water").map(x=>x.n));
+            const n=Math.min(i===5?1400:1000,s.city.wells,Math.max(0,30000+(ready("B23")?2000:0)-s.water-pending));
+            s.city.wells-=n;incoming(i,n,"poço","water");
+          }return;
+        }
         if (t("well") && !s.close) {
           let n = Math.min(
             [2, 3, 5].reduce(
@@ -4523,6 +4542,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         catch { clockSpeed = 0; note("A resolução falhou. O tempo foi pausado; nenhuma noite avançou."); render(); return; }
         if (result === "blocked") { clockUI(); return; }
         clockDirty = true;
+        if(result==="event"||result==="staff"){
+          tab=result==="event"?0:1;selected=-1;panelOpen=true;storeGame();clockDirty=false;render();return;
+        }
         if (result === "day") {
           selected = -1; tab = 0; panelOpen = !!event() || !!s.end;
           if (s.end && window.CONTA) {
@@ -5129,7 +5151,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         try {
           s = JSON.parse(JSON.stringify(old));
           try {
-            if (advanceClock(1440)!=="day") return title("Previsão indisponível") + tip("Resolva a questão do conselho e ajuste a escala.") + btn("back", "Rever ordens", "card");
+            const result=advanceClock(1440);
+            if(result!=="day")return title("Previsão interrompida") + forecast(old) + tip(result==="event"?"Uma nova decisão será necessária durante a jornada.":"Ajuste a escala antes de continuar.") + btn("back","Rever ordens","card");
           } catch {
             return title("Previsão indisponível") + tip("A simulação não foi concluída. Nenhum saldo foi alterado.") + btn("back", "Rever ordens", "card");
           }
