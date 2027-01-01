@@ -1,0 +1,36 @@
+name: Hillmarch — public smoke (read only)
+on:
+  push:
+    branches: [hillmarch/verificacao-publica-v23]
+    paths: [.github/workflows/hillmarch-public-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check official public domain
+        run: node scripts/firebase-apphosting-smoke.mjs
+      - name: Check game page and anonymous media boundary
+        if: always()
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const origin = 'https://atlas.cormyr.com.br';
+          const paths = ['/guerras-cormyrianas','/jogo/campanhas/cerco-de-hillmarch/media/ost/index.json','/jogo/campanhas/cerco-de-hillmarch/media/ost/01.mp3'];
+          let ok = true;
+          for (const [i,path] of paths.entries()) {
+            try {
+              const response = await fetch(origin+path,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(15000),headers:{Range:'bytes=0-15'}});
+              console.log(JSON.stringify({path,status:response.status,type:response.headers.get('content-type'),location:response.headers.get('location')}));
+              if (i===0 ? ![200,302,303,307,308].includes(response.status) : ![401,403,303].includes(response.status)) ok=false;
+              await response.body?.cancel();
+            } catch(e) { console.log(path, e.message); ok=false; }
+          }
+          if(!ok) process.exitCode=1;
+          JS
