@@ -93,6 +93,10 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     click("tab:0");
     click("place:2");
     assert.match(root.querySelector("aside").textContent, /Southgate/);
+    assert.ok(root.querySelector("aside img"));
+    click("layer:6");
+    assert.ok(root.querySelector(".legend").textContent);
+    click("layer:0");
     click("preview");
     click("back");
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.day, 1);

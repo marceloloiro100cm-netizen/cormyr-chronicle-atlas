@@ -75,7 +75,9 @@ export async function readHall(db,campaignId,{uid=null,contract,players=null,now
       patente:(({id:rank,nome})=>({id:rank,nome}))(rankOf(earned.length,p.conta??{campanhas:0,vitoriasPorDif:{}},contract)),
       conquistas:earned.length,campanhas:mine.length,vitorias:wins,
       emCurso:marching?{...marching.resumo,em:marching.salvoEm}:null,
-      partidas:mine.reverse().map(r=>({em:r.em,geral:r.resumo.geral,dif:r.resumo.dif,venceu:r.resumo.venceu,titulo:r.resumo.titulo??null,
+      partidas:mine.reverse().map(r=>({em:r.em,
+        ...(campaignId==='cerco-de-hillmarch'?{versao:r.resumo.versao,
+          cerco:r.resumo.cerco?{...r.resumo.cerco,leis:self||p.publico===true?r.resumo.cerco.leis:null}:null}:{}),geral:r.resumo.geral,dif:r.resumo.dif,venceu:r.resumo.venceu,titulo:r.resumo.titulo??null,
         pontos:r.pontos??null,conferida:r.conferida===true,...Object.fromEntries(NUMBERS.map(k=>[k,r.resumo[k]??null])),
         unicas:unique(r.resumo.unicas),unicasPerdidas:unique(r.resumo.unicasPerdidas),
         decisoes:self||p.publico===true?decisionsOf(r.resumo,campaign):null}))});

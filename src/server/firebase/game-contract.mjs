@@ -474,6 +474,66 @@ export const GAME_CONTRACT = {
    ]
   },
   {
+   "id": "hillmarch-f08",
+   "nome": "Uma estrada sem céu",
+   "icone": "espiar",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Conclua a retirada pelas galerias.",
+   "texto": "Conclua a retirada pelas galerias.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "F08"
+    }
+   ]
+  },
+  {
+   "id": "hillmarch-f10",
+   "nome": "O valor do cobre",
+   "icone": "conselho",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Mantenha o pacto subterrâneo até o auxílio.",
+   "texto": "Mantenha o pacto subterrâneo até o auxílio.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "F10"
+    }
+   ]
+  },
+  {
+   "id": "hillmarch-f11",
+   "nome": "O fim das hostilidades",
+   "icone": "bandeira",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Confirme uma paz sem aliança.",
+   "texto": "Confirme uma paz sem aliança.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "F11"
+    }
+   ]
+  },
+  {
+   "id": "hillmarch-f12",
+   "nome": "Estrada livre",
+   "icone": "muralha",
+   "escopo": "cerco-de-hillmarch",
+   "dica": "Rompa o bloqueio antes da chegada do rei.",
+   "texto": "Rompa o bloqueio antes da chegada do rei.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "F12"
+    }
+   ]
+  },
+  {
    "id": "hillmarch-socorro",
    "nome": "Trinta noites",
    "icone": "muralha",

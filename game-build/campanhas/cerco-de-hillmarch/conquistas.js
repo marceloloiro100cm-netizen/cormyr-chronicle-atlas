@@ -50,6 +50,10 @@
     },
     exclusivas: [Object.keys(fins)],
     conquistas: [
+      ['F08','Uma estrada sem céu','espiar','Conclua a retirada pelas galerias.'],
+      ['F10','O valor do cobre','conselho','Mantenha o pacto subterrâneo até o auxílio.'],
+      ['F11','O fim das hostilidades','bandeira','Confirme uma paz sem aliança.'],
+      ['F12','Estrada livre','muralha','Rompa o bloqueio antes da chegada do rei.'],
       [
         "socorro",
         "Trinta noites",

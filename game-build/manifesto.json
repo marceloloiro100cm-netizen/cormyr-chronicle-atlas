@@ -1,6 +1,6 @@
 {
- "versao": "6b2951b42ef8",
- "bytes": 46866069,
+ "versao": "a8b896b59168",
+ "bytes": 53668875,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2432,10 +2432,10 @@
    "bytes": 46782
   },
   "campanhas/cerco-de-hillmarch/cerco.js": {
-   "bytes": 70036
+   "bytes": 131947
   },
   "campanhas/cerco-de-hillmarch/conquistas.js": {
-   "bytes": 2090
+   "bytes": 2437
   },
   "campanhas/cerco-de-hillmarch/dados.js": {
    "bytes": 103832
@@ -2445,6 +2445,99 @@
   },
   "campanhas/cerco-de-hillmarch/mapa.webp": {
    "bytes": 493562
+  },
+  "campanhas/cerco-de-hillmarch/media/D0.webp": {
+   "bytes": 234640
+  },
+  "campanhas/cerco-de-hillmarch/media/D1.webp": {
+   "bytes": 186388
+  },
+  "campanhas/cerco-de-hillmarch/media/ENV0.webp": {
+   "bytes": 399264
+  },
+  "campanhas/cerco-de-hillmarch/media/F0.webp": {
+   "bytes": 220168
+  },
+  "campanhas/cerco-de-hillmarch/media/F1.webp": {
+   "bytes": 195434
+  },
+  "campanhas/cerco-de-hillmarch/media/F2.webp": {
+   "bytes": 169024
+  },
+  "campanhas/cerco-de-hillmarch/media/H0.webp": {
+   "bytes": 217014
+  },
+  "campanhas/cerco-de-hillmarch/media/H1.webp": {
+   "bytes": 215264
+  },
+  "campanhas/cerco-de-hillmarch/media/H2.webp": {
+   "bytes": 219636
+  },
+  "campanhas/cerco-de-hillmarch/media/H3.webp": {
+   "bytes": 213934
+  },
+  "campanhas/cerco-de-hillmarch/media/H4.webp": {
+   "bytes": 204454
+  },
+  "campanhas/cerco-de-hillmarch/media/H5.webp": {
+   "bytes": 199146
+  },
+  "campanhas/cerco-de-hillmarch/media/H6.webp": {
+   "bytes": 227164
+  },
+  "campanhas/cerco-de-hillmarch/media/H7.webp": {
+   "bytes": 203798
+  },
+  "campanhas/cerco-de-hillmarch/media/H8.webp": {
+   "bytes": 208648
+  },
+  "campanhas/cerco-de-hillmarch/media/H9.webp": {
+   "bytes": 42136
+  },
+  "campanhas/cerco-de-hillmarch/media/L0.webp": {
+   "bytes": 214908
+  },
+  "campanhas/cerco-de-hillmarch/media/L1.webp": {
+   "bytes": 197668
+  },
+  "campanhas/cerco-de-hillmarch/media/L2.webp": {
+   "bytes": 193142
+  },
+  "campanhas/cerco-de-hillmarch/media/L3.webp": {
+   "bytes": 45128
+  },
+  "campanhas/cerco-de-hillmarch/media/P0.webp": {
+   "bytes": 207932
+  },
+  "campanhas/cerco-de-hillmarch/media/S0.webp": {
+   "bytes": 188136
+  },
+  "campanhas/cerco-de-hillmarch/media/S1.webp": {
+   "bytes": 197664
+  },
+  "campanhas/cerco-de-hillmarch/media/S2.webp": {
+   "bytes": 211400
+  },
+  "campanhas/cerco-de-hillmarch/media/S3.webp": {
+   "bytes": 129480
+  },
+  "campanhas/cerco-de-hillmarch/media/UI0.webp": {
+   "bytes": 179140
+  },
+  "campanhas/cerco-de-hillmarch/media/ambiente.mp3": {
+   "bytes": 324524
+  },
+  "campanhas/cerco-de-hillmarch/media/brasao.webp": {
+   "bytes": 4824
+  },
+  "campanhas/cerco-de-hillmarch/media/mini.webp": {
+   "bytes": 328316
+  },
+  "campanhas/cerco-de-hillmarch/media/tema0.mp3": {
+   "bytes": 480716
+  },
+  "campanhas/cerco-de-hillmarch/media/tema1.mp3": {
+   "bytes": 480716
   },
   "campanhas/guerra-dos-goblins/arte.js": {
    "bytes": 26821
@@ -2627,7 +2720,7 @@
    "bytes": 7236
   },
   "js/ui-hall.js": {
-   "bytes": 23912
+   "bytes": 24654
   },
   "js/ui-indicadores.js": {
    "bytes": 3748
