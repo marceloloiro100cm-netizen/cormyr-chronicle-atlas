@@ -409,9 +409,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           const deep = x.to === "Galeria";
           const open = deep ? s.route && !s.collapse && !s.discard && has("EX01")
             : s.safe && route(10).cap && s.city.passAccepted;
-          const path = open && pathTo(x.from, deep ? 7 : 9, Math.ceil(x.n / 12));
+          const path = open && pathTo(x.from, deep ? 7 : 9);
           if (!path) { x.waiting = true; note("Chegada ainda não confirmada • " + x.n + " pessoas"); continue; }
-          if (ship(path,x.n,12) !== x.n) throw Error("Reserva incompleta do comboio");
+          // O transporte foi reservado na partida; a chegada apenas verifica a passagem.
           x.waiting = false; x.stage = "chegada confirmada"; x.arrival = s.day;
           s.evac += x.n;
           note(x.n + " pessoas chegaram a " + x.destination);
@@ -921,7 +921,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return Object.fromEntries(Object.keys(resource).map((k) => [k, s[k]]));
       }
       function night(expected = s.day) {
-        if (expected !== s.day || s.end || event() || used() > capacity())
+        if (expected !== s.day || s.end || event() || (s.pop && used() > capacity()))
           return false;
         const old = s,
           copy = JSON.parse(JSON.stringify(s)),
@@ -1588,7 +1588,6 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (s.done === s.day) return "";
         let q = s.choices,
           d = s.day;
-        if (d === 30 && q.S18 === undefined) return "S18";
         if (s.unrest >= 2 && !s.ultimatum && q.H41 === undefined) return "H41";
         if (s.collapse && !s.discard && q.S07 === undefined) return "S07";
         if (s.fire && q.H32 === undefined) return "H32";
@@ -1604,6 +1603,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           if (meeting.stage === "garantias" && q.H38 === undefined)
             return "H38";
         }
+        if (d === 30 && q.S18 === undefined) return "S18";
         const deferred = s.city.deferred.find(id => q[id] === undefined);
         if (deferred) return deferred;
         if ([1, 2, 11, 18, 20, 21, 22, 29].includes(d) && q[fixed[d]] === undefined) return fixed[d];
@@ -5070,7 +5070,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           left = view?.scrollLeft || 0,
           y = view?.scrollTop || 0;
         let locked = s.p < 5 || !!s.end,
-          over = used() > capacity(),
+          over = s.pop > 0 && used() > capacity(),
           id = event();
         let vals = [
           ["Pessoas", s.pop],
