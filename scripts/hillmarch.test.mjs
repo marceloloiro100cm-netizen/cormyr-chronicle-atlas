@@ -81,9 +81,24 @@ test("mapa e pacote na lista protegida, com tamanhos reais", () => {
   const media = Object.entries(m.arquivos).filter(([p]) =>
     p.startsWith(D.MANIFESTO.pasta + "/media/"),
   );
-  const size = media.reduce((n, [, v]) => n + v.bytes, 0);
+  const ostPrefix = D.MANIFESTO.pasta + "/media/ost/";
+  const ost = media.filter(([p]) => p.startsWith(ostPrefix));
+  const originalMedia = media.filter(([p]) => !p.startsWith(ostPrefix));
+  const size = originalMedia.reduce((n, [, v]) => n + v.bytes, 0);
+  const ostSize = ost.reduce((n, [, v]) => n + v.bytes, 0);
   assert.ok(size > 0 && size <= 10 * 1024 * 1024);
-  assert.ok(m.bytes - size <= 45 * 1024 * 1024);
+  assert.ok(ostSize <= 40 * 1024 * 1024);
+  assert.ok(m.bytes - size - ostSize <= 45 * 1024 * 1024);
+  if (ost.length) {
+    const ids = Array.from({ length: 15 }, (_, n) => String(n + 1).padStart(2, "0"));
+    assert.deepEqual(ost.map(([p]) => p.slice(ostPrefix.length)).sort(),
+      [...ids.map(id => id + ".mp3"), "index.json"].sort());
+    const index = JSON.parse(readFileSync(new URL("../game-build/" + ostPrefix + "index.json", import.meta.url), "utf8"));
+    assert.deepEqual(index, { version: 1, tracks: ids });
+    for (const [file, v] of ost) {
+      assert.ok(v.bytes > 0 && v.bytes <= 3 * 1024 * 1024, file);
+    }
+  }
   for (const [file, v] of media)
     assert.equal(
       readFileSync(new URL("../game-build/" + file, import.meta.url)).length,
