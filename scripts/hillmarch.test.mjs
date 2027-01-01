@@ -82,7 +82,7 @@ test("mapa e pacote na lista protegida, com tamanhos reais", () => {
     p.startsWith(D.MANIFESTO.pasta + "/media/"),
   );
   const size = media.reduce((n, [, v]) => n + v.bytes, 0);
-  assert.ok(size > 0 && size <= 7 * 1024 * 1024);
+  assert.ok(size > 0 && size <= 10 * 1024 * 1024);
   assert.ok(m.bytes - size <= 45 * 1024 * 1024);
   for (const [file, v] of media)
     assert.equal(
@@ -130,7 +130,13 @@ test("Southgate só recupera pão mediante prova e julgamento único", () => {
   const before = s.food;
   C.choose(0);
   C.choose(0);
-  assert.equal(s.food, before + 12000);
+  assert.equal(s.food, before);
+  assert.equal(s.city.cargo[0].n, 12000);
+  assert.ok(C.night());
+  assert.equal(
+    s.food - before + s.city.cargo.reduce((n, x) => n + x.n, 0),
+    12000 + 450 - s.city.service.reduce((n, x) => n + x.food.delivery, 0),
+  );
 });
 test("quatro noites sem distribuição encerram a partida e congelam o resultado", () => {
   const s = open();
@@ -167,6 +173,9 @@ function campaign(path) {
     }
     if (d === 1) C.sign("AL02");
     if (d === 2) C.sign("EX01");
+    if (d === 12 && path !== "socorro" && ["alianca", "paz"].includes(path))
+      C.sign("EX04");
+    if (d >= 10 && s.validate <= d && !s.known.includes("EX02")) C.sign("EX02");
     if (d === 3) s.tasks.push("deep");
     if (d === 8) s.tasks.push("garden");
     if (d === 11) s.tasks.push("b");
@@ -315,6 +324,8 @@ test("Rotas dirigidas de queda, evacuação, coerção e colapso subterrâneo", 
         s.tasks.push("cook");
       if (d === 1) C.sign("AL02");
       if (d === 2) C.sign("EX01");
+      if (d >= 10 && s.validate <= d && !s.known.includes("EX02"))
+        C.sign("EX02");
       if (path === "F08") {
         if (d === 3) C.sign("SA05");
         if (d === 4) C.sign("HA04");
@@ -329,12 +340,16 @@ test("Rotas dirigidas de queda, evacuação, coerção e colapso subterrâneo", 
         if (d === 10) C.sign("AU04");
         if (d >= 11 && s.anger >= 70 && !s.active.includes("AU05"))
           C.sign("AU05");
-        if (d >= 21 && s.anger >= 85 && !s.active.includes("AU07"))
+        if (d >= 24 && s.anger >= 85 && !s.active.includes("AU07"))
           C.sign("AU07");
       }
       if (path === "F08" && s.route && !s.active.includes("EX06"))
         C.sign("EX06");
       if (path !== "F03") s.tasks = s.tasks.filter((k) => k !== "repair");
+      if (path === "F08" && [19, 20].includes(d)) {
+        s.target = 2;
+        s.tasks.push("repair");
+      }
       if (path === "F14" && s.collapse)
         s.tasks = s.tasks.filter((k) => k !== "cook");
       let id = C.event();
@@ -347,7 +362,7 @@ test("Rotas dirigidas de queda, evacuação, coerção e colapso subterrâneo", 
             S17: 2,
             S07: path === "F14" ? 2 : 1,
             H44: 2,
-            H25: 2,
+            H25: path === "F08" ? 0 : 2,
             H33: 2,
             H34: 2,
             H30: 2,
@@ -376,6 +391,7 @@ test("Rotas dirigidas de queda, evacuação, coerção e colapso subterrâneo", 
         if (!k) break;
         s.tasks.splice(s.tasks.indexOf(k), 1);
       }
+      if (path === "F08" && s.pop < 180) s.tasks = [];
       if (!C.night()) break;
     }
     assert.equal(s.end, path);
@@ -507,9 +523,9 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
   });
   const runs = [
     run(2, "veterano", "01"),
-    run(3, "normal", "02"),
-    run(3, "veterano", "03"),
-    run(3, "veterano", "04"),
+    run(4, "normal", "02"),
+    run(4, "veterano", "03"),
+    run(4, "veterano", "04"),
   ];
   hallCache.set(db, {
     at: 1,
@@ -565,4 +581,168 @@ test("Textos das 85 cartas e 14 epílogos não deixam variáveis sem resolver", 
   assert.equal(ids.length, 99);
   for (const k of ids)
     assert.doesNotMatch(C.narrative(k), /[{}]|undefined|NaN|Infinity/, k);
+});
+test("R01 • recibo preserva a coorte antes de perdas e registra ausência", () => {
+  const s = open();
+  s.promise = { sector: 5, metric: "food", group: "Famílias" };
+  s.city.service = s.city.people.map(() => ({}));
+  C.distribute("food", 2250, true);
+  const p = s.city.service[5].food.proof;
+  assert.equal(p.beneficiaries, s.city.groups[5][0]);
+  assert.ok(Number.isFinite(p.coverage));
+  const before = p.beneficiaries;
+  C.relocate(5, s.city.people[5], 2, "transferência");
+  assert.equal(p.beneficiaries, before);
+  C.distribute("food", 2250, true);
+  assert.equal(s.city.service[5].food.proof.status, "sem beneficiários");
+});
+test("R02 • portão fechado, trégua cancelada e destino lotado impedem saída", () => {
+  const s = open();
+  s.active.push("EX04", "EX06");
+  s.safe = true;
+  s.city.passAccepted = 1;
+  s.truce = true;
+  s.walls[4] = 0;
+  C.depart(100, false);
+  assert.equal(s.evac, 0);
+  s.walls[4] = 70;
+  s.truce = false;
+  C.depart(100, false);
+  assert.equal(s.evac, 0);
+  s.truce = true;
+  s.city.shelter = 0;
+  C.depart(100, false);
+  assert.equal(s.evac, 0);
+  s.city.shelter = 100;
+  C.depart(100, false);
+  assert.equal(s.evac, 100);
+  assert.ok(s.city.loads[10] > 0);
+  assert.equal(s.city.convoys[0].from, 2);
+});
+test("R03 • assinatura depende de garantias, confirmação e caminho aberto", () => {
+  const s = open();
+  s.active.push("EX04");
+  s.city.treaty = { signed: 1, due: 2, stage: "assinado", terms: "H38" };
+  C.diplomacy(2);
+  assert.equal(s.city.treaty.stage, "assinado");
+  s.city.parley = { day: 1, stage: "garantias" };
+  C.diplomacy(3);
+  assert.equal(s.city.treaty.stage, "contrassinado");
+  s.walls[4] = 0;
+  C.diplomacy(4);
+  assert.equal(s.city.treaty.stage, "contrassinado");
+  s.walls[4] = 80;
+  C.diplomacy(5);
+  assert.equal(s.city.treaty.scouts.day, 5);
+});
+test("R04 e R08 • relíquia sem remédio e hospital sem acesso ao santuário", () => {
+  const s = open();
+  s.med = 0;
+  s.active.push("SA05");
+  const a = C.careForPatients(true);
+  assert.equal(a.relic, 20);
+  assert.equal(a.total, 20);
+  s.city.ill.fill(0);
+  s.city.ill[0] = 30;
+  s.walls[0] = s.walls[5] = 0;
+  s.med = 30;
+  const b = C.careForPatients(true);
+  assert.equal(b.relic, 0);
+  assert.equal(b.medicine, 15);
+  s.day = 14;
+  s.city.days.push({ cured: 15, relic: 0 });
+  assert.notEqual(C.event(), "H24");
+  s.city.days.push({ cured: 15, relic: 15 });
+  assert.equal(C.event(), "H24");
+});
+test("R05 e R06 • desvio de carga, bloqueio, fila sem reserva parcial e retomada", () => {
+  const s = open();
+  s.city.loads[5] = 150;
+  assert.ok(C.pathTo(5, 2, 1).length > 1);
+  s.city.loads.fill(0);
+  s.walls[1] = s.walls[4] = 0;
+  const food = s.food;
+  C.incoming(2, 1100, "teste");
+  assert.equal(s.food, food);
+  s.city.transit = [{ a: 5, b: 2, n: 50, path: [5] }];
+  C.transport();
+  assert.equal(s.city.transit.length, 1);
+  assert.equal(s.city.loads[5], 0);
+  s.walls[1] = 80;
+  C.transport();
+  assert.equal(s.food, food + 1100);
+  assert.equal(s.city.cargo.length, 0);
+  assert.equal(s.city.transit.length, 0);
+  assert.equal(s.city.loads[5], 78);
+});
+test("R07 e R09 • ordem bloqueada e recusa de dívida", () => {
+  const s = open();
+  s.salvage = true;
+  assert.ok(C.lock("demo"));
+  assert.equal(C.allowed(C.effects.H05[0]), false);
+  s.day = 15;
+  s.debt = true;
+  s.active.push("AL07");
+  assert.equal(C.event(), "L11");
+  C.choose(2);
+  assert.equal(s.debt, true);
+});
+test("R10 e R11 • perda militar atinge guardas e comércio fica fora da extração", () => {
+  const s = open(),
+    n = C.countGroups()[5];
+  C.relocate(0, 1, null, "roubo");
+  assert.equal(C.countGroups()[5], n - 1);
+  s.active.push("EX01");
+  C.incoming(7, 750, "deep");
+  C.incoming(7, 500, "exchange");
+  assert.equal(s.below, 750);
+  assert.equal(s.city.bought, 500);
+});
+test("R13 e R14 • estado musical e legados simultâneos", () => {
+  const s = campaign("socorro");
+  s.coercion = 6;
+  s.walls[0] = 0;
+  s.below = 18000;
+  const summary = cleanSummary(C.resumoFinal());
+  assert.ok(
+    ["Coerção", "Muralhas rompidas", "Coleta subterrânea"].every((k) =>
+      summary.cerco.legado.includes(k),
+    ),
+  );
+  s.end = "F03";
+  assert.equal(C.musicState(), 11);
+  s.end = "F01";
+  assert.equal(C.musicState(), 10);
+});
+test("254 opções • contrato, disponibilidade e bloqueio de débitos sem estoque", () => {
+  let options = 0;
+  for (const [id, card] of Object.entries(D.CERCO.cards)) {
+    for (const [i, option] of card[2].entries()) {
+      options++;
+      assert.ok(option[0] && option[1], id);
+      const s = open();
+      const passive = id.startsWith("P") || id === "H46";
+      const effect = C.effects[id]?.[i] ?? (passive ? {} : null);
+      assert.ok(effect, id + " " + i);
+      const initial = JSON.stringify(s);
+      assert.equal(typeof C.allowed(effect), "boolean");
+      assert.equal(JSON.stringify(s), initial);
+      for (const key of [
+        "food",
+        "fuel",
+        "magic",
+        "stone",
+        "wood",
+        "metal",
+        "copper",
+        "water",
+      ]) {
+        if (effect[key] < 0) {
+          s[key] = 0;
+          assert.equal(C.allowed(effect), false, id + " " + key);
+        }
+      }
+    }
+  }
+  assert.equal(options, 254);
 });

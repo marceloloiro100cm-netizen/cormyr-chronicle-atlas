@@ -59,6 +59,13 @@ export function cleanSummary(input,contract=GAME_CONTRACT){
        out.venceu!==['F01','F02','F03','F08','F09','F10','F11','F12','F13'].includes(c.final)||
        (['F01','F03','F09','F10','F13'].includes(c.final)&&siege.dias!==30)||
        (c.final==='F08'&&(!siege.evacuados||siege.presentes)))deny('impossible_result',422);
+    if(out.versao>=4){
+      const known=['Muralhas rompidas','Coerção','Evacuação','Luto','Promessas rompidas','Coleta subterrânea'];
+      if(!Array.isArray(c.legado)||c.legado.length>known.length||c.legado.some(x=>!known.includes(x))||
+         c.legado.includes('Luto')!==(out.baixas>0)||c.legado.includes('Evacuação')!==(siege.evacuados>0)||
+         c.legado.includes('Promessas rompidas')!==(siege.rompidas>0))deny('impossible_result',422);
+      siege.legado=[...new Set(c.legado)];
+    }
     out.cerco={...siege,final:c.final,leis:[...new Set(c.leis)].sort()};
   }
   // Marca ou tropa que o servidor não conhece (jogo mais novo que o site) é ignorada.
