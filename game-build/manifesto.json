@@ -1,6 +1,6 @@
 {
- "versao": "8b3e0a106dab",
- "bytes": 56636315,
+ "versao": "18076561c8d7",
+ "bytes": 56649436,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2432,7 +2432,7 @@
    "bytes": 46782
   },
   "campanhas/cerco-de-hillmarch/cerco.js": {
-   "bytes": 213179
+   "bytes": 224621
   },
   "campanhas/cerco-de-hillmarch/conquistas.js": {
    "bytes": 2437
@@ -2693,7 +2693,7 @@
    "bytes": 3061
   },
   "js/mecanicas.js": {
-   "bytes": 21418
+   "bytes": 23097
   },
   "js/mundo.js": {
    "bytes": 20773
