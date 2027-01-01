@@ -528,6 +528,8 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
     run(5, "normal", "04"),
     run(5, "veterano", "05"),
     run(5, "veterano", "06"),
+    {...run(6, "veterano", "07"), resumo: {...run(6,"veterano","07").resumo, cerco:{migrada:true}}},
+    run(6, "veterano", "08"),
   ];
   hallCache.set(db, {
     at: 1,
@@ -546,7 +548,7 @@ test("Hall preserva o histórico e separa consentimento, versão e dificuldade",
   });
   assert.equal(hall.primeiras, 1);
   assert.equal(hall.jogadores.length, 2);
-  assert.equal(hall.jogadores[1].partidas.length, 6);
+  assert.equal(hall.jogadores[1].partidas.length, 8);
   assert.equal(hall.jogadores[1].partidas[0].decisoes, null);
 });
 test("36 instalações cadastradas, enfermaria B21 cobrada uma vez e três noites de obra", () => {
@@ -824,4 +826,27 @@ test("V2.3 • crise não apaga a audiência programada", () => {
   assert.ok(s.city.deferred.includes("H36"));
   s.day++;
   assert.equal(C.event(), "H36");
+});
+
+
+test("Hillmarch em tempo contínuo: decisões, jornada acumulada e fechamento", () => {
+  const s=open();
+  assert.equal(C.advanceClock(60),"blocked");
+  C.choose(0);
+  assert.equal(C.advanceClock(720),"tick");
+  assert.equal(C.estado().clockWork.search,360);
+  assert.equal(C.estado().day,1);
+  assert.equal(C.advanceClock(720),"day");
+  assert.equal(C.estado().day,2);
+  assert.equal(C.estado().clockWork.search,0);
+  assert.equal(C.estado().resultVersion,6);
+});
+test("Equipe designada às 17h não recebe produção de jornada completa", () => {
+  const s=open(); C.choose(0);
+  s.tasks=s.tasks.filter(k=>k!=="search");
+  C.advanceClock(1020);
+  s.tasks.push("search");
+  C.advanceClock(420);
+  assert.equal(C.estado().clockWork.search,60);
+  assert.equal(C.estado().city.production.filter(x=>x.source==="search").length,0);
 });
