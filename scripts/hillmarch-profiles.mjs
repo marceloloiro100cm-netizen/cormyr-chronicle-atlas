@@ -150,6 +150,8 @@ for (const [name, [laws, priority]] of Object.entries(profiles)) {
       }
     }
     cleanSummary(C.resumoFinal());
+    assert.ok(C.stateValid(s),name+" save inválido");
+    assert.ok(Buffer.byteLength(JSON.stringify(s),"utf8")<=200000,name+" excede limite do salvamento");
     first.final = s.end;
     out[s.end] = (out[s.end] || 0) + 1;
     dead += s.dead;
