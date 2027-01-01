@@ -5,7 +5,7 @@
  * código sem volta e o nome de jogador do cadastro do site (pedido do proprietário, 30/12/2026), ou
  * o apelido se não houver; quem pedir (hallOculto) sai sem nome.
  * As decisões de uma pessoa só aparecem ligadas a ela com consentimento (publico); nas
- * porcentagens entram todas, somadas e sem nome. O que não foi registrado sai como null.
+ * porcentagens de Hillmarch entram apenas partidas compatíveis com consentimento. O que não foi registrado sai como null.
  */
 import {createHash} from 'node:crypto';
 import {rankOf} from './game-rules.mjs';
@@ -63,9 +63,14 @@ export async function readHall(db,campaignId,{uid=null,contract,players=null,now
     for(const a of earned)medals[a]=(medals[a]??0)+1;
     if(mine.length){
       // Uma pessoa, uma voz: a primeira campanha encerrada. Repetir não pesa na estatística.
+      const eligible=campaignId==='cerco-de-hillmarch'
+        ? mine.find(r=>r.resumo.versao===3&&r.resumo.dif==='veterano'&&p.publico===true)
+        : mine[0];
+      if(eligible){
       first++;
-      for(const [card,option] of Object.entries(decisionsOf(mine[0].resumo,campaign))){
+      for(const [card,option] of Object.entries(decisionsOf(eligible.resumo,campaign))){
         const c=choices[card]??={};c[option]=(c[option]??0)+1;
+      }
       }
       for(const r of mine)for(const [field,key] of [['unicas','vivas'],['unicasPerdidas','perdidas']])
         for(const u of r.resumo[field]??[]){const x=units[u]??={vivas:0,perdidas:0};x[key]++;}
