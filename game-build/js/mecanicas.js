@@ -224,7 +224,7 @@
   function advance(from,amount,handlers) {
     if(!Number.isSafeInteger(from)||from<0||from>=MINUTES||!Number.isSafeInteger(amount)||amount<=0)throw Error('Intervalo inválido');
     const stop=Math.min(MINUTES,from+amount);let cursor=from;
-    while(cursor<stop){const end=Math.min(stop,(Math.floor(cursor/HOUR)+1)*HOUR);handlers.work(cursor,end);cursor=end;if(cursor%HOUR===0)handlers.hour(cursor/HOUR-1);}
+    while(cursor<stop){const end=Math.min(stop,(Math.floor(cursor/HOUR)+1)*HOUR);handlers.work(cursor,end);cursor=end;if(cursor%HOUR===0&&handlers.hour(cursor/HOUR-1)===false&&cursor<MINUTES)break;}
     return cursor;
   }
   function rate(total,residue=0,parts=24){
