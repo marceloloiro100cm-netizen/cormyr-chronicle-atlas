@@ -863,3 +863,23 @@ test("Motor de Cerco V7: meia equipe não completa jornada integral",()=>{
   assert.ok(Object.values(plan.assignments).every(x=>x.row.every(n=>n>=0)));
   assert.equal(C.advanceClock(960),"tick");assert.ok(s.clockWork.search<600);assert.equal(s.city.production.filter(x=>x.source==="search").length,0);
 });
+
+test("Motor compartilhado interrompe o avanço na primeira hora solicitada",()=>{
+  const hours=[];
+  const end=context.MOTOR_CERCO.advance(0,1440,{work(){},hour(h){hours.push(h);return h<2;}});
+  assert.equal(end,180);assert.deepEqual(hours,[0,1,2]);
+});
+test("Motor compartilhado conserva demanda e não duplica pessoas",()=>{
+  let residue=0,total=0;
+  for(let h=0;h<24;h++){const r=context.MOTOR_CERCO.rate(350,residue);residue=r.residue;total+=r.amount;}
+  assert.equal(total,350);assert.equal(residue,0);
+  const p=context.MOTOR_CERCO.allocate([5,7],[{id:"a",number:8},{id:"b",number:6}]);
+  assert.equal(p.assignments.a.row[0]+p.assignments.b.row[0],5);
+  assert.equal(p.assignments.b.missing,2);
+});
+test("Motor V7: cada hora possui conciliação de recursos",()=>{
+  const s=open();C.choose(0);assert.equal(C.advanceClock(1440),"day");
+  const h=s.city.balance.at(-1).hourly;assert.equal(h.length,24);
+  for(const row of h)for(const x of Object.values(row.changes))assert.equal(x.open+x.in-x.out,x.close);
+  assert.ok(C.stateValid(s));
+});
