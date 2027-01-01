@@ -10,15 +10,46 @@
     ids.forEach(i => { const r = M.regioes[i], l = naRegiao(i), b = emBreve(i); r.campanhas = l; r.aberta = l.length > 0; if (b && b.convite) r.texto = b.convite; });
     let vez = CAMPANHAS.manifestoDe(JOGOS.atual), aberta = vez && M.regioes[vez.regiao] ? vez.regiao : ids.find(i => M.regioes[i].aberta); const a = M.regioes[aberta];
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${M.largura} ${M.altura}`); svg.setAttribute('class', 'mundo-svg'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = ids.map(i => `<path class="${M.regioes[i].aberta ? 'reg-aberta' : 'reg-fechada'}" data-reg="${i}" d="${M.regioes[i].d}"/>`).join('');
+    // A imagem clara é recortada pelas fronteiras de TODAS as regiões jogáveis.
+    // A sombra histórica não decide mais quais regiões estão abertas.
+    const recortes = ids.filter(i => M.regioes[i].aberta).map(i => `<path d="${M.regioes[i].d}"/>`).join('');
+    svg.innerHTML = '<defs><clipPath id="mundo-regioes-luz" clipPathUnits="userSpaceOnUse">' + recortes + '</clipPath></defs>';
+    const luz = document.createElementNS(NS, 'image');
+    luz.setAttribute('class', 'mundo-luz-abertas');
+    luz.setAttribute('href', UI.arte(M.arte.luz));
+    luz.setAttribute('width', M.largura);
+    luz.setAttribute('height', M.altura);
+    luz.setAttribute('preserveAspectRatio', 'none');
+    luz.setAttribute('clip-path', 'url(#mundo-regioes-luz)');
+    luz.setAttribute('pointer-events', 'none');
+    svg.append(luz);
+    ids.forEach(i => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', M.regioes[i].aberta ? 'reg-aberta' : 'reg-fechada');
+      p.setAttribute('data-reg', i);
+      p.setAttribute('d', M.regioes[i].d);
+      svg.append(p);
+    });
     const palco = h('div', { class: 'mundo-palco', style: { aspectRatio: `${M.largura} / ${M.altura}`, transformOrigin: `${a.x}% ${a.y}%` } }, h('img', { class: 'mundo-img', src: UI.arte(M.arte.luz), alt: '', draggable: 'false' }), h('img', { class: 'mundo-img', src: UI.arte(M.arte.sombra), alt: '', draggable: 'false' }), svg);
     const btEntrar = botao({ id: 'entrar', texto: 'Iniciar campanha', cls: 'forte grande largo', acao: () => entrar() }), rotulo = btEntrar.querySelector('.bt-t'), cont = h('div', { class: 'mundo-cont' });
     const marcar = (cls, i) => { palco.querySelectorAll('.' + cls).forEach(e => e.classList.remove(cls)); if (i) palco.querySelectorAll(`[data-reg="${i}"]`).forEach(e => e.classList.add(cls)); };
     /* O painel fala da região escolhida com um clique (ou Enter): a campanha dela, ou o convite de quem ainda vem */
-    const lupa = h('div', { class: 'mundo-info', role: 'status' }), info = i => {
+    const seletor = h('nav', { class: 'mundo-campanhas sem-ficha', 'aria-label': 'Campanhas da região', hidden: true });
+    const lupa = h('div', { class: 'mundo-info sem-ficha', role: 'status' }), info = i => {
       const r = M.regioes[i], m = r.campanhas.includes(vez) ? vez : r.campanhas[0]; if (m) { vez = m; aberta = i; }
+      seletor.hidden = r.campanhas.length < 2;
+      seletor.replaceChildren();
+      if (!seletor.hidden) {
+        seletor.append(h('p', { class: 'mundo-campanhas-titulo' }, r.nome),
+          UI.abas(r.campanhas.map(x => ({ v: x.id, t: x.nome })), m.id, v => {
+            vez = CAMPANHAS.manifestoDe(v);
+            info(i);
+            seletor.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+          }, 'Campanhas desta região'));
+      }
+      lupa.scrollTop = 0;
       if (m) { const T = m, n = CAMPANHAS.lista().filter(x => x.situacao === 'disponivel').indexOf(m); rotulo.textContent = T.botao || 'Iniciar campanha';
-        lupa.replaceChildren(...[h('p', { class: 'mundo-fita' }, h('span', {}, ['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n] ? `${['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n]} campanha` : 'Campanha'), m.etiqueta ? h('b', { class: 'mundo-etiqueta' }, m.etiqueta) : null), m.capa && UI.arte(m.capa) ? h('div', { class: 'mundo-capa', style: { backgroundImage: `url(${UI.arte(m.capa)})` } }) : null, h('h1', { class: 'k-titulo' }, m.nome), h('p', { class: 'mundo-ano' }, `${r.nome}, ${m.anos || ''}`.replace(/, $/, '')), h('p', { class: 'texto' }, T.texto || m.resumo || r.texto), T.fatos ? h('ul', { class: 'mundo-fatos' }, T.fatos.map((f, k) => h('li', {}, ic(['calendario', 'bandeira', 'coroa'][k % 3]), f))) : null, r.campanhas.length > 1 ? UI.abas(r.campanhas.map(x => ({ v: x.id, t: x.nome })), m.id, v => { vez = CAMPANHAS.manifestoDe(v); info(i); }, 'Campanhas desta região') : null].filter(Boolean)); }
+        lupa.replaceChildren(...[h('p', { class: 'mundo-fita' }, h('span', {}, ['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n] ? `${['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n]} campanha` : 'Campanha'), m.etiqueta ? h('b', { class: 'mundo-etiqueta' }, m.etiqueta) : null), m.capa && UI.arte(m.capa) ? h('div', { class: 'mundo-capa', style: { backgroundImage: `url(${UI.arte(m.capa)})` } }) : null, h('h1', { class: 'k-titulo' }, m.nome), h('p', { class: 'mundo-ano' }, `${r.nome}, ${m.anos || ''}`.replace(/, $/, '')), h('p', { class: 'texto' }, T.texto || m.resumo || r.texto), T.fatos ? h('ul', { class: 'mundo-fatos' }, T.fatos.map((f, k) => h('li', {}, ic(['calendario', 'bandeira', 'coroa'][k % 3]), f))) : null].filter(Boolean)); }
       else lupa.replaceChildren(h('p', { class: 'mundo-fita' }, h('span', {}, 'Outra terra')), h('h1', { class: 'k-titulo' }, r.nome), h('p', { class: 'texto' }, r.texto), h('p', { class: 'mundo-lacre' }, h('i', {}), 'Ainda não escrita'));
       btEntrar.hidden = !m; const s = m && JOGO.fichaAuto(m.id); cont.replaceChildren(s ? botao({ id: 'continuar', texto: `Continuar: ${s.data}`, cls: 'largo', dica: `${s.general}, ${s.dif}, ${s.lugares} lugares.`, acao: async () => { await JOGO.escolher(m.id); const c = JOGO.lerVaga('auto'); if (c) UI.transicao(() => JOGO.usar(c)); } }) : '');
       marcar('foco', i); palco.querySelectorAll('.reg-n').forEach(e => e.setAttribute('aria-pressed', e.dataset.reg === i)); };
@@ -39,9 +70,9 @@
     }
     const escolher = i => { if (saindo) return; info(i); SOM.tocar(M.regioes[i].aberta ? 'selecionar' : 'erro-golpe', 0.35); };
     // o nome já está pintado no mapa: aqui entra só o selo, logo abaixo dele
-    ids.forEach(i => { const r = M.regioes[i]; palco.append(h('button', { type: 'button', class: `reg-n ${r.aberta ? 'aberta' : ''}`, 'data-reg': i, style: r.y > 88 ? { left: r.x + 15 + '%', top: r.y - 1 + '%' } : { left: r.x + '%', top: r.y + (Math.abs(r.giro) > 45 ? 13.5 : r.aberta ? 7.4 : 6.6) + '%' }, 'aria-label': `${r.nome}. ${r.aberta ? M.aberta : M.fechada}`, onpointerenter: () => marcar('mira', i), onfocus: () => marcar('mira', i), onblur: () => marcar('mira'), onclick: () => escolher(i) }, r.aberta ? [h('span', { class: 'k-placa' }, M.aberta), r.campanhas[0].etiqueta ? h('b', { class: 'mundo-etiqueta' }, r.campanhas[0].etiqueta) : null] : [h('span', { class: 'k-selo' }), h('small', {}, M.fechada)])); });
+    ids.forEach(i => { const r = M.regioes[i]; palco.append(h('button', { type: 'button', class: `reg-n ${r.aberta ? 'aberta' : ''}`, 'data-reg': i, style: r.y > 88 ? { left: r.x + 15 + '%', top: r.y - 1 + '%' } : { left: r.x + '%', top: r.y + (Math.abs(r.giro) > 45 ? 13.5 : r.aberta ? 7.4 : 6.6) + '%' }, 'aria-label': `${r.nome}. ${r.aberta ? (i === 'stonelands' ? 'Tutorial' : r.campanhas.map(m => m.nome).join(' · ')) : M.fechada}`, onpointerenter: () => marcar('mira', i), onfocus: () => marcar('mira', i), onblur: () => marcar('mira'), onclick: () => escolher(i) }, r.aberta ? (i === 'stonelands' ? h('span', { class: 'mundo-etiqueta mundo-tutorial' }, 'Tutorial') : h('span', { class: 'mundo-reg-ponto', 'aria-hidden': 'true' })) : [h('span', { class: 'k-selo' }), h('small', {}, M.fechada)])); });
     svg.addEventListener('pointerover', e => marcar('mira', e.target.getAttribute('data-reg'))); svg.addEventListener('click', e => { const i = e.target.getAttribute('data-reg'); if (i) escolher(i); });
-    const el = h('section', {}, h('div', { class: 'mundo-lado k-painel' }, h('header', { class: 'mundo-topo' }, botao({ icone: 'retirada', cls: 'redondo', rotulo: 'Voltar ao título', dica: 'Atalho: Esc', acao: () => UI.transicao(() => TELAS.titulo()) }), h('img', { class: 'mundo-marca', src: UI.arte('marca/05_Logo_Horizontal_Transparente'), alt: DADOS.AMBIENTE.logo })), lupa, h('div', { class: 'mundo-pe' }, cont, btEntrar)), h('div', { class: 'mundo-quadro' }, palco));
+    const el = h('section', { class: 'sem-ficha' }, h('div', { class: 'mundo-lado k-painel' }, h('header', { class: 'mundo-topo' }, botao({ icone: 'retirada', cls: 'redondo', rotulo: 'Voltar ao título', dica: 'Atalho: Esc', acao: () => UI.transicao(() => TELAS.titulo()) }), h('img', { class: 'mundo-marca', src: UI.arte('marca/05_Logo_Horizontal_Transparente'), alt: DADOS.AMBIENTE.logo })), seletor, lupa, h('div', { class: 'mundo-pe' }, cont, btEntrar)), h('div', { class: 'mundo-quadro' }, palco));
     palco.addEventListener('pointerleave', () => marcar('mira')); UI.tela('mundo', el); UI.avisarMais(el.querySelector('.mundo-lado'), lupa); if (aberta) info(aberta); SOM.tema('musica-mapa');
   };
 })();

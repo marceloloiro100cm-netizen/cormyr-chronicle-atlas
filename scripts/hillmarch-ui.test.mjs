@@ -68,9 +68,25 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     };
     w.SOM = { tocar() {}, tema() {} };
     w.UI.marcarTroca = () => {};
+    w.UI.montar();
     w.TELAS.mundo();
+    const light = doc.querySelector('#mundo-regioes-luz');
+    assert.equal(light.querySelectorAll('path').length, 2);
+    for (const region of ['stonelands', 'helmlands']) {
+      const d = doc.querySelector('path[data-reg="' + region + '"]').getAttribute('d');
+      assert.ok([...light.querySelectorAll('path')].some(p => p.getAttribute('d') === d));
+    }
+    assert.equal(doc.querySelector('button[data-reg="stonelands"]').textContent.trim(), 'Tutorial');
+    assert.equal(doc.querySelector('button[data-reg="helmlands"]').textContent.trim(), '');
+    assert.doesNotMatch(doc.querySelector('.mundo-palco').textContent, /Campanha disponível/);
     doc.querySelector('button[data-reg="helmlands"]').click();
-    const tab = doc.querySelector('[data-v="cerco-de-hillmarch"]');
+    const selector = doc.querySelector('.mundo-campanhas');
+    assert.ok(!selector.hidden);
+    assert.equal(selector.querySelectorAll('[role="tab"]').length, 2);
+    assert.ok(selector.compareDocumentPosition(doc.querySelector('.mundo-info')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+    await Promise.resolve();
+    assert.equal(doc.querySelectorAll('.tela-mundo x-u, .tela-mundo x-t').length, 0);
+    const tab = selector.querySelector('[data-v="cerco-de-hillmarch"]');
     assert.ok(tab);
     tab.click();
     assert.match(
