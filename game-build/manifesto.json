@@ -1,6 +1,6 @@
 {
- "versao": "8b3e0a106dab",
- "bytes": 56636315,
+ "versao": "09999e849462",
+ "bytes": 92224889,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2432,7 +2432,7 @@
    "bytes": 46782
   },
   "campanhas/cerco-de-hillmarch/cerco.js": {
-   "bytes": 213179
+   "bytes": 216181
   },
   "campanhas/cerco-de-hillmarch/conquistas.js": {
    "bytes": 2437
@@ -2541,6 +2541,54 @@
   },
   "campanhas/cerco-de-hillmarch/media/mini.webp": {
    "bytes": 328316
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/01.mp3": {
+   "bytes": 2510620
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/02.mp3": {
+   "bytes": 2497768
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/03.mp3": {
+   "bytes": 2483348
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/04.mp3": {
+   "bytes": 2316896
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/05.mp3": {
+   "bytes": 2458270
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/06.mp3": {
+   "bytes": 2386486
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/07.mp3": {
+   "bytes": 2395890
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/08.mp3": {
+   "bytes": 2266427
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/09.mp3": {
+   "bytes": 2234140
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/10.mp3": {
+   "bytes": 2280220
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/11.mp3": {
+   "bytes": 2176775
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/12.mp3": {
+   "bytes": 2277399
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/13.mp3": {
+   "bytes": 2472690
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/14.mp3": {
+   "bytes": 2451688
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/15.mp3": {
+   "bytes": 2376768
+  },
+  "campanhas/cerco-de-hillmarch/media/ost/index.json": {
+   "bytes": 187
   },
   "campanhas/cerco-de-hillmarch/media/relief.mp3": {
    "bytes": 720620

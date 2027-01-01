@@ -2971,9 +2971,72 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 ? 2
                 : 1;
       }
-      function musicFor(n) {
-        const file = { 7: "battle", 2: "hunger", 11: "grief", 10: "relief" }[n];
-        return file ? sample(folder + file + ".mp3") : theme();
+      // A trilha reage a fatos confirmados; nenhuma promessa é uma vitória.
+      const ostTitles = [
+        "Trinta Dias de Inverno", "O Peso da Coroa", "O Último Pão",
+        "As Forjas de Hillmarch", "Justiça Sem Favor", "Sob as Minas de Cobre",
+        "A Dança dos Estandartes", "A Praça em Silêncio", "As Muralhas Tremem",
+        "A Última Dezdia", "O Último Portão", "Ches 11",
+        "O Preço da Vitória", "A Cidade Vazia", "O Leão Permanece de Pé",
+      ];
+      function ostState() {
+        if (s.end) {
+          if (["F01", "F09"].includes(s.end) && s.day === 31) return 12;
+          if (["F01", "F02", "F09", "F10", "F11", "F12"].includes(s.end)) return 15;
+          if (["F03", "F04", "F08", "F13"].includes(s.end)) return 13;
+          return 14;
+        }
+        if (s.p < 5) return 2;
+        if (s.lost >= 2 || s.breach || wall() < 15) return 11;
+        if (s.ultimatum || s.anger >= 90) return 8;
+        if (["H36", "H37", "H38", "S09", "S10", "S11", "S12"].includes(event())) return 7;
+        if (s.pressure > 80 || s.fire) return 9;
+        if (s.food < s.pop || s.hunger > 35) return 3;
+        if (tab === 2) return 5;
+        if (selected === 7 || layer === 6) return 6;
+        if (s.day >= 21) return 10;
+        if (event() || s.trust < 35) return 2;
+        if (tab === 1 && [3, 4].includes(selected)) return 4;
+        return 1;
+      }
+      // Duas músicas decodificadas no máximo, em vez de manter 15 faixas em RAM.
+      let ostCatalog;
+      const ostLoads = new Map();
+      const ostIds = Array.from({length: 15}, (_, i) => String(i + 1).padStart(2, "0"));
+      function hasOst() {
+        ostCatalog ??= fetch(folder + "ost/index.json")
+          .then(r => r.ok ? r.json() : null)
+          .then(v => v?.version === 1 && Array.isArray(v.tracks) &&
+            v.tracks.length === ostIds.length && ostIds.every((id, i) => v.tracks[i] === id))
+          .catch(() => false);
+        return ostCatalog;
+      }
+      async function ostSample(n) {
+        const ctx = audioCtx;
+        if (!ctx || !(await hasOst()) || ctx !== audioCtx) return null;
+        const id = ostIds[n - 1];
+        if (!id) return null;
+        let pending = ostLoads.get(id);
+        if (!pending) {
+          pending = fetch(folder + "ost/" + id + ".mp3")
+            .then(r => { if (!r.ok) throw Error(); return r.arrayBuffer(); })
+            .then(b => ctx.decodeAudioData(b))
+            .catch(() => { if (ostLoads.get(id) === pending) ostLoads.delete(id); return null; });
+        }
+        ostLoads.delete(id);
+        ostLoads.set(id, pending);
+        while (ostLoads.size > 2) ostLoads.delete(ostLoads.keys().next().value);
+        return pending;
+      }
+      async function musicFor(n) {
+        const id = n - 100;
+        const ctx = audioCtx;
+        const official = await ostSample(id);
+        if (ctx !== audioCtx) return null;
+        if (official) return official;
+        const fallback = {3: "hunger", 8: "battle", 9: "battle", 10: "battle",
+          11: "hunger", 12: "relief", 13: "grief", 14: "grief", 15: "relief"}[id];
+        return fallback ? sample(folder + fallback + ".mp3") : theme();
       }
       let musicTimer;
       function playMusic(n, epoch) {
@@ -3017,11 +3080,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           now = audioCtx.currentTime;
         src.buffer = buffer;
         src.playbackRate.value = music
-          ? s.end && ["F03", "F13"].includes(s.end)
-            ? 0.91
-            : s.end === "F08"
-              ? 0.84
-              : 1
+          ? 1
           : n === 7
             ? 1 - depth * 0.11
             : 1;
@@ -3060,7 +3119,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         let epoch = ++audioEpoch;
         dynamics();
         for (const [name, n] of [
-          ["musica", musicState()],
+          ["musica", 100 + ostState()],
           ["ambiente", district()],
         ]) {
           if (
@@ -3090,6 +3149,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         tracks = {};
         loads = {};
         fullTheme = null;
+        ostCatalog = undefined;
+        ostLoads.clear();
         mix = {};
         document.removeEventListener("visibilitychange", visibility);
         window.SOM?.tema("musica-mapa");
@@ -3104,7 +3165,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function soundsPanel() {
         return (
           title("Som do cerco") +
-          tip("Tema atual • " + scenes[track()]) +
+          tip("Tema previsto • " + ostTitles[ostState() - 1] + " (trilha de reserva se indisponível)") +
           Object.keys(controls)
             .map(
               (k, i) =>
@@ -5463,6 +5524,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         allowed,
         effects,
         musicState,
+        ostState,
         stateValid,
         countGroups,
         foodReceipt,
