@@ -142,11 +142,11 @@ for (const [name, [laws, priority]] of Object.entries(profiles)) {
         if(result==="staff")while(C.used()>C.capacity()&&s.tasks.length)s.tasks.pop();
         assert.ok(++attempts<=30 && result!=="blocked",name+" "+d+" "+result+" "+C.event());
       }while(result!=="day");
-      const result = s.city.days.at(-1);
-      if (result?.day === d) {
-        if (result.served < 0.55) first.pao ??= d;
-        if (result.heat < 0.8) first.frio ??= d;
-        if (result.wall < 30) first.defesa ??= d;
+      const daily = s.city.days.at(-1);
+      if (daily?.day === d) {
+        if (daily.served < 0.55) first.pao ??= d;
+        if (daily.heat < 0.8) first.frio ??= d;
+        if (daily.wall < 30) first.defesa ??= d;
       }
     }
     cleanSummary(C.resumoFinal());
