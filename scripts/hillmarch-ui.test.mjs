@@ -95,6 +95,8 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
     assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.revision, 6);
     click("tab:2");
     assert.equal(root.querySelectorAll(".node").length, 56);
+    assert.equal(root.querySelectorAll(".lawline").length, 0);
+    assert.ok(root.querySelectorAll(".ring svg line").length > 0);
     click("law:AL02");
     click("sign");
     click("tab:0");
@@ -124,6 +126,37 @@ test("Helmlands → cerco → conselho → livro radial → noite → reino → 
       /O celeiro de Southgate/,
     );
     assert.equal(slots.size, 1);
+    click("exit");
+    let sends = 0;
+    const snapshot = slots.get("cerco-de-hillmarch").dados.cerco;
+    snapshot.lost = 3;
+    snapshot.tasks = [];
+    w.CONTA = {
+      partida: (s) => {
+        s.partida = "TestePartida123";
+      },
+      registrarFim: async (r, o) => {
+        sends++;
+        assert.equal(o.partida, "TestePartida123");
+        return { ok: true, enviado: true };
+      },
+    };
+    root = await open();
+    click("continue");
+    click("choice:2");
+    click("preview");
+    failOnce = true;
+    click("commit");
+    assert.equal(sends, 0);
+    assert.equal(slots.get("cerco-de-hillmarch").dados.cerco.end, "");
+    click("retry");
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(sends, 1);
+    assert.equal(
+      slots.get("cerco-de-hillmarch").dados.cerco.sync,
+      "Confirmado",
+    );
+    click("exit");
     assert.equal(w.JOGOS.atual, "marcha-de-ferro");
   } finally {
     w.close();

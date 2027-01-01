@@ -28,7 +28,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 
 export const GAME_LIMITS=Object.freeze({
-  totalBytes:45*1024*1024,hillmarchMediaBytes:7*1024*1024,warnBytes:35*1024*1024,fileBytes:3*1024*1024,
+  totalBytes:45*1024*1024,hillmarchMediaBytes:10*1024*1024,warnBytes:35*1024*1024,fileBytes:3*1024*1024,
   textBytes:2*1024*1024,files:2000,
 });
 /** Só isto sai da pasta do jogo; documentos, testes e ferramentas ficam lá. */
@@ -267,7 +267,7 @@ export function importGameBuild({from,siteRoot,check=false,denied=[],log=()=>{}}
   if(files.length>GAME_LIMITS.files)problems.push(`Arquivos demais: ${files.length} (limite ${GAME_LIMITS.files})`);
   // O pacote por demanda tem teto próprio. A verba do jogo base permanece em 45 MiB.
   const mediaBytes=files.filter(f=>/^campanhas\/cerco-de-hillmarch\/media\/[a-zA-Z0-9-]+\.(webp|mp3)$/.test(f.path)).reduce((a,f)=>a+f.bytes,0);
-  if(mediaBytes>GAME_LIMITS.hillmarchMediaBytes)problems.push('Mídia de Hillmarch acima de 7 MiB');
+  if(mediaBytes>GAME_LIMITS.hillmarchMediaBytes)problems.push('Mídia de Hillmarch acima de 10 MiB');
   if(total-mediaBytes>GAME_LIMITS.totalBytes)problems.push(`Peso demais: ${(total/1048576).toFixed(1)} MB (limite ${GAME_LIMITS.totalBytes/1048576} MB)`);
   for(const {path,bytes} of files){
     const ext=path==='LICENSE'?'txt':extension(path),data=contents.get(path);

@@ -37,7 +37,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         deep: [
           "Galerias",
           180,
-          "7 dias • 60 pedra, 30 madeira, 20 metal • depois +1.450 por dia por 100 água e 30 combustível",
+          "7 dias • 60 pedra, 30 madeira, 20 metal • depois +750 por dia ou +1.450 com EX02 por 100 água e 30 combustível",
         ],
         trade: [
           "Comboio de trégua",
@@ -65,6 +65,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       function fresh() {
         return {
           version: 1,
+          resultVersion: 5,
           day: 1,
           support: [42, 44, 48, 48, 48, 52, 50, 50],
           coercion: 0,
@@ -207,8 +208,36 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           if (z.choices.H07 === 0 && z.choices.H23 === undefined)
             c.cases = { ...c.cases, hale: "aberto" };
         }
+        z.resultVersion ??= z.finalReceipt?.versao || (c.revision22 ? 4 : 3);
         z.schema = 3;
+        c.cargo ??= [];
+        c.mined ??= Math.max(0, z.below - 500 * (z.deals || 0));
+        c.bought ??= 500 * (z.deals || 0);
+        c.dealsDelivered ??= Math.min(z.deals || 0, Math.floor(c.bought / 500));
+        c.deferred ??= [];
+        c.production ??= [];
+        // Só novas campanhas recebem o estoque extra de balanceamento.
+        c.searchReserve ??= z.day === 1 && z.p === 0 ? 16500 : 0;
+        c.searchIntensive ??= false;
+        c.deliveries ??= [];
+        c.savedRations ??= 0;
+        c.demolished ??= [];
+        if (!c.revision22) {
+          c.revision22 = true;
+          if (z.safe) {
+            c.passRequest = z.day;
+            z.safe = false;
+          }
+          if (z.choices.H36 < 2 && z.choices.H37 === undefined)
+            c.parley = { day: z.day - 1, stage: "proposta" };
+          if ([0, 2].includes(z.choices.H37) && z.choices.H38 === undefined)
+            c.parley = { day: z.day - 1, stage: "termos" };
+          if (z.accord && !z.end && c.treaty)
+            c.treaty.due = z.accord = Math.max(z.day, z.accord);
+        }
         c.loads ??= streets.map(() => 0);
+        if (typeof c.order === "number")
+          c.order = { n: c.order, deep: !!z.route };
         c.accounts ??= [];
         c.losses ??= [];
         c.clinic ??= 0;
@@ -270,8 +299,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         else s.sick -= sick;
         c.people[a] -= n;
         if (b != null) c.people[b] += n;
-        for (let g of reason === "ausentes"
-          ? [5, 4, 7, 0, 1, 2, 3, 6]
+        for (let g of ["ausentes", "roubo"].includes(reason)
+          ? [5]
           : [0, 1, 2, 3, 4, 5, 7, 6]) {
           let take = Math.min(n, row[g]);
           row[g] -= take;
@@ -287,11 +316,16 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         for (const i of c.people
           .map((_, i) => i)
           .sort((a, b) =>
-            reason === "ausentes"
+            ["ausentes", "roubo"].includes(reason)
               ? c.groups[b][5] - c.groups[a][5]
               : c.ill[b] - c.ill[a] || c.chill[b] - c.chill[a],
           )) {
-          let take = Math.min(n, c.people[i]);
+          let take = Math.min(
+            n,
+            ["ausentes", "roubo"].includes(reason)
+              ? c.groups[i][5]
+              : c.people[i],
+          );
           if (take) relocate(i, take, null, reason);
           n -= take;
           if (!n) break;
@@ -308,18 +342,95 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         for (let i of path) c.loads[i] += Math.ceil(n / unit);
         return n;
       }
+      function careForPatients(active) {
+        const c = s.city,
+          record = { total: 0, medicine: 0, relic: 0, arcane: 0, sites: {} };
+        function treat(i, limit, type) {
+          if (c.health[i] <= 0) return;
+          const available = c.ill.map((_, j) => j).filter((j) => pathTo(i, j));
+          if (has("SA02") || s.triage)
+            available.sort((a, b) => c.ill[b] - c.ill[a]);
+          for (const j of available) {
+            const n = Math.min(
+              limit,
+              c.ill[j],
+              type === "medicine" ? s.med : Infinity,
+            );
+            if (!n) continue;
+            if (type === "medicine") s.med -= n;
+            c.ill[j] -= n;
+            limit -= n;
+            record[type] += n;
+            record.total += n;
+            record.sites[i] = (record.sites[i] || 0) + n;
+          }
+        }
+        if (active) {
+          if (has("SA05") && c.troops[5] + c.troops[6] >= 4) treat(6, 20, "relic");
+          treat(0, 15, "medicine");
+          treat(3, 12, "medicine");
+          treat(5, 13 + (s.care ? 12 : 0) + (has("SA03") ? 8 : 0), "medicine");
+          const b = facility("B21");
+          if (b?.on && !b.left && ready("B21")) treat(b.i, 12, "medicine");
+        }
+        if (s.arcane) treat(0, 8, "arcane");
+        return record;
+      }
+      function deliverCargo() {
+        const c = s.city;
+        for (const x of c.cargo) {
+          const n = sendCargo(x.origin, 5, x.n);
+          if (!n) continue;
+          const key = x.key || "food";
+          s[key] += n;
+          if (key === "food") s.found += n;
+          x.n -= n;
+          c.deliveries.push({ day: s.day, origin: x.origin, key, amount: n, source: x.source });
+          if (x.source === "deep") s.below += n;
+          if (x.source === "exchange") {
+            c.bought += n;
+            if (!x.n) c.dealsDelivered = (c.dealsDelivered || 0) + 1;
+          }
+        }
+        c.cargo = c.cargo.filter((x) => x.n > 0);
+      }
+      function incoming(origin, n, source, key = "food") {
+        if (!Number.isSafeInteger(n) || n <= 0 || !Object.hasOwn(resource, key)) return;
+        s.city.cargo.push({ origin, n, source, key, day: s.day });
+        s.city.production.push({ origin, key, amount: n, source, day: s.day });
+        deliverCargo();
+      }
+      function pendingEvac(z = s) {
+        return (z.city?.convoys || []).filter(x => x.stage === "em trânsito").reduce((n,x) => n+x.n,0);
+      }
+      function confirmConvoys() {
+        for (const x of s.city.convoys) {
+          if (x.stage !== "em trânsito" || x.due > s.day) continue;
+          const deep = x.to === "Galeria";
+          const open = deep ? s.route && !s.collapse && !s.discard && has("EX01")
+            : s.safe && route(10).cap && s.city.passAccepted;
+          const path = open && pathTo(x.from, deep ? 7 : 9);
+          if (!path) { x.waiting = true; note("Chegada ainda não confirmada • " + x.n + " pessoas"); continue; }
+          // O transporte foi reservado na partida; a chegada apenas verifica a passagem.
+          x.waiting = false; x.stage = "chegada confirmada"; x.arrival = s.day;
+          s.evac += x.n;
+          note(x.n + " pessoas chegaram a " + x.destination);
+        }
+      }
       function depart(n, deep) {
         const c = s.city;
         if (
           (deep && (!s.route || s.collapse || s.discard || !has("EX01"))) ||
           !has("EX06") ||
-          (!deep && !s.safe)
+          (!deep && (!s.safe || !route(10).cap || !c.passAccepted))
         )
           return;
         n = Math.min(n, s.food, s.water, c.shelter);
         for (let i of [2, 8, 3, 4, 5, 0, 6]) {
+          let path = pathTo(i, deep ? 7 : 9, 1);
           let take = ship(
-            pathTo(i, deep ? 7 : 8),
+            path,
+
             Math.min(n, c.people[i]),
             12,
           );
@@ -328,21 +439,42 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             day: s.day,
             from: i,
             to: deep ? "Galeria" : "Dragon Trail",
+            path: [...path],
+            destination: deep ? "Refúgio subterrâneo" : "Acampamento protegido",
             n: take,
             stage: "em trânsito",
+            due: s.day + 1,
           };
           c.convoys.push(entry);
           relocate(i, take, null, "evacuados");
           s.food -= take;
           s.water -= take;
           s.pop -= take;
-          s.evac += take;
           c.shelter -= take;
           n -= take;
-          entry.stage = "chegada confirmada";
-          note(take + " pessoas chegaram por " + entry.to);
+          note(take + " pessoas partiram por " + entry.to + " • chegada a confirmar.");
           if (!n) break;
         }
+      }
+      // Recibo de pão por coorte: primeiro a prioridade legal, depois o rateio.
+      // A soma das porções atribuídas deve ser exatamente a entrega do setor.
+      function foodReceipt(row, amount) {
+        const portions = row.map(() => 0);
+        const preferred = s.fair ? [] : has("AL04") ? [0] : has("AL05") ? [5, 4] : [];
+        for (const g of preferred) {
+          const n = Math.min(amount, Math.ceil(row[g] * ration()));
+          portions[g] += n;
+          amount -= n;
+        }
+        const rest = row.map((n, g) => Math.max(0, n - portions[g]));
+        let weight = sum(rest);
+        for (let g = 0; g < row.length && weight; g++) {
+          const n = Math.round(amount * rest[g] / weight);
+          portions[g] += n;
+          amount -= n;
+          weight -= rest[g];
+        }
+        return portions;
       }
       function distribute(key, demand, enabled, quota = Infinity) {
         const c = s.city,
@@ -375,7 +507,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           const own = Math.min(local[i], need);
           local[i] -= own;
           const delivery = enabled
-            ? ship(pathTo(5, i), Math.min(need - own, s[key], quota), 40)
+            ? sendCargo(5, i, Math.min(need - own, s[key], quota), 40)
             : 0;
           quota -= delivery;
           s[key] -= delivery;
@@ -385,7 +517,36 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             own,
             delivery,
             coverage: need ? (own + delivery) / need : 1,
+            people: c.people[i],
           };
+          if (key === "food") {
+            c.service[i][key].cohorts = foodReceipt(c.groups[i], own + delivery);
+          }
+          if (
+            s.promise &&
+            i === (s.promise.sector ?? 5) &&
+            key === (s.promise.metric ?? "food")
+          ) {
+            const g = s.promise.group === "Mineiros" ? 1 : 0,
+              n = c.groups[i][g],
+              servedHere = own + delivery;
+            const amount = key === "food" ? c.service[i][key].cohorts[g] :
+              c.people[i] ? (servedHere * n) / c.people[i] : 0;
+            c.service[i][key].proof = {
+              group: cohortNames[g],
+              beneficiaries: n,
+              amount,
+              coverage: n
+                ? Math.min(
+                    1,
+                    key === "fuel"
+                      ? servedHere / Math.max(1, need)
+                      : amount / n,
+                  )
+                : 0,
+              status: n ? "apurado" : "sem beneficiários",
+            };
+          }
         }
         return served;
       }
@@ -466,7 +627,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         const external = b === 9,
           deep = b === 7;
         const blocked = external
-          ? !s.truce || !has("EX04")
+          ? (!s.truce && s.city.treaty?.stage !== "contrassinado" && s.city.treaty?.stage !== "retirada confirmada") || !has("EX04") || s.walls[4] <= 0
           : deep
             ? s.collapse || s.discard || !has("EX01")
             : s.walls[gates[i]] <= 0 || (s.fire && b === 4);
@@ -484,7 +645,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           status: blocked ? "Bloqueada" : cap < 100 ? "Restrita" : "Livre",
         };
       }
-      function pathTo(a, b) {
+      function pathTo(a, b, minLoad = 0, loads = s.city.loads) {
         if (a === 1) a = 0;
         if (b === 1) b = 0;
         const queue = [[a, []]],
@@ -494,17 +655,48 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           for (let i = 0; i < streets.length; i++) {
             const r = route(i),
               n = v === r.a ? r.b : v === r.b ? r.a : -1;
-            if (n < 0 || !r.cap || seen.has(n) || n === 9) continue;
+            if (
+              n < 0 ||
+              !r.cap ||
+              r.cap - loads[i] < minLoad ||
+              seen.has(n) ||
+              (n === 9 && b !== 9)
+            )
+              continue;
             seen.add(n);
             queue.push([n, [...path, i]]);
           }
         }
         return null;
       }
+      // Capacidade residual máxima; em empate, o percurso mais curto.
+      function bestPath(a, b, limit = 300, loads = s.city.loads) {
+        let low = 1, high = Math.max(1, Math.min(300, limit)), best = null;
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2), path = pathTo(a, b, mid, loads);
+          if (path) { best = path; low = mid + 1; }
+          else high = mid - 1;
+        }
+        return best;
+      }
+      function sendCargo(a, b, n, unit = 40) {
+        let sent = 0;
+        while (sent < n) {
+          const path = bestPath(a, b, Math.ceil((n - sent) / unit));
+          const moved = ship(path, n - sent, unit);
+          if (!moved) break;
+          sent += moved;
+        }
+        return sent;
+      }
       function moveLimit(a, b) {
         if (a === b || !beds[b] || !beds[a]) return 0;
-        const path = pathTo(a, b),
-          list = s.city.transit;
+        const list = s.city.transit,
+          loads = streets.map((_, i) =>
+            sum(list.filter((x) => x.path.includes(i)).map((x) => x.n)),
+          ),
+          path = bestPath(a, b, 100, loads);
+
         if (!path) return 0;
         return Math.max(
           0,
@@ -527,7 +719,23 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (s.end || s.p < 5) return false;
         const n = moveLimit(a, b);
         if (!n) return false;
-        s.city.transit.push({ a, b, n, path: pathTo(a, b) });
+        s.city.transit.push({
+          a,
+          b,
+          n,
+          path: pathTo(
+            a,
+            b,
+            n,
+            streets.map((_, i) =>
+              sum(
+                s.city.transit
+                  .filter((x) => x.path.includes(i))
+                  .map((x) => x.n),
+              ),
+            ),
+          ),
+        });
         note(n + " moradores aguardam transferência para " + D.NOS[b].nome);
         return true;
       }
@@ -604,22 +812,47 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             note("Trégua comercial confirmada");
           } else note("Trégua suspensa por bloqueio");
         }
+        if (
+          c.passRequest &&
+          s.day > c.passRequest &&
+          has("EX04") &&
+          route(10).cap &&
+          !has("EX07")
+        ) {
+          c.passAccepted = s.day;
+          s.safe = true;
+          delete c.passRequest;
+          note("Garantias recebidas. A Dragon Trail está aberta.");
+        }
+        if (!route(10).cap || has("EX07")) s.safe = false;
+        else if (c.passAccepted) s.safe = true;
+        confirmConvoys();
         if (c.order) {
-          depart(c.order, s.route && !s.safe);
-          delete c.order;
+          const before = s.pop;
+          depart(c.order.n, c.order.deep);
+          c.order.n -= before - s.pop;
+          if (!c.order.n) delete c.order;
+          else note("À espera de passagem • " + c.order.n);
         }
+        const pending = [];
         for (const x of c.transit) {
+          const path = pathTo(x.a, x.b, x.n);
           if (
-            x.path.every((i) => route(i).cap >= x.n) &&
-            c.people[x.a] >= x.n &&
-            space(x.b) - c.people[x.b] >= x.n
+            !path ||
+            c.people[x.a] < x.n ||
+            space(x.b) - c.people[x.b] < x.n
           ) {
-            if (ship(x.path, x.n) !== x.n) continue;
-            relocate(x.a, x.n, x.b, "transferência");
-            note(x.n + " moradores chegaram a " + D.NOS[x.b].nome);
-          } else note("Transferência suspensa • " + D.NOS[x.b].nome);
+            pending.push(x);
+            note("Transferência suspensa • " + D.NOS[x.b].nome);
+            continue;
+          }
+          ship(path, x.n);
+          relocate(x.a, x.n, x.b, "transferência");
+          note(x.n + " moradores chegaram a " + D.NOS[x.b].nome);
         }
-        c.transit = [];
+        c.transit = pending;
+        if (!s.escape) deliverCargo();
+
         for (let i = 0; i < 9; i++) {
           if (!pathTo(5, i)) continue;
 
@@ -677,6 +910,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           served: ratio,
           heat: 1 - cold,
           cured,
+          relic: c.care.relic,
           alive: s.pop,
           dead: s.dead,
           wall: wall(),
@@ -687,7 +921,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return Object.fromEntries(Object.keys(resource).map((k) => [k, s[k]]));
       }
       function night(expected = s.day) {
-        if (expected !== s.day || s.end || event() || used() > capacity())
+        if (expected !== s.day || s.end || event() || (s.pop && used() > capacity()))
           return false;
         const old = s,
           copy = JSON.parse(JSON.stringify(s)),
@@ -711,7 +945,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           transport();
           if (!resolveNight()) return false;
           syncPeople(s);
-          if (s.pop + s.dead + s.evac + (s.missing || 0) !== 3000)
+          if (s.pop + s.dead + s.evac + pendingEvac() + (s.missing || 0) !== 3000)
             throw Error("Censo inconsistente");
           if (
             s.city.groups.some((row, i) => sum(row) !== s.city.people[i]) ||
@@ -730,6 +964,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             };
           for (let k in ledger) {
             let a = ledger[k];
+            const pending = (city) => sum(city.cargo.filter(x => (x.key || "food") === k).map(x => x.n));
+            a.pendingOpen = pending(old.city);
+            a.pendingClose = pending(s.city);
+            a.pendingProduced = sum(s.city.production.slice(old.city.production.length).filter(x => x.key === k).map(x => x.amount));
+            a.pendingReceived = sum(s.city.deliveries.slice(old.city.deliveries.length).filter(x => x.key === k).map(x => x.amount));
+            if (a.pendingOpen + a.pendingProduced - a.pendingReceived !== a.pendingClose)
+              throw Error("Carga em trânsito inconsistente • " + k);
             a.close = s[k];
             if (a.open + a.in - a.out !== a.close) throw Error(k);
           }
@@ -997,7 +1238,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       }
       function capacity() {
         return Math.min(
-          Math.max(0, s.pop - s.sick - sum(s.city.troops)),
+          Math.max(
+            0,
+            s.pop -
+              s.sick -
+              sum(s.city.troops) -
+              (working("shield") ? 20 : 0) -
+              (working("audit") ? 5 : 0) -
+              (s.protect ? 4 : s.conserve || s.arcane ? 3 : 0),
+          ),
           s.escape ? Math.max(180, labor()) : labor(),
         );
       }
@@ -1020,6 +1269,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       }
       const days = { audit: 4, a: 4, b: 5, garden: 5, deep: 7 };
       function lock(k) {
+        if (k === "audit" && countGroups()[7] < 5)
+          return "Faltam cinco agentes";
+        if (
+          k === "shield" &&
+          countGroups()[6] < (s.arcane || s.conserve || s.protect ? 24 : 20)
+        )
+          return "Magos insuficientes";
         if (k === "shield" && (s.city.mageFatigue >= 85 || s.magic < 10))
           return s.magic < 10 ? "Faltam componentes" : "Magos em repouso";
         if (k === "ammo" && s.fire) return "Forja em chamas";
@@ -1027,9 +1283,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (k === "deep" && s.pauseMine) return "Expedição suspensa hoje";
 
         if (k === "trade" && s.pauseTrade) return "Entrega suspensa hoje";
-        if (!pathTo(5, home[k]) && k !== "deep") return "Rota interrompida";
+        if (
+          !pathTo(5, home[k]) &&
+          !["deep", "heal", "b", "search", "garden", "coal", "demo", "rubble"].includes(k)
+        )
+          return "Rota interrompida";
         if (k === "trade" && !route(10).cap) return "Dragon Trail bloqueada";
-        if (s.city.health[home[k]] === 0 && k !== "repair")
+        if (k === "heal" && ![0, 3, 5, 6].some((i) => s.city.health[i] > 0))
+          return "Sem instalação acessível";
+        if (s.city.health[home[k]] === 0 && k !== "repair" && k !== "heal")
           return "Reconstrua o setor";
 
         if (
@@ -1047,7 +1309,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (k === "deep" && !has("EX01")) return "Exige EX01";
         if (k === "trade" && (!has("EX04") || !has("EX05") || !s.truce))
           return "Exige EX05 e trégua comercial";
-        if (k === "demo" && !s.salvage && !has("HA04")) return "Exige HA04";
+        if (k === "demo" && (!has("HA04") || !s.city.lots.includes(false)))
+          return "Exige HA04 e lote livre";
         if (k === "b" && s.day < 11) return "Abre no dia 11";
         return "";
       }
@@ -1057,7 +1320,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           (s.city.clinic ? 45 : s.city.expanded ? 30 : 0) +
           Object.keys(s.city.projects).length * 60 +
           [...new Set(s.tasks)].reduce(
-            (a, k) => a + (working(k) ? jobs[k][1] : 0),
+            (a, k) => a + (working(k) ? jobs[k][1] + (k === "search" && s.city.searchIntensive && s.city.searchReserve > 0 ? 20 : 0) : 0),
             0,
           );
       // Grupos exclusivos do censo inicial. O apoio reflete as entregas de cada noite.
@@ -1128,6 +1391,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         EX05: () => s.truce && has("EX04"),
         EX06: () => s.safe || s.route,
       };
+      function revoltPopulation() {
+        const present = countGroups();
+        return s.support.reduce((a, n, i) => a + (n < 35 ? present[i] : 0), 0);
+      }
       function social(ratio, cold, thirst, deaths, cured) {
         const need = ratio < 0.75,
           crisis = cold > 0.2 || thirst > 0.2;
@@ -1195,7 +1462,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           drift[4] -= 3;
         }
         if (has("FE01") && deaths && pay({ fuel: 5 })) s.hope++;
-        if (has("FE03") && s.promiseResult)
+        if (has("FE03") && s.city.history.some((h) => h.day === s.day && h.promise))
           s.hope += s.promiseResult === "cumprida" ? 1 : -1;
         if (has("FE07") && cured) drift[3]++;
         if (has("FE06") && !working("shield") && !s.intel && pay({ magic: 3 }))
@@ -1204,7 +1471,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         s.unrest =
           s.anger >= 90 &&
           s.trust <= 25 &&
-          s.support.reduce((a, n, i) => a + (n < 35 ? counts[i] : 0), 0) >= 1050
+          s.pop > 0 &&
+           revoltPopulation() >= Math.ceil(s.pop * 0.35)
             ? s.unrest + 1
             : 0;
         if (s.unrest < 2) delete s.ultimatum;
@@ -1315,21 +1583,36 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       }
 
       function event() {
-        if (s.end) return "";
+        if (s.end || !s.pop) return "";
         if (s.p < 5) return "P0" + (s.p + 1);
         if (s.done === s.day) return "";
         let q = s.choices,
           d = s.day;
-        if ([1, 2, 11, 18, 20, 21, 22, 29, 30].includes(d)) return fixed[d];
-
-        if (d === 23 && q.H36 < 2) return "H37";
-        if (d === 24 && [0, 2].includes(q.H37)) return "H38";
         if (s.unrest >= 2 && !s.ultimatum && q.H41 === undefined) return "H41";
+        if (s.collapse && !s.discard && q.S07 === undefined) return "S07";
+        if (s.fire && q.H32 === undefined) return "H32";
+        const meeting = s.city.parley;
+        if (
+          meeting &&
+          has("EX04") &&
+          !has("EX07") &&
+          pathTo(5, 8) &&
+          s.walls[4] > 0
+        ) {
+          if (meeting.stage === "aceita" && q.H37 === undefined) return "H37";
+          if (meeting.stage === "garantias" && q.H38 === undefined)
+            return "H38";
+        }
+        if (d === 30 && q.S18 === undefined) return "S18";
+        const deferred = s.city.deferred.find(id => q[id] === undefined);
+        if (deferred) return deferred;
+        if ([1, 2, 11, 18, 20, 21, 22, 29].includes(d) && q[fixed[d]] === undefined) return fixed[d];
+
         if (s.progress.audit === 4 && q.H21 === undefined && pathTo(5, 2))
           return "H21";
         if (s.progress.deep >= 7 && has("EX01") && q.S03 === undefined)
           return "S03";
-        if (s.collapse && !s.discard && q.S07 === undefined) return "S07";
+
         if (
           has("EX01") &&
           s.validate <= d &&
@@ -1354,14 +1637,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (s.route && has("EX06") && wall() <= 40 && q.S17 === undefined)
           return "S17";
         if (d >= 23 && s.pressure <= 30 && q.S13 === undefined) return "S13";
-        if (s.fire && q.H32 === undefined) return "H32";
+
         if (d >= 23 && Math.min(...s.walls) < 22 && q.H44 === undefined)
           return "H44";
         if (s.qty.demo < 12 && q.H22 === undefined) return "H22";
+        if (q.H24 === undefined && s.city.days.at(-1)?.relic > 0) return "H24";
         const timed = fixed[d];
         return (
           secondary(q, d) ||
-          (timed === "H24" && !s.city.days.at(-1)?.cured ? "" : timed) ||
+          (timed !== "H24" && q[timed] === undefined ? timed : "") ||
           ""
         );
       }
@@ -1429,7 +1713,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         ],
         H04: [{ warm: 1 }, { military: 2 }, {}],
         H05: [{ salvage: 1 }, { warm: 1 }, { trust: 2 }],
-        H09: [{ military: 2 }, { safe: 1 }, { safe: 1 }],
+        H09: [{ military: 2 }, { request: 1 }, { request: 1 }],
         H11: [{ water: -300, trust: 2 }, { close: 1 }, { sick: 8 }],
         H12: [{ fatigue: -8 }, { fatigue: 8 }, { hope: 1 }],
         H14: [{ care: 1 }, { military: 2 }, { trust: 1 }],
@@ -1442,7 +1726,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           { food: 10000, anger: -3 },
         ],
         H22: [{ hope: 1 }, { trust: 1 }, { anger: 1 }],
-        H24: [{ care: 1 }, { sick: -8 }, { trust: -1 }],
+        H24: [{ care: 1 }, { triage: 1 }, { trust: -1 }],
         H27: [{ hope: 1 }, { trust: 1 }, { fatigue: 2 }],
         H28: [{ trust: 3 }, { military: 3, trust: -2 }, { anger: -2 }],
         H29: [{ trust: 2 }, { anger: -3 }, {}],
@@ -1527,10 +1811,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         safe: "Abre negociação de corredor",
         close: "Poços fechados hoje",
         intel: "Confirmar sinais",
-        accord: "Retirada em duas noites se a cidade resistir",
-        surrender: "Capitulação ao anoitecer",
+        accord: "Aguardar assinatura e verificação do campo por batedores",
+        surrender: "Pedir rendição e aguardar entrega das chaves",
         discard: "Fecha a coleta",
-        salvage: "Autoriza desmonte hoje",
+        request: "Solicitar garantias • exige trégua e passagem livre",
+        salvage: "Marcar lote desocupado com HA04",
       };
       function describe(e) {
         return (
@@ -1550,6 +1835,23 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         );
       }
       function allowed(e) {
+        if (e.salvage && lock("demo")) return false;
+        if (
+          (e.surrender || e.accord) &&
+          (!has("EX04") || !pathTo(5, 8) || !s.walls[4])
+        )
+          return false;
+        if (e.leave && s.city.order) return false;
+        for (const [key, job] of Object.entries({
+          startMine: "deep",
+          startGarden: "garden",
+          searchNow: "search",
+          heatNow: "heat",
+          kitchen: "cook",
+          honor: s.truce ? "trade" : "deep",
+          repairNow: "repair",
+        }))
+          if (e[key] && lock(job)) return false;
         if ((e.accord || e.surrender) && has("EX07")) return false;
         if (
           e.leave &&
@@ -1590,6 +1892,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         let e = effects[id]?.[i] || {};
         if (!allowed(e)) return;
         s.choices[id] = i;
+        if (id === "H05" && i === 0 && !s.tasks.includes("demo"))
+          s.tasks.push("demo");
         const cases = s.city.cases;
         if (id === "H07" && i === 0) cases.hale = "aberto";
         if (id === "H13") cases.roubo = i === 0 ? "pendente" : "encerrado";
@@ -1610,6 +1914,20 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           return;
         }
         s.done = s.day;
+        const scheduled = [1,2,11,18,20,21,22,29].includes(s.day) ? fixed[s.day] : null;
+        if (scheduled && scheduled !== id && s.choices[scheduled] === undefined && !s.city.deferred.includes(scheduled))
+          s.city.deferred.push(scheduled);
+        s.city.deferred = s.city.deferred.filter(x => x !== id);
+        if (id === "H09" && i) s.city.passRequest = s.day;
+        if (id === "H36" && i < 2)
+          s.city.parley = { day: s.day, stage: "proposta" };
+        if (id === "H37")
+          s.city.parley = {
+            day: s.day,
+            stage: i === 1 ? "recusada" : "termos",
+          };
+        if (id === "H44" && i === 1)
+          s.city.capitulation = { day: s.day, stage: "proposta" };
         if (id === "H21" && i === 1) s.debt = true;
         if (
           id === "L02" &&
@@ -1618,7 +1936,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           !lock("search")
         )
           s.tasks.push("search");
-        if (id === "L11" && i === 2) s.debt = false;
+        if (id === "L11" && i === 2) s.city.defaulted = s.day;
         if (id === "H41") s.ultimatum = s.day + 1;
         if (id === "H33" && i === 1)
           s.construction = { index: weak(), due: s.day + 1 };
@@ -1633,8 +1951,22 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (id === "S09" && i === 0) s.cease = s.day + 3;
         for (let [k, v] of Object.entries(e)) {
           if (labels[k]) {
-            s[k] = Math.max(0, s[k] + v);
-            if (k === "food") s.found += v;
+            if (k === "food" && id === "H21") {
+              s.city.cargo.push({
+                origin: 2,
+                n: v,
+                source: "Southgate",
+                day: s.day,
+              });
+              note(
+                "Southgate • " +
+                  v +
+                  " porções separadas. Transporte sujeito à capacidade das vias.",
+              );
+            } else {
+              s[k] = Math.max(0, s[k] + v);
+              if (k === "food") s.found += v;
+            }
           } else if (
             [
               "startMine",
@@ -1676,7 +2008,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               proof: [],
             };
           } else if (k === "leave") {
-            s.city.order = Math.min(s.pop - 1, v);
+            s.city.order = {
+              n: Math.min(s.pop - 1, v),
+              deep: !!s.route && !s.safe,
+            };
           } else if (k === "audit") {
             if (!s.tasks.includes(k)) s.tasks.push(k);
           } else if (k === "accord") {
@@ -1717,6 +2052,62 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         for (let k in cost) s[k] -= cost[k];
         return true;
       }
+      function diplomacy(d) {
+        const c = s.city,
+          m = c.parley,
+          open =
+            has("EX04") &&
+            !has("EX07") &&
+            s.walls[4] > 0 &&
+            pathTo(5, 8) &&
+            !s.breach;
+        if (m && m.day <= d && open && s.pressure < 90) {
+          if (m.stage === "proposta") m.stage = "aceita";
+          else if (m.stage === "termos") m.stage = "garantias";
+        }
+        const t = c.treaty;
+        if (
+          t &&
+          t.stage === "assinado" &&
+          open &&
+          ((t.terms === "H38" && m?.stage === "garantias") ||
+            (t.terms === "S12" && s.choices.S11 === 1))
+        ) {
+          t.accepted = d;
+          t.stage = "contrassinado";
+          note("Quendolin devolveu o acordo selado.");
+        }
+        if (t && t.stage === "contrassinado" && d >= t.due && t.accepted < d) {
+          const path = pathTo(5, 9, 2);
+          if (
+            open &&
+            path &&
+            !s.surrender &&
+            countGroups()[7] >= 2 &&
+            s.pressure < 90
+          ) {
+            ship(path, 2);
+            t.scouts = { day: d, route: path, agents: 2 };
+            t.stage = "retirada confirmada";
+            note("Dois batedores confirmaram a retirada pela Dragon Trail.");
+          } else note("Sem confirmação da retirada. O cerco continua.");
+        }
+        const cap = c.capitulation;
+        if (cap && open) {
+          if (cap.stage === "proposta") {
+            cap.stage = "aceita";
+            cap.accepted = d;
+          } else if (
+            cap.stage === "aceita" &&
+            cap.accepted < d &&
+            pathTo(5, 8, 1)
+          ) {
+            ship(pathTo(5, 8, 1), 1);
+            cap.stage = "entregue";
+            note("Os oficiais entregaram as chaves no Pouso do Cobre.");
+          }
+        }
+      }
       function resolveNight() {
         // A escala e o conselho foram validados antes das transferências.
         const t = (k) => working(k) && !(k === "deep" && s.pauseMine),
@@ -1724,10 +2115,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           f = phase(),
           before = s.food,
           report = [];
-        function credit(n) {
-          s.food += n;
-          s.found += n;
-        }
+
         if (t("well") && !s.close) {
           let n = Math.min(
             [2, 3, 5].reduce(
@@ -1757,30 +2145,72 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         )
           depart(600, true);
         if (!s.pop) {
-          s.end = "F08";
           s.sick = 0;
-          note("Noite " + d + " • Retirada concluída.");
-          note(cards.F08[0]);
+          s.tasks = [];
+          s.city.service = s.city.people.map(() => Object.fromEntries(["food","water","fuel"].map(k => [k,{need:0,own:0,delivery:0,coverage:1,people:0}])));
+          if (!pendingEvac()) {
+            s.end = s.evac ? "F08" : "F07";
+            note("Noite " + d + " • Destinos da retirada verificados.");
+            note(cards[s.end][0]);
+          } else if (d >= 30) {
+            s.end = s.city.convoys.some(x => x.stage === "em trânsito" && x.to === "Galeria") ? "F14" : "F05";
+            note("Noite " + d + " • Há pessoas sem chegada confirmada.");
+          } else {
+            note("Noite " + d + " • Aguardando confirmação de " + pendingEvac() + " pessoas.");
+            s.day++;
+          }
           return true;
         }
-        if (has("HA05") && has("HA01") && !s.converted && pay({ copper: 40 })) {
-          s.converted = true;
-          s.fuel += 350;
-          report.push("Uma residência desocupada após indenização");
+        if (s.escape) deliverCargo();
+        if (
+          has("HA05") &&
+          has("HA01") &&
+          !s.converted &&
+          !s.qty.demo &&
+          s.copper >= 40 &&
+          s.city.people[5] >= 30
+        ) {
+          const dst = [0, 2, 3, 4, 6, 8].find(
+            (i) => space(i) - s.city.people[i] >= 30 && pathTo(5, i, 30),
+          );
+          if (dst != null) {
+            ship(pathTo(5, dst, 30), 30);
+            relocate(5, 30, dst, "indenização");
+            s.copper -= 40;
+            s.converted = true;
+            s.fuel += 350;
+            s.city.demolished.push({
+              lot: "D06-ocupado",
+              day: d,
+              dst,
+              people: 30,
+              copper: 40,
+            });
+            report.push(
+              "Trinta moradores indenizados e alojados em " + D.NOS[dst].nome,
+            );
+          }
         }
+
         for (let k of ["search", "coal", "demo", "rubble"])
           if (t(k)) {
             s.qty[k]--;
-            if (k === "search") credit(450);
-            if (k === "coal") s.fuel += 200;
+            if (k === "search") {
+               const bonus = s.city.searchIntensive && s.city.searchReserve > 0 && pay({ fuel: 5 }) ? Math.min(550, s.city.searchReserve) : 0;
+               s.city.searchReserve -= bonus;
+               incoming(5, 450 + bonus, k);
+             }
+            if (k === "coal") incoming(home.coal, 200, "coal", "fuel");
             if (k === "demo") {
-              s.city.lots[11 - s.qty.demo] = true;
-              s.fuel += 350;
-              s.wood += 10;
+              const lot = s.city.lots.indexOf(false);
+              s.city.lots[lot] = true;
+              s.city.demolished.push({ lot, day: d, law: "HA04" });
+              incoming(home.demo, 350, "demo", "fuel");
+              incoming(home.demo, 10, "demo", "wood");
             }
             if (k === "rubble") {
-              s.stone += 15;
-              s.metal++;
+              incoming(home.rubble, 15, "rubble", "stone");
+              incoming(home.rubble, 1, "rubble", "metal");
             }
           }
         for (let k in days)
@@ -1806,28 +2236,33 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 )) === days[k]
               ) {
                 report.push(jobs[k][0] + " • concluído");
-                if (k === "a" || k === "b") credit(k === "a" ? 9000 : 8000);
+                if (k === "a" || k === "b")
+                  incoming(home[k], k === "a" ? 9000 : 8000, k);
               }
             } else if (k === "garden" && pay({ water: 150 })) {
-              credit(750);
+              incoming(5, 750, "garden");
               s.qty.garden--;
             } else if (
               k === "deep" &&
               s.validate <= d &&
               pay({ water: 100, fuel: 30 })
             ) {
-              let n = s.limit ? 750 : 1450;
+              const n = Math.min(
+                s.limit || !has("EX02") ? 750 : 1450,
+                33350 - s.city.mined,
+              );
+              s.city.mined += n;
+              incoming(7, n, "deep");
               if (
                 !s.pauseTrade &&
                 s.pact &&
                 has("EX03") &&
                 pay({ metal: 1, copper: 40 })
               ) {
-                n += 500;
+                incoming(7, 500, "exchange");
                 s.deals = (s.deals || 0) + 1;
               }
-              credit(n);
-              s.below += n;
+
               s.qty.deep--;
               if (s.farm && has("EX02")) s.fuel += 10;
             } else report.push(jobs[k][0] + " sem produção");
@@ -1845,8 +2280,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.fire = false;
           report.push("Oficina restaurada");
         }
-        if (!s.pauseTrade && t("trade") && pay({ copper: 50 })) {
-          credit(1100);
+        const convoy = t("trade") && pathTo(9, 5, 28);
+        if (!s.pauseTrade && convoy && pay({ copper: 50 })) {
+          incoming(9, 1100, "convoy");
+
           s.qty.trade--;
           report.push("Comboio recebido • 1.100 porções por 50 de cobre");
         }
@@ -1930,14 +2367,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         let cold = 1 - burn / demand,
           thirst = 1 - water / s.pop;
         if (s.city.cache != null) {
-          const i = s.city.cache,
-            path = pathTo(5, i);
+          const i = s.city.cache;
           for (const [k, n] of [
             ["food", 100],
             ["water", 100],
             ["fuel", 20],
           ]) {
-            const x = ship(path, Math.min(cacheSize(i, n), s[k]), 40);
+            const x = sendCargo(5, i, Math.min(cacheSize(i, n), s[k]), 40);
             s[k] -= x;
             s.city[k === "food" ? "stock" : k][i] += x;
             if (x < n)
@@ -1971,31 +2407,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           );
         if (ready("B34") && c.people[facility("B34").i] && pay({ water: 10 }))
           cases = Math.max(0, cases - 1);
-        const reachable = c.ill
-          .map((_, i) => i)
-          .filter((i) => pathTo(6, i) && c.health[6] > 0);
-        if (has("SA02") || s.triage)
-          reachable.sort((a, b) => c.ill[b] - c.ill[a]);
-        let cured = 0,
-          limit = t("heal")
-            ? 40 +
-              (c.expanded || ready("B21") ? 12 : 0) +
-              (s.care ? 12 : 0) +
-              (has("SA03") ? 8 : 0) +
-              (has("SA05") ? 20 : 0)
-            : 0;
-        let arcane = s.arcane ? 8 : 0;
-        for (let i of reachable) {
-          let n = Math.min(c.ill[i], s.med, limit);
-          s.med -= n;
-          limit -= n;
-          c.ill[i] -= n;
-          cured += n;
-          let m = Math.min(c.ill[i], arcane);
-          arcane -= m;
-          c.ill[i] -= m;
-          cured += m;
-        }
+        const care = careForPatients(t("heal"));
+        const cured = care.total;
+        c.care = care;
+
         s.sick += cases - cured;
         s.treated += cured;
         illness(s);
@@ -2015,14 +2430,22 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           ratio < 0.55 &&
           !s.missing
         ) {
-          if (s.pop >= 5) {
+          if (countGroups()[5] >= 5) {
             removeResidents(5, "ausentes");
             s.missing = 5;
             s.pop -= 5;
+            report.push("Cinco guardas deixaram os postos");
           }
-          report.push("Cinco guardas deixaram os postos");
         }
-        if (d >= 7 && d < 17 && s.hunger > 32 && !s.theft && ratio < 0.55) {
+
+        if (
+          d >= 7 &&
+          d < 17 &&
+          s.hunger > 32 &&
+          !s.theft &&
+          ratio < 0.55 &&
+          countGroups()[5]
+        ) {
           s.theft = true;
           s.city.cases.roubo = "aberto";
           removeResidents(1, "roubo");
@@ -2036,7 +2459,34 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             s.sick * 0.018 + thirst * 24 + cold * 6 + (ratio < 0.3 ? 12 : 0),
           ),
         );
-        removeResidents(deaths, "óbitos");
+        let remainingDeaths = deaths;
+        for (const [reason, weight, rank] of [
+          ["doença", Math.floor(s.sick * 0.018), (i) => c.ill[i]],
+          [
+            "sede",
+            Math.floor(thirst * 24),
+            (i) => 1 - c.service[i].water.coverage,
+          ],
+          ["frio", Math.floor(cold * 6), (i) => 1 - c.service[i].fuel.coverage],
+          ["fome", ratio < 0.3 ? 12 : 0, (i) => 1 - c.service[i].food.coverage],
+        ]) {
+          let need = Math.min(weight, remainingDeaths);
+          for (const i of c.people
+            .map((_, i) => i)
+            .sort((a, b) => rank(b) - rank(a))) {
+            if (!need) break;
+            const n = Math.min(
+              need,
+              reason === "doença" ? c.ill[i] : c.people[i],
+            );
+            if (n) {
+              relocate(i, n, null, reason);
+              need -= n;
+              remainingDeaths -= n;
+            }
+          }
+        }
+        if (remainingDeaths) removeResidents(remainingDeaths, "complicações");
         s.dead += deaths;
         s.pop -= deaths;
         illness(s);
@@ -2052,12 +2502,12 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         if (s.promise) {
           let p = s.promise;
           const receipt = s.city.service[p.sector ?? 5][p.metric ?? "food"];
-          const delivered = receipt.need
-            ? (receipt.delivery + receipt.own) / s.city.people[p.sector ?? 5]
-            : 0;
-          const score = p.metric === "fuel" ? receipt.coverage : delivered;
-          (p.proof ??= []).push({ day: d, ratio: score, receipt });
-          p.ok = p.ok && score * 100 + 1e-6 >= p.target;
+          const proof = receipt.proof,
+            score = proof.coverage;
+          (p.proof ??= []).push({ day: d, ratio: score, ...proof });
+          p.ok =
+            p.ok && proof.beneficiaries > 0 && score * 100 + 1e-6 >= p.target;
+
           if (!--p.left) {
             s.promiseResult = p.ok ? "cumprida" : "rompida";
             s[p.ok ? "kept" : "broken"]++;
@@ -2101,18 +2551,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             "%. " +
             report.join(" • "),
         );
-        if (s.accord === d && s.city.treaty) {
-          const ok =
-            !has("EX07") &&
-            s.breach === 0 &&
-            !s.surrender &&
-            s.city.treaty.signed < d;
-          s.city.treaty.stage = ok
-            ? "retirada confirmada"
-            : "retirada suspensa";
-          note(s.city.treaty.stage);
-          if (!ok) delete s.accord;
-        }
+        diplomacy(d);
+
         s.end =
           s.lost >= 4
             ? s.collapse && s.below > 5000
@@ -2126,7 +2566,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                   ? "F12"
                   : s.breach >= 2
                     ? "F05"
-                    : s.surrender
+                    : s.city.capitulation?.stage === "entregue"
                       ? "F04"
                       : s.city.treaty?.stage === "retirada confirmada"
                         ? s.choices.H37 === 0
@@ -2139,7 +2579,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             s.end =
               s.coercion >= 6 && s.trust <= 25
                 ? "F03"
-                : s.deals >= 3 && has("EX03")
+                : s.pact && s.city.dealsDelivered >= 3 && s.city.bought >= 1500 && has("EX03")
                   ? "F10"
                   : wall() <= 25
                     ? "F13"
@@ -2199,7 +2639,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             combustível_confirmado: 350 * n,
             madeira_confirmada: 10 * n,
             porções_localizadas: s.progress.audit === 4 ? "12.000" : "nenhuma",
-            autonomia_comida: (s.food / (s.pop * ration())).toFixed(1),
+            autonomia_comida: s.pop ? (s.food / (s.pop * ration())).toFixed(1) : "não aplicável",
             curas_confirmadas: s.treated,
             comida_recuperada: s.found,
             promessas_cumpridas: s.kept,
@@ -2225,7 +2665,10 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               : "",
           )
           .replace(/\{se pessoas isoladas:.*?confirmado.\}/, "")
-          .replace(/\{se houve mortes:.*?nomes.\}/, "")
+          .replace(/\{se houve mortes:.*?nomes.\}/, () => {
+            const n = sum(s.city.losses.filter((x) => x.reason === "frio").map((x) => sum(x.parts)));
+            return n ? "O registro traz " + n + " nomes." : "";
+          })
           .replace(
             /\{se investigação confirmou trajetória histórica: (.*?)\}/,
             s.intel && s.progress.audit === 4 ? "$1" : "",
@@ -2259,6 +2702,35 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.below && "Coleta subterrânea",
         ].filter(Boolean);
       }
+      function legacy() {
+        const stories = {
+          "Muralhas rompidas":
+            "Ao amanhecer, os pedreiros contaram " +
+            s.walls.filter((x) => !x).length +
+            " brecha(s). Antes de erguer uma torre, teriam de abrir passagem entre os escombros.",
+          Coerção:
+            "No arquivo da guarda ficaram as ordens de repressão. As famílias guardaram outra lista, com os nomes de quem as cumpriu.",
+          Evacuação:
+            "Os mensageiros trouxeram recibos de chegada de " +
+            s.evac +
+            " moradores. Maria mandou copiar os nomes para quem ainda buscava parentes.",
+          Luto:
+            "Na Mão de Santo Lou, a leitura dos " +
+            s.dead +
+            " nomes atravessou a troca da guarda.",
+          "Promessas rompidas":
+            "O conselho deixou " +
+            s.broken +
+            " compromisso(s) sem cumprir. Ninguém assinou a ata que os dava por encerrados.",
+          "Coleta subterrânea":
+            "Os mineiros registraram " +
+            s.below.toLocaleString("pt-BR") +
+            " porções entregues pelas galerias. As compras ficaram em outra coluna.",
+        };
+        return consequences()
+          .map((key) => "<p>" + stories[key] + "</p>")
+          .join("");
+      }
       function resumoFinal() {
         if (!s.end) return null;
         const venceu = [
@@ -2274,11 +2746,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         ].includes(s.end);
         return {
           campanha: D.ID,
-          versao: 3,
+          versao: s.resultVersion || 4,
           cerco: {
+            legado: consequences(),
             dias: Math.min(30, s.day),
             presentes: s.pop,
             evacuados: s.evac,
+            transito: pendingEvac(),
             ausentes: s.missing || 0,
             integridade: Math.round(wall()),
             final: s.end,
@@ -2444,6 +2918,37 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           });
         return fullTheme;
       }
+      function musicState() {
+        const n = track();
+        return n === 10
+          ? 10
+          : n === 11
+            ? 11
+            : [6, 7].includes(n)
+              ? 7
+              : [2, 8].includes(n)
+                ? 2
+                : 1;
+      }
+      function musicFor(n) {
+        const file = { 7: "battle", 2: "hunger", 11: "grief", 10: "relief" }[n];
+        return file ? sample(folder + file + ".mp3") : theme();
+      }
+      let musicTimer;
+      function playMusic(n, epoch) {
+        clearTimeout(musicTimer);
+        const last = tracks.musica,
+          ms =
+            last && !s.end
+              ? Math.max(0, 6000 - (audioCtx.currentTime - last.since) * 1000)
+              : 0;
+        if (ms > 0 && last.n !== n)
+          musicTimer = setTimeout(() => {
+            if (epoch === audioEpoch && audioCtx && !document.hidden)
+              loop("musica", n, epoch).catch(() => {});
+          }, ms);
+        else loop("musica", n, epoch).catch(() => {});
+      }
       async function loop(name, n, epoch) {
         if (
           tracks[name]?.n === n &&
@@ -2452,9 +2957,9 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           return;
         const music = name === "musica",
           buffer = music
-            ? await theme()
+            ? await musicFor(n)
             : await sample(folder + "ambiente.mp3"),
-          offset = music ? (n * 10) % (buffer?.duration || 120) : n * 6,
+          offset = music ? 0 : n * 6,
           length = music ? buffer?.duration : 6;
         if (
           !buffer ||
@@ -2487,7 +2992,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         g.gain.value = 0;
         g.gain.linearRampToValueAtTime(music ? 0.69 : 0.45, now + 1.3);
         src.start(now, offset + 0.05);
-        tracks[name] = { src, g, n, depth };
+        tracks[name] = { src, g, n, depth, since: now };
       }
       async function sound(name, channel = "efeitos") {
         if (
@@ -2514,7 +3019,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         let epoch = ++audioEpoch;
         dynamics();
         for (const [name, n] of [
-          ["musica", track()],
+          ["musica", musicState()],
           ["ambiente", district()],
         ]) {
           if (
@@ -2526,11 +3031,13 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 (beds[selected] && !s.city.people[selected])))
           )
             stopTrack(name);
+          else if (name === "musica") playMusic(n, epoch);
           else loop(name, n, epoch).catch(() => {});
         }
       }
       function hush() {
         clearTimeout(returnTimer);
+        clearTimeout(musicTimer);
         clearTimeout(ambienceTimer);
         lastMoment = "";
         quietUntil = 0;
@@ -2541,6 +3048,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         }
         tracks = {};
         loads = {};
+        fullTheme = null;
         mix = {};
         document.removeEventListener("visibilitychange", visibility);
         window.SOM?.tema("musica-mapa");
@@ -2579,7 +3087,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           const c = s.city.days.at(-1);
           sound(
             s.end
-              ? s.day === 31
+              ? ["F01", "F02", "F09", "F10", "F11", "F12"].includes(s.end)
                 ? "trompa-vitoria"
                 : "turno-sino"
               : s.collapse
@@ -2656,6 +3164,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       let layer = 0,
         depth = 0,
         muted = false,
+        previousVolume = null,
         revision = 0,
         conflict = false;
       const layers = [
@@ -2896,7 +3405,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.city.projects[i] ? "Obra • " + s.city.projects[i] + " d" : site(i),
           p ? 100 - s.city.chill[i] + "%" : "—",
           pathTo(5, i) ? "Ligado" : "Isolado",
-          Math.round((s.sick * p) / Math.max(1, s.pop)) + " doentes",
+          s.city.ill[i] + " doentes",
           Math.round(s.city.health[i]) + "%",
           s.support[[7, 5, 2, 1, 4, 0, 3, 6, 2][i]] + "/100",
         ][layer];
@@ -3191,7 +3700,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               s.pop +
               " na cidade • " +
               s.evac +
-              " evacuados • " +
+              " evacuados confirmados • " + pendingEvac() + " em trânsito • " +
               s.dead +
               " mortos • " +
               (s.missing || 0) +
@@ -3214,22 +3723,99 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           "</details>" +
           progressPanel() +
           tip("Hall • " + (s.sync || "Aguardando registro")) +
-          (s.sync === "Pendente" ? btn("retry", "Reenviar resultado") : "")
+          (s.sync === "Pendente" || !saved
+            ? btn("retry", "Salvar e reenviar resultado")
+            : "")
         );
       }
       function whyChoice(e) {
         if (allowed(e)) return "";
+        if (e.salvage) return lock("demo");
+        if (
+          e.startMine ||
+          e.startGarden ||
+          e.searchNow ||
+          e.heatNow ||
+          e.kitchen ||
+          e.honor ||
+          e.repairNow
+        ) {
+          const job = e.startMine
+            ? "deep"
+            : e.startGarden
+              ? "garden"
+              : e.searchNow
+                ? "search"
+                : e.heatNow
+                  ? "heat"
+                  : e.kitchen
+                    ? "cook"
+                    : e.repairNow
+                      ? "repair"
+                      : s.truce
+                        ? "trade"
+                        : "deep";
+          return lock(job) || "Confira a escala de trabalho.";
+        }
         if (e.leave) return "Exige corredor, EX06 e provisões para a saída.";
         if (e.promise) return "Já existe uma promessa em andamento.";
         if (e.renew) return "A assinatura de hoje já foi usada.";
         if (e.accord || e.surrender)
-          return "Revogue EX07 antes de negociar a retirada.";
+          return has("EX07")
+            ? "Revogue EX07 antes de negociar a retirada."
+            : !has("EX04")
+              ? "O conselho precisa conceder o mandato EX04."
+              : "Restabeleça o acesso ao Pouso do Cobre e ao portão.";
+
         return "Estoque insuficiente para esta ordem.";
+      }
+      // A sugestão não promulga leis, não avança o tempo e não gasta recursos.
+      function recommendWork() {
+        if (s.end || s.p < 5) return false;
+        const priority = ["well", "cook", "search", "coal", "heat", "audit", "a",
+          ...(has("EX01") ? ["deep"] : []), ...(has("EX05") ? ["trade"] : []),
+          "garden", "b", "heal", "repair", "ammo", "rubble", "demo"];
+        s.tasks = [];
+        for (const key of new Set(priority)) {
+          if (lock(key)) continue;
+          s.tasks.push(key);
+          if (used() > capacity()) s.tasks.pop();
+        }
+        note("Escala sugerida aplicada • revise as ordens antes da noite");
+        return true;
+      }
+      function intensiveSearch() {
+        if (s.end || s.p < 5 || (!s.city.searchIntensive && (!s.city.searchReserve || !s.qty.search))) return false;
+        const previous = s.city.searchIntensive;
+        s.city.searchIntensive = !previous;
+        if (used() > capacity()) { s.city.searchIntensive = previous; return false; }
+        note("Busca " + (s.city.searchIntensive ? "intensiva • até +550 porções por noite, 20 trabalhadores e 5 combustível adicionais" : "normal"));
+        return true;
+      }
+      function planningAdvice() {
+        const advice = [];
+        if (!has("AL02") && !has("AL03") && s.food < s.pop * 8)
+          advice.push("Ração reduzida (AL02) prolonga o estoque; avalie os efeitos sociais.");
+        if (s.progress.audit < 4 && s.choices.H02 !== undefined)
+          advice.push("Audite Southgate antes de depender do estoque oculto.");
+        if (s.progress.garden < 5)
+          advice.push("Cultivo protegido: cinco noites de preparação e materiais; não é alimento imediato.");
+        if (s.day >= 11 && s.progress.b < 5)
+          advice.push("O depósito das forjas é fonte de uso único.");
+        if (has("EX01") && s.progress.deep < 7)
+          advice.push("A coleta subterrânea exige sete noites e validação.");
+        if (has("EX05"))
+          advice.push("Trocas exigem cobre, trégua, equipe e estrada; conte apenas entregas recebidas.");
+        return "<details open><summary>Planejamento de sobrevivência</summary>" +
+          advice.map(tip).join("") + tip("A escala sugerida preserva a decisão do jogador. Revise defesa, saúde e rotas.") +
+          (s.city.searchReserve && s.qty.search ? tip("Busca intensiva: reserva finita adicional de " + s.city.searchReserve + " porções • +20 trabalhadores e 5 combustível por noite de busca.") +
+          btn("intensive", s.city.searchIntensive ? "Voltar à busca normal" : "Intensificar busca de provisões", "card") : "") +
+          btn("recommend", "Aplicar escala sugerida", "card") + "</details>";
       }
       function help() {
         return (
           title("Como governar") +
-          art("UI01", "Referência visual do mapa") +
+          planningAdvice() + art("UI01", "Referência visual do mapa") +
           "<p>Decida a questão do conselho. Distribua o trabalho e confira a previsão antes de encerrar o dia. O socorro chega em Ches 11.</p><p>As linhas vermelhas marcam rotas bloqueadas. Selecione um bairro para ampliar abrigos ou transferir moradores. A reserva de Southgate exige investigação.</p>" +
           art("UI02", "Referência visual do conselho") +
           "<p>Escolha um ramo do livro. Ouro indica uma lei em vigor. Você pode alternar entre os oito caminhos, com uma assinatura por dia. Uma reforma geralmente requer duas noites.</p>" +
@@ -3254,10 +3840,18 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         } else if (a === "sound") tab = 5;
         else if (a === "mute") {
           muted = !muted;
-          for (const key in controls) controls[key] = muted ? 0 : 40;
+          if (muted) {
+            previousVolume = { ...controls };
+            for (const key in controls) controls[key] = 0;
+          } else Object.assign(controls, previousVolume || { musica: 40, ambiente: 35, efeitos: 55, interface: 40 });
           audioPref();
-        } else if (a === "retry") sendResult();
-        else if (s.end || s.p < 5) return false;
+        } else if (a === "retry") {
+          storeGame();
+          if (saved && !conflict) sendResult();
+          return true;
+        } else if (s.end || s.p < 5) return false;
+        else if (a === "recommend") recommendWork();
+        else if (a === "intensive") intensiveSearch();
         else if (a === "cancelwork") {
           delete s.city.projects[i];
           note("Obra cancelada em " + D.NOS[i].nome);
@@ -3296,6 +3890,8 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
       }
       async function sendResult() {
         if (
+          !saved ||
+          conflict ||
           !window.CONTA ||
           !s.end ||
           s.sync === "Confirmado" ||
@@ -3306,11 +3902,18 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         let current = s;
         current.sync = "Enviando";
         storeGame();
+        if (!saved || conflict) {
+          current.sync = "Pendente";
+          return;
+        }
         try {
-          const r = await CONTA.registrarFim(resumoFinal(), {
-            partida: s.partida,
-            estado: { contaHall: s.contaHall },
-          });
+          const r = await CONTA.registrarFim(
+            current.finalReceipt || resumoFinal(),
+            {
+              partida: s.partida,
+              estado: { contaHall: s.contaHall },
+            },
+          );
           current.sync = r.ok
             ? r.enviado
               ? "Confirmado"
@@ -3495,7 +4098,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         )
           return false;
         if (
-          v.pop + v.dead + v.evac + (v.missing || 0) !== 3000 ||
+          v.pop + v.dead + v.evac + pendingEvac(v) + (v.missing || 0) !== 3000 ||
           !Array.isArray(v.active) ||
           !Array.isArray(v.known) ||
           !v.qty ||
@@ -3533,6 +4136,18 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               a.every((x) => Number.isSafeInteger(x) && x >= 0);
           if (
             !c ||
+            (c.cargo != null &&
+              (!Array.isArray(c.cargo) ||
+                c.cargo.some(
+                  (x) =>
+                    !x ||
+                    (x.key != null && !Object.hasOwn(resource, x.key)) ||
+                    !Number.isSafeInteger(x.n) ||
+                    x.n <= 0 ||
+                    !Number.isInteger(x.origin) ||
+                    x.origin < 0 ||
+                    x.origin > 9,
+                ))) ||
             !c.buildings ||
             typeof c.buildings !== "object" ||
             Object.entries(c.buildings).some(
@@ -3560,6 +4175,11 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             !Array.isArray(c.accounts) ||
             !Array.isArray(c.losses) ||
             !Array.isArray(c.convoys) ||
+            c.convoys.some(x => !x || !Number.isSafeInteger(x.n) || x.n <= 0 ||
+              !["em trânsito","chegada confirmada"].includes(x.stage) ||
+              (x.stage === "em trânsito" && (!Number.isInteger(x.due) || x.due <= x.day ||
+                !Number.isInteger(x.from) || x.from < 0 || x.from > 8 ||
+                !["Galeria","Dragon Trail"].includes(x.to)))) ||
             !valid(c.people, 9) ||
             !valid(c.stock, 9) ||
             !valid(c.water, 9) ||
@@ -3819,7 +4439,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           tag("Guerras Cormyrianas　 /　 Helmlands") +
           "<h1>O Cerco de<br>Hillmarch</h1><p>" +
           D.MANIFESTO.resumo +
-          "</p><p>Distribua o trabalho, decrete leis e mantenha a cidade viva até Ches 11.</p>" +
+          "</p><p>Sem novas fontes, os celeiros duram três dias. Verifique Southgate e prepare o cultivo ou a exploração antes que falte pão. A primeira colheita exige cinco noites de trabalho e água no sexto dia.</p>" +
           (restore
             ? btn(
                 "continue",
@@ -3851,12 +4471,18 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         showNames = true;
         preview = false;
         storeGame();
+        if (saved && s.end && window.CONTA && s.sync === "Pendente")
+          sendResult();
         render();
       }
       function task(k) {
         let [name, cost, desc] = jobs[k],
           why = lock(k),
           active = working(k);
+        if (k === "search" && s.city.searchIntensive && s.city.searchReserve > 0) {
+          cost += 20;
+          desc = "Até +1.000 alimentos • 5 combustível • reserva extra " + s.city.searchReserve;
+        }
         let count = days[k]
           ? " • " + s.progress[k] + "/" + days[k] + " dias"
           : "";
@@ -3911,6 +4537,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             "</p><p>" +
             narrative(s.end) +
             "</p>" +
+            legacy() +
             btn("tab:4", "Ler o Livro do Cerco", "gold full")
           );
         if (id)
@@ -3930,7 +4557,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 let e = effects[id]?.[i] || {};
                 return btn(
                   "choice:" + i,
-                  name + (s.p < 5 ? "" : tip(whyChoice(e) || describe(e))),
+                  name +
+                    (s.p < 5
+                      ? ""
+                      : tip(
+                          whyChoice(e) ||
+                            (id === "H21"
+                              ? "Separar " + e.food + " porções para transporte"
+                              : describe(e)),
+                        )),
                   "card",
                   !allowed(e),
                 );
@@ -3940,6 +4575,32 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         return (
           tag("Conselho de Lioncourt") +
           title("Antes da noite") +
+          (s.day <= 5 || s.food < s.pop * ration() * 3
+            ? tip(
+                "A cozinha distribui o que já existe. A busca normal rende 450 porções; a busca intensiva usa uma reserva finita adicional e mais trabalho. O cultivo leva cinco noites e a galeria exige reconhecimento. Compare o saldo antes de confirmar.",
+              )
+            : "") +
+          (s.city.cargo.length
+            ? tip(
+                "Em trânsito • " +
+                  sum(s.city.cargo.filter((x) => !x.key || x.key === "food").map((x) => x.n)) +
+                  " porções aguardando espaço nas vias.",
+              )
+            : "") +
+          (s.city.order
+            ? tip(
+                "Evacuação pendente • " +
+                  s.city.order.n +
+                  " pessoas. A ordem será reavaliada ao anoitecer.",
+              )
+            : "") +
+          (s.city.parley
+            ? tip(
+                "Negociação com Quendolin • " +
+                  safe(s.city.parley.stage) +
+                  (!has("EX04") ? " • conceda o mandato EX04" : ""),
+              )
+            : "") +
           (s.log.length ? "<p>" + safe(s.log[0][1]) + "</p>" : "") +
           (s.promise
             ? "<p>Compromisso de " +
@@ -3990,7 +4651,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           return (
             council() +
             (s.p === 5 && !s.end
-              ? supply() + stamp() + bar("Medo", s.city.fear)
+              ? planningAdvice() + supply() + stamp() + bar("Medo", s.city.fear)
               : "")
           );
         if (tab === 1)
@@ -4144,7 +4805,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               s.dead +
               " mortos • " +
               s.evac +
-              " evacuados",
+              " evacuados confirmados • " + pendingEvac() + " em trânsito",
           ) +
           groups
             .map((n, i) => bar(n + " (" + countGroups()[i] + ")", s.support[i]))
@@ -4161,14 +4822,64 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
             .join("")
         );
       }
+      function forecast(old) {
+        const delta = s.food - old.food,
+          days = Math.floor(s.food / Math.max(1, Math.ceil(s.pop * ration())));
+        const c = s.city, needs = {
+          food: Math.ceil(s.pop * ration()), water: s.pop,
+          fuel: Math.ceil([350, 420, 520][phase()] * (working("heat") ? (has("HA03") ? 0.7 : 0.8) : 1)),
+          ammo: [80, 110, 160][phase()],
+        };
+        const runway = Object.entries(needs).map(([k, demand]) => {
+          const local = { food: c.stock, water: c.water, fuel: c.fuel }[k];
+          return tip(resource[k] + " • central " + s[k] +
+            (local ? " • local " + sum(local) : "") + " • consumo de referência " + demand +
+            "/noite • " + (demand ? (s[k] / demand).toFixed(1) : "—") +
+            " noites de estoque central sem entradas");
+        }).join("");
+        return (
+          tip(
+            "Pão • saldo da noite " +
+              (delta > 0 ? "+" : "") +
+              delta +
+              " • " +
+              s.food +
+              " porções restantes",
+          ) +
+          tip(
+            "Sem contar entradas futuras, a reserva central de pão cobre " + days +
+              " noite(s). Depósitos únicos e cargas pendentes não são renda garantida.",
+          ) +
+          tip(
+            "Em trânsito • " +
+              sum(s.city.cargo.filter((x) => !x.key || x.key === "food").map((x) => x.n)) +
+              " porções. Galerias • " +
+              s.city.mined +
+              " coletadas, " +
+              s.city.bought +
+              " compradas e recebidas.",
+          ) +
+          runway + tip("Outras cargas em trânsito: " + (Object.keys(resource).filter(k => k !== "food").map(k => [k, sum(c.cargo.filter(x => x.key === k).map(x => x.n))]).filter(([, n]) => n).map(([k,n]) => resource[k] + " " + n).join(" • ") || "nenhuma")) + tip("Referência para as próximas 3–5 noites: estoques locais dependem de acesso e distribuição. Nenhuma carga pendente é contada como recebida.") +
+          (days < 4
+            ? tip(
+                "Risco de fome. Confira auditoria, busca, cultivo, racionamento e comboios. Quatro noites seguidas com menos de 30% da ração normal servida ou menos de 30% da água necessária causam colapso.",
+              )
+            : "")
+        );
+      }
       function report() {
         let old = s;
         try {
           s = JSON.parse(JSON.stringify(old));
-          night();
+          try {
+            if (!night()) return title("Previsão indisponível") + tip("Resolva a questão do conselho e ajuste a escala.") + btn("back", "Rever ordens", "card");
+          } catch {
+            return title("Previsão indisponível") + tip("A simulação não foi concluída. Nenhum saldo foi alterado.") + btn("back", "Rever ordens", "card");
+          }
           return (
             tag("Previsão • noite " + old.day) +
             title("Encerrar o dia?") +
+            forecast(old) +
             "<p>" +
             safe(
               s.log.find((x) =>
@@ -4224,12 +4935,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s = old;
         }
       }
+      const fork = (j) => [0, -0.19, 0.19, -0.22, 0.22, -0.17, 0.17][j],
+        radius = (j) => [12, 20, 20, 29, 29, 38, 38][j];
       function links() {
         const keys = Object.keys(laws);
         function point(k) {
           const i = keys.indexOf(k),
-            a = (Math.floor(i / 7) * Math.PI) / 4 - Math.PI / 2,
-            r = 10 + (i % 7) * 5;
+            a = (Math.floor(i / 7) * Math.PI) / 4 - Math.PI / 2 + fork(i % 7),
+            r = radius(i % 7);
+
           return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r];
         }
         return (
@@ -4250,7 +4964,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                 '" y2="' +
                 v +
                 '" stroke="' +
-                (has(k) ? "#ffdb87" : "#8f8173") +
+                (has(k) && has(parent) ? "#ffdb87" : "#8f8173") +
                 '"/>'
               );
             })
@@ -4275,19 +4989,15 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
               .map((n, i) => {
                 let a = (i * Math.PI) / 4 - Math.PI / 2;
                 return (
-                  '<div class="lawline" style="transform:rotate(' +
-                  a +
-                  'rad)"><i style="width:' +
-                  Math.max(
-                    0,
-                    ...Object.keys(laws)
-                      .slice(i * 7, i * 7 + 7)
-                      .map((k, j) => (has(k) ? ((10 + j * 5) / 41) * 100 : 0)),
-                  ) +
-                  '%"></i></div><div class="branch" style="' +
+                  '<div class="branch" style="' +
                   pos(a, 46) +
                   '">' +
                   n +
+                  " · " +
+                  Object.keys(laws)
+                    .slice(i * 7, i * 7 + 7)
+                    .filter(has).length +
+                  "/7" +
                   "</div>" +
                   Object.keys(laws)
                     .slice(i * 7, i * 7 + 7)
@@ -4303,7 +5013,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
                         (has(k) ? "active " : "") +
                         (law === k ? "sel" : "") +
                         '" style="' +
-                        pos(a, 10 + j * 5) +
+                        pos(a + fork(j), radius(j)) +
                         ";opacity:" +
                         (has(k) || !reason(k) ? 1 : 0.58) +
                         '">' +
@@ -4360,7 +5070,7 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           left = view?.scrollLeft || 0,
           y = view?.scrollTop || 0;
         let locked = s.p < 5 || !!s.end,
-          over = used() > capacity(),
+          over = s.pop > 0 && used() > capacity(),
           id = event();
         let vals = [
           ["Pessoas", s.pop],
@@ -4539,17 +5249,29 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
           s.tasks = s.tasks.includes(k)
             ? s.tasks.filter((x) => x !== k)
             : [...s.tasks, k];
-        if (a === "commit" && night(s.day)) {
+        let committed = false;
+        if (a === "commit") {
+          try { committed = night(s.day); }
+          catch (error) {
+            preview = false;
+            note("Não foi possível resolver esta noite. Nenhum saldo foi alterado. Reveja as ordens.");
+            render();
+            return;
+          }
+        }
+        if (committed) {
           tab = 0;
           selected = -1;
           zoom = 1;
           if (s.end && window.CONTA) {
-            storeGame();
-            sendResult();
+            s.sync = "Pendente";
+            s.finalReceipt = resumoFinal();
           }
         }
         cue(a);
         storeGame();
+        if (a === "commit" && saved && s.sync === "Pendente" && s.end)
+          sendResult();
         render(["job", "target", "plus", "minus", "names"].includes(a));
         if (["reset", "plus", "minus", "place"].includes(a)) {
           const v = root.querySelector(".view"),
@@ -4597,8 +5319,22 @@ CAMPANHAS.parte("cerco-de-hillmarch", {
         distribute,
         ship,
         relocate,
+        careForPatients,
+        diplomacy,
+        depart,
+        pendingEvac,
+        incoming,
+        transport,
+        allowed,
+        effects,
+        musicState,
         stateValid,
         countGroups,
+        foodReceipt,
+        revoltPopulation,
+        recommendWork,
+        intensiveSearch,
+        bestPath,
         track,
         district,
       };

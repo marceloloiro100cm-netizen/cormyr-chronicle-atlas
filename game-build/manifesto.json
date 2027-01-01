@@ -1,6 +1,6 @@
 {
- "versao": "45410f70169b",
- "bytes": 53701456,
+ "versao": "58846a16eb55",
+ "bytes": 56614406,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2432,7 +2432,7 @@
    "bytes": 46782
   },
   "campanhas/cerco-de-hillmarch/cerco.js": {
-   "bytes": 164528
+   "bytes": 194920
   },
   "campanhas/cerco-de-hillmarch/conquistas.js": {
    "bytes": 2437
@@ -2527,11 +2527,23 @@
   "campanhas/cerco-de-hillmarch/media/ambiente.mp3": {
    "bytes": 324524
   },
+  "campanhas/cerco-de-hillmarch/media/battle.mp3": {
+   "bytes": 720620
+  },
   "campanhas/cerco-de-hillmarch/media/brasao.webp": {
    "bytes": 4824
   },
+  "campanhas/cerco-de-hillmarch/media/grief.mp3": {
+   "bytes": 720620
+  },
+  "campanhas/cerco-de-hillmarch/media/hunger.mp3": {
+   "bytes": 720620
+  },
   "campanhas/cerco-de-hillmarch/media/mini.webp": {
    "bytes": 328316
+  },
+  "campanhas/cerco-de-hillmarch/media/relief.mp3": {
+   "bytes": 720620
   },
   "campanhas/cerco-de-hillmarch/media/tema0.mp3": {
    "bytes": 480716
@@ -2720,7 +2732,7 @@
    "bytes": 7236
   },
   "js/ui-hall.js": {
-   "bytes": 24654
+   "bytes": 24732
   },
   "js/ui-indicadores.js": {
    "bytes": 3748

@@ -54,11 +54,20 @@ export function cleanSummary(input,contract=GAME_CONTRACT){
       if(!Number.isSafeInteger(c[key])||c[key]<0||c[key]>max)deny('impossible_result',422);
       siege[key]=c[key];
     }
-    if(!siege.dias||siege.presentes+siege.evacuados+siege.ausentes+out.baixas!==3000||
+    if(c.transito != null && (!Number.isSafeInteger(c.transito)||c.transito<0||c.transito>3000))deny('impossible_result',422);
+    if(c.transito != null) siege.transito=c.transito;
+    if(!siege.dias||siege.presentes+siege.evacuados+siege.ausentes+(siege.transito||0)+out.baixas!==3000||
        !/^F(0[1-9]|1[0-4])$/.test(c.final)||typeof c.final!=='string'||
        out.venceu!==['F01','F02','F03','F08','F09','F10','F11','F12','F13'].includes(c.final)||
        (['F01','F03','F09','F10','F13'].includes(c.final)&&siege.dias!==30)||
-       (c.final==='F08'&&(!siege.evacuados||siege.presentes)))deny('impossible_result',422);
+       (c.final==='F08'&&(!siege.evacuados||siege.presentes||siege.transito)))deny('impossible_result',422);
+    if(out.versao>=4){
+      const known=['Muralhas rompidas','Coerção','Evacuação','Luto','Promessas rompidas','Coleta subterrânea'];
+      if(!Array.isArray(c.legado)||c.legado.length>known.length||c.legado.some(x=>!known.includes(x))||
+         c.legado.includes('Luto')!==(out.baixas>0)||c.legado.includes('Evacuação')!==(siege.evacuados>0)||
+         c.legado.includes('Promessas rompidas')!==(siege.rompidas>0))deny('impossible_result',422);
+      siege.legado=[...new Set(c.legado)];
+    }
     out.cerco={...siege,final:c.final,leis:[...new Set(c.leis)].sort()};
   }
   // Marca ou tropa que o servidor não conhece (jogo mais novo que o site) é ignorada.
