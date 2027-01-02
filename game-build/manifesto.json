@@ -1,6 +1,6 @@
 {
- "versao": "148204ef55c2",
- "bytes": 93470551,
+ "versao": "edd289c9f02c",
+ "bytes": 93477072,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2747,7 +2747,7 @@
    "bytes": 22164
   },
   "css/mapa.css": {
-   "bytes": 26125
+   "bytes": 30542
   },
   "index.html": {
    "bytes": 3695
@@ -2804,7 +2804,7 @@
    "bytes": 8295
   },
   "js/ui-base.js": {
-   "bytes": 24495
+   "bytes": 26566
   },
   "js/ui-batalha.js": {
    "bytes": 82502
@@ -2846,7 +2846,7 @@
    "bytes": 5437
   },
   "js/ui-mundo.js": {
-   "bytes": 8661
+   "bytes": 8595
   },
   "js/ui-ordens.js": {
    "bytes": 20839
@@ -2855,7 +2855,7 @@
    "bytes": 19507
   },
   "js/ui-titulo.js": {
-   "bytes": 18506
+   "bytes": 18605
   }
  }
 }
