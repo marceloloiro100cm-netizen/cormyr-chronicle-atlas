@@ -35,7 +35,7 @@
     const marcar = (cls, i) => { palco.querySelectorAll('.' + cls).forEach(e => e.classList.remove(cls)); if (i) palco.querySelectorAll(`[data-reg="${i}"]`).forEach(e => e.classList.add(cls)); };
     /* O painel fala da região escolhida com um clique (ou Enter): a campanha dela, ou o convite de quem ainda vem */
     const seletor = h('nav', { class: 'mundo-campanhas sem-ficha', 'aria-label': 'Campanhas da região', hidden: true });
-    const lupa = h('div', { class: 'mundo-info sem-ficha', role: 'status' }), info = i => {
+    const leitor = UI.paginar('Informações da campanha', 'mundo-info sem-ficha'), lupa = leitor.el, info = i => {
       const r = M.regioes[i], m = r.campanhas.includes(vez) ? vez : r.campanhas[0]; if (m) { vez = m; aberta = i; }
       seletor.hidden = r.campanhas.length < 2;
       seletor.replaceChildren();
@@ -47,10 +47,9 @@
             seletor.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
           }, 'Campanhas desta região'));
       }
-      lupa.scrollTop = 0;
       if (m) { const T = m, n = CAMPANHAS.lista().filter(x => x.situacao === 'disponivel').indexOf(m); rotulo.textContent = T.botao || 'Iniciar campanha';
-        lupa.replaceChildren(...[h('p', { class: 'mundo-fita' }, h('span', {}, ['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n] ? `${['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n]} campanha` : 'Campanha'), m.etiqueta ? h('b', { class: 'mundo-etiqueta' }, m.etiqueta) : null), m.capa && UI.arte(m.capa) ? h('div', { class: 'mundo-capa', style: { backgroundImage: `url(${UI.arte(m.capa)})` } }) : null, h('h1', { class: 'k-titulo' }, m.nome), h('p', { class: 'mundo-ano' }, `${r.nome}, ${m.anos || ''}`.replace(/, $/, '')), h('p', { class: 'texto' }, T.texto || m.resumo || r.texto), T.fatos ? h('ul', { class: 'mundo-fatos' }, T.fatos.map((f, k) => h('li', {}, ic(['calendario', 'bandeira', 'coroa'][k % 3]), f))) : null].filter(Boolean)); }
-      else lupa.replaceChildren(h('p', { class: 'mundo-fita' }, h('span', {}, 'Outra terra')), h('h1', { class: 'k-titulo' }, r.nome), h('p', { class: 'texto' }, r.texto), h('p', { class: 'mundo-lacre' }, h('i', {}), 'Ainda não escrita'));
+        leitor.conteudo(...[h('p', { class: 'mundo-fita' }, h('span', {}, ['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n] ? `${['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta'][n]} campanha` : 'Campanha'), m.etiqueta ? h('b', { class: 'mundo-etiqueta' }, m.etiqueta) : null), m.capa && UI.arte(m.capa) ? h('div', { class: 'mundo-capa', style: { backgroundImage: `url(${UI.arte(m.capa)})` } }) : null, h('h1', { class: 'k-titulo' }, m.nome), h('p', { class: 'mundo-ano' }, `${r.nome}, ${m.anos || ''}`.replace(/, $/, '')), h('p', { class: 'texto' }, T.texto || m.resumo || r.texto), T.fatos ? h('ul', { class: 'mundo-fatos' }, T.fatos.map((f, k) => h('li', {}, ic(['calendario', 'bandeira', 'coroa'][k % 3]), f))) : null].filter(Boolean)); }
+      else leitor.conteudo(h('p', { class: 'mundo-fita' }, h('span', {}, 'Outra terra')), h('h1', { class: 'k-titulo' }, r.nome), h('p', { class: 'texto' }, r.texto), h('p', { class: 'mundo-lacre' }, h('i', {}), 'Ainda não escrita'));
       btEntrar.hidden = !m; const s = m && JOGO.fichaAuto(m.id); cont.replaceChildren(s ? botao({ id: 'continuar', texto: `Continuar: ${s.data}`, cls: 'largo', dica: `${s.general}, ${s.dif}, ${s.lugares} lugares.`, acao: async () => { await JOGO.escolher(m.id); const c = JOGO.lerVaga('auto'); if (c) UI.transicao(() => JOGO.usar(c)); } }) : '');
       marcar('foco', i); palco.querySelectorAll('.reg-n').forEach(e => e.setAttribute('aria-pressed', e.dataset.reg === i)); };
     async function entrar() {
@@ -73,6 +72,6 @@
     ids.forEach(i => { const r = M.regioes[i]; palco.append(h('button', { type: 'button', class: `reg-n ${r.aberta ? 'aberta' : ''}`, 'data-reg': i, style: r.y > 88 ? { left: r.x + 15 + '%', top: r.y - 1 + '%' } : { left: r.x + '%', top: r.y + (Math.abs(r.giro) > 45 ? 13.5 : r.aberta ? 7.4 : 6.6) + '%' }, 'aria-label': `${r.nome}. ${r.aberta ? (i === 'stonelands' ? 'Tutorial' : r.campanhas.map(m => m.nome).join(' · ')) : M.fechada}`, onpointerenter: () => marcar('mira', i), onfocus: () => marcar('mira', i), onblur: () => marcar('mira'), onclick: () => escolher(i) }, r.aberta ? (i === 'stonelands' ? h('span', { class: 'mundo-etiqueta mundo-tutorial' }, 'Tutorial') : h('span', { class: 'mundo-reg-ponto', 'aria-hidden': 'true' })) : [h('span', { class: 'k-selo' }), h('small', {}, M.fechada)])); });
     svg.addEventListener('pointerover', e => marcar('mira', e.target.getAttribute('data-reg'))); svg.addEventListener('click', e => { const i = e.target.getAttribute('data-reg'); if (i) escolher(i); });
     const el = h('section', { class: 'sem-ficha' }, h('div', { class: 'mundo-lado k-painel' }, h('header', { class: 'mundo-topo' }, botao({ icone: 'retirada', cls: 'redondo', rotulo: 'Voltar ao título', dica: 'Atalho: Esc', acao: () => UI.transicao(() => TELAS.titulo()) }), h('img', { class: 'mundo-marca', src: UI.arte('marca/05_Logo_Horizontal_Transparente'), alt: DADOS.AMBIENTE.logo })), seletor, lupa, h('div', { class: 'mundo-pe' }, cont, btEntrar)), h('div', { class: 'mundo-quadro' }, palco));
-    palco.addEventListener('pointerleave', () => marcar('mira')); UI.tela('mundo', el); UI.avisarMais(el.querySelector('.mundo-lado'), lupa); if (aberta) info(aberta); SOM.tema('musica-mapa');
+    palco.addEventListener('pointerleave', () => marcar('mira')); UI.tela('mundo', el); if (aberta) info(aberta); SOM.tema('musica-mapa');
   };
 })();
