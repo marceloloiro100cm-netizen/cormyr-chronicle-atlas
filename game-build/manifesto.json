@@ -1,6 +1,6 @@
 {
- "versao": "edd289c9f02c",
- "bytes": 93477072,
+ "versao": "299a63cd45a4",
+ "bytes": 93479005,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2726,7 +2726,7 @@
    "bytes": 4319
   },
   "css/estilo.css": {
-   "bytes": 75279
+   "bytes": 77148
   },
   "css/firulas.css": {
    "bytes": 41245
@@ -2747,7 +2747,7 @@
    "bytes": 22164
   },
   "css/mapa.css": {
-   "bytes": 30542
+   "bytes": 30606
   },
   "index.html": {
    "bytes": 3695
