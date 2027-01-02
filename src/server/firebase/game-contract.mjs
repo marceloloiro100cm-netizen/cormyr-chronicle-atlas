@@ -266,6 +266,21 @@ export const GAME_CONTRACT = {
    ]
   },
   {
+   "id": "segunda-prisao",
+   "nome": "A Segunda Prisão",
+   "icone": "grimorio",
+   "escopo": "guerra-dos-goblins",
+   "dica": "Feche o círculo nas Sequoias.",
+   "texto": "A guarda passa de pai para filho.",
+   "todos": [
+    {
+     "campo": "marcas",
+     "op": "tem",
+     "valor": "final-prisao"
+    }
+   ]
+  },
+  {
    "id": "quatro-tigelas",
    "nome": "Quatro Tigelas",
    "icone": "calice",
@@ -2403,6 +2418,7 @@ export const GAME_CONTRACT = {
     "quer-cidade": "O Último Estandarte: “Falta Arabel.” Decidir tudo na cidade",
     "quer-retirada": "O Último Estandarte: “É hora de recuar.” Organizar a retirada das Helmlands",
     "op-nome": "A Caçada: Largar a espada e ler a página em voz alta",
+    "op-prisao": "A Caçada: Fechar a segunda prisão",
     "op-paz": "Papel e Pão: Pedir a Azoun um arrendamento sob proteção real",
     "op-cilada": "Papel e Pão: Romper a trégua e emboscar os emissários",
     "vigia-marcha": "Os Estandartes do Norte: Pôr batedores colados à coluna",
@@ -2474,6 +2490,51 @@ export const GAME_CONTRACT = {
     "reparos-pendentes": "O regresso: Manter as famílias em segurança fora da cidade",
     "sete-pedras": "O que Restou das Sombras: Marcar cada lugar com uma pedra e um nome",
     "sete-relvas": "O que Restou das Sombras: Deixar que a relva cubra",
+    "flores-grodd": "Flores no forro: Pedir ao capelão que procure as famílias",
+    "trilha-resina": "Flores no forro: Examinar a costura com os batedores",
+    "ave-madeira": "A canção do outro lado: Deixar o arqueiro responder",
+    "versos": "A canção do outro lado: Manter silêncio até a troca da guarda",
+    "mapa-bosque": "A clareira proibida: Enviar o mapa aos arquivos de Suzail",
+    "passagem-mata": "A clareira proibida: Marcar uma passagem segura para os feridos",
+    "carta-riacho": "A dobra do papel: Pagar os copistas",
+    "assinaturas": "A dobra do papel: Pedir apenas a assinatura",
+    "desenho-casa": "A casa junto ao riacho: Devolver o original à família élfica",
+    "carta-cofre": "A casa junto ao riacho: Guardar a carta com o registro de casamento",
+    "selo-caca": "A última caçada: Confrontar as listas de serviço",
+    "parentes-elfos": "A última caçada: Ouvir os parentes de Thatoryl",
+    "peticao": "A audiência adiada: Pedir que Tanalasta reabra o processo",
+    "livro-selado": "A audiência adiada: Preservar o livro sem romper o lacre",
+    "onze-nomes": "O juramento: Anotar também os nomes das vítimas",
+    "aviso-rio": "O juramento: Mandar avisar as aldeias",
+    "tres-raizes": "O exílio: Perguntar onde ela se refugiou",
+    "chave-elfa": "O exílio: Perguntar quem recebeu a chave",
+    "resina": "Sangue entre as raízes: Examinar a resina que cobria as marcas",
+    "curandeiros": "Sangue entre as raízes: Procurar os nomes dos curandeiros",
+    "circulo-elfo": "A magia proibida: Copiar o desenho do círculo",
+    "voz-elfa": "A magia proibida: Isolar a voz de Lorelei",
+    "viu-ritual": "O último dia de Lorelei: Conservar a memória no Diário",
+    "cinza-torre": "O que a escama guardou: Devolvê-la aos sobreviventes",
+    "artesaos": "O pássaro sem asas: Mandar uma cópia à Terceira Legião",
+    "ave-guardada": "O pássaro sem asas: Guardar o pássaro para o encontro",
+    "rol-sombras": "Os pecados da Coroa: Identificar os antigos traidores",
+    "vigias-avisados": "Os pecados da Coroa: Copiar os sinais de alerta",
+    "limite-plano": "Mil anos de silêncio: Estudar os limites da prisão",
+    "rua-grodd": "Mil anos de silêncio: Procurar a primeira passagem para Grodd",
+    "caderno-grodd": "A Senhora de Grodd: Fazer circular o relato entre os oficiais",
+    "autor-protegido": "A Senhora de Grodd: Proteger a autoria do caderno",
+    "nomes-praca": "A cidade que morreu: Copiar os nomes da praça",
+    "palavra-irta": "Os filhos da vingança: Pedir licença para ler o relato no conselho",
+    "silencio-irta": "Os filhos da vingança: Manter a conversa em segredo",
+    "portais-menores": "O erro do mago real: Mandar conferir os portais menores",
+    "arautos": "O preço da verdade: Enviar arautos às aldeias",
+    "volume-mortos": "O preço da verdade: Reunir as listas no quartel",
+    "rei-divida": "A consciência de um rei: Pedir que reconheça a dívida da Coroa",
+    "rei-vivos": "A consciência de um rei: Lembrar o dever com os vivos",
+    "lembranca-riacho": "Aquilo que restou: Contar a história da casa junto ao riacho",
+    "lembrou-aldeias": "Aquilo que restou: Perguntar pelos que perderam suas casas",
+    "selo-pronto": "A última volta do selo: Preparar o selo para a Caçada (35 de arcano no confronto)",
+    "recusou-selo": "A última volta do selo: Dispensar os magos e renunciar à prisão",
+    "final-prisao": "Final: A Segunda Prisão",
     "final-nome": "Final: O Nome Devolvido",
     "final-paz": "Final: A Paz dos Inimigos",
     "final-dragoa": "Final: Matador de Dragões",
@@ -4726,6 +4787,19 @@ export const GAME_CONTRACT = {
       {
        "id": "ouvir",
        "nome": "Baixar as armas e perguntar seu nome"
+      },
+      {
+       "id": "conter",
+       "nome": "Fechar a segunda prisão",
+       "marca": "op-prisao"
+      },
+      {
+       "id": "preparar",
+       "nome": "Aguardar os magos e preparar o selo"
+      },
+      {
+       "id": "reservar",
+       "nome": "Voltar com a reserva de arcano"
       }
      ]
     },
@@ -5485,6 +5559,463 @@ export const GAME_CONTRACT = {
        "id": "relva",
        "nome": "Deixar que a relva cubra",
        "marca": "sete-relvas"
+      }
+     ]
+    },
+    "bosque1": {
+     "titulo": "Flores no forro",
+     "atos": [
+      1
+     ],
+     "arte": "helmlands/lorelei-6",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Pedir ao capelão que procure as famílias",
+       "marca": "flores-grodd"
+      },
+      {
+       "id": "seguir",
+       "nome": "Examinar a costura com os batedores",
+       "marca": "trilha-resina"
+      }
+     ]
+    },
+    "bosque2": {
+     "titulo": "A canção do outro lado",
+     "atos": [
+      1
+     ],
+     "arte": "helmlands/lorelei-2",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Deixar o arqueiro responder",
+       "marca": "ave-madeira"
+      },
+      {
+       "id": "seguir",
+       "nome": "Manter silêncio até a troca da guarda",
+       "marca": "versos"
+      }
+     ]
+    },
+    "bosque3": {
+     "titulo": "A clareira proibida",
+     "atos": [
+      1
+     ],
+     "arte": "helmlands/lorelei-4",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Enviar o mapa aos arquivos de Suzail",
+       "marca": "mapa-bosque"
+      },
+      {
+       "id": "seguir",
+       "nome": "Marcar uma passagem segura para os feridos",
+       "marca": "passagem-mata"
+      }
+     ]
+    },
+    "bosque4": {
+     "titulo": "A dobra do papel",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/lorelei-1",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Pagar os copistas",
+       "marca": "carta-riacho"
+      },
+      {
+       "id": "seguir",
+       "nome": "Pedir apenas a assinatura",
+       "marca": "assinaturas"
+      }
+     ]
+    },
+    "bosque5": {
+     "titulo": "A casa junto ao riacho",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/lorelei-3",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Devolver o original à família élfica",
+       "marca": "desenho-casa"
+      },
+      {
+       "id": "seguir",
+       "nome": "Guardar a carta com o registro de casamento",
+       "marca": "carta-cofre"
+      }
+     ]
+    },
+    "bosque6": {
+     "titulo": "A última caçada",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/lorelei-4",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Confrontar as listas de serviço",
+       "marca": "selo-caca"
+      },
+      {
+       "id": "seguir",
+       "nome": "Ouvir os parentes de Thatoryl",
+       "marca": "parentes-elfos"
+      }
+     ]
+    },
+    "bosque7": {
+     "titulo": "A audiência adiada",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/lorelei-5",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Pedir que Tanalasta reabra o processo",
+       "marca": "peticao"
+      },
+      {
+       "id": "seguir",
+       "nome": "Preservar o livro sem romper o lacre",
+       "marca": "livro-selado"
+      }
+     ]
+    },
+    "bosque8": {
+     "titulo": "O juramento",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/lorelei-7",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Anotar também os nomes das vítimas",
+       "marca": "onze-nomes"
+      },
+      {
+       "id": "seguir",
+       "nome": "Mandar avisar as aldeias",
+       "marca": "aviso-rio"
+      }
+     ]
+    },
+    "bosque9": {
+     "titulo": "O exílio",
+     "atos": [
+      2
+     ],
+     "arte": "helmlands/lorelei-1",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Perguntar onde ela se refugiou",
+       "marca": "tres-raizes"
+      },
+      {
+       "id": "seguir",
+       "nome": "Perguntar quem recebeu a chave",
+       "marca": "chave-elfa"
+      }
+     ]
+    },
+    "bosque10": {
+     "titulo": "Sangue entre as raízes",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/lorelei-8",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Examinar a resina que cobria as marcas",
+       "marca": "resina"
+      },
+      {
+       "id": "seguir",
+       "nome": "Procurar os nomes dos curandeiros",
+       "marca": "curandeiros"
+      }
+     ]
+    },
+    "bosque11": {
+     "titulo": "A magia proibida",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/lorelei-9",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Copiar o desenho do círculo",
+       "marca": "circulo-elfo"
+      },
+      {
+       "id": "seguir",
+       "nome": "Isolar a voz de Lorelei",
+       "marca": "voz-elfa"
+      }
+     ]
+    },
+    "bosque12": {
+     "titulo": "O último dia de Lorelei",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/lorelei-10",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Conservar a memória no Diário",
+       "marca": "viu-ritual"
+      },
+      {
+       "id": "seguir",
+       "nome": "Levar a descoberta aos oficiais",
+       "marca": "viu-ritual"
+      }
+     ]
+    },
+    "bosque13": {
+     "titulo": "O que a escama guardou",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/lorelei-12",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Enviar a escama aos magos",
+       "marca": "circulo-elfo"
+      },
+      {
+       "id": "seguir",
+       "nome": "Devolvê-la aos sobreviventes",
+       "marca": "cinza-torre"
+      }
+     ]
+    },
+    "bosque14": {
+     "titulo": "O pássaro sem asas",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/lorelei-2",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Mandar uma cópia à Terceira Legião",
+       "marca": "artesaos"
+      },
+      {
+       "id": "seguir",
+       "nome": "Guardar o pássaro para o encontro",
+       "marca": "ave-guardada"
+      }
+     ]
+    },
+    "bosque15": {
+     "titulo": "Os pecados da Coroa",
+     "atos": [
+      3
+     ],
+     "arte": "helmlands/lorelei-13",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Identificar os antigos traidores",
+       "marca": "rol-sombras"
+      },
+      {
+       "id": "seguir",
+       "nome": "Copiar os sinais de alerta",
+       "marca": "vigias-avisados"
+      }
+     ]
+    },
+    "bosque16": {
+     "titulo": "Mil anos de silêncio",
+     "atos": [
+      4
+     ],
+     "arte": "helmlands/lorelei-13",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Estudar os limites da prisão",
+       "marca": "limite-plano"
+      },
+      {
+       "id": "seguir",
+       "nome": "Procurar a primeira passagem para Grodd",
+       "marca": "rua-grodd"
+      }
+     ]
+    },
+    "bosque17": {
+     "titulo": "A Senhora de Grodd",
+     "atos": [
+      4
+     ],
+     "arte": "helmlands/lorelei-14",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Fazer circular o relato entre os oficiais",
+       "marca": "caderno-grodd"
+      },
+      {
+       "id": "seguir",
+       "nome": "Proteger a autoria do caderno",
+       "marca": "autor-protegido"
+      }
+     ]
+    },
+    "bosque18": {
+     "titulo": "A cidade que morreu",
+     "atos": [
+      4
+     ],
+     "arte": "helmlands/lorelei-15",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Enviar remédios aos descendentes dos sobreviventes",
+       "marca": "circulo-elfo"
+      },
+      {
+       "id": "seguir",
+       "nome": "Copiar os nomes da praça",
+       "marca": "nomes-praca"
+      }
+     ]
+    },
+    "bosque19": {
+     "titulo": "Os filhos da vingança",
+     "atos": [
+      4
+     ],
+     "arte": "helmlands/lorelei-15",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Pedir licença para ler o relato no conselho",
+       "marca": "palavra-irta"
+      },
+      {
+       "id": "seguir",
+       "nome": "Manter a conversa em segredo",
+       "marca": "silencio-irta"
+      }
+     ]
+    },
+    "bosque20": {
+     "titulo": "O erro do mago real",
+     "atos": [
+      4
+     ],
+     "arte": "helmlands/lorelei-13",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Pedir o contrafeitiço",
+       "marca": "circulo-elfo"
+      },
+      {
+       "id": "seguir",
+       "nome": "Mandar conferir os portais menores",
+       "marca": "portais-menores"
+      }
+     ]
+    },
+    "bosque21": {
+     "titulo": "O preço da verdade",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/lorelei-16",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Enviar arautos às aldeias",
+       "marca": "arautos"
+      },
+      {
+       "id": "seguir",
+       "nome": "Reunir as listas no quartel",
+       "marca": "volume-mortos"
+      }
+     ]
+    },
+    "bosque22": {
+     "titulo": "A consciência de um rei",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/lorelei-16",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Pedir que reconheça a dívida da Coroa",
+       "marca": "rei-divida"
+      },
+      {
+       "id": "seguir",
+       "nome": "Lembrar o dever com os vivos",
+       "marca": "rei-vivos"
+      }
+     ]
+    },
+    "bosque23": {
+     "titulo": "Aquilo que restou",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/lorelei-12",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Contar a história da casa junto ao riacho",
+       "marca": "lembranca-riacho"
+      },
+      {
+       "id": "seguir",
+       "nome": "Perguntar pelos que perderam suas casas",
+       "marca": "lembrou-aldeias"
+      }
+     ]
+    },
+    "bosque24": {
+     "titulo": "A última volta do selo",
+     "atos": [
+      4,
+      5
+     ],
+     "arte": "helmlands/lorelei-9",
+     "opcoes": [
+      {
+       "id": "buscar",
+       "nome": "Preparar o selo para a Caçada (35 de arcano no confronto)",
+       "marca": "selo-pronto"
+      },
+      {
+       "id": "seguir",
+       "nome": "Dispensar os magos e renunciar à prisão",
+       "marca": "recusou-selo"
       }
      ]
     }

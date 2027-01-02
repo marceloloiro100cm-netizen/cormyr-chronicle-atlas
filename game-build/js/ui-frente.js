@@ -247,7 +247,96 @@
     redesenhar();return caixa;
   }
   window.MESAFRENTE = { pintar: () => pintar(), ver: k => { sel = k; aba = 'resumo'; pintar(); centrar(k); }, leis: () => telaLeis(), conselho: c => conselho(c), pista: NOMEP, icone: ICR, ordem: ordemTxt, ficha: fichaDe, tropaEl, formar: formarLista, grade: obras, textoObra: id => textoObra(id), iconeObra: o => ICO[F.OBRAS[o].icone] };
-  function telaDiario() { const c = E(); abrir({ titulo: 'Diário da frente', icone: 'livro', moldura: 'papel', cls: 'medio', corpo: h('ol', { class: 'fr-diario' }, c.diario.slice().reverse().map(d => h('li', {}, h('small', {}, X.dataDe(c, d.dia).texto), h('span', {}, d.texto)))) }); }
+  // A reprodução só controla a ilustração. A carta continua aberta até a decisão.
+  const imagemBosque = n => `assets/helmlands/lorelei-${n}.webp`;
+  const arteFrente = id => /^helmlands\/lorelei-\d+$/.test(id) ? 'assets/'+id+'.webp' : arte(id);
+  function ritual() {
+    if(typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
+    const cenas = [
+      [3,'Thatoryl queria construir a casa junto ao riacho. Lorelei pediu seis degraus para os dias de cheia.'],
+      [5,'Os caçadores da Coroa voltaram da floresta. Thatoryl ficou para trás.'],
+      [8,'Anos depois, ferida e sem forças, Lorelei apertou a aliança. “Posso levá-la comigo?”'],
+      [9,'Os elfos traçaram o círculo de Alta Magia. “Podemos salvar sua vida. Sua forma, não.”'],
+      [10,'A primeira escama nasceu junto ao olho. Ela ainda via a mão do mago tremer.'],
+      [11,'Quando tentou respirar, as asas se abriram. As copas das Sequoias se curvaram.'],
+      [12,'A aliança caiu. Lorelei tentou apanhá-la. As garras de Nalavara eram grandes demais.']
+    ];
+    const quieto=UI.reduzido();
+    let pos=0, timer, auto=!quieto;
+    const palco=h('div',{style:{position:'relative',height:'min(49vh,60vw)',background:'#100e0b'}});
+    const legenda=h('p',{'aria-live':'polite',style:{margin:'12px 18px',font:'clamp(16px,2vw,19px)/1.4 Georgia,serif'}});
+    const bot=(texto,onclick)=>h('button',{type:'button',onclick,style:{padding:'10px',background:'#30251e',color:'#ffe5b4',border:'1px solid #886e46',cursor:'pointer'}},texto);
+    const sair=()=>{clearTimeout(timer);d.close();d.remove();};
+    const ant=bot('Voltar',()=>{auto=false;mostrar(pos-1);});
+    const pausa=bot('',()=>{auto=!auto;mostrar(pos===cenas.length-1?0:pos);});
+    const prox=bot('Avançar',()=>{auto=false;pos===cenas.length-1?sair():mostrar(pos+1);});
+    const pular=bot('Pular',sair);
+    const d=h('dialog',{'aria-label':'O último dia de Lorelei',style:{width:'min(92vw,850px)',maxHeight:'94vh',margin:'auto',padding:'0',background:'#17130f',color:'#fff3d6',border:'1px solid #977645',overflow:'auto'}},
+      palco,legenda,h('div',{style:{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'6px',padding:'10px',position:'sticky',bottom:'0',background:'#17130f'}},ant,pausa,prox,pular));
+    function mostrar(i) {
+      clearTimeout(timer);
+      pos=i;
+      const [n,t]=cenas[i];
+      if(palco.lastChild?.dataset.quadro!==String(n)){
+        const foto=h('img',{src:imagemBosque(n),alt:'','data-quadro':n,style:{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',background:'#100e0b'}});
+        if(palco.children.length>1)palco.firstChild.remove();
+        palco.append(foto);
+        if(!quieto)foto.addEventListener('load',()=>foto.animate?.([{opacity:0},{opacity:1}],{duration:850, easing:'ease-out'}),{once:true});
+        if(cenas[i+1])new Image().src=imagemBosque(cenas[i+1][0]);
+      }
+      legenda.textContent=(i+1)+' / '+cenas.length+'   ·   '+t;
+      ant.disabled=!i;
+      if(i===cenas.length-1)auto=false;
+      pausa.textContent=i===cenas.length-1?'Rever':auto?'Pausar':'Reproduzir';
+      prox.textContent=i===cenas.length-1?'Continuar':'Avançar';
+      pular.hidden=i===cenas.length-1;
+      if(auto)timer=setTimeout(()=>{if(d.open)mostrar(i+1);},6200);
+    }
+    const ocultou=()=>{if(document.hidden && auto){auto=false;mostrar(pos);}};
+    document.addEventListener('visibilitychange',ocultou);
+    d.addEventListener('close',()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',ocultou);},{once:true});
+    d.oncancel=e=>{e.preventDefault();sair();};
+    d.onkeydown=e=>e.stopPropagation();
+    document.body.append(d);
+    d.showModal();
+    mostrar(0);
+    prox.focus({preventScroll:true});
+  }
+  function memorias(c) {
+    if(!F.SEQUOIAS)return null;
+    const m=c.marcas, sabe=m['viu-ritual']||c.ato>=4;
+    const capitulos=F.CAPITULOS;
+    const requisitos=[];
+    if(sabe && !m['op-nome']&&!m['op-dragoa']&&!m['op-prisao']){
+      const linha=(ok,t)=>h('li',{},(ok?'✓ ':'○ ')+t);
+      requisitos.push(h('h3',{},'Ouvir Lorelei nas Sequoias'),h('ul',{},
+        linha(m['guardou-pagina'],m['queimou-pagina']?'A página foi queimada. A reconciliação ficou indisponível.':'Guardar ou publicar a página de Tanalasta'),
+        linha(m['deixou-flores'],'Preservar ou restaurar o memorial'),
+        linha(m['perguntou-nome'],'Ouvir Lorelei em Arabel ou na clareira')));
+      if(m['circulo-elfo']||m['limite-plano']||m['selo-pronto']){
+        requisitos.push(h('h3',{},'A segunda prisão'),m['recusou-selo']?h('p',{},'Os magos foram dispensados.'):h('ul',{},
+          linha(m['circulo-elfo'],'Obter o desenho do círculo com os magos ou em Grodd'),
+          linha(m['limite-plano'],'Estudar os limites da prisão em Mil anos de silêncio'),
+          linha(m['selo-pronto'],'Preparar o selo com os magos ou na Caçada'),
+          linha(c.arcano>=35,'Reservar 35 de arcano. Disponível agora: '+Math.floor(c.arcano))));
+      }
+    }
+    return h('details',{style:{margin:'1em'}},h('summary',{style:{cursor:'pointer',fontWeight:'bold'}},sabe?'A memória de Lorelei':'As Sequoias'),
+      sabe&&typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal?botao({texto:'Rever a transformação',icone:'livro',acao:ritual}):null,
+      requisitos,
+      capitulos.map(([nome,central,...extras],i)=>{
+        const ids=[central,...extras].sort((a,b)=>a-b);
+        const lidas=ids.map(n=>'bosque'+n).filter(id=>m[id+':buscar']||m[id+':seguir']);
+        const comprovado=lidas.includes('bosque'+central);
+        if(!lidas.length)return h('p',{},(i+1)+' · Desconhecido');
+        return h('details',{},h('summary',{style:{cursor:'pointer',padding:'6px'}},(i+1)+' · '+nome+' · '+(lidas.length===ids.length?'Arquivo completo':comprovado?'Documentado':lidas.length>1?'Investigado':'Rumor')),
+          lidas.map(id=>{
+            const k=F.CARTAS[id], o=k.opcoes.find(o=>m[id+':'+o.id]);
+            return h('article',{},h('h3',{},k.titulo),h('img',{loading:'lazy',src:arteFrente(k.arte),alt:'',style:{width:'100%'}}),h('p',{},c.memoriaSequoias?.[id]||k.texto),h('strong',{},o.rotulo),h('p',{},o.texto));
+          }));
+      }));
+  }
+  function telaDiario() { const c = E(); abrir({ titulo: 'Diário da frente', icone: 'livro', moldura: 'papel', cls: 'medio', corpo: [memorias(c),h('ol', { class: 'fr-diario' }, c.diario.slice().reverse().map(d => h('li', {}, h('small', {}, X.dataDe(c, d.dia).texto), h('span', {}, d.texto))))] }); }
 
   /* ---------- O tempo ---------- */
   const AVISO = { parado: e => { const x = X.exDe(E(), e.ex); return [`O exército${x ? ' de ' + X.nome(x) : ''} fica parado em ${nomeL(e.em)} por ${dias(e.n)}.`, 'esperar', '']; }, companhia: e => [`${U[e.id].nome}: ${e.ex && X.exDe(E(), e.ex) ? 'com ' + X.nome(X.exDe(E(), e.ex)) : 'à espera em ' + (e.em ? nomeL(e.em) : 'nosso campo') + ', na aba Tropa'}.`, 'medalha', 'bom'], perdeu: e => [U[e.id].adeus || `${U[e.id].nome}: ninguém voltou.`, 'caveira', 'mau'], fonte: e => { const f = (E().fontes || []).find(z => z.id === e.id); return [f ? `${f.nome}: chegaram ${f.n} ${U[f.tropa].nome} em ${nomeL(e.em)}.` : 'Chegou reforço.', 'recrutas', 'bom']; }, pressao: e => [`Movimento em ${F.FRENTES[e.frente].nome}. Uma coluna se junta.`, 'espiar', 'mau'], avistada: e => [`Coluna inimiga perto de ${nomeL(e.em)}.`, 'espiar', 'mau'], cerco: e => [`${nomeL(e.em)} está cercada.`, 'cerco', 'mau'], caiu: e => [`${nomeL(e.em)} caiu.`, 'caveira', 'mau'], tomou: e => [`${nomeL(e.em)} é nossa.`, 'bandeira', 'bom'], resistiu: e => [`A guarnição de ${nomeL(e.em)} resistiu.`, 'defesa', 'bom'], obra: e => [`${F.OBRAS[e.id].nome} pronta em ${nomeL(e.em)}.`, 'oficina', 'bom'], missao: e => [`Pedido de socorro: ${F.CARTAS[e.id].titulo}, em ${nomeL(e.em)}.`, 'pergaminho', ''], leva: () => ['Chegou uma nova leva de recrutas.', 'recrutas', ''], fome: () => ['Acabou a comida da frente.', 'comida', 'mau'], semProvisao: e => [`${X.nome(X.exDe(E(), e.ex) || { general: E().primeiro })} está sem provisões.`, 'comida', 'mau'], pista: e => [`Pista: ${F.PISTAS[e.id].nome}.`, 'espiar', 'bom'], gere: e => [`Agora dá para construir em ${nomeL(e.em)}.`, 'oficina', 'bom'], general: e => [`${D.GENERAIS[e.id].nome} ${e.ex ? 'entrou em campo' : 'está na reserva'}.`, 'general', 'bom'], curado: e => [`${D.GENERAIS[e.general].nome} voltou ao serviço.`, 'hospital', 'bom'], promessa: e => [e.ok ? 'Você cumpriu o que prometeu.' : 'O prazo da sua promessa passou.', 'justica', e.ok ? 'bom' : 'mau'], desfeito: e => [`O exército de ${D.GENERAIS[e.general].nome} foi desfeito.`, 'caveira', 'mau'] };
@@ -279,10 +368,10 @@
     /* Consequências à vista (opção da partida): as mesmas fichas do tutorial, separadas em vitória, derrota e sorte */
     const fichas = l => h('span', { class: 'fr-efeitos' }, l.map(g => h('span', { class: `k-custos ${g.rot ? 'com-rot' : ''}` }, g.rot ? h('b', { class: 'fr-rot' }, g.rot) : null, h('span', { class: 'fr-itens' }, g.itens.map(e => { const el = UI.custo(e.icone, e.t, e.tom); return e.u ? UI.dica(el, () => UI.fichaUnidade(e.u)) : el; })))));
     const lin = ops.map((o, i) => h('button', { type: 'button', class: 'k-opcao', role: 'radio', 'aria-checked': 'false', 'aria-disabled': o.motivo ? 'true' : null, 'data-op': o.i, onclick: () => { if (o.motivo) { SOM.tocar('erro-golpe', .5); return; } s = i; SOM.tocar('selecionar', .5); lin.forEach((b, z) => b.setAttribute('aria-checked', String(z === i))); pe(); }, ondblclick: () => { if (!o.motivo) { s = i; vai(); } } }, h('span', { class: 'op-n' }, o.rotulo), (o.efeitos ? o.nota : nota(o)) ? h('span', { class: 'op-t' }, o.efeitos ? o.nota : nota(o)) : null, o.para && !o.efeitos ? h('span', { class: 'op-t fr-para' }, ic('esperar'), `O exército de ${o.para.nome} fica parado em ${nomeL(o.para.em)} por ${dias(o.para.dias)}.`) : null, o.efeitos ? fichas(o.efeitos) : null, preco(o) ? h('span', { class: 'op-t' }, preco(o)) : null, o.motivo ? h('small', {}, o.motivo) : null));
-    const vai = () => { const q = X.decidir(c, ops.length ? ops[s].i : 0); if (!q) return; j.fechar(); depois(q); }, cx = h('div', { class: 'pe-carta' }), pe = () => cx.replaceChildren(ops.length ? botao({ id: 'ver-mapa', texto: 'Ver no mapa', icone: 'mapa', dica: 'Guarda a missão e mostra o mapa. O dia espera a sua resposta.', acao: () => minimizar(k, j) }) : '', botao({ id: ops.length ? 'assinar' : 'seguir', texto: ops.length ? 'Decidir' : 'Continuar', cls: 'forte', motivo: ops.length && s < 0 ? 'Escolha uma das linhas.' : null, acao: vai })); pe(); const src = k.arte && arte(k.arte);
+    const vai = () => { const q = X.decidir(c, ops.length ? ops[s].i : 0); if (!q) return; j.fechar(); depois(q); }, cx = h('div', { class: 'pe-carta' }), pe = () => cx.replaceChildren(ops.length ? botao({ id: 'ver-mapa', texto: 'Ver no mapa', icone: 'mapa', dica: 'Guarda a missão e mostra o mapa. O dia espera a sua resposta.', acao: () => minimizar(k, j) }) : '', botao({ id: ops.length ? 'assinar' : 'seguir', texto: ops.length ? 'Decidir' : 'Continuar', cls: 'forte', motivo: ops.length && s < 0 ? 'Escolha uma das linhas.' : null, acao: vai })); pe(); const src = k.arte && arteFrente(k.arte);
     /* Onde é a missão e qual exército responde por ela */
     const onde = () => { const x = k.ex && X.exDe(c, k.ex), l = [k.em ? h('span', {}, ic('marcador'), nomeL(k.em)) : null, x ? h('span', {}, ic('general'), `Exército de ${X.nome(x)}`) : null].filter(Boolean); return l.length && ops.length ? h('p', { class: 'fr-onde' }, l) : null; };
-    const j = abrir({ fixo: true, moldura: 'cartao', veu: 'escuro', rotulo: k.titulo, cls: `carta decisao fr-carta ${src ? 'com-arte' : ''} ${k.resposta || k.aviso ? 'resposta' : ''}`, corpo: [src ? h('div', { class: 'k-cartao-arte', style: { '--foco': (D.FOCOS || {})[k.arte] || '50% 35%' } }, h('img', { src, alt: '' })) : null, h('div', { class: 'carta-t' }, k.quem || k.em ? h('p', { class: 'k-sub' }, k.quem || nomeL(k.em)) : k.aviso ? h('p', { class: 'k-sub' }, 'Ninguém chegou a tempo') : null, h('h2', { class: 'k-titulo' }, k.titulo), onde(), h('hr', { class: 'k-divisor' }), par(k.texto), k.resposta && k.efeitos ? fichas(k.efeitos) : null, k.fala ? h('blockquote', { class: 'fr-fala' }, k.fala) : null, ops.length ? h('div', { class: 'k-opcoes', role: 'radiogroup', 'aria-label': 'Escolhas' }, lin) : null)], pe: [cx] }); if (!k.resposta) SOM.tocar(k.aviso ? 'turno-sino' : 'selecionar', .4);
+    const j = abrir({ fixo: true, moldura: 'cartao', veu: 'escuro', rotulo: k.titulo, cls: `carta decisao fr-carta ${src ? 'com-arte' : ''} ${k.resposta || k.aviso ? 'resposta' : ''}`, corpo: [src ? h('div', { class: 'k-cartao-arte', style: { '--foco': (D.FOCOS || {})[k.arte] || '50% 35%' } }, h('img', { src, alt: '' })) : null, h('div', { class: 'carta-t' }, k.quem || k.em ? h('p', { class: 'k-sub' }, k.quem || nomeL(k.em)) : k.aviso ? h('p', { class: 'k-sub' }, 'Ninguém chegou a tempo') : null, h('h2', { class: 'k-titulo' }, k.titulo), onde(), h('hr', { class: 'k-divisor' }), par(k.texto), k.resposta && k.efeitos ? fichas(k.efeitos) : null, k.fala ? h('blockquote', { class: 'fr-fala' }, k.fala) : null, ops.length ? h('div', { class: 'k-opcoes', role: 'radiogroup', 'aria-label': 'Escolhas' }, lin) : null)], pe: [cx] }); if(k.id==='bosque12'&&!k.resposta&&typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal)ritual(); if (!k.resposta) SOM.tocar(k.aviso ? 'turno-sino' : 'selecionar', .4);
   }
   function telaNivel() {
     const c = E(), p = X.melhoriaPendente(c), g = D.GENERAIS[p.general], esp = p.tipo === 'espec';
@@ -304,7 +393,7 @@
       h('div', { class: 'res-esq' }, tipos.map(t => h('div', { class: 'res-l' }, UI.retrato(t), h('div', { class: 'res-t' }, h('b', {}, U[t].nome), h('span', { class: 'k-barra fina res-b', style: { '--v': c[t].fica / c[t].antes, '--w': (c[t].fica - c[t].volta) / c[t].antes } }, h('i', {}))), h('span', { class: 'res-n' }, h('b', {}, num(c[t].fica)), h('small', {}, c[t].perdeu ? `${num(c[t].perdeu)} ${c[t].perdeu === 1 ? 'caiu' : 'caíram'}${c[t].volta ? `, ${num(c[t].volta)} ${c[t].volta === 1 ? 'volta' : 'voltam'}` : ''}` : 'sem baixas')))))) ], pe: [h('div', { class: 'pe-carta' }, manual ? botao({ id: 'manual', texto: 'Lutar à mão', dica: 'Descarta este resultado e joga a mesma batalha. Só uma vez.', acao: () => { j.fechar(); manual(); } }) : null, botao({ id: 'aceitar', texto: 'Continuar', cls: 'forte', acao: () => { j.fechar(); aceitar(); } }))] });
   }
   function telaFim() {
-    const c = E(), e = X.epilogo(c), n = e.numeros, cv = h('canvas', { class: 'brasas' }), par = t => t.split('\n\n').map(p => h('p', {}, p)); const el = h('section', { class: `k-cena ${e.venceu ? 'fim-v' : 'fim-d'} fr-fim` }, h('img', { class: 'k-cena-fundo', src: arte(e.arte), alt: '' }), cv, h('article', { class: 'k-cartao fim-cx' }, h('div', { class: 'carta-t' }, h('header', { class: 'res-topo' }, h('p', { class: 'k-sub' }, `${D.GENERAIS[c.primeiro].nome}, ${D.DIFICULDADES[c.dif].nome}, ${X.dataDe(c).texto}`), h('h1', { class: 'k-titulo' }, e.nome)), h('hr', { class: 'k-divisor' }), h('div', { class: 'fr-epi' }, par(e.texto)), e.legados.length ? h('div', { class: 'fr-legs' }, e.legados.map(l => h('div', {}, ic('medalha'), h('b', {}, l.nome), h('p', {}, l.texto)))) : null, h('h2', { class: 'k-titulo' }, 'O que ficou'), h('div', { class: 'fr-ecos' }, e.ecos.map(q => h('article', {}, h('h4', {}, q.titulo), h('p', {}, q.texto)))),
+    const c = E(), e = X.epilogo(c), n = e.numeros, cv = h('canvas', { class: 'brasas' }), par = t => t.split('\n\n').map(p => h('p', {}, p)); const el = h('section', { class: `k-cena ${e.venceu ? 'fim-v' : 'fim-d'} fr-fim` }, h('img', { class: 'k-cena-fundo', src: arteFrente(e.arte), alt: '' }), cv, h('article', { class: 'k-cartao fim-cx' }, h('div', { class: 'carta-t' }, h('header', { class: 'res-topo' }, h('p', { class: 'k-sub' }, `${D.GENERAIS[c.primeiro].nome}, ${D.DIFICULDADES[c.dif].nome}, ${X.dataDe(c).texto}`), h('h1', { class: 'k-titulo' }, e.nome)), h('hr', { class: 'k-divisor' }), h('div', { class: 'fr-epi' }, par(e.texto)), e.legados.length ? h('div', { class: 'fr-legs' }, e.legados.map(l => h('div', {}, ic('medalha'), h('b', {}, l.nome), h('p', {}, l.texto)))) : null, h('h2', { class: 'k-titulo' }, 'O que ficou'), h('div', { class: 'fr-ecos' }, e.ecos.map(q => h('article', {}, h('h4', {}, q.titulo), h('p', {}, q.texto)))),
       h('dl', { class: 'fichas' }, [['Dias de guerra', num(n.dias)], ['Lugares de pé', `${n.lugares} de ${n.total}`], ['Gente a salvo', `${n.sobrevivencia}%`], ['Batalhas vencidas', `${n.vitorias} de ${n.batalhas}`], ['Obras', num(n.obras)], ['Nomes na lista', num(n.baixas)]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))), h('p', { class: 'nota centro' }, `Há ${F.FINAIS.principais.length} finais e ${F.FINAIS.ecos.length} histórias pequenas. Você viu ${e.ecos.length}.`)), h('div', { class: 'k-cartao-rodape' }, botao({ id: 'titulo', texto: 'Voltar ao título', acao: () => { JOGO.apagarAuto(); UI.transicao(() => TELAS.titulo()); } }), botao({ id: 'outra', texto: 'Outra guerra', cls: 'forte', acao: () => { JOGO.apagarAuto(); UI.transicao(() => TELAS.mundo()); } }))));
     UI.tela('fim', el); TELAS.statusHall?.(el.querySelector('.carta-t'), c); UI.avisarMais(el.querySelector('.fim-cx'), el.querySelector('.carta-t')); TELAS.brasas(cv, { max: 60, roxo: e.venceu ? 0 : .3 }); SOM.tema(null); SOM.tocar(e.venceu ? 'vitoria' : 'derrota', .9);
   }

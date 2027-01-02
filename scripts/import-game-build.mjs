@@ -28,7 +28,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 
 export const GAME_LIMITS=Object.freeze({
-  totalBytes:45*1024*1024,hillmarchMediaBytes:10*1024*1024,hillmarchOstBytes:40*1024*1024,warnBytes:35*1024*1024,fileBytes:3*1024*1024,
+  totalBytes:45*1024*1024,sequoiasBytes:1536*1024,hillmarchMediaBytes:10*1024*1024,hillmarchOstBytes:40*1024*1024,warnBytes:35*1024*1024,fileBytes:3*1024*1024,
   textBytes:2*1024*1024,files:2000,
 });
 /** Só isto sai da pasta do jogo; documentos, testes e ferramentas ficam lá. */
@@ -283,7 +283,11 @@ export function importGameBuild({from,siteRoot,check=false,denied=[],log=()=>{}}
     }catch{problems.push('Índice da OST de Hillmarch inválido');}
   }
   if(ostBytes>GAME_LIMITS.hillmarchOstBytes)problems.push('OST de Hillmarch acima de 40 MiB');
-  if(total-mediaBytes-ostBytes>GAME_LIMITS.totalBytes)problems.push(`Peso demais: ${(total/1048576).toFixed(1)} MB (limite ${GAME_LIMITS.totalBytes/1048576} MB)`);
+  const quadros=files.filter(f=>/^assets\/helmlands\/lorelei-(?:[1-9]|1[0-6])\.webp$/.test(f.path));
+  const sequoiasBytes=quadros.reduce((a,f)=>a+f.bytes,0);
+  if(quadros.length && quadros.length!==16)problems.push('Sequência das Sequoias incompleta');
+  if(sequoiasBytes>GAME_LIMITS.sequoiasBytes)problems.push('Ilustrações das Sequoias acima de 1,5 MiB');
+  if(total-mediaBytes-ostBytes-sequoiasBytes>GAME_LIMITS.totalBytes)problems.push(`Peso demais: ${(total/1048576).toFixed(1)} MB (limite ${GAME_LIMITS.totalBytes/1048576} MB)`);
   for(const {path,bytes} of files){
     const ext=path==='LICENSE'?'txt':extension(path),data=contents.get(path);
     hash.update(path).update('\0').update(data).update('\0');

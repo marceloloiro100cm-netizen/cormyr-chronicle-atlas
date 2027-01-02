@@ -167,7 +167,24 @@
     if (x.via && r.volta) x.via = { de: x.via.para, para: x.via.de, feito: x.via.custo - x.via.feito, custo: x.via.custo }; x.rota = r.rota; return true;
   }
   function parar(c, id) { const x = exDe(c, id); if (x) x.rota = []; }
-  function previsao(c, id, para) { const x = exDe(c, id); if (motivoMarchar(c, x, para)) return null; const r = rotaPara(c, x, para), perigo = r.rota.find(k => hostil(c, k)); return { rota: r.rota, dias: Math.max(1, Math.ceil(r.custo / passo(c, x))), perigo: perigo || null, comida: x.prov }; }
+  function previsao(c, id, para) {
+    const x = exDe(c, id); if (motivoMarchar(c, x, para)) return null;
+    const fim = x.rota.at(-1) || x.via?.para;
+    let r = rotaPara(c, x, para);
+    // Uma ordem já em andamento mantém a rota real, sem supor que o exército voltará pela estrada.
+    if (fim === para) {
+      let de = x.via?.para || x.em, custo = x.via ? x.via.custo - x.via.feito : 0;
+      for (const k of x.rota) { custo += custoDe(c, de, k, x); de = k; }
+      r = { rota: x.rota.slice(), custo, volta: false };
+    }
+    if (!r) return null;
+    const ponta = x.via && (r.volta ? x.via.de : x.via.para);
+    const perigo = [ponta, ...r.rota].filter(Boolean).find(k => hostil(c, k) || c.lugares[k].cerco);
+    // Previsão sem novos combates nem mudanças de abastecimento: o cansaço e a marcha forçada já conhecidos entram na conta.
+    const y = { ...x }; let falta = r.custo, dias = 0;
+    while (falta > 1e-9) { falta -= passo(c, y); dias++; y.fadiga = lim(y.fadiga + 4 + (y.forcada > 0 ? 10 : 0), 0, 100); y.forcada = Math.max(0, (y.forcada || 0) - 1); }
+    return { rota: r.rota, dias: Math.max(1, dias), perigo: perigo || null, comida: x.prov };
+  }
   /* Lugares que se ligam às bases por estrada nossa: é por onde passa a comida e o recruta */
   function ligados(c) { const v = new Set(), f = G.bases.filter(b => c.lugares[b].dono === 0 && !c.lugares[b].cerco); f.forEach(b => v.add(b)); while (f.length) for (const k of VIZ[f.pop()]) if (!v.has(k) && c.lugares[k].dono !== 1 && !c.lugares[k].cerco && !colunasEm(c, k).length && !secreto(c, k)) { v.add(k); f.push(k); } return v; }
 
@@ -297,8 +314,8 @@
     const r=c.cronica || (c.cronica={destinos:{},comandos:{},groddMapa:{visitados:[0]}});
     /* Partidas antigas guardavam uma posição só para toda a frente: ela passa a quem está na Porta */
     if(r.groddMapa.pos!==undefined){const y=c.exercitos.find(x=>!x.via&&x.em==='porta');if(y&&r.groddMapa.pos)y.grodd=r.groddMapa.pos;delete r.groddMapa.pos;}
-    r.identidadeNalavara=!!(m['perguntou-nome']||m['guardou-pagina']||m['resumo-arquivo']||m['queimou-pagina']);
-    r.nalavara=m['op-nome']?'reconciliada':m['op-dragoa']?'morta':m['perguntou-nome']?'identificada':'ativa';
+    r.identidadeNalavara=!!(m['viu-ritual']||m['perguntou-nome']||m['guardou-pagina']||m['resumo-arquivo']||m['queimou-pagina']);
+    r.nalavara=m['op-prisao']?'aprisionada':m['op-nome']?'reconciliada':m['op-dragoa']?'morta':r.identidadeNalavara?'identificada':'ativa';
     r.grodd=m['op-paz']?'tratado':m['op-cilada']?'emboscada':m['op-nome']?'retirada':'em guerra';
     r.arabel=a.dono===1?'ocupada':a.cerco?'cercada':m.reconstruiu?'reconstruída':m['retomou:arabel']?'retomada':'livre';
     for(const g of Object.keys(D.GENERAIS)){
@@ -315,6 +332,9 @@
   function coerente(c,id) {
     const m=c.marcas, a=c.lugares.arabel;
     if (!CARTAS[id]) return false;
+    if(id==='bosque24' && (m['selo-pronto']||m['recusou-selo']))return false;
+    if (CARTAS[id].memoria) return !c.fim && !m['op-prisao'] && !m['op-nome'] && !m['op-dragoa'] && vale(c,CARTAS[id].quando);
+    if (m['op-prisao'] && (/^cacada/.test(id) || ['dragao','resposta-torre','porta'].includes(id))) return false;
     if(id==='wyrvar'&&(c.lugares.redspring.dono!==0||c.lugares.redspring.cerco||!c.lugares.redspring.pop))return false;
     if(id==='mortos'&&!m['baixas-grodd'])return false;
     if(id==='hask'&&(m['hask-morto']||m['hask-vivo']))return false;
@@ -323,6 +343,7 @@
     if(id==='dragao'&&(m['op-nome']||m['op-dragoa']||m['encontro-torre']))return false;
     if(id==='sino'&&(c.lugares.border.dono!==0||!c.marcas['sino-border']))return false;
     if(id==='sino'&&!c.lugares.border.obras.some(o=>o?.id==='sino'&&!o.dano))return false;
+    if(id==='panelas'&&(!a.cerco||!c.colunas.some(q=>q.id===a.cerco.coluna&&!q.via&&q.em==='arabel')))return false;
     if(id==='faxina'&&a.cerco)return false;
     if(id==='lei-fila'&&a.cerco&&!(a.deposito>=.1))return false;
     if(id==='lei-andaime'&&!a.fila.length)return false;
@@ -495,8 +516,34 @@
       if(!coerente(c,a.carta)||c.abertas[a.carta]||c.fila.some(f=>f.carta===a.carta))continue;
       if(!c.vistas[a.carta]||CARTAS[a.carta].repete)por(c,a.carta,a.onde,ev);
     }
-    let soltas = c.dia - c.ultimaCarta >= G.entreCartas ? 1 : 0;
-    for (const id in CARTAS) { const k = CARTAS[id]; if (c.vistas[id] !== undefined || !coerente(c,id) || c.abertas[id] || k.so || !k.quando || !vale(c, k.quando)) continue; if (k.em || k.ja) por(c, id, k.em, ev); else if (soltas) { soltas--; por(c, id, null, ev); } }
+    // O conselho entra na virada. A audiência privada deve preceder a abertura da Caçada.
+    const memoria = id => {
+      if(!F.SEQUOIAS || c.vistas[id]!==undefined || !coerente(c,id))return false;
+      c.vistas[id]=c.dia;
+      c.fila.push({carta:id});
+      ev.push({t:'carta',id});
+      return true;
+    };
+    if(F.SEQUOIAS){
+      if(c.ato===5)memoria('bosque22');
+      if(c.ato===5 || (c.ato===4 && c.diaAto>=16))memoria('bosque24');
+      if(c.ato===2 && c.diaAto>=7)memoria('bosque5');
+    }
+    const pausa=F.SEQUOIAS && c.ato===3 && (c.diaAto===17 || (m['viu-ritual'] && c.dia-m['viu-ritual']<=1));
+    let soltas = !pausa && c.dia - c.ultimaCarta >= G.entreCartas ? 1 : 0;
+    for (const id in CARTAS) { const k = CARTAS[id]; if (k.memoria || c.vistas[id] !== undefined || !coerente(c,id) || c.abertas[id] || k.so || !k.quando || !vale(c, k.quando)) continue; if (k.em || k.ja) por(c, id, k.em, ev); else if (soltas) { soltas--; por(c, id, null, ev); } }
+    if (F.SEQUOIAS && !c.fim) {
+      // Arabel tem prioridade no dia 14. A memória aguarda o encontro, inclusive sob ocupação.
+      if(c.ato===3 && c.diaAto>=17 && m['encontro-torre'] && memoria('bosque12'))return;
+      if(c.ato===4 && c.diaAto>=15 && memoria('bosque19'))return;
+      const ultima=F.SEQUOIAS.reduce((dia,id)=>Math.max(dia,c.vistas[id]||0),-10);
+      if(!c.fila.length && c.dia-ultima>=3){
+        for(const id of F.SEQUOIAS){
+          if(['bosque12','bosque22','bosque24'].includes(id))continue;
+          if(memoria(id))break;
+        }
+      }
+    }
   }
   function por(c, id, em, ev) {
     const k = CARTAS[id]; if(k?.governo&&!coerente(c,id))return; if (!k) throw new Error(`Carta desconhecida: ${id}`); em = em || k.em || null;
@@ -540,7 +587,14 @@
   }
   function cenaAtual(c,f){
     const id=f.carta,k=CARTAS[id],a=c.lugares.arabel,m=c.marcas;
-    if(id==='cacada2'&&m['resumo-arquivo']&&m['perguntou-nome']&&!m['guardou-pagina']&&!m['queimou-pagina'])return {...k,deslocamento:40,opcoes:[...k.opcoes,{id:'aguardar',rotulo:'Aguardar notícias dos arquivos',ef:{agenda:{carta:'cacada2',em:3,onde:'sequoias'}},texto:'O mensageiro voltou a Suzail com a transcrição da conversa.'}]};
+    if(k.memoria && F.RETORNOS){
+      const relato=id==='bosque19'?(m['espelho-irta']?'irta':m['hask-vivo']&&!m['hask-morto']?'hask':null):null;
+      const ecos=(F.RETORNOS[id]||[]).filter(([marca])=>m[marca]).map(([,t])=>t);
+      return {...k,texto:[relato?F.RELATOS[relato]:k.texto,...ecos].join('\n\n')};
+    }
+    const jaSabe=m['viu-ritual']||m['guardou-pagina']||m['queimou-pagina']||m['resumo-arquivo'];
+    const chamar='“Lorelei Alavara!” A dragoa interrompe o movimento das asas. “Quem lhe deu esse nome?” Ao ouvir a resposta, ela baixa a cabeça. “Então ainda conservam alguma coisa que me pertence.”';
+    if(id==='cacada2'&&!m['selo-pronto']&&m['resumo-arquivo']&&m['perguntou-nome']&&!m['guardou-pagina']&&!m['queimou-pagina'])return {...k,deslocamento:40,opcoes:[...k.opcoes,{id:'aguardar',rotulo:'Aguardar notícias dos arquivos',ef:{agenda:{carta:'cacada2',em:3,onde:'sequoias'}},texto:'O mensageiro voltou a Suzail com a transcrição da conversa.'}]};
     if(id==='dragao'){
       if(a.dono===1){
         const base=retaguarda(c),rota=base&&passagem(c,base,'arabel');
@@ -550,27 +604,42 @@
           {id:'socorro',rotulo:'Preparar acolhimento em '+(base?LUG[base].nome:'uma base aliada'),ef:{comida:-30,esperanca:4,pista:'voz-dragoa'},texto:'Os cozinheiros separaram trinta rações na retaguarda. O livro de entradas continua aberto para quem conseguir atravessar.'},
           {id:'relato',rotulo:'Guardar o testemunho para Tanalasta',ef:{pista:'voz-dragoa'},texto:'O escrivão anotou o nome ouvido na praça e deixou uma margem para a resposta dos arquivos.'}
         ];
+        if(jaSabe)opcoes[0]={...opcoes[0],rotulo:'Pedir à resistência que pronuncie o nome de Lorelei'};
         if(!rota){opcoes[1].bloqueio=opcoes[2].bloqueio='A estrada de socorro está bloqueada.';}
         // Índices próprios impedem reaproveitar o clique de uma cena anterior.
         return {...k,quem:'Relato da resistência',arte:'helmlands/queda',deslocamento:10,opcoes,
           texto:'Um mensageiro trouxe notícias de Arabel ocupada. Ao entardecer, a dragoa vermelha pousou na torre do mercado. Os legionários de Grodd recuaram enquanto ela falava das terras élficas e de uma morte encoberta pelos primeiros reis de Cormyr.\n\n“Ouvi o nome Nalavara”, disse ele. “Ela veio cobrar dos Obarskyr uma dívida que atravessou séculos.”'};
       }
       const opcoes=k.opcoes.slice();
+      if(jaSabe)opcoes[0]={...opcoes[0],rotulo:'Pronunciar o nome de Lorelei',texto:chamar};
       if(a.cerco){
         opcoes[1]={...opcoes[1],nota:'O fogo ameaça moradores e muralhas. A tropa não poderá receber socorro de fora.'};
         if(ativa(c,'abrigos')||a.obras.some(o=>o?.id==='abrigo'&&!o.dano))opcoes[2]={...opcoes[2],rotulo:'Conduzir as famílias aos abrigos públicos'};
       }
       const abertura=a.cerco?'Do lado de fora das muralhas, os tambores de Grodd silenciaram. As fileiras abriram passagem. Na praça, as famílias ainda esperavam pela ração da tarde.':m['retomou:arabel']?'Os guardas mal tinham voltado às torres reconquistadas quando viram as asas sobre a estrada.':'';
-      return {...k,opcoes,texto:abertura?abertura+'\n\n'+k.texto:k.texto};
+      const resposta=m.estacas?'“Vi o que fizeram com os mortos de Grodd. Quantos nomes escreveram nas estacas?”':
+        m['levou-pedra']?'“Nem aos mortos vocês deixam a terra. Oito bois para arrancar uma pedra.”':
+        m['deixou-flores']?'“Sei que deixaram as flores onde estavam. Quem lhes ensinou esse cuidado?”':
+        m['enterrou-mortos']?'“Vi a tábua sem nome que ergueram para os meus mortos. Posso lhes dizer o que escrever.”':'';
+      const aldeias=m['aviso-rio']?'Os sentinelas avisados na travessia deram o primeiro alarme. As famílias da margem já chegaram ao abrigo.':m['passagem-mata']?'Os feridos saem pela passagem que você marcou na mata.':'';
+      return {...k,opcoes,texto:[abertura,k.texto,aldeias,resposta].filter(Boolean).join('\n\n')};
     }
     if(id==='oficina-4'&&a.dono!==0){
       const base=retaguarda(c);
       return {...k,opcoes:k.opcoes.map(o=>o.id!=='manter'?o:{...o,bloqueio:base?null:'Sem guarnição livre para receber as armaduras.',ef:{...o.ef,guarn:base?{[base]:{aut:4}}:{}},texto:base?'As quatro armaduras seguiram para '+LUG[base].nome+'. O oficial de guarda conferiu os lacres antes de abrir o portão.':''})};
     }
     if(id==='sino'&&!c.colunas.some(q=>q.em==='border'||VIZ.border.includes(q.em)))return {...k,titulo:'O alarme do posto',texto:'O sino tocou no escuro. A patrulha encontrou um rebanho solto e as marcas de um carro de feno. O cabo ainda esperava a confirmação antes de chamar reforços.',opcoes:[{id:'engano',rotulo:'Confirmar o engano e dispensar a reserva',ef:{legit:1,marca:'alarme-falso'},texto:'Os homens voltaram às camas. No posto, o cabo combinou um segundo toque para confirmar o próximo aviso.'}]};
+    if(id==='panelas')return {...k,opcoes:k.opcoes.map(o=>{if(o.id!=='tocar')return o;const {enfraquece,...ef}=o.ef;return {...o,ef};})};
+    if(id==='faxina'){
+      const resistiu=!!(m['cercou:arabel']||m['caiu:arabel']||m['retomou:arabel']);
+      return {...k,titulo:resistiu?k.titulo:'A cidade em guarda',texto:resistiu?'Myrmeen acompanha os reparos na passagem dos vigias. Os guardas retiram as pedras soltas e conferem os postos de defesa.\n\n“O cerco terminou, mas a guerra não”, diz ela. “Vamos conferir as estradas antes de despachar mais homens. As aldeias precisam saber que Arabel ainda pode socorrê-las.”':'Myrmeen percorre os postos de guarda e confere a lista de patrulhas.\n\n“Os portões estão seguros. É nosso dever mantê-los assim e verificar quais aldeias ainda precisam de auxílio.”',opcoes:k.opcoes.map(o=>({...o,rotulo:'Ajudar Myrmeen a revisar as defesas',texto:'Os guardas limparam a passagem e registraram os reparos necessários. Myrmeen enviou patrulhas para verificar as estradas próximas.'}))};
+    }
     if(id==='conselho-final'){ /* onde o rei senta e a quem vai a tropa dependem de quem tem as cidades */
       const base=retaguarda(c), onde=base?LUG[base].nome:'o acampamento da coluna', destino=c.lugares.eveningstar.dono===0?'eveningstar':a.dono===0&&!a.cerco?'arabel':base;
-      const tr=t=>typeof t==='string'?t.replace('{base}',onde):{...t,texto:t.texto.replace('{base}',onde)};
+      const drag=m['op-prisao']?'Nalavara está presa além do portal.':m['op-nome']?'A reconciliação com Nalavara está registrada.':m['op-dragoa']?'Nalavara foi derrotada.':'Nalavara continua nas Sequoias; ainda precisamos resolver sua ameaça.';
+      const leg=m['op-paz']?'Os oficiais signatários aceitaram a trégua.':m['op-nome']?'A retirada de Grodd foi iniciada.':c.marcha?.estado==='vencida'?'A última marcha da Primeira Legião foi derrotada.':c.frentes.passo.fechada?'A passagem do norte foi fechada; os batedores devem confirmar o que resta das forças de Grodd.':'Ainda há forças de Grodd a considerar; os emissários podem tentar negociar com seus oficiais.';
+      const limpar=t=>t.replace('{base}',onde).replace('Tenho sessenta homens e quatro lugares onde eles fazem falta','Trouxe sessenta cavaleiros para reforçar a frente norte').replace('Vim escolher um. Digam-me o que ainda temos pela frente.','Vim decidir a prioridade das nossas operações. Digam-me quais ameaças ainda existem.').replaceAll('A dragoa continua ali.',drag).replaceAll('A dragoa continua nas Sequoias.',drag).replaceAll('A Primeira Legião ainda obedece a ela. As outras duas passam fome, e há oficiais dispostos a conversar.',leg).replace('E é para cá que eles virão, se ninguém os parar antes.','Arabel precisa permanecer segura, quer haja ou não uma nova ofensiva.').replace('E, se nada disso se sustentar, tiramos a nossa gente daqui. Qual dessas ordens devo assinar?','Podemos concentrar a força contra Nalavara, enviar emissários a Grodd, proteger ou retomar Arabel, ou organizar a retirada. Qual é a prioridade, comandante?');
+      const tr=t=>typeof t==='string'?limpar(t):{...t,texto:limpar(t.texto)};
       return {...k,texto:lista(k.texto).map(tr),opcoes:k.opcoes.map(o=>o.id!=='cidade'||destino==='eveningstar'?o:{...o,nota:o.nota.replace('Eveningstar',destino?LUG[destino].nome:'A reserva'),ef:{...o.ef,guarn:destino?{[destino]:o.ef.guarn.eveningstar}:{}},texto:o.texto.replace('Eveningstar',destino?LUG[destino].nome:'o acampamento')})};
     }
     if(id==='vitoria-estradas')return {...k,texto:k.texto.replace('{lugar}',LUG[(c.marcha||{}).onde||'crag'].nome)};
@@ -596,21 +665,35 @@
     }
     if(id==='lei-fila'&&a.cerco)return {...k,quem:'Cozinhas de Arabel',texto:'O caldo do depósito mal cobre o fundo do caldeirão. Um Marliir, depois de duas horas atrás de uma lavadeira, exige prioridade para as casas que defendem a muralha. A cozinheira estende a concha. “Quem fica sem a sua parte?”'};
     if(id==='desfecho'){
-      const saldo=[m['op-nome']?'Nalavara aceitou o pedido de perdão.':m['op-dragoa']?'Nalavara caiu.':'Nalavara continua viva.',
+      const saldo=[m['op-prisao']?'O selo mantém Nalavara aprisionada.':m['op-nome']?'Nalavara aceitou o pedido de perdão.':m['op-dragoa']?'Nalavara caiu.':'Nalavara continua viva.',
         m['op-paz']?'As legiões signatárias aceitaram a trégua.':m['op-nome']?'Grodd iniciou a retirada.':m['op-cilada']?'A emboscada rompeu as negociações.':'Grodd não assinou a paz.',
         a.dono===1?'Arabel está ocupada.':a.cerco?'Arabel continua cercada.':'Arabel está sob nossa guarda.'];
       saldo.push(balancoMilitar(c));
       if(c.colunas.length)saldo.push('Colunas hostis ainda no mapa: '+c.colunas.length+'.');
       return {...k,texto:'Azoun IV ouviu o balanço da frente norte.\n\n'+saldo.join(' ')+'\n\n“Posso entregar a guarda das estradas às guarnições ou você ainda precisa do comando?”'};
     }
-    if(id==='arquivo'&&!['sequoias:copiar','sequoias:pedra','phelles-relatorio','sabe-nomes','perguntou-nome'].some(z=>m[z])){
-      return {...k,deslocamento:30,titulo:'As anotações da princesa',texto:'Tanalasta cruzou uma lista de caçadores com os registros élficos. Três homens mataram Thatoryl Elian, noivo de Lorelei Alavara. Ferida anos depois, ela foi transformada pela Alta Magia na dragoa Nalavara. A página que explicaria o silêncio da corte ainda está desaparecida.',
+    if(id==='arquivo'&&!['livro-selado','peticao','sequoias:copiar','sequoias:pedra','phelles-relatorio','sabe-nomes','perguntou-nome'].some(z=>m[z])){
+      return {...k,deslocamento:30,titulo:'As anotações da princesa',texto:'Tanalasta cruzou uma lista de caçadores com os registros élficos. A lista confirma que os três caçadores estavam a serviço da Coroa. Quem autorizou o silêncio sobre a morte de Thatoryl? A folha com a ordem desapareceu. Ouvir Lorelei nas Sequoias pode indicar onde procurar.',
         opcoes:[{id:'resumo',rotulo:'Guardar as anotações no diário',ef:{pista:'rei-antigo',diario:'Lorelei tornou-se Nalavara depois da morte de Thatoryl. Falta a ordem original da corte.'},texto:'A princesa guardou os livros abertos para a próxima pista.'}]};
     }
     if(id==='cacada'||id==='cacada2'){
-      const opcoes=k.opcoes.slice();
+      // A nova decisão vem depois de reparar e ouvir, preservando os índices anteriores.
+      const opcoes=k.opcoes.filter(o=>o.id!=='conter');
+      const conter=k.opcoes.find(o=>o.id==='conter');
       if(!m['deixou-flores'])opcoes.push({id:'reparar',rotulo:'Restituir o memorial de Thatoryl',nota:'A guarda acompanhará os artesãos por dois dias.',ef:{material:-40,preso:2,marca:'deixou-flores',agenda:{carta:'cacada2',em:2,onde:'sequoias'}},texto:'Os artesãos assentaram a pedra no centro da clareira. A guarda deixou flores ao pé da inscrição. Nalavara observou em silêncio e abriu caminho para que voltassem.'});
-      if(!m['perguntou-nome'])opcoes.push({id:'ouvir',rotulo:'Baixar as armas e perguntar seu nome',ef:{marca:'perguntou-nome',pista:'voz-dragoa',agenda:{carta:'cacada2',em:2,onde:'sequoias'}},texto:'“Nalavara. Antes, Lorelei. Perguntem a seus reis por Thatoryl.” Ela consentiu em receber os emissários em dois dias.'});
+      if(!m['perguntou-nome'])opcoes.push({id:'ouvir',rotulo:jaSabe?'Baixar as armas e ouvir Lorelei':'Baixar as armas e perguntar seu nome',ef:{marca:'perguntou-nome',pista:'voz-dragoa',agenda:{carta:'cacada2',em:2,onde:'sequoias'}},texto:jaSabe?'“Sabe meu nome. Diga agora o dele.” Você responde. Ela permite que os emissários retornem em dois dias.':'“Nalavara. Antes, Lorelei. Perguntem a seus reis por Thatoryl.” Ela consentiu em receber os emissários em dois dias.'});
+      if(conter){
+        const pode=m['circulo-elfo']&&m['limite-plano']&&!m['recusou-selo'];
+        if(pode&&!m['selo-pronto'])opcoes.push({id:'preparar',rotulo:'Aguardar os magos e preparar o selo',nota:'Dois dias. Reserve 35 de arcano para o retorno.',ef:{preso:2,marca:'selo-pronto',agenda:{carta:'cacada2',em:2,onde:'sequoias'}},texto:'Os magos levam o desenho ao limite da clareira. A última linha só será traçada quando você der a ordem.'});
+        else opcoes.push(conter);
+        if(m['selo-pronto']&&c.arcano<35)opcoes.push({id:'reservar',rotulo:'Voltar com a reserva de arcano',nota:'Retorne em três dias com 35 de arcano.',ef:{agenda:{carta:'cacada2',em:3,onde:'sequoias'}},texto:'O círculo fica sob guarda. Os emissários vão buscar a reserva.'});
+        if(m['selo-pronto']&&m['resumo-arquivo']&&!m['guardou-pagina']&&!m['queimou-pagina']&&m['perguntou-nome'])opcoes.push({id:'aguardar',rotulo:'Aguardar notícias dos arquivos',ef:{agenda:{carta:'cacada2',em:3,onde:'sequoias'}},texto:'O mensageiro voltou a Suzail.'});
+      }
+      const voz=m['rei-divida']?'Azoun entrega o sinete ao escudeiro. “Se ela ouvir, falarei em meu nome.”':m['rei-vivos']?'A escolta deixa um caminho livre para quem quiser depor as armas.':'';
+      const prova=m['ave-guardada']?'O pássaro de madeira range na sua mão. “Thatoryl nunca entalhava duas penas iguais”, murmura Nalavara.':'';
+      const canto=m.versos?'Você recita os versos da ponte. Nalavara canta a resposta do noivo e se cala antes da última palavra.':m['lembrou-aldeias']?'“Perguntou pelas casas que queimei”, diz ela. “Eu me lembro de todas.”':'';
+      const selo=m['recusou-selo']?'O rei olha para a trilha vazia. Os magos foram dispensados.':m['selo-pronto']?'Os magos aguardam sua ordem. O selo exige 35 de arcano.':'';
+      if(voz||prova||canto||selo)return {...k,opcoes,texto:[variante(c,k.texto),voz,prova,canto,selo].filter(Boolean).join('\n\n')};
       return {...k,opcoes};
     }
     return k;
@@ -688,6 +771,10 @@
     const f = daFila(c); if (!f) return null; const ev = []; if (f.aviso || f.lida || f.virada) { c.fila.shift(); return { ev }; }
     const k = cenaAtual(c,f), ops = opcoesDe(c, f); if (!ops.length) { c.fila.shift(); aplicar(c, k.ef || {}, f.x, ev); return { ev }; }
     const q = ops.find(z => z.i === i); if (!q || q.motivo) return null; const fichas = q.efeitos || undefined; if (i === -1) { c.fila.shift(); anotar(c, k.titulo + ' — pedido dispensado por falta de meios.'); return { ev }; } const o = k.opcoes[i-(k.deslocamento||0)]; c.fila.shift();
+    if(k.memoria){
+      c.memoriaSequoias=c.memoriaSequoias||{};
+      c.memoriaSequoias[f.carta]=k.texto;
+    }
     if(f.carta==='arquivo'&&['guardar','publicar'].includes(o.id))anotar(c,'Para chegar a Nalavara sem combate, apresente a página, honre as flores das Sequoias e ouça o nome dela.');
     if(f.carta==='arquivo'&&o.id==='resumo')c.marcas['resumo-arquivo']=c.dia;
     if(f.carta==='dragao')c.marcas['encontro-torre']=c.dia;
@@ -745,7 +832,7 @@
   function verMarcha(c) {
     const M = c.marcha, q = daMarcha(c); if (!q) return null; const ve = !!visivel(c, q), v = M.visto, em = ve ? (q.via ? q.via.de : q.em) : v.em, r = em === 'arabel' ? { rota: [], custo: 0 } : caminho(c, em, 'arabel', null), cerco = ve && !q.via && c.lugares[q.em].cerco && c.lugares[q.em].cerco.coluna === q.id ? { em: q.em, dias: c.lugares[q.em].cerco.dias } : null;
     let t = (ve ? q.espera - (q.via ? q.via.feito / G.marchaInimiga : 0) : 0), de = em; const pontos = (r ? r.rota : []).map(k => { t += custoDe(c, de, k, null) / G.marchaInimiga; de = k; return { em: k, dias: Math.max(1, Math.ceil(t)), muro: c.lugares[k].dono === 0 && c.lugares[k].muro > 0 }; });
-    return { nome: F.OFENSIVA.nome, visivel: ve, em, para: ve && q.via ? q.via.para : ve ? null : v.para, homens: ve ? homens(q.esq) : v.n, n0: M.n0, esq: ve ? q.esq : null, noticia: c.dia - v.dia, espera: ve ? q.espera : 0, cerco, pontos: em === 'arabel' ? [] : [{ em, dias: 0, muro: false }].concat(pontos), chegada: pontos.length ? pontos[pontos.length - 1].dias : 0 };
+    return { nome: F.OFENSIVA.nome, visivel: ve, em, para: ve && q.via ? q.via.para : ve ? null : v.para, homens: ve ? homens(q.esq) : v.n, n0: M.n0, esq: ve ? q.esq : null, noticia: c.dia - v.dia, espera: ve ? q.espera : 0, cerco, pontos: em === 'arabel' ? [] : [{ em, dias: 0, muro: false }].concat(pontos), bloqueada: !r, chegada: !r ? null : pontos.length ? pontos[pontos.length - 1].dias : 0 };
   }
   /* Vigias: dois passos em volta do que é nosso, três com torre de vigia */
   function vistos(c) { const mais = DIP && DIP.bonus(c, 'vista') ? 1 : 0, v = {}, por = (id, n) => { let b = [id]; v[id] = true; for (; n > 0; n--) { const p = []; b.forEach(k => VIZ[k].forEach(z => { if (!v[z]) { v[z] = true; p.push(z); } })); b = p; } }; for (const k of IDS) { const l = c.lugares[k]; if (l.dono === 0 && (l.gere || homens(l.guarn))) por(k, (l.obras.some(o => o && !o.dano && OB[o.id].vigia) ? 2 : 1) + mais); } c.exercitos.forEach(x => por(x.via ? x.via.para : x.em, 1 + (mods(c, x.general).batedor || 0))); return v; }
@@ -1119,8 +1206,26 @@
     else if(m['mago-salvo'])linhas.push('Vangerdahast entregou a Tanalasta o registro da expedição. Entre as páginas havia pó de ferro das galerias.');
     else if(m['mago-sumiu'])linhas.push('Vangerdahast não tinha voltado quando a guerra terminou. Ninguém o declarou morto. Em Wyvernwatch, a guarda ainda troca a corda do arco a cada lua.');
     if(m.reconstruiu)linhas.push('Os cadernos da reconstrução de Arabel começam com os nomes das famílias que voltaram.');
-    const n=Object.keys(m).filter(k=>k.startsWith('venceu-flagelo')).length, viva=!m['op-nome']&&!m['op-dragoa'], fugiu=['perdida','retirada'].includes(c.fim&&c.fim.rota);
+    const n=Object.keys(m).filter(k=>k.startsWith('venceu-flagelo')).length, viva=!m['op-prisao']&&!m['op-nome']&&!m['op-dragoa'], fugiu=['perdida','retirada'].includes(c.fim&&c.fim.rota);
     /* O que ficou da pergunta do rei no começo do ato V, e da dragoa */
+    if(m['lembranca-riacho'])linhas.push('O desenho dos seis degraus ficou guardado com os mapas da campanha.');
+    if(m['palavra-irta'])linhas.push('A ata conservou a pergunta das famílias de Grodd. Os nomes das crianças ficaram de fora.');
+    if(m['silencio-irta'])linhas.push('Os intérpretes devolveram as folhas em branco. Nenhuma família pôde ser identificada pelo relato.');
+    if(F.SEQUOIAS){
+      const anel=m['op-nome']?'Antes de partir, Lorelei pediu a Azoun que deixasse a aliança aos pés do memorial. Ao amanhecer havia duas flores brancas junto ao ouro.':
+        m['op-prisao']?'Do outro lado do selo, uma garra desenhou um círculo na poeira. Dentro dele, a aliança que Lorelei nunca mais conseguiu colocar no dedo.':
+        m['op-dragoa']?'Entre as raízes, os soldados acharam uma aliança. Tanalasta recusou-se a guardá-la com os troféus. Mandou enterrá-la junto de Thatoryl.':
+        fugiu?'O último vigia a deixar a mata viu uma asa vermelha cobrir a clareira. Sob ela, algo pequeno brilhou entre as raízes.':
+        m['op-paz']?'Na primeira caravana livre de Grodd, um ourives trouxe o desenho de uma aliança. A Senhora queria saber se ele ainda fazia anéis para mãos élficas.':
+        m['op-cilada']?'Na manhã seguinte à emboscada, uma aliança queimada apareceu no lugar reservado ao emissário. Ninguém a reclamou.':
+        p.id==='tempo'?'Quando o prazo expirou, os batedores encontraram a aliança sobre o mapa da fronteira. Uma ponta de garra havia riscado a linha do reino.':
+        p.id==='cinzas'?'Nas aldeias queimadas, sobreviventes penduraram alianças nos galhos. Era a resposta deles à dor de Lorelei.':
+        p.id==='renascida'?'Na praça reconstruída, uma criança desenhou a dragoa da torre. Entre as garras pintou um pequeno círculo dourado.':
+        p.id==='escudo'?'A sentinela de Arabel viu Nalavara voltar uma última vez à mata. No livro de guarda, ao lado da hora, desenhou uma aliança.':
+        'O último relatório da fronteira trazia uma impressão em cera. A aliança de Lorelei ainda cabia no dedo de um elfo.';
+      linhas.push(anel);
+    }
+    if(m['arautos'])linhas.push('Quando os arautos voltaram, a relação de mortos ocupava mais um volume.');
     if(!fugiu&&m['quer-cacada'])linhas.push(viva?'Você disse ao rei que faltava ela. A guerra acabou por outro caminho, e a cavalaria de Azoun voltou das sequoias sem ter tirado as lanças da sela.':'Você disse ao rei que faltava ela. Na volta, Azoun quis cavalgar ao seu lado e não falou até Arabel.');
     if(!fugiu&&m['quer-legioes'])linhas.push(m['op-paz']?'Você disse ao rei que faltava ouvi-los. Osric guardou a ata da primeira conversa junto com o tratado.':m['op-cilada']?'Você disse ao rei que faltava ouvi-los. Azoun nunca mais lhe perguntou o que tinha ouvido.':'Você disse ao rei que faltava ouvi-los. A cadeira do emissário ficou vazia na sala do conselho até o fim.');
     if(!fugiu&&m['quer-cidade'])linhas.push(c.lugares.arabel.dono===1?'Você disse ao rei que faltava Arabel. Continuou faltando.':'Você disse ao rei que faltava Arabel. Ele passou outra vez a mão na pedra remendada antes de partir para o sul.');
@@ -1160,7 +1265,7 @@
     const dd = n => `${n} ${n === 1 ? 'dia' : 'dias'}`, n0 = v => Math.floor(v), e = r1 ? economia(c) : null, base = { id, nome: r1 ? r1.nome : null, valor: r1 ? n0(c[id]) : null };
     if (id === 'esperanca') return { id, nome: 'Esperança', valor: n0(c.esperanca), max: 100, texto: 'Quanto o povo acredita na vitória. Traz recrutas e põe milícia nas muralhas.', agora: [linha('Recrutas', `${pc(70 + c.esperanca / 1.6)} da leva normal`, tom(c.esperanca - 48)), linha('Milícia em Arabel', `${milicia(c, 'arabel')} homens`)], sobe: 'Vitórias, civis protegidos e algumas leis.', desce: 'Fome, derrotas e lugares perdidos.', vai: 'exercito' };
     if (id === 'insatisf') { const folga = L(c, 'folga'), n = cansaco(c), prox = [30, 45, 60][n], falta = prox === undefined ? null : Math.max(1, Math.ceil(prox + folga - c.insatisf)); return { id, nome: 'Insatisfação', valor: n0(c.insatisf), max: 100, mau: true, texto: 'O que o povo ainda aguenta. Quanto maior, mais a guerra emperra dentro de casa.', agora: [linha('Recrutas', n > 0 ? '−20%' : 'sem perda', n > 0 ? 'perda' : 'ganho'), linha('Obras', n > 1 ? 'param 1 dia em cada 3' : 'no ritmo', n > 1 ? 'perda' : 'ganho'), linha('Ouro das cidades', n > 2 ? '−30%' : 'inteiro', n > 2 ? 'perda' : 'ganho'), falta === null ? null : linha('Próximo aperto', `em mais ${falta} ${falta === 1 ? 'ponto' : 'pontos'}`), folga ? linha('Tolerância das leis', `${sg(folga)} pontos`, tom(folga)) : null], sobe: 'Fome, promessas quebradas e leis duras.', desce: 'Leis populares, promessas cumpridas e pão na mesa.', vai: 'leis' }; }
-    if (id === 'legit') { const w = esperaLei(c), f = Math.max(0, (c.proxLei || 0) - c.dia); return { id, nome: 'Legitimidade', valor: n0(c.legit), max: 100, texto: 'Quanto aceitam que seja você a mandar. Encurta a espera entre uma lei e outra.', agora: [linha('Espera entre leis', dd(w), w > G.entreLeis ? 'perda' : w < G.entreLeis ? 'ganho' : ''), linha('Próxima lei', f ? `em ${dd(f)}` : 'pode ser assinada hoje', f ? '' : 'ganho'), linha('Trocar ou revogar', `−${G.trocaLei} de legitimidade`, 'perda'), c.legit < 40 ? linha('Com 40', '2 dias a menos de espera') : c.legit < 65 ? linha('Com 65', '1 dia a menos de espera') : null], sobe: 'Palavra cumprida e decisões às claras.', desce: 'Leis trocadas, revogadas e palavra quebrada.', vai: 'leis' }; }
+    if (id === 'legit') { const w = esperaLei(c), f = Math.max(0, (c.proxLei || 0) - c.dia); return { id, nome: 'Legitimidade', valor: n0(c.legit), max: 100, texto: 'Quanto aceitam que seja você a mandar. Encurta a espera entre uma lei e outra.', agora: [linha('Espera entre leis', dd(w), w > G.entreLeis ? 'perda' : w < G.entreLeis ? 'ganho' : ''), linha('Próxima lei', c.fim ? 'campanha encerrada' : !vale(c,F.COMECO.leis) ? 'aguarda autorização da Coroa' : f ? `em ${dd(f)}` : leiPronta(c) ? 'pode ser assinada hoje' : 'nenhuma nova lei atende aos requisitos', leiPronta(c) ? 'ganho' : ''), linha('Trocar ou revogar', `−${G.trocaLei} de legitimidade`, 'perda'), c.legit < 40 ? linha('Com 40', '2 dias a menos de espera') : c.legit < 65 ? linha('Com 65', '1 dia a menos de espera') : null], sobe: 'Palavra cumprida e decisões às claras.', desce: 'Leis trocadas, revogadas e palavra quebrada.', vai: 'leis' }; }
     if (id === 'ouro') return Object.assign(base, { texto: 'Paga soldados novos, soldo, obras e acordos.', agora: [linha('Renda, já sem a manutenção', dia(e.ouro), tom(e.ouro)), linha('Soldo da tropa', dia(e.soldo), tom(e.soldo)), total(e.ouro + e.soldo), c.atrasados ? linha('Soldo atrasado', String(Math.ceil(c.atrasados)), 'perda') : null, c.adiantamento ? linha('Dívida de antecipação', String(Math.ceil(c.adiantamento)), 'perda') : null], sobe: 'Cidades ligadas às bases, mercados e bons tratos com os mercadores.', desce: 'Exércitos grandes, estradas cortadas e obras com custo diário.', vai: 'construcoes' });
     if (id === 'material') return Object.assign(base, { texto: 'Madeira, pedra e ferro. Serve para construir, melhorar e reparar.', agora: [total(e.material), linha('Obras e reparos', 'pagos na hora, fora desta conta'), linha('Reservas de cerco', 'levam 3 por dia de cada lugar que está enchendo')], sobe: 'Pedreiras, oficinas e lugares que produzem.', desce: 'Obras, reparos e reservas de cerco.', vai: 'construcoes' });
     if (id === 'comida') { const s = e.comida + e.boca + e.civis /* boca já traz a guarnição */, k = s < 0 ? Math.floor(c.comida / -s) : null; return Object.assign(base, { texto: 'Alimenta a tropa e as cidades. Cidade cercada come da própria reserva.', agora: [linha('Produção', dia(e.comida), tom(e.comida)), linha('Exércitos', dia(e.boca - e.guarda), tom(e.boca - e.guarda)), linha('Guarnições', dia(e.guarda), tom(e.guarda)), e.civis ? linha('Cidades', dia(e.civis), tom(e.civis)) : null, total(s), k === null ? null : linha('Neste ritmo, dura', dd(k), k < 10 ? 'perda' : ''), linha('Reserva de cerco em Arabel', `${br(autonomia(c, 'arabel'))} dias`)], sobe: 'Fazendas, celeiros, hortas e acordos de trigo.', desce: 'Tropa demais e colunas repondo provisões.', nota: 'Exército que volta à estrada segura enche as provisões e gasta mais por alguns dias.', vai: 'construcoes' }); }
@@ -1185,7 +1290,7 @@
       const r = { ex: x.id, general: x.general, em: a.em[0], dias: null, motivo: null, perigo: null, indo: false, estado: 'livre', destino: null }, vale1 = vale(c, k.chega, x), fim = x.rota.length ? x.rota[x.rota.length - 1] : x.via ? x.via.para : null; r.indo = !!fim && a.em.includes(fim); r.destino = fim; r.estado = r.indo ? 'indo' : fim ? 'ocupado' : 'livre'; if (r.estado === 'ocupado') { const id2 = Object.keys(c.abertas).find(q => q !== id && coerente(c, q) && c.abertas[q].em.includes(fim)); r.outra = id2 ? { titulo: CARTAS[id2].titulo, resta: c.abertas[id2].ate === null ? null : c.abertas[id2].ate - c.dia } : null; }
       if (posGrodd(x)) return Object.assign(r, { motivo: 'Está dentro de Grodd. Precisa voltar à Porta.' }); if (!vale1) return Object.assign(r, { motivo: 'Esta missão pede outro comandante.' });
       if (!x.via && a.em.includes(x.em)) return Object.assign(r, { em: x.em }, hostil(c, x.em) ? { motivo: 'Já está lá, mas há inimigo no lugar.' } : { dias: 0 });
-      let m = null; const op = a.em.map(l => { const q = motivoMarchar(c, x, l); if (q) { m = m || q; return null; } const p = previsao(c, x.id, l); return p && { l, p }; }).filter(Boolean).sort((p, q) => p.p.dias - q.p.dias)[0]; if (!op) return Object.assign(r, { motivo: m || 'Não há caminho.' });
+      let m = null; const op = (r.indo ? [fim] : a.em).map(l => { const q = motivoMarchar(c, x, l); if (q) { m = m || q; return null; } const p = previsao(c, x.id, l); return p && { l, p }; }).filter(Boolean).sort((p, q) => p.p.dias - q.p.dias)[0]; if (!op) return Object.assign(r, { motivo: m || 'Não há caminho.' });
       return Object.assign(r, { em: op.l, dias: op.p.dias, perigo: op.p.perigo, fome: op.p.dias > x.prov + 2 });
     }).map(r => { if (r.dias === null) r.estado = 'preso'; else if (r.dias === 0) r.estado = 'la'; return r; }).map(r => Object.assign(r, { margem: r.dias === null || resta === null ? null : resta - r.dias })).sort((p, q) => (p.dias === null ? 999 : p.dias) - (q.dias === null ? 999 : q.dias));
   }
