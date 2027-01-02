@@ -1,6 +1,6 @@
 {
- "versao": "46d46c37bef3",
- "bytes": 92237663,
+ "versao": "000b29c5a0eb",
+ "bytes": 93462991,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -891,6 +891,54 @@
   },
   "assets/helmlands/lista2.webp": {
    "bytes": 47776
+  },
+  "assets/helmlands/lorelei-1.webp": {
+   "bytes": 59232
+  },
+  "assets/helmlands/lorelei-10.webp": {
+   "bytes": 70558
+  },
+  "assets/helmlands/lorelei-11.webp": {
+   "bytes": 116684
+  },
+  "assets/helmlands/lorelei-12.webp": {
+   "bytes": 83068
+  },
+  "assets/helmlands/lorelei-13.webp": {
+   "bytes": 95302
+  },
+  "assets/helmlands/lorelei-14.webp": {
+   "bytes": 87496
+  },
+  "assets/helmlands/lorelei-15.webp": {
+   "bytes": 76554
+  },
+  "assets/helmlands/lorelei-16.webp": {
+   "bytes": 61770
+  },
+  "assets/helmlands/lorelei-2.webp": {
+   "bytes": 59444
+  },
+  "assets/helmlands/lorelei-3.webp": {
+   "bytes": 63420
+  },
+  "assets/helmlands/lorelei-4.webp": {
+   "bytes": 40332
+  },
+  "assets/helmlands/lorelei-5.webp": {
+   "bytes": 74212
+  },
+  "assets/helmlands/lorelei-6.webp": {
+   "bytes": 79904
+  },
+  "assets/helmlands/lorelei-7.webp": {
+   "bytes": 69826
+  },
+  "assets/helmlands/lorelei-8.webp": {
+   "bytes": 50322
+  },
+  "assets/helmlands/lorelei-9.webp": {
+   "bytes": 94866
   },
   "assets/helmlands/mago-circulo.webp": {
    "bytes": 42120
@@ -2624,7 +2672,7 @@
    "bytes": 78069
   },
   "campanhas/guerra-dos-goblins/conquistas.js": {
-   "bytes": 5650
+   "bytes": 5848
   },
   "campanhas/guerra-dos-goblins/dados.js": {
    "bytes": 34357
@@ -2639,10 +2687,13 @@
    "bytes": 45174
   },
   "campanhas/guerra-dos-goblins/manifesto.js": {
-   "bytes": 1337
+   "bytes": 1352
   },
   "campanhas/guerra-dos-goblins/mapa.js": {
    "bytes": 36173
+  },
+  "campanhas/guerra-dos-goblins/sequoias.js": {
+   "bytes": 23003
   },
   "campanhas/indice.js": {
    "bytes": 305
@@ -2735,7 +2786,7 @@
    "bytes": 22938
   },
   "js/frente.js": {
-   "bytes": 180544
+   "bytes": 192290
   },
   "js/jogo.js": {
    "bytes": 3061
@@ -2774,13 +2825,13 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 79796
+   "bytes": 86198
   },
   "js/ui-guia.js": {
    "bytes": 7236
   },
   "js/ui-hall.js": {
-   "bytes": 24732
+   "bytes": 25706
   },
   "js/ui-indicadores.js": {
    "bytes": 3748

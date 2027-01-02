@@ -10,7 +10,7 @@
     pontos: { base: 1200, tempo: { rapido: 8, lento: 24, vale: 500 }, nomes: { teto: 1500, vale: 500 }, derrota: { cada: 40, teto: 200 }, dificuldade: { recruta: 1, veterano: 1.5, implacavel: 2.2 } },
     /* Marcas que não vêm da frase de uma opção: finais, legados e desdobramentos */
     marcas: {
-      'final-nome': 'Final: O Nome Devolvido', 'final-paz': 'Final: A Paz dos Inimigos', 'final-dragoa': 'Final: Matador de Dragões', 'final-renascida': 'Final: Cidade Renascida', 'final-escudo': 'Final: Escudo de Cormyr', 'final-cinzas': 'Final: Coroa de Cinzas', 'final-cilada': 'Final: A Toalha de Mesa', 'final-fronteira': 'Final: O Que Ficou de Pé', 'final-retirada': 'Final: A Última Retirada', 'final-tempo': 'Final: A Guerra que Ficou', 'final-perdida': 'Final: Os Últimos de Arabel',
+      'final-prisao': 'Final: A Segunda Prisão', 'final-nome': 'Final: O Nome Devolvido', 'final-paz': 'Final: A Paz dos Inimigos', 'final-dragoa': 'Final: Matador de Dragões', 'final-renascida': 'Final: Cidade Renascida', 'final-escudo': 'Final: Escudo de Cormyr', 'final-cinzas': 'Final: Coroa de Cinzas', 'final-cilada': 'Final: A Toalha de Mesa', 'final-fronteira': 'Final: O Que Ficou de Pé', 'final-retirada': 'Final: A Última Retirada', 'final-tempo': 'Final: A Guerra que Ficou', 'final-perdida': 'Final: Os Últimos de Arabel',
       'legado-seis': 'Seis colunas permaneceram em campo', 'legado-povo': 'Sete tavernas receberam seu nome', 'legado-bandeiras': 'Quatro casas penduraram o seu estandarte', 'cativos-livres': 'Os presos de Grodd voltaram para casa', 'depois-taverna': 'Todos foram apagar o próprio nome do quadro', 'mula-promovida': 'A mula virou cabo', 'taverna-arabel': 'A Tábua de Carvalho abriu as portas', 'zelador-paz': 'O zelador de Vorik soube que o mestre jantou', 'riscou-nome': 'Um nome foi riscado da lista de Crag',
       /* Nomes antigos: há partidas em andamento que ainda os levam ao Hall */
       'achou-blip': 'Onde Está Blip?: Pegar outra lanterna', 'deixou-blip': 'Onde Está Blip?: A coluna não pode esperar'
@@ -18,6 +18,7 @@
     /* Companhias que podem ou não surgir (companhias.js) */
     unicas: { ogros: 'Brugg, Nanna e Toco', pat: 'Patrulheiros de Maeve', lad: 'Os Dedos Leves', drg: 'Ssarkhun, o dragão azul', leg: 'Os Vinte e Dois', mat: 'A Matilha de Blip', gpo: 'A Guarda do Segundo Portão', gan: 'Os Quatro Ganchos' },
     conquistas: [
+      q('segunda-prisao', 'A Segunda Prisão', 'grimorio', 'Feche o círculo nas Sequoias.', 'A guarda passa de pai para filho.', [tem('final-prisao')]),
       q('quatro-tigelas', 'Quatro Tigelas', 'calice', 'Há quem lute por um caldeirão. Chegue ao fim com eles de pé.', 'O último da fila come primeiro. Ninguém explicou a regra.', [VENCEU, { campo: 'unicas', op: 'tem', valor: 'ogros' }]),
       q('casa-fecha', 'A Casa Fecha às Seis', 'forja', 'Desça uma escada que o rei proibiu e converse com quem a varre.', 'Ele perguntou se o mestre tinha jantado.', [tem('zelador-paz')], { secreta: true }),
       q('clausula-nona', 'Cláusula Nona', 'raio', 'Vença a guerra com um dragão na folha de pagamento.', 'Pagam em dia. Escrevem mal. Recomendo.', [VENCEU, { campo: 'unicas', op: 'tem', valor: 'drg' }]),

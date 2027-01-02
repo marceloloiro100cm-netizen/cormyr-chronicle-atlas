@@ -68,6 +68,21 @@
       const nomeAto = a => { const t = F ? F.ATOS[a - 1] : D && D.ATOS[a]; return t && t.nome; }, doAto = d => d.atos[0] || 0, atos = [...new Set(H.decisoes.map(doAto))].sort((a, b) => (a || 9) - (b || 9)); if (ato === null || !atos.includes(ato)) ato = atos[0];
       const viuOp = (d, o) => agora[d.id] === o.id || antes.some(p => p[d.id] === o.id), viu = d => agora[d.id] !== undefined || antes.some(p => p[d.id] !== undefined), conta = l => [l.reduce((t, d) => t + d.opcoes.filter(o => viuOp(d, o)).length, 0), l.reduce((t, d) => t + d.opcoes.length, 0)];
       const lista = H.decisoes.filter(d => doAto(d) === ato), [tem, todos] = conta(lista), falta = H.amostraMinima - H.primeiras;
+      const arquivo=F?.CAPITULOS && h('details', {class:'hl-camp'},
+        h('summary',{},'As Sequoias · Arquivo das partidas'),
+        h('p',{},'As descobertas do seu histórico ficam reunidas aqui. Cada campanha mantém suas próprias decisões.'),
+        F.CAPITULOS.map(([nome,central,...extras],i)=>{
+          const ids=[central,...extras].sort((a,b)=>a-b);
+          const lidas=ids.filter(n=>viu({id:'bosque'+n}));
+          if(!lidas.length)return h('p',{},(i+1)+' · Desconhecido');
+          const estado=lidas.length===ids.length?'Arquivo completo':lidas.includes(central)?'Documentado':lidas.length>1?'Investigado':'Rumor';
+          return h('details',{},h('summary',{},nome+' · '+estado),
+            lidas.map(n=>{
+              const id='bosque'+n, k=cartas[id];
+              return h('div',{},h('b',{},k.titulo),
+                k.opcoes.filter(o=>viuOp({id},o)).map(o=>h('p',{},o.nome+' · '+o.eco)));
+            }));
+        }));
       const no = d => {
         const sabe = viu(d), titulo = sabe || A[d.id] || d.opcoes.some(o => A[`${d.id}.${o.id}`]), K = cartas[d.id];
         return h('li', { class: `fx-no ${agora[d.id] !== undefined ? 'atual' : sabe ? 'antes' : 'preso'}` },
@@ -79,7 +94,7 @@
               aberta ? h('span', { class: 'fx-c' }, eco || 'O que veio depois disto só se sabe jogando.', h('small', {}, [meu ? 'Seu caminho de agora.' : ja ? 'Você já fez isto em outra campanha.' : 'Você ainda não fez esta escolha.', o.n !== null && o.n !== undefined ? ` ${num(o.n)} de ${plural(H.primeiras, 'comandante', 'comandantes')}.` : ''].join(''))) : null)); })));
       };
       return h('div', { class: 'hl-col' }, atos.length > 1 ? abas(atos.map(a => ({ v: a, t: a ? `Ato ${['I', 'II', 'III', 'IV', 'V', 'VI'][a - 1] || a}` : 'Qualquer ato' })), ato, a => { ato = a; expandida = null; pintar(); }, 'Atos') : null,
-        papel('hl-fluxo', h('header', { class: 'fx-topo' }, h('div', {}, h('h3', { class: 'k-titulo' }, ato ? nomeAto(ato) || `Ato ${ato}` : 'Em qualquer ato'), h('p', {}, `${tem} de ${todos} caminhos percorridos (${pct(tem, todos)})`)), h('ul', { class: 'fx-leg' }, h('li', { class: 'atual' }, emCurso && agora === emCurso ? 'Campanha em curso' : 'Última campanha'), h('li', { class: 'antes' }, 'Já percorrido'), h('li', { class: 'preso' }, 'Não percorrido'))),
+        arquivo || null, papel('hl-fluxo', h('header', { class: 'fx-topo' }, h('div', {}, h('h3', { class: 'k-titulo' }, ato ? nomeAto(ato) || `Ato ${ato}` : 'Em qualquer ato'), h('p', {}, `${tem} de ${todos} caminhos percorridos (${pct(tem, todos)})`)), h('ul', { class: 'fx-leg' }, h('li', { class: 'atual' }, emCurso && agora === emCurso ? 'Campanha em curso' : 'Última campanha'), h('li', { class: 'antes' }, 'Já percorrido'), h('li', { class: 'preso' }, 'Não percorrido'))),
           nota(falta > 0 ? `Toque num caminho cinza para ler a escolha e a consequência. As porcentagens aparecem quando mais ${plural(falta, 'comandante terminar', 'comandantes terminarem')} a campanha.` : `Toque num caminho cinza para ler a escolha, a consequência e quantos a fizeram. As porcentagens são sobre os ${num(H.primeiras)} comandantes que terminaram; conta a primeira campanha de cada um.`), divisor(), lista.length ? h('ol', { class: 'fx-l' }, lista.map(no)) : nota('Nenhuma escolha registrada nesta campanha.')));
     }
 

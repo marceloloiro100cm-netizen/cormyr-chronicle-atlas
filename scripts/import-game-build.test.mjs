@@ -139,3 +139,14 @@ withSetup('Hillmarch OST: pacote completo, separado e com limite próprio',s=>{
   for(const id of ids)s.put(root+id+'.mp3',Buffer.concat([Buffer.from('ID3'),Buffer.alloc(3*1024*1024-3)]));
   assert.throws(()=>s.run(),/OST de Hillmarch acima de 40 MiB/);
 });
+
+withSetup('Sequoias exige as 16 ilustrações e limita o conjunto a 1,5 MiB',s=>{
+  s.put('js/quadros.js','const imagem = n => `assets/helmlands/lorelei-${n}.webp`;');
+  const arquivo=i=>'assets/helmlands/lorelei-'+i+'.webp';
+  s.put(arquivo(1),WEBP);
+  assert.throws(()=>s.run(),/Sequoias incompleta/);
+  for(let i=2;i<=16;i++)s.put(arquivo(i),WEBP);
+  s.run();
+  s.put(arquivo(1),Buffer.concat([WEBP,Buffer.alloc(1536*1024)]));
+  assert.throws(()=>s.run(),/Sequoias acima/);
+});
