@@ -136,3 +136,59 @@
 .reg-n.aberta:focus-visible { outline: 2px solid #FFE9A8; outline-offset: 5px; }
 @media (max-width: 899px) { .reg-n .mundo-tutorial { display: inline-block; } .mundo-campanhas .k-aba { min-height: 36px; font-size: 14px; } }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .mundo-campanhas { gap: 3px; } .mundo-campanhas .k-abas { grid-template-columns: repeat(2,minmax(0,1fr)); } .mundo-campanhas .k-aba { font-size: 13px; min-height: 32px; padding: 5px 6px; } }
+
+/* Janelas de seleção: moldura constante, leitura por páginas e controles fixos.
+   O overflow horizontal das colunas é somente interno, nunca uma barra de rolagem. */
+.paginador { display: grid; grid-template: minmax(0,1fr) auto / minmax(0,1fr); min-height: 0; min-width: 0; gap: 6px; overflow: hidden; }
+.pagina-visor { min-height: 0; min-width: 0; overflow: hidden; overflow: clip; }
+.pagina-fluxo { width: 100%; height: 100%; column-count: 1; column-gap: 0; column-fill: auto; overflow-wrap: anywhere; }
+.pagina-fluxo > * { margin-block: 0 8px; }
+.pagina-fluxo :is(h1,h2,h3,header) { break-after: avoid; }
+.pagina-fluxo :is(.mundo-capa,.mundo-fita,.mundo-lacre,.mundo-fatos li,.poderes-l span) { break-inside: avoid; }
+.pagina-fluxo .mundo-capa { max-height: 75%; }
+.pagina-nav { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; min-height: 36px; }
+.pagina-nav .k-botao { min-height: 36px; padding: 4px 8px; font-size: 14px; }
+.pagina-nav .k-botao:disabled { opacity: .4; cursor: default; pointer-events: none; }
+.pagina-numero { font: 700 14px/1 var(--k-sans); color: var(--k-ouro-claro); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tela-mundo { grid-template-rows: minmax(0,1fr); }
+.tela-mundo .mundo-lado.k-painel { height: min(760px,100%); max-height: 100%; min-height: 0; overflow: hidden; }
+.tela-mundo .mundo-info.paginador { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.tela-mundo .mundo-info .mundo-fita { margin: 0 0 8px; }
+.tela-mundo .mundo-info .mundo-fatos { display: block; }
+.tela-mundo .mundo-info .mundo-fatos li + li { margin-top: 4px; }
+.painel.nova.k-painel { height: min(760px,100%); max-height: 100%; overflow: hidden; }
+.painel.nova .painel-corpo { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0,1fr); overflow: hidden; }
+.painel.nova .gen-lista { min-height: 0; min-width: 0; grid-auto-rows: minmax(0,1fr); padding: 4px; gap: 10px; }
+.painel.nova .gen-op.k-cartao { min-height: 0; height: 100%; }
+.painel.nova .gen-op .k-placa { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.painel.nova .gen-det { min-height: 0; min-width: 0; grid-template-rows: minmax(0,1fr) auto; align-content: stretch; overflow: hidden; gap: 5px; }
+.painel.nova .gen-leitor { min-height: 0; }
+.painel.nova .gen-leitor header { break-inside: avoid; }
+.painel.nova .gen-leitor .emblema { max-width: 72px; max-height: 62px; object-fit: contain; }
+.painel.nova .gen-dificuldade { min-width: 0; }
+.painel.nova .gen-dificuldade .k-abas { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2px; margin: 0; padding: 0 0 8px; min-height: 0; overflow: hidden; }
+.painel.nova .gen-dificuldade .k-aba { min-width: 0; padding: 4px 3px; white-space: normal; font-size: clamp(12px,1.6vw,15px); }
+.painel.nova .gen-dificuldade .nota { font-size: 14px; line-height: 1.3; min-height: 2.6em; }
+.painel.nova .painel-pe { flex: none; }
+@media (max-width: 899px) and (min-height: 521px) {
+  .tela-mundo { grid-template: minmax(0,30%) minmax(0,1fr) / minmax(0,1fr); gap: 6px; align-content: stretch; }
+  .tela-mundo .mundo-quadro { grid-row: 1; order: 0; width: min(100%,calc((30vh - 16px) * 1.3405)); justify-self: center; }
+  .tela-mundo .mundo-lado.k-painel { grid-row: 2; height: 100%; padding-block: 10px 12px; gap: 6px; }
+  .tela-mundo .mundo-marca { max-height: 34px; }
+  .tela-mundo .mundo-campanhas { gap: 3px; }
+  .tela-mundo .mundo-campanhas .k-abas { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .tela-mundo .mundo-campanhas .k-aba { padding: 4px 6px; }
+  .painel.nova .painel-corpo { grid-template: minmax(0,32%) minmax(0,1fr) / minmax(0,1fr); gap: 8px; padding: 3px; }
+  .painel.nova .gen-op .k-placa { font-size: 12px !important; }
+  .painel.nova .gen-lista { gap: 6px; }
+  .painel.nova .painel-pe { gap: 5px 9px; padding-top: 6px; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .tela-mundo .mundo-lado.k-painel { gap: 4px; padding-block: 6px 8px; }
+  .tela-mundo .mundo-topo .k-botao { min-height: 34px; }
+  .pagina-nav, .pagina-nav .k-botao { min-height: 30px; font-size: 12px; }
+  .painel.nova .painel-corpo { grid-template: minmax(0,1fr) / 1.2fr 1fr; gap: 8px; }
+  .painel.nova .gen-leitor .emblema { max-height: 36px; max-width: 42px; }
+  .painel.nova .gen-det .k-fala { font-size: 16px; }
+  .painel.nova .gen-dificuldade .nota { font-size: 12px; min-height: 2.6em; }
+}
