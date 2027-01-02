@@ -332,6 +332,8 @@
   function coerente(c,id) {
     const m=c.marcas, a=c.lugares.arabel;
     if (!CARTAS[id]) return false;
+    if(id==='bosque4' && (m['desenho-casa']||m['carta-cofre']))return false;
+    if(id==='bosque10' && (m['bosque11:buscar']||m['bosque11:seguir']))return false;
     if(id==='bosque24' && (m['selo-pronto']||m['recusou-selo']))return false;
     if (CARTAS[id].memoria) return !c.fim && !m['op-prisao'] && !m['op-nome'] && !m['op-dragoa'] && vale(c,CARTAS[id].quando);
     if (m['op-prisao'] && (/^cacada/.test(id) || ['dragao','resposta-torre','porta'].includes(id))) return false;
@@ -527,6 +529,9 @@
     if(F.SEQUOIAS){
       if(c.ato===5)memoria('bosque22');
       if(c.ato===5 || (c.ato===4 && c.diaAto>=16))memoria('bosque24');
+      if(c.ato===2 && c.diaAto>=3)memoria('bosque4');
+      if(c.ato===3 && c.diaAto>=4)memoria('bosque10');
+      if(c.ato===3 && c.diaAto>=12)memoria('bosque11');
       if(c.ato===2 && c.diaAto>=7)memoria('bosque5');
     }
     const pausa=F.SEQUOIAS && c.ato===3 && (c.diaAto===17 || (m['viu-ritual'] && c.dia-m['viu-ritual']<=1));
@@ -590,6 +595,11 @@
     if(k.memoria && F.RETORNOS){
       const relato=id==='bosque19'?(m['espelho-irta']?'irta':m['hask-vivo']&&!m['hask-morto']?'hask':null):null;
       const ecos=(F.RETORNOS[id]||[]).filter(([marca])=>m[marca]).map(([,t])=>t);
+      if(id==='bosque12' && F.REACOES_RITUAL){
+        const ativos=Object.keys(F.REACOES_RITUAL).filter(g=>vale(c,{general:g}));
+        const voz=ativos.includes(c.primeiro)?c.primeiro:ativos[0];
+        if(voz)ecos.push(F.REACOES_RITUAL[voz]);
+      }
       return {...k,texto:[relato?F.RELATOS[relato]:k.texto,...ecos].join('\n\n')};
     }
     const jaSabe=m['viu-ritual']||m['guardou-pagina']||m['queimou-pagina']||m['resumo-arquivo'];
@@ -618,7 +628,7 @@
       }
       const abertura=a.cerco?'Do lado de fora das muralhas, os tambores de Grodd silenciaram. As fileiras abriram passagem. Na praça, as famílias ainda esperavam pela ração da tarde.':m['retomou:arabel']?'Os guardas mal tinham voltado às torres reconquistadas quando viram as asas sobre a estrada.':'';
       const resposta=m.estacas?'“Vi o que fizeram com os mortos de Grodd. Quantos nomes escreveram nas estacas?”':
-        m['levou-pedra']?'“Nem aos mortos vocês deixam a terra. Oito bois para arrancar uma pedra.”':
+        m['levou-pedra']&&!m['deixou-flores']?'“Nem aos mortos vocês deixam a terra. Oito bois para arrancar uma pedra.”':
         m['deixou-flores']?'“Sei que deixaram as flores onde estavam. Quem lhes ensinou esse cuidado?”':
         m['enterrou-mortos']?'“Vi a tábua sem nome que ergueram para os meus mortos. Posso lhes dizer o que escrever.”':'';
       const aldeias=m['aviso-rio']?'Os sentinelas avisados na travessia deram o primeiro alarme. As famílias da margem já chegaram ao abrigo.':m['passagem-mata']?'Os feridos saem pela passagem que você marcou na mata.':'';
@@ -643,7 +653,7 @@
       return {...k,texto:lista(k.texto).map(tr),opcoes:k.opcoes.map(o=>o.id!=='cidade'||destino==='eveningstar'?o:{...o,nota:o.nota.replace('Eveningstar',destino?LUG[destino].nome:'A reserva'),ef:{...o.ef,guarn:destino?{[destino]:o.ef.guarn.eveningstar}:{}},texto:o.texto.replace('Eveningstar',destino?LUG[destino].nome:'o acampamento')})};
     }
     if(id==='vitoria-estradas')return {...k,texto:k.texto.replace('{lugar}',LUG[(c.marcha||{}).onde||'crag'].nome)};
-    if(id==='cacada-volta')return {...k,texto:(m['dragoa-venceu']?'Depois da derrota, os batedores voltaram pela trilha da retirada. ':'Depois do recuo, a patrulha seguiu as marcas na relva. ')+(m['levou-pedra']?'Nalavara guarda a cova aberta entre as raízes.':'Nalavara ainda guarda a clareira.')+' A trilha permanece livre para outra tentativa.'};
+    if(id==='cacada-volta')return {...k,texto:(m['dragoa-venceu']?'Depois da derrota, os batedores voltaram pela trilha da retirada. ':'Depois do recuo, a patrulha seguiu as marcas na relva. ')+(m['levou-pedra']&&!m['deixou-flores']?'Nalavara guarda a cova aberta entre as raízes.':'Nalavara ainda guarda a clareira.')+' A trilha permanece livre para outra tentativa.'};
     if(id==='vespera')return {...k,titulo:'A última vigília',quem:m['quer-legioes']?'Acampamento dos emissários':m['quer-retirada']?'Estrada do sul':'Acampamento da Coroa',arte:m['quer-legioes']?'helmlands/tratado':m['quer-retirada']?'helmlands/ponte':k.arte};
     if(id==='tambores'&&m['combate-tambores'])return {...k,texto:'Na última batalha, os irmãos mantiveram o toque de avanço mesmo quando a fumaça ocultou os estandartes. Os soldados seguiram o som até se reunirem. Na volta, o capitão perguntou aos dois se também sabiam tocar a retirada.'};
     if(id==='porta'&&f.x.ex)return {...k,quem:'Expedição de '+nome(f.x.ex)};
@@ -786,6 +796,10 @@
       fundos.comida-=o.ef.comida||0;fundos.aptos-=Math.max(0,o.ef.tropas?.mil||0);
     }
     if(k.governo){if(k.governo.indice===14)c.popRecenseada=c.lugares.arabel.pop;f.x.local=true;f.x.em='arabel';}
+    if(f.carta==='cacada2'){
+      c.visitasCacada=c.visitasCacada||historicoCacada(c);
+      c.visitasCacada.push(o.id);
+    }
     if(o.ef?.viaEvacuacao==='escolta') f.x.ex=c.exercitos.find(y=>!y.via&&!y.preso&&y.em==='arabel'); c.marcas[f.carta + ':' + (o.id || i)] = c.dia; const texto = o.texto ? variante(c, o.texto, f.x.ex) : null; if (o.sorteio) { let r = sorte(c) * 100; const s = o.sorteio.find(z => (r -= z.chance) < 0) || o.sorteio[o.sorteio.length - 1]; aplicar(c, o.ef || {}, f.x, ev); aplicar(c, s.ef || {}, f.x, ev); if (s.texto) c.fila.unshift({ lida: { id: f.carta, titulo: k.titulo, arte: s.arte || k.arte, texto: variante(c, s.texto, f.x.ex), efeitos: c.mostra ? consequencias(c, { id: o.id, ef: juntaEf(o.ef, s.ef) }, f.x) : undefined } }); }
     else { aplicar(c, o.ef || {}, f.x, ev); if (texto) c.fila.unshift({ lida: { id: f.carta, titulo: k.titulo, arte: o.arte || k.arte, texto, efeitos: fichas } }); }
     if (f.em && k.em) fecharMissao(c, f.carta, f.em, 'feita', q.rotulo);
@@ -1226,10 +1240,10 @@
       linhas.push(anel);
     }
     if(m['arautos'])linhas.push('Quando os arautos voltaram, a relação de mortos ocupava mais um volume.');
-    if(!fugiu&&m['quer-cacada'])linhas.push(viva?'Você disse ao rei que faltava ela. A guerra acabou por outro caminho, e a cavalaria de Azoun voltou das sequoias sem ter tirado as lanças da sela.':'Você disse ao rei que faltava ela. Na volta, Azoun quis cavalgar ao seu lado e não falou até Arabel.');
+    if(!fugiu&&m['quer-cacada'])linhas.push(viva&&m['dragoa-venceu']?'Você disse ao rei que faltava ela. Desta vez, ao contar os cavaleiros que voltaram, Azoun pediu que lessem também os nomes dos que ficaram.':viva?'Você disse ao rei que faltava ela. A guerra acabou por outro caminho, e a cavalaria de Azoun voltou das sequoias sem ter tirado as lanças da sela.':'Você disse ao rei que faltava ela. Na volta, Azoun quis cavalgar ao seu lado e não falou até Arabel.');
     if(!fugiu&&m['quer-legioes'])linhas.push(m['op-paz']?'Você disse ao rei que faltava ouvi-los. Osric guardou a ata da primeira conversa junto com o tratado.':m['op-cilada']?'Você disse ao rei que faltava ouvi-los. Azoun nunca mais lhe perguntou o que tinha ouvido.':'Você disse ao rei que faltava ouvi-los. A cadeira do emissário ficou vazia na sala do conselho até o fim.');
     if(!fugiu&&m['quer-cidade'])linhas.push(c.lugares.arabel.dono===1?'Você disse ao rei que faltava Arabel. Continuou faltando.':'Você disse ao rei que faltava Arabel. Ele passou outra vez a mão na pedra remendada antes de partir para o sul.');
-    if(viva&&m['dragoa-venceu'])linhas.push('Nalavara venceu entre as sequoias e não perseguiu ninguém. Continuou deitada em volta da pedra. A estrada nova dá a volta na clareira, e os carroceiros não perguntam por quê.');
+    if(viva&&m['dragoa-venceu'])linhas.push('Nalavara venceu entre as sequoias e não perseguiu ninguém. '+(m['levou-pedra']&&!m['deixou-flores']?'Ficou de guarda junto à cova vazia.':'Continuou deitada em volta da pedra.')+' A estrada nova dá a volta na clareira, e os carroceiros não perguntam por quê.');
     else if(viva&&!fugiu)linhas.push('Nalavara não voltou a descer sobre as cidades. Por alguns anos, quem passava perto das sequoias levava os cavalos pela rédea.');
     if(m['op-nome']&&m.profecia&&n<7)linhas.push((n?'Tanalasta registrou o fim de '+n+(n===1?' flagelo':' flagelos')+' antes daquela noite. Os outros ':'Os flagelos ')+'se desfizeram na noite em que Nalavara ouviu o nome de Lorelei. Era a dor dela que os mantinha de pé.');
     else if(n)linhas.push('Tanalasta registrou o fim de '+n+(n===1?' flagelo.':' flagelos.')+(n<7?' Os que restaram foram caçados por mais um inverno.':' A profecia de Alaundo foi riscada linha por linha.'));
@@ -1253,7 +1267,18 @@
     }
     return [{id:'balanco-das-leis',titulo:'O último livro do conselho',texto:texto.join(' ')}];
   }
-  function epilogo(c) { if(c.fim?.epilogo)return JSON.parse(JSON.stringify(c.fim.epilogo)); const t = F.FINAIS, p = t.principais.find(f => vale(c, f.quando)) || t.principais[t.principais.length - 1]; return { id: p.id, nome: p.nome, arte: pintura(c, p), texto: variante(c, p.texto) + '\n\n' + memoria(c) + fecho(c,p), venceu: !!p.venceu, legados: t.legados.filter(f => f.id !== p.id && vale(c, f.quando)).map(f => ({ id: f.id, nome: f.nome, texto: variante(c, f.texto) })), ecos: memoriaLeis(c).concat(t.ecos.filter(e => !['leis-voz','leis-ferro'].includes(e.id) && vale(c, e.quando)).map(e => ({ id: e.id, titulo: e.titulo, texto: variante(c, e.texto) }))), numeros: Object.assign({ dias: c.dia, sobrevivencia: sobrevivencia(c), lugares: IDS.filter(k => LUG[k].pop && c.lugares[k].dono === 0).length, total: IDS.filter(k => LUG[k].pop).length }, c.est) }; }
+  function ultimaPalavra(c,p){
+    const m=c.marcas;
+    if(!F.SEQUOIAS||!m['viu-ritual']||m['op-prisao']||m['op-nome']||m['op-dragoa'])return null;
+    const texto=m['op-paz']?'Uma menina de Grodd desenhou a casa que queria construir. A Senhora acrescentou seis degraus junto à porta. “Nós também pretendíamos construir uma casa”, disse.':
+      m['op-cilada']?'Na estrada dos emissários, uma voz perguntou pelos que faltavam. Desta vez, Nalavara esperou até ouvir o último nome.':
+      m['levou-pedra']&&!m['deixou-flores']?'Choveu até a cova se encher. Nalavara viu o próprio rosto na água. “Thatoryl, você me reconheceria?”':
+      m['dragoa-venceu']?'Quando o último cavalo se afastou, Nalavara encostou o focinho na inscrição. “Hoje, mais uma vez, quase fui ao seu encontro.”':
+      ['escudo','renascida'].includes(p.id)?'Da mata, Nalavara ouviu um martelo bater em Arabel. Por um instante, era outra vez a oficina de Thatoryl. “Você sempre começava cedo demais.”':
+      'Na curva do riacho, uma garra traçou na terra dois anzóis, como os que Thatoryl desenhara na carta. “Você tinha razão”, disse Lorelei. “A água teria chegado à cama.”';
+    return {titulo:'A última palavra',arte:'helmlands/lorelei-1',texto};
+  }
+  function epilogo(c) { if(c.fim?.epilogo)return JSON.parse(JSON.stringify(c.fim.epilogo)); const t = F.FINAIS, p = t.principais.find(f => vale(c, f.quando)) || t.principais[t.principais.length - 1]; return { id: p.id, nome: p.nome, arte: pintura(c, p), despedida:ultimaPalavra(c,p), texto: variante(c, p.texto) + '\n\n' + memoria(c) + fecho(c,p), venceu: !!p.venceu, legados: t.legados.filter(f => f.id !== p.id && vale(c, f.quando)).map(f => ({ id: f.id, nome: f.nome, texto: variante(c, f.texto) })), ecos: memoriaLeis(c).concat(t.ecos.filter(e => !['leis-voz','leis-ferro'].includes(e.id) && vale(c, e.quando)).map(e => ({ id: e.id, titulo: e.titulo, texto: variante(c, e.texto) }))), numeros: Object.assign({ dias: c.dia, sobrevivencia: sobrevivencia(c), lugares: IDS.filter(k => LUG[k].pop && c.lugares[k].dono === 0).length, total: IDS.filter(k => LUG[k].pop).length }, c.est) }; }
 
   /* A diplomacia mora em js/diplomacia.js e usa as peças daqui */
   const DIP = D.DIPLOMACIA ? raiz.motorDeDiplomacia(D, { LUG, IDS, lim, vale, aplicar, anotar, mudarCasa, ligados, baseViva, somar, homens, hoje, noLugar, posGrodd, secreto, muroMax, provCheia, pesado, unidas: passagem, emPaz: c => cronica(c).grodd !== 'em guerra' }) : null;
@@ -1336,10 +1361,32 @@
   }
   /* Faz o motor de frente responder ao que as telas comuns perguntam: título, escolha de general, salvamentos, conta, Hall e batalha.
      Os nomes são os do motor antigo (js/campanha.js) */
+  function historicoCacada(c){
+    return Object.keys(c.marcas).filter(k=>k.startsWith('cacada2:'))
+      .sort((a,b)=>c.marcas[a]-c.marcas[b]).map(k=>k.split(':')[1]);
+  }
   function ponteDeFrente(D, X) {
     const marcas = c => Object.keys(c.marcas);
     const balanco = c => { const l = X.IDS.filter(k => X.LUG[k].pop); return { titulo: c.fim ? X.epilogo(c).nome : D.MANIFESTO.nome, dias: c.dia, nos: l.filter(k => c.lugares[k].dono === 0).length, total: l.length, nomes: c.est.baixas }; };
-    const resumoFinal = c => { const b = balanco(c), e = c.fim ? X.epilogo(c) : null, decisoes = marcas(c).filter(m => { const [k, o] = m.split(':'); return o !== undefined && D.CARTAS[k]; }).map(m => m.replace(':', '.')); return { campanha: D.ID, versao: D.VERSAO, geral: c.primeiro, dif: c.dif, venceu: !!(e && e.venceu), motivo: !c.fim ? 'emCurso' : e.venceu ? 'vitoria' : 'capital', meses: Math.ceil((c.dia + c.salto) / 30), dias: c.dia, ano: X.dataDe(c).ano, batalhas: c.est.batalhas, vitorias: c.est.vitorias, derrotas: c.est.derrotas, batalhasAMao: c.est.batalhasAMao || 0, baixas: c.est.baixas, recuperados: c.est.recuperados || 0, abatidos: c.est.abatidos, incursoes: c.est.vitorias, lugares: b.nos, lugaresTotal: b.total, marcas: marcas(c).filter(m => !/:/.test(m)).slice(0, 180).concat(e ? ['final-' + e.id].concat(e.legados.map(l => 'legado-' + l.id)) : []), decisoes, unicas: Object.keys(D.UNIDADES).filter(t => D.UNIDADES[t].companhia && c.marcas['tem:' + t] && !c.marcas['perdeu:' + t]), unicasPerdidas: Object.keys(D.UNIDADES).filter(t => c.marcas['perdeu:' + t]), decretos: marcas(c).filter(m => m.startsWith('lei:')).length, valas: 0, titulo: b.titulo, final: e ? e.id : null, legados: e ? e.legados.map(l => l.id) : [], sobrevivencia: X.sobrevivencia(c), exercitos: c.exercitos.length }; };
+    function escolhas(c){
+      const lista=[], retornos=D.FRENTE.RETORNOS_CACADA;
+      for(const chave of marcas(c)){
+        let [id,op]=chave.split(':');
+        if(!op||!D.CARTAS[id])continue;
+        if(id==='arquivo'&&op!=='resumo'&&c.marcas['arquivo:resumo'])id='arquivo2';
+        if(id==='cacada2'&&retornos)continue;
+        lista.push(id+'.'+op);
+      }
+      if(retornos){
+        const visitas=c.visitasCacada||historicoCacada(c);
+        // As três primeiras visitas e a mais recente ficam disponíveis para comparação.
+        const limite=retornos.length-1;
+        visitas.slice(0,limite).forEach((op,i)=>lista.push(retornos[i]+'.'+op));
+        if(visitas.length>limite)lista.push(retornos[limite]+'.'+visitas[visitas.length-1]);
+      }
+      return lista;
+    }
+    const resumoFinal = c => { const b = balanco(c), e = c.fim ? X.epilogo(c) : null, decisoes = escolhas(c); return { campanha: D.ID, versao: D.VERSAO, geral: c.primeiro, dif: c.dif, venceu: !!(e && e.venceu), motivo: !c.fim ? 'emCurso' : e.venceu ? 'vitoria' : 'capital', meses: Math.ceil((c.dia + c.salto) / 30), dias: c.dia, ano: X.dataDe(c).ano, batalhas: c.est.batalhas, vitorias: c.est.vitorias, derrotas: c.est.derrotas, batalhasAMao: c.est.batalhasAMao || 0, baixas: c.est.baixas, recuperados: c.est.recuperados || 0, abatidos: c.est.abatidos, incursoes: c.est.vitorias, lugares: b.nos, lugaresTotal: b.total, marcas: marcas(c).filter(m => !/:/.test(m)).slice(0, 180).concat(e ? ['final-' + e.id].concat(e.legados.map(l => 'legado-' + l.id)) : []), decisoes, unicas: Object.keys(D.UNIDADES).filter(t => D.UNIDADES[t].companhia && c.marcas['tem:' + t] && !c.marcas['perdeu:' + t]), unicasPerdidas: Object.keys(D.UNIDADES).filter(t => c.marcas['perdeu:' + t]), decretos: marcas(c).filter(m => m.startsWith('lei:')).length, valas: 0, titulo: b.titulo, final: e ? e.id : null, legados: e ? e.legados.map(l => l.id) : [], sobrevivencia: X.sobrevivencia(c), exercitos: c.exercitos.length }; };
     const OPS = { '=': (a, v) => a === v, '!=': (a, v) => a !== v, '>=': (a, v) => a >= v, '<=': (a, v) => a <= v, tem: (a, v) => Array.isArray(a) && a.includes(v), naoTem: (a, v) => Array.isArray(a) && !a.includes(v) };
     const conquistas = (c, conta) => { const r = Object.assign({}, conta, resumoFinal(c)); return D.CONQUISTAS.filter(k => (k.escopo === 'comum' || k.escopo === r.campanha) && k.todos.every(q => { const a = q.campo.split('.').reduce((o, p) => (o === undefined || o === null ? undefined : o[p]), r); return a !== undefined && !!OPS[q.op] && OPS[q.op](a, q.valor); })); };
     return { ORDEM: Object.keys(D.UNIDADES).filter(t => !D.UNIDADES[t].lado && !D.UNIDADES[t].unica), novo: X.novo, restaurar: X.restaurar, pendencia: X.pendencia, dataDe: X.dataDe, nomeData: d => (d.texto || '').replace(' de ', ' ').replace(',', ''), balanco, resumoFinal, conquistas, concluirBatalha: X.concluirBatalha, temMarca: (c, m) => !!c.marcas[m], mods: X.mods, vigorMax: X.vigorMax, vagas: (c, g) => D.NIVEIS.vagas[c.generais[g].nivel - 1], comMecanica: () => false, cancao: () => null, meses: n => `${n} ${n === 1 ? 'dia' : 'dias'}`, infoMes: () => ({ texto: '', estacao: '' }), viz: () => [], temPredio: () => false, objetivo: () => ({ texto: '' }) };

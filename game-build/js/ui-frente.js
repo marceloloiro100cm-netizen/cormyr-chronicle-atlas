@@ -262,11 +262,25 @@
       [12,'A aliança caiu. Lorelei tentou apanhá-la. As garras de Nalavara eram grandes demais.']
     ];
     const quieto=UI.reduzido();
-    let pos=0, timer, auto=!quieto;
+    let pos=0, timer, espera, geracao=0, auto=!quieto;
+    const descricoes=['Lorelei e Thatoryl à margem do riacho','Lorelei junto ao corpo de Thatoryl','Lorelei ferida entre as raízes','Magos em torno de Lorelei','Escamas no rosto da elfa','As asas se abrem entre as árvores','A dragoa diante da aliança'];
+    const quadros=cenas.map(([n],i)=>{
+      const foto=h('img',{alt:descricoes[i],'data-quadro':n,style:{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',background:'#100e0b'}});
+      const pronto=new Promise(resolve=>{
+        foto.onload=async()=>{
+          try{await foto.decode?.();}catch{/* A imagem carregada ainda pode ser exibida. */}
+          resolve(foto.naturalWidth>0);
+        };
+        foto.onerror=()=>resolve(false);
+        foto.src=imagemBosque(n);
+      });
+      return {foto,pronto};
+    });
+    const cancelar=()=>{geracao++;clearTimeout(timer);clearTimeout(espera);};
     const palco=h('div',{style:{position:'relative',height:'min(49vh,60vw)',background:'#100e0b'}});
     const legenda=h('p',{'aria-live':'polite',style:{margin:'12px 18px',font:'clamp(16px,2vw,19px)/1.4 Georgia,serif'}});
     const bot=(texto,onclick)=>h('button',{type:'button',onclick,style:{padding:'10px',background:'#30251e',color:'#ffe5b4',border:'1px solid #886e46',cursor:'pointer'}},texto);
-    const sair=()=>{clearTimeout(timer);d.close();d.remove();};
+    const sair=()=>{cancelar();d.close();d.remove();};
     const ant=bot('Voltar',()=>{auto=false;mostrar(pos-1);});
     const pausa=bot('',()=>{auto=!auto;mostrar(pos===cenas.length-1?0:pos);});
     const prox=bot('Avançar',()=>{auto=false;pos===cenas.length-1?sair():mostrar(pos+1);});
@@ -274,27 +288,45 @@
     const d=h('dialog',{'aria-label':'O último dia de Lorelei',style:{width:'min(92vw,850px)',maxHeight:'94vh',margin:'auto',padding:'0',background:'#17130f',color:'#fff3d6',border:'1px solid #977645',overflow:'auto'}},
       palco,legenda,h('div',{style:{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'6px',padding:'10px',position:'sticky',bottom:'0',background:'#17130f'}},ant,pausa,prox,pular));
     function mostrar(i) {
-      clearTimeout(timer);
+      cancelar();
+      const atual=geracao;
       pos=i;
-      const [n,t]=cenas[i];
-      if(palco.lastChild?.dataset.quadro!==String(n)){
-        const foto=h('img',{src:imagemBosque(n),alt:'','data-quadro':n,style:{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',background:'#100e0b'}});
-        if(palco.children.length>1)palco.firstChild.remove();
-        palco.append(foto);
-        if(!quieto)foto.addEventListener('load',()=>foto.animate?.([{opacity:0},{opacity:1}],{duration:850, easing:'ease-out'}),{once:true});
-        if(cenas[i+1])new Image().src=imagemBosque(cenas[i+1][0]);
-      }
-      legenda.textContent=(i+1)+' / '+cenas.length+'   ·   '+t;
+      const {foto,pronto}=quadros[i];
+      const texto=(i+1)+' / '+cenas.length+'   ·   '+cenas[i][1];
+      legenda.textContent='Carregando a lembrança…';
+      const exibir=ok=>{
+        if(!d.open||geracao!==atual)return;
+        clearTimeout(espera);
+        if(!ok){
+          palco.replaceChildren();
+          palco.hidden=true;
+        }else if(palco.lastChild!==foto){
+          palco.hidden=false;
+          if(palco.children.length>1)palco.firstChild.remove();
+          palco.lastChild?.setAttribute('aria-hidden','true');
+          foto.removeAttribute('aria-hidden');
+          palco.append(foto);
+          if(!quieto)foto.animate?.([{opacity:0},{opacity:1}],{duration:850,easing:'ease-out'});
+        }
+        legenda.textContent=texto;
+        if(auto)timer=setTimeout(()=>{if(d.open&&geracao===atual)mostrar(i+1);},6200);
+      };
+      // Um quadro ausente não impede a leitura ou o avanço manual.
+      espera=setTimeout(()=>{if(atual===geracao)exibir(false);},8000);
+      pronto.then(ok=>{
+        if(geracao!==atual)return;
+        clearTimeout(timer);
+        exibir(ok);
+      });
       ant.disabled=!i;
       if(i===cenas.length-1)auto=false;
       pausa.textContent=i===cenas.length-1?'Rever':auto?'Pausar':'Reproduzir';
       prox.textContent=i===cenas.length-1?'Continuar':'Avançar';
       pular.hidden=i===cenas.length-1;
-      if(auto)timer=setTimeout(()=>{if(d.open)mostrar(i+1);},6200);
     }
     const ocultou=()=>{if(document.hidden && auto){auto=false;mostrar(pos);}};
     document.addEventListener('visibilitychange',ocultou);
-    d.addEventListener('close',()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',ocultou);},{once:true});
+    d.addEventListener('close',()=>{cancelar();document.removeEventListener('visibilitychange',ocultou);},{once:true});
     d.oncancel=e=>{e.preventDefault();sair();};
     d.onkeydown=e=>e.stopPropagation();
     document.body.append(d);
@@ -392,8 +424,20 @@
     const j = abrir({ fixo: true, moldura: 'cartao', veu: 'escuro', cls: `carta resultado ${v ? 'vit' : 'der'} ${tipos.length > 2 ? 'cheia' : ''}`, rotulo: v ? 'Vitória' : 'Derrota', corpo: [h('div', { class: 'carta-t' }, h('header', { class: 'res-topo' }, h('span', { class: `k-selo ${v ? 'vitoria' : 'derrota'}` }), h('h2', { class: 'k-titulo' }, v ? 'Vitória' : rel.recuo ? 'Retirada' : 'Derrota'), h('p', {}, `${rel.nome || nomeL(rel.em)}. ${plural(rel.rodadas, 'rodada', 'rodadas')}, ${plural(mort, 'inimigo abatido', 'inimigos abatidos')}.`)), h('hr', { class: 'k-divisor' }), h('div', { class: 'k-custos centro' }, rel.saque ? UI.custo('ouro', `+${num(rel.saque)} de Ouro`, 'ganho') : null, ...(rel.xps || []).filter(z => z[1]).map(z => UI.custo('experiencia', `+${num(z[1])} de experiência${rel.xps.length > 1 ? ` para ${D.GENERAIS[z[0]].nome.replace('Sor ', '').split(' ')[0]}` : ''}`, 'ganho')), rel.material ? UI.custo('materiais', `+${rel.material} de Material`, 'ganho') : null, caidos ? UI.custo('hospital', `${num(volta)} de ${num(caidos)} ${volta === 1 ? 'volta' : 'voltam'}`) : null),
       h('div', { class: 'res-esq' }, tipos.map(t => h('div', { class: 'res-l' }, UI.retrato(t), h('div', { class: 'res-t' }, h('b', {}, U[t].nome), h('span', { class: 'k-barra fina res-b', style: { '--v': c[t].fica / c[t].antes, '--w': (c[t].fica - c[t].volta) / c[t].antes } }, h('i', {}))), h('span', { class: 'res-n' }, h('b', {}, num(c[t].fica)), h('small', {}, c[t].perdeu ? `${num(c[t].perdeu)} ${c[t].perdeu === 1 ? 'caiu' : 'caíram'}${c[t].volta ? `, ${num(c[t].volta)} ${c[t].volta === 1 ? 'volta' : 'voltam'}` : ''}` : 'sem baixas')))))) ], pe: [h('div', { class: 'pe-carta' }, manual ? botao({ id: 'manual', texto: 'Lutar à mão', dica: 'Descarta este resultado e joga a mesma batalha. Só uma vez.', acao: () => { j.fechar(); manual(); } }) : null, botao({ id: 'aceitar', texto: 'Continuar', cls: 'forte', acao: () => { j.fechar(); aceitar(); } }))] });
   }
+  function despedida(c,e){
+    const cena=e.despedida;
+    const rever=c.marcas['viu-ritual']&&typeof HTMLDialogElement!=='undefined'&&HTMLDialogElement.prototype.showModal;
+    if(!cena&&!rever)return null;
+    return h('section',{style:{margin:'1.4em auto',maxWidth:'38em',textAlign:'center'}},
+      cena?h('figure',{style:{margin:'0 0 1em'}},
+        h('h2',{class:'k-titulo'},cena.titulo),
+        h('img',{src:arteFrente(cena.arte),alt:'Lorelei contempla a aliança de Thatoryl',onerror:e=>e.target.hidden=true,
+          style:{display:'block',width:'100%',maxHeight:'38vh',objectFit:'contain',margin:'1em auto'}}),
+        h('figcaption',{},cena.texto)):null,
+      rever?botao({texto:'Rever a transformação',icone:'livro',acao:ritual}):null);
+  }
   function telaFim() {
-    const c = E(), e = X.epilogo(c), n = e.numeros, cv = h('canvas', { class: 'brasas' }), par = t => t.split('\n\n').map(p => h('p', {}, p)); const el = h('section', { class: `k-cena ${e.venceu ? 'fim-v' : 'fim-d'} fr-fim` }, h('img', { class: 'k-cena-fundo', src: arteFrente(e.arte), alt: '' }), cv, h('article', { class: 'k-cartao fim-cx' }, h('div', { class: 'carta-t' }, h('header', { class: 'res-topo' }, h('p', { class: 'k-sub' }, `${D.GENERAIS[c.primeiro].nome}, ${D.DIFICULDADES[c.dif].nome}, ${X.dataDe(c).texto}`), h('h1', { class: 'k-titulo' }, e.nome)), h('hr', { class: 'k-divisor' }), h('div', { class: 'fr-epi' }, par(e.texto)), e.legados.length ? h('div', { class: 'fr-legs' }, e.legados.map(l => h('div', {}, ic('medalha'), h('b', {}, l.nome), h('p', {}, l.texto)))) : null, h('h2', { class: 'k-titulo' }, 'O que ficou'), h('div', { class: 'fr-ecos' }, e.ecos.map(q => h('article', {}, h('h4', {}, q.titulo), h('p', {}, q.texto)))),
+    const c = E(), e = X.epilogo(c), n = e.numeros, cv = h('canvas', { class: 'brasas' }), par = t => t.split('\n\n').map(p => h('p', {}, p)); const el = h('section', { class: `k-cena ${e.venceu ? 'fim-v' : 'fim-d'} fr-fim` }, h('img', { class: 'k-cena-fundo', src: arteFrente(e.arte), alt: '' }), cv, h('article', { class: 'k-cartao fim-cx' }, h('div', { class: 'carta-t' }, h('header', { class: 'res-topo' }, h('p', { class: 'k-sub' }, `${D.GENERAIS[c.primeiro].nome}, ${D.DIFICULDADES[c.dif].nome}, ${X.dataDe(c).texto}`), h('h1', { class: 'k-titulo' }, e.nome)), h('hr', { class: 'k-divisor' }), h('div', { class: 'fr-epi' }, par(e.texto)), despedida(c,e), e.legados.length ? h('div', { class: 'fr-legs' }, e.legados.map(l => h('div', {}, ic('medalha'), h('b', {}, l.nome), h('p', {}, l.texto)))) : null, h('h2', { class: 'k-titulo' }, 'O que ficou'), h('div', { class: 'fr-ecos' }, e.ecos.map(q => h('article', {}, h('h4', {}, q.titulo), h('p', {}, q.texto)))),
       h('dl', { class: 'fichas' }, [['Dias de guerra', num(n.dias)], ['Lugares de pé', `${n.lugares} de ${n.total}`], ['Gente a salvo', `${n.sobrevivencia}%`], ['Batalhas vencidas', `${n.vitorias} de ${n.batalhas}`], ['Obras', num(n.obras)], ['Nomes na lista', num(n.baixas)]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))), h('p', { class: 'nota centro' }, `Há ${F.FINAIS.principais.length} finais e ${F.FINAIS.ecos.length} histórias pequenas. Você viu ${e.ecos.length}.`)), h('div', { class: 'k-cartao-rodape' }, botao({ id: 'titulo', texto: 'Voltar ao título', acao: () => { JOGO.apagarAuto(); UI.transicao(() => TELAS.titulo()); } }), botao({ id: 'outra', texto: 'Outra guerra', cls: 'forte', acao: () => { JOGO.apagarAuto(); UI.transicao(() => TELAS.mundo()); } }))));
     UI.tela('fim', el); TELAS.statusHall?.(el.querySelector('.carta-t'), c); UI.avisarMais(el.querySelector('.fim-cx'), el.querySelector('.carta-t')); TELAS.brasas(cv, { max: 60, roxo: e.venceu ? 0 : .3 }); SOM.tema(null); SOM.tocar(e.venceu ? 'vitoria' : 'derrota', .9);
   }
