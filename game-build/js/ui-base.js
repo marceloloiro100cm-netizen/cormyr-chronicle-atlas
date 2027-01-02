@@ -89,6 +89,51 @@
     document.getElementById('avisos').replaceChildren(); document.querySelectorAll('.falador').forEach(e => e.remove()); document.getElementById('app').append(v); const p = { fechar, el: cx, corpo, veu: v, fixo: !!o.fixo, foco: () => cx.focus({ preventScroll: true }) }; pilha.push(p); marcarTroca(); prender(); calar();
     requestAnimationFrame(() => { v.classList.add('ver'); p.foco(); }); avisarMais(cx, corpo); return p;
   }
+  /* Leitura paginada: o texto flui por colunas do tamanho exato da área útil.
+     Não mover a janela, não truncar texto e não interferir nas ações fora do leitor. */
+  function paginar(rotulo, cls = '') {
+    const fluxo = h('div', { class: 'pagina-fluxo' });
+    const visor = h('div', { class: 'pagina-visor', 'aria-label': rotulo }, fluxo);
+    let pagina = 0, total = 1, pendente = false;
+    const anterior = botao({ texto: 'Anterior', cls: 'mini', acao: () => ir(pagina - 1) });
+    const seguinte = botao({ texto: 'Próxima', cls: 'mini', acao: () => ir(pagina + 1) });
+    const numero = h('span', { class: 'pagina-numero', role: 'status', 'aria-live': 'polite' }, '1 / 1');
+    const el = h('div', { class: 'paginador ' + cls }, visor,
+      h('nav', { class: 'pagina-nav', 'aria-label': 'Páginas: ' + rotulo }, anterior, numero, seguinte));
+    function ir(n) {
+      pagina = Math.max(0, Math.min(total - 1, n));
+      fluxo.style.transform = 'translateX(' + (-pagina * visor.clientWidth) + 'px)';
+      anterior.disabled = pagina === 0;
+      seguinte.disabled = pagina === total - 1;
+      const t = (pagina + 1) + ' / ' + total;
+      if (numero.textContent !== t) numero.textContent = t;
+    }
+    function medir() {
+      pendente = false;
+      if (!el.isConnected || !visor.clientWidth || !visor.clientHeight) return;
+      total = Math.max(1, Math.ceil((fluxo.scrollWidth - 1) / visor.clientWidth));
+      ir(pagina);
+    }
+    function pedir() {
+      if (pendente) return;
+      pendente = true; requestAnimationFrame(medir);
+    }
+    if (window.ResizeObserver) {
+      const obs = new ResizeObserver(() => {
+        if (!el.isConnected) { obs.disconnect(); return; }
+        pedir();
+      });
+      obs.observe(visor);
+    }
+    fluxo.addEventListener('load', pedir, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
+    const conteudo = (...nos) => {
+      pagina = 0; total = 1; fluxo.replaceChildren(...nos);
+      ir(0); pedir();
+    };
+    return { el, conteudo, medir: pedir };
+  }
+
   /* Quando o painel continua para baixo, uma seta pequena avisa */
   function avisarMais(cx, corpo) {
     const s = h('i', { class: 'k-mais', 'aria-hidden': 'true' }); cx.append(s); let marcado = 0;
@@ -193,5 +238,5 @@
   function tela(nome, el, aoSair) { const app = document.getElementById('app'); if (telaAtual) { if (telaAtual.sair) telaAtual.sair(); telaAtual.el.remove(); } fecharTudo(); calar(); el.classList.add('tela', `tela-${nome}`); app.prepend(el); telaAtual = { nome, el, sair: aoSair }; prender(); app.dataset.tela = nome; }
   async function transicao(f) { const c = document.getElementById('cortina'); if (reduzido()) return f(); c.classList.add('ver'); try { await espera(260); await f(); await espera(60); } finally { c.classList.remove('ver'); } }
 
-  window.UI = { h, ic, num, sinal, plural, espera, reduzido, dica, dicaHTML, mostrarDica, esconderDica, calar, posicionarDica, botao, abas, barra, custo, moldura, contado, avisarMais, quandoLivre, abrir, topo, fecharTudo, cedo, marcarTroca, confirmar, aviso, imagem, precarregar, arte, casa, retratoGeneral, fundoDe, folhaDe, quadro, spriteEl, retrato, fichaUnidade, montar, tela, transicao, pref, get tela_() { return telaAtual; }, get toque() { return toque; } };
+  window.UI = { h, ic, num, sinal, plural, espera, reduzido, dica, dicaHTML, mostrarDica, esconderDica, calar, posicionarDica, botao, abas, barra, custo, moldura, contado, paginar, avisarMais, quandoLivre, abrir, topo, fecharTudo, cedo, marcarTroca, confirmar, aviso, imagem, precarregar, arte, casa, retratoGeneral, fundoDe, folhaDe, quadro, spriteEl, retrato, fichaUnidade, montar, tela, transicao, pref, get tela_() { return telaAtual; }, get toque() { return toque; } };
 })();
