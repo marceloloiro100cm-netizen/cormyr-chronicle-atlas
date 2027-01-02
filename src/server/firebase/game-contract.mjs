@@ -6018,6 +6018,218 @@ export const GAME_CONTRACT = {
        "marca": "recusou-selo"
       }
      ]
+    },
+    "arquivo2": {
+     "titulo": "A segunda pesquisa de Tanalasta",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/tanalasta",
+     "opcoes": [
+      {
+       "id": "guardar",
+       "nome": "Guardar a página",
+       "marca": "guardou-pagina"
+      },
+      {
+       "id": "publicar",
+       "nome": "Mandar ler em todas as praças",
+       "marca": "leu-pagina"
+      },
+      {
+       "id": "queimar",
+       "nome": "Queimar. Não é hora",
+       "marca": "queimou-pagina"
+      }
+     ]
+    },
+    "cacada2": {
+     "titulo": "A Caçada · 1º retorno",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/cacada-volta",
+     "opcoes": [
+      {
+       "id": "nome",
+       "nome": "Largar a espada e ler a página em voz alta",
+       "marca": "op-nome"
+      },
+      {
+       "id": "lutar",
+       "nome": "Terminar isto"
+      },
+      {
+       "id": "recuar",
+       "nome": "Voltar outro dia"
+      },
+      {
+       "id": "reparar",
+       "nome": "Restituir o memorial de Thatoryl"
+      },
+      {
+       "id": "ouvir",
+       "nome": "Baixar as armas e perguntar seu nome"
+      },
+      {
+       "id": "conter",
+       "nome": "Fechar a segunda prisão",
+       "marca": "op-prisao"
+      },
+      {
+       "id": "preparar",
+       "nome": "Aguardar os magos e preparar o selo"
+      },
+      {
+       "id": "reservar",
+       "nome": "Voltar com a reserva de arcano"
+      },
+      {
+       "id": "aguardar",
+       "nome": "Aguardar notícias dos arquivos"
+      }
+     ]
+    },
+    "cacada3": {
+     "titulo": "A Caçada · 2º retorno",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/cacada-volta",
+     "opcoes": [
+      {
+       "id": "nome",
+       "nome": "Largar a espada e ler a página em voz alta",
+       "marca": "op-nome"
+      },
+      {
+       "id": "lutar",
+       "nome": "Terminar isto"
+      },
+      {
+       "id": "recuar",
+       "nome": "Voltar outro dia"
+      },
+      {
+       "id": "reparar",
+       "nome": "Restituir o memorial de Thatoryl"
+      },
+      {
+       "id": "ouvir",
+       "nome": "Baixar as armas e perguntar seu nome"
+      },
+      {
+       "id": "conter",
+       "nome": "Fechar a segunda prisão",
+       "marca": "op-prisao"
+      },
+      {
+       "id": "preparar",
+       "nome": "Aguardar os magos e preparar o selo"
+      },
+      {
+       "id": "reservar",
+       "nome": "Voltar com a reserva de arcano"
+      },
+      {
+       "id": "aguardar",
+       "nome": "Aguardar notícias dos arquivos"
+      }
+     ]
+    },
+    "cacada4": {
+     "titulo": "A Caçada · 3º retorno",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/cacada-volta",
+     "opcoes": [
+      {
+       "id": "nome",
+       "nome": "Largar a espada e ler a página em voz alta",
+       "marca": "op-nome"
+      },
+      {
+       "id": "lutar",
+       "nome": "Terminar isto"
+      },
+      {
+       "id": "recuar",
+       "nome": "Voltar outro dia"
+      },
+      {
+       "id": "reparar",
+       "nome": "Restituir o memorial de Thatoryl"
+      },
+      {
+       "id": "ouvir",
+       "nome": "Baixar as armas e perguntar seu nome"
+      },
+      {
+       "id": "conter",
+       "nome": "Fechar a segunda prisão",
+       "marca": "op-prisao"
+      },
+      {
+       "id": "preparar",
+       "nome": "Aguardar os magos e preparar o selo"
+      },
+      {
+       "id": "reservar",
+       "nome": "Voltar com a reserva de arcano"
+      },
+      {
+       "id": "aguardar",
+       "nome": "Aguardar notícias dos arquivos"
+      }
+     ]
+    },
+    "cacadaSeguinte": {
+     "titulo": "A Caçada · último retorno após o terceiro",
+     "atos": [
+      5
+     ],
+     "arte": "helmlands/cacada-volta",
+     "opcoes": [
+      {
+       "id": "nome",
+       "nome": "Largar a espada e ler a página em voz alta",
+       "marca": "op-nome"
+      },
+      {
+       "id": "lutar",
+       "nome": "Terminar isto"
+      },
+      {
+       "id": "recuar",
+       "nome": "Voltar outro dia"
+      },
+      {
+       "id": "reparar",
+       "nome": "Restituir o memorial de Thatoryl"
+      },
+      {
+       "id": "ouvir",
+       "nome": "Baixar as armas e perguntar seu nome"
+      },
+      {
+       "id": "conter",
+       "nome": "Fechar a segunda prisão",
+       "marca": "op-prisao"
+      },
+      {
+       "id": "preparar",
+       "nome": "Aguardar os magos e preparar o selo"
+      },
+      {
+       "id": "reservar",
+       "nome": "Voltar com a reserva de arcano"
+      },
+      {
+       "id": "aguardar",
+       "nome": "Aguardar notícias dos arquivos"
+      }
+     ]
     }
    }
   },

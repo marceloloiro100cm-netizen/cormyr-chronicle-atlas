@@ -1,6 +1,6 @@
 {
- "versao": "000b29c5a0eb",
- "bytes": 93462991,
+ "versao": "148204ef55c2",
+ "bytes": 93470551,
  "campanhas": [
   "marcha-de-ferro",
   "guerra-dos-goblins",
@@ -2693,7 +2693,7 @@
    "bytes": 36173
   },
   "campanhas/guerra-dos-goblins/sequoias.js": {
-   "bytes": 23003
+   "bytes": 25321
   },
   "campanhas/indice.js": {
    "bytes": 305
@@ -2786,7 +2786,7 @@
    "bytes": 22938
   },
   "js/frente.js": {
-   "bytes": 192290
+   "bytes": 195446
   },
   "js/jogo.js": {
    "bytes": 3061
@@ -2825,7 +2825,7 @@
    "bytes": 22914
   },
   "js/ui-frente.js": {
-   "bytes": 86198
+   "bytes": 88284
   },
   "js/ui-guia.js": {
    "bytes": 7236

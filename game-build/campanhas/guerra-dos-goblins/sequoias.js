@@ -132,6 +132,17 @@
       bosque19:[['autor-protegido','Ao saber que você protegeu o nome do copista, outras famílias aceitaram falar.']],
       bosque22:[['volume-mortos','Azoun pousa a mão no volume dos mortos. “Tentei ler todos antes da ceia. Ainda estou na primeira aldeia.”'],['cinza-torre','Uma mãe de Arabel deixou uma escama junto ao prato do rei. Ele a vira entre os dedos.'],['nomes-praca','Azoun reconhece os nomes da praça de Grodd na lista dos mortos. “Mandem fazer uma cópia para os filhos deles.”']]
     };
+    F.REACOES_RITUAL={
+      aldren:'Aldren Emmarask tira o anel de sinete. “Sempre ensinei a meus filhos que o selo de uma casa vale a palavra de todos os seus mortos. Pois agora teremos de responder pela deles.”',
+      helena:'Helena Marliir pede outra folha. “Vou escrever às famílias da torre. Se a princesa vai guardar o nome de Thatoryl, quero que guarde os deles também.”',
+      ulisses:'Ulisses abre a mão sobre a mesa. “Ela achou que ainda podia pegar o anel. Foi ali que eu entendi.”',
+      elminster:'Elminster cobre o desenho com a palma da mão. “Conheço esse círculo. Nunca me ocorreu perguntar como alguém, depois de atravessá-lo, voltaria a segurar uma pena.”',
+      corvin:'Corvin risca uma ordem. “Se ela entende nossa língua, quero um intérprete na vanguarda. Os arqueiros ficam onde estão.”',
+      myrmeen:'Myrmeen dobra o relatório. “Quero uma cópia em Arabel. Quem vive debaixo daquelas asas tem o direito de saber.”'
+    };
+    C.bosque17.texto+='\n\nEntre as folhas há três bilhetes. A Primeira Legião pede reforços para a Senhora. As outras duas querem saber quanta terra basta para alimentar uma família. O Alto Cônsul devolveu os pedidos com uma pergunta. “Quem mandou nossos filhos à guerra sem ouvir o conselho?”';
+    C.cacada.texto[0].se.semMarca='deixou-flores';
+    C.cacada2.texto='Nalavara reconhece os passos na trilha. Ergue a cabeça devagar.\n\n“Desta vez, o que vieram me dizer?”';
     C.bosque19.quem='Vozes de Grodd';
     C.bosque19.texto='Uma família de Grodd deixou um recado com os intérpretes. “A Senhora perdeu o homem que amava. Minha mãe me contou essa história e eu contei a meus filhos. Quem vai contar a história deles se nenhum voltar?”';
     F.RELATOS={
@@ -163,6 +174,18 @@
     }
     D.CARTAS.cacada.opcoes.push({id:'preparar',nome:'Aguardar os magos e preparar o selo',eco:'A última linha aguarda sua ordem.'},
       {id:'reservar',nome:'Voltar com a reserva de arcano',eco:'O círculo fica sob guarda.'});
+    // O Hall compara uma resposta por etapa. As cartas jogáveis conservam os IDs antigos.
+    D.CARTAS.arquivo2={...D.CARTAS.arquivo,titulo:'A segunda pesquisa de Tanalasta',quando:{ato:[5]},
+      opcoes:D.CARTAS.arquivo.opcoes.filter(o=>o.id!=='resumo')};
+    const opcoes=D.CARTAS.cacada.opcoes.map(o=>{
+      const original=C.cacada2.opcoes.find(v=>v.id===o.id);
+      return original?{...o,nome:original.rotulo,eco:original.texto}:o;
+    }).concat({id:'aguardar',nome:'Aguardar notícias dos arquivos',eco:'O mensageiro voltou a Suzail.'});
+    F.RETORNOS_CACADA=['cacada2','cacada3','cacada4','cacadaSeguinte'];
+    F.RETORNOS_CACADA.forEach((id,i)=>{
+      D.CARTAS[id]={titulo:i===3?'A Caçada · último retorno após o terceiro':'A Caçada · '+(i+1)+'º retorno',
+        arte:C.cacada2.arte,quando:{ato:[5]},opcoes};
+    });
     F.FINAIS.principais.splice(1,0,{id:'prisao',nome:'A Segunda Prisão',arte:arte(13),venceu:true,quando:{marca:'op-prisao',rota:['vitoria','tempo']},
       texto:'No primeiro inverno, Azoun enviou guardas para vigiar o círculo. No segundo, mandou construir uma casa para eles. No terceiro, chegou a primeira pergunta de um menino nascido ali.\n\n“Pai, quem está cantando debaixo das árvores?”'});
     F.FINAIS.ecos.push({id:'memoria-sequoias',titulo:'A memória das Sequoias',quando:{marca:['viu-ritual','guardou-pagina','queimou-pagina']},texto:[
