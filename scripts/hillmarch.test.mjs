@@ -88,7 +88,16 @@ test("mapa e pacote na lista protegida, com tamanhos reais", () => {
   const ostSize = ost.reduce((n, [, v]) => n + v.bytes, 0);
   assert.ok(size > 0 && size <= 10 * 1024 * 1024);
   assert.ok(ostSize <= 40 * 1024 * 1024);
-  assert.ok(m.bytes - size - ostSize <= 45 * 1024 * 1024);
+  // Mesmo orçamento separado das 16 ilustrações definido pelo importador.
+  const sequoias = Object.entries(m.arquivos).filter(([p]) =>
+    /^assets\/helmlands\/lorelei-(?:[1-9]|1[0-6])\.webp$/.test(p),
+  );
+  const sequoiasSize = sequoias.reduce((n, [, v]) => n + v.bytes, 0);
+  assert.ok(sequoias.length === 0 || sequoias.length === 16);
+  assert.ok(sequoiasSize <= 1536 * 1024);
+  for (const [file, v] of sequoias)
+    assert.equal(v.bytes, readFileSync(new URL("../game-build/" + file, import.meta.url)).length);
+  assert.ok(m.bytes - size - ostSize - sequoiasSize <= 45 * 1024 * 1024);
   if (ost.length) {
     const ids = Array.from({ length: 15 }, (_, n) => String(n + 1).padStart(2, "0"));
     assert.deepEqual(ost.map(([p]) => p.slice(ostPrefix.length)).sort(),
